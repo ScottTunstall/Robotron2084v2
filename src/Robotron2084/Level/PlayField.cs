@@ -50,7 +50,8 @@ namespace Robotron2084.Level;
 ///         at MonoGame's own rate of 60 updates a second.
 ///         MonoGame calls <c>RobotronGame.Update</c>, which passes the tick to
 ///         <see cref="States.GameStateManager.Update" /> and so to the current state
-///         (<see cref="States.PlayingState" /> or <see cref="States.AttractState" />), which calls <see cref="Update" />.
+///         (<see cref="States.Gameplay.PlayingState" /> or <see cref="States.Attract.AttractState" />),
+///         which calls <see cref="Update" />.
 ///         The field then calls each entity's <see cref="IEntity.Update" />,
 ///         through <see cref="FieldEntities.UpdateAll" /> and <see cref="UpdateEntity" />. What an entity does with a tick
 ///         is the entity's own business, and is described on the entity (CMT-16).

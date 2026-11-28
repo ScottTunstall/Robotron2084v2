@@ -1,18 +1,19 @@
+using System.Text;
 using Robotron2084.Audio.Synthesis;
-using Robotron2084.Core.Models;
 using Robotron2084.Core;
+using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
-using Robotron2084.Events.Models;
 using Robotron2084.Events;
+using Robotron2084.Events.Models;
 using Robotron2084.Palette;
-using Robotron2084.Persistence.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Persistence.Models;
 using Robotron2084.Score;
 using Robotron2084.States;
+using Robotron2084.States.Attract;
 using Robotron2084.Tests.Events;
 using Robotron2084.Tuning;
-using System.Text;
 using Xunit;
 
 namespace Robotron2084.Tests;
