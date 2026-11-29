@@ -109,7 +109,10 @@ public sealed class GameSettingsTests
             AttractModeSoundEnabled = true,
             TankShellBugEnabled = false,
             BrainsChaseMikeyBugEnabled = false,
-            BozoModeEnabled = false
+            BozoModeEnabled = false,
+            EffectsVolume = 10,
+            BerzerkSpeechVolume = 0,
+            GorfSpeechVolume = 0
         };
 
         gameSettings.ResetToFactory();
@@ -121,6 +124,9 @@ public sealed class GameSettingsTests
         Assert.True(gameSettings.TankShellBugEnabled);
         Assert.True(gameSettings.BrainsChaseMikeyBugEnabled);
         Assert.True(gameSettings.BozoModeEnabled);
+        Assert.Equal(3, gameSettings.EffectsVolume);
+        Assert.Equal(10, gameSettings.BerzerkSpeechVolume);
+        Assert.Equal(10, gameSettings.GorfSpeechVolume);
     }
 
     [Fact]

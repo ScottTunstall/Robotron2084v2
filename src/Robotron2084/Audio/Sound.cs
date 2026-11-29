@@ -44,6 +44,13 @@ public static class Sound
     /// <summary>The family chase music's duration, or null when it is unavailable.</summary>
     public static TimeSpan? FamilyChaseMusicDuration => _familyChaseMusicDuration;
 
+    /// <summary>Sets how loud the family chase music plays. Until the music is set up, this does nothing.</summary>
+    /// <param name="volumeShare">The share of full volume, from 0 (silent) to 1.</param>
+    public static void SetFamilyChaseMusicVolume(float volumeShare)
+    {
+        if (_familyChaseMusic is { } familyChaseMusic) familyChaseMusic.Volume = volumeShare;
+    }
+
     /// <summary>Sets up the sound service with the sink that will play the sound numbers.</summary>
     /// <param name="audioSink">Where the sound numbers go.</param>
     public static void Initialise(IAudioSink audioSink)

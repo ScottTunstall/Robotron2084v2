@@ -27,6 +27,10 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     /// <summary>The extension of a file the content pipeline built.</summary>
     private const string BuiltFileExtension = ".xnb";
 
+    private readonly HashSet<string> _berzerkLineNames = [];
+    private readonly Func<float> _getBerzerkVolumeShare;
+    private readonly Func<float> _getGorfVolumeShare;
+
     /// <summary>The Berzerk words, which this voice made itself and so must free.</summary>
     private readonly List<SoundEffect> _ownSoundEffects = [];
 
@@ -38,14 +42,21 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     ///     a sentence follow each other closely, as the arcade's speech chip says them.
     /// </summary>
     /// <param name="contentManager">The content manager that loads the built files.</param>
+    /// <param name="getBerzerkVolumeShare">Gets how loud the Berzerk words are set to play, from 0 (silent) to 1.</param>
+    /// <param name="getGorfVolumeShare">Gets how loud the other lines, GORF's, are set to play, from 0 (silent) to 1.</param>
     /// <exception cref="NoAudioHardwareException">The computer has no sound output.</exception>
     /// <exception cref="InvalidDataException">A Berzerk word's built file cannot be read.</exception>
-    public SoundEffectSpeechVoice(ContentManager contentManager)
+    public SoundEffectSpeechVoice(ContentManager contentManager, Func<float> getBerzerkVolumeShare,
+        Func<float> getGorfVolumeShare)
     {
+        _getBerzerkVolumeShare = getBerzerkVolumeShare;
+        _getGorfVolumeShare = getGorfVolumeShare;
+
         foreach (var linePath in SpeechLinePaths.All)
         {
             var lineName = Path.GetFileName(linePath).ToUpperInvariant();
             var isBerzerkWord = linePath.StartsWith(BerzerkFolderStart, StringComparison.Ordinal);
+            if (isBerzerkWord) _berzerkLineNames.Add(lineName);
             _soundEffectsByLineName[lineName] = isBerzerkWord
                 ? CreateTrimmedSoundEffect(contentManager, linePath)
                 : contentManager.Load<SoundEffect>(linePath);
@@ -73,7 +84,7 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
 
         _soundEffectInstance?.Dispose();
         _soundEffectInstance = soundEffect.CreateInstance();
-        _soundEffectInstance.Volume = SoundTuning.SpeechVolume * volumeShare;
+        _soundEffectInstance.Volume = SoundTuning.SpeechVolume * GetSettingVolumeShare(lineName) * volumeShare;
         _soundEffectInstance.Pitch = pitchOctaves;
         _soundEffectInstance.Play();
     }
@@ -82,6 +93,13 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     public void Stop()
     {
         _soundEffectInstance?.Stop();
+    }
+
+    /// <summary>Gets how loud the speaker of a line is set to be.</summary>
+    private float GetSettingVolumeShare(string lineName)
+    {
+        var isBerzerkWord = _berzerkLineNames.Contains(lineName.ToUpperInvariant());
+        return isBerzerkWord ? _getBerzerkVolumeShare() : _getGorfVolumeShare();
     }
 
     /// <summary>Makes a line from its built file, with the silence around it cut off.</summary>

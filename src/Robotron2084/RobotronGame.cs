@@ -202,6 +202,7 @@ public sealed class RobotronGame : Game
 
         _paletteAnimator.Update();
         _gameStateManager.Update(gameTime);
+        Sound.SetFamilyChaseMusicVolume(_gameSettings.GetEffectsVolumeShare());
         Sound.Tick();
         Speech.Tick();
         base.Update(gameTime);
@@ -210,11 +211,11 @@ public sealed class RobotronGame : Game
     /// <summary>
     ///     Switches the sound board on (notes §130). Without a sound output the game runs silently.
     /// </summary>
-    private static void StartSound()
+    private void StartSound()
     {
         try
         {
-            Sound.Initialise(new SoundBoardAudioSink(new SoundBoard(), Speech.IsBusy));
+            Sound.Initialise(new SoundBoardAudioSink(new SoundBoard(), Speech.IsBusy, _gameSettings.GetEffectsVolumeShare));
         }
         catch (NoAudioHardwareException exception)
         {
@@ -405,7 +406,8 @@ public sealed class RobotronGame : Game
     {
         try
         {
-            Speech.Initialise(new SoundEffectSpeechVoice(Content));
+            Speech.Initialise(new SoundEffectSpeechVoice(Content, _gameSettings.GetBerzerkSpeechVolumeShare,
+                _gameSettings.GetGorfSpeechVolumeShare));
         }
         catch (NoAudioHardwareException exception)
         {

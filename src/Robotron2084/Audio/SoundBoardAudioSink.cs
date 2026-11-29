@@ -46,6 +46,7 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
 
     private readonly BoardVolumeDuringSpeech _boardVolumeDuringSpeech = new();
     private DynamicSoundEffectInstance _dynamicSoundEffectInstance;
+    private readonly Func<float> _getVolumeShare;
     private readonly Func<bool> _isSpeechTalking;
     private readonly float[] _monoSamples = new float[SamplesPerPortTick];
     private readonly ISoundBoard _soundBoard;
@@ -59,11 +60,13 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     /// </summary>
     /// <param name="soundBoard">The sound board.</param>
     /// <param name="isSpeechTalking">Says whether the speech is saying something, or waiting to say the next part of it.</param>
+    /// <param name="getVolumeShare">Gets how loud the board is set to play, from 0 (silent) to 1 (full volume).</param>
     /// <exception cref="NoAudioHardwareException">The computer has no sound output.</exception>
-    public SoundBoardAudioSink(ISoundBoard soundBoard, Func<bool> isSpeechTalking)
+    public SoundBoardAudioSink(ISoundBoard soundBoard, Func<bool> isSpeechTalking, Func<float> getVolumeShare)
     {
         _soundBoard = soundBoard;
         _isSpeechTalking = isSpeechTalking;
+        _getVolumeShare = getVolumeShare;
         _soundBoardRenderer = new SoundBoardRenderer(soundBoard, SampleRate);
         _dynamicSoundEffectInstance = new DynamicSoundEffectInstance(SampleRate, AudioChannels.Stereo);
         for (var tick = 0; tick < MinimumQueuedTicks; tick++) QueueOnePortTick();
@@ -115,7 +118,8 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     {
         _soundBoardRenderer.Render(_monoSamples);
         _boardVolumeDuringSpeech.Advance(_isSpeechTalking());
-        _stereoPanner.Spread(_monoSamples, SoundTuning.MasterVolume * _boardVolumeDuringSpeech.Volume, _stereoSamples);
+        var volume = SoundTuning.MasterVolume * _getVolumeShare() * _boardVolumeDuringSpeech.Volume;
+        _stereoPanner.Spread(_monoSamples, volume, _stereoSamples);
         if (_dynamicSoundEffectInstance.PendingBufferCount >= MaximumQueuedTicks) return;
 
         var pcmBytes = MemoryMarshal.AsBytes(_stereoSamples.AsSpan()).ToArray();

@@ -27,6 +27,10 @@ namespace Robotron2084.Persistence;
 ///             <b>TANK SHELL BUG</b>, <b>BRAINS CHASE MIKEY BUG</b> and <b>BOZO MODE</b> — PORT-ONLY switches for
 ///             three things the arcade always does. All three are on from the factory, which is the arcade as it shipped.
 ///         </item>
+///         <item>
+///             <b>GAME EFFECTS VOLUME</b>, <b>BERZERK SPEECH VOLUME</b> and <b>GORF SPEECH VOLUME</b> — PORT-ONLY, from
+///             silent to full.
+///         </item>
 ///     </list>
 ///     It also keeps the game style chosen on the menu page (<see cref="GameStyle" />), which is not a GAME ADJUSTMENT
 ///     row.
@@ -93,6 +97,35 @@ public sealed class GameSettings
     public const int FactoryTurnsPerPlayer = 3;
 
     /// <summary>
+    ///     Factory BERZERK SPEECH VOLUME: as loud as it goes, so the speech is louder than the game's sounds. It is the
+    ///     starting value of <see cref="BerzerkSpeechVolume" />, and the value it is set back to when the settings are
+    ///     restored.
+    /// </summary>
+    public const int FactoryBerzerkSpeechVolume = MaxVolume;
+
+    /// <summary>
+    ///     Factory GAME EFFECTS VOLUME: low enough that the speech at its factory volume is louder. It is the starting value
+    ///     of <see cref="EffectsVolume" />, and the value it is set back to when the settings are restored.
+    /// </summary>
+    /// <remarks>
+    ///     Port only. Measured (the square root of the mean of the squared samples): at 3 the player's laser is about 0.1
+    ///     loud, the Berzerk words about 0.18 and the GORF lines about 0.14 at <see cref="MaxVolume" />.
+    /// </remarks>
+    public const int FactoryEffectsVolume = 3;
+
+    /// <summary>
+    ///     Factory GORF SPEECH VOLUME: the same as the Berzerk speech. It is the starting value of
+    ///     <see cref="GorfSpeechVolume" />, and the value it is set back to when the settings are restored.
+    /// </summary>
+    public const int FactoryGorfSpeechVolume = FactoryBerzerkSpeechVolume;
+
+    /// <summary>The loudest a volume setting can be.</summary>
+    public const int MaxVolume = 10;
+
+    /// <summary>The quietest a volume setting can be: silent.</summary>
+    public const int MinimumVolume = 0;
+
+    /// <summary>
     ///     DIFFICULTY OF PLAY's ceiling — "EXTRA CONSERVATIVE" (ROM metadata $7079: 10). It is the biggest value
     ///     <see cref="Difficulty" /> may have.
     /// </summary>
@@ -127,6 +160,18 @@ public sealed class GameSettings
     ///     silences the demo machine playing itself, while a real game still has sound.
     /// </summary>
     public bool AttractModeSoundEnabled { get; set; } = FactoryAttractModeSoundEnabled;
+
+    /// <summary>How loud the Berzerk speech plays (port only), from <see cref="MinimumVolume" /> to <see cref="MaxVolume" />.</summary>
+    public int BerzerkSpeechVolume { get; set; } = FactoryBerzerkSpeechVolume;
+
+    /// <summary>
+    ///     How loud the game's sound effects and music play (port only), from <see cref="MinimumVolume" /> to
+    ///     <see cref="MaxVolume" />.
+    /// </summary>
+    public int EffectsVolume { get; set; } = FactoryEffectsVolume;
+
+    /// <summary>How loud the GORF speech plays (port only), from <see cref="MinimumVolume" /> to <see cref="MaxVolume" />.</summary>
+    public int GorfSpeechVolume { get; set; } = FactoryGorfSpeechVolume;
 
     /// <summary>
     ///     Whether the arcade's mercy for a player losing lives early is given (port-only switch; see
@@ -185,6 +230,12 @@ public sealed class GameSettings
         AttractModeSoundEnabled = direction > 0;
     }
 
+    /// <summary>Moves BERZERK SPEECH VOLUME one step, clamped to its range.</summary>
+    public void BumpBerzerkSpeechVolume(int direction)
+    {
+        BerzerkSpeechVolume = GetSteppedVolume(BerzerkSpeechVolume, direction);
+    }
+
     /// <summary>Turns BOZO MODE on (right) or off (left).</summary>
     public void BumpBozoModeEnabled(int direction)
     {
@@ -203,6 +254,12 @@ public sealed class GameSettings
         Difficulty = Math.Clamp(Difficulty + direction, MinimumDifficulty, MaxDifficulty);
     }
 
+    /// <summary>Moves GAME EFFECTS VOLUME one step, clamped to its range.</summary>
+    public void BumpEffectsVolume(int direction)
+    {
+        EffectsVolume = GetSteppedVolume(EffectsVolume, direction);
+    }
+
     /// <summary>
     ///     Moves EXTRA MAN EVERY up (<paramref name="direction" /> 1) or down (-1) one stop of the ROM's
     ///     five-stop progression (0 → 20000 → 25000 → 30000 → 50000), stopping at the ends.
@@ -215,6 +272,12 @@ public sealed class GameSettings
         ExtraLifeEvery = ExtraLifeEveryValues[Math.Clamp(index + direction, 0, ExtraLifeEveryValues.Length - 1)];
     }
 
+    /// <summary>Moves GORF SPEECH VOLUME one step, clamped to its range.</summary>
+    public void BumpGorfSpeechVolume(int direction)
+    {
+        GorfSpeechVolume = GetSteppedVolume(GorfSpeechVolume, direction);
+    }
+
     /// <summary>Turns TANK SHELL BUG on (right) or off (left).</summary>
     public void BumpTankShellBug(int direction)
     {
@@ -225,6 +288,24 @@ public sealed class GameSettings
     public void BumpTurnsPerPlayer(int direction)
     {
         TurnsPerPlayer = Math.Clamp(TurnsPerPlayer + direction, MinTurnsPerPlayer, MaxTurnsPerPlayer);
+    }
+
+    /// <summary>BERZERK SPEECH VOLUME as a share of full volume, from 0 to 1.</summary>
+    public float GetBerzerkSpeechVolumeShare()
+    {
+        return GetVolumeShare(BerzerkSpeechVolume);
+    }
+
+    /// <summary>GAME EFFECTS VOLUME as a share of full volume, from 0 to 1.</summary>
+    public float GetEffectsVolumeShare()
+    {
+        return GetVolumeShare(EffectsVolume);
+    }
+
+    /// <summary>GORF SPEECH VOLUME as a share of full volume, from 0 to 1.</summary>
+    public float GetGorfSpeechVolumeShare()
+    {
+        return GetVolumeShare(GorfSpeechVolume);
     }
 
     /// <summary>The EXTRA MAN EVERY score in points, as the game compares scores (<c>0</c> = never).</summary>
@@ -253,6 +334,9 @@ public sealed class GameSettings
         TankShellBugEnabled = FactoryTankShellBugEnabled;
         BrainsChaseMikeyBugEnabled = FactoryBrainsChaseMikeyBugEnabled;
         BozoModeEnabled = FactoryBozoModeEnabled;
+        EffectsVolume = FactoryEffectsVolume;
+        BerzerkSpeechVolume = FactoryBerzerkSpeechVolume;
+        GorfSpeechVolume = FactoryGorfSpeechVolume;
     }
 
     /// <summary>Switches the game style from CLASSIC to EXTENDED, or back.</summary>
@@ -261,5 +345,15 @@ public sealed class GameSettings
         var isClassic = GameStyle == Level.Models.GameStyle.Classic;
         GameStyle = Level.Models.GameStyle.Classic;
         if (isClassic) GameStyle = Level.Models.GameStyle.Extended;
+    }
+
+    private static int GetSteppedVolume(int volume, int direction)
+    {
+        return Math.Clamp(volume + direction, MinimumVolume, MaxVolume);
+    }
+
+    private static float GetVolumeShare(int volume)
+    {
+        return (float)volume / MaxVolume;
     }
 }

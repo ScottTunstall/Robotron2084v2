@@ -5,28 +5,63 @@ using Xunit;
 
 namespace Robotron2084.Tests.Hud;
 
-/// <summary>The GAME ADJUSTMENT page's logic (notes §131): five rows, Left/Right to change, Enter to activate.</summary>
+/// <summary>The settings pages' logic (notes §131): Up/Down to select, Enter to edit, Left/Right to step a value.</summary>
 public sealed class SettingsMenuTests
 {
     [Fact]
-    public void ActivateDoesNothingOnAnActionRowThatStillReadsNo()
+    public void EnterDoesNothingOnAnActionRowThatStillReadsNo()
     {
         var settingsMenu = new SettingsMenu();
         var gameSettings = new GameSettings();
-        GoTo(settingsMenu, SettingsMenu.RestoreFactoryLine);
+        GoTo(settingsMenu, SettingsRow.RestoreFactory);
 
-        Assert.Equal(SettingsAction.None, settingsMenu.Activate(gameSettings));
+        Assert.Equal(SettingsAction.None, settingsMenu.Edit(gameSettings));
     }
 
-    [Fact]
-    public void ActivateDoesNothingOnAValueRow()
+    [Theory]
+    [InlineData(25, 30)]
+    [InlineData(50, 0)]
+    public void EnterMovesANumberOnAndGoesRoundAfterTheLast(int before, int after)
+    {
+        var settingsMenu = new SettingsMenu(SettingsPage.GameSettings);
+        var gameSettings = new GameSettings { ExtraLifeEvery = before };
+
+        Assert.Equal(SettingsAction.SettingChanged, settingsMenu.Edit(gameSettings));
+        Assert.Equal(after, gameSettings.ExtraLifeEvery);
+    }
+
+    [Theory]
+    [InlineData(SettingsRow.GameSettingsPage, SettingsAction.OpenGameSettings)]
+    [InlineData(SettingsRow.SoundSettingsPage, SettingsAction.OpenSoundSettings)]
+    public void EnterOnALinkOpensTheSubPage(SettingsRow row, SettingsAction action)
     {
         var settingsMenu = new SettingsMenu();
-        var gameSettings = new GameSettings { ExtraLifeEvery = 50, TurnsPerPlayer = 9, Difficulty = 9 };
+        GoTo(settingsMenu, row);
 
-        Assert.Equal(SettingsAction.None, settingsMenu.Activate(gameSettings));
-        Assert.Equal(50, gameSettings.ExtraLifeEvery);
-        Assert.Equal(9, gameSettings.Difficulty);
+        Assert.Equal(action, settingsMenu.Edit(new GameSettings()));
+    }
+
+    [Theory]
+    [InlineData(SettingsRow.EffectsVolume)]
+    [InlineData(SettingsRow.BerzerkSpeechVolume)]
+    [InlineData(SettingsRow.GorfSpeechVolume)]
+    public void LeftAndRightReduceAndIncreaseAVolumeWithinItsRange(SettingsRow row)
+    {
+        var settingsMenu = new SettingsMenu(SettingsPage.SoundSettings);
+        var gameSettings = new GameSettings { EffectsVolume = 5, BerzerkSpeechVolume = 5, GorfSpeechVolume = 5 };
+        GoTo(settingsMenu, row);
+
+        settingsMenu.Change(gameSettings, -1);
+        Assert.Equal("4", settingsMenu.GetValue(gameSettings, row));
+
+        for (var press = 0; press < 20; press++) settingsMenu.Change(gameSettings, -1);
+        Assert.Equal("0", settingsMenu.GetValue(gameSettings, row));
+
+        for (var press = 0; press < 20; press++) settingsMenu.Change(gameSettings, 1);
+        Assert.Equal("10", settingsMenu.GetValue(gameSettings, row));
+
+        Assert.Equal(SettingsAction.None, settingsMenu.Edit(gameSettings));
+        Assert.Equal("10", settingsMenu.GetValue(gameSettings, row));
     }
 
     [Fact]
@@ -34,15 +69,15 @@ public sealed class SettingsMenuTests
     {
         var settingsMenu = new SettingsMenu();
         var gameSettings = new GameSettings();
-        GoTo(settingsMenu, SettingsMenu.RestoreFactoryLine);
+        GoTo(settingsMenu, SettingsRow.RestoreFactory);
 
-        Assert.False(settingsMenu.IsArmed(settingsMenu.Line));
+        Assert.False(settingsMenu.IsArmed(settingsMenu.GetRow(settingsMenu.Line)));
 
         settingsMenu.Change(gameSettings, 1);
-        Assert.True(settingsMenu.IsArmed(settingsMenu.Line));
+        Assert.True(settingsMenu.IsArmed(settingsMenu.GetRow(settingsMenu.Line)));
 
         settingsMenu.Change(gameSettings, -1);
-        Assert.False(settingsMenu.IsArmed(settingsMenu.Line));
+        Assert.False(settingsMenu.IsArmed(settingsMenu.GetRow(settingsMenu.Line)));
     }
 
     [Fact]
@@ -50,17 +85,17 @@ public sealed class SettingsMenuTests
     {
         var settingsMenu = new SettingsMenu();
         var gameSettings = new GameSettings();
-        GoTo(settingsMenu, SettingsMenu.HighScoreResetLine);
+        GoTo(settingsMenu, SettingsRow.HighScoreReset);
         settingsMenu.Change(gameSettings, 1);
 
-        Assert.Equal(SettingsAction.ResetHighScores, settingsMenu.Activate(gameSettings));
-        Assert.False(settingsMenu.IsArmed(SettingsMenu.HighScoreResetLine));
+        Assert.Equal(SettingsAction.ResetHighScores, settingsMenu.Edit(gameSettings));
+        Assert.False(settingsMenu.IsArmed(SettingsRow.HighScoreReset));
     }
 
     [Fact]
     public void LeftAndRightStepTheHighlightedValue()
     {
-        var settingsMenu = new SettingsMenu();
+        var settingsMenu = new SettingsMenu(SettingsPage.GameSettings);
         var gameSettings = new GameSettings();
 
         settingsMenu.Change(gameSettings, 1);
@@ -78,17 +113,23 @@ public sealed class SettingsMenuTests
     [Fact]
     public void LeftAndRightTurnTheAttractSoundOffAndOn()
     {
-        var settingsMenu = new SettingsMenu();
+        var settingsMenu = new SettingsMenu(SettingsPage.SoundSettings);
         var gameSettings = new GameSettings();
-        GoTo(settingsMenu, SettingsMenu.AttractSoundLine);
+        GoTo(settingsMenu, SettingsRow.AttractSound);
 
-        Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, SettingsMenu.AttractSoundLine));
+        Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, SettingsRow.AttractSound));
 
         settingsMenu.Change(gameSettings, 1);
         Assert.True(gameSettings.AttractModeSoundEnabled);
-        Assert.Equal("ON", settingsMenu.GetValue(gameSettings, SettingsMenu.AttractSoundLine));
+        Assert.Equal("ON", settingsMenu.GetValue(gameSettings, SettingsRow.AttractSound));
 
         settingsMenu.Change(gameSettings, -1);
+        Assert.False(gameSettings.AttractModeSoundEnabled);
+
+        settingsMenu.Edit(gameSettings);
+        Assert.True(gameSettings.AttractModeSoundEnabled);
+
+        settingsMenu.Edit(gameSettings);
         Assert.False(gameSettings.AttractModeSoundEnabled);
     }
 
@@ -98,15 +139,15 @@ public sealed class SettingsMenuTests
         var settingsMenu = new SettingsMenu();
         var gameSettings = new GameSettings
         { ExtraLifeEvery = 0, TurnsPerPlayer = 20, Difficulty = 10, AttractModeSoundEnabled = true };
-        GoTo(settingsMenu, SettingsMenu.RestoreFactoryLine);
+        GoTo(settingsMenu, SettingsRow.RestoreFactory);
         settingsMenu.Change(gameSettings, 1);
 
-        Assert.Equal(SettingsAction.RestoreFactorySettings, settingsMenu.Activate(gameSettings));
+        Assert.Equal(SettingsAction.RestoreFactorySettings, settingsMenu.Edit(gameSettings));
         Assert.Equal(25, gameSettings.ExtraLifeEvery);
         Assert.Equal(3, gameSettings.TurnsPerPlayer);
         Assert.Equal(5, gameSettings.Difficulty);
         Assert.False(gameSettings.AttractModeSoundEnabled);
-        Assert.False(settingsMenu.IsArmed(SettingsMenu.RestoreFactoryLine));
+        Assert.False(settingsMenu.IsArmed(SettingsRow.RestoreFactory));
     }
 
     [Fact]
@@ -115,23 +156,23 @@ public sealed class SettingsMenuTests
         var gameSettings = new GameSettings();
         var settingsMenu = new SettingsMenu();
 
-        Assert.Equal("NO", settingsMenu.GetValue(gameSettings, SettingsMenu.RestoreFactoryLine));
-        Assert.Equal(string.Empty, settingsMenu.GetActionHint(SettingsMenu.RestoreFactoryLine));
+        Assert.Equal("NO", settingsMenu.GetValue(gameSettings, SettingsRow.RestoreFactory));
+        Assert.Equal(string.Empty, settingsMenu.GetActionHint(SettingsRow.RestoreFactory));
 
-        GoTo(settingsMenu, SettingsMenu.RestoreFactoryLine);
+        GoTo(settingsMenu, SettingsRow.RestoreFactory);
         settingsMenu.Change(gameSettings, 1);
 
-        Assert.Equal("YES", settingsMenu.GetValue(gameSettings, SettingsMenu.RestoreFactoryLine));
-        Assert.Equal("PRESS ENTER", settingsMenu.GetActionHint(SettingsMenu.RestoreFactoryLine));
+        Assert.Equal("YES", settingsMenu.GetValue(gameSettings, SettingsRow.RestoreFactory));
+        Assert.Equal("PRESS ENTER", settingsMenu.GetActionHint(SettingsRow.RestoreFactory));
     }
 
     [Theory]
-    [InlineData(SettingsMenu.TankShellBugLine)]
-    [InlineData(SettingsMenu.BrainsChaseMikeyBugLine)]
-    [InlineData(SettingsMenu.BozoModeLine)]
-    public void TheBugAndBozoRowsAreOnFromTheFactory_AndLeftTurnsThemOff(int line)
+    [InlineData(SettingsRow.TankShellBug)]
+    [InlineData(SettingsRow.BrainsChaseMikeyBug)]
+    [InlineData(SettingsRow.BozoMode)]
+    public void TheBugAndBozoRowsAreOnFromTheFactory_AndLeftTurnsThemOff(SettingsRow line)
     {
-        var settingsMenu = new SettingsMenu();
+        var settingsMenu = new SettingsMenu(SettingsPage.GameSettings);
         var gameSettings = new GameSettings();
         GoTo(settingsMenu, line);
 
@@ -149,6 +190,9 @@ public sealed class SettingsMenuTests
 
         settingsMenu.Change(gameSettings, 1);
         Assert.Equal("ON", settingsMenu.GetValue(gameSettings, line));
+
+        settingsMenu.Edit(gameSettings);
+        Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, line));
     }
 
     [Fact]
@@ -157,10 +201,10 @@ public sealed class SettingsMenuTests
         var settingsMenu = new SettingsMenu();
 
         settingsMenu.MoveUp();
-        Assert.Equal(SettingsMenu.HighScoreResetLine, settingsMenu.Line);
+        Assert.Equal(SettingsRow.HighScoreReset, settingsMenu.GetRow(settingsMenu.Line));
 
         settingsMenu.MoveDown();
-        Assert.Equal(SettingsMenu.ExtraLifeLine, settingsMenu.Line);
+        Assert.Equal(SettingsRow.GameSettingsPage, settingsMenu.GetRow(settingsMenu.Line));
     }
 
     [Theory]
@@ -172,7 +216,7 @@ public sealed class SettingsMenuTests
     public void TheDifficultyRowUsesTheRomsWordBands(int value, string note)
     {
         Assert.Equal(note,
-            SettingsMenu.GetNote(new GameSettings { Difficulty = value }, SettingsMenu.DifficultyLine));
+            SettingsMenu.GetNote(new GameSettings { Difficulty = value }, SettingsRow.Difficulty));
     }
 
     [Theory]
@@ -184,12 +228,12 @@ public sealed class SettingsMenuTests
         var gameSettings = new GameSettings { ExtraLifeEvery = value };
         var settingsMenu = new SettingsMenu();
 
-        Assert.Equal(text, settingsMenu.GetValue(gameSettings, SettingsMenu.ExtraLifeLine));
-        Assert.Equal(note, SettingsMenu.GetNote(gameSettings, SettingsMenu.ExtraLifeLine));
+        Assert.Equal(text, settingsMenu.GetValue(gameSettings, SettingsRow.ExtraLife));
+        Assert.Equal(note, SettingsMenu.GetNote(gameSettings, SettingsRow.ExtraLife));
     }
 
-    private static void GoTo(SettingsMenu settingsMenu, int line)
+    private static void GoTo(SettingsMenu settingsMenu, SettingsRow row)
     {
-        while (settingsMenu.Line != line) settingsMenu.MoveDown();
+        settingsMenu.MoveTo(row);
     }
 }

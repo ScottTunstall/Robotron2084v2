@@ -56,7 +56,7 @@ which is a row on the [main menu](docs/main-menu.md). Your choices are stored in
 **Screens and function keys:**
 
 - The [main menu](docs/main-menu.md) starts a game and chooses the game style.
-- `F5` opens the [settings](docs/settings.md), which are saved to `%LocalAppData%\Robotron2084\settings.ini`.
+- `F5` opens the [settings](docs/settings.md), which are saved to `%LocalAppData%\Robotron2084\gameSettings.ini`.
 - `F4` sound test and `F6` speech test play every sound or speech line one at a time
   (`Enter`, `Space`, `Right` or `Down` advance, `Left` or `Up` go back, `A` is auto-up).
 - `F10` opens the developer tools: the attract screens, [`DEFINE INPUTS`](docs/define-inputs.md), `GAME ADJUSTMENT`,

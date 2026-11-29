@@ -38,14 +38,20 @@ public static class SoundTuning
     /// </remarks>
     public const float BoardVolumeWhileSpeaking = 0.2f;
 
-    /// <summary>How loud the sound board plays, from 0 (silent) to 1 (as loud as the output allows).</summary>
+    /// <summary>
+    ///     How loud the sound board plays with GAME EFFECTS VOLUME at full, from 0 (silent) to 1 (as loud as the output
+    ///     allows).
+    /// </summary>
     public const float MasterVolume = 0.5f;
 
     /// <summary>
-    ///     How loud the speech plays, from 0 (silent) to 1 (as loud as the output allows). It is separate from the
-    ///     sound board's volume.
+    ///     How loud the speech plays with its volume setting at full, from 0 (silent) to 1 (as loud as the output allows).
+    ///     It is separate from the sound board's volume.
     /// </summary>
-    /// <remarks>Port only. As loud as it can be: even so, the speech is quieter than the board's loudest sounds.</remarks>
+    /// <remarks>
+    ///     Port only. As loud as it can be: even so, the speech is quieter than the board's loudest sounds at
+    ///     <see cref="MasterVolume" />.
+    /// </remarks>
     public const float SpeechVolume = 1f;
 
     /// <summary>

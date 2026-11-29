@@ -125,6 +125,41 @@ public sealed class GameSettingsStoreTests
     }
 
     [Fact]
+    public void TheSpeechIsLouderThanTheEffectsFromTheFactory_AndBothSpeakersMatch()
+    {
+        var factory = GameSettingsStore.Parse(["[game]"]);
+
+        Assert.True(factory.BerzerkSpeechVolume > factory.EffectsVolume);
+        Assert.Equal(factory.BerzerkSpeechVolume, factory.GorfSpeechVolume);
+    }
+
+    [Fact]
+    public void TheVolumesSurviveARoundTrip()
+    {
+        var gameSettings = new GameSettings { EffectsVolume = 0, BerzerkSpeechVolume = 7, GorfSpeechVolume = 2 };
+
+        var loaded = GameSettingsStore.Parse(GameSettingsStore.Write(gameSettings).Split('\n'));
+
+        Assert.Equal(0, loaded.EffectsVolume);
+        Assert.Equal(7, loaded.BerzerkSpeechVolume);
+        Assert.Equal(2, loaded.GorfSpeechVolume);
+    }
+
+    [Theory]
+    [InlineData("effectsvolume=-1")]
+    [InlineData("effectsvolume=11")]
+    [InlineData("berzerkvolume=11")]
+    [InlineData("gorfvolume=-1")]
+    public void AVolumeOutsideItsRangeIsIgnored(string line)
+    {
+        var loaded = GameSettingsStore.Parse(["[game]", line]);
+
+        Assert.Equal(GameSettings.FactoryEffectsVolume, loaded.EffectsVolume);
+        Assert.Equal(GameSettings.FactoryBerzerkSpeechVolume, loaded.BerzerkSpeechVolume);
+        Assert.Equal(GameSettings.FactoryGorfSpeechVolume, loaded.GorfSpeechVolume);
+    }
+
+    [Fact]
     public void UnknownKeysAndSectionsAreIgnored()
     {
         var loaded = GameSettingsStore.Parse(

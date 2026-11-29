@@ -2,7 +2,7 @@
 
 [Settings](../settings.md)
 
-Sets every setting on the page back to its factory value.
+Sets every setting, including those on the sub pages, back to its factory value.
 
 | | |
 |---|---|
@@ -22,6 +22,9 @@ This row works in two steps, as on the cabinet. Press `Right` to change it to **
 | [BOZO MODE](bozo-mode.md) | ON |
 | [BRAINS CHASE MIKEY BUG](brains-chase-mikey-bug.md) | ON |
 | [TANK SHELL BUG](tank-shell-bug.md) | ON |
+| [GAME EFFECTS VOLUME](volumes.md) | 3 |
+| [BERZERK SPEECH VOLUME](volumes.md) | 10 |
+| [GORF SPEECH VOLUME](volumes.md) | 10 |
 
 ## Not affected
 

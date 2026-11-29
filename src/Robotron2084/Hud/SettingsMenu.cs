@@ -4,100 +4,109 @@ using Robotron2084.Persistence;
 namespace Robotron2084.Hud;
 
 /// <summary>
-///     The GAME ADJUSTMENT page's logic, with no MonoGame in it (notes §131) — the same split the
-///     DEFINITIONS page uses (<see cref="DefineInputsMenu" />): the state draws and reads hardware, this
-///     decides what a keypress MEANS.
-///     The page is the arcade's own gameplay rows, in the arcade's order, plus the port's own sound row
-///     (its coin/pricing rows are not built):
-///     <list type="number">
+///     The logic of one settings page, with no MonoGame in it (notes §131) — the same split the DEFINITIONS page uses
+///     (<see cref="DefineInputsMenu" />): the state draws and reads hardware, this decides what a keypress MEANS.
+///     There are three pages (<see cref="SettingsPage" />):
+///     <list type="bullet">
 ///         <item>
-///             EXTRA MAN EVERY — the score that earns a spare life, stepping the ROM's own five stops
-///             (0, 20, 25, 30, 50 thousand);
+///             GAME ADJUSTMENT — the links to the two sub pages and the arcade's two action rows;
 ///         </item>
-///         <item>TURNS PER PLAYER — the lives a player starts with, 1-20;</item>
-///         <item>DIFFICULTY OF PLAY — 0-10;</item>
 ///         <item>
-///             ATTRACT MODE SOUND — port-only: whether the attract sequence (the demo machine playing
-///             itself) keeps its sound;
+///             GAME SETTINGS — the arcade's own gameplay rows, in the arcade's order (its coin/pricing rows are not
+///             built), then the port's BOZO MODE, BRAINS CHASE MIKEY BUG and TANK SHELL BUG, each switching one of the
+///             arcade's own behaviours on or off;
 ///         </item>
-///         <item>BOZO MODE — port-only: whether the arcade's mercy for a player losing lives early is given;</item>
-///         <item>BRAINS CHASE MIKEY BUG — port-only: whether every brain starts the wave chasing Mikey, as in the arcade;</item>
-///         <item>TANK SHELL BUG — port-only: whether a fizzled shell stays on the wave's shell count, as in the arcade;</item>
-///         <item>RESTORE FACTORY SETTINGS — an action row;</item>
-///         <item>HIGH SCORE TABLE RESET — an action row.</item>
+///         <item>
+///             SOUND SETTINGS — port only: the volumes of the game's effects, the Berzerk speech and the GORF speech, and
+///             ATTRACT MODE SOUND.
+///         </item>
 ///     </list>
-///     Up/Down move the cursor round the rows, Left/Right step the highlighted row's value, and the
-///     two action rows take the arcade's own two steps: Left/Right set them to NO or YES, then Enter
-///     performs them while they read YES (<c>YES ADVANCE TO ACTIVATE</c>).
-///     The descriptive words under each value are the ROM's own option lists (the metadata at $6FD5 and
-///     the strings it points at): "RECOMMENDED" is the stop the arcade's factory settings use.
+///     Up/Down move the cursor round the rows and Enter edits the highlighted one: it switches an ON/OFF row over, moves
+///     a number on to its next value (going round to the first after the last) and opens a sub page. Left/Right step a
+///     row's value down or up; they are the only way to change a volume. The two action rows take the arcade's own two
+///     steps: Left/Right set them to NO or YES, then Enter performs them while they read YES
+///     (<c>YES ADVANCE TO ACTIVATE</c>).
+///     The descriptive words beside each value are the ROM's own option lists (the metadata at $6FD5 and the strings it
+///     points at): "RECOMMENDED" is the stop the arcade's factory settings use.
 /// </summary>
 public sealed class SettingsMenu
 {
-    /// <summary>ATTRACT MODE SOUND — port-only: whether the attract sequence makes its noises.</summary>
-    public const int AttractSoundLine = 3;
+    private static readonly SettingsRow[] GameAdjustmentRows =
+    [
+        SettingsRow.GameSettingsPage, SettingsRow.SoundSettingsPage, SettingsRow.RestoreFactory,
+        SettingsRow.HighScoreReset
+    ];
 
-    /// <summary>BOZO MODE — port-only: whether the arcade's mercy for a losing player is given.</summary>
-    public const int BozoModeLine = 4;
+    private static readonly SettingsRow[] GameSettingsRows =
+    [
+        SettingsRow.ExtraLife, SettingsRow.Turns, SettingsRow.Difficulty, SettingsRow.BozoMode,
+        SettingsRow.BrainsChaseMikeyBug, SettingsRow.TankShellBug
+    ];
 
-    /// <summary>BRAINS CHASE MIKEY BUG — port-only: whether the arcade's brain target bug is kept.</summary>
-    public const int BrainsChaseMikeyBugLine = 5;
+    private static readonly SettingsRow[] SoundSettingsRows =
+    [
+        SettingsRow.EffectsVolume, SettingsRow.BerzerkSpeechVolume, SettingsRow.GorfSpeechVolume,
+        SettingsRow.AttractSound
+    ];
 
-    /// <summary>DIFFICULTY OF PLAY — the wave-table adjustment.</summary>
-    public const int DifficultyLine = 2;
+    /// <summary>The action rows that read YES.</summary>
+    private readonly HashSet<SettingsRow> _armedRows = [];
 
-    /// <summary>EXTRA MAN EVERY — the first row, as on the cabinet.</summary>
-    public const int ExtraLifeLine = 0;
+    private readonly SettingsRow[] _rows;
 
-    /// <summary>HIGH SCORE TABLE RESET — an action row.</summary>
-    public const int HighScoreResetLine = 8;
+    /// <summary>Makes a page's menu with the cursor on its first row.</summary>
+    /// <param name="page">The page.</param>
+    public SettingsMenu(SettingsPage page = SettingsPage.GameAdjustment)
+    {
+        Page = page;
+        _rows = page switch
+        {
+            SettingsPage.GameAdjustment => GameAdjustmentRows,
+            SettingsPage.GameSettings => GameSettingsRows,
+            SettingsPage.SoundSettings => SoundSettingsRows,
+            _ => throw new ArgumentOutOfRangeException(nameof(page), page, null)
+        };
+    }
 
-    /// <summary>Every line on the page. It is the size of <see cref="_armedLines" />.</summary>
-    public const int LineCount = 9;
-
-    /// <summary>RESTORE FACTORY SETTINGS — an action row.</summary>
-    public const int RestoreFactoryLine = 7;
-
-    /// <summary>TANK SHELL BUG — port-only: whether the arcade's shell count bug is kept.</summary>
-    public const int TankShellBugLine = 6;
-
-    /// <summary>TURNS PER PLAYER — how many lives a player starts with.</summary>
-    public const int TurnsLine = 1;
-
-    /// <summary>The YES/NO state of each action row.</summary>
-    private readonly bool[] _armedLines = new bool[LineCount];
-
-    /// <summary>The highlighted line, 0 to <see cref="LineCount" /> − 1.</summary>
+    /// <summary>The highlighted line, 0 to <see cref="GetLineCount" /> − 1.</summary>
     public int Line { get; private set; }
 
-    /// <summary>The row's name, in the arcade's own words (the ON/OFF rows are the port's own).</summary>
-    public static string GetLabel(int line)
+    /// <summary>The page this menu is for.</summary>
+    public SettingsPage Page { get; }
+
+    /// <summary>The row's name, in the arcade's own words (the port's rows are named in the same way).</summary>
+    public static string GetLabel(SettingsRow row)
     {
-        return line switch
+        return row switch
         {
-            ExtraLifeLine => "EXTRA MAN EVERY",
-            TurnsLine => "TURNS PER PLAYER",
-            DifficultyLine => "DIFFICULTY OF PLAY",
-            AttractSoundLine => "ATTRACT MODE SOUND",
-            TankShellBugLine => "TANK SHELL BUG",
-            BrainsChaseMikeyBugLine => "BRAINS CHASE MIKEY BUG",
-            BozoModeLine => "BOZO MODE",
-            RestoreFactoryLine => "RESTORE FACTORY SETTINGS",
-            HighScoreResetLine => "HIGH SCORE TABLE RESET",
-            _ => throw new ArgumentOutOfRangeException(nameof(line), line, null)
+            SettingsRow.ExtraLife => "EXTRA MAN EVERY",
+            SettingsRow.Turns => "TURNS PER PLAYER",
+            SettingsRow.Difficulty => "DIFFICULTY OF PLAY",
+            SettingsRow.AttractSound => "ATTRACT MODE SOUND",
+            SettingsRow.GameSettingsPage => "GAME SETTINGS",
+            SettingsRow.SoundSettingsPage => "SOUND SETTINGS",
+            SettingsRow.RestoreFactory => "RESTORE FACTORY SETTINGS",
+            SettingsRow.HighScoreReset => "HIGH SCORE TABLE RESET",
+            SettingsRow.BozoMode => "BOZO MODE",
+            SettingsRow.BrainsChaseMikeyBug => "BRAINS CHASE MIKEY BUG",
+            SettingsRow.TankShellBug => "TANK SHELL BUG",
+            SettingsRow.EffectsVolume => "GAME EFFECTS VOLUME",
+            SettingsRow.BerzerkSpeechVolume => "BERZERK SPEECH VOLUME",
+            SettingsRow.GorfSpeechVolume => "GORF SPEECH VOLUME",
+            _ => throw new ArgumentOutOfRangeException(nameof(row), row, null)
         };
     }
 
     /// <summary>
-    ///     The descriptive word under a value — the ROM's own option lists at $7041 (EXTRA MAN EVERY),
+    ///     The descriptive word beside a value — the ROM's own option lists at $7041 (EXTRA MAN EVERY),
     ///     $704C (TURNS PER PLAYER) and $7079 (DIFFICULTY OF PLAY). Empty where the arcade prints nothing.
     ///     The port's bug and Bozo rows borrow "RECOMMENDED" for ON, which is the arcade as it shipped.
     /// </summary>
-    public static string GetNote(GameSettings gameSettings, int line)
+    public static string GetNote(GameSettings gameSettings, SettingsRow row)
     {
-        return line switch
+        return row switch
         {
-            ExtraLifeLine => gameSettings.ExtraLifeEvery switch
+            SettingsRow.ExtraLife => gameSettings.ExtraLifeEvery switch
             {
                 < 20 => "NO EXTRA MEN",
                 < 25 => "LIBERAL",
@@ -105,7 +114,7 @@ public sealed class SettingsMenu
                 < 50 => "CONSERVATIVE",
                 _ => "EXTRA CONSERVATIVE"
             },
-            TurnsLine => gameSettings.TurnsPerPlayer switch
+            SettingsRow.Turns => gameSettings.TurnsPerPlayer switch
             {
                 < 2 => string.Empty,
                 < 3 => "HIGH VOLUME ARCADES",
@@ -113,7 +122,7 @@ public sealed class SettingsMenu
                 < 5 => "FOR WEAKER PLAYERS",
                 _ => string.Empty
             },
-            DifficultyLine => gameSettings.Difficulty switch
+            SettingsRow.Difficulty => gameSettings.Difficulty switch
             {
                 < 3 => "EXTRA LIBERAL",
                 < 5 => "LIBERAL",
@@ -121,125 +130,141 @@ public sealed class SettingsMenu
                 < 8 => "CONSERVATIVE",
                 _ => "EXTRA CONSERVATIVE"
             },
-            TankShellBugLine => GetArcadeNote(gameSettings.TankShellBugEnabled),
-            BrainsChaseMikeyBugLine => GetArcadeNote(gameSettings.BrainsChaseMikeyBugEnabled),
-            BozoModeLine => GetArcadeNote(gameSettings.BozoModeEnabled),
+            SettingsRow.TankShellBug => GetArcadeNote(gameSettings.TankShellBugEnabled),
+            SettingsRow.BrainsChaseMikeyBug => GetArcadeNote(gameSettings.BrainsChaseMikeyBugEnabled),
+            SettingsRow.BozoMode => GetArcadeNote(gameSettings.BozoModeEnabled),
             _ => string.Empty
         };
     }
 
     /// <summary>True for the rows that perform something rather than hold a value.</summary>
-    public static bool IsActionLine(int line)
+    public static bool IsActionRow(SettingsRow row)
     {
-        return line is RestoreFactoryLine or HighScoreResetLine;
+        return row is SettingsRow.RestoreFactory or SettingsRow.HighScoreReset;
     }
 
     /// <summary>
-    ///     Enter on the highlighted line: performs an action row that reads YES, and does nothing
-    ///     otherwise (the arcade's "advance to activate").
-    /// </summary>
-    public SettingsAction Activate(GameSettings gameSettings)
-    {
-        if (!IsActionLine(Line) || !_armedLines[Line]) return SettingsAction.None;
-
-        _armedLines[Line] = false;
-
-        if (Line == RestoreFactoryLine)
-        {
-            gameSettings.ResetToFactory();
-            return SettingsAction.RestoreFactorySettings;
-        }
-
-        return SettingsAction.ResetHighScores;
-    }
-
-    /// <summary>
-    ///     Left (<paramref name="direction" /> −1) or right (+1) on the highlighted line: a value row
-    ///     steps to the next stop, an action row is set to NO (left) or YES (right).
+    ///     Left (<paramref name="direction" /> −1) or right (+1) on the highlighted row: a value row steps to the next
+    ///     stop, an action row is set to NO (left) or YES (right), and a link to a sub page stays as it is.
     /// </summary>
     public void Change(GameSettings gameSettings, int direction)
     {
-        switch (Line)
+        var row = GetRow(Line);
+        switch (row)
         {
-            case ExtraLifeLine:
+            case SettingsRow.ExtraLife:
                 gameSettings.BumpExtraLifeEvery(direction);
                 break;
 
-            case TurnsLine:
+            case SettingsRow.Turns:
                 gameSettings.BumpTurnsPerPlayer(direction);
                 break;
 
-            case DifficultyLine:
+            case SettingsRow.Difficulty:
                 gameSettings.BumpDifficulty(direction);
                 break;
 
-            case AttractSoundLine:
-                gameSettings.BumpAttractModeSound(direction);
-                break;
-
-            case TankShellBugLine:
-                gameSettings.BumpTankShellBug(direction);
-                break;
-
-            case BrainsChaseMikeyBugLine:
-                gameSettings.BumpBrainsChaseMikeyBug(direction);
-                break;
-
-            case BozoModeLine:
-                gameSettings.BumpBozoModeEnabled(direction);
+            case SettingsRow.RestoreFactory:
+            case SettingsRow.HighScoreReset:
+                SetArmed(row, direction > 0);
                 break;
 
             default:
-                _armedLines[Line] = direction > 0;
+                ChangeSwitch(gameSettings, row, direction);
+                ChangeVolume(gameSettings, row, direction);
                 break;
         }
     }
 
-    /// <summary>The hint under an action row once it has been set to YES.</summary>
-    public string GetActionHint(int line)
+    /// <summary>
+    ///     Enter on the highlighted row: edits its value, asks for a sub page to be opened, or performs an action row
+    ///     that reads YES (the arcade's "advance to activate"). It does nothing on a volume row.
+    /// </summary>
+    /// <returns>What the screen is to do.</returns>
+    public SettingsAction Edit(GameSettings gameSettings)
     {
-        var isArmedActionLine = IsActionLine(line) && _armedLines[line];
-        if (isArmedActionLine) return "PRESS ENTER";
+        return GetRow(Line) switch
+        {
+            SettingsRow.GameSettingsPage => SettingsAction.OpenGameSettings,
+            SettingsRow.SoundSettingsPage => SettingsAction.OpenSoundSettings,
+            SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => Activate(gameSettings),
+            SettingsRow.EffectsVolume or SettingsRow.BerzerkSpeechVolume or SettingsRow.GorfSpeechVolume =>
+                SettingsAction.None,
+            _ => EditValue(gameSettings)
+        };
+    }
+
+    /// <summary>The hint beside an action row once it has been set to YES.</summary>
+    public string GetActionHint(SettingsRow row)
+    {
+        if (IsArmed(row)) return "PRESS ENTER";
 
         return string.Empty;
     }
 
-    /// <summary>The row's value: the setting itself, ON/OFF for the port's own rows, or NO/YES on an action row.</summary>
-    public string GetValue(GameSettings gameSettings, int line)
+    /// <summary>The number of rows on the page.</summary>
+    public int GetLineCount()
     {
-        return line switch
+        return _rows.Length;
+    }
+
+    /// <summary>The row on a line of the page.</summary>
+    /// <param name="line">The line, from 0.</param>
+    public SettingsRow GetRow(int line)
+    {
+        return _rows[line];
+    }
+
+    /// <summary>
+    ///     The row's value: the setting itself, ON/OFF for a switch, NO/YES on an action row, and nothing on a link to a
+    ///     sub page.
+    /// </summary>
+    public string GetValue(GameSettings gameSettings, SettingsRow row)
+    {
+        return row switch
         {
-            ExtraLifeLine => gameSettings.GetExtraLifeEveryPoints().ToString(),
-            TurnsLine => gameSettings.TurnsPerPlayer.ToString(),
-            DifficultyLine => gameSettings.Difficulty.ToString(),
-            AttractSoundLine => GetOnOff(gameSettings.AttractModeSoundEnabled),
-            TankShellBugLine => GetOnOff(gameSettings.TankShellBugEnabled),
-            BrainsChaseMikeyBugLine => GetOnOff(gameSettings.BrainsChaseMikeyBugEnabled),
-            BozoModeLine => GetOnOff(gameSettings.BozoModeEnabled),
-            _ => GetYesNo(_armedLines[line])
+            SettingsRow.ExtraLife => gameSettings.GetExtraLifeEveryPoints().ToString(),
+            SettingsRow.Turns => gameSettings.TurnsPerPlayer.ToString(),
+            SettingsRow.Difficulty => gameSettings.Difficulty.ToString(),
+            SettingsRow.AttractSound => GetOnOff(gameSettings.AttractModeSoundEnabled),
+            SettingsRow.TankShellBug => GetOnOff(gameSettings.TankShellBugEnabled),
+            SettingsRow.BrainsChaseMikeyBug => GetOnOff(gameSettings.BrainsChaseMikeyBugEnabled),
+            SettingsRow.BozoMode => GetOnOff(gameSettings.BozoModeEnabled),
+            SettingsRow.EffectsVolume => gameSettings.EffectsVolume.ToString(),
+            SettingsRow.BerzerkSpeechVolume => gameSettings.BerzerkSpeechVolume.ToString(),
+            SettingsRow.GorfSpeechVolume => gameSettings.GorfSpeechVolume.ToString(),
+            SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => GetYesNo(IsArmed(row)),
+            _ => string.Empty
         };
     }
 
     /// <summary>True once an action row has been set to YES (Enter will perform it).</summary>
-    public bool IsArmed(int line)
+    public bool IsArmed(SettingsRow row)
     {
-        return _armedLines[line];
+        return _armedRows.Contains(row);
     }
 
     /// <summary>Scrolls the highlight down one line, wrapping round the page.</summary>
     public void MoveDown()
     {
-        var isOnLastLine = Line == LineCount - 1;
-        if (isOnLastLine) Line = 0;
-        else Line++;
+        Line = (Line + 1) % _rows.Length;
+    }
+
+    /// <summary>Puts the highlight on a row of this page.</summary>
+    /// <param name="row">The row.</param>
+    /// <exception cref="ArgumentException">The row is not on this page.</exception>
+    public void MoveTo(SettingsRow row)
+    {
+        var line = Array.IndexOf(_rows, row);
+        if (line < 0) throw new ArgumentException($"The row {row} is not on the page {Page}.", nameof(row));
+
+        Line = line;
     }
 
     /// <summary>Scrolls the highlight up one line, wrapping round the page.</summary>
     public void MoveUp()
     {
-        var isOnFirstLine = Line == 0;
-        if (isOnFirstLine) Line = LineCount - 1;
-        else Line--;
+        Line = (Line + _rows.Length - 1) % _rows.Length;
     }
 
     /// <summary>The word beside a row that is ON in the arcade: "RECOMMENDED" while it is on.</summary>
@@ -258,5 +283,90 @@ public sealed class SettingsMenu
     private static string GetYesNo(bool isYes)
     {
         return isYes ? "YES" : "NO";
+    }
+
+    /// <summary>Performs the highlighted action row if it reads YES, and does nothing otherwise.</summary>
+    private SettingsAction Activate(GameSettings gameSettings)
+    {
+        var row = GetRow(Line);
+        if (!_armedRows.Remove(row)) return SettingsAction.None;
+
+        if (row == SettingsRow.HighScoreReset) return SettingsAction.ResetHighScores;
+
+        gameSettings.ResetToFactory();
+        return SettingsAction.RestoreFactorySettings;
+    }
+
+    /// <summary>
+    ///     Moves the highlighted value on one stop. A value that cannot go any higher goes back to its lowest, which
+    ///     for an ON/OFF row means that it switches over.
+    /// </summary>
+    private SettingsAction EditValue(GameSettings gameSettings)
+    {
+        var row = GetRow(Line);
+        var valueBefore = GetValue(gameSettings, row);
+        Change(gameSettings, 1);
+        if (GetValue(gameSettings, row) == valueBefore) StepToLowest(gameSettings, row);
+
+        return SettingsAction.SettingChanged;
+    }
+
+    /// <summary>Turns an ON/OFF row on or off. Any other row is left as it is.</summary>
+    private static void ChangeSwitch(GameSettings gameSettings, SettingsRow row, int direction)
+    {
+        switch (row)
+        {
+            case SettingsRow.AttractSound:
+                gameSettings.BumpAttractModeSound(direction);
+                break;
+
+            case SettingsRow.TankShellBug:
+                gameSettings.BumpTankShellBug(direction);
+                break;
+
+            case SettingsRow.BrainsChaseMikeyBug:
+                gameSettings.BumpBrainsChaseMikeyBug(direction);
+                break;
+
+            case SettingsRow.BozoMode:
+                gameSettings.BumpBozoModeEnabled(direction);
+                break;
+        }
+    }
+
+    /// <summary>Steps a volume row. Any other row is left as it is.</summary>
+    private static void ChangeVolume(GameSettings gameSettings, SettingsRow row, int direction)
+    {
+        switch (row)
+        {
+            case SettingsRow.EffectsVolume:
+                gameSettings.BumpEffectsVolume(direction);
+                break;
+
+            case SettingsRow.BerzerkSpeechVolume:
+                gameSettings.BumpBerzerkSpeechVolume(direction);
+                break;
+
+            case SettingsRow.GorfSpeechVolume:
+                gameSettings.BumpGorfSpeechVolume(direction);
+                break;
+        }
+    }
+
+    private void SetArmed(SettingsRow row, bool isArmed)
+    {
+        if (isArmed) _armedRows.Add(row);
+        else _armedRows.Remove(row);
+    }
+
+    /// <summary>Steps the highlighted row down until it stops changing.</summary>
+    private void StepToLowest(GameSettings gameSettings, SettingsRow row)
+    {
+        string valueBefore;
+        do
+        {
+            valueBefore = GetValue(gameSettings, row);
+            Change(gameSettings, -1);
+        } while (GetValue(gameSettings, row) != valueBefore);
     }
 }

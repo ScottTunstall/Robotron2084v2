@@ -14,31 +14,28 @@ using Robotron2084.States.Models;
 namespace Robotron2084.States.Menus;
 
 /// <summary>
-///     The GAME ADJUSTMENT page (notes §131) — the cabinet's service-mode settings, opened from
-///     the menu page or the DEVELOPER TOOLS page and closed with F10, which goes back to the DEVELOPER TOOLS page that leads
-///     to every service page.
-///     It is the same page the arcade's own GAME ADJUSTMENT screen is: a left column of setting names
-///     with their values in a second column, the page's own "->" cursor at the left of the line the
-///     cursor is on, and the instructions under the list (notes §108) — WHITE for the heading, the
-///     instructions and the descriptive words, GREEN for the settings themselves.
-///     Only the arcade's gameplay rows are built (its coin/pricing rows are not): EXTRA MAN EVERY,
-///     TURNS PER PLAYER, DIFFICULTY OF PLAY, RESTORE FACTORY SETTINGS and HIGH SCORE TABLE RESET — plus
-///     the port's own ATTRACT MODE SOUND row, which keeps the attract sequence's sounds (the demo machine
-///     playing itself) controllable from this page, and its TANK SHELL BUG, BRAINS CHASE MIKEY BUG and
-///     BOZO MODE rows, which switch three of the arcade's own behaviours off.
-///     Every change is written straight to <c>settings.ini</c>, so the settings are there the next time
-///     the game starts whatever happens next.
+///     The GAME ADJUSTMENT page (notes §131) and its sub pages, GAME SETTINGS and SOUND SETTINGS — the cabinet's
+///     service-mode settings, opened from the menu page or the DEVELOPER TOOLS page. F10 closes the GAME ADJUSTMENT
+///     page to the DEVELOPER TOOLS page that leads to every service page, and closes a sub page back to GAME ADJUSTMENT.
+///     Each page is laid out as the arcade's own GAME ADJUSTMENT screen is: a left column of setting names with their
+///     values in a second column, the page's own "->" cursor at the left of the line the cursor is on, and the
+///     instructions under the list (notes §108) — WHITE for the heading, the instructions and the descriptive words,
+///     GREEN for the settings themselves. What the rows are and what the keys do to them is decided by
+///     <see cref="SettingsMenu" />.
+///     Every change is written straight to <c>gameSettings.ini</c>, so the settings are there the next time the game
+///     starts whatever happens next.
 /// </summary>
 public sealed class SettingsState : IGameState
 {
-    private const string ActivateLine = "ENTER - ACTIVATE A ROW THAT READS YES";
-    private const string ChooseLine = "UP DOWN - SELECT A SETTING   LEFT RIGHT - CHANGE IT";
+    private const string ChangeLine = "LEFT RIGHT - CHANGE IT";
+    private const string ChooseLine = "UP DOWN - SELECT A SETTING   ENTER - EDIT IT";
 
     // The cursor sits just left of the label column, exactly where the arcade's GAME ADJUSTMENT page
     // prints its cursor (column $0C), and it is that page's own cursor glyph — the small font's "->".
     private const int CursorColumn = 57;
 
-    private const string ExitLine = "F10 - DEVELOPER TOOLS";
+    private const string ExitToDeveloperToolsLine = "F10 - DEVELOPER TOOLS";
+    private const string ExitToGameAdjustmentLine = "F10 - GAME ADJUSTMENT";
     private const int ExitRow = 342;
     private const int FirstLineRow = 76;
 
@@ -63,9 +60,9 @@ public sealed class SettingsState : IGameState
 
     private const int SecondInstructionRow = 312;
 
-    private const string Title = "GAME ADJUSTMENT";
     private const int TitleRow = 12;
     private const int ValueColumn = 340;
+    private const string VolumeLine = "LEFT RIGHT - REDUCE OR INCREASE THE VOLUME";
 
     /// <summary>
     ///     The two entries this page draws with STATICALLY, written on entry. The selected line's label
@@ -79,12 +76,19 @@ public sealed class SettingsState : IGameState
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
     private readonly HighScoreStore _highScoreStore;
-    private readonly SettingsMenu _settingsMenu = new();
+    private readonly SettingsMenu _settingsMenu;
     private readonly TextureSet _textureSet;
     private InputSnapshot _previousSnapshot;
 
+    /// <summary>Opens the GAME ADJUSTMENT page.</summary>
     public SettingsState(GameStateParams gameStateParams, GameSettingsStore gameSettingsStore)
+        : this(gameStateParams, gameSettingsStore, new SettingsMenu())
     {
+    }
+
+    private SettingsState(GameStateParams gameStateParams, GameSettingsStore gameSettingsStore, SettingsMenu settingsMenu)
+    {
+        _settingsMenu = settingsMenu;
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _gameSettings = gameStateParams.GameSettings;
@@ -98,14 +102,12 @@ public sealed class SettingsState : IGameState
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
-        DrawHeading(spriteBatch, Title, TitleRow);
+        DrawHeading(spriteBatch, GetTitle(), TitleRow);
 
-        for (var line = 0; line < SettingsMenu.LineCount; line++)
+        for (var line = 0; line < _settingsMenu.GetLineCount(); line++)
             DrawLine(spriteBatch, line, FirstLineRow + line * LineStep);
 
-        DrawInstruction(spriteBatch, ChooseLine, InstructionsRow);
-        DrawInstruction(spriteBatch, ActivateLine, SecondInstructionRow);
-        DrawInstruction(spriteBatch, ExitLine, ExitRow);
+        DrawInstructions(spriteBatch);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
@@ -122,22 +124,29 @@ public sealed class SettingsState : IGameState
 
         if (WasPressed(now, Keys.Right, Buttons.DPadRight)) Change(1);
 
-        if (WasPressed(now, Keys.Enter, Buttons.A)) Activate();
+        // Alt+Enter is the full-screen key, so Enter with Alt held edits nothing.
+        var isAltHeld = now.KeyboardState.IsKeyDown(Keys.LeftAlt) || now.KeyboardState.IsKeyDown(Keys.RightAlt);
+        if (WasPressed(now, Keys.Enter, Buttons.A) && !isAltHeld) Edit(gameStateManager);
 
-        if (WasKeyboardPressed(now, Keys.F10))
-        {
-            _gameSettingsStore.Save(_gameSettings);
-            gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, null, _gameSettingsStore));
-        }
+        if (WasKeyboardPressed(now, Keys.F10)) Close(gameStateManager);
 
         _previousSnapshot = now;
     }
 
-    /// <summary>Performs the highlighted action row, if it reads YES.</summary>
-    private void Activate()
+    /// <summary>Edits the highlighted row and does what that asks for.</summary>
+    private void Edit(GameStateManager gameStateManager)
     {
-        switch (_settingsMenu.Activate(_gameSettings))
+        switch (_settingsMenu.Edit(_gameSettings))
         {
+            case SettingsAction.OpenGameSettings:
+                OpenPage(gameStateManager, new SettingsMenu(SettingsPage.GameSettings));
+                break;
+
+            case SettingsAction.OpenSoundSettings:
+                OpenPage(gameStateManager, new SettingsMenu(SettingsPage.SoundSettings));
+                break;
+
+            case SettingsAction.SettingChanged:
             case SettingsAction.RestoreFactorySettings:
                 _gameSettingsStore.Save(_gameSettings);
                 break;
@@ -146,6 +155,53 @@ public sealed class SettingsState : IGameState
                 _highScoreStore.Save(HighScoreTable.CreateWithFactoryScores());
                 break;
         }
+    }
+
+    /// <summary>
+    ///     Saves, then leaves the page: a sub page goes back to GAME ADJUSTMENT, with the cursor on the line that opened
+    ///     it, and GAME ADJUSTMENT goes to DEVELOPER TOOLS.
+    /// </summary>
+    private void Close(GameStateManager gameStateManager)
+    {
+        _gameSettingsStore.Save(_gameSettings);
+        if (_settingsMenu.Page == SettingsPage.GameAdjustment)
+        {
+            gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, null, _gameSettingsStore));
+            return;
+        }
+
+        var linkRow = SettingsRow.SoundSettingsPage;
+        if (_settingsMenu.Page == SettingsPage.GameSettings) linkRow = SettingsRow.GameSettingsPage;
+
+        SettingsMenu gameAdjustmentMenu = new();
+        gameAdjustmentMenu.MoveTo(linkRow);
+        OpenPage(gameStateManager, gameAdjustmentMenu);
+    }
+
+    private void OpenPage(GameStateManager gameStateManager, SettingsMenu settingsMenu)
+    {
+        gameStateManager.TransitionTo(new SettingsState(_gameStateParams, _gameSettingsStore, settingsMenu));
+    }
+
+    private string GetTitle()
+    {
+        return _settingsMenu.Page switch
+        {
+            SettingsPage.GameSettings => "GAME SETTINGS",
+            SettingsPage.SoundSettings => "SOUND SETTINGS",
+            _ => "GAME ADJUSTMENT"
+        };
+    }
+
+    /// <summary>The page's instruction lines: what the keys do on this page, and where F10 goes.</summary>
+    private void DrawInstructions(SpriteBatch spriteBatch)
+    {
+        var isSoundPage = _settingsMenu.Page == SettingsPage.SoundSettings;
+        DrawInstruction(spriteBatch, ChooseLine, InstructionsRow);
+        DrawInstruction(spriteBatch, isSoundPage ? VolumeLine : ChangeLine, SecondInstructionRow);
+
+        var isGameAdjustmentPage = _settingsMenu.Page == SettingsPage.GameAdjustment;
+        DrawInstruction(spriteBatch, isGameAdjustmentPage ? ExitToDeveloperToolsLine : ExitToGameAdjustmentLine, ExitRow);
     }
 
     /// <summary>Steps the highlighted row, writing the change straight to the file.</summary>
@@ -188,12 +244,15 @@ public sealed class SettingsState : IGameState
         var labelPaletteIndex = InputPaletteIndex;
         if (_settingsMenu.Line == line) labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
 
-        DrawText(spriteBatch, SettingsMenu.GetLabel(line), LabelColumn, y, labelPaletteIndex);
-        DrawText(spriteBatch, _settingsMenu.GetValue(_gameSettings, line), ValueColumn, y, InputPaletteIndex);
+        var row = _settingsMenu.GetRow(line);
+        DrawText(spriteBatch, SettingsMenu.GetLabel(row), LabelColumn, y, labelPaletteIndex);
+
+        var value = _settingsMenu.GetValue(_gameSettings, row);
+        if (value.Length > 0) DrawText(spriteBatch, value, ValueColumn, y, InputPaletteIndex);
 
         string note;
-        if (SettingsMenu.IsActionLine(line)) note = _settingsMenu.GetActionHint(line);
-        else note = SettingsMenu.GetNote(_gameSettings, line);
+        if (SettingsMenu.IsActionRow(row)) note = _settingsMenu.GetActionHint(row);
+        else note = SettingsMenu.GetNote(_gameSettings, row);
 
         if (note.Length > 0) DrawText(spriteBatch, note, NoteColumn, y, HeadingPaletteIndex);
     }

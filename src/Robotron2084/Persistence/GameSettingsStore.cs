@@ -16,6 +16,9 @@ namespace Robotron2084.Persistence;
 /// tankshellbug=1
 /// brainschasemikeybug=1
 /// bozomode=1
+/// effectsvolume=3
+/// berzerkvolume=10
+/// gorfvolume=10
 /// </code>
 ///     A missing file yields the factory settings — the same "a fresh cabinet comes up with its
 ///     defaults" rule the other stores follow. A value outside the arcade's own range (or, for
@@ -95,11 +98,12 @@ public sealed class GameSettingsStore
     {
         var text = new StringBuilder();
         text.AppendLine("; Robotron 2084 (port) game gameSettings - see notes section 131.");
-        text.AppendLine("; Edit by hand, or choose SETTINGS on the menu page and use the GAME ADJUSTMENT page.");
+        text.AppendLine("; Edit by hand, or choose SETTINGS on the menu page and use the GAME ADJUSTMENT pages.");
         text.AppendLine("; Difficulty 0-10 (5 recommended), turns per player 1-20 (3 recommended), and");
         text.AppendLine("; extramanevery in thousands of points: 0, 20, 25, 30 or 50. attractsound is 1 or 0.");
         text.AppendLine("; tankshellbug, brainschasemikeybug and bozomode are 1 (as the arcade) or 0.");
         text.AppendLine("; gamestyle is 0 for CLASSIC (the arcade's game) or 1 for EXTENDED, as chosen on the menu page.");
+        text.AppendLine("; effectsvolume, berzerkvolume and gorfvolume are 0 (silent) to 10.");
         text.AppendLine();
         text.AppendLine($"[{Section}]");
         text.AppendLine($"extramanevery={gameSettings.ExtraLifeEvery}");
@@ -109,6 +113,9 @@ public sealed class GameSettingsStore
         text.AppendLine($"tankshellbug={GetFlag(gameSettings.TankShellBugEnabled)}");
         text.AppendLine($"brainschasemikeybug={GetFlag(gameSettings.BrainsChaseMikeyBugEnabled)}");
         text.AppendLine($"bozomode={GetFlag(gameSettings.BozoModeEnabled)}");
+        text.AppendLine($"effectsvolume={gameSettings.EffectsVolume}");
+        text.AppendLine($"berzerkvolume={gameSettings.BerzerkSpeechVolume}");
+        text.AppendLine($"gorfvolume={gameSettings.GorfSpeechVolume}");
         text.AppendLine($"gamestyle={(int)gameSettings.GameStyle}");
         return text.ToString();
     }
@@ -161,6 +168,31 @@ public sealed class GameSettingsStore
 
             case "bozomode" when value is 0 or 1:
                 gameSettings.BozoModeEnabled = value == 1;
+                break;
+
+            default:
+                ApplyVolume(gameSettings, name, value);
+                break;
+        }
+    }
+
+    /// <summary>Applies a volume key when the value is a volume, ignoring it otherwise.</summary>
+    private static void ApplyVolume(GameSettings gameSettings, string name, int value)
+    {
+        if (value is < GameSettings.MinimumVolume or > GameSettings.MaxVolume) return;
+
+        switch (name)
+        {
+            case "effectsvolume":
+                gameSettings.EffectsVolume = value;
+                break;
+
+            case "berzerkvolume":
+                gameSettings.BerzerkSpeechVolume = value;
+                break;
+
+            case "gorfvolume":
+                gameSettings.GorfSpeechVolume = value;
                 break;
         }
     }
