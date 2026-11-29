@@ -60,8 +60,20 @@ public sealed class SettingsMenuTests
         for (var press = 0; press < 20; press++) settingsMenu.Change(gameSettings, 1);
         Assert.Equal("10", settingsMenu.GetValue(gameSettings, row));
 
-        Assert.Equal(SettingsAction.None, settingsMenu.Edit(gameSettings));
+        settingsMenu.Edit(gameSettings);
         Assert.Equal("10", settingsMenu.GetValue(gameSettings, row));
+    }
+
+    [Theory]
+    [InlineData(SettingsRow.EffectsVolume, SettingsAction.PreviewEffectsVolume)]
+    [InlineData(SettingsRow.BerzerkSpeechVolume, SettingsAction.None)]
+    [InlineData(SettingsRow.GorfSpeechVolume, SettingsAction.None)]
+    public void EnterOnAVolumeAsksOnlyForTheEffectsToBeHeard(SettingsRow row, SettingsAction action)
+    {
+        var settingsMenu = new SettingsMenu(SettingsPage.SoundSettings);
+        GoTo(settingsMenu, row);
+
+        Assert.Equal(action, settingsMenu.Edit(new GameSettings()));
     }
 
     [Fact]

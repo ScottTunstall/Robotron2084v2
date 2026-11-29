@@ -145,6 +145,17 @@ public static class Sound
         Play(SoundTables.Coin[random.Next(SoundTables.Coin.Count)]);
     }
 
+    /// <summary>
+    ///     Stops whatever the board is playing and plays one of the <see cref="SoundTables.VolumePreview" /> sounds,
+    ///     chosen at random, so that the volume can be heard. Port only.
+    /// </summary>
+    /// <param name="random">The source of the random choice.</param>
+    public static void PlayVolumePreview(Random random)
+    {
+        StopRobotronSounds();
+        Play(SoundTables.VolumePreview[random.Next(SoundTables.VolumePreview.Count)]);
+    }
+
     /// <summary>Starts the transporter's hum: the sound made while a brain wave's robots are beamed in.</summary>
     /// <remarks>
     ///     <list type="bullet">

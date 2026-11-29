@@ -202,6 +202,19 @@ public static class SoundTables
     /// </summary>
     public static readonly SoundSequence WaveEnd = new(0xE0, 0x26EB, [new SoundTableRow(29, 4, 0x0E)]);
 
+    /// <summary>
+    ///     The sounds played to let the volume be heard (port only). Each is heard and ends by itself, so the
+    ///     tables the board plays on after (<see cref="WaveEnd" />, <see cref="TankFire" />, <see cref="EnforcerDropOff" />)
+    ///     and tables that end on the silent sound (<see cref="ClearTheSystem" />, <see cref="ShellKill" />,
+    ///     <see cref="ShellRebound" />) are not here.
+    /// </summary>
+    public static IReadOnlyList<SoundSequence> VolumePreview { get; } =
+    [
+        BrainKill, BrainShoot, CircleKill, CruiseMissileKill, EnforcerKill, EnforcerShoot, HulkHit,
+        KillAHuman, PlayerLaser, PlayerDeath, ProgKill, Replay, RobotHit, SaveAHuman, SparkKill, SquareKill,
+        StartOnePlayer, StartTwoPlayers, TankDrop, TankKill
+    ];
+
     /// <summary>Every table, for the check against the ROM's own bytes.</summary>
     public static IReadOnlyList<SoundSequence> All { get; } =
     [

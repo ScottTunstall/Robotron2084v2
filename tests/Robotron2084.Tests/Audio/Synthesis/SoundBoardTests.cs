@@ -78,6 +78,27 @@ public class SoundBoardTests
         Assert.All(sent, soundNumber => Assert.True(soundBoard.CanPlay(soundNumber), $"sound ${soundNumber:X2}"));
     }
 
+    /// <summary>
+    ///     The volume preview (port only): the last number each of its tables sends the board is heard and ends by itself,
+    ///     so changing the volume never leaves a sound playing on.
+    /// </summary>
+    [Fact]
+    public void EveryVolumePreviewSound_IsHeard_ThenEndsByItself()
+    {
+        Assert.All(SoundTables.VolumePreview, table =>
+        {
+            var (soundBoard, soundBoardRenderer) = StartBoard();
+            int soundNumber = table.Entries[^1].SoundNumber;
+
+            soundBoard.SendSoundNumber(soundNumber);
+
+            var whileItPlays = Loudness(soundBoardRenderer, 1.0);
+            Loudness(soundBoardRenderer, 9.0);
+            Assert.True(whileItPlays > Silence, $"Sound ${soundNumber:X2} was silent.");
+            Assert.True(Loudness(soundBoardRenderer, 0.5) < Silence, $"Sound ${soundNumber:X2} had not ended.");
+        });
+    }
+
     [Fact]
     public void SoundNumber0_IsNotASound_AndIsIgnored()
     {

@@ -2,7 +2,7 @@
 
 [Settings](../settings.md)
 
-The three rows of the SOUND SETTINGS page set how loud the game is. Select a row with `Up` / `Down`, then press `Left` to make it quieter or `Right` to make it louder. A change is heard at once.
+The three rows of the SOUND SETTINGS page set how loud the game is. Select a row with `Up` / `Down`, then press `Left` to make it quieter or `Right` to make it louder. A change is heard at once: each change to GAME EFFECTS VOLUME plays one of the game's sound effects, picked at random, at the new volume. Press `Enter` on that row to hear another one at the current volume.
 
 | Setting | Controls | Factory value |
 |---|---|---|

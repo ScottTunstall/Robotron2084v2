@@ -3,11 +3,14 @@ namespace Robotron2084.Hud.Models;
 /// <summary>What Enter on a row asked the screen to do.</summary>
 public enum SettingsAction
 {
-    /// <summary>Nothing (a volume row, or an action row that was not set to YES).</summary>
+    /// <summary>Nothing (a speech volume row, or an action row that was not set to YES).</summary>
     None,
 
     /// <summary>A setting was edited, so the settings are to be saved.</summary>
     SettingChanged,
+
+    /// <summary>Play a sound effect, so that the game effects volume can be heard.</summary>
+    PreviewEffectsVolume,
 
     /// <summary>Open the GAME SETTINGS sub page.</summary>
     OpenGameSettings,

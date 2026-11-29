@@ -23,7 +23,8 @@ namespace Robotron2084.Hud;
 ///     </list>
 ///     Up/Down move the cursor round the rows and Enter edits the highlighted one: it switches an ON/OFF row over, moves
 ///     a number on to its next value (going round to the first after the last) and opens a sub page. Left/Right step a
-///     row's value down or up; they are the only way to change a volume. The two action rows take the arcade's own two
+///     row's value down or up; they are the only way to change a volume. On the game effects volume, Enter asks for the
+///     volume to be heard. The two action rows take the arcade's own two
 ///     steps: Left/Right set them to NO or YES, then Enter performs them while they read YES
 ///     (<c>YES ADVANCE TO ACTIVATE</c>).
 ///     The descriptive words beside each value are the ROM's own option lists (the metadata at $6FD5 and the strings it
@@ -178,7 +179,8 @@ public sealed class SettingsMenu
 
     /// <summary>
     ///     Enter on the highlighted row: edits its value, asks for a sub page to be opened, or performs an action row
-    ///     that reads YES (the arcade's "advance to activate"). It does nothing on a volume row.
+    ///     that reads YES (the arcade's "advance to activate"). It changes no volume: on the game effects volume it asks
+    ///     for the volume to be heard, and on a speech volume it does nothing.
     /// </summary>
     /// <returns>What the screen is to do.</returns>
     public SettingsAction Edit(GameSettings gameSettings)
@@ -188,8 +190,8 @@ public sealed class SettingsMenu
             SettingsRow.GameSettingsPage => SettingsAction.OpenGameSettings,
             SettingsRow.SoundSettingsPage => SettingsAction.OpenSoundSettings,
             SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => Activate(gameSettings),
-            SettingsRow.EffectsVolume or SettingsRow.BerzerkSpeechVolume or SettingsRow.GorfSpeechVolume =>
-                SettingsAction.None,
+            SettingsRow.EffectsVolume => SettingsAction.PreviewEffectsVolume,
+            SettingsRow.BerzerkSpeechVolume or SettingsRow.GorfSpeechVolume => SettingsAction.None,
             _ => EditValue(gameSettings)
         };
     }

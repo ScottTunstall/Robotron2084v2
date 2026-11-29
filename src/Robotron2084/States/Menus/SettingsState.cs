@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
@@ -138,6 +139,10 @@ public sealed class SettingsState : IGameState
     {
         switch (_settingsMenu.Edit(_gameSettings))
         {
+            case SettingsAction.PreviewEffectsVolume:
+                Sound.PlayVolumePreview(Random.Shared);
+                break;
+
             case SettingsAction.OpenGameSettings:
                 OpenPage(gameStateManager, new SettingsMenu(SettingsPage.GameSettings));
                 break;
@@ -204,11 +209,17 @@ public sealed class SettingsState : IGameState
         DrawInstruction(spriteBatch, isGameAdjustmentPage ? ExitToDeveloperToolsLine : ExitToGameAdjustmentLine, ExitRow);
     }
 
-    /// <summary>Steps the highlighted row, writing the change straight to the file.</summary>
+    /// <summary>
+    ///     Steps the highlighted row, writing the change straight to the file. A change to the game effects volume plays a
+    ///     sound at the new volume.
+    /// </summary>
     private void Change(int direction)
     {
+        var effectsVolumeBefore = _gameSettings.EffectsVolume;
         _settingsMenu.Change(_gameSettings, direction);
         _gameSettingsStore.Save(_gameSettings);
+
+        if (_gameSettings.EffectsVolume != effectsVolumeBefore) Sound.PlayVolumePreview(Random.Shared);
     }
 
     /// <summary>
