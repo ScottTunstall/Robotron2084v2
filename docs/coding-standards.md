@@ -124,6 +124,18 @@ side by side: the frame loop (`Update`, `Draw`), the questions about the wave, t
 spawns, scoring, sound, and so on. A reader should find everything about one idea in one place, not scattered by the
 order it was written in. When you add a member, put it beside its relatives, not at the end.
 
+**STR-5b. A called method sits below its caller.** Read top to bottom, a file goes from the general to the detail: a method is
+followed, not necessarily immediately, by the methods it calls. Never put a method above one that calls it.
+- **It holds at every visibility.** Among the public methods, a method that calls another public method comes first. Among the
+  private helpers, the one that is called from a public method comes before the helpers that it calls in turn.
+- **A helper called by several methods** sits below the lowest of its callers.
+- **Together, then below.** Where STR-5a and this rule pull apart, keep the related methods together (STR-5a) and order them
+  caller first within the group. The called methods need not be next to the caller.
+- **Visibility still groups first (STR-5).** So a private method that calls a public or internal one is the only case where a
+  caller is below its callee, and that is allowed. Mutual recursion is also exempt; put the entry point first.
+- **When you add a method,** put it below every method that calls it, beside its relatives. When you add a call to an existing
+  method, check that the method is still below the new caller, and move it if it is not.
+
 **STR-6. A registry must be the only place.** If a type claims "add a row here and nothing else"
 (`RobotKinds`), then nothing else may list the kinds by hand. A hand-written list elsewhere is a bug waiting to
 happen, even when it is right today.
@@ -185,7 +197,7 @@ collaborator in as a parameter. A short-lived local that only renames a paramete
 
 **STR-12. A rule reports; the owner responds.** A class that detects a situation (a collision rule, a validator) returns a
 **result** that says what it found, and never changes the object that called it or tells it what to do. The owner takes each
-result and decides what it means. Give the rule a read-only view of what it may ask (`ICollisionScene`), and give the owner the
+result and decides what it means. Give the rule, in its constructor, only what it reads (`IContactTest`, `IRobotFreeze`, `PlayerList`, `HulkList`), and give the owner the
 code that responds (`CollisionResponder`), so a response can change without a rule changing and a rule can be tested by
 reading what it reports. Name the report `...Result` (`LaserHitResult`), and the thing that responds `...Responder`.
 Where the owner must respond between two reports (a laser is spent before the next robot is tried), the rule returns its
@@ -247,7 +259,7 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   goes in `EntityList<T>`: `CountAlive()`, `CountOnField()`, `AreAllDead()`. Code outside asks the list; it never loops over it to work
   the answer out itself (`grunts.Count(grunt => !grunt.IsDead())` is the smell).
 - **A method or property that returns several players returns a `PlayerList`**, never `IEnumerable<Player>`, `IReadOnlyList<Player>`,
-  `List<Player>` or `Player[]` (`PlayField.Players`, `GetLivingPlayers()`, `ICollisionScene.GetPlayersThatCanBeHurt()`). Build one
+  `List<Player>` or `Player[]` (`PlayField.Players`, `GetLivingPlayers()`, `PlayerList.GetPlayersThatCanBeHurt()`). Build one
   with a collection expression: `return [.. players.Where(IsAlive)];`. The same holds for any other kind that has its own list type.
 - **A parameter that only reads a collection of players takes `IEnumerable<Player>`** (Postel's law: be liberal in what you accept,
   strict in what you return). Take `PlayerList` only when the method needs something a `PlayerList` has and an `IEnumerable<Player>`
@@ -518,7 +530,7 @@ and the sound tables' `NoiseSettings`. Name it for what it is: `gameSettings`, `
 pull request, with no tooltip and no go-to-definition. For every parameter, local, field, property and record component,
 the reader must be able to say what type it is from the name alone, and must not need the xmldoc to do so.
 - **An object is named with its whole type name.** Lower camel case for a parameter, local or field: `PlayField playField`,
-  `TextureSet textureSet`, `GamePalette gamePalette`, `GameSession gameSession`, `ICollisionScene collisionScene`,
+  `TextureSet textureSet`, `GamePalette gamePalette`, `GameSession gameSession`, `IContactTest contactTest`,
   `IPlayerInputSource playerInputSource` (an interface drops its `I`), `WaveSpawnParams waveSpawnParams`. Pascal case for a
   property or record component: `PlayField PlayField`. A shortened form (`field`, `sprites`, `palette`, `session`, `context`,
   `scene`, `input`) is an abbreviation (NAM-5), and two different types can share it, so it is not allowed.
@@ -862,6 +874,9 @@ shows up first as a doc comment that has to say "except when...".
 **SOLID-I. Do not implement interface members you ignore.** A type whose `Update(GameTime, PlayField)` uses
 neither argument, or whose `Position`/`Bounds` mean nothing, is in the wrong interface. Parameters documented
 as "Unused (kept for the uniform shape)" are not allowed. Delete them.
+- **Clients see only what they use.** An interface that bundles unrelated questions, so that each client uses only some of
+  them, is split into one small interface per role (`IContactTest`, `IRobotFreeze`, `IPlayerLaserSource`). A class may
+  implement several of them. Give each client only the roles it calls, or the list it reads, usually through its constructor.
 
 **SOLID-D. Depend on the narrowest thing that works.** Do not add new static mutable state or service
 locators (`Sound`, `DeveloperKeys.AttractFastForward` are the existing ones to shrink, not grow). Pass
@@ -1113,7 +1128,7 @@ grep -rnwE --include=*.cs 'settings' src | grep -v '///'
 
 # A shortened name for an object (NAM-26): each should print nothing. The list is the usual offenders; the rule is the
 # test, so also read the parameter list of every method you add.
-grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|FieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|ICollisionScene scene)\b' src tests tools
+grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|FieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTest test)\b' src tests tools
 # ...and a parameter called field, which is a keyword inside a property accessor since C# 14
 grep -rnE --include=*.cs '\b[A-Z]\w*(<[^>]+>)? field\b[,)]' src tests tools | grep -v '///'
 
