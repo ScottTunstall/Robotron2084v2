@@ -17,7 +17,7 @@ namespace Robotron2084.Level.Spawning;
 ///         <item>Port only: the arcade has no doors (notes §157).</item>
 ///         <item>
 ///             The wave says how many of each kind are held back. The strategy decides what comes through each door, and
-///             knows how each kind is made there (<see cref="Entries" />). Hulks and electrodes are never held back.
+///             knows how each kind is made there (<see cref="Entries" />). Hulks, brains and electrodes are never held back.
 ///         </item>
 ///         <item>
 ///             Each door that opens takes up to <see cref="WaveParams.RobotsPerDoor" /> robots of those still held back,
@@ -53,10 +53,6 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
         new(RobotKind.Tank, static parameters => parameters.TankReserveCount, CollisionSizes.TankCollisionSize,
             static (playField, position) =>
                 playField.FieldEntities.Tanks.Add(new Tank(playField.EntityParams, position, playField.WaveParams.TankFireDelay, true))),
-        new(RobotKind.Brain, static parameters => parameters.BrainReserveCount, CollisionSizes.BrainCollisionSize,
-            static (playField, position) => playField.FieldEntities.Brains.Add(new Brain(playField.EntityParams, position,
-                new BrainWaveParams(playField.WaveParams.BrainBeatWaitArcadeFrames, playField.WaveParams.BrainFireDelay),
-                playField.FieldEntities.FamilyList.GetNearestSlot(position)))),
         new(RobotKind.BerzerkRobot, static parameters => parameters.BerzerkRobotReserveCount, CollisionSizes.BerzerkRobotCollisionSize,
             static (playField, position) =>
                 playField.FieldEntities.BerzerkRobots.Add(new BerzerkRobot(playField.EntityParams, position)))

@@ -147,4 +147,14 @@ internal sealed class MidWaveSpawner
         _fieldEntities.TankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
     }
+
+    /// <summary>
+    ///     A brain has finished reprogramming a family member or, in a two-player simultaneous game, a player (port only,
+    ///     notes §158): the prog they turn into appears where they stand.
+    /// </summary>
+    /// <param name="victim">The family member or player.</param>
+    internal void SpawnProg(IBrainVictim victim)
+    {
+        _fieldEntities.Progs.Add(victim.CreateProg(_playField.EntityParams));
+    }
 }
