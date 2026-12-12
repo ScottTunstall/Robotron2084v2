@@ -4,6 +4,7 @@ using Robotron2084.Entities;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events.Models;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 using Robotron2084.Tests.Events;
 using Xunit;
@@ -160,7 +161,7 @@ public sealed class EntityGameEventTests
     public void ALaserThatIsUsedUpAnnouncesItOnce()
     {
         var recording = new RecordingGameEvents();
-        var laser = new PlayerLaser(TestTextures.SharedTextureSet, recording, Spot, Direction8.Up);
+        var laser = new PlayerLaser(TestTextures.SharedTextureSet, recording, new BoxContactTest(), Spot, Direction8.Up);
 
         laser.Kill();
         laser.Kill();
