@@ -46,6 +46,103 @@ public sealed class EntityListTests
         Assert.False(electrodes.AnyAlive());
     }
 
+    [Fact]
+    public void FindFirstAlive_SkipsTheDying_AndGivesTheFirstLivingMatch()
+    {
+        var electrodes = CreateTwoElectrodes();
+
+        Assert.Same(electrodes[0], electrodes.FindFirstAlive(_ => true));
+        Assert.Same(electrodes[1], electrodes.FindFirstAlive(electrode => electrode.Position.X == 50));
+
+        electrodes[0].Kill();
+
+        Assert.Same(electrodes[1], electrodes.FindFirstAlive(_ => true));
+        Assert.Null(electrodes.FindFirstAlive(electrode => electrode.Position.X == 10));
+    }
+
+    [Fact]
+    public void FindFirstAlive_ThroughTheInterface_GivesTheSameEntity()
+    {
+        var electrodes = CreateTwoElectrodes();
+        IEntityList entityList = electrodes;
+
+        electrodes[0].Kill();
+
+        Assert.Same(electrodes[1], entityList.FindFirstAlive(_ => true));
+    }
+
+    [Fact]
+    public void FindNearestAlive_MeasuresSidewaysPlusUpAndDown_AndSkipsTheDying()
+    {
+        var electrodes = CreateTwoElectrodes();
+        IEntityList entityList = electrodes;
+
+        Assert.Same(electrodes[0], electrodes.FindNearestAlive(new IntVector2(20, 10)));
+        Assert.Same(electrodes[1], electrodes.FindNearestAlive(new IntVector2(45, 30)));
+        Assert.Same(electrodes[1], entityList.FindNearestAlive(new IntVector2(45, 30)));
+
+        electrodes[1].Kill();
+
+        Assert.Same(electrodes[0], electrodes.FindNearestAlive(new IntVector2(45, 30)));
+    }
+
+    [Fact]
+    public void FindNearestAlive_GivesATieToTheFirstInTheList_AndNullWhenNoneIsAlive()
+    {
+        var electrodes = CreateTwoElectrodes();
+
+        Assert.Same(electrodes[0], electrodes.FindNearestAlive(new IntVector2(30, 10)));
+
+        electrodes[0].Kill();
+        electrodes[1].Kill();
+
+        Assert.Null(electrodes.FindNearestAlive(new IntVector2(30, 10)));
+        Assert.Null(new ElectrodeList().FindNearestAlive(new IntVector2(30, 10)));
+    }
+
+    [Fact]
+    public void GetAlive_ListsOnlyTheLiving_InListOrder()
+    {
+        var electrodes = CreateThreeElectrodes();
+
+        electrodes[1].Kill();
+
+        Assert.Equal([electrodes[0], electrodes[2]], electrodes.GetAlive());
+    }
+
+    [Fact]
+    public void GetAlive_WithATest_ListsOnlyTheLivingThatMatch()
+    {
+        var electrodes = CreateThreeElectrodes();
+        IEntityList entityList = electrodes;
+
+        electrodes[0].Kill();
+
+        Assert.Equal([electrodes[1]], entityList.GetAlive(entity => entity.Position.X < 90));
+        Assert.Empty(entityList.GetAlive(entity => entity.Position.X == 10));
+    }
+
+    [Fact]
+    public void GetEntitiesLastFirst_ListsFromTheLastAddedToTheFirst_WithoutChangingTheList()
+    {
+        var electrodes = CreateThreeElectrodes();
+
+        Electrode[] inListOrder = [.. electrodes];
+
+        Assert.Equal([electrodes[2], electrodes[1], electrodes[0]], electrodes.GetEntitiesLastFirst());
+        Assert.Equal(inListOrder, electrodes);
+    }
+
+    private static ElectrodeList CreateThreeElectrodes()
+    {
+        return
+        [
+            new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(10, 10)),
+            new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(50, 10)),
+            new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(90, 10))
+        ];
+    }
+
     private static ElectrodeList CreateTwoElectrodes()
     {
         return
