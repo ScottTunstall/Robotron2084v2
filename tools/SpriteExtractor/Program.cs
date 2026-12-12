@@ -50,8 +50,16 @@ using System.Text.RegularExpressions;
 
 internal static class Program
 {
+    private const string Usage = "usage: SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]";
+
     static int Main(string[] args)
     {
+        if (!TryReadArguments(args, out List<string> spriteNames, out bool quiet))
+        {
+            Console.WriteLine(Usage);
+            return 2;
+        }
+
         string repoRoot = FindRepoRoot();
         string romPath = Path.Combine(repoRoot, "ref/rom/robotron64k.bin");
         string listPath = Path.Combine(repoRoot, "docs/technical/robotronsprites.txt");
@@ -59,117 +67,311 @@ internal static class Program
         string mapPath = Path.Combine(repoRoot, "docs/technical/sprite-map.md");
 
         byte[] rom = File.ReadAllBytes(romPath);
-
-        var spriteNames = new List<string>();
-        bool quiet = false;
-        for (int i = 0; i < args.Length; i++)
-        {
-            if (args[i] == "--sprite")
-            {
-                bool added = false;
-                while (i + 1 < args.Length && args[i + 1].StartsWith("--") == false)
-                {
-                    spriteNames.Add(args[++i]);
-                    added = true;
-                }
-
-                if (added == false)
-                {
-                    Console.WriteLine("usage: SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]");
-                    return 2;
-                }
-
-                continue;
-            }
-
-            if (args[i] == "--quiet")
-            {
-                quiet = true;
-                continue;
-            }
-
-            Console.WriteLine("usage: SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]");
-            return 2;
-        }
-
         if (spriteNames.Count > 0)
         {
             return RunSprites(rom, listPath, pngDir, spriteNames, quiet);
         }
 
         Directory.CreateDirectory(pngDir);
+        var extraction = new Extraction(rom, pngDir);
+        extraction.RunPassA(listPath);
+        extraction.RunPassC();
+        extraction.RunPassB(Path.Combine(repoRoot, "ref/original-source"));
+        extraction.Report(mapPath);
+        return 0;
+    }
 
-        var map = new StringBuilder();
-        map.AppendLine("# Sprite map — extracted from robotron64k.bin (Release 5 solid blue)");
-        map.AppendLine();
-        map.AppendLine("24-bit colour PNGs at 1:1 arcade pixel size (4 bits/pixel; high nibble = left pixel).");
-        map.AppendLine("Palette per WmsGfxSpriteEditor RobotronPaletteService (seanriddle.com ripper conversion).");
-        map.AppendLine();
-        map.AppendLine("- **Pass A**: offsets from the definitive sprite source (author directive) —");
-        map.AppendLine("  `WmsGfxSpriteEditor.../Shared/Sprites/RobotronBlueLabelSpriteRepository.cs`");
-        map.AppendLine("  (215 entries); `docs/technical/robotronsprites.txt` is a committed mirror verified identical.");
-        map.AppendLine("  Offsets are decimal into `ref/rom/robotron64k.bin`; width in bytes, height in px.");
-        map.AppendLine("- **Pass B**: frames located in the original source listings, emitted only when the");
-        map.AppendLine("  byte sequence is found verbatim in the ROM.");
-        map.AppendLine();
-        map.AppendLine("| name | source | ROM offset | size (px) | PNG | notes |");
-        map.AppendLine("|------|--------|------------|-----------|-----|-------|");
-
-        int written = 0;
-        var warnings = new List<string>();
-
-        // ---------------- Pass A: Riddle's list, straight from the ROM.
-        foreach (string raw in File.ReadAllLines(listPath))
+    /// <summary>Reads the command line.</summary>
+    /// <param name="args">The words after the program's name.</param>
+    /// <param name="spriteNames">The sprites named after <c>--sprite</c>.</param>
+    /// <param name="quiet">Whether <c>--quiet</c> was given.</param>
+    /// <returns>False when the command line is not understood.</returns>
+    static bool TryReadArguments(string[] args, out List<string> spriteNames, out bool quiet)
+    {
+        spriteNames = new List<string>();
+        quiet = false;
+        for (int i = 0; i < args.Length; i++)
         {
-            string line = raw.TrimEnd();
-            if (line.Length == 0)
+            if (args[i] == "--quiet")
             {
-                continue;
+                quiet = true;
             }
-
-            // name (col 1), offset decimal (col 2), width bytes (col 3), height px (col 4).
-            int nameEnd = 0;
-            while (nameEnd < line.Length && char.IsWhiteSpace(line[nameEnd]) == false)
+            else if (args[i] == "--sprite")
             {
-                nameEnd++;
-            }
+                int namesBefore = spriteNames.Count;
+                while (i + 1 < args.Length && !args[i + 1].StartsWith("--"))
+                {
+                    spriteNames.Add(args[++i]);
+                }
 
-            string name = line[..nameEnd];
-            var fields = line[nameEnd..].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (fields.Length < 4)
+                if (spriteNames.Count == namesBefore)
+                {
+                    return false;
+                }
+            }
+            else
             {
-                continue;
+                return false;
             }
-
-            if (!int.TryParse(fields[0], out int off) || !int.TryParse(fields[1], out int w) || !int.TryParse(fields[2], out int h))
-            {
-                warnings.Add($"list: bad row: '{line}'");
-                continue;
-            }
-
-            if (w < 1 || h < 1 || w * h > rom.Length || off < 0 || off + w * h > rom.Length)
-            {
-                warnings.Add($"list: out of range: {name} off={off} {w}x{h}");
-                continue;
-            }
-
-            byte[] data = rom[off..(off + w * h)];
-            string png = MapNameA(name);
-            if (IsFontGlyph(png))
-            {
-                continue;
-            }
-
-            WritePng(Path.Combine(pngDir, png + ".png"), w * 2, h, data, w, SolidNames.Contains(png));
-            written++;
-            map.AppendLine($"| {name} | riddle list | ${off:X4} | {w * 2}×{h} | {png}.png | {(SolidNames.Contains(png) ? "solid blit" : "")} |");
         }
 
-        // ---------------- Pass C: ROM-located extras (raw frame data at known offsets).
-        // These frames are in the ROM but not in Riddle's list and differ from the
-        // source listing (which predates R5 — author 2026-09-12: "the source is a
-        // little out of date"). Offsets are the *frame data* addresses.
-        (string Name, int Off, int W, int H, byte[]? Inline)[] extras =
+        return true;
+    }
+
+    /// <summary>Splits a row of the sprite list into its name and the fields after it.</summary>
+    /// <param name="rawLine">The row.</param>
+    /// <returns>The name and the fields, or null for a blank row.</returns>
+    static (string Name, string[] Fields)? SplitListRow(string rawLine)
+    {
+        string line = rawLine.TrimEnd();
+        if (line.Length == 0)
+        {
+            return null;
+        }
+
+        // name (col 1), offset decimal (col 2), width bytes (col 3), height px (col 4).
+        int nameEnd = 0;
+        while (nameEnd < line.Length && !char.IsWhiteSpace(line[nameEnd]))
+        {
+            nameEnd++;
+        }
+
+        string[] fields = line[nameEnd..].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return (line[..nameEnd], fields);
+    }
+
+    /// <summary>Reads a row's ROM offset, width in bytes and height in pixels.</summary>
+    /// <param name="fields">The fields after the name.</param>
+    /// <param name="offset">The ROM offset.</param>
+    /// <param name="widthBytes">The width, in bytes.</param>
+    /// <param name="height">The height, in pixels.</param>
+    /// <returns>False when there are too few fields or they are not numbers.</returns>
+    static bool TryReadNumbers(string[] fields, out int offset, out int widthBytes, out int height)
+    {
+        offset = 0;
+        widthBytes = 0;
+        height = 0;
+        return fields.Length >= 4
+            && int.TryParse(fields[0], out offset)
+            && int.TryParse(fields[1], out widthBytes)
+            && int.TryParse(fields[2], out height);
+    }
+
+    /// <summary>Says whether a sprite lies wholly inside the ROM.</summary>
+    /// <param name="rom">The ROM.</param>
+    /// <param name="offset">The ROM offset.</param>
+    /// <param name="widthBytes">The width, in bytes.</param>
+    /// <param name="height">The height, in pixels.</param>
+    static bool IsInsideRom(byte[] rom, int offset, int widthBytes, int height)
+    {
+        long size = (long)widthBytes * height;
+        return widthBytes >= 1 && height >= 1 && offset >= 0 && size <= rom.Length && offset + size <= rom.Length;
+    }
+
+    /// <summary>The state of a full extraction: the sprites written, the map of them and the warnings.</summary>
+    sealed class Extraction
+    {
+        private readonly byte[] _rom;
+        private readonly string _pngDir;
+        private readonly StringBuilder _map = new();
+        private readonly List<string> _warnings = new();
+        private int _written;
+
+        public Extraction(byte[] rom, string pngDir)
+        {
+            _rom = rom;
+            _pngDir = pngDir;
+            var map = new StringBuilder();
+            _map.AppendLine("# Sprite map — extracted from robotron64k.bin (Release 5 solid blue)");
+            _map.AppendLine();
+            _map.AppendLine("24-bit colour PNGs at 1:1 arcade pixel size (4 bits/pixel; high nibble = left pixel).");
+            _map.AppendLine("Palette per WmsGfxSpriteEditor RobotronPaletteService (seanriddle.com ripper conversion).");
+            _map.AppendLine();
+            _map.AppendLine("- **Pass A**: offsets from the definitive sprite source (author directive) —");
+            _map.AppendLine("  `WmsGfxSpriteEditor.../Shared/Sprites/RobotronBlueLabelSpriteRepository.cs`");
+            _map.AppendLine("  (215 entries); `docs/technical/robotronsprites.txt` is a committed mirror verified identical.");
+            _map.AppendLine("  Offsets are decimal into `ref/rom/robotron64k.bin`; width in bytes, height in px.");
+            _map.AppendLine("- **Pass B**: frames located in the original source listings, emitted only when the");
+            _map.AppendLine("  byte sequence is found verbatim in the ROM.");
+            _map.AppendLine();
+            _map.AppendLine("| name | source | ROM offset | size (px) | PNG | notes |");
+            _map.AppendLine("|------|--------|------------|-----------|-----|-------|");
+
+        }
+
+        /// <summary>Pass A: Riddle's list, straight from the ROM.</summary>
+        /// <param name="listPath">The list.</param>
+        public void RunPassA(string listPath)
+        {
+            foreach (string raw in File.ReadAllLines(listPath))
+            {
+                (string Name, string[] Fields)? row = SplitListRow(raw);
+                if (row is null || row.Value.Fields.Length < 4)
+                {
+                    continue;
+                }
+
+                string name = row.Value.Name;
+                if (!TryReadNumbers(row.Value.Fields, out int off, out int w, out int h))
+                {
+                    _warnings.Add($"list: bad row: '{raw.TrimEnd()}'");
+                    continue;
+                }
+
+                if (!IsInsideRom(_rom, off, w, h))
+                {
+                    _warnings.Add($"list: out of range: {name} off={off} {w}x{h}");
+                    continue;
+                }
+
+                Emit(name, "riddle list", $"${off:X4}", MapNameA(name), w, h, _rom[off..(off + w * h)], "");
+            }
+        }
+
+        /// <summary>Pass C: ROM-located extras (raw frame data at known offsets).</summary>
+        public void RunPassC()
+        {
+            foreach ((string name, int off, int w, int h, byte[]? inline) in Extras)
+            {
+                byte[]? data = GetExtraData(name, off, w, h, inline);
+                if (data is null)
+                {
+                    continue;
+                }
+
+                string source = inline is not null ? "source data" : $"${off:X4}";
+                Emit(name, "rom chase", source, name, w, h, data, "pass C ");
+            }
+        }
+
+        /// <summary>Pass B: source listings, ROM-verified only.</summary>
+        /// <param name="sourceDir">The folder of original source listings.</param>
+        public void RunPassB(string sourceDir)
+        {
+            string[] exclude = { "RRTEST1", "RRTEST2", "RRTESTB", "RRTESTC", "JAPDATA", "RRELESE6" };
+            string[] files = Directory.GetFiles(sourceDir, "*.ASM")
+                .Where(f => exclude.All(x => !Path.GetFileNameWithoutExtension(f).StartsWith(x)))
+                .OrderBy(f => f, StringComparer.Ordinal)
+                .ToArray();
+
+            var emitted = new HashSet<string>();
+            var seenData = new HashSet<string>();
+            foreach (string file in files)
+            {
+                string fileName = Path.GetFileNameWithoutExtension(file);
+                string[] lines = File.ReadAllLines(file);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    ExtractFromHeader(lines, i, fileName, seenData, emitted);
+                }
+            }
+        }
+
+        /// <summary>Writes the map and prints the totals and the warnings.</summary>
+        /// <param name="mapPath">Where the map goes.</param>
+        public void Report(string mapPath)
+        {
+            File.WriteAllText(mapPath, _map.ToString());
+
+            Console.WriteLine($"PNGs written: {_written} -> {_pngDir}");
+            Console.WriteLine($"map:         {mapPath}");
+            if (_warnings.Count > 0)
+            {
+                Console.WriteLine();
+                Console.WriteLine($"WARNINGS ({_warnings.Count}):");
+                foreach (string warning in _warnings)
+                {
+                    Console.WriteLine("  " + warning);
+                }
+            }
+        }
+
+        /// <summary>Gets the pixels of a pass C extra.</summary>
+        /// <returns>The pixels, or null (with a warning) when they cannot be had.</returns>
+        private byte[]? GetExtraData(string name, int off, int w, int h, byte[]? inline)
+        {
+            if (inline is null)
+            {
+                if (off >= 0 && off + w * h <= _rom.Length)
+                {
+                    return _rom[off..(off + w * h)];
+                }
+
+                _warnings.Add($"extra out of range: {name}");
+                return null;
+            }
+
+            // The writer reads ONE ROW per `bytesPerRow` = w bytes, so inline data must
+            // be exactly w*h bytes. A LONGER array is not caught downstream — the writer
+            // just walks a misaligned stream and emits a plausible-looking PNG of noise
+            // (which is how the prog burst sprite came out wrong: the middle rows of the
+            // ProgBurst array were transcribed as eight bytes instead of six).
+            if (inline.Length != w * h)
+            {
+                _warnings.Add($"extra {name}: inline data is {inline.Length} bytes, expected {w * h} ({w}x{h})");
+                return null;
+            }
+
+            return inline;
+        }
+
+        /// <summary>Looks at the line of a source listing for a sprite header, and extracts the sprite it heads.</summary>
+        private void ExtractFromHeader(string[] lines, int i, string fileName, HashSet<string> seenData, HashSet<string> emitted)
+        {
+            if (TryParseHeader(lines[i]) is not { } header || !WantedB(header.Label))
+            {
+                return;
+            }
+
+            // Pass B only supplements Pass A: skip labels already covered.
+            int expected = header.Width * header.Height;
+            byte[]? data = CollectData(lines, i, expected);
+            if (data is null)
+            {
+                _warnings.Add($"{fileName}:{i + 1} {header.Label}: could not collect {expected} bytes");
+                return;
+            }
+
+            if (!seenData.Add(header.Label))
+            {
+                return;
+            }
+
+            int off = FindBytes(_rom, data);
+            if (off < 0)
+            {
+                _warnings.Add($"{fileName}:{i + 1} {header.Label}: NOT FOUND in ROM (source/ROM discrepancy) — skipped");
+                return;
+            }
+
+            string png = MapNameB(header.Label);
+            if (emitted.Contains(png))
+            {
+                png += "_" + header.Label;
+            }
+
+            if (emitted.Add(png))
+            {
+                Emit(header.Label, $"source {fileName}", $"${off:X4}", png, header.Width, header.Height, data, "pass B (ROM-verified) ");
+            }
+        }
+
+        /// <summary>Writes a sprite's PNG and adds its row to the map. Font glyphs are left to <c>tools/extract-fonts.py</c>.</summary>
+        private void Emit(string name, string source, string offsetText, string png, int widthBytes, int height, byte[] data, string notePrefix)
+        {
+            if (IsFontGlyph(png))
+            {
+                return;
+            }
+
+            bool solid = SolidNames.Contains(png);
+            WritePng(Path.Combine(_pngDir, png + ".png"), widthBytes * 2, height, data, widthBytes, solid);
+            _written++;
+            _map.AppendLine($"| {name} | {source} | {offsetText} | {widthBytes * 2}×{height} | {png}.png | {notePrefix}{(solid ? "solid blit" : "")} |");
+        }
+    }
+
+    static readonly (string Name, int Off, int W, int H, byte[]? Inline)[] Extras =
         {
             // Tank shell — author-confirmed 2026-09-12: raw pixel data at $4FF2,
             // 7 bytes wide x 16 rows = 14x16 px (notes §11.5). The sprite metadata
@@ -227,130 +429,6 @@ internal static class Program
                 0xAA,0xAA, 0xAA,0xAA, 0xAA,0xA0, // $AAAA,$AAAA,$AAA0
             }),
         };
-        foreach ((string name, int off, int w, int h, byte[]? inline) in extras)
-        {
-            byte[] data;
-            if (inline is not null)
-            {
-                // The writer reads ONE ROW per `bytesPerRow` = w bytes, so inline data must
-                // be exactly w*h bytes. A LONGER array is not caught downstream — the writer
-                // just walks a misaligned stream and emits a plausible-looking PNG of noise
-                // (which is how the prog burst sprite came out wrong: the middle rows of the
-                // ProgBurst array were transcribed as eight bytes instead of six).
-                if (inline.Length != w * h)
-                {
-                    warnings.Add($"extra {name}: inline data is {inline.Length} bytes, expected {w * h} ({w}x{h})");
-                    continue;
-                }
-
-                data = inline;
-            }
-            else if (off < 0 || off + w * h > rom.Length)
-            {
-                warnings.Add($"extra out of range: {name}");
-                continue;
-            }
-            else
-            {
-                data = rom[off..(off + w * h)];
-            }
-            string png = name;
-            if (IsFontGlyph(png))
-            {
-                continue;
-            }
-
-            WritePng(Path.Combine(pngDir, png + ".png"), w * 2, h, data, w, SolidNames.Contains(png));
-            written++;
-            string src = inline is not null ? "source data" : $"${off:X4}";
-            map.AppendLine($"| {name} | rom chase | {src} | {w * 2}×{h} | {png}.png | pass C {(SolidNames.Contains(png) ? "solid blit" : "")} |");
-        }
-
-        // ---------------- Pass B: source listings, ROM-verified only.
-        string[] sourceDir = { Path.Combine(repoRoot, "ref/original-source") };
-        string[] exclude = { "RRTEST1", "RRTEST2", "RRTESTB", "RRTESTC", "JAPDATA", "RRELESE6" };
-        string[] files = Directory.GetFiles(sourceDir[0], "*.ASM")
-            .Where(f => exclude.All(x => !Path.GetFileNameWithoutExtension(f).StartsWith(x)))
-            .OrderBy(f => f, StringComparer.Ordinal)
-            .ToArray();
-
-        var emitted = new HashSet<string>();
-        var seenData = new HashSet<string>();
-        foreach (string file in files)
-        {
-            string fname = Path.GetFileNameWithoutExtension(file);
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                (int Width, int Height, string Label)? header = TryParseHeader(lines[i]);
-                if (header is null)
-                {
-                    continue;
-                }
-
-                (int width, int height, string label) = header.Value;
-
-                // Pass B only supplements Pass A: skip labels already covered.
-                if (!WantedB(label))
-                {
-                    continue;
-                }
-
-                int expected = width * height;
-                byte[]? data = CollectData(lines, i, expected);
-                if (data is null)
-                {
-                    warnings.Add($"{fname}:{i + 1} {label}: could not collect {expected} bytes");
-                    continue;
-                }
-
-                if (seenData.Contains(label))
-                {
-                    continue;
-                }
-
-                seenData.Add(label);
-                int off = FindBytes(rom, data);
-                if (off < 0)
-                {
-                    warnings.Add($"{fname}:{i + 1} {label}: NOT FOUND in ROM (source/ROM discrepancy) — skipped");
-                    continue;
-                }
-
-                string png = MapNameB(label);
-                if (emitted.Contains(png))
-                {
-                    png += "_" + label;
-                }
-
-                if (IsFontGlyph(png))
-                {
-                    continue;
-                }
-
-                emitted.Add(png);
-                WritePng(Path.Combine(pngDir, png + ".png"), width * 2, height, data, width, SolidNames.Contains(png));
-                written++;
-                map.AppendLine($"| {label} | source {fname} | ${off:X4} | {width * 2}×{height} | {png}.png | pass B (ROM-verified) {(SolidNames.Contains(png) ? "solid blit" : "")} |");
-            }
-        }
-
-        File.WriteAllText(mapPath, map.ToString());
-
-        Console.WriteLine($"PNGs written: {written} -> {pngDir}");
-        Console.WriteLine($"map:         {mapPath}");
-        if (warnings.Count > 0)
-        {
-            Console.WriteLine();
-            Console.WriteLine($"WARNINGS ({warnings.Count}):");
-            foreach (string w in warnings)
-            {
-                Console.WriteLine("  " + w);
-            }
-        }
-
-        return 0;
-    }
 
     // ------------------------------------------------------------------
     // Sprite validation mode: extract one or more sprites from Riddle's
@@ -363,9 +441,9 @@ internal static class Program
         int missing = 0;
         foreach (string name in names)
         {
-            if (ExtractOne(rom, listLines, pngDir, name, quiet) == false)
+            if (!ExtractOne(rom, listLines, pngDir, name, quiet))
             {
-                Console.WriteLine($"not found in {listPath}: '{name}'");
+                Console.WriteLine($"not extracted from {listPath}: '{name}'");
                 missing++;
             }
         }
@@ -377,74 +455,78 @@ internal static class Program
     {
         foreach (string raw in listLines)
         {
-            string line = raw.TrimEnd();
-            if (line.Length == 0)
+            (string Name, string[] Fields)? row = SplitListRow(raw);
+            if (row is null || !IsRowFor(row.Value.Name, name))
             {
                 continue;
             }
 
-            int nameEnd = 0;
-            while (nameEnd < line.Length && char.IsWhiteSpace(line[nameEnd]) == false)
+            if (TryReadNumbers(row.Value.Fields, out int off, out int w, out int h))
             {
-                nameEnd++;
+                return WriteSprite(rom, pngDir, row.Value.Name, off, w, h, quiet);
             }
-
-            string rowName = line[..nameEnd];
-            if (rowName.Equals(name, StringComparison.OrdinalIgnoreCase) == false &&
-                MapNameA(rowName).Equals(name, StringComparison.OrdinalIgnoreCase) == false)
-            {
-                continue;
-            }
-
-            var fields = line[nameEnd..].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (fields.Length < 4 ||
-                !int.TryParse(fields[0], out int off) ||
-                !int.TryParse(fields[1], out int w) ||
-                !int.TryParse(fields[2], out int h))
-            {
-                continue;
-            }
-
-            if (w < 1 || h < 1 || w * h > rom.Length || off < 0 || off + w * h > rom.Length)
-            {
-                Console.WriteLine($"{rowName}: out of range (off={off} {w}x{h})");
-                return false;
-            }
-
-            byte[] data = rom[off..(off + w * h)];
-            string pngName = MapNameA(rowName);
-            Directory.CreateDirectory(pngDir);
-            string pngPath = Path.Combine(pngDir, pngName + ".png");
-            WritePng(pngPath, w * 2, h, data, w, SolidNames.Contains(pngName));
-
-            if (quiet)
-            {
-                Console.WriteLine($"{rowName} -> {pngName}.png  ${off:X4}  {w * 2}x{h}");
-                return true;
-            }
-
-            Console.WriteLine($"{rowName} -> {pngName}.png");
-            Console.WriteLine($"  ROM offset: ${off:X4} ({off})   size: {w * 2}x{h} px ({w} bytes x {h} rows)");
-            Console.WriteLine($"  wrote: {pngPath}");
-            Console.WriteLine("  ASCII (each char = palette index; high nibble = left pixel):");
-            for (int y = 0; y < h; y++)
-            {
-                var sb = new StringBuilder(2 * w);
-                for (int x = 0; x < 2 * w; x++)
-                {
-                    byte b = data[y * w + (x >> 1)];
-                    int nibble = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                    sb.Append(AsciiGlyph(nibble));
-                }
-
-                Console.WriteLine($"   {y,2}  {sb}");
-            }
-
-            Console.WriteLine("  legend: " + string.Join(" ", Enumerable.Range(0, 16).Select(i => $"{AsciiGlyph(i)}={GamePalette.Colours[i]}")));
-            return true;
         }
 
         return false;
+    }
+
+    /// <summary>Says whether a list row is the one asked for, by its list name or by its PNG name.</summary>
+    static bool IsRowFor(string rowName, string name) =>
+        rowName.Equals(name, StringComparison.OrdinalIgnoreCase) || MapNameA(rowName).Equals(name, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Writes one sprite's PNG and says what was written.</summary>
+    /// <returns>False when the sprite is out of range or is a font glyph, which another tool owns.</returns>
+    static bool WriteSprite(byte[] rom, string pngDir, string rowName, int off, int w, int h, bool quiet)
+    {
+        if (!IsInsideRom(rom, off, w, h))
+        {
+            Console.WriteLine($"{rowName}: out of range (off={off} {w}x{h})");
+            return false;
+        }
+
+        string pngName = MapNameA(rowName);
+        if (IsFontGlyph(pngName))
+        {
+            Console.WriteLine($"{rowName}: font glyphs are written by tools/extract-fonts.py, not by this tool.");
+            return false;
+        }
+
+        byte[] data = rom[off..(off + w * h)];
+        Directory.CreateDirectory(pngDir);
+        string pngPath = Path.Combine(pngDir, pngName + ".png");
+        WritePng(pngPath, w * 2, h, data, w, SolidNames.Contains(pngName));
+
+        if (quiet)
+        {
+            Console.WriteLine($"{rowName} -> {pngName}.png  ${off:X4}  {w * 2}x{h}");
+            return true;
+        }
+
+        Console.WriteLine($"{rowName} -> {pngName}.png");
+        Console.WriteLine($"  ROM offset: ${off:X4} ({off})   size: {w * 2}x{h} px ({w} bytes x {h} rows)");
+        Console.WriteLine($"  wrote: {pngPath}");
+        PrintPreview(data, w, h);
+        return true;
+    }
+
+    /// <summary>Prints a sprite as rows of characters, one per palette index, and the legend.</summary>
+    static void PrintPreview(byte[] data, int widthBytes, int height)
+    {
+        Console.WriteLine("  ASCII (each char = palette index; high nibble = left pixel):");
+        for (int y = 0; y < height; y++)
+        {
+            var sb = new StringBuilder(2 * widthBytes);
+            for (int x = 0; x < 2 * widthBytes; x++)
+            {
+                byte b = data[y * widthBytes + (x >> 1)];
+                int nibble = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
+                sb.Append(AsciiGlyph(nibble));
+            }
+
+            Console.WriteLine($"   {y,2}  {sb}");
+        }
+
+        Console.WriteLine("  legend: " + string.Join(" ", Enumerable.Range(0, 16).Select(i => $"{AsciiGlyph(i)}={GamePalette.Colours[i]}")));
     }
 
     // ------------------------------------------------------------------
@@ -464,7 +546,7 @@ internal static class Program
             0xA4, 0xFF, 0xC4, 0xF4, 0xCC, 0x81, 0x45, 0x2F,
         ];
 
-        public static readonly Rgb[] Colours = [.. ColourValues.Select(FromColourValue)];
+        public static readonly IReadOnlyList<Rgb> Colours = [.. ColourValues.Select(CreateFromColourValue)];
 
         // Port of RobotronPaletteService.ConvertColorValue (byte = BBGGGRRR):
         // R = bits 0-2 (x2, +1 if >6), G = bits 3-5 (+1 if >6), B = bits 6-7 (x5),
@@ -530,66 +612,73 @@ internal static class Program
     /// `FDB symbol` pointer (+ delta line) then data from the symbol definition.</summary>
     static byte[]? CollectData(string[] lines, int hi, int expected)
     {
-        int j = hi + 1;
-        string? symbol = null;
-        if (j < lines.Length)
+        int? start = FindDataStart(lines, hi);
+        if (start is null)
         {
-            string[] t = Tokenize(lines[j]);
-            if (t.Length == 2 && t[0] == "FDB" && IsSymbol(t[1]))
-            {
-                symbol = t[1];
-                j++;
-            }
-        }
-
-        if (symbol is not null)
-        {
-            while (j < lines.Length && Tokenize(lines[j]).FirstOrDefault() != symbol)
-            {
-                j++;
-            }
-
-            if (j >= lines.Length)
-            {
-                return null;
-            }
+            return null;
         }
 
         List<byte> bytes = new(expected);
-        for (; j < lines.Length; j++)
+        for (int j = start.Value; j < lines.Length; j++)
         {
             int[]? values = DataValues(lines[j], out bool isFdb);
-            if (values is null)
+            if (values is not null && AppendValues(bytes, values, isFdb, expected))
             {
-                continue;
-            }
-
-            foreach (int v in values)
-            {
-                if (isFdb)
-                {
-                    bytes.Add((byte)(v & 0xFF));
-                    bytes.Add((byte)((v >> 8) & 0xFF));
-                }
-                else
-                {
-                    bytes.Add((byte)(v & 0xFF));
-                }
-
-                if (bytes.Count == expected)
-                {
-                    return bytes.ToArray();
-                }
+                return bytes.ToArray();
             }
 
             // Stop if we drift into another sprite header.
-            if (TryParseHeader(lines[j]) is not null)
+            if (values is not null && TryParseHeader(lines[j]) is not null)
             {
                 break;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Finds the line where a header's data starts: the next line, or the definition of the symbol the next line points at.</summary>
+    /// <returns>The line, or null when the symbol is never defined.</returns>
+    static int? FindDataStart(string[] lines, int hi)
+    {
+        int j = hi + 1;
+        string[] t = j < lines.Length ? Tokenize(lines[j]) : Array.Empty<string>();
+        if (t.Length != 2 || t[0] != "FDB" || !IsSymbol(t[1]))
+        {
+            return j;
+        }
+
+        string symbol = t[1];
+        for (j++; j < lines.Length; j++)
+        {
+            if (Tokenize(lines[j]).FirstOrDefault() == symbol)
+            {
+                return j;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Adds a line's values to the bytes collected so far.</summary>
+    /// <returns>True when the bytes reach the count wanted.</returns>
+    static bool AppendValues(List<byte> bytes, int[] values, bool isFdb, int expected)
+    {
+        foreach (int v in values)
+        {
+            bytes.Add((byte)(v & 0xFF));
+            if (isFdb)
+            {
+                bytes.Add((byte)((v >> 8) & 0xFF));
+            }
+
+            if (bytes.Count == expected)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static int[]? DataValues(string line, out bool isFdb)
