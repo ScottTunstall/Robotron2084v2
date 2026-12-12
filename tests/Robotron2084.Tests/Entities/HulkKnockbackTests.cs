@@ -11,11 +11,11 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     Hulk laser knockback (ROM RRH11 HULKIL, decoded 2026-09-13): the hulk is
+///     Hulk laser knockback (ROM RRH11 HULKIL): the hulk is
 ///     indestructible and is pushed along the laser's direction PER AXIS at ROM
 ///     magnitudes — X = ±1 arcade px, doubled to ±2 by SEED's sign bit (50%);
 ///     Y = ±1, quadrupled to ±4 when LSEED &gt;= $C0 (75%) — then clamped at the
-///     wall. (Playtest 2026-09-13: the old fixed 20 arcade pixel push "jumps too far".)
+///     wall.
 ///     All magnitudes here are in internal px (1 arcade px = ScreenSize.ToPortPixelsFromArcadePixels(1)).
 /// </summary>
 public sealed class HulkKnockbackTests
@@ -29,7 +29,7 @@ public sealed class HulkKnockbackTests
         var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.HulkCollisionSize.Height);
 
         // Top-left corner, pushed outward (up-left): the hulk may sit on the
-        // wall (spec: "pushed back into the WALL") but never leave the field.
+        // wall but never leave the field.
         var hulk = new Hulk(TestEntityParams.Create(new Random(7)), new IntVector2(b.X, b.Y), 2, () => new IntVector2(b.X, b.Y));
         playField.FieldEntities.Hulks.Add(hulk);
         playField.SkipWaveStart();

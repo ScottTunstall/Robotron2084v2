@@ -12,8 +12,7 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     Notes 28 (playtest round 10: "the quarks are WAY too faast and the tanks
-///     aren't 'spawned' as they should be") — pins the arcade behaviour. The quark
+///     Notes 28 — pins the arcade behaviour. The quark
 ///     half was re-decoded from the Gospel in notes §51: the R5-based waypoint
 ///     model (speed proportional to distance, capped) was WRONG and made the quark
 ///     a dart; <c>SQVEL</c> has no distance term at all.
@@ -97,8 +96,8 @@ public sealed class QuarkTankBehaviourTests
         // sub-pixel carry adds up to another whole unit -- so the peak bound is a
         // dart guard, not a precise pin; the AVERAGE is the real assertion.
         // The port used to derive the speed from the DISTANCE to a waypoint (the
-        // R5-only decode), which darted at up to +/-16 px/tick -- the author's
-        // "The quarks are WAY too fast.", and would blow both bounds below.
+        // R5-only decode), which darted at up to +/-16 px/tick and would blow both
+        // bounds below.
         // Both bounds are in port px, so they follow the render scale: the peak step stays
         // under 2 arcade px on one axis, and the average path under 3.5 px a tick at 2x.
         Assert.True(maxAxisSeen <= ScreenSize.ToPortPixelsFromArcadePixels(2),
@@ -167,8 +166,7 @@ public sealed class QuarkTankBehaviourTests
         // ROM MTANK ("MINI TANK GROW"): a dropped tank plays four mini-tank
         // animation frames at NAP 12 fiftieths of a second each — 48 fiftieths of a second = 4.8x12 = 57.6
         // port ticks — and it does not move, aim or fire until they are done.
-        // Author, 2026-09-16: "tanks spawn instantly whereas they are 'born'
-        // like the enforcer." The old test asserted movement on the FIRST frame,
+        // The old test asserted movement on the FIRST frame,
         // which was the wave-start TNKSTV path this port never uses.
         var bornTicks = TankTuning.GrowSteps * TankTuning.GrowIntervalArcadeFrames * 6 / 5;
 

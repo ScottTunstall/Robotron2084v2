@@ -63,8 +63,8 @@ public sealed class HighScoreFrameAnimationTests
     public void TheVisibleBand_IsEightStrokesOfEightDifferentPaletteIndices()
     {
         // MARQ's flavour walks down by $11 a stroke, so the eight strokes the erase pass
-        // leaves behind are palette indices 8…1 — the eight simultaneously cycling colours the
-        // author sees on the cabinet.
+        // leaves behind are palette indices 8…1 — the eight simultaneously cycling colours seen
+        // on the cabinet.
         var frame = new HighScoreFrameAnimation();
         while (!frame.IsFinished())
             frame.Tick();

@@ -13,9 +13,7 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     Notes 27 (playtest round 9: "when the sparks hit the wall, they don't
-///     immediately fizzle out, sometimes they linger for a while (and keep
-///     moving)") — the port re-checked against the R5 disasm:
+///     Notes 27 — the port re-checked against the R5 disasm:
 ///     - life = RND(0..15)+20 cycles x 4 arcade frames = 80..140 arcade frames
 ///     (1.6-2.8 s), NOT the spec's 10-15 s;
 ///     - the mover ($DCFF) REJECTS an axis update that would push the sprite
@@ -212,7 +210,7 @@ public sealed class SparkTests
     ///     once at spawn and fixed for its life), applied once per move — so the
     ///     velocity changes by the SAME amount every move and the path is a
     ///     PARABOLA. The previous port re-randomised a nudge instead, which was a
-    ///     drunken walk. This is the behaviour the author asked to be fixed.
+    ///     drunken walk.
     /// </summary>
     [Fact]
     public void Spark_VelocityChangesByAConstantAcceleration_EveryMove()

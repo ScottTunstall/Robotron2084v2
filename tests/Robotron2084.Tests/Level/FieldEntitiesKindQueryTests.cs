@@ -56,6 +56,20 @@ public sealed class FieldEntitiesKindQueryTests
         Assert.Equal([secondGrunt, firstGrunt], fieldEntities.GetEntitiesLastFirst(RobotKind.Grunt));
     }
 
+    [Fact]
+    public void CountEnemiesAlive_CountsTheLivingEnemiesThatMustBeCleared_ButNotHulks()
+    {
+        var fieldEntities = new FieldEntities();
+        var deadGrunt = CreateGrunt(new IntVector2(300, 100));
+        fieldEntities.Grunts.Add(CreateGrunt(new IntVector2(100, 100)));
+        fieldEntities.Grunts.Add(deadGrunt);
+        fieldEntities.BerzerkRobots.Add(new BerzerkRobot(TestEntityParams.Create(new Random(2)), new IntVector2(100, 200)));
+        fieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(3)), new IntVector2(200, 200), 8, () => IntVector2.Zero));
+        deadGrunt.Kill();
+
+        Assert.Equal(2, fieldEntities.CountEnemiesAlive());
+    }
+
     private static Grunt CreateGrunt(IntVector2 position)
     {
         return new Grunt(TestEntityParams.Create(new Random(1)), position, 15);

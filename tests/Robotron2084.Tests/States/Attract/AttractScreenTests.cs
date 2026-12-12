@@ -13,8 +13,7 @@ namespace Robotron2084.Tests.States.Attract;
 /// <summary>
 ///     The attract cycle and its keys. <c>RobotronGame.Update</c> reads F1, F2 and F3 (which start a game), Enter (which
 ///     opens the menu page) and the coin key
-///     on EVERY screen of the attract cycle — the author's question of
-///     2026-09-20 — and it recognises those screens by the <see cref="IAttractState" /> marker,
+///     on EVERY screen of the attract cycle, and it recognises those screens by the <see cref="IAttractState" /> marker,
 ///     so a screen that joins the cycle without the marker silently loses the keys.
 ///     F10 is NOT one of those keys: it opens the DEVELOPER TOOLS page from EVERY screen, attract
 ///     screens and games alike, so it is not what the marker is for.

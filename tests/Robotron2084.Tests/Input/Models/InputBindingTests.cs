@@ -43,7 +43,7 @@ public sealed class InputBindingTests
     [Fact]
     public void ALineWithBothDevices_SaysOrBetweenThem()
     {
-        // The author: "the controls don't clearly show that W OR stick up can be used." Both
+        // A line bound to a key and a stick shows that either can be used: both
         // halves are shown with the word between them; a hyphen could not have stood in for it,
         // because the arcade's small font has no '-' and the two would have run together.
         var both = new ActionBinding(InputBinding.CreateKey(Keys.W), InputBinding.CreateStick(0, false, 0, -1));

@@ -12,9 +12,7 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     R5 spheroid/enforcer tempo (notes §17/§29, playtest 2026-09-12
-///     "spheroids spawn enforcers WAY too fast" / 2026-09-13 "screen full of
-///     sparks"):
+///     R5 spheroid/enforcer tempo (notes §17/§29):
 ///     - spheroid drop countdown decrements once per full 8-frame animation
 ///     cycle (16 arcade frames per step; the 2-arcade frame beat reaches the DEC only
 ///     on the last-frame pass) and the randoms are RND(1..A), never 0;

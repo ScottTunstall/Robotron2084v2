@@ -13,8 +13,8 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     R5 player walk animation (MOVE_PLAYER $2FD0) + two-stick IJKL aim
-///     (2026-09-12 playtest request). Port frame N = R5 frame N (ROM image
+///     R5 player walk animation (MOVE_PLAYER $2FD0) + two-stick IJKL aim.
+///     Port frame N = R5 frame N (ROM image
 ///     table $35EB + (N-1)*4, images $361B..$382B). Walk sequences: left
 ///     1,2,1,3 / right 4,5,4,6 / down 7,8,7,9 / up 10,11,10,12 (diagonals
 ///     reuse the horizontal sequence), 2 arcade frames per frame, frozen while the
@@ -34,9 +34,8 @@ public sealed class PlayerAnimationAndAimTests
 
         Assert.Equal(1, playField.Player.GetWalkAnimationFrameIndex()); // left walk, frame 2 (index 1)
 
-        // Round 8: aim UP while still moving left — the facing and the walk
-        // animation must stay LEFT (the old behaviour switched the sprite to
-        // the UP group; the playtest called that out).
+        // Aim UP while still moving left — the facing and the walk
+        // animation must stay LEFT, not switch to the UP group.
         playerInputSource.State = new PlayerInputState(new IntVector2(-1, 0), new IntVector2(0, -1), false);
         playField.Update(new GameTime());
 

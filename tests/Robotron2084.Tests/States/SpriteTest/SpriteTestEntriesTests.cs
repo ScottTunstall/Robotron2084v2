@@ -61,7 +61,7 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
-    public void TheAuthorsOwnRobots_TheBerzerkRobotAndGorf_AreLast()
+    public void ThePortOnlyRobots_TheBerzerkRobotAndGorf_AreLast()
     {
         Assert.Equal(["BERZERK ROBOT", "GORF"], Entries.TakeLast(2).Select(entry => entry.Name));
     }

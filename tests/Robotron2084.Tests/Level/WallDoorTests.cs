@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
-using Robotron2084.Core.Models;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
@@ -10,8 +9,8 @@ using Xunit;
 namespace Robotron2084.Tests.Level;
 
 /// <summary>
-///     The doors in the playfield's walls (port only; notes §151): two panels that slide apart from the middle, and grunts
-///     that come through the opening en masse.
+///     The doors in the playfield's walls (port only; notes §151, §157): two panels that slide apart from the middle, that
+///     open in the wall the playfield says, announce that they are open, and shut when the playfield says, as often as it says.
 /// </summary>
 public sealed class WallDoorTests
 {
@@ -20,66 +19,101 @@ public sealed class WallDoorTests
     private static readonly Rectangle Playfield = new(40, 40, 600, 320);
 
     [Fact]
-    public void ADoorOnlyLetsGruntsThroughWhileItIsWideOpen()
+    public void ADoorStartsShut_AndStaysShutUntilToldToOpen()
     {
-        var gruntTicks = new List<int>();
-        var tick = 0;
-        var doors = new WallDoors(Playfield, new Random(11), _ => gruntTicks.Add(tick));
-        var wideOpenTicks = new List<int>();
+        var doorEvents = new RecordingWallDoorEvents();
+        var door = CreateDoor(WallDoorSide.North, doorEvents);
 
-        for (; tick < TicksLimit && doors.IsBusy(); tick++)
-        {
-            doors.Update();
-            if (doors.Doors.Any(door => door.IsWideOpen()))
-                wideOpenTicks.Add(tick);
-        }
+        for (var tick = 0; tick < TicksLimit; tick++)
+            door.Tick();
 
-        Assert.All(gruntTicks, gruntTick => Assert.Contains(gruntTick, wideOpenTicks));
+        Assert.True(door.IsShut());
+        Assert.Equal(0, door.GetOpenLength());
+        Assert.Empty(doorEvents.OpenedDoors);
     }
 
     [Fact]
-    public void ADoorSlidesOpenWholly_HoldsWideOpen_ThenSlidesShutAgain()
+    public void ADoorToldToOpen_SlidesOpen_AnnouncesItOnceWhenWideOpen_AndStaysOpenUntilToldToShut()
     {
-        var door = CreateDoor(WallDoorSide.North);
-        Assert.Equal(0, door.GetOpenLength());
+        var doorEvents = new RecordingWallDoorEvents();
+        var door = CreateDoor(WallDoorSide.North, doorEvents);
 
+        door.Open();
         var lengths = new List<int>();
-        var wasWideOpen = false;
-        for (var tick = 0; tick < TicksLimit && !door.IsFinished(); tick++)
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
         {
+            Assert.Empty(doorEvents.OpenedDoors);
             door.Tick();
             lengths.Add(door.GetOpenLength());
-            wasWideOpen |= door.IsWideOpen();
         }
 
-        Assert.True(door.IsFinished());
-        Assert.True(wasWideOpen);
-        Assert.Equal(door.GapLength, lengths.Max());
-        Assert.Equal(0, lengths[^1]);
+        Assert.Equal([door], doorEvents.OpenedDoors);
+        Assert.True(door.IsWideOpen());
+        Assert.Equal(lengths.Order(), lengths); // it only ever opens further while it is opening
+        Assert.Equal(door.GapLength, lengths[^1]);
 
-        var opening = lengths.Take(WallDoorTuning.OpenTicks).ToList();
-        Assert.Equal(opening.Order(), opening); // it only ever opens further while it is opening
+        for (var tick = 0; tick < TicksLimit; tick++)
+            door.Tick();
+
+        Assert.True(door.IsWideOpen());
+        Assert.Single(doorEvents.OpenedDoors);
     }
 
     [Fact]
-    public void AGruntThroughADoor_StartsAtTheSlowestTheWaveAllows_WhateverTheOthersHaveBeenSpeededUpTo()
+    public void ADoorToldToShut_SlidesShut()
     {
-        var waveParams = new WaveParams(1, 6, GruntMoveDelay: 15);
-        var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(5).Build();
-        var gameTime = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / 60.0));
-        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++)
-            playField.Update(gameTime);
+        var door = CreateWideOpenDoor(WallDoorSide.East, new RecordingWallDoorEvents());
 
-        // The grunts already on the field are speeded up, as they are every time a grunt is killed.
-        foreach (var grunt in playField.FieldEntities.Grunts)
-            grunt.SpeedUpAsWaveGoesOn(4, 8);
-        Assert.All(playField.FieldEntities.Grunts, grunt => Assert.True(grunt.MoveIntervalMaxBeats < 15));
-        var knownGrunts = playField.FieldEntities.Grunts.ToList();
+        door.Close();
+        var lengths = new List<int>();
+        for (var tick = 0; tick < WallDoorTuning.CloseTicks; tick++)
+        {
+            Assert.False(door.IsShut());
+            door.Tick();
+            lengths.Add(door.GetOpenLength());
+        }
 
-        playField.SpawnDoorwayGrunt(new IntVector2(Playfield.X + 100, Playfield.Y + 100));
+        Assert.True(door.IsShut());
+        Assert.Equal(lengths.OrderDescending(), lengths);
+        Assert.Equal(0, lengths[^1]);
+    }
 
-        var newcomer = Assert.Single(playField.FieldEntities.Grunts.Except(knownGrunts));
-        Assert.Equal(waveParams.GruntMoveDelay, newcomer.MoveIntervalMaxBeats);
+    [Fact]
+    public void AShutDoor_OpensAgainWhenTold_AndAnnouncesItAgain()
+    {
+        var doorEvents = new RecordingWallDoorEvents();
+        var door = CreateWideOpenDoor(WallDoorSide.West, doorEvents);
+        door.Close();
+        for (var tick = 0; tick < WallDoorTuning.CloseTicks; tick++)
+            door.Tick();
+
+        door.Open();
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
+            door.Tick();
+
+        Assert.True(door.IsWideOpen());
+        Assert.Equal([door, door], doorEvents.OpenedDoors);
+    }
+
+    [Fact]
+    public void ADoorToldToShutWhileOpening_TurnsBackFromWhereItIs()
+    {
+        var doorEvents = new RecordingWallDoorEvents();
+        var door = CreateDoor(WallDoorSide.South, doorEvents);
+        door.Open();
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks / 2; tick++)
+            door.Tick();
+        var halfOpen = door.GetOpenLength();
+
+        door.Close();
+        door.Tick();
+
+        Assert.InRange(door.GetOpenLength(), 1, halfOpen - 1);
+        for (var tick = 0; tick < WallDoorTuning.CloseTicks; tick++)
+            door.Tick();
+
+        Assert.True(door.IsShut());
+        Assert.Empty(doorEvents.OpenedDoors);
     }
 
     [Theory]
@@ -91,7 +125,7 @@ public sealed class WallDoorTests
     {
         var wall = CreateWall();
         var withoutDoors = GetArea(wall.GetWallPieces([]));
-        WallDoor[] doors = [CreateDoor(side)];
+        WallDoor[] doors = [CreateDoor(side, new RecordingWallDoorEvents())];
 
         var wallArea = GetArea(wall.GetWallPieces(doors));
         var panelArea = GetArea(wall.GetDoorPanels(doors));
@@ -100,37 +134,10 @@ public sealed class WallDoorTests
     }
 
     [Fact]
-    public void AWaveMakesItsOpenings_EachInARandomWallOutOfTheCorners_AndLetsAllTheGruntsIn()
-    {
-        var grunts = new List<IntVector2>();
-        var doors = new WallDoors(Playfield, new Random(7), grunts.Add);
-        var sidesSeen = new HashSet<WallDoorSide>();
-        var openingsSeen = 0;
-        var previousDoorCount = 0;
-
-        for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
-        {
-            doors.Update();
-            foreach (var door in doors.Doors)
-                sidesSeen.Add(door.Side);
-            if (doors.Doors.Count > previousDoorCount)
-                openingsSeen++;
-
-            previousDoorCount = doors.Doors.Count;
-        }
-
-        Assert.False(doors.IsBusy());
-        Assert.Equal(WallDoorTuning.OpeningsPerWave, openingsSeen);
-        Assert.Equal(WallDoorTuning.OpeningsPerWave * WallDoorTuning.GruntsPerOpening, grunts.Count);
-    }
-
-    [Fact]
     public void AWideOpenDoor_HasNoPanels_AndLeavesAGapInTheWall()
     {
         var wall = CreateWall();
-        var door = CreateDoor(WallDoorSide.South);
-        for (var tick = 0; tick < WallDoorTuning.OpenTicks + 1; tick++)
-            door.Tick();
+        var door = CreateWideOpenDoor(WallDoorSide.South, new RecordingWallDoorEvents());
         WallDoor[] doors = [door];
 
         Assert.Empty(wall.GetDoorPanels(doors));
@@ -139,58 +146,11 @@ public sealed class WallDoorTests
     }
 
     [Fact]
-    public void NoTwoGruntsThroughTheSameOpeningComeInOnTopOfEachOther()
-    {
-        for (var seed = 1; seed <= 20; seed++)
-        {
-            var grunts = new List<IntVector2>();
-            var openings = new List<List<IntVector2>>();
-            var doors = new WallDoors(Playfield, new Random(seed), grunt =>
-            {
-                grunts.Add(grunt);
-            });
-            var previousDoorCount = 0;
-            for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
-            {
-                doors.Update();
-                if (doors.Doors.Count > previousDoorCount)
-                    openings.Add([]);
-
-                previousDoorCount = doors.Doors.Count;
-                if (openings.Count > 0)
-                    openings[^1].AddRange(grunts);
-
-                grunts.Clear();
-            }
-
-            Assert.All(openings, opening => Assert.Equal(opening.Count, opening.Distinct().Count()));
-        }
-    }
-
-    [Fact]
-    public void TheGruntsAllComeInsideThePlayfield()
-    {
-        var grunts = new List<IntVector2>();
-        var doors = new WallDoors(Playfield, new Random(3), grunts.Add);
-
-        for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
-            doors.Update();
-
-        var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
-        var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
-        Assert.All(grunts, grunt =>
-        {
-            Assert.InRange(grunt.X, Playfield.X, Playfield.Right - gruntWidth);
-            Assert.InRange(grunt.Y, Playfield.Y, Playfield.Bottom - gruntHeight);
-        });
-        Assert.True(grunts.Count > 1);
-    }
-
-    [Fact]
     public void ThePanelsSlideApartFromTheMiddleOfTheOpening()
     {
         var wall = CreateWall();
-        var door = CreateDoor(WallDoorSide.North);
+        var door = CreateDoor(WallDoorSide.North, new RecordingWallDoorEvents());
+        door.Open();
         for (var tick = 0; tick < WallDoorTuning.OpenTicks / 2; tick++)
             door.Tick();
 
@@ -203,9 +163,110 @@ public sealed class WallDoorTests
         Assert.True(left.Right < door.Centre && right.X > door.Centre); // the middle of the opening is clear
     }
 
-    private static WallDoor CreateDoor(WallDoorSide side)
+    [Theory]
+    [InlineData(WallDoorSide.North)]
+    [InlineData(WallDoorSide.South)]
+    [InlineData(WallDoorSide.East)]
+    [InlineData(WallDoorSide.West)]
+    public void Open_PutsADoorInTheWallItIsTold_OutOfTheCorners(WallDoorSide side)
     {
-        return new WallDoor(side, 300, 80);
+        var margin = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.CornerMarginArcadePixels);
+        var wallStart = Playfield.Y;
+        var wallEnd = Playfield.Bottom;
+        if (side is WallDoorSide.North or WallDoorSide.South)
+        {
+            wallStart = Playfield.X;
+            wallEnd = Playfield.Right;
+        }
+
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var wallDoors = new WallDoors(Playfield, new Random(seed), new RecordingWallDoorEvents());
+
+            wallDoors.Open(side);
+
+            wallDoors.Update();
+            var door = Assert.Single(wallDoors.Doors);
+            Assert.Equal(side, door.Side);
+            Assert.InRange(door.GetStart(), wallStart + margin, wallEnd - margin);
+            Assert.InRange(door.GetEnd(), wallStart + margin, wallEnd - margin);
+        }
+    }
+
+    [Fact]
+    public void TheDoorsAnnounceTheyAreOpen_AndShutOnlyTheWallTheyAreTold_WhichLeavesTheListOnceShut()
+    {
+        var doorEvents = new RecordingWallDoorEvents();
+        var wallDoors = new WallDoors(Playfield, new Random(1), doorEvents);
+        wallDoors.Open(WallDoorSide.North);
+        wallDoors.Open(WallDoorSide.South);
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
+            wallDoors.Update();
+
+        Assert.Equal([WallDoorSide.North, WallDoorSide.South], doorEvents.OpenedDoors.Select(door => door.Side));
+
+        wallDoors.Close(WallDoorSide.North);
+        for (var tick = 0; tick < WallDoorTuning.CloseTicks; tick++)
+            wallDoors.Update();
+
+        Assert.Equal(WallDoorSide.South, Assert.Single(wallDoors.Doors).Side);
+    }
+
+    [Fact]
+    public void AWallCanBeOpenedAndShutAsOftenAsItIsTold_ItsDoorStayingWhereItWas()
+    {
+        var doorEvents = new RecordingWallDoorEvents();
+        var wallDoors = new WallDoors(Playfield, new Random(1), doorEvents);
+        for (var time = 0; time < 3; time++)
+        {
+            wallDoors.Open(WallDoorSide.East);
+            for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
+                wallDoors.Update();
+            wallDoors.Close(WallDoorSide.East);
+            for (var tick = 0; tick < WallDoorTuning.CloseTicks; tick++)
+                wallDoors.Update();
+
+            Assert.Empty(wallDoors.Doors);
+        }
+
+        Assert.Equal(3, doorEvents.OpenedDoors.Count);
+        Assert.Single(doorEvents.OpenedDoors.Distinct());
+    }
+
+    [Fact]
+    public void AWallToldToOpen_IsAmongTheDoorsAtOnce_BeforeItHasMoved()
+    {
+        var wallDoors = new WallDoors(Playfield, new Random(1), new RecordingWallDoorEvents());
+
+        wallDoors.Open(WallDoorSide.North);
+
+        Assert.Equal(0, Assert.Single(wallDoors.Doors).GetOpenLength());
+    }
+
+    [Fact]
+    public void ShuttingAWallThatHasNeverOpened_DoesNothing()
+    {
+        var wallDoors = new WallDoors(Playfield, new ScriptedRandom(), new RecordingWallDoorEvents());
+
+        wallDoors.Close(WallDoorSide.North);
+        wallDoors.Update();
+
+        Assert.Empty(wallDoors.Doors);
+    }
+
+    private static WallDoor CreateDoor(WallDoorSide side, IWallDoorEvents doorEvents)
+    {
+        return new WallDoor(side, 300, 80, doorEvents);
+    }
+
+    private static WallDoor CreateWideOpenDoor(WallDoorSide side, IWallDoorEvents doorEvents)
+    {
+        var door = CreateDoor(side, doorEvents);
+        door.Open();
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
+            door.Tick();
+
+        return door;
     }
 
     private static PlayfieldWall CreateWall()

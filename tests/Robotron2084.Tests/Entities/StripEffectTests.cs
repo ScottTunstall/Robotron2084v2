@@ -45,8 +45,7 @@ public sealed class StripEffectTests
         // placed from `XCENT − YOFF*XSIZE` adding `XSIZE` each: strip i's lateral is
         // `(i − YOF) * XSIZE`, measured from the fan's FIXED POINT. The rows above it
         // lean one way and the rows below it the other — a MIRRORED chevron. Leaning the
-        // whole fan one way sheared it off to one side, which is the author's "one side
-        // of the explosion is not mirrored on the other side".
+        // whole fan one way sheared it off to one side.
         var right = NewExplosion(Direction8.UpRight); // slope +1
 
         var strips = Strips(right, 3); // spacing 4 -> drift ±4
@@ -250,8 +249,7 @@ public sealed class StripEffectTests
     [Fact]
     public void AVerticalShot_IsMirroredLeftAndRightToo()
     {
-        // The same mirror rule on the column axis (the H family, a vertical shot):
-        // the author's *"the explosion half going LEFT is bigger than ... RIGHT"*.
+        // The same mirror rule on the column axis (the H family, a vertical shot).
         var explosionStripEffect = NewExplosion(Direction8.Up);
 
         var strips = Strips(explosionStripEffect, 2); // spacing 3
@@ -270,9 +268,7 @@ public sealed class StripEffectTests
         // Both families honour the ROM's "1 UNIT IS MIN": at spacing 1 the fan IS the
         // sprite, pixel for pixel. The H family only did this once its unit was the
         // ROM's pixel (notes §72) — with byte columns its first frame was already
-        // twice the sprite's width, and the author saw the fan leave the playfield far
-        // too early ("the vertical explosion works sometimes, but doesn't last very
-        // long").
+        // twice the sprite's width, and the fan left the playfield far too early.
         var explosionStripEffect = NewExplosion(Direction8.Up);
 
         var strips = Strips(explosionStripEffect);
@@ -359,8 +355,7 @@ public sealed class StripEffectTests
     {
         // RRP8 PSTKIL: a non-player kill does `KILPST` + `DMAOFF` + `MAKP
         // PKPROC` — the post's 3-frame SHRIVEL, with NO `EXST` call, so nothing
-        // bursts. The author reported the port's shatter explosion on 2026-09-16:
-        // "electrodes shouldn't explode when hit, they shrivel."
+        // bursts.
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
@@ -379,10 +374,8 @@ public sealed class StripEffectTests
     public void LaserKillsEnforcer_SpawnsExplosionImmediately_NoBlink()
     {
         // RRC11 ENFKIL: `JSR KILOFP` (object and process gone, image off) then
-        // `JSR EXST` (explode) — the enforcer has NO death animation. The port
-        // used to play a 2-second blink; the author reported it on 2026-09-16
-        // ("enforcers shouldn't flash when hit"), the same defect class as the
-        // grunt in §44.
+        // `JSR EXST` (explode) — the enforcer has NO death animation. It does not
+        // blink first: the same defect class as the grunt in §44.
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
@@ -403,14 +396,11 @@ public sealed class StripEffectTests
     {
         // ROM RRX7 `WRITE`: base = YCENT − YSIZE*YOF + YSIZE/2, and each further
         // segment steps DOWN by YSIZE. The base climbs faster than the segments march
-        // away from it, so ONE fan covers both sides at the same time — the author's
-        // "it's meant to be up AND down at the same time".
+        // away from it, so ONE fan covers both sides at the same time.
         //
-        // Its fixed point is the sprite's MIDDLE (the ROM's NWCENT centre invariant):
-        // the author's follow-up (notes §73) — *"one side of the explosion is not
-        // mirrored on the other side ... the half going UP is bigger than the half
-        // going DOWN"* — is exactly what anchoring at the hit gives, because a laser
-        // strikes the sprite's near edge. Half the strips and the same reach each way.
+        // Its fixed point is the sprite's MIDDLE (the ROM's NWCENT centre invariant,
+        // notes §73). Anchoring at the hit instead makes one half bigger than the
+        // other, because a laser strikes the sprite's near edge. Half the strips and the same reach each way.
         var explosionStripEffect = NewExplosion(Direction8.Left); // horizontal shot -> rows
 
         var strips = Strips(explosionStripEffect, 2); // spacing 3

@@ -10,7 +10,7 @@ namespace Robotron2084.Tests.Input;
 /// <summary>
 ///     The two factory control schemes (notes §101) and the rules that turn them into a
 ///     <see cref="PlayerInputState" />: the stick vectors, and firing = "any shoot action is
-///     held" (the port's rule since round 7, which the DEFINITIONS page has to preserve).
+///     held" (the port's rule, which the DEFINITIONS page has to preserve).
 /// </summary>
 public sealed class PlayerControlsTests
 {

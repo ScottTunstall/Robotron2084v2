@@ -8,8 +8,8 @@ using Xunit;
 namespace Robotron2084.Tests.Persistence;
 
 /// <summary>
-///     The controls INI file (notes §101). The author asked for INI rather than JSON so it
-///     can be read and hand-edited, which makes two things load-bearing: the file must
+///     The controls INI file (notes §101). It is INI rather than JSON so it can be read and
+///     hand-edited, which makes two things load-bearing: the file must
 ///     round-trip exactly, and anything unreadable in it must fall back to the factory
 ///     scheme rather than leave the player with no controls at all.
 /// </summary>
@@ -189,7 +189,7 @@ public sealed class ControlSettingsStoreTests
         Assert.Contains("moveup.pad=P1 LEFT STICK UP", text);
         Assert.Contains("shootright.pad=P2 RIGHT STICK RIGHT", text);
         Assert.Contains("input=P", text);
-        // PAUSE is ONE value, not a key/pad pair (the author asked for a single pause key).
+        // PAUSE is ONE value, not a key/pad pair: a single pause key.
         Assert.DoesNotContain("pause.key", text);
         Assert.DoesNotContain("pause.pad", text);
         // Nothing in a VALUE may need a character the arcade's small font has not got

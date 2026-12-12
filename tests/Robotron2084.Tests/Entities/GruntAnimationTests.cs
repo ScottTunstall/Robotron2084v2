@@ -134,8 +134,7 @@ public sealed class GruntAnimationTests
         var player = playField.Player.Position;
         // Huge move delay limit: no steps for a long time — beats keep firing.
         // DRAW_GRUNT ($3A2B) is only reached from the step branch, so the
-        // legs must FREEZE while the grunt is paused (playtest round 12:
-        // "even when they are standing still, their legs are moving").
+        // legs must FREEZE while the grunt is paused.
         Grunt grunt = new(TestEntityParams.Create(new Random(11)), new IntVector2(player.X - 300, player.Y - 300), 300);
 
         Assert.Equal(1, grunt.WalkAnimationFrameNumber);

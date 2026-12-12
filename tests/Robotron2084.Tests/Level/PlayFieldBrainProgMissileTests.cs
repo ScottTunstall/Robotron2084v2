@@ -9,6 +9,7 @@ using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Robotron2084.Tuning;
 using Xunit;
 
@@ -20,7 +21,7 @@ namespace Robotron2084.Tests.Level;
 ///     progs), progs (straight-line walkers that keep the family member's animation frames and box and
 ///     die in a strip explosion of the phony burst card, notes §90),
 ///     cruise missiles (50/25/25 random direction,
-///     wall-reflected, 25 pts), plus the round-6 autofire cadence and the P
+///     wall-reflected, 25 pts), plus the autofire cadence and the P
 ///     "skip wave" port key.
 /// </summary>
 public sealed class PlayFieldBrainProgMissileTests
@@ -148,8 +149,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // Brain flush against the RIGHT wall, so its +X step is out of bounds.
         // The Gospel's CKLIM undoes BOTH axes on failure, which pins it there
         // for good (its Y step is unconditional, so it could never even move
-        // down) — the author's "the brains seem to get stuck at the bottom
-        // wall". The port rejects per axis, like the ROM's own generic mover
+        // down). The port rejects per axis, like the ROM's own generic mover
         // (RRS22 OPB80), so the brain creeps down the wall instead.
         IntVector2 brainSpot =
             new(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Width),
@@ -198,8 +198,7 @@ public sealed class PlayFieldBrainProgMissileTests
     {
         // BMUT00 places the family member at brainX - familyMemberWidth - 1 (columns) and, when that
         // would cross XMIN, BMUT10 puts it 8 columns to the RIGHT and loads BRRP1
-        // instead — the brain faces the family member either way (author, 2026-09-20:
-        // "the brain does not face the human it is progging").
+        // instead — the brain faces the family member either way.
         var playField = CreateField(new WaveParams(1));
         WarmUp(playField);
 
@@ -398,8 +397,8 @@ public sealed class PlayFieldBrainProgMissileTests
         // it left.
         // The apparent "8 point storage" is a RING OF NINE whose oldest entry
         // is erased off the screen EVERY STEP, so the tail is a fixed nine
-        // marks, never a snake across the field (author: "the trail is too
-        // long"), and CMKIL then wipes the remaining nine.
+        // marks, never a snake across the field, and CMKIL then wipes the
+        // remaining nine.
         var playField = CreateField(new WaveParams(1));
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 spot = new(inner.X + 200, inner.Y + 150);
@@ -610,7 +609,7 @@ public sealed class PlayFieldBrainProgMissileTests
                 $"tick {tick}: {aliveLasers()} lasers > {LaserSlots.Capacity}");
         }
 
-        // If firing were press-once (the round-6 complaint), the single
+        // If firing were press-once, the single
         // laser would be long dead by now and no laser would be alive.
         Assert.True(aliveLasers() >= 1, "no laser alive after 60 held-fire ticks — autofire not repeating");
     }
@@ -730,9 +729,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // ROM PRGKIL (RRB10): erase the seven trail images, `JSR KILL`, swap the sprite
         // descriptor to `PGXPIC` ("BLOW PHONY PICT"), clamp the corner to
         // (XMAX-5, YMAX-15), then `JSR EXST` — the EVERYDAY explosion, fed the phony
-        // card. The port instead drew the card as a 20-tick static pop in a Dying
-        // state, which the author saw as "the explosion effect looks weird"
-        // (2026-09-17, notes §90). There is no Dying phase any more.
+        // card. There is no 20-tick static pop and no Dying phase (notes §90).
         var playField = CreateField(new WaveParams(1));
         playField.SkipWaveStart();
         var inner = playField.PlayfieldWall.PlayfieldBounds;
@@ -774,7 +771,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void WaveFive_EveryBrainStartsOnMikeysFamilySlot()
     {
-        var waveParams = WaveParams.CreateFromWave(5, WaveTable.GetParameters(5));
+        var waveParams = WaveParams.CreateFromWave(5, ClassicWaveTable.Table.GetParameters(5));
         Assert.Equal(15, waveParams.BrainCount);
         Assert.Equal(1, waveParams.MikeyCount);
 

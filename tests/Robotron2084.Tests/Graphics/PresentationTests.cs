@@ -13,7 +13,7 @@ namespace Robotron2084.Tests.Graphics;
 /// </summary>
 public sealed class PresentationTests
 {
-    /// <summary>Client areas to check: the author's screen, the classics, cramped, tiny and empty.</summary>
+    /// <summary>Client areas to check: a 1920 by 1200 screen, the classics, cramped, tiny and empty.</summary>
     public static TheoryData<int, int> ClientAreas()
     {
         return new TheoryData<int, int>

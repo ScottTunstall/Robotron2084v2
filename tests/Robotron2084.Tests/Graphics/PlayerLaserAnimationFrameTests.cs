@@ -7,8 +7,8 @@ namespace Robotron2084.Tests.Graphics;
 /// <summary>
 ///     The four player laser sprites must match the ROM byte-for-byte:
 ///     R5 $35BE-$35DC (LLPC/ULPC/DLLPC/ULLPC), 4 bits per pixel with the high
-///     nibble = the left pixel (notes 2026-09-12 (19); author ROM check
-///     2026-09-13: 13758 3x1, 13761 1x6, 13767 3x6, 13785 3x6). The patterns are
+///     nibble = the left pixel (ROM offsets 13758 3x1, 13761 1x6, 13767 3x6,
+///     13785 3x6). The patterns are
 ///     authored at arcade-pixel dimensions, so the exact pixels are the fidelity
 ///     invariant.
 /// </summary>

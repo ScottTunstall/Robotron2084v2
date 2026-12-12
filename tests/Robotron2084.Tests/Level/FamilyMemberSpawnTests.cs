@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Xunit;
 
 namespace Robotron2084.Tests.Level;
@@ -49,7 +50,7 @@ public sealed class FamilyMemberSpawnTests
     public void TheFamilyNeverStartsOnAnElectrode()
     {
         // A family member refuses to step into a live electrode, so one placed inside stands there for
-        // the whole wave (the author's report). The placement predicate has to hold for every
+        // the whole wave. The placement predicate has to hold for every
         // wave — including the fallback paths, which used to return an unchecked point.
         foreach (var wave in new[] { 1, 5, 6, 7, 12, 20, 33 })
             for (var seed = 1; seed <= 120; seed++)
@@ -91,7 +92,7 @@ public sealed class FamilyMemberSpawnTests
     private static PlayField CreateField(int seed, int wave)
     {
         return new PlayFieldBuilder()
-            .WithParameters(WaveParams.CreateFromWave(wave, WaveTable.GetParameters(wave)))
+            .WithParameters(WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave)))
             .WithRandom(new Random(seed)).Build();
     }
 

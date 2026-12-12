@@ -40,7 +40,7 @@ public sealed class PresentationPagePaletteTests
         foreach (var paletteIndex in new[] { 0, 8, 9, 10, 11, 12, 13, 14, 15 })
             Assert.Equal(GamePalette.DefaultPaletteValues[paletteIndex], gamePalette.GetPaletteIndexValue(paletteIndex));
 
-        // The text palette index is ORANGE in the page's own table — the colour the author sees.
+        // The text palette index is ORANGE in the page's own table.
         Assert.Equal(0x1F, gamePalette.GetPaletteIndexValue(PresentationPagePalette.TextPaletteIndex));
 
         // CSET ($8A3A) runs before the white flash task COL1 exists, and COLL ($8A4F) advances BEFORE it whitens: the page
@@ -103,8 +103,8 @@ public sealed class PresentationPagePaletteTests
             presentationPagePalette.Update(gamePalette);
         }
 
-        // One cycle in seven whitens entry 6, so the text flashes for a seventh of the time — the
-        // orange/white alternation the author reported.
+        // One cycle in seven whitens entry 6, so the text flashes for a seventh of the time: an
+        // orange/white alternation.
         Assert.InRange((double)white / Ticks, 1.0 / 7.0 - 0.02, 1.0 / 7.0 + 0.02);
     }
 

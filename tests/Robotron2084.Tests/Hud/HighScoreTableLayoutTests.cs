@@ -25,8 +25,8 @@ public sealed class HighScoreTableLayoutTests
 
     /// <summary>
     ///     What the two passes leave is the band between the terminal points — eight columns
-    ///     (sixteen pixels) wide and sixteen rows tall all the way round, which is the
-    ///     author's "hatched wall" (notes §98.5).
+    ///     (sixteen pixels) wide and sixteen rows tall all the way round: the hatched
+    ///     wall (notes §98.5).
     /// </summary>
     [Fact]
     public void TheBandLeftByTheErasePass_IsSixteenPixelsThickAllRound()

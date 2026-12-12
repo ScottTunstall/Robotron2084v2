@@ -22,9 +22,7 @@ namespace Robotron2084.Tests.Entities;
 ///         </item>
 ///     </list>
 ///     The escape used to advance its animation frame on every port TICK and only ever showed
-///     CIRP0..CIRP3 — 3.6x the arcade's rate, and an animation frame short. That is the author's
-///     *"the spheroid, after giving birth to all the enforcers, looks weird animation
-///     wise"* (2026-09-17). A spheroid is also BORN on CIRP4 (MPROB stores the `MKPROB`
+///     CIRP0..CIRP3 — 3.6x the arcade's rate, and an animation frame short. A spheroid is also BORN on CIRP4 (MPROB stores the `MKPROB`
 ///     animation frame argument in OPICT), not on the dot.
 /// </summary>
 public sealed class SpheroidAnimationTests

@@ -9,7 +9,7 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     Hulk walk animation (RRH11, decoded 2026-09-13 from the ROM — see
+///     Hulk walk animation (RRH11, decoded from the ROM — see
 ///     docs/arcade-fidelity-notes.md progress (21)): each direction block
 ///     walks an ABAC sequence over the nine verified hulk frames, and every
 ///     direction change restarts at the block's first frame (ROM HND10:

@@ -147,9 +147,9 @@ public class SoundBoardTests
 
     /// <summary>
     ///     The wave-end music is a sound the BOARD loops: it keeps playing after the ROM's table has asked for
-    ///     it for the last time, so the next wave's own sounds used to cut it short wherever the loop had got
-    ///     to (the author's report). Measure the phrase here, then pin the held voice between the table's last
-    ///     ask and the music's own end — the exact value inside that window is the author's ear (notes §128).
+    ///     it for the last time, so the next wave's own sounds could cut it short wherever the loop had got
+    ///     to. Measure the phrase here, then pin the held voice between the table's last ask and the music's own
+    ///     end — the exact value inside that window is set by ear (notes §128).
     /// </summary>
     [Fact]
     public void TheHeldVoiceStaysWithinTheWaveEndMusic()

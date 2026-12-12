@@ -8,7 +8,7 @@ using Xunit;
 namespace Robotron2084.Tests.Entities;
 
 /// <summary>
-///     Round 7 playtest aid: the player is invincible for testing
+///     Playtest aid: the player is invincible for testing
 ///     (PlayerTuning.PlayerInvincibleForTesting) so whole waves can be
 ///     playtested; while the flag is on, Kill() must be a COMPLETE no-op
 ///     (state, lives, death timer all untouched). The aid is PER PLAYER since

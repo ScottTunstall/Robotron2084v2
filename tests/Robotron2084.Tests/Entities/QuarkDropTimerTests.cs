@@ -27,8 +27,7 @@ public sealed class QuarkDropTimerTests
         // branch, so PD2 counts CYCLES of the idle animation: five animation frames to walk plus the
         // pass that wraps = six beats. With TDPTIM = 1 (the shortest first timer the ROM can
         // random number) the first tank is therefore due six beats after the quark starts running —
-        // never on the next beat, which is what counting beats did and why the author saw
-        // "the Quarks are dropping tanks WAY too quickly".
+        // never on the next beat, which is what counting beats did.
         var playField = CreateField(2);
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
 

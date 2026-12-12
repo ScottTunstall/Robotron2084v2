@@ -111,7 +111,7 @@ public sealed class WaveStartSpeechTests : IDisposable
 
     private static WaveParams CreateWave(int waveNumber, GameStyle gameStyle)
     {
-        return new WaveParamsGenerator().Generate(waveNumber, gameStyle);
+        return new WaveParamsGenerator().Generate(waveNumber, gameStyle, GameMode.OnePlayer);
     }
 
     private void Listen()

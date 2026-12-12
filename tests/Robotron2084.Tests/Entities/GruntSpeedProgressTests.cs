@@ -4,6 +4,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Xunit;
 
 namespace Robotron2084.Tests.Entities;
@@ -23,8 +24,8 @@ namespace Robotron2084.Tests.Entities;
 ///     scored since the last pass (SCRFLG, $F0), the limit clamped to the floor.
 ///     3. The floor reaches 1 = the arcade player's speed (player deltas ±1
 ///     arcade px/frame at $3031; a grunt at limit 1 steps 4 arcade px every
-///     4-arcade frame beat = 1 arcade px/frame) — grunts end "at least as fast as
-///     the player" (author-verified against source + disasm).
+///     4-arcade frame beat = 1 arcade px/frame) — grunts end at least as fast as
+///     the player (checked against the source and the disassembly).
 /// </summary>
 public sealed class GruntSpeedProgressTests
 {
@@ -190,7 +191,7 @@ public sealed class GruntSpeedProgressTests
     private static PlayField CreateField(int wave = 1)
     {
         return new PlayFieldBuilder()
-            .WithParameters(WaveParams.CreateFromWave(wave, WaveTable.GetParameters(wave))).WithSeed(1).Build();
+            .WithParameters(WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave))).WithSeed(1).Build();
     }
 
     private static Grunt CreateGruntAt(PlayField playField, int x, int y, int seed)

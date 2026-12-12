@@ -1,4 +1,5 @@
 using Robotron2084.Level;
+using Robotron2084.Level.Waves;
 using Xunit;
 
 namespace Robotron2084.Tests.Level;
@@ -8,12 +9,12 @@ public sealed class WaveTableTests
     [Fact]
     public void ForWave_KnownArcadeValues()
     {
-        var w9 = WaveTable.GetParameters(9);
+        var w9 = ClassicWaveTable.Table.GetParameters(9);
         Assert.Equal(60, w9.GruntCount);
         Assert.Equal(0, w9.ElectrodeCount);
         Assert.Equal(5, w9.SpheroidCount);
 
-        var w40 = WaveTable.GetParameters(40);
+        var w40 = ClassicWaveTable.Table.GetParameters(40);
         Assert.Equal(30, w40.GruntCount);
         Assert.Equal(25, w40.BrainCount);
         Assert.Equal(10, w40.MommyCount);
@@ -24,7 +25,7 @@ public sealed class WaveTableTests
     [Fact]
     public void ForWave_Wave41_EqualsWave21_WholeRow()
     {
-        Assert.Equal(WaveTable.GetParameters(21), WaveTable.GetParameters(41));
+        Assert.Equal(ClassicWaveTable.Table.GetParameters(21), ClassicWaveTable.Table.GetParameters(41));
     }
 
     [Theory]

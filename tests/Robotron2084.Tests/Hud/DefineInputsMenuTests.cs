@@ -9,7 +9,7 @@ namespace Robotron2084.Tests.Hud;
 /// <summary>
 ///     The DEFINE INPUTS page's logic (notes §101): one column — player 1's eight stick
 ///     lines, blank lines, player 2's eight, blank lines, then PAUSE — of which eight are on
-///     screen at a time, and the author's two-step flow: Enter arms a line, the next input
+///     screen at a time, and the two-step flow: Enter arms a line, the next input
 ///     becomes its binding, and the highlight moves on (stepping over the blanks).
 /// </summary>
 public sealed class DefineInputsMenuTests

@@ -108,8 +108,8 @@ public sealed class PlayFieldCollisionTests
         // SLOTS in the arcade's doubled-nibble form ($XX = two pixels of palette index X
         // — the video is 4bpp, 2 pixels per byte, and a SOLID fill needs both
         // nibbles equal), so only the low nibble matters. The old reading took
-        // them as colour BYTES, which made wave 1 white and wave 3 dark green;
-        // the author confirmed the index reading on 2026-09-16 (notes §47).
+        // them as colour BYTES, which made wave 1 white and wave 3 dark green
+        // (notes §47).
         byte[] expectedPaletteIndex = [0xFF, 0xEE, 0xBB, 0xDD, 0xEE, 0xFF, 0x11, 0xBB, 0xDD, 0xAA];
         for (var wave = 1; wave <= expectedPaletteIndex.Length; wave++)
         {
@@ -231,9 +231,8 @@ public sealed class PlayFieldCollisionTests
     [Fact]
     public void PlayerContactWithARobot_KillsUnlessThePlaytestAidIsOn()
     {
-        // The author's "the collision detection isn't working" in the attract demo:
-        // the demo ran on the same playtest aid as their own game, so its player
-        // walked through every robot. The aid is per player now and the DEMO clears
+        // The attract demo must not run on the playtest aid, or its player walks
+        // through every robot. The aid is per player and the DEMO clears
         // it (`AttractState`), so contact kills there and only there (notes §97.5).
         var aided = CreateEmptyField();
         aided.SkipWaveStart();
@@ -248,8 +247,8 @@ public sealed class PlayFieldCollisionTests
         Assert.Equal(EntityLifeState.Dying, demoPlayField.Player.LifeState);
     }
 
-    // The round-7 playtest aid (`PlayerInvincibleForTesting`) makes contact a no-op
-    // for the AUTHOR's game, so this test builds its field with the aid OFF — which
+    // The playtest aid (`PlayerInvincibleForTesting`) makes contact a no-op
+    // for a played game, so this test builds its field with the aid OFF — which
     // is exactly what the attract demo does: the machine plays by the arcade's rules
     // (notes §97.5).
     [Fact]

@@ -5,7 +5,7 @@ using static Robotron2084.Audio.Models.BerzerkWord;
 
 namespace Robotron2084.Tests.Level;
 
-/// <summary>The Berzerk robot's taunt sentences: exactly the author's, in each list.</summary>
+/// <summary>The Berzerk robot's taunt sentences: exactly the port's own, in each list.</summary>
 public sealed class RobotTauntSentencesTests
 {
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];

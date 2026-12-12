@@ -1,5 +1,6 @@
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Xunit;
 
 namespace Robotron2084.Tests.Level;
@@ -19,7 +20,7 @@ public sealed class WaveParamsGeneratorTests
 
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
-            var waveParams = waveParamsGenerator.Generate(waveNumber, GameStyle.Classic);
+            var waveParams = waveParamsGenerator.Generate(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
 
             Assert.False(waveParams.EnableBerzerkSpeak, $"wave {waveNumber}");
             Assert.False(waveParams.EnableGorfSpeak, $"wave {waveNumber}");
@@ -27,54 +28,23 @@ public sealed class WaveParamsGeneratorTests
     }
 
     [Theory]
-    [InlineData(5)] // 20 grunts and 15 brains
-    [InlineData(40)] // 30 grunts and 25 brains
-    public void ExtendedBrainWaveHasNoBerzerkSpeak(int waveNumber)
-    {
-        var waveParams = new WaveParamsGenerator().Generate(waveNumber, GameStyle.Extended);
-
-        Assert.True(waveParams.GruntCount > 0);
-        Assert.True(waveParams.BrainCount > 0);
-        Assert.False(waveParams.EnableBerzerkSpeak);
-    }
-
-    [Theory]
-    [InlineData(7)] // quarks and no grunts
-    [InlineData(28)] // 35 grunts and 1 quark
-    [InlineData(34)] // 30 grunts and 2 quarks
-    public void ExtendedTankWaveHasNoBerzerkSpeak(int waveNumber)
-    {
-        var waveParams = new WaveParamsGenerator().Generate(waveNumber, GameStyle.Extended);
-
-        Assert.True(waveParams.QuarkCount > 0);
-        Assert.False(waveParams.EnableBerzerkSpeak);
-    }
-
-    [Fact]
-    public void ExtendedWaveIsTheClassicWaveApartFromItsExtendedSettings()
+    [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous)]
+    [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
+    public void Generate_ReadsTheWaveFromTheTableForItsStyleAndMode(GameStyle gameStyle, GameMode gameMode)
     {
         WaveParamsGenerator waveParamsGenerator = new();
+        var table = WaveTables.Get(gameStyle, gameMode);
 
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
-            var classic = waveParamsGenerator.Generate(waveNumber, GameStyle.Classic);
-            var extended = waveParamsGenerator.Generate(waveNumber, GameStyle.Extended);
+            var row = table.GetParameters(waveNumber);
+            var waveParams = waveParamsGenerator.Generate(waveNumber, gameStyle, gameMode);
 
-            Assert.Equal(classic, extended with { EnableBerzerkSpeak = false, EnableGorfSpeak = false });
-        }
-    }
-
-    [Fact]
-    public void ExtendedWavesHaveBerzerkSpeakOnTheGruntWavesWithNoBrainsOrQuarksOnly()
-    {
-        WaveParamsGenerator waveParamsGenerator = new();
-        int[] berzerkSpeakWaves = [1, 2, 3, 4, 6, 8, 9, 11, 13, 14, 16, 18, 19, 21, 23, 26];
-
-        for (var waveNumber = 1; waveNumber <= ArcadeWaveCount; waveNumber++)
-        {
-            var waveParams = waveParamsGenerator.Generate(waveNumber, GameStyle.Extended);
-
-            Assert.Equal(berzerkSpeakWaves.Contains(waveNumber), waveParams.EnableBerzerkSpeak);
+            Assert.Equal(WaveParams.CreateFromWave(waveNumber, row), waveParams);
         }
     }
 
@@ -84,7 +54,7 @@ public sealed class WaveParamsGeneratorTests
         WaveParamsGenerator waveParamsGenerator = new();
 
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
-            Assert.False(waveParamsGenerator.Generate(waveNumber, GameStyle.Extended).EnableGorfSpeak, $"wave {waveNumber}");
+            Assert.False(waveParamsGenerator.Generate(waveNumber, GameStyle.Extended, GameMode.OnePlayer).EnableGorfSpeak, $"wave {waveNumber}");
     }
 
     [Fact]
@@ -98,7 +68,7 @@ public sealed class WaveParamsGeneratorTests
         try
         {
             var waveParamsGenerator = new WaveParamsGenerator(path);
-            var p = waveParamsGenerator.Generate(1, GameStyle.Classic);
+            var p = waveParamsGenerator.Generate(1, GameStyle.Classic, GameMode.OnePlayer);
 
             Assert.Equal(15, p.GruntCount);
         }
@@ -114,7 +84,7 @@ public sealed class WaveParamsGeneratorTests
         var path = Path.Combine(Path.GetTempPath(), $"robotron-missing-{Guid.NewGuid():N}.csv");
         var waveParamsGenerator = new WaveParamsGenerator(path);
 
-        var p = waveParamsGenerator.Generate(1, GameStyle.Classic);
+        var p = waveParamsGenerator.Generate(1, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(15, p.GruntCount); // ROM wave 1
         Assert.Equal(5, p.ElectrodeCount);
@@ -123,7 +93,7 @@ public sealed class WaveParamsGeneratorTests
     [Fact]
     public void Generate_UsesArcadeWaveTable_ExactValues()
     {
-        var p = new WaveParamsGenerator().Generate(1, GameStyle.Classic);
+        var p = new WaveParamsGenerator().Generate(1, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(1, p.WaveNumber);
         // ROM $2E24 wave 1 (arcade-fidelity-notes §11.1).
@@ -146,7 +116,7 @@ public sealed class WaveParamsGeneratorTests
     [Fact]
     public void Generate_Wave5_BrainAndSpheroidWave()
     {
-        var p = new WaveParamsGenerator().Generate(5, GameStyle.Classic);
+        var p = new WaveParamsGenerator().Generate(5, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(20, p.GruntCount);
         Assert.Equal(20, p.ElectrodeCount);
@@ -161,7 +131,7 @@ public sealed class WaveParamsGeneratorTests
     [Fact]
     public void Generate_Wave9_HeavyGruntWave()
     {
-        var p = new WaveParamsGenerator().Generate(9, GameStyle.Classic);
+        var p = new WaveParamsGenerator().Generate(9, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(60, p.GruntCount);
         Assert.Equal(0, p.ElectrodeCount);
@@ -173,11 +143,11 @@ public sealed class WaveParamsGeneratorTests
     {
         WaveParamsGenerator waveParamsGenerator = new();
 
-        var w41 = waveParamsGenerator.Generate(41, GameStyle.Classic);
-        var w21 = waveParamsGenerator.Generate(21, GameStyle.Classic);
-        var w60 = waveParamsGenerator.Generate(60, GameStyle.Classic);
-        var w40 = waveParamsGenerator.Generate(40, GameStyle.Classic);
-        var w61 = waveParamsGenerator.Generate(61, GameStyle.Classic);
+        var w41 = waveParamsGenerator.Generate(41, GameStyle.Classic, GameMode.OnePlayer);
+        var w21 = waveParamsGenerator.Generate(21, GameStyle.Classic, GameMode.OnePlayer);
+        var w60 = waveParamsGenerator.Generate(60, GameStyle.Classic, GameMode.OnePlayer);
+        var w40 = waveParamsGenerator.Generate(40, GameStyle.Classic, GameMode.OnePlayer);
+        var w61 = waveParamsGenerator.Generate(61, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(w21.GruntCount, w41.GruntCount);
         Assert.Equal(w40.GruntCount, w60.GruntCount);
@@ -197,7 +167,7 @@ public sealed class WaveParamsGeneratorTests
         {
             var waveParamsGenerator = new WaveParamsGenerator(path);
 
-            var level1 = waveParamsGenerator.Generate(1, GameStyle.Classic);
+            var level1 = waveParamsGenerator.Generate(1, GameStyle.Classic, GameMode.OnePlayer);
             Assert.Equal(5, level1.GruntCount);
             Assert.Equal(2, level1.HulkCount);
             Assert.Equal(1, level1.SpheroidCount);
@@ -207,12 +177,12 @@ public sealed class WaveParamsGeneratorTests
             Assert.Equal(2, level1.MaxTanksPerQuark);
             Assert.Equal(0, level1.EnemySpeedBonus);
 
-            var level2 = waveParamsGenerator.Generate(2, GameStyle.Classic);
+            var level2 = waveParamsGenerator.Generate(2, GameStyle.Classic, GameMode.OnePlayer);
             Assert.Equal(9, level2.GruntCount);
             Assert.Equal(4, level2.MaxEnforcersPerSpheroid);
             Assert.Equal(1, level2.EnemySpeedBonus); // still computed from the wave number
 
-            var level3 = waveParamsGenerator.Generate(3, GameStyle.Classic); // wraps back to row 1
+            var level3 = waveParamsGenerator.Generate(3, GameStyle.Classic, GameMode.OnePlayer); // wraps back to row 1
             Assert.Equal(5, level3.GruntCount);
             Assert.Equal(2, level3.EnemySpeedBonus);
         }
@@ -225,8 +195,43 @@ public sealed class WaveParamsGeneratorTests
     [Fact]
     public void GenerateRejectsAGameStyleThatIsNotOne()
     {
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new WaveParamsGenerator().Generate(1, (GameStyle)99));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new WaveParamsGenerator().Generate(1, (GameStyle)99, GameMode.OnePlayer));
 
         Assert.Equal("gameStyle", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData(GameMode.OnePlayer)]
+    [InlineData(GameMode.TwoPlayerAlternate)]
+    public void Generate_ForAClassicOnePlayerOrAlternateGame_HoldsNoRobotsBack(GameMode gameMode)
+    {
+        WaveParamsGenerator waveParamsGenerator = new();
+
+        for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
+        {
+            var waveParams = waveParamsGenerator.Generate(waveNumber, GameStyle.Classic, gameMode);
+
+            Assert.Equal([0, 0, 0, 0, 0, 0],
+            [
+                waveParams.GruntReserveCount, waveParams.BrainReserveCount, waveParams.SpheroidReserveCount, waveParams.QuarkReserveCount,
+                waveParams.TankReserveCount, waveParams.BerzerkRobotReserveCount
+            ]);
+        }
+    }
+
+    [Theory]
+    [InlineData(GameStyle.Classic)]
+    [InlineData(GameStyle.Extended)]
+    public void Generate_GivesOpeningsOnlyToATwoPlayerSimultaneousGame(GameStyle gameStyle)
+    {
+        WaveParamsGenerator waveParamsGenerator = new();
+
+        for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
+        {
+            var expectedOpenings = WaveTables.Get(gameStyle, GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings;
+            Assert.Equal(expectedOpenings, waveParamsGenerator.Generate(waveNumber, gameStyle, GameMode.TwoPlayerSimultaneous).Openings);
+            Assert.Equal(0, waveParamsGenerator.Generate(waveNumber, gameStyle, GameMode.OnePlayer).Openings);
+            Assert.Equal(0, waveParamsGenerator.Generate(waveNumber, gameStyle, GameMode.TwoPlayerAlternate).Openings);
+        }
     }
 }

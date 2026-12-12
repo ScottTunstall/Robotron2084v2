@@ -74,7 +74,7 @@ public sealed class TunnelEffectTests
     {
         // The ROM never erases the rings it has passed — each pass leaves one more behind, two
         // pixels apart, and by the end the walk has covered the whole area. Drawing only the
-        // CURRENT ring left a handful of small rectangles instead (the author's report).
+        // CURRENT ring left a handful of small rectangles instead.
         var tunnelEffect = new TunnelEffect();
 
         Ticks(tunnelEffect, TicksPerPass); // two rings
@@ -170,7 +170,7 @@ public sealed class TunnelEffectTests
         // The wave-complete screen is timed by the tunnel, and the board loops the wave-end music
         // every 183 port ticks (3.05 s, measured through the emulated board — notes §128), so the
         // 54 passes at PassClockUnits must land on or just past that: the music is never cut
-        // mid-phrase, which is what the author heard before this (notes §83's "~2 s" was a floor).
+        // mid-phrase (notes §83's "~2 s" was a floor).
         var tunnelEffect = new TunnelEffect();
 
         var ticks = 0;
