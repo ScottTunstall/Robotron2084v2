@@ -62,7 +62,7 @@ public sealed class PlayerControls
         if (isSecondPlayer)
         {
             moveKeys = [Keys.Up, Keys.Down, Keys.Left, Keys.Right];
-            shootKeys = [Keys.NumPad8, Keys.NumPad5, Keys.NumPad4, Keys.NumPad6];
+            shootKeys = [Keys.NumPad8, Keys.NumPad2, Keys.NumPad4, Keys.NumPad6];
         }
 
         for (var i = 0; i < InputActions.All.Length; i++)
