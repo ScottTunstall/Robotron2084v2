@@ -17,7 +17,6 @@ namespace Robotron2084.Level.Models;
 /// <param name="QuarkCount">How many quarks the wave starts with.</param>
 /// <param name="BerzerkRobotCount">How many of the author's own Berzerk robots the wave starts with (port only).</param>
 /// <param name="GruntReserveCount">How many grunts the wave holds back to come in through the doors (port only, notes §157).</param>
-/// <param name="BrainReserveCount">How many brains the wave holds back to come in through the doors (port only).</param>
 /// <param name="SpheroidReserveCount">How many spheroids the wave holds back to come in through the doors (port only).</param>
 /// <param name="QuarkReserveCount">How many quarks the wave holds back to come in through the doors (port only).</param>
 /// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back to come in through the doors (port only).</param>
@@ -61,7 +60,6 @@ public sealed record WaveTableRow(
     int QuarkCount,
     int BerzerkRobotCount,
     int GruntReserveCount,
-    int BrainReserveCount,
     int SpheroidReserveCount,
     int QuarkReserveCount,
     int BerzerkRobotReserveCount,

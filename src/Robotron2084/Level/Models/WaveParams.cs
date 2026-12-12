@@ -66,7 +66,6 @@ namespace Robotron2084.Level.Models;
 ///     How many grunts the wave holds back, to come in later through the doors (port only, notes §157). A CLASSIC
 ///     one-player or two-player alternate wave never holds any back.
 /// </param>
-/// <param name="BrainReserveCount">How many brains the wave holds back for the doors.</param>
 /// <param name="SpheroidReserveCount">How many spheroids the wave holds back for the doors.</param>
 /// <param name="QuarkReserveCount">How many quarks the wave holds back for the doors.</param>
 /// <param name="TankReserveCount">
@@ -110,7 +109,6 @@ public sealed record WaveParams(
     bool EnableGorfSpeak = false,
     int Openings = 0,
     int GruntReserveCount = 0,
-    int BrainReserveCount = 0,
     int SpheroidReserveCount = 0,
     int QuarkReserveCount = 0,
     int TankReserveCount = 0,
@@ -155,7 +153,6 @@ public sealed record WaveParams(
             BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
             Openings: waveTableRow.Openings,
             GruntReserveCount: waveTableRow.GruntReserveCount,
-            BrainReserveCount: waveTableRow.BrainReserveCount,
             SpheroidReserveCount: waveTableRow.SpheroidReserveCount,
             QuarkReserveCount: waveTableRow.QuarkReserveCount,
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,

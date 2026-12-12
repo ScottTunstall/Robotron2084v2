@@ -11,14 +11,19 @@ public sealed record PlayfieldPlayersParams
     ///     other plays on.
     /// </param>
     /// <param name="invincibleForTesting">True for the playtest player, who cannot be killed.</param>
+    /// <param name="playerProgChance">
+    ///     How likely it is that a brain turns a player into a prog when two players are on the field (notes §158).
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="firstPlayer" /> is null.</exception>
-    public PlayfieldPlayersParams(PlayerStateParams firstPlayer, PlayerStateParams? secondPlayer = null, bool invincibleForTesting = true)
+    public PlayfieldPlayersParams(PlayerStateParams firstPlayer, PlayerStateParams? secondPlayer = null, bool invincibleForTesting = true,
+        PlayerProgChance playerProgChance = PlayerProgChance.Never)
     {
         ArgumentNullException.ThrowIfNull(firstPlayer);
 
         FirstPlayer = firstPlayer;
         SecondPlayer = secondPlayer;
         InvincibleForTesting = invincibleForTesting;
+        PlayerProgChance = playerProgChance;
     }
 
     /// <summary>Player 1's controls, lives and score.</summary>
@@ -29,4 +34,7 @@ public sealed record PlayfieldPlayersParams
 
     /// <summary>True for the playtest player, who cannot be killed.</summary>
     public bool InvincibleForTesting { get; }
+
+    /// <summary>How likely it is that a brain turns a player into a prog (notes §158).</summary>
+    public PlayerProgChance PlayerProgChance { get; }
 }
