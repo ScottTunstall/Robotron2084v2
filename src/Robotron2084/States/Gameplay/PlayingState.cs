@@ -397,7 +397,7 @@ public sealed class PlayingState : IGameState
             return;
         }
 
-        foreach (var player in _playField.Players.GetDeadPlayersWithoutLives())
+        foreach (var player in _playField.Players.GetDeadPlayersWithNoLivesRemaining())
             _playerOutTicks.TryAdd(player.Number, _ticks);
 
         if (!_gameSession.GetCurrent().HasLives()) _gameSession.SwitchToPlayerWithLives();
