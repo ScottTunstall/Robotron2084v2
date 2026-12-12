@@ -1,6 +1,7 @@
 using Robotron2084.Entities;
 
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
@@ -13,31 +14,39 @@ namespace Robotron2084.Level.Collisions;
 ///     Original source, for the grunt and the hulk: <c>RRP8.ASM</c> <c>PSTKIL</c>. The BerzerkRobot's meeting is the grunt's, by the port's choice. The electrode shrivels and never bursts, and every grunt that
 ///     dies speeds up the grunts that are left.
 /// </remarks>
-internal sealed class RobotVsElectrodeCollisionRule : ICollisionRule
+/// <param name="contactTest">Says whether two things touch.</param>
+/// <param name="grunts">The grunts.</param>
+/// <param name="berzerkRobots">The BerzerkRobots.</param>
+/// <param name="hulks">The hulks.</param>
+/// <param name="electrodes">The electrodes.</param>
+internal sealed class RobotVsElectrodeCollisionRule(
+    IContactTest contactTest,
+    GruntList grunts,
+    BerzerkRobotList berzerkRobots,
+    HulkList hulks,
+    ElectrodeList electrodes) : ICollisionRule
 {
     /// <inheritdoc />
-    public IEnumerable<CollisionResult> Detect(ICollisionScene collisionScene, FieldEntities fieldEntities)
+    public IEnumerable<CollisionResult> Detect()
     {
-        foreach (var grunt in fieldEntities.Grunts)
-            if (grunt.IsAlive() && FindTouchedElectrode(collisionScene, fieldEntities, grunt) is { } electrode)
+        foreach (var grunt in grunts.GetAlive())
+            if (FindTouchedElectrode(grunt) is { } electrode)
                 yield return new GruntHitElectrodeResult(grunt, electrode);
 
-        foreach (var robot in fieldEntities.BerzerkRobots)
-            if (robot.IsAlive() && FindTouchedElectrode(collisionScene, fieldEntities, robot) is { } electrode)
+        foreach (var robot in berzerkRobots.GetAlive())
+            if (FindTouchedElectrode(robot) is { } electrode)
                 yield return new BerzerkRobotHitElectrodeResult(robot, electrode);
 
-        foreach (var hulk in fieldEntities.Hulks)
-            if (FindTouchedElectrode(collisionScene, fieldEntities, hulk) is { } electrode)
+        foreach (var hulk in hulks)
+            if (FindTouchedElectrode(hulk) is { } electrode)
                 yield return new HulkHitElectrodeResult(hulk, electrode);
     }
 
     /// <summary>Finds the first living electrode an entity is touching.</summary>
-    /// <param name="collisionScene">What the rule may ask about the field.</param>
-    /// <param name="fieldEntities">What is on the field.</param>
     /// <param name="walkerEntity">The grunt or hulk.</param>
     /// <returns>The electrode, or null when it touches none.</returns>
-    private static Electrode? FindTouchedElectrode(ICollisionScene collisionScene, FieldEntities fieldEntities, IEntity walkerEntity)
+    private Electrode? FindTouchedElectrode(IEntity walkerEntity)
     {
-        return fieldEntities.Electrodes.FirstOrDefault(electrode => electrode.IsAlive() && collisionScene.Touches(walkerEntity, electrode));
+        return electrodes.FindFirstAlive(electrode => contactTest.Touches(walkerEntity, electrode));
     }
 }

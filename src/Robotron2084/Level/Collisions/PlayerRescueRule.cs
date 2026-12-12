@@ -23,31 +23,21 @@ namespace Robotron2084.Level.Collisions;
 ///         the points). Not built yet; the user wants to add it later, so remind them each session until it is done.
 ///     </para>
 /// </remarks>
-internal sealed class PlayerRescueRule : ICollisionRule
+/// <param name="random">What picks between two players who are the same distance away.</param>
+/// <param name="contactTest">Says whether two things touch.</param>
+/// <param name="players">The players.</param>
+/// <param name="familyList">The family.</param>
+internal sealed class PlayerRescueRule(Random random, IContactTest contactTest, PlayerList players, FamilyList familyList) : ICollisionRule
 {
-    private readonly Random _random;
-
-    /// <summary>Makes the rule with its own source of chance for breaking ties.</summary>
-    public PlayerRescueRule()
-        : this(new Random())
-    {
-    }
-
-    /// <summary>Makes the rule with a given source of chance, so a test can decide ties.</summary>
-    /// <param name="random">What picks between two players who are the same distance away.</param>
-    public PlayerRescueRule(Random random)
-    {
-        _random = random;
-    }
 
     /// <inheritdoc />
-    public IEnumerable<CollisionResult> Detect(ICollisionScene collisionScene, FieldEntities fieldEntities)
+    public IEnumerable<CollisionResult> Detect()
     {
-        foreach (var familyMember in fieldEntities.FamilyList)
+        foreach (var familyMember in familyList)
         {
             if (!familyMember.IsGraspable()) continue;
 
-            PlayerList touchingPlayers = [.. collisionScene.GetLivingPlayers().Where(player => collisionScene.Touches(player, familyMember))];
+            PlayerList touchingPlayers = [.. players.GetLivingPlayers().Where(player => contactTest.Touches(player, familyMember))];
             if (touchingPlayers.Count == 0) continue;
 
             yield return new PlayerRescuedFamilyMemberResult(familyMember, PickRescuer(touchingPlayers.GetNearestPlayers(familyMember.Position)));
@@ -58,6 +48,6 @@ internal sealed class PlayerRescueRule : ICollisionRule
     /// <param name="nearestPlayers">The players nearest the family member. There is at least one.</param>
     private Player PickRescuer(PlayerList nearestPlayers)
     {
-        return nearestPlayers.Count == 1 ? nearestPlayers[0] : nearestPlayers[_random.Next(nearestPlayers.Count)];
+        return nearestPlayers.Count == 1 ? nearestPlayers[0] : nearestPlayers[random.Next(nearestPlayers.Count)];
     }
 }

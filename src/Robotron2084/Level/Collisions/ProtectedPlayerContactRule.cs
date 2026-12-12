@@ -1,4 +1,5 @@
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 
@@ -11,15 +12,17 @@ namespace Robotron2084.Level.Collisions;
 ///     Port only. Which kinds die comes from <see cref="RobotKindRow.DiesTouchingProtectedPlayer" />: every kind apart
 ///     from the hulk and the enemy shots, which pass through a protected player harmlessly.
 /// </remarks>
-internal sealed class ProtectedPlayerContactRule : ICollisionRule
+/// <param name="contactTest">Says whether two things touch.</param>
+/// <param name="players">The players.</param>
+/// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+internal sealed class ProtectedPlayerContactRule(IContactTest contactTest, PlayerList players, FieldEntities fieldEntities) : ICollisionRule
 {
     /// <inheritdoc />
-    public IEnumerable<CollisionResult> Detect(ICollisionScene collisionScene, FieldEntities fieldEntities)
+    public IEnumerable<CollisionResult> Detect()
     {
-        foreach (var player in collisionScene.GetProtectedPlayers().ToList())
-            foreach (var robot in RobotKinds.All.Where(kind => kind.DiesTouchingProtectedPlayer))
-                foreach (var touched in fieldEntities.GetList(robot.Kind).FieldEntities
-                             .Where(entity => entity.IsAlive() && collisionScene.Touches(player, entity)).ToList())
+        foreach (var player in players.GetProtectedPlayers())
+            foreach (var robot in RobotKinds.GetKindsThatDieTouchingProtectedPlayer())
+                foreach (var touched in fieldEntities.GetAlive(robot.Kind, entity => contactTest.Touches(player, entity)))
                     yield return new RobotTouchedProtectedPlayerResult(touched, robot, player);
     }
 }

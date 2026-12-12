@@ -1,3 +1,5 @@
+using Robotron2084.Entities.Collections;
+
 namespace Robotron2084.Level.Collisions;
 
 /// <summary>Every collision rule, in the order the arcade applies them.</summary>
@@ -8,17 +10,33 @@ namespace Robotron2084.Level.Collisions;
 /// </remarks>
 internal static class CollisionRules
 {
-    /// <summary>The rules, first to last.</summary>
-    public static readonly ICollisionRule[] InArcadeOrder =
-    [
-        new LaserCollisionRule(),
-        new RobotVsElectrodeCollisionRule(),
-        new PlayerVsElectrodeCollisionRule(),
-        new ProtectedPlayerContactRule(),
-        new PlayerContactKillRule(),
-        new BrainVictimReleaseRule(),
-        new BrainCatchRule(),
-        new HulkVsFamilyMemberCollisionRule(),
-        new PlayerRescueRule()
-    ];
+    /// <summary>Makes the rules for one field, first to last, each given only what it reads.</summary>
+    /// <param name="fieldEntities">Everything on the field apart from the players.</param>
+    /// <param name="players">The players.</param>
+    /// <param name="contactTest">Says whether two things touch.</param>
+    /// <param name="playerLaserSource">Gives the players' lasers in flight.</param>
+    /// <param name="robotFreeze">Says whether the robots are held still.</param>
+    /// <param name="random">Breaks a tie when both players reach a family member at once.</param>
+    public static IReadOnlyList<ICollisionRule> CreateInArcadeOrder(
+        FieldEntities fieldEntities,
+        PlayerList players,
+        IContactTest contactTest,
+        IPlayerLaserSource playerLaserSource,
+        IRobotFreeze robotFreeze,
+        Random random)
+    {
+        return
+        [
+            new LaserCollisionRule(playerLaserSource, contactTest, fieldEntities),
+            new RobotVsElectrodeCollisionRule(contactTest, fieldEntities.Grunts, fieldEntities.BerzerkRobots, fieldEntities.Hulks,
+                fieldEntities.Electrodes),
+            new PlayerVsElectrodeCollisionRule(contactTest, players, fieldEntities.Electrodes),
+            new ProtectedPlayerContactRule(contactTest, players, fieldEntities),
+            new PlayerContactKillRule(contactTest, players, fieldEntities),
+            new BrainVictimReleaseRule(fieldEntities.Brains),
+            new BrainCatchRule(robotFreeze, fieldEntities.Brains),
+            new HulkVsFamilyMemberCollisionRule(robotFreeze, contactTest, fieldEntities.Hulks, fieldEntities.FamilyList),
+            new PlayerRescueRule(random, contactTest, players, fieldEntities.FamilyList)
+        ];
+    }
 }

@@ -1,4 +1,4 @@
-using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
@@ -16,13 +16,13 @@ namespace Robotron2084.Level.Collisions;
 ///         <item>Disassembly: <c>BRAIN_COLLISION_HANDLER</c> (<c>$1DD6</c>)</item>
 ///     </list>
 /// </remarks>
-internal sealed class BrainVictimReleaseRule : ICollisionRule
+/// <param name="brains">The brains.</param>
+internal sealed class BrainVictimReleaseRule(BrainList brains) : ICollisionRule
 {
     /// <inheritdoc />
-    public IEnumerable<CollisionResult> Detect(ICollisionScene collisionScene, FieldEntities fieldEntities)
+    public IEnumerable<CollisionResult> Detect()
     {
-        foreach (var brain in fieldEntities.Brains)
-            if (!brain.IsAlive() && brain.IsReprogramming())
-                yield return new BrainLostVictimResult(brain);
+        foreach (var brain in brains.GetDeadBrainsHoldingVictim())
+            yield return new BrainLostVictimResult(brain);
     }
 }

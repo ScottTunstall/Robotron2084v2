@@ -1,4 +1,5 @@
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
@@ -8,15 +9,16 @@ namespace Robotron2084.Level.Collisions;
 ///     The test for being close enough is the brain's own (<see cref="Brain.GetCatchableTarget" />). No brain
 ///     catches anyone while the robots are held still.
 /// </remarks>
-internal sealed class BrainCatchRule : ICollisionRule
+/// <param name="robotFreeze">Says whether the robots are held still.</param>
+/// <param name="brains">The brains.</param>
+internal sealed class BrainCatchRule(IRobotFreeze robotFreeze, BrainList brains) : ICollisionRule
 {
     /// <inheritdoc />
-    public IEnumerable<CollisionResult> Detect(ICollisionScene collisionScene, FieldEntities fieldEntities)
+    public IEnumerable<CollisionResult> Detect()
     {
-        if (collisionScene.RobotsFrozen()) yield break;
+        if (robotFreeze.RobotsFrozen()) yield break;
 
-        foreach (var brain in fieldEntities.Brains)
-            if (brain.GetCatchableTarget() is { } familyMember)
-                yield return new BrainCaughtFamilyMemberResult(brain, familyMember);
+        foreach (var (brain, familyMember) in brains.GetCatches())
+            yield return new BrainCaughtFamilyMemberResult(brain, familyMember);
     }
 }
