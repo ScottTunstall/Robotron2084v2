@@ -24,8 +24,10 @@ Anybody who knows me IRL knows I don't tolerate substandard code. So worry not.
 1. If you haven't already, install the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 2. Open the solution with VS Code or Visual Studio 2026, then run.  **I will be creating an installer for this game soon, when I feel its ready to release.**
 
-3. On the [main menu](docs/main-menu.md), press `F1` or `Enter` to start a one player game, or `F2` for two players taking turns. F3 for simultaneous two player mode doesn't work yet.
-4. Play:
+3. From any title or attract page, press `Enter` or press a fire/start button to open the [main menu](docs/main-menu.md).
+4. On the menu, use `Up` / `Down` to select **PLAYER MODE** and `Left` / `Right` to choose one player, two player alternate, or two player simultaneous. Select **GAME STYLE** with `Up` / `Down` if you want to switch between `CLASSIC` and `EXTENDED`.
+5. Start the game by pressing `Enter` while **PLAYER MODE** is selected, or use `F1` for one player, `F2` for two player alternate, or `F3` for two player simultaneous. The simultaneous mode is offered but is not fully implemented yet.
+6. Play:
    - `WASD` moves.
    - `IJKL` aims and fires. You can change the controls on the [Define inputs](docs/define-inputs.md) page.
    - `P` pauses and `Esc` quits.
