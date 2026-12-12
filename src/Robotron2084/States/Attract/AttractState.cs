@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Entities.Models;
+using Robotron2084.Events;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
 using Robotron2084.Input;
@@ -122,7 +124,10 @@ public sealed class AttractState : IGameState, IAttractState
         var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveParamsGenerator.Generate(slot.Wave, GameStyle.Classic, GameMode.OnePlayer),
             slot.GetSpareLives());
         WallColourCycle wallColourCycle = new();
-        return new PlayField(_textureSet, waveParams, _demoPlayerInputSource, PlayfieldLayout.GetInnerBounds(), wallColourCycle, _random,
-            slot.LivesCounter, slot.ScoreBoard, _textureSet.BlitterDraw.GamePalette, false, new PixelContactTest(new SpriteCollision()));
+        return new PlayField(
+            new EntityParams(_textureSet, NullGameEvents.Instance, _random, new PixelContactTest(new SpriteCollision())),
+            new WaveStartParams(waveParams, new ArcadeBugParams()),
+            new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), InvincibleForTesting: false),
+            new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
     }
 }

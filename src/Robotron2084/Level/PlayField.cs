@@ -110,75 +110,41 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     private readonly WallDoors _wallDoors;
 
     /// <summary>Makes the field for one wave and puts everything on it.</summary>
-    /// <param name="textureSet">The sprites everything is drawn with.</param>
-    /// <param name="waveParams">The wave's numbers: how many of each kind, and how fast.</param>
-    /// <param name="playerInputSource">Where the player's moves come from.</param>
-    /// <param name="innerBounds">The inside of the wall, in port pixels.</param>
-    /// <param name="wallColourCycle">The wall's colours when no live palette is given.</param>
-    /// <param name="random">The field's random source.</param>
-    /// <param name="livesCounter">The player's count of lives, which the field's player changes.</param>
-    /// <param name="scoreBoard">The player's score board, which the field adds to.</param>
-    /// <param name="gamePalette">The live palette, or null in a test.</param>
-    /// <param name="playerInvincibleForTesting">True for the playtest player, who cannot be killed.</param>
-    /// <param name="contactTest">How two things are tested for touching; null compares their boxes.</param>
-    /// <param name="tankShellBugEnabled">
-    ///     True to keep the arcade's bug: a shell that fizzles out stays on the wave's shell
-    ///     count.
-    /// </param>
-    /// <param name="brainsChaseMikeyBugEnabled">
-    ///     True to keep the arcade's bug: every brain starts the wave chasing the first
-    ///     Mikey.
-    /// </param>
-    /// <param name="familySlotsLeftOver">
-    ///     The places in the family list that still held a family member when the last wave or
-    ///     life ended. The hulks pick what to stalk from these. Null means none were left.
-    /// </param>
-    /// <param name="gameEvents">Where the player and the field's entities announce what happens to them. Null means nowhere.</param>
-    /// <param name="secondPlayer">
-    ///     The second player of a two-player simultaneous game, or null for a field with one player. With two, each starts
-    ///     a little to one side of the middle, scores for their own kills and rescues, and comes back after a death while
-    ///     the other plays on.
-    /// </param>
-    public PlayField(
-        TextureSet textureSet,
-        WaveParams waveParams,
-        IPlayerInputSource playerInputSource,
-        Rectangle innerBounds,
-        WallColourCycle wallColourCycle,
-        Random random,
-        LivesCounter livesCounter,
-        ScoreBoard scoreBoard,
-        GamePalette? gamePalette = null,
-        bool playerInvincibleForTesting = true,
-        IContactTest? contactTest = null,
-        bool tankShellBugEnabled = GameSettings.FactoryTankShellBugEnabled,
-        bool brainsChaseMikeyBugEnabled = GameSettings.FactoryBrainsChaseMikeyBugEnabled,
-        IReadOnlyList<int>? familySlotsLeftOver = null,
-        IGameEvents? gameEvents = null,
-        PlayerStateParams? secondPlayer = null)
+    /// <param name="entityParams">What every entity on the playfield shares: the sprites, where events are announced, the random source and how touching is tested.</param>
+    /// <param name="waveStart">The wave's numbers, which arcade bugs it keeps, and what the last wave left.</param>
+    /// <param name="players">Who is on the playfield: the first player, a second if there is one, and whether they can be killed.</param>
+    /// <param name="display">Where the wall is and the colours it is drawn in.</param>
+    public PlayField(EntityParams entityParams, WaveStartParams waveStart, PlayfieldPlayersParams players, PlayfieldDisplayParams display)
     {
-        GameEvents = gameEvents ?? NullGameEvents.Instance;
-        EntityParams = new EntityParams(textureSet, GameEvents, random, contactTest ?? new BoxContactTest());
-        _tankShellBugEnabled = tankShellBugEnabled;
-        TextureSet = textureSet;
+        ArgumentNullException.ThrowIfNull(entityParams);
+        ArgumentNullException.ThrowIfNull(waveStart);
+        ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(display);
+        var waveParams = waveStart.WaveParams;
+        var random = entityParams.Random;
+        var innerBounds = display.InnerBounds;
+
+        EntityParams = entityParams;
+        GameEvents = entityParams.GameEvents;
+        TextureSet = entityParams.TextureSet;
         WaveParams = waveParams;
+        GamePalette = display.GamePalette;
+        _tankShellBugEnabled = waveStart.ArcadeBugs.TankShellBugEnabled;
         _gruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
-        ArgumentNullException.ThrowIfNull(scoreBoard);
         _waveMaterialisation = new WaveMaterialisation(random, waveParams.BrainCount > 0);
-        GamePalette = gamePalette;
         _midWaveSpawner = new MidWaveSpawner(this, FieldEntities, random);
         _doorwaySpawnStrategy = new ReserveDoorwaySpawnStrategy(this, waveParams, random, this);
         _collisionResponder = new CollisionResponder(this);
-        PlayfieldWall = new PlayfieldWall(innerBounds, wallColourCycle);
+        PlayfieldWall = new PlayfieldWall(innerBounds, display.WallColourCycle);
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
-        AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
+        AddPlayerStates(playerStart, players);
         _wallDoors = new WallDoors(innerBounds, this);
         _doorwayReleaseSchedule = new DoorwayReleaseSchedule(innerBounds, random, waveParams.Openings);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
-            playerStart, familySlotsLeftOver ?? []);
+            playerStart, waveStart.FamilySlotsLeftOver ?? []);
         foreach (var robot in RobotKinds.All)
             robot.Spawn?.Spawn(waveSpawnParams);
 
@@ -194,7 +160,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         _waveStartSequence = new WaveStartSequence(robotsInAppearOrder.Length, waveParams.BrainCount > 0);
 
         // With the bug switched off, each brain picks again now that there is a family to pick from.
-        if (!brainsChaseMikeyBugEnabled)
+        if (!waveStart.ArcadeBugs.BrainsChaseMikeyBugEnabled)
             FieldEntities.Brains.RetargetAll(FieldEntities.FamilyList);
     }
 
@@ -985,12 +951,12 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     ///     side of it, player 1 on the left.
     /// </summary>
     /// <param name="playerStart">The middle of the playfield.</param>
-    /// <param name="firstPlayer">Player 1's controls, lives and score.</param>
-    /// <param name="secondPlayer">Player 2's, or null for a field with one player.</param>
-    /// <param name="playerInvincibleForTesting">True to make the players invincible, for testing.</param>
-    private void AddPlayerStates(IntVector2 playerStart, PlayerStateParams firstPlayer, PlayerStateParams? secondPlayer,
-        bool playerInvincibleForTesting)
+    /// <param name="players">The players, with their controls, lives and score, and whether they can be killed.</param>
+    private void AddPlayerStates(IntVector2 playerStart, PlayfieldPlayersParams players)
     {
+        var firstPlayer = players.FirstPlayer;
+        var secondPlayer = players.SecondPlayer;
+        var playerInvincibleForTesting = players.InvincibleForTesting;
         var startOffset = secondPlayer is null
             ? IntVector2.Zero
             : new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.SimultaneousStartOffsetArcadePixels), 0);
@@ -1010,6 +976,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <param name="scoreBoard">Their score.</param>
     private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
     {
+        ArgumentNullException.ThrowIfNull(scoreBoard);
         _players.Add(player);
         _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
     }

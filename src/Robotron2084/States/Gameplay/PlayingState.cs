@@ -7,6 +7,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
@@ -308,21 +309,13 @@ public sealed class PlayingState : IGameState
 
         WallColourCycle wallColourCycle = new();
         var playField = new PlayField(
-            _textureSet,
-            waveParams,
-            firstSlot.PlayerInputSource,
-            PlayfieldLayout.GetInnerBounds(),
-            wallColourCycle,
-            _random,
-            firstSlot.LivesCounter,
-            firstSlot.ScoreBoard,
-            _textureSet.BlitterDraw.GamePalette,
-            contactTest: new PixelContactTest(new SpriteCollision()),
-            tankShellBugEnabled: _gameSettings.TankShellBugEnabled,
-            brainsChaseMikeyBugEnabled: _gameSettings.BrainsChaseMikeyBugEnabled,
-            familySlotsLeftOver: _gameSession.FamilySlotsLeftOver,
-            gameEvents: _gameEventHub,
-            secondPlayer: secondPlayer);
+            new EntityParams(_textureSet, _gameEventHub, _random, new PixelContactTest(new SpriteCollision())),
+            new WaveStartParams(
+                waveParams,
+                new ArcadeBugParams(_gameSettings.TankShellBugEnabled, _gameSettings.BrainsChaseMikeyBugEnabled),
+                _gameSession.FamilySlotsLeftOver),
+            new PlayfieldPlayersParams(new PlayerStateParams(firstSlot.PlayerInputSource, firstSlot.LivesCounter, firstSlot.ScoreBoard), secondPlayer),
+            new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
 
         foreach (var player in playField.Players.GetPlayersWithoutLives())
             player.TakeOutOfPlay();
