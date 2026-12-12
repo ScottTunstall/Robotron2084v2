@@ -58,10 +58,10 @@ namespace Robotron2084.Level;
 ///         is the entity's own business, and is described on the entity (CMT-16).
 ///     </para>
 /// </remarks>
-public sealed class PlayField : ICollisionScene
+public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
 {
     private readonly CollisionResponder _collisionResponder;
-    private readonly IContactTest _contactTest;
+    private readonly IReadOnlyList<ICollisionRule> _collisionRules;
 
     /// <summary>How many family members were on the field when it was set up.</summary>
     private readonly int _familyMembersAtStart;
@@ -153,13 +153,13 @@ public sealed class PlayField : ICollisionScene
         ArgumentNullException.ThrowIfNull(scoreBoard);
         _waveMaterialisation = new WaveMaterialisation(random, waveParams.BrainCount > 0);
         GamePalette = gamePalette;
-        _contactTest = contactTest ?? new BoxContactTest();
         _midWaveSpawner = new MidWaveSpawner(this, FieldEntities, random);
         _collisionResponder = new CollisionResponder(this);
         PlayfieldWall = new PlayfieldWall(innerBounds, wallColourCycle);
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
+        _collisionRules = CollisionRules.CreateInArcadeOrder(FieldEntities, _players, contactTest ?? new BoxContactTest(), this, this, random);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
@@ -178,15 +178,11 @@ public sealed class PlayField : ICollisionScene
 
         // With the bug switched off, each brain picks again now that there is a family to pick from.
         if (!brainsChaseMikeyBugEnabled)
-            foreach (var brain in FieldEntities.Brains)
-                brain.Retarget(FieldEntities.FamilyList.GetNearestSlot(brain.Position));
+            FieldEntities.Brains.RetargetAll(FieldEntities.FamilyList);
     }
 
     /// <summary>Player 1, who is on every field. In a two-player simultaneous game, <see cref="Players" /> holds both.</summary>
     public Player Player => _playerStates[0].Player;
-
-    /// <summary>Where player 1's moves come from.</summary>
-    public IPlayerInputSource PlayerInputSource => _playerStates[0].PlayerInputSource;
 
     /// <summary>Player 1's lasers in flight.</summary>
     public LaserSlots PlayerLaserSlots => _playerStates[0].LaserSlots;
@@ -351,12 +347,6 @@ public sealed class PlayField : ICollisionScene
     public PlayerList GetPlayersThatCanBeHurt()
     {
         return _players.GetPlayersThatCanBeHurt();
-    }
-
-    /// <summary>Lists the players who are alive and protected after a death. A robot or an electrode that touches one dies, apart from a hulk.</summary>
-    public PlayerList GetProtectedPlayers()
-    {
-        return _players.GetProtectedPlayers();
     }
 
     /// <summary>The inside of the wall, in port pixels.</summary>
@@ -563,14 +553,6 @@ public sealed class PlayField : ICollisionScene
         _midWaveSpawner.SpawnTankShell(origin);
     }
 
-    /// <summary>Says whether two entities are touching, by the field's contact test.</summary>
-    /// <param name="firstEntity">One entity.</param>
-    /// <param name="secondEntity">The other entity.</param>
-    public bool Touches(IEntity firstEntity, IEntity secondEntity)
-    {
-        return _contactTest.Touches(firstEntity, secondEntity);
-    }
-
     /// <summary>Moves the whole field on by one tick.</summary>
     /// <param name="gameTime">The time for this tick.</param>
     public void Update(GameTime gameTime)
@@ -618,13 +600,6 @@ public sealed class PlayField : ICollisionScene
 
         // Prune: remove Dead entries from every list (pruning = count decrement, spec).
         FieldEntities.PruneDead();
-    }
-
-    /// <summary>Adds a rescue's bonus to player 1's score, and gives them a spare life if it earns one.</summary>
-    /// <param name="rescues">How many family members have now been rescued this life.</param>
-    internal void AwardRescueBonus(int rescues)
-    {
-        AwardRescueBonus(Player, rescues);
     }
 
     /// <summary>Adds a rescue's bonus to a player's score, and gives them a spare life if it earns one.</summary>
@@ -1042,10 +1017,7 @@ public sealed class PlayField : ICollisionScene
     /// </remarks>
     private IEnumerable<IEntity> GetRobotsInAppearOrder()
     {
-        return RobotKinds.All
-            .Where(kind => kind.IsOnRobotList())
-            .OrderByDescending(kind => kind.RobotListSetUpOrder)
-            .SelectMany(kind => FieldEntities.GetList(kind.Kind).FieldEntities.Reverse());
+        return RobotKinds.GetKindsOnRobotListInAppearOrder().SelectMany(kind => FieldEntities.GetEntitiesLastFirst(kind.Kind));
     }
 
     /// <summary>Gets a player's state.</summary>
@@ -1120,8 +1092,8 @@ public sealed class PlayField : ICollisionScene
 
         var playersAliveBefore = GetLivingPlayers();
 
-        foreach (var rule in CollisionRules.InArcadeOrder)
-            foreach (var result in rule.Detect(this, FieldEntities))
+        foreach (var rule in _collisionRules)
+            foreach (var result in rule.Detect())
                 _collisionResponder.Respond(result);
 
         foreach (var player in playersAliveBefore.GetDyingPlayers())

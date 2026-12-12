@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level.Models;
@@ -147,6 +148,30 @@ public sealed class FieldEntities
         DrawAll(_drawOrderInFrontOfShots, spriteBatch, playField);
     }
 
+    /// <summary>Finds the first entity of a kind that is alive and matches a test.</summary>
+    /// <param name="kind">The kind of robot or shot to look at.</param>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    /// <returns>The entity, or null when none that is alive matches.</returns>
+    public IEntity? FindFirstAlive(RobotKind kind, Func<IEntity, bool> isMatch)
+    {
+        return GetList(kind).FindFirstAlive(isMatch);
+    }
+
+    /// <summary>Lists the entities of a kind that are alive and match a test, in list order.</summary>
+    /// <param name="kind">The kind of robot or shot to look at.</param>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    public IReadOnlyList<IEntity> GetAlive(RobotKind kind, Func<IEntity, bool> isMatch)
+    {
+        return GetList(kind).GetAlive(isMatch);
+    }
+
+    /// <summary>Lists the entities of a kind from the last one added to the first.</summary>
+    /// <param name="kind">The kind of robot or shot.</param>
+    public IEnumerable<IEntity> GetEntitiesLastFirst(RobotKind kind)
+    {
+        return GetList(kind).GetEntitiesLastFirst();
+    }
+
     /// <summary>Finds the list a kind of robot lives in. This is the one link from the kinds to the lists.</summary>
     /// <param name="kind">The kind to look up.</param>
     /// <exception cref="ArgumentOutOfRangeException">The kind has no list. A new kind needs one here.</exception>
@@ -180,24 +205,16 @@ public sealed class FieldEntities
     /// </remarks>
     public IntVector2? GetNearestLivingRobotPosition(IntVector2 from)
     {
-        var living = RobotKinds.All
-            .Where(kind => kind.IsChasedByDemoPlayer)
-            .SelectMany(kind => GetList(kind.Kind).FieldEntities)
-            .Where(entity => entity.IsAlive());
-
-        IntVector2? nearest = null;
-        var nearestDistance = int.MaxValue;
-        foreach (var entity in living)
+        IEntity? nearest = null;
+        foreach (var list in RobotKinds.GetKindsChasedByDemoPlayer().Select(kind => GetList(kind.Kind)))
         {
-            var distance = entity.Position.GetManhattanDistance(from);
-            if (distance < nearestDistance)
-            {
-                nearestDistance = distance;
-                nearest = entity.Position;
-            }
+            var entity = list.FindNearestAlive(from);
+            if (entity is null) continue;
+
+            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from)) nearest = entity;
         }
 
-        return nearest;
+        return nearest?.Position;
     }
 
     /// <summary>Takes the dead out of every list.</summary>

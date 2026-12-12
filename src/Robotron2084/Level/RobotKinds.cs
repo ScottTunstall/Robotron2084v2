@@ -166,6 +166,33 @@ public static class RobotKinds
             DiesTouchingProtectedPlayer: true)
     ];
 
+    /// <summary>Lists the kinds a player who is protected after a death kills by touching, in the arcade's order.</summary>
+    public static IEnumerable<RobotKindRow> GetKindsThatDieTouchingProtectedPlayer()
+    {
+        return All.Where(kind => kind.DiesTouchingProtectedPlayer);
+    }
+
+    /// <summary>Lists the kinds that kill a player who touches them, in the arcade's order.</summary>
+    public static IEnumerable<RobotKindRow> GetKindsThatKillPlayerOnContact()
+    {
+        return All.Where(kind => kind.KillsPlayerOnContact);
+    }
+
+    /// <summary>Lists the kinds the attract demo's player chases.</summary>
+    public static IEnumerable<RobotKindRow> GetKindsChasedByDemoPlayer()
+    {
+        return All.Where(kind => kind.IsChasedByDemoPlayer);
+    }
+
+    /// <summary>
+    ///     Lists the kinds on the arcade's robot list, in the order its appear loop meets them: the kind set up last
+    ///     comes first.
+    /// </summary>
+    public static IEnumerable<RobotKindRow> GetKindsOnRobotListInAppearOrder()
+    {
+        return All.Where(kind => kind.IsOnRobotList()).OrderByDescending(kind => kind.RobotListSetUpOrder);
+    }
+
     /// <summary>Finds the row for a kind.</summary>
     /// <param name="kind">The kind to look up.</param>
     public static RobotKindRow GetInfo(RobotKind kind)
