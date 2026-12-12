@@ -69,6 +69,21 @@ arcade", so that it is not mistaken for a decision.
 directions, keep the behaviour and find another way to make the code clean. A refactor never changes what the game does
 (PROC-3).
 
+**FID-6. Wave parameters are table driven.** (Author, 2026-12-12: *"No editing of the wave params should be done
+programatically - it MUST ALL BE TABLE DRIVEN."*) Every count and setting a wave starts with is a value in the wave
+table for its game style and game mode (`WaveTables.Get`): the robots on the field, the robots held back for the doors
+(the `...Reserve` columns), `Openings`, the speech switches, the speeds and the delays. `WaveParamsGenerator.Generate`
+returns the table's row as it stands. Code must not work out or change a wave's values:
+
+- no doubling or scaling a count for a game mode or a number of players;
+- no building one table from another, and no reading one mode's table to fill in another's;
+- no `with` on a wave's parameters to give it a value its table does not hold;
+- no test of the game style or game mode to pick or change a value; pick the table instead.
+
+To change a wave, change its table. The only changes code makes to a wave's parameters are the ones that come from
+playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), bozo mode, and what a life leaves for the next
+(`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
+
 ## 1. Vocabulary: one word per concept
 
 The glossary is [glossary.md](glossary.md). It is part of the solution, so code and docs can link to it.
@@ -1240,6 +1255,6 @@ question that needs the author.
 
 - ROM labels, addresses and `notes §NN` references. These are required (CMT-1).
 - Deliberate deviations marked "do not revert without asking" (e.g. `Human.BeatIntervalArcadeFrames`), unless the marking is missing.
-- Byte tables copied from the ROM (`WaveTable`, `AttractMovieData`), as long as they have a summary giving the ROM
+- Byte tables copied from the ROM (`ClassicWaveTable`, `AttractMovieData`), as long as they have a summary giving the ROM
   address. They are data, not magic numbers.
 - Style choices the `.editorconfig` and analyzers already enforce. The build reports those.
