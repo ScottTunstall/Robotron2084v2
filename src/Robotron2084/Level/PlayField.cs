@@ -5,6 +5,7 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
@@ -71,6 +72,7 @@ public sealed class PlayField : ICollisionScene
     private readonly MidWaveSpawner _midWaveSpawner;
 
     /// <summary>One state for each player on the field, player 1's first: one, or two in a simultaneous game.</summary>
+    private readonly PlayerList _players = [];
     private readonly List<PlayerState> _playerStates = [];
 
     /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
@@ -190,7 +192,7 @@ public sealed class PlayField : ICollisionScene
     public LaserSlots PlayerLaserSlots => _playerStates[0].LaserSlots;
 
     /// <summary>Every player on the field, player 1 first: one, or two in a two-player simultaneous game.</summary>
-    public IReadOnlyList<Player> Players => [.. _playerStates.Select(playerState => playerState.Player)];
+    public PlayerList Players => _players;
 
     /// <summary>The wall round the playfield.</summary>
     public PlayfieldWall PlayfieldWall { get; }
@@ -334,9 +336,9 @@ public sealed class PlayField : ICollisionScene
     }
 
     /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
-    public IEnumerable<Player> GetLivingPlayers()
+    public PlayerList GetLivingPlayers()
     {
-        return _playerStates.Select(playerState => playerState.Player).Where(player => player.IsAlive());
+        return _players.GetLivingPlayers();
     }
 
     /// <summary>Where player 1's top-left corner is.</summary>
@@ -346,15 +348,15 @@ public sealed class PlayField : ICollisionScene
     }
 
     /// <summary>Lists the players who can be killed just now: alive, and not protected.</summary>
-    public IEnumerable<Player> GetPlayersThatCanBeHurt()
+    public PlayerList GetPlayersThatCanBeHurt()
     {
-        return _playerStates.Select(playerState => playerState.Player).Where(CanBeHurt);
+        return _players.GetPlayersThatCanBeHurt();
     }
 
     /// <summary>Lists the players who are alive and protected after a death. A robot or an electrode that touches one dies, apart from a hulk.</summary>
-    public IEnumerable<Player> GetProtectedPlayers()
+    public PlayerList GetProtectedPlayers()
     {
-        return _playerStates.Select(playerState => playerState.Player).Where(player => player.IsAlive() && player.IsInvincible());
+        return _players.GetProtectedPlayers();
     }
 
     /// <summary>The inside of the wall, in port pixels.</summary>
@@ -374,10 +376,10 @@ public sealed class PlayField : ICollisionScene
     {
         if (_playerStates.Count == 1) return Player.Position;
 
-        var candidates = GetLivingPlayers().ToList();
-        if (candidates.Count == 0) candidates = [.. _playerStates.Select(playerState => playerState.Player)];
+        var candidates = GetLivingPlayers();
+        if (candidates.Count == 0) candidates = _players;
 
-        return candidates.MinBy(player => GetDistanceSquared(player.Position, from))!.Position;
+        return candidates.GetNearestPlayers(from)[0].Position;
     }
 
     /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the field.</summary>
@@ -721,8 +723,7 @@ public sealed class PlayField : ICollisionScene
     /// <param name="player">The player whose fade is over.</param>
     internal void EndDeathFade(Player player)
     {
-        var isAnotherPlayerFading = _playerStates.Any(playerState => playerState.Player != player && playerState.Player.IsInDeathFade());
-        if (!isAnotherPlayerFading) GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
+        if (!_players.HasAnotherInDeathFade(player)) GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
     }
 
     /// <summary>The shortest wait between moves that the grunts' speed-ups may bring a grunt to (test hook).</summary>
@@ -969,6 +970,7 @@ public sealed class PlayField : ICollisionScene
     /// <param name="scoreBoard">Their score.</param>
     private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
     {
+        _players.Add(player);
         _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents), player.Position));
     }
 
@@ -1021,23 +1023,6 @@ public sealed class PlayField : ICollisionScene
             playerState.RescuesThisLife = 0;
             playerState.RejoinTicksRemaining = null;
         }
-    }
-
-    /// <summary>Says whether a player can be killed now: alive and not invincible.</summary>
-    /// <param name="player">The player.</param>
-    private static bool CanBeHurt(Player player)
-    {
-        return player.IsAlive() && !player.IsInvincible();
-    }
-
-    /// <summary>The square of the distance between two points, which is enough to compare distances.</summary>
-    /// <param name="first">One point.</param>
-    /// <param name="second">The other point.</param>
-    private static long GetDistanceSquared(IntVector2 first, IntVector2 second)
-    {
-        long dx = first.X - second.X;
-        long dy = first.Y - second.Y;
-        return (dx * dx) + (dy * dy);
     }
 
     /// <summary>
@@ -1133,13 +1118,13 @@ public sealed class PlayField : ICollisionScene
     {
         if (!IsLive()) return;
 
-        var playersAliveBefore = GetLivingPlayers().ToList();
+        var playersAliveBefore = GetLivingPlayers();
 
         foreach (var rule in CollisionRules.InArcadeOrder)
             foreach (var result in rule.Detect(this, FieldEntities))
                 _collisionResponder.Respond(result);
 
-        foreach (var player in playersAliveBefore.Where(player => player.IsDying()))
+        foreach (var player in playersAliveBefore.GetDyingPlayers())
         {
             // Port only: with two players on the field the other one plays on, so the game does not freeze.
             if (_playerStates.Count == 1) _hitStopTicksRemaining = PlayerTuning.HitStopTicks;

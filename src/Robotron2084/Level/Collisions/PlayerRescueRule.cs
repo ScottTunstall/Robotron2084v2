@@ -1,5 +1,6 @@
-using Robotron2084.Core.Models;
+﻿using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
@@ -46,23 +47,17 @@ internal sealed class PlayerRescueRule : ICollisionRule
         {
             if (!familyMember.IsGraspable()) continue;
 
-            var touchingPlayers = collisionScene.GetLivingPlayers().Where(player => collisionScene.Touches(player, familyMember)).ToArray();
-            if (touchingPlayers.Length == 0) continue;
+            PlayerList touchingPlayers = [.. collisionScene.GetLivingPlayers().Where(player => collisionScene.Touches(player, familyMember))];
+            if (touchingPlayers.Count == 0) continue;
 
-            yield return new PlayerRescuedFamilyMemberResult(familyMember, PickRescuer(touchingPlayers, familyMember.Position));
+            yield return new PlayerRescuedFamilyMemberResult(familyMember, PickRescuer(touchingPlayers.GetNearestPlayers(familyMember.Position)));
         }
     }
 
-    /// <summary>Picks the touching player nearest the family member, and chooses by chance when more than one is nearest.</summary>
-    /// <param name="touchingPlayers">The players touching the family member. There is at least one.</param>
-    /// <param name="familyMemberPosition">Where the family member is.</param>
-    private Player PickRescuer(Player[] touchingPlayers, IntVector2 familyMemberPosition)
+    /// <summary>Picks one of the nearest players, by chance when more than one is as near as the others.</summary>
+    /// <param name="nearestPlayers">The players nearest the family member. There is at least one.</param>
+    private Player PickRescuer(PlayerList nearestPlayers)
     {
-        var nearestDistance = touchingPlayers.Min(player => IntVector2.ComputeDistanceSquared(player.Position, familyMemberPosition));
-        var nearestPlayers = touchingPlayers
-            .Where(player => IntVector2.ComputeDistanceSquared(player.Position, familyMemberPosition) == nearestDistance)
-            .ToArray();
-
-        return nearestPlayers.Length == 1 ? nearestPlayers[0] : nearestPlayers[_random.Next(nearestPlayers.Length)];
+        return nearestPlayers.Count == 1 ? nearestPlayers[0] : nearestPlayers[_random.Next(nearestPlayers.Count)];
     }
 }

@@ -1,0 +1,66 @@
+using Robotron2084.Core.Models;
+using Robotron2084.Entities.Extensions;
+
+namespace Robotron2084.Entities.Collections;
+
+/// <summary>The players: one, or two in a two-player simultaneous game, player 1 first.</summary>
+/// <remarks>
+///     Port only: the arcade keeps no list of players, as each player's state is held in fixed places. This list gives
+///     anything that returns several players one type to return, and holds the questions that are only about players.
+/// </remarks>
+public sealed class PlayerList : EntityList<Player>
+{
+    /// <summary>Lists the players who are dead and have no lives left.</summary>
+    public PlayerList GetDeadPlayersWithoutLives()
+    {
+        return [.. this.Where(player => player.IsDead() && player.Lives <= 0)];
+    }
+
+    /// <summary>Lists the players who have begun to die.</summary>
+    public PlayerList GetDyingPlayers()
+    {
+        return [.. this.Where(player => player.IsDying())];
+    }
+
+    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
+    public PlayerList GetLivingPlayers()
+    {
+        return [.. this.Where(player => player.IsAlive())];
+    }
+
+    /// <summary>Lists the players nearest a point. It holds more than one only when they are all the same distance away.</summary>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The nearest players, in list order. It is empty when the list is.</returns>
+    public PlayerList GetNearestPlayers(IntVector2 from)
+    {
+        if (Count == 0) return [];
+
+        var nearestDistance = this.Min(player => IntVector2.ComputeDistanceSquared(player.Position, from));
+        return [.. this.Where(player => IntVector2.ComputeDistanceSquared(player.Position, from) == nearestDistance)];
+    }
+
+    /// <summary>Lists the players who can be killed just now: alive, and not invincible.</summary>
+    public PlayerList GetPlayersThatCanBeHurt()
+    {
+        return [.. this.Where(player => player.IsAlive() && !player.IsInvincible())];
+    }
+
+    /// <summary>Lists the players who have no lives left.</summary>
+    public PlayerList GetPlayersWithoutLives()
+    {
+        return [.. this.Where(player => player.Lives <= 0)];
+    }
+
+    /// <summary>Lists the players who are alive and protected after a death.</summary>
+    public PlayerList GetProtectedPlayers()
+    {
+        return [.. this.Where(player => player.IsAlive() && player.IsInvincible())];
+    }
+
+    /// <summary>Says whether a player other than the one given is playing their death fade.</summary>
+    /// <param name="player">The player to leave out.</param>
+    public bool HasAnotherInDeathFade(Player player)
+    {
+        return this.Any(other => other != player && other.IsInDeathFade());
+    }
+}

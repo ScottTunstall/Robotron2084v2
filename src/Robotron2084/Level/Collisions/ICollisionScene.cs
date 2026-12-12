@@ -1,4 +1,5 @@
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collections;
 
 namespace Robotron2084.Level.Collisions;
 
@@ -9,13 +10,13 @@ internal interface ICollisionScene
     IEnumerable<PlayerLaser> GetActiveLasers();
 
     /// <summary>Lists the players who are alive.</summary>
-    IEnumerable<Player> GetLivingPlayers();
+    PlayerList GetLivingPlayers();
 
     /// <summary>Lists the players who can be killed just now: alive and not invincible.</summary>
-    IEnumerable<Player> GetPlayersThatCanBeHurt();
+    PlayerList GetPlayersThatCanBeHurt();
 
     /// <summary>Lists the players who are alive and protected after a death.</summary>
-    IEnumerable<Player> GetProtectedPlayers();
+    PlayerList GetProtectedPlayers();
 
     /// <summary>Says whether the robots must stand still just now.</summary>
     bool RobotsFrozen();

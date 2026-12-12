@@ -316,7 +316,7 @@ public sealed class PlayingState : IGameState
             gameEvents: _gameEventHub,
             secondPlayer: secondPlayer);
 
-        foreach (var player in playField.Players.Where(player => player.Lives <= 0)) player.TakeOutOfPlay();
+        foreach (var player in playField.Players.GetPlayersWithoutLives()) player.TakeOutOfPlay();
 
         // Port only: a life that carries on a wave the player died on starts protected. A simultaneous game's field
         // protects a player itself as they come back, so its players never have a saved wave.
@@ -390,14 +390,14 @@ public sealed class PlayingState : IGameState
     /// <param name="gameStateManager">Moves the game on to the game over screens.</param>
     private void HandleSimultaneousDeaths(GameStateManager gameStateManager)
     {
-        if (_playField.Players.All(player => player.IsDead()) && !_gameSession.AnyPlayerSlotHasLives())
+        if (_playField.Players.AreAllDead() && !_gameSession.AnyPlayerSlotHasLives())
         {
             gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameSession.GetCurrent().PlayerInputSource, _textureSet, _highScoreStore,
                 _gameSession, _random));
             return;
         }
 
-        foreach (var player in _playField.Players.Where(player => player.IsDead() && player.Lives <= 0))
+        foreach (var player in _playField.Players.GetDeadPlayersWithoutLives())
             _playerOutTicks.TryAdd(player.Number, _ticks);
 
         if (!_gameSession.GetCurrent().HasLives()) _gameSession.SwitchToPlayerWithLives();

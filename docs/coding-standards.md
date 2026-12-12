@@ -246,6 +246,12 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   `SpheroidList.CountForNextLife(enforcersLeft, startedWith)`, `StripEffectList.HasRoomFor(engine)`. A question every list can answer
   goes in `EntityList<T>`: `CountAlive()`, `CountOnField()`, `AreAllDead()`. Code outside asks the list; it never loops over it to work
   the answer out itself (`grunts.Count(grunt => !grunt.IsDead())` is the smell).
+- **A method or property that returns several players returns a `PlayerList`**, never `IEnumerable<Player>`, `IReadOnlyList<Player>`,
+  `List<Player>` or `Player[]` (`PlayField.Players`, `GetLivingPlayers()`, `ICollisionScene.GetPlayersThatCanBeHurt()`). Build one
+  with a collection expression: `return [.. players.Where(IsAlive)];`. The same holds for any other kind that has its own list type.
+- **A parameter that only reads a collection of players takes `IEnumerable<Player>`** (Postel's law: be liberal in what you accept,
+  strict in what you return). Take `PlayerList` only when the method needs something a `PlayerList` has and an `IEnumerable<Player>`
+  has not, such as `CountAlive()` or its indexer.
 - **A list that adds a rule to adding overrides `Add`.** `FamilyList` gives each member the next numbered place. `Add` is virtual so
   the rule holds however the list is reached; a list never hides `Add` with `new`.
 - **Not covered:** a loop that needs another object at the same time, such as a collision rule pairing each brain with the family, or
