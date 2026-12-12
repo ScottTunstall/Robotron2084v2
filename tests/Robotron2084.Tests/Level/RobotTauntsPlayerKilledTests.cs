@@ -12,18 +12,6 @@ public sealed class RobotTauntsPlayerKilledTests
 {
     private readonly List<(BerzerkVoiceSetting VoiceSetting, SpeechPriority Priority, IReadOnlyList<BerzerkWord> Words)> _said = [];
 
-    private RobotTaunts CreateRobotTaunts(int seed = 1)
-    {
-        return new RobotTaunts(new Random(seed), () => false, () => false, (voiceSetting, speechPriority, words) => _said.Add((voiceSetting, speechPriority, words)));
-    }
-
-    private static GameSession CreateGame(GameStyle gameStyle, GameMode gameMode)
-    {
-        var gameSettings = GameSettings.CreateFactoryDefaults();
-        gameSettings.GameStyle = gameStyle;
-        return GameSession.CreateNewGame(gameMode, new FakeInputSource(), new FakeInputSource(), gameSettings: gameSettings);
-    }
-
     [Fact]
     public void InClassic_NothingIsSaid()
     {
@@ -72,6 +60,18 @@ public sealed class RobotTauntsPlayerKilledTests
         CreateRobotTaunts().SayPlayerKilled(gameSession);
 
         AssertSaidInOrder([Got, The, Humanoid], [Got, The, Intruder]);
+    }
+
+    private RobotTaunts CreateRobotTaunts(int seed = 1)
+    {
+        return new RobotTaunts(new Random(seed), () => false, () => false, (voiceSetting, speechPriority, words) => _said.Add((voiceSetting, speechPriority, words)));
+    }
+
+    private static GameSession CreateGame(GameStyle gameStyle, GameMode gameMode)
+    {
+        var gameSettings = GameSettings.CreateFactoryDefaults();
+        gameSettings.GameStyle = gameStyle;
+        return GameSession.CreateNewGame(gameMode, new FakeInputSource(), new FakeInputSource(), gameSettings: gameSettings);
     }
 
     /// <summary>Checks the two sentences were said in order, each important and in Berzerk's own voice for it.</summary>

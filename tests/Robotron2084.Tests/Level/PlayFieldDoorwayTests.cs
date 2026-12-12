@@ -83,14 +83,14 @@ public sealed class PlayFieldDoorwayTests
     [Fact]
     public void TheNextLifeKeepsItsDoorsAndEveryRobotStillHeldBack()
     {
-        var waveParams = new WaveParams(2, GruntCount: 20, Openings: 4, GruntReserveCount: 7, BrainReserveCount: 2, SpheroidReserveCount: 3,
+        var waveParams = new WaveParams(2, GruntCount: 20, Openings: 4, GruntReserveCount: 7, SpheroidReserveCount: 3,
             QuarkReserveCount: 1, TankReserveCount: 4, BerzerkRobotReserveCount: 5);
         var playField = new PlayFieldBuilder().WithParameters(waveParams).Build();
 
         var next = playField.GetWaveParamsForNextLife();
 
         Assert.Equal(4, next.Openings);
-        Assert.Equal([7, 2, 3, 1, 4, 5],
-            [next.GruntReserveCount, next.BrainReserveCount, next.SpheroidReserveCount, next.QuarkReserveCount, next.TankReserveCount, next.BerzerkRobotReserveCount]);
+        Assert.Equal([7, 3, 1, 4, 5],
+            [next.GruntReserveCount, next.SpheroidReserveCount, next.QuarkReserveCount, next.TankReserveCount, next.BerzerkRobotReserveCount]);
     }
 }

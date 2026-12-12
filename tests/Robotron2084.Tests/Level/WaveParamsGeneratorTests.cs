@@ -211,9 +211,9 @@ public sealed class WaveParamsGeneratorTests
         {
             var waveParams = waveParamsGenerator.Generate(waveNumber, GameStyle.Classic, gameMode);
 
-            Assert.Equal([0, 0, 0, 0, 0, 0],
+            Assert.Equal([0, 0, 0, 0, 0],
             [
-                waveParams.GruntReserveCount, waveParams.BrainReserveCount, waveParams.SpheroidReserveCount, waveParams.QuarkReserveCount,
+                waveParams.GruntReserveCount, waveParams.SpheroidReserveCount, waveParams.QuarkReserveCount,
                 waveParams.TankReserveCount, waveParams.BerzerkRobotReserveCount
             ]);
         }

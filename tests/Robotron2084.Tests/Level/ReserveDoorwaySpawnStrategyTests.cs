@@ -17,21 +17,22 @@ public sealed class ReserveDoorwaySpawnStrategyTests
     private const int GruntMoveDelay = 15;
     private const int TicksLimit = 2_000;
 
-    private static readonly WaveParams MixedWave = new(2, Openings: 1, GruntReserveCount: 6, BrainReserveCount: 3, SpheroidReserveCount: 2,
+    private static readonly WaveParams MixedWave = new(2, Openings: 1, GruntReserveCount: 6, SpheroidReserveCount: 2,
         QuarkReserveCount: 2, TankReserveCount: 1, BerzerkRobotReserveCount: 1);
 
     [Fact]
     public void HoldsBackWhatTheWavesReserveCountsSay_AndLetsThemAllIn_ButNotTheRobotsTheWaveStartsWith()
     {
-        var waveParams = new WaveParams(2, GruntCount: 10, HulkCount: 3, BrainCount: 5, Openings: 1, GruntReserveCount: 4, BrainReserveCount: 2,
+        var waveParams = new WaveParams(2, GruntCount: 10, HulkCount: 3, BrainCount: 5, Openings: 1, GruntReserveCount: 4,
             SpheroidReserveCount: 1, QuarkReserveCount: 2, TankReserveCount: 1, BerzerkRobotReserveCount: 3);
         var playField = CreateEmptyField();
         var strategy = CreateStrategy(playField, waveParams, 1, new RecordingDoorwayEvents());
 
-        Assert.Equal(13, strategy.CountRobotsWaiting());
+        Assert.Equal(11, strategy.CountRobotsWaiting());
         Assert.Equal(4, strategy.CountRobotsWaiting(RobotKind.Grunt));
         Assert.Equal(1, strategy.CountRobotsWaiting(RobotKind.Tank));
         Assert.Equal(0, strategy.CountRobotsWaiting(RobotKind.Hulk));
+        Assert.Equal(0, strategy.CountRobotsWaiting(RobotKind.Brain));
 
         strategy.Admit(CreateDoor(playField, WallDoorSide.North));
         strategy.Admit(CreateDoor(playField, WallDoorSide.South));
@@ -40,7 +41,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
 
         Assert.Equal(0, strategy.CountRobotsWaiting());
         Assert.Equal(4, playField.FieldEntities.Grunts.CountAlive());
-        Assert.Equal(2, playField.FieldEntities.Brains.CountAlive());
+        Assert.Equal(0, playField.FieldEntities.Brains.CountAlive());
         Assert.Equal(1, playField.FieldEntities.Spheroids.CountAlive());
         Assert.Equal(2, playField.FieldEntities.Quarks.CountAlive());
         Assert.Equal(1, playField.FieldEntities.Tanks.CountAlive());
@@ -112,7 +113,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         Assert.Equal([door], doorwayEvents.FinishedDoors);
         Assert.Equal(DoorwayTuning.RobotsPerDoor, playField.FieldEntities.CountEnemiesAlive());
         Assert.True(playField.FieldEntities.Grunts.CountAlive() <= MixedWave.GruntReserveCount);
-        Assert.True(playField.FieldEntities.Brains.CountAlive() <= MixedWave.BrainReserveCount);
+        Assert.True(playField.FieldEntities.Spheroids.CountAlive() <= MixedWave.SpheroidReserveCount);
 
         for (var tick = 0; tick < TicksLimit; tick++)
             strategy.Update();

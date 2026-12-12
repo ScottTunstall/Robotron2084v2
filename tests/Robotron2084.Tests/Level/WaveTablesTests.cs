@@ -83,7 +83,7 @@ public sealed class WaveTablesTests
     {
         var table = ClassicWaveTable.Table;
 
-        IReadOnlyList<int>[] reserves = [table.GruntsReserve, table.BrainsReserve, table.SpheroidsReserve, table.QuarksReserve, table.BerzerkRobotsReserve];
+        IReadOnlyList<int>[] reserves = [table.GruntsReserve, table.SpheroidsReserve, table.QuarksReserve, table.BerzerkRobotsReserve];
 
         Assert.All(reserves, column => Assert.All(column, count => Assert.Equal(0, count)));
     }
@@ -96,7 +96,7 @@ public sealed class WaveTablesTests
             for (var waveNumber = 1; waveNumber <= 40; waveNumber++)
             {
                 var row = table.GetParameters(waveNumber);
-                var held = row.GruntReserveCount + row.BrainReserveCount + row.SpheroidReserveCount + row.QuarkReserveCount +
+                var held = row.GruntReserveCount + row.SpheroidReserveCount + row.QuarkReserveCount +
                            row.BerzerkRobotReserveCount;
                 Assert.True(held == 0 || row.Openings > 0, $"wave {waveNumber} holds {held} back with no openings");
             }
@@ -114,11 +114,11 @@ public sealed class WaveTablesTests
             var row = table.GetParameters(waveNumber);
             var expected = row;
             if (waveNumber == 1)
-                expected = row with { GruntCount = 0, BrainCount = 0, SpheroidCount = 0, QuarkCount = 0, BerzerkRobotCount = 0 };
+                expected = row with { GruntCount = 0, SpheroidCount = 0, QuarkCount = 0, BerzerkRobotCount = 0 };
 
             Assert.Equal(
-                [expected.GruntCount, expected.BrainCount, expected.SpheroidCount, expected.QuarkCount, expected.BerzerkRobotCount],
-                [row.GruntReserveCount, row.BrainReserveCount, row.SpheroidReserveCount, row.QuarkReserveCount, row.BerzerkRobotReserveCount]);
+                [expected.GruntCount, expected.SpheroidCount, expected.QuarkCount, expected.BerzerkRobotCount],
+                [row.GruntReserveCount, row.SpheroidReserveCount, row.QuarkReserveCount, row.BerzerkRobotReserveCount]);
         });
     }
 
@@ -128,7 +128,7 @@ public sealed class WaveTablesTests
         var table = new WaveTable
         {
             Grunts = [1], Electrodes = [], Mommies = [], Daddies = [], Mikeys = [], Hulks = [], Brains = [], Spheroids = [],
-            Quarks = [], BerzerkRobots = [], GruntsReserve = [], BrainsReserve = [], SpheroidsReserve = [], QuarksReserve = [],
+            Quarks = [], BerzerkRobots = [], GruntsReserve = [], SpheroidsReserve = [], QuarksReserve = [],
             BerzerkRobotsReserve = [], Openings = [], BerzerkSpeak = [], GorfSpeak = [], MaxDropsX2 = [], GruntMoveDelay = [], GruntSpeedFloor = [],
             EnforcerFireDelay = [], SpheroidDropDelay = [], HulkBeatIntervalArcadeFrames = [], BrainFireDelay = [],
             BrainBeatWaitArcadeFrames = [], TankFireDelay = [], ShellSpeed = [], QuarkDropDelay = [], QuarkMaxSpeed = []
