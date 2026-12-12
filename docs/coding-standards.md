@@ -195,13 +195,16 @@ collaborator in as a parameter. A short-lived local that only renames a paramete
   together from the object's insides (`field.HitsWall(box)`). It keeps callers from knowing the structure behind it, so
   the structure can change in one place. A method that only passes the call on to one member is not that.
 
-**STR-12. A rule reports; the owner responds.** A class that detects a situation (a collision rule, a validator) returns a
+**STR-12. A check reports; the owner responds.** Code that detects a situation (a collision check, a validator) returns a
 **result** that says what it found, and never changes the object that called it or tells it what to do. The owner takes each
-result and decides what it means. Give the rule, in its constructor, only what it reads (`IContactTest`, `IRobotFreeze`, `PlayerList`, `HulkList`), and give the owner the
-code that responds (`CollisionResponder`), so a response can change without a rule changing and a rule can be tested by
-reading what it reports. Name the report `...Result` (`LaserHitResult`), and the thing that responds `...Responder`.
-Where the owner must respond between two reports (a laser is spent before the next robot is tried), the rule returns its
-results lazily (`yield return`) so each response happens before the rule goes on.
+result and decides what it means. A collision check lives with the entity that does the touching: the entity works out what it
+touches with the `IContactTest` it is built with (`Hulk.GetFamilyMembersStomped(familyList)`), and its list gathers the results
+for every member (`HulkList.GetFamilyMembersStomped(familyList, robotFreeze)`). Give the code that responds to the owner
+(`CollisionResponder`), so a response can change without a check changing and a check can be tested by reading what it reports.
+Name the report `...Result` (`LaserHitResult`), and the thing that responds `...Responder`. Where the owner must respond between
+two reports (a laser is spent before the next robot is tried), the check returns its results lazily (`yield return`) so each
+response happens before it goes on. `PlayField.GetCollisionResultsInArcadeOrder` is the one place the checks are called, in the
+arcade's order.
 
 **STR-13. The playfield is the orchestrator.** `PlayField` is the one place that coordinates the objects in a wave, and
 control flows one way: down from the playfield. It tells each entity when to update and draw, tells the rules when to check
@@ -266,8 +269,8 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   has not, such as `CountAlive()` or its indexer.
 - **A list that adds a rule to adding overrides `Add`.** `FamilyList` gives each member the next numbered place. `Add` is virtual so
   the rule holds however the list is reached; a list never hides `Add` with `new`.
-- **Not covered:** a loop that needs another object at the same time, such as a collision rule pairing each brain with the family, or
-  a search that uses the scene's contact test. That is the coordinating class's job (STR-8, STR-12).
+- **A collision check is a method of the list of the things that do the touching** (STR-12): `GruntList.GetElectrodeHits(electrodes)`,
+  `FamilyList.GetRescues(players)`. It walks its own members and asks each one; each member does its own hit test.
 
 ## 3. Naming (§114)
 
@@ -399,7 +402,7 @@ gap: a move, a grow step, an animation frame (`MoveIntervalArcadeFrames`, `GrowI
 beat, that value is a **wait** (`beatWaitArcadeFrames`), and the interval is the wait plus the frame the beat takes.
 
 **NAM-17. A class is named for what it holds.** A class that holds rules is `...Rules`, and one rule is
-`...Rule` (`CollisionRules`, `ICollisionRule`, `LaserCollisionRule`), never "phases", "passes" or "steps". In the
+`...Rule`, never "phases", "passes" or "steps". In the
 same way a list of strategies is `...Strategies`, a table of values is `...Tables`, a set of tuning numbers is
 `...Tuning`, and a registry of rows is named for the rows (`RobotKinds`). When a class is renamed because its
 contents are not what its name says, rename its interface, its members, its test classes and its file too (NAM-8).
@@ -461,8 +464,7 @@ name; the method name only needs to supply it where the class name does not (`Pl
   (glossary: *family member*).
 - **A method that returns a collection, or takes one only to pass it on, is judged by what it does with it.** If the
   answer needs the type to make sense, the type is in the name.
-- **Interface methods count too.** `ICollisionRule.Detect` loops over what is on the field and gives no hint what kind
-  of thing it finds; see the refactoring ledger for why it was left for the author to decide.
+- **Interface methods count too.** An interface method that loops over what is on the field names what it finds.
 
 **NAM-21. A relative term says what it is relative to.** Any name, comment or document that uses a word meaning
 "measured from something else" must also say what that something else is. The words are `Offset`, `Delta`, `Relative`,
@@ -875,7 +877,7 @@ shows up first as a doc comment that has to say "except when...".
 neither argument, or whose `Position`/`Bounds` mean nothing, is in the wrong interface. Parameters documented
 as "Unused (kept for the uniform shape)" are not allowed. Delete them.
 - **Clients see only what they use.** An interface that bundles unrelated questions, so that each client uses only some of
-  them, is split into one small interface per role (`IContactTest`, `IRobotFreeze`, `IPlayerLaserSource`). A class may
+  them, is split into one small interface per role (`IContactTest`, `IRobotFreeze`). A class may
   implement several of them. Give each client only the roles it calls, or the list it reads, usually through its constructor.
 
 **SOLID-D. Depend on the narrowest thing that works.** Do not add new static mutable state or service
