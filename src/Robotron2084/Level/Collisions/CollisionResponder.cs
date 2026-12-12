@@ -6,11 +6,11 @@ using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
 
-/// <summary>Works out what the field does about each thing a collision rule reports.</summary>
+/// <summary>Works out what the field does about each thing a collision check reports.</summary>
 /// <remarks>
-///     The rules only say what touched what. What that means for the game is decided here, on the field's behalf, so it
+///     The checks only say what touched what. What that means for the game is decided here, on the field's behalf, so it
 ///     can
-///     change without a rule changing. Each response is the arcade's own; the original source and the disassembly are
+///     change without a check changing. Each response is the arcade's own; the original source and the disassembly are
 ///     named on it.
 /// </remarks>
 internal sealed class CollisionResponder
@@ -40,8 +40,8 @@ internal sealed class CollisionResponder
         };
     }
 
-    /// <summary>Does what the field does when a collision rule reports a result.</summary>
-    /// <param name="collisionResult">What the rule found.</param>
+    /// <summary>Does what the field does when a collision check reports a result.</summary>
+    /// <param name="collisionResult">What the check found.</param>
     /// <exception cref="ArgumentNullException">The result is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     ///     The result is one the field has no response for. A new result needs a
