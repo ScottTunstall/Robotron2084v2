@@ -35,6 +35,10 @@ Oh yes: in case you think this is AI slop, you might want to check my [coding st
    - `IJKL` aims and fires. You can change the controls on the [Define inputs](docs/define-inputs.md) page.
    - `P` pauses and `Esc` quits.
 
+The keys, buttons and sticks can be changed on the [Define inputs](docs/define-inputs.md) page,
+which is a row on the [main menu](docs/main-menu.md) 
+
+
 ## Menus and settings
 
 | Page | What it covers |
@@ -44,21 +48,18 @@ Oh yes: in case you think this is AI slop, you might want to check my [coding st
 | [Settings](docs/settings.md) | Every adjustable setting, with a page for each one explaining what it does |
 
 The settings that reproduce arcade secrets and bugs have their own pages:
-[Bozo mode](docs/settings/bozo-mode.md),
-[Brains chase Mikey bug](docs/settings/brains-chase-mikey-bug.md) and
-[Tank shell bug](docs/settings/tank-shell-bug.md).
+
+**WARNING: READING THESE PAGES MAY SPOIL YOUR ENJOYMENT OF THE GAME** 
+
+- [Bozo mode](docs/settings/bozo-mode.md),
+- [Brain bug](docs/settings/brains-chase-mikey-bug.md) and
+- [Tank bug](docs/settings/tank-shell-bug.md).
 
 ## Controls
 
-**Controls:** `WASD` move · `IJKL` aim and fire (8-way) ·
-`F1` / `F2` / `F3` start a one player, two player alternate or two player simultaneous game
-(`1` and `2` also start a one or two player game) ·
-`P` pauses (port-only; the arcade has no pause) · `F11` cycles the window scale · `Esc` quits.
-The keys, buttons and sticks can be changed on the [Define inputs](docs/define-inputs.md) page,
-which is a row on the [main menu](docs/main-menu.md). Your choices are stored in
-`%LocalAppData%\Robotron2084\controls.ini`.
 
-**Screens and function keys:**
+
+**Screens and function keys (SUBJECT TO CHANGE AS USED FOR DEVELOPMENT):**
 
 - The [main menu](docs/main-menu.md) starts a game and chooses the game style.
 - `F5` opens the [settings](docs/settings.md), which are saved to `%LocalAppData%\Robotron2084\settings.ini`.
