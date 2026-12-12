@@ -140,12 +140,18 @@ the review.
 **STR-5. Member order in a class:** constants → static fields → instance fields → constructor(s) → public
 properties → public methods (`Update` before `Draw`) → internal properties → internal methods → private helpers in
 the order the public methods call them → `CurrentAnimationFrame`. Order by visibility first: never put a private or
-internal member between public ones. Test hooks go last and together within their visibility.
+internal method between public ones. One exception: the internal properties may instead sit straight after the public
+properties, above the public methods. Test hooks go last and together within their visibility.
 
 **STR-5a. Keep related members together.** Inside each visibility group, members that are conceptually related sit
 side by side: the frame loop (`Update`, `Draw`), the questions about the wave, the questions about the player, the
 spawns, scoring, sound, and so on. A reader should find everything about one idea in one place, not scattered by the
 order it was written in. When you add a member, put it beside its relatives, not at the end.
+- **Grouping never crosses visibility (STR-5).** Relatives are looked for only in the member's own visibility group. An
+  internal method about spawning goes with the internal spawns, not beside the public `SpawnProg`, however closely
+  they are related.
+- **No group to join?** If the member has no relatives in its own visibility group, start a group there. Put it where
+  a reader would look for it, and never next to a relative in another group.
 
 **STR-5b. A called method sits below its caller.** Read top to bottom, a file goes from the general to the detail: a method is
 followed, not necessarily immediately, by the methods it calls. Never put a method above one that calls it.

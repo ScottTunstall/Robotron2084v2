@@ -6,7 +6,7 @@ The settings page is the arcade cabinet's **GAME ADJUSTMENT** page in this game'
 
 The arcade's rows that change how a game plays are included on the **GAME SETTINGS** sub page, in the arcade's order, with the arcade's own ranges and factory values. The coin and pricing rows are omitted because the game has no coin handling.
 
-The rows specific to this port are three switches for behaviours that the arcade always has (worth reading about if you are interested in how the original works), three volume controls and the attract sound switch. The three switches are on **GAME SETTINGS** too, and the volumes and the attract sound switch are on a second sub page, **SOUND SETTINGS**.
+The rows specific to this port are three switches for behaviours that the arcade always has (worth reading about if you are interested in how the original works), a row for the two-player simultaneous game, three volume controls and the attract sound switch. The three switches and the two-player row are on **GAME SETTINGS** too, and the volumes and the attract sound switch are on a second sub page, **SOUND SETTINGS**.
 
 ## GAME ADJUSTMENT
 
@@ -27,6 +27,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 | [BOZO MODE](settings/bozo-mode.md) | ON / OFF | ON | Arcade behaviour, switchable |
 | [BRAINS CHASE MIKEY BUG](settings/brains-chase-mikey-bug.md) | ON / OFF | ON | Arcade behaviour, switchable |
 | [TANK SHELL BUG](settings/tank-shell-bug.md) | ON / OFF | ON | Arcade behaviour, switchable |
+| [PLAYER PROG CHANCE](settings/player-prog-chance.md) | NEVER, UNLIKELY, FIFTY-FIFTY, LIKELY, ALWAYS | NEVER | Port only |
 
 ## SOUND SETTINGS
 
