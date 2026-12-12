@@ -2,6 +2,11 @@
 
 [Back to the README](../README.md)
 
+
+**WARNING: THIS PAGE CONTAINS SPOILERS ABOUT THE GAME. **
+
+
+
 The developer tools are a port-only page for jumping to any screen in the game and for testing sprites, sounds and speech. They are not part of the original arcade game, and what they offer is subject to change.
 
 ## Opening and closing
