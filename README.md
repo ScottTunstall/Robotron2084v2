@@ -52,27 +52,8 @@ which is a row on the [main menu](docs/main-menu.md)
 | [Define inputs](docs/define-inputs.md) | Choosing the keys, controller buttons and sticks for both players |
 | [Settings](docs/settings.md) | Every adjustable setting, with a page for each one explaining what it does |
 
-The settings that reproduce arcade secrets and bugs have their own pages:
 
-**WARNING: READING THESE PAGES MAY SPOIL YOUR ENJOYMENT OF THE GAME** 
-
-- [Bozo mode](docs/settings/bozo-mode.md),
-- [Brain bug](docs/settings/brains-chase-mikey-bug.md) and
-- [Tank bug](docs/settings/tank-shell-bug.md).
-
-## Controls
-
-
-
-**Screens and function keys (SUBJECT TO CHANGE AS USED FOR DEVELOPMENT):**
-
-- The [main menu](docs/main-menu.md) starts a game and chooses the game style.
-- `F5` opens the [settings](docs/settings.md), which are saved to `%LocalAppData%\Robotron2084\gameSettings.ini`.
-- `F4` sound test and `F6` speech test play every sound or speech line one at a time
-  (`Enter`, `Space`, `Right` or `Down` advance, `Left` or `Up` go back, `A` is auto-up).
-- `F10` opens the developer tools: the attract screens, [`DEFINE INPUTS`](docs/define-inputs.md), `GAME ADJUSTMENT`,
-  `SOUND TEST` and `SPEECH TEST`.
-- `F1` to `F6` work from every attract screen, and `F10` from every screen.
+## SHORTCUT KEYS (SUBJECT TO CHANGE)
 
 Keys for jumping around the attract sequence are listed in the
 [technical details](docs/technical/technical-details.md#attract-dev-keys).
