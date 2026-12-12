@@ -14,18 +14,18 @@ public static class PlayerTuning
     public const int HitStopTicks = 10;
 
     /// <summary>
-    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the player is hidden for in each flicker
+    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the player is hidden for in each blink
     ///     of the invincibility that follows a death.
     /// </summary>
-    /// <remarks>Port only.</remarks>
+    /// <remarks>Port only. With <see cref="InvincibilityFlickerVisibleTicks" /> it makes 15 blinks a second.</remarks>
     public const int InvincibilityFlickerHiddenTicks = 2;
 
     /// <summary>
-    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the player is shown for in each flicker
+    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the player is shown for in each blink
     ///     of the invincibility that follows a death.
     /// </summary>
-    /// <remarks>Port only.</remarks>
-    public const int InvincibilityFlickerVisibleTicks = 4;
+    /// <remarks>Port only. The player blinks for exactly as long as they cannot be killed.</remarks>
+    public const int InvincibilityFlickerVisibleTicks = 2;
 
     /// <summary>The palette index the laser sprites are drawn in.</summary>
     /// <remarks>
@@ -86,10 +86,30 @@ public static class PlayerTuning
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the player is protected for after coming
-    ///     back from a death.
+    ///     back from a death: three seconds, counted from when they can move again. A robot or an electrode that touches a
+    ///     protected player dies, apart from a hulk.
     /// </summary>
     /// <remarks>Port only.</remarks>
-    public const int PlayerInvincibilityTicks = 120;
+    public const int PlayerInvincibilityTicks = PlayerInvincibilitySeconds * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+
+    /// <summary>How many seconds the player is protected for after coming back from a death.</summary>
+    /// <remarks>Port only.</remarks>
+    public const int PlayerInvincibilitySeconds = 3;
+
+    /// <summary>
+    ///     In a two-player simultaneous game, how many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>
+    ///     a player who has died waits, once the death is over, before coming back on the field. The other player plays on
+    ///     meanwhile.
+    /// </summary>
+    /// <remarks>Port only: the arcade has no simultaneous game.</remarks>
+    public const int RejoinDelayTicks = 60;
+
+    /// <summary>
+    ///     In a two-player simultaneous game, how far either side of the middle of the playfield each player starts, in
+    ///     arcade pixels: player 1 to the left, player 2 to the right.
+    /// </summary>
+    /// <remarks>Port only: the arcade has no simultaneous game.</remarks>
+    public const int SimultaneousStartOffsetArcadePixels = 8;
 
     /// <summary>How far the player goes sideways on each tick, in port pixels.</summary>
     /// <remarks>

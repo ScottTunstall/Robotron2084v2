@@ -54,6 +54,17 @@ public static class HudLayout
     /// <remarks>Original source: <c>RRG23.ASM</c> <c>PLEND</c>, string 40 (<c>GOMP</c>), cursor <c>$3E80</c>.</remarks>
     public const int GameOverMessageRow = 128;
 
+    /// <summary>
+    ///     How many seconds "GAME OVER" and the score of a player out of a simultaneous game each stay up, in turn, where
+    ///     the score is drawn.
+    /// </summary>
+    /// <remarks>Port only.</remarks>
+    public const int HudGameOverAlternateSeconds = 3;
+
+    /// <summary>The palette index of the "GAME OVER" of a player out of a simultaneous game: white.</summary>
+    /// <remarks>Port only. Entry 9 is the arcade's fixed white (<c>$FF</c>).</remarks>
+    public const int HudGameOverPaletteIndex = 9;
+
     /// <summary>The arcade byte column of the first spare life of player 1.</summary>
     /// <remarks>
     ///     The arcade's column is 46, right behind a seven-digit score. An eight-digit score is 7 pixels longer, so the
