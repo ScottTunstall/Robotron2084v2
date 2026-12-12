@@ -22,7 +22,7 @@ namespace Robotron2084.Audio.Synthesis;
 ///     steps, so the output is written a dozen times a round and every call has its own timing here.
 ///     One approximation: <c>ADDX</c>, which steps the whistle table on, takes 6 cycles longer when the
 ///     sum carries into the high byte of the table's address, which depends on where the ROM puts the table;
-///     the port times it as if it never does, as it does for every other use of <c>ADDX</c>.
+///     the port times it as if it never does, as it does for every other use of <c>ADDX</c>. A departure: see notes §155.
 /// </remarks>
 internal sealed class CrowdRoarSound
 {

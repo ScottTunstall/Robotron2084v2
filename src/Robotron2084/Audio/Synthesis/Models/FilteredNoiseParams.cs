@@ -26,7 +26,17 @@ internal readonly record struct FilteredNoiseParams(
     bool Shrinks = true)
 {
     /// <summary>The time from the sound's first instruction to <c>FNOIS0</c>, in the board's clock cycles.</summary>
-    public int SetUpCycles { get; } = SetUpCycles >= 0
-        ? SetUpCycles
-        : throw new ArgumentOutOfRangeException(nameof(SetUpCycles), SetUpCycles, "The set-up time cannot be below 0.");
+    public int SetUpCycles { get; } = RequireNotNegative(SetUpCycles);
+
+    /// <summary>Checks that the set-up time is not below 0.</summary>
+    /// <param name="setUpCycles">The set-up time, in the board's clock cycles.</param>
+    /// <returns>The same time.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The time is below 0.</exception>
+    private static int RequireNotNegative(int setUpCycles)
+    {
+        if (setUpCycles < 0)
+            throw new ArgumentOutOfRangeException(nameof(SetUpCycles), setUpCycles, "The set-up time cannot be below 0.");
+
+        return setUpCycles;
+    }
 }

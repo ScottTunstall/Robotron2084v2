@@ -17,7 +17,7 @@ namespace Robotron2084.Audio.Synthesis;
 ///         <item>Disassembly: none in this repo (the sound ROM is not disassembled).</item>
 ///     </list>
 ///     The low byte of the length count (<c>TOP+1</c>) is not set before the sound, so it starts as whatever the
-///     board's memory held; the port starts it at 0, as the board's memory is when the board is first switched on.
+///     board's memory held; the port starts it at 0, as the board's memory is when the board is first switched on. A departure: see notes §155.
 /// </remarks>
 internal sealed class SirenSound
 {

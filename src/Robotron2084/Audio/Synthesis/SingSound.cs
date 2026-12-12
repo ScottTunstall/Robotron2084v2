@@ -159,7 +159,7 @@ internal sealed class SingSound
     /// <returns>The sound's output changes.</returns>
     public static IEnumerable<OutputChange> PlayHstd(BoardMemory boardMemory, BoardOutput boardOutput)
     {
-        return new SingSound(boardMemory, boardOutput).PlayEchoing(Hstd, FullLoudness, CyclesBeforeEcho(true));
+        return new SingSound(boardMemory, boardOutput).PlayEchoing(Hstd, FullLoudness, CyclesBeforeEcho());
     }
 
     /// <summary>Plays <c>ORRRR</c>, once (<c>VEC05X</c>).</summary>
@@ -177,7 +177,7 @@ internal sealed class SingSound
     /// <returns>The sound's output changes.</returns>
     public static IEnumerable<OutputChange> PlayPerkDollars(BoardMemory boardMemory, BoardOutput boardOutput)
     {
-        return new SingSound(boardMemory, boardOutput).PlayEchoing(PerkDollars, FullLoudness, CyclesBeforeEcho(true));
+        return new SingSound(boardMemory, boardOutput).PlayEchoing(PerkDollars, FullLoudness, CyclesBeforeEcho());
     }
 
     /// <summary>Plays <c>SIREN</c>: two settings, one after the other, 255 times (<c>VEC03X</c>, <c>VEC04X</c>).</summary>
@@ -202,14 +202,10 @@ internal sealed class SingSound
     ///     The set-up before the echoing loop: <c>LDAA</c>, <c>STAA AMP0</c> (<c>HSTD</c>, <c>PERK$$</c>), then
     ///     <c>LDX</c> and <c>BRA</c>.
     /// </summary>
-    /// <param name="setsLoudness">True when the routine starts by loading the full loudness.</param>
     /// <returns>The cycles.</returns>
-    private static int CyclesBeforeEcho(bool setsLoudness)
+    private static int CyclesBeforeEcho()
     {
-        var loudnessCycles = 0;
-        if (setsLoudness) loudnessCycles = Immediate + StoreDirect;
-
-        return loudnessCycles + WordImmediate + Branch;
+        return Immediate + StoreDirect + WordImmediate + Branch;
     }
 
     /// <summary>Copies a setting into the working variables (<c>MOVE</c>).</summary>

@@ -74,7 +74,7 @@ internal static class WhistleSound
     {
         boardOutput.Wait(SetUpCycles);
         var speed = FirstSpeed;
-        byte time = 0;
+        byte time = 0; // A departure: the ROM keeps TIME in RAM between sounds (notes §155).
         do
         {
             boardOutput.Wait(SpeedStartCycles);

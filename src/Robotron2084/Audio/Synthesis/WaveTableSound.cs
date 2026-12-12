@@ -547,7 +547,9 @@ internal sealed class WaveTableSound
             if (place + 1 != _patternEnd) continue;
 
             _boardOutput.Wait(CheckFoundCycles);
-            return hasStart ? place + 1 : null;
+            if (hasStart) return place + 1;
+
+            return null;
         }
     }
 }
