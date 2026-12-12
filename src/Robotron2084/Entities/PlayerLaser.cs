@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
@@ -135,6 +136,20 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
             playField.SpawnLaserWallFlare(GetBounds(), Direction);
             Kill();
         }
+    }
+
+    /// <summary>
+    ///     Finds the first player a brain is holding that this laser touches (port only, notes §158). The laser's own player
+    ///     is not passed in.
+    /// </summary>
+    /// <param name="players">The players it may hit.</param>
+    /// <returns>The hit, or null when the laser touches no player a brain holds.</returns>
+    internal LaserHitHeldPlayerResult? GetHeldPlayerHit(PlayerList players)
+    {
+        if (players.FirstOrDefault(player => player.IsBeingReprogrammed && _contactTest.Touches(this, player)) is not { } heldPlayer)
+            return null;
+
+        return new LaserHitHeldPlayerResult(this, heldPlayer);
     }
 
     /// <summary>Finds the first living robot of one kind that this laser touches.</summary>

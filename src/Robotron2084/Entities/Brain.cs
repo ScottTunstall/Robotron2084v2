@@ -239,10 +239,13 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// <summary>Which place in the family list the brain is chasing.</summary>
     private int _targetSlot;
 
-    /// <summary>The family member being reprogrammed right now, or null.</summary>
-    private FamilyMember? _victimFamilyMember;
+    /// <summary>
+    ///     The family member being reprogrammed right now, or, in a two-player simultaneous game, the player (port only,
+    ///     notes §158), or null.
+    /// </summary>
+    private IBrainVictim? _victim;
 
-    /// <summary>Where the family member stands, up and down, while being reprogrammed.</summary>
+    /// <summary>Where the victim stands, up and down, while being reprogrammed.</summary>
     private int _victimRestingY;
 
     /// <summary>Where the brain is in its four-step walking pattern, from 0 to 3.</summary>
@@ -393,7 +396,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public bool IsReprogramming()
     {
-        return _victimFamilyMember is not null;
+        return _victim is not null;
     }
 
     /// <summary>Takes the brain off the field at once.</summary>
@@ -435,10 +438,10 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         if (playField.RobotsFrozen())
             return;
 
-        if (_victimFamilyMember is { } victimFamilyMember)
+        if (_victim is { } victim)
         {
             if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
-                TakeReprogramStep(playField, victimFamilyMember);
+                TakeReprogramStep(playField, victim);
             return;
         }
 
@@ -489,11 +492,11 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     }
 
     /// <summary>
-    ///     Starts turning a family member into a prog. The family member is moved next to the brain and the reprogramming
-    ///     animation begins.
+    ///     Starts turning a family member, or a player (port only, notes §158), into a prog. The victim is moved next to the
+    ///     brain and the reprogramming animation begins.
     /// </summary>
-    /// <param name="familyMember">The family member being reprogrammed. They are out of play until the animation ends.</param>
-    /// <param name="playfieldBounds">The inside of the playfield wall, so that the family member is put inside it.</param>
+    /// <param name="victim">The family member or player being reprogrammed. They are out of play until the animation ends.</param>
+    /// <param name="playfieldBounds">The inside of the playfield wall, so that the victim is put inside it.</param>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
@@ -503,16 +506,16 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     ///         <item>Disassembly: <c>BEGIN_PROGRAMMING_FAMILY_MEMBER</c> (<c>$1CC2</c>)</item>
     ///     </list>
     /// </remarks>
-    internal void BeginReprogramming(FamilyMember familyMember, Rectangle playfieldBounds)
+    internal void BeginReprogramming(IBrainVictim victim, Rectangle playfieldBounds)
     {
-        _victimFamilyMember = familyMember;
-        familyMember.BeginReprogramming();
+        _victim = victim;
+        victim.BeginReprogramming();
         _reprogramRedrawsRemaining = ReprogramTuning.Iterations * ReprogramTuning.RedrawsPerIteration;
         _reprogramMovingDown = true;
         _reprogramArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ReprogramTuning.StepIntervalArcadeFrames);
 
-        var familyMemberWidth = familyMember.GetBounds().Width;
-        var x = _position.X - familyMemberWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
+        var victimWidth = victim.GetBounds().Width;
+        var x = _position.X - victimWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
         var walkSequence = WalkSequence.Left;
         if (x < playfieldBounds.X)
         {
@@ -520,7 +523,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
             walkSequence = WalkSequence.Right;
             if (x >= playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(VictimRightWallMarginColumns))
             {
-                x = _position.X - familyMemberWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
+                x = _position.X - victimWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
                 walkSequence = WalkSequence.Left;
             }
         }
@@ -529,7 +532,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         _walkCycleIndex = 0;
 
         _victimRestingY = _position.Y + ScreenSize.ToPortPixelsFromArcadePixels(VictimDropRows);
-        familyMember.MoveTo(new IntVector2(x, _victimRestingY));
+        victim.MoveTo(new IntVector2(x, _victimRestingY));
     }
 
     /// <summary>Finds the family member the brain could catch right now: the one it is chasing, if it is close enough.</summary>
@@ -559,10 +562,10 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         return inReach ? familyMember : null;
     }
 
-    /// <summary>The family member being reprogrammed, or null if the brain is not reprogramming anyone.</summary>
-    internal FamilyMember? GetVictim()
+    /// <summary>The family member or player being reprogrammed, or null if the brain is not reprogramming anyone.</summary>
+    internal IBrainVictim? GetVictim()
     {
-        return _victimFamilyMember;
+        return _victim;
     }
 
     /// <summary>
@@ -575,7 +578,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     }
 
     /// <summary>
-    ///     Lets go of the family member being reprogrammed, if there is one. That family member is then lost.
+    ///     Lets go of the family member or player being reprogrammed, if there is one. They are then lost. Only a family
+    ///     member is announced as killed.
     /// </summary>
     /// <remarks>
     ///     Use <see cref="GetVictim" /> first if you need to know who it was.
@@ -589,13 +593,14 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     internal void ReleaseVictim()
     {
-        var victimFamilyMember = _victimFamilyMember;
-        _victimFamilyMember = null;
-        if (victimFamilyMember is null)
+        var victim = _victim;
+        _victim = null;
+        if (victim is null)
             return;
 
-        victimFamilyMember.FinishReprogramming();
-        _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberKilled, victimFamilyMember.Position));
+        victim.FinishReprogramming();
+        if (victim is FamilyMember)
+            _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberKilled, victim.Position));
     }
 
     /// <summary>Gives the brain a new place in the family list to chase.</summary>
@@ -725,11 +730,11 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     }
 
     /// <summary>
-    ///     Does one step of the reprogramming. The family member is shaken a little way down, then a little way back up,
-    ///     until the steps run out and a prog appears.
+    ///     Does one step of the reprogramming. The victim is shaken a little way down, then a little way back up, until the
+    ///     steps run out and a prog appears. Only a family member is announced as reprogrammed.
     /// </summary>
     /// <param name="playField">The playfield the brain is on.</param>
-    /// <param name="victimFamilyMember">The family member being reprogrammed.</param>
+    /// <param name="victim">The family member or player being reprogrammed.</param>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
@@ -741,21 +746,21 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     ///             (<c>$1E19</c>)
     ///         </item>
     ///     </list>
-    ///     Each shake is measured from the family member's resting place, as in the ROM, so the shakes never drift.
+    ///     Each shake is measured from the victim's resting place, as in the ROM, so the shakes never drift.
     /// </remarks>
-    private void TakeReprogramStep(PlayField playField, FamilyMember victimFamilyMember)
+    private void TakeReprogramStep(PlayField playField, IBrainVictim victim)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         var jitter = _random.Next(ReprogramTuning.JitterPixels);
-        var height = victimFamilyMember.GetBounds().Height;
+        var height = victim.GetBounds().Height;
         var y = Math.Max(_victimRestingY - jitter, bounds.Y);
         if (_reprogramMovingDown)
             y = Math.Min(_victimRestingY + jitter, bounds.Bottom - height);
 
-        victimFamilyMember.MoveTo(new IntVector2(victimFamilyMember.Position.X, y));
+        victim.MoveTo(new IntVector2(victim.Position.X, y));
 
         if (_reprogramMovingDown)
-            playField.PlaySoundFrom(SoundTables.Programming, victimFamilyMember.GetBounds());
+            playField.PlaySoundFrom(SoundTables.Programming, victim.GetBounds());
 
         if (--_reprogramRedrawsRemaining > 0)
         {
@@ -763,11 +768,12 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
             return;
         }
 
-        playField.PlaySoundFrom(SoundTables.FamilyMemberProgFinalConversion, victimFamilyMember.GetBounds());
-        victimFamilyMember.FinishReprogramming();
-        _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammed, victimFamilyMember.Position));
-        playField.SpawnProg(victimFamilyMember.Position, victimFamilyMember.Kind);
-        _victimFamilyMember = null;
+        playField.PlaySoundFrom(SoundTables.FamilyMemberProgFinalConversion, victim.GetBounds());
+        victim.FinishReprogramming();
+        if (victim is FamilyMember)
+            _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammed, victim.Position));
+        playField.SpawnProgFrom(victim);
+        _victim = null;
     }
 
     /// <summary>Takes a step, as long as the step stays inside the playfield.</summary>

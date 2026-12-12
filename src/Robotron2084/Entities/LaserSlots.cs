@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Level;
@@ -91,6 +92,19 @@ public sealed class LaserSlots
         for (var i = 0; i < Capacity; i++)
             if (_slots[i] is { } slot && slot.IsAlive())
                 slot.Update(gameTime, playField);
+    }
+
+    /// <summary>
+    ///     Finds each laser in flight that hits a player a brain is holding, laser by laser in slot order (port only, notes
+    ///     §158).
+    /// </summary>
+    /// <param name="players">The players the lasers may hit: not the lasers' own player.</param>
+    /// <returns>One hit for each laser that touches a held player, found one at a time.</returns>
+    internal IEnumerable<LaserHitHeldPlayerResult> GetHeldPlayerHits(PlayerList players)
+    {
+        foreach (var laser in GetActiveLasers())
+            if (laser.GetHeldPlayerHit(players) is { } hit)
+                yield return hit;
     }
 
     /// <summary>Finds what each laser in flight hits among the living robots of one kind, laser by laser in slot order.</summary>

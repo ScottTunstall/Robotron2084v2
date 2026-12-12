@@ -38,7 +38,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.PlayerKilled" /> and <see cref="GameEventKind.ExtraLifeAwarded" /> to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Player : IEntity, IAnimationFrameSource
+public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 {
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frames</see> of walking each
@@ -150,6 +150,12 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// </remarks>
     public bool InvincibleForTesting { get; set; } = PlayerTuning.PlayerInvincibleForTesting;
 
+    /// <summary>
+    ///     True while a brain holds the player to turn them into a prog (port only, notes §158). They are dying, but play
+    ///     no death animation: the brain shakes them until they become a prog, or until they are lost.
+    /// </summary>
+    public bool IsBeingReprogrammed { get; private set; }
+
     /// <summary>Alive, then Dying while the death animation plays, then Dead until the player comes back to life.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -194,6 +200,15 @@ public sealed class Player : IEntity, IAnimationFrameSource
         if (this.IsDead())
             return;
 
+        // A player a brain holds is drawn as a family member it holds is: a one-colour shape on a one-colour box.
+        if (IsBeingReprogrammed)
+        {
+            _textureSet.BlitterDraw.DrawSpriteSolidWithBackground(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(),
+                _textureSet.BlitterDraw.GetPaletteIndexColour(ReprogramTuning.BackgroundPaletteIndex),
+                _textureSet.BlitterDraw.GetPaletteIndexColour(ReprogramTuning.ShapePaletteIndex));
+            return;
+        }
+
         if (IsHiddenByBlink())
             return;
 
@@ -226,8 +241,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>The walk animation frame the player is showing. A dying player is the same shape, filled with one colour.</summary>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        var frames = Number == 2 ? _textureSet.Player2AnimationFrameTextures : _textureSet.PlayerAnimationFrameTextures;
-        return frames[GetWalkAnimationFrameIndex()];
+        return GetAnimationFrames()[GetWalkAnimationFrameIndex()];
     }
 
     /// <summary>
@@ -263,6 +277,10 @@ public sealed class Player : IEntity, IAnimationFrameSource
     public void Update(GameTime gameTime, PlayField playField)
     {
         if (this.IsDead())
+            return;
+
+        // A brain holds the player still and moves them itself.
+        if (IsBeingReprogrammed)
             return;
 
         if (this.IsDying())
@@ -314,6 +332,44 @@ public sealed class Player : IEntity, IAnimationFrameSource
             Direction8.Down => WalkSequence.Down,
             _ => WalkSequence.Up
         };
+    }
+
+    /// <summary>
+    ///     The player's walk animation frames: player 1's, or player 2's recoloured ones. A prog the player is turned into
+    ///     wears them too.
+    /// </summary>
+    internal IReadOnlyList<Texture2D> GetAnimationFrames()
+    {
+        return Number == 2 ? _textureSet.Player2AnimationFrameTextures : _textureSet.PlayerAnimationFrameTextures;
+    }
+
+    /// <summary>
+    ///     A brain has caught the player (port only, notes §158). Whatever happens next, the player is lost: they lose a
+    ///     life now, and stop, held, until the brain lets go. It does nothing unless the player is alive.
+    /// </summary>
+    internal void BeginReprogramming()
+    {
+        if (!this.IsAlive())
+            return;
+
+        IsBeingReprogrammed = true;
+        LifeState = EntityLifeState.Dying;
+        ResetDeathAnimation();
+        _livesCounter.LoseLife();
+        _gameEvents.Raise(new GameEvent(GameEventKind.PlayerKilled, Position));
+    }
+
+    /// <summary>
+    ///     The brain has let go: the player became a prog, or was lost when they or the brain were shot. They are dead at
+    ///     once, with no death animation. It does nothing unless a brain holds them.
+    /// </summary>
+    internal void FinishReprogramming()
+    {
+        if (!IsBeingReprogrammed)
+            return;
+
+        IsBeingReprogrammed = false;
+        LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Finds the first living electrode this player is walking onto. The player and the electrode both die.</summary>
@@ -701,5 +757,30 @@ public sealed class Player : IEntity, IAnimationFrameSource
     private void WriteDeathFade(PlayField playField)
     {
         playField.GamePalette?.SetPaletteIndexValue(PlayerTuning.PlayerDeathFadePaletteIndex, PlayerTuning.PlayerDeathFadeValues[_deathFadeIndex]);
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.BeginReprogramming()
+    {
+        BeginReprogramming();
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The prog wears the player's look and goes for the other player.</remarks>
+    Prog IBrainVictim.CreateProg(EntityParams entityParams)
+    {
+        return new Prog(entityParams, Position, this);
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.FinishReprogramming()
+    {
+        FinishReprogramming();
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.MoveTo(IntVector2 position)
+    {
+        MoveTo(position);
     }
 }

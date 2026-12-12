@@ -32,7 +32,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.FamilyMemberRescued" />, <see cref="GameEventKind.FamilyMemberKilled" /> and <see cref="GameEventKind.FamilyMemberReprogrammingBegan" /> to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
+public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, IBrainVictim
 {
     /// <summary>
     ///     How long a family member waits between steps. This number is different from the arcade's on purpose. Do not
@@ -483,5 +483,30 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
         _subStep = 0;
         _animationFrameIndex = AnimationFramesPerSet * AnimationFrameGroupByDirection[_directionBlock];
         _newDirectionStepsRemaining = 1 + _random.Next(NewDirectionMaxSteps);
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.BeginReprogramming()
+    {
+        BeginReprogramming();
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The prog keeps the family member's look.</remarks>
+    Prog IBrainVictim.CreateProg(EntityParams entityParams)
+    {
+        return new Prog(entityParams, Position, Kind);
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.FinishReprogramming()
+    {
+        FinishReprogramming();
+    }
+
+    /// <inheritdoc />
+    void IBrainVictim.MoveTo(IntVector2 position)
+    {
+        MoveTo(position);
     }
 }

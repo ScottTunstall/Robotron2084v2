@@ -15,7 +15,8 @@ namespace Robotron2084.Entities;
 
 /// <summary>
 ///     A prog is a family member that a brain has caught and turned into an enemy. It looks like the family member it
-///     used to be, but now it hunts the player.
+///     used to be, but now it hunts the player. In a two-player simultaneous game a brain can turn a player into one too
+///     (port only, notes §158): it looks like that player, and hunts the other one.
 /// </summary>
 /// <seealso cref="FamilyMember" />
 /// <seealso cref="StripEffect" />
@@ -182,6 +183,9 @@ public sealed class Prog : IExplodable, IRemovable
 
     private readonly IGameEvents _gameEvents;
 
+    /// <summary>Gets the walk animation frames of the family member or player the prog used to be.</summary>
+    private readonly Func<IReadOnlyList<Texture2D>> _getAnimationFrames;
+
     /// <summary>The ghosts the prog has left behind it, newest first (see <see cref="ProgGhost" />).</summary>
     private readonly List<ProgGhost> _ghosts = [];
 
@@ -218,20 +222,48 @@ public sealed class Prog : IExplodable, IRemovable
         EntityParams entityParams,
         IntVector2 position,
         FamilyMemberKind kind)
+        : this(entityParams, position, () => kind.GetAnimationFrames(entityParams.TextureSet), kind.GetArcadeCollisionSize())
+    {
+        Kind = kind;
+    }
+
+    /// <summary>
+    ///     Makes a prog where a player was (port only, notes §158). It has that player's animation frames and size, and goes
+    ///     for the other player.
+    /// </summary>
+    /// <param name="entityParams">What the prog shares with the rest of the game.</param>
+    /// <param name="position">Where the prog's top-left corner is.</param>
+    /// <param name="formerPlayer">The player it used to be.</param>
+    internal Prog(EntityParams entityParams, IntVector2 position, Player formerPlayer)
+        : this(entityParams, position, formerPlayer.GetAnimationFrames, CollisionSizes.PlayerCollisionSize)
+    {
+        FormerPlayer = formerPlayer;
+    }
+
+    /// <summary>Makes a prog with the look of whatever it used to be.</summary>
+    /// <param name="entityParams">What the prog shares with the rest of the game.</param>
+    /// <param name="position">Where the prog's top-left corner is.</param>
+    /// <param name="getAnimationFrames">Gets the walk animation frames of what it used to be.</param>
+    /// <param name="arcadeCollisionSize">The size of what it used to be, in arcade pixels.</param>
+    private Prog(EntityParams entityParams, IntVector2 position, Func<IReadOnlyList<Texture2D>> getAnimationFrames,
+        (int Width, int Height) arcadeCollisionSize)
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
         _position = position;
-        Kind = kind;
+        _getAnimationFrames = getAnimationFrames;
         _random = entityParams.Random;
         _collisionSize = (
-            ScreenSize.ToPortPixelsFromArcadePixels(kind.GetArcadeCollisionSize().Width),
-            ScreenSize.ToPortPixelsFromArcadePixels(kind.GetArcadeCollisionSize().Height));
+            ScreenSize.ToPortPixelsFromArcadePixels(arcadeCollisionSize.Width),
+            ScreenSize.ToPortPixelsFromArcadePixels(arcadeCollisionSize.Height));
         SetRandomOffsets(); // A new prog picks at once how far off the Player the spot is that it heads for (ROM: PROGST calls GPOFF).
     }
 
-    /// <summary>Which family member this prog used to be. This decides its animation frames and its size.</summary>
-    public FamilyMemberKind Kind { get; }
+    /// <summary>The player this prog used to be, or null for a prog that was a family member (port only, notes §158).</summary>
+    public Player? FormerPlayer { get; }
+
+    /// <summary>Which family member this prog used to be, or null for a prog that was a player.</summary>
+    public FamilyMemberKind? Kind { get; }
 
     /// <summary>Alive until it is shot. It is never Dying, because it is blown apart at once (see <see cref="Kill" />).</summary>
     public EntityLifeState LifeState { get; private set; } = EntityLifeState.Alive;
@@ -255,7 +287,7 @@ public sealed class Prog : IExplodable, IRemovable
         if (!this.IsAlive())
             return;
 
-        var frames = Kind.GetAnimationFrames(_textureSet);
+        var frames = _getAnimationFrames();
         var animationFrame = frames[GetWalkAnimationFrameIndex()];
 
         // The oldest ghost is drawn first, so that newer ghosts cover older ones. Each ghost keeps the animation frame the prog had when it left the ghost behind.
@@ -302,7 +334,7 @@ public sealed class Prog : IExplodable, IRemovable
     /// </remarks>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        return Kind.GetAnimationFrames(_textureSet)[GetWalkAnimationFrameIndex()];
+        return _getAnimationFrames()[GetWalkAnimationFrameIndex()];
     }
 
     /// <summary>
@@ -546,7 +578,8 @@ public sealed class Prog : IExplodable, IRemovable
     private Direction8 GetRandomDirection(PlayField playField)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var playerPosition = playField.GetNearestPlayerPosition(_position);
+        // A prog that was a player goes for the other player (port only, notes §158).
+        var playerPosition = playField.GetNearestPlayerPosition(_position, FormerPlayer);
 
         if (_random.Next(AxisFlipSides) == 0)
         {
