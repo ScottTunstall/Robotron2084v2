@@ -45,7 +45,8 @@ public static class SpriteTestEntries
     {
         List<SpriteTestEntry> entries =
         [
-            CreatePlayer(textureSet),
+            CreatePlayer("PLAYER 1", textureSet.PlayerAnimationFrameTextures),
+            CreatePlayer("PLAYER 2", textureSet.Player2AnimationFrameTextures),
             CreateFamilyMember("MOMMY", textureSet.MommyAnimationFrameTextures),
             CreateFamilyMember("DADDY", textureSet.DaddyAnimationFrameTextures),
             CreateFamilyMember("MIKEY", textureSet.MikeyAnimationFrameTextures),
@@ -210,11 +211,14 @@ public static class SpriteTestEntries
         };
     }
 
-    private static SpriteTestEntry CreatePlayer(TextureSet textureSet)
+    /// <summary>Makes a player: player 1, or player 2, who walks the same with recoloured frames.</summary>
+    /// <param name="name">The name shown in the list.</param>
+    /// <param name="animationFrameTextures">The player's twelve walk frames.</param>
+    private static SpriteTestEntry CreatePlayer(string name, Texture2D[] animationFrameTextures)
     {
-        return CreateSteerable("PLAYER 1", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
+        return CreateSteerable(name, Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
             Enumerable.Range(0, Player.WalkCycleLength)
-                .Select(step => textureSet.PlayerAnimationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
+                .Select(step => animationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
             Player.WalkAnimationIntervalArcadeFrames)) with
         {
             WalkOn = new SpriteTestWalkOn([PlayerTuning.PlayerSpeedX], ArcadeClock.UnitsPerPortTick)

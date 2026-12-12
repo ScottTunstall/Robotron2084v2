@@ -110,6 +110,7 @@ public sealed class TextureSet
     public TextureSet(ITextureSource textureSource)
     {
         PlayerAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Player_1", PlayerAnimationFrameCount));
+        Player2AnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Player_2", PlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Grunt", GruntAnimationFrameCount));
         GorfAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Gorf", 2));
         BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_Idle", 6));
@@ -302,6 +303,13 @@ public sealed class TextureSet
 
     public Texture2D[] PlayerAnimationFrameTextures { get; }
 
+    /// <summary>
+    ///     Player 2's walk frames: player 1's twelve recoloured, in the same order. The helmet's colour-cycling pixels
+    ///     carry palette index 15's marker (red and gold) where player 1's carry index 11's. Port only: so far only the
+    ///     sprite test shows them.
+    /// </summary>
+    public Texture2D[] Player2AnimationFrameTextures { get; }
+
     public Texture2D ProgBurstTexture { get; }
 
     public Texture2D[] QuarkAnimationFrameTextures { get; }
@@ -364,7 +372,7 @@ public sealed class TextureSet
     private static string[] GetGlyphNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) names[i] = string.Concat(prefix, '_', GlyphSuffixes[i]);
+        for (var i = 0; i < count; i++) names[i] = $"{prefix}_{GlyphSuffixes[i]}";
 
         return names;
     }
@@ -375,7 +383,7 @@ public sealed class TextureSet
     private static string[] GetNumberedNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) names[i] = string.Concat(prefix, '_', i + 1);
+        for (var i = 0; i < count; i++) names[i] = $"{prefix}_{i + 1}";
 
         return names;
     }

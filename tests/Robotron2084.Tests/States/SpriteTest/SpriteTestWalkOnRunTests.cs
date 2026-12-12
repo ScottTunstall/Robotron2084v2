@@ -53,6 +53,7 @@ public sealed class SpriteTestWalkOnRunTests
 
     [Theory]
     [InlineData("PLAYER 1")]
+    [InlineData("PLAYER 2")]
     [InlineData("MOMMY")]
     [InlineData("DADDY")]
     [InlineData("MIKEY")]

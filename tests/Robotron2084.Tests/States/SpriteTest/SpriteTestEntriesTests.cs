@@ -98,6 +98,7 @@ public sealed class SpriteTestEntriesTests
 
     [Theory]
     [InlineData("PLAYER 1")]
+    [InlineData("PLAYER 2")]
     [InlineData("MOMMY")]
     [InlineData("DADDY")]
     [InlineData("MIKEY")]
@@ -132,6 +133,21 @@ public sealed class SpriteTestEntriesTests
         Assert.Same(player.GetCycle(Direction8.Right), player.GetCycle(Direction8.DownRight));
         Assert.NotSame(player.GetCycle(Direction8.Up), player.GetCycle(Direction8.Down));
         Assert.Null(player.GetCycle(null));
+    }
+
+    [Fact]
+    public void PlayerTwoComesStraightAfterPlayerOne_AndWalksTheSameWay()
+    {
+        var playerOne = GetEntry("PLAYER 1");
+        var playerTwo = GetEntry("PLAYER 2");
+
+        Assert.Equal(Entries.ToList().IndexOf(playerOne) + 1, Entries.ToList().IndexOf(playerTwo));
+        Assert.True(playerTwo.IsSteerable);
+        Assert.Null(playerTwo.GetCycle(null));
+        Assert.Equal(playerOne.WalkOn!.StepPortPixels, playerTwo.WalkOn!.StepPortPixels);
+        Assert.All(Enum.GetValues<Direction8>(), direction =>
+            Assert.Equal(playerOne.GetCycle(direction)!.Frames.Select(frame => frame.HoldClockUnits),
+                playerTwo.GetCycle(direction)!.Frames.Select(frame => frame.HoldClockUnits)));
     }
 
     [Fact]
