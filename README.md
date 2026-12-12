@@ -16,12 +16,9 @@ I wanted to extend the original game with new gameplay elements and surprises. M
 
 **I have an advantage most other developers don't** - I know how the original game works internally, at a very low level. I reverse engineered the Robotron: 2084 Blue Label Arcade ROM back in 2014.
 
-- **CLASSIC mode** should be quite arcade accurate.
-- **EXTENDED mode** - anything goes.
-
 ### Is this AI slop?
 
-Oh yes: in case you think this is AI slop, check my [coding standards](docs/coding-standards.md) and my [code review documents](docs/code-review/). I keep hands on in the code and review it myself. I **aggressively refactor** the code I deem unacceptable.
+No. I've kept an eye on the code. Check my [coding standards](docs/coding-standards.md) and my [code review documents](docs/code-review/). I keep hands on in the code and review it myself. I **aggressively refactor** the code I deem unacceptable.
 
 ## Quick start
 
