@@ -37,6 +37,7 @@ internal sealed class PlayFieldBuilder
     private IPixelCollision? _pixelCollision;
     private IPlayerInputSource _playerInputSource = new FakeInputSource();
     private bool _playerInvincible = true;
+    private PlayerProgChance _playerProgChance = PlayerProgChance.Never;
     private Random _random = new(DefaultSeed);
     private int _score;
     private ScoreBoard? _scoreBoard;
@@ -57,7 +58,8 @@ internal sealed class PlayFieldBuilder
             new PlayfieldPlayersParams(
                 new PlayerStateParams(_playerInputSource, _livesCounter ?? new LivesCounter(_lives), _scoreBoard ?? new ScoreBoard(_score)),
                 _secondPlayer,
-                _playerInvincible),
+                _playerInvincible,
+                _playerProgChance),
             new PlayfieldDisplayParams(_bounds, new WallColourCycle(), _gamePalette));
     }
 
@@ -146,6 +148,14 @@ internal sealed class PlayFieldBuilder
     public PlayFieldBuilder WithPlayerInvincible(bool invincible)
     {
         _playerInvincible = invincible;
+        return this;
+    }
+
+    /// <summary>Sets how likely it is that a brain turns a player into a prog.</summary>
+    /// <param name="playerProgChance">The chance.</param>
+    public PlayFieldBuilder WithPlayerProgChance(PlayerProgChance playerProgChance)
+    {
+        _playerProgChance = playerProgChance;
         return this;
     }
 
