@@ -30,7 +30,7 @@ internal sealed class WaveTableSound
     ///     <c>COMA</c>, <c>JSR GEND60</c>, <c>STAA FOFSET</c>.
     /// </summary>
     private const int BackgroundSetUpCycles =
-        Immediate + CallExtended + Direct + 3 * Inherent + CallExtended + StoreDirect;
+        Immediate + CallExtended + Direct + (3 * Inherent) + CallExtended + StoreDirect;
 
     /// <summary>
     ///     The place of <c>TRBV</c>, "TURBINE START UP", the second background sound's settings, in
@@ -81,7 +81,7 @@ internal sealed class WaveTableSound
     ///     <c>INX</c>, <c>CPX</c>, <c>BNE</c>.
     /// </summary>
     private const int DecayPerLevelCycles =
-        WordStoreDirect + WordDirect + Direct + StoreDirect + Indexed + 4 * Inherent + IndexStep + WordStoreDirect +
+        WordStoreDirect + WordDirect + Direct + StoreDirect + Indexed + (4 * Inherent) + IndexStep + WordStoreDirect +
         WordDirect + Indexed
         + StoreIndexed + IndexStep + WordDirect + Branch;
 
@@ -100,7 +100,7 @@ internal sealed class WaveTableSound
     ///     <c>TBA</c>, <c>STX</c>, <c>CLR FOFSET</c>, <c>ADDX</c>, <c>STX</c>) and <c>RTS</c>.
     /// </summary>
     private const int LoadPatternCycles =
-        WordDirect + 2 * (Indexed + StoreDirect) + Indexed + Inherent + Indexed + WordImmediate +
+        WordDirect + (2 * (Indexed + StoreDirect)) + Indexed + Inherent + Indexed + WordImmediate +
         SubroutineCycles.CallAddToIndex
         + Inherent + WordStoreDirect + ModifyExtended + SubroutineCycles.CallAddToIndex + WordStoreDirect + Return;
 
@@ -110,15 +110,15 @@ internal sealed class WaveTableSound
     ///     <c>TAB</c>, <c>ANDA</c>, <c>STAA</c>, four <c>LSRB</c>, <c>STAB</c>).
     /// </summary>
     private const int LoadSettingsCycles =
-        5 * Inherent + WordImmediate + SubroutineCycles.CallAddToIndex + Indexed + Inherent + Immediate + StoreDirect +
-        4 * Inherent + StoreDirect;
+        (5 * Inherent) + WordImmediate + SubroutineCycles.CallAddToIndex + Indexed + Inherent + Immediate + StoreDirect +
+        (4 * Inherent) + StoreDirect;
 
     /// <summary>
     ///     <c>GWLD</c> splitting byte 1 (<c>LDAA 1,X</c>, <c>TAB</c>, four <c>LSRB</c>, <c>STAB</c>, <c>ANDA</c>,
     ///     <c>STAA TEMPA</c>) and getting ready to find the wave (<c>STX TEMPX</c>, <c>LDX #GWVTAB</c>).
     /// </summary>
     private const int LoadWaveNumberCycles =
-        Indexed + Inherent + 4 * Inherent + StoreDirect + Immediate + StoreDirect + WordStoreDirect + WordImmediate;
+        Indexed + Inherent + (4 * Inherent) + StoreDirect + Immediate + StoreDirect + WordStoreDirect + WordImmediate;
 
     /// <summary>
     ///     The bottom four bits of a settings byte. It picks the low half of the settings byte, which becomes
@@ -166,7 +166,7 @@ internal sealed class WaveTableSound
     ///     The source's padding before the wave plays again, so each play lasts the same ("SYNC 36"), and <c>BRA GOUT</c>
     ///     .
     /// </summary>
-    private const int ReplaySyncCycles = 4 * 2 * IndexStep + 2 * Inherent + Branch;
+    private const int ReplaySyncCycles = (4 * 2 * IndexStep) + (2 * Inherent) + Branch;
 
     /// <summary>How far a wave's level is shifted to get the sixteenth that a decay step takes off it (four <c>LSRB</c>).</summary>
     private const int SixteenthShift = 4;
@@ -280,7 +280,7 @@ internal sealed class WaveTableSound
     private void CopyWave()
     {
         _waveLength = WaveTableData.Waves[_waveStart];
-        _boardOutput.Wait(TransferCycles + _waveLength * SubroutineCycles.TransferPerByte);
+        _boardOutput.Wait(TransferCycles + (_waveLength * SubroutineCycles.TransferPerByte));
         for (var i = 0; i < _waveLength; i++) _waveSamples[i] = WaveTableData.Waves[_waveStart + 1 + i];
     }
 
@@ -297,13 +297,13 @@ internal sealed class WaveTableSound
             return;
         }
 
-        _boardOutput.Wait(DecayCycles + _waveLength * (DecayPerLevelCycles + steps * DecayStepCycles));
+        _boardOutput.Wait(DecayCycles + (_waveLength * (DecayPerLevelCycles + (steps * DecayStepCycles))));
         _boardMemory.ScratchB = steps;
         _boardMemory.ScratchA = 0;
         for (var i = 0; i < _waveLength; i++)
         {
             var sixteenth = WaveTableData.Waves[_waveStart + 1 + i] >> SixteenthShift;
-            _waveSamples[i] = (byte)(_waveSamples[i] - steps * sixteenth);
+            _waveSamples[i] = (byte)(_waveSamples[i] - (steps * sixteenth));
         }
     }
 
@@ -456,7 +456,7 @@ internal sealed class WaveTableSound
     /// <returns>The output changes.</returns>
     private IEnumerable<OutputChange> PlayAtPitch(byte wait)
     {
-        var cyclesBeforeEachLevel = ReadLevelCycles + CountdownLoop.Runs(wait) * WaitCountCycles;
+        var cyclesBeforeEachLevel = ReadLevelCycles + (CountdownLoop.Runs(wait) * WaitCountCycles);
         var playsLeft = _playsPerPitch;
         while (true)
         {

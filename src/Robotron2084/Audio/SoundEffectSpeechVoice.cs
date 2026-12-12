@@ -34,7 +34,7 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     /// <summary>The Berzerk words, which this voice made itself and so must free.</summary>
     private readonly List<SoundEffect> _ownSoundEffects = [];
 
-    private readonly Dictionary<string, SoundEffect> _soundEffectsByLineName = new();
+    private readonly Dictionary<string, SoundEffect> _soundEffectsByLineName = [];
     private SoundEffectInstance? _soundEffectInstance;
 
     /// <summary>

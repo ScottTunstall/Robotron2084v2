@@ -335,7 +335,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     internal static int GetWalkAnimationFrameIndex(int directionBlock, int subStep)
     {
         var frame = Steps[(directionBlock * SubStepsPerDirection) + subStep].Frame;
-        return AnimationFramesPerSet * AnimationFrameGroupByDirection[directionBlock] + frame;
+        return (AnimationFramesPerSet * AnimationFrameGroupByDirection[directionBlock]) + frame;
     }
 
     /// <summary>Starts the reprogramming. The family member stops walking and starts flashing.</summary>
@@ -416,7 +416,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
         _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
 
         // The walk table is in arcade pixels, so the step is changed to port pixels.
-        var possibleNextPosition = _position + new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1);
+        var possibleNextPosition = _position + (new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1));
         var nextPosition = GetBounds() with { X = possibleNextPosition.X, Y = possibleNextPosition.Y };
         if (playField.HitsWall(nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField))
         {

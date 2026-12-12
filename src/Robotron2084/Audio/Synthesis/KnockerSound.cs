@@ -45,14 +45,14 @@ internal static class KnockerSound
     ///     The wait unit: <c>LDX #5</c>, five <c>DEX</c>/<c>BNE</c>, then <c>DECA</c> and <c>BNE</c> (the period counts
     ///     these).
     /// </summary>
-    private const int PeriodUnitCycles = WordImmediate + 5 * (IndexStep + Branch) + Inherent + Branch;
+    private const int PeriodUnitCycles = WordImmediate + (5 * (IndexStep + Branch)) + Inherent + Branch;
 
     /// <summary>
     ///     <c>SQLP</c> reading a burst: <c>LDX</c>, <c>LDAA</c>, <c>BEQ</c>, <c>LDAB</c>, <c>ANDB</c>, <c>STAB</c>,
     ///     <c>LDAB</c>, two <c>INX</c>, <c>STX</c>, <c>STAA</c>, <c>ANDB</c>.
     /// </summary>
     private const int ReadBurstCycles =
-        WordDirect + Indexed + Branch + Indexed + Immediate + StoreDirect + Indexed + 2 * IndexStep + WordStoreDirect +
+        WordDirect + Indexed + Branch + Indexed + Immediate + StoreDirect + Indexed + (2 * IndexStep) + WordStoreDirect +
         StoreDirect + Immediate;
 
     /// <summary><c>KNOCK</c> setting up: <c>CLR SOUND+2</c>, <c>LDX</c>, <c>STX SNDTMP</c>.</summary>
@@ -86,10 +86,10 @@ internal static class KnockerSound
             {
                 boardOutput.Wait(LoudStartCycles);
                 yield return boardOutput.Store(loud);
-                boardOutput.Wait(WaitStartCycles + CountdownLoop.Runs(period) * PeriodUnitCycles);
+                boardOutput.Wait(WaitStartCycles + (CountdownLoop.Runs(period) * PeriodUnitCycles));
                 boardOutput.Wait(ModifyExtended - StoreExtended);
                 yield return boardOutput.Store(0);
-                boardOutput.Wait(WaitStartCycles + CountdownLoop.Runs(period) * PeriodUnitCycles);
+                boardOutput.Wait(WaitStartCycles + (CountdownLoop.Runs(period) * PeriodUnitCycles));
                 boardOutput.Wait(EndCycleCycles);
                 cycles--;
             } while (cycles != 0);

@@ -106,7 +106,7 @@ internal static class WhiteNoise
             }
 
             yield return boardOutput.Store(level);
-            boardOutput.Wait(FinishLevelCycles + CountdownLoop.Runs(gap) * GapCountCycles);
+            boardOutput.Wait(FinishLevelCycles + (CountdownLoop.Runs(gap) * GapCountCycles));
             levelsLeft--;
         } while (levelsLeft != 0);
     }

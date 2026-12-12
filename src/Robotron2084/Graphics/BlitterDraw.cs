@@ -73,8 +73,8 @@ public sealed class BlitterDraw
         var width = ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Height);
         return new Rectangle(
-            bounds.X + (bounds.Width - width) / 2,
-            bounds.Y + (bounds.Height - height) / 2,
+            bounds.X + ((bounds.Width - width) / 2),
+            bounds.Y + ((bounds.Height - height) / 2),
             width, height);
     }
 

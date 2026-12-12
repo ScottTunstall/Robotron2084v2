@@ -1,4 +1,3 @@
-using Robotron2084.Entities;
 using Robotron2084.Entities.Models;
 
 namespace Robotron2084.AttractMode.Models;
@@ -522,7 +521,7 @@ internal sealed record MovieProcess
         };
         ApplyStep(dx, dy);
 
-        SetImage((int)walkSequence * 3 + movieData.AnimationFrameCycleTable[WalkCycleIndex]);
+        SetImage(((int)walkSequence * 3) + movieData.AnimationFrameCycleTable[WalkCycleIndex]);
         WalkCycleIndex = (WalkCycleIndex + 1) % movieData.AnimationFrameCycleTable.Length;
     }
 

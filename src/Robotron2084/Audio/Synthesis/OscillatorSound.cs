@@ -50,7 +50,7 @@ internal sealed class OscillatorSound
     /// </summary>
     private const int CopyAndCallCycles =
         WordImmediate + Branch + Immediate + CallExtended + SubroutineCycles.Transfer +
-        VectorBytes * SubroutineCycles.TransferPerByte + CallExtended;
+        (VectorBytes * SubroutineCycles.TransferPerByte) + CallExtended;
 
     /// <summary><c>PLAY10</c> counting the pitch's cycles down: <c>DEC 24,X</c>, <c>BNE</c>.</summary>
     private const int CountCyclesCycles = ModifyIndexed + Branch;
@@ -170,7 +170,7 @@ internal sealed class OscillatorSound
     ///     The white mode's extra wait: <c>LDAB RANDOM</c>, three <c>LSRB</c>, <c>INCB</c>; then each count is
     ///     <c>DECB</c>, <c>BNE</c>.
     /// </summary>
-    private const int WhiteWaitSetUpCycles = Direct + 3 * Inherent + Inherent;
+    private const int WhiteWaitSetUpCycles = Direct + (3 * Inherent) + Inherent;
 
     /// <summary><c>VEC01</c> (<c>THNDR</c>), <c>VEC02</c>, <c>VEC016</c> and <c>VEC017</c>, as the source writes them.</summary>
     private static readonly byte[] Vec01 = FromWords(0xFFFF, 0xFF90, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF90, 0xFFFF, 0xFFFF,
@@ -417,7 +417,7 @@ internal sealed class OscillatorSound
         if ((_ram[FrequencyGroup + NoiseVoice] & SignBit) != 0)
         {
             var wait = (byte)((_boardMemory.RandomLow >> RandomShift) + 1);
-            _boardOutput.Wait(WhiteWaitSetUpCycles + CountdownLoop.Runs(wait) * WhiteWaitCountCycles);
+            _boardOutput.Wait(WhiteWaitSetUpCycles + (CountdownLoop.Runs(wait) * WhiteWaitCountCycles));
         }
     }
 
@@ -427,7 +427,7 @@ internal sealed class OscillatorSound
     /// <returns>The output change.</returns>
     private OutputChange WriteLevel(byte level, int loopBackCycles)
     {
-        _boardOutput.Wait(CallDecayCycles + _shifts * Inherent);
+        _boardOutput.Wait(CallDecayCycles + (_shifts * Inherent));
         var change = _boardOutput.Store((byte)(level >> _shifts));
         _boardOutput.Wait(Return + loopBackCycles);
         return change;

@@ -162,7 +162,7 @@ public sealed class WilliamsLogoPath
         }
 
         Column = LeftColumn;
-        Row = (BottomRow - _inset * 2) & 0xFF;
+        Row = (BottomRow - (_inset * 2)) & 0xFF;
         _side++;
     }
 
@@ -176,7 +176,7 @@ public sealed class WilliamsLogoPath
         }
 
         Column = RightColumn;
-        Row = (_inset * 2 + StartRow) & 0xFF;
+        Row = ((_inset * 2) + StartRow) & 0xFF;
         _side++;
     }
 

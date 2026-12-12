@@ -92,7 +92,7 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
     private static IntVector2 ChooseDirection(PlayField playField, IntVector2 position, IntVector2? nearest)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        IntVector2 centre = new(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        IntVector2 centre = new(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2));
 
         // A robot past the threat distance is ignored for movement — the centre drift stays.
         if (nearest is { } robot)

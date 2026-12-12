@@ -214,7 +214,7 @@ public sealed class SpriteTestState : IClosableGameState
     internal void MoveTo(int index)
     {
         var count = _entries.Count;
-        Index = (index % count + count) % count;
+        Index = ((index % count) + count) % count;
         _animator = new SpriteTestAnimator(_entries[Index], _random);
         _walkOnRun = null;
     }
@@ -287,7 +287,7 @@ public sealed class SpriteTestState : IClosableGameState
     private void DrawLargeCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(text));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - width / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - (width / 2), y, TextPaletteIndex);
     }
 
     /// <summary>
@@ -296,11 +296,11 @@ public sealed class SpriteTestState : IClosableGameState
     /// </summary>
     private void DrawList(SpriteBatch spriteBatch)
     {
-        var firstShown = Math.Clamp(Index - VisibleListRows / 2, 0, Math.Max(0, _entries.Count - VisibleListRows));
+        var firstShown = Math.Clamp(Index - (VisibleListRows / 2), 0, Math.Max(0, _entries.Count - VisibleListRows));
         var lastShown = Math.Min(_entries.Count, firstShown + VisibleListRows);
         for (var index = firstShown; index < lastShown; index++)
         {
-            var y = FirstListRow + (index - firstShown) * ListRowStep;
+            var y = FirstListRow + ((index - firstShown) * ListRowStep);
             var paletteIndex = ListPaletteIndex;
             if (index == Index)
             {
@@ -316,7 +316,7 @@ public sealed class SpriteTestState : IClosableGameState
     private void DrawSmallCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y, int paletteIndex)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - width / 2, y, paletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - (width / 2), y, paletteIndex);
     }
 
     /// <summary>
@@ -371,7 +371,7 @@ public sealed class SpriteTestState : IClosableGameState
         var texture = _animator.GetCurrentAnimationFrameTexture();
         var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
-        return new Rectangle(SpriteCentreColumn - width / 2, SpriteCentreRow - height / 2, width, height);
+        return new Rectangle(SpriteCentreColumn - (width / 2), SpriteCentreRow - (height / 2), width, height);
     }
 
     /// <summary>Puts the page's own palette indices back on their usual values.</summary>

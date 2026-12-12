@@ -411,7 +411,7 @@ public sealed class PlayingState : IGameState
     private void HandleWaveCleared(GameStateManager gameStateManager)
     {
         // ROM GEXX/GEXX1: INC PWAV,X / BNE / INC PWAV,X — a byte counter that skips 0.
-        var nextWave = _gameSession.GetCurrent().Wave % WaveCounterWrap + 1;
+        var nextWave = (_gameSession.GetCurrent().Wave % WaveCounterWrap) + 1;
         NoteFamilySlotsLeftOver();
 
         IEnumerable<PlayerSlot> playerSlotsOnWave = [_gameSession.GetCurrent()];

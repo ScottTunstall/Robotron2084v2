@@ -97,8 +97,8 @@ public static class HighScoreTableLayout
     {
         var zeroBasedIndex = index - 2; // the list starts at rank 2 (rank 1 is the top entry)
         return (
-            AllTimeColumn + zeroBasedIndex / AllTimePerColumn * AllTimeColumnStep,
-            AllTimeRow + zeroBasedIndex % AllTimePerColumn * AllTimeRowStep);
+            AllTimeColumn + (zeroBasedIndex / AllTimePerColumn * AllTimeColumnStep),
+            AllTimeRow + (zeroBasedIndex % AllTimePerColumn * AllTimeRowStep));
     }
 
     /// <summary>
@@ -109,9 +109,9 @@ public static class HighScoreTableLayout
     {
         return (
             2 * (FrameStartColumn - stroke),
-            FrameStartRow - 2 * stroke,
-            2 * (FrameStartColumn + FrameHalfWidthColumns + stroke) + 1,
-            FrameStartRow + 2 + 2 * stroke
+            FrameStartRow - (2 * stroke),
+            (2 * (FrameStartColumn + FrameHalfWidthColumns + stroke)) + 1,
+            FrameStartRow + 2 + (2 * stroke)
         );
     }
 
@@ -129,7 +129,7 @@ public static class HighScoreTableLayout
     {
         if (stroke <= 0) return 1;
 
-        return 8 - (stroke - 1) % 8;
+        return 8 - ((stroke - 1) % 8);
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public static class HighScoreTableLayout
     {
         var zeroBasedIndex = index - 1;
         return (
-            TodayColumn + zeroBasedIndex / TodayPerColumn * TodayColumnStep,
-            TodayRow + zeroBasedIndex % TodayPerColumn * TodayRowStep);
+            TodayColumn + (zeroBasedIndex / TodayPerColumn * TodayColumnStep),
+            TodayRow + (zeroBasedIndex % TodayPerColumn * TodayRowStep));
     }
 }

@@ -106,7 +106,7 @@ public sealed class SettingsState : IClosableGameState
         DrawHeading(spriteBatch, GetTitle(), TitleRow);
 
         for (var line = 0; line < _settingsMenu.GetLineCount(); line++)
-            DrawLine(spriteBatch, line, FirstLineRow + line * LineStep);
+            DrawLine(spriteBatch, line, FirstLineRow + (line * LineStep));
 
         DrawInstructions(spriteBatch);
     }

@@ -95,7 +95,7 @@ internal sealed class LaserWallFlares
             var isAtTopWall = laserBounds.Top < inner.Top;
             if (isAtTopWall) y = outer.Y;
 
-            var x = Math.Clamp(laserBounds.Center.X - FlareThickness / 2, inner.Left, inner.Right - FlareThickness);
+            var x = Math.Clamp(laserBounds.Center.X - (FlareThickness / 2), inner.Left, inner.Right - FlareThickness);
             bounds = new Rectangle(x, y, FlareThickness, FlareLength);
         }
         else
@@ -104,7 +104,7 @@ internal sealed class LaserWallFlares
             var isAtLeftWall = laserBounds.Left < inner.Left;
             if (isAtLeftWall) x = outer.X;
 
-            var y = Math.Clamp(laserBounds.Center.Y - FlareThickness / 2, inner.Top, inner.Bottom - FlareLength);
+            var y = Math.Clamp(laserBounds.Center.Y - (FlareThickness / 2), inner.Top, inner.Bottom - FlareLength);
             bounds = new Rectangle(x, y, FlareThickness, FlareLength);
         }
 

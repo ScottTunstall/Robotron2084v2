@@ -134,8 +134,8 @@ public sealed class RobotTransporter
         foreach (var (robot, transportImage) in _robots)
         {
             var bounds = robot.GetBounds();
-            var left = bounds.X + (bounds.Width - ScreenSize.ToPortPixelsFromArcadePixels(transportImage.Width)) / 2;
-            var top = bounds.Y + (bounds.Height - ScreenSize.ToPortPixelsFromArcadePixels(transportImage.Height)) / 2;
+            var left = bounds.X + ((bounds.Width - ScreenSize.ToPortPixelsFromArcadePixels(transportImage.Width)) / 2);
+            var top = bounds.Y + ((bounds.Height - ScreenSize.ToPortPixelsFromArcadePixels(transportImage.Height)) / 2);
             DrawImage(spriteBatch, textureSet, transportImage, new Point(left, top));
         }
     }
@@ -172,11 +172,11 @@ public sealed class RobotTransporter
                 if (pixel == TransportImage.PixelOff) continue;
 
                 Color colour;
-                if (pixel == TransportImage.PixelOwnColour) colour = transportImage.Template[y * transportImage.Width + x];
+                if (pixel == TransportImage.PixelOwnColour) colour = transportImage.Template[(y * transportImage.Width) + x];
                 else colour = textureSet.BlitterDraw.GetPaletteIndexColour(pixel);
 
                 spriteBatch.Draw(textureSet.WallPixelTexture,
-                    new Rectangle(topLeft.X + x * pixelSize, topLeft.Y + y * pixelSize, pixelSize, pixelSize), colour);
+                    new Rectangle(topLeft.X + (x * pixelSize), topLeft.Y + (y * pixelSize), pixelSize, pixelSize), colour);
             }
     }
 

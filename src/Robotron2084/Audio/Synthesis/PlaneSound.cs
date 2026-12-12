@@ -54,7 +54,7 @@ internal static class PlaneSound
             lowCount = (lowCount + 1) % WordWrap;
             boardOutput.Wait(CountCycles * CountdownLoop.Runs((ushort)lowCount));
             yield return boardOutput.Complement();
-            boardOutput.Wait(LoadHighCycles + CountCycles * HighCount + Branch);
+            boardOutput.Wait(LoadHighCycles + (CountCycles * HighCount) + Branch);
         }
     }
 }

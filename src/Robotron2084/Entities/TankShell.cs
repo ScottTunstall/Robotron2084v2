@@ -318,8 +318,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     private IntVector2 GetNextMoveSubpixels()
     {
         return new IntVector2(
-            _remainderSubpixels.X + _velocity.X * ColumnPixels,
-            _remainderSubpixels.Y + _velocity.Y * RowPixels);
+            _remainderSubpixels.X + (_velocity.X * ColumnPixels),
+            _remainderSubpixels.Y + (_velocity.Y * RowPixels));
     }
 
     /// <summary>
@@ -420,7 +420,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         if (IsInsideX(_position.X + stepX))
         {
             x += stepX;
-            remainderX = subpixels.X - stepX * ScreenSize.SubpixelsPerPixel;
+            remainderX = subpixels.X - (stepX * ScreenSize.SubpixelsPerPixel);
         }
 
         var y = _position.Y;
@@ -428,7 +428,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         if (IsInsideY(_position.Y + stepY))
         {
             y += stepY;
-            remainderY = subpixels.Y - stepY * ScreenSize.SubpixelsPerPixel;
+            remainderY = subpixels.Y - (stepY * ScreenSize.SubpixelsPerPixel);
         }
 
         _position = new IntVector2(x, y);

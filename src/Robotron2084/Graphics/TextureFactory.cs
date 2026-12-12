@@ -47,8 +47,8 @@ public sealed class TextureFactory
         FillRectangle(canvas, 15, 8, 2, 9, colour); // stem
         for (var dy = -5; dy <= 5; dy++) // diamond midsection
         {
-            var width = (5 - Math.Abs(dy)) * 3 + 2;
-            FillRectangle(canvas, 16 - width / 2, 22 + dy, width, 1, colour);
+            var width = ((5 - Math.Abs(dy)) * 3) + 2;
+            FillRectangle(canvas, 16 - (width / 2), 22 + dy, width, 1, colour);
         }
 
         FillRectangle(canvas, 11, 28, 10, 3, colour); // base
@@ -126,7 +126,7 @@ public sealed class TextureFactory
     {
         var pattern = new Color[LaserDiagonalSize * LaserDiagonalSize];
         for (var i = 0; i < LaserDiagonalSize; i++)
-            pattern[i * LaserDiagonalSize + (LaserDiagonalSize - 1 - i)] = colour;
+            pattern[(i * LaserDiagonalSize) + (LaserDiagonalSize - 1 - i)] = colour;
 
         return pattern;
     }
@@ -138,7 +138,7 @@ public sealed class TextureFactory
     public static Color[] BuildLaserDiagonalMainPattern(Color colour)
     {
         var pattern = new Color[LaserDiagonalSize * LaserDiagonalSize];
-        for (var i = 0; i < LaserDiagonalSize; i++) pattern[i * LaserDiagonalSize + i] = colour;
+        for (var i = 0; i < LaserDiagonalSize; i++) pattern[(i * LaserDiagonalSize) + i] = colour;
 
         return pattern;
     }
@@ -165,7 +165,7 @@ public sealed class TextureFactory
             {
                 var dx = x - 15;
                 var dy = y - 15;
-                if (Math.Abs(dx) + Math.Abs(dy) <= 13) canvas[y * DesignSize + x] = colour;
+                if (Math.Abs(dx) + Math.Abs(dy) <= 13) canvas[(y * DesignSize) + x] = colour;
             }
 
         return ScalePattern(canvas);
@@ -181,7 +181,7 @@ public sealed class TextureFactory
             {
                 var dx = x - 15;
                 var dy = y - 15;
-                if (dx * dx + dy * dy <= 13 * 13) canvas[y * DesignSize + x] = colour;
+                if ((dx * dx) + (dy * dy) <= 13 * 13) canvas[(y * DesignSize) + x] = colour;
             }
 
         return ScalePattern(canvas);
@@ -223,7 +223,7 @@ public sealed class TextureFactory
     {
         for (var row = Math.Max(0, y); row < Math.Min(DesignSize, y + height); row++)
             for (var col = Math.Max(0, x); col < Math.Min(DesignSize, x + width); col++)
-                canvas[row * DesignSize + col] = colour;
+                canvas[(row * DesignSize) + col] = colour;
     }
 
     /// <summary>Nearest-neighbour scales a DesignSize×DesignSize pattern to PatternSize×PatternSize.</summary>
@@ -238,7 +238,7 @@ public sealed class TextureFactory
             for (var x = 0; x < PatternSize; x++)
             {
                 var sourceX = x * DesignSize / PatternSize;
-                output[y * PatternSize + x] = design[sourceY * DesignSize + sourceX];
+                output[(y * PatternSize) + x] = design[(sourceY * DesignSize) + sourceX];
             }
         }
 

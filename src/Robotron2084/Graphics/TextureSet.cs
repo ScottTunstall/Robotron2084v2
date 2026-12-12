@@ -372,7 +372,7 @@ public sealed class TextureSet
     private static string[] GetGlyphNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) 
+        for (var i = 0; i < count; i++)
             names[i] = $"{prefix}_{GlyphSuffixes[i]}";
 
         return names;
@@ -384,7 +384,7 @@ public sealed class TextureSet
     private static string[] GetFrameNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) 
+        for (var i = 0; i < count; i++)
             names[i] = $"{prefix}_{i + 1}";
 
         return names;

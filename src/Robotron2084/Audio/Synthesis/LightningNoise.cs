@@ -129,7 +129,7 @@ internal static class LightningNoise
                 boardOutput.Wait(Branch);
                 if (boardMemory.RandomBitOut) yield return boardOutput.Complement();
 
-                boardOutput.Wait(FinishChanceCycles + CountdownLoop.Runs(gap) * GapCountCycles);
+                boardOutput.Wait(FinishChanceCycles + (CountdownLoop.Runs(gap) * GapCountCycles));
                 chancesLeft--;
             } while (chancesLeft != 0);
 

@@ -60,7 +60,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
     {
         for (var offset = 0; offset < bytesPerFrame; offset += BytesPerSample)
         {
-            var sample = BitConverter.ToInt16(Samples, frame * bytesPerFrame + offset);
+            var sample = BitConverter.ToInt16(Samples, (frame * bytesPerFrame) + offset);
             if (Math.Abs((int)sample) > silenceLevel) return true;
         }
 

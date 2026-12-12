@@ -202,7 +202,7 @@ public sealed class WaveStartSequence
     public int GetClockUnitsToFirstBeat(int pollArcadeFrames, int napArcadeFrames)
     {
         var looksBeforeLive = (_liveArcadeFrames + pollArcadeFrames - 1) / pollArcadeFrames;
-        var firstBeatArcadeFrames = looksBeforeLive * pollArcadeFrames + napArcadeFrames;
+        var firstBeatArcadeFrames = (looksBeforeLive * pollArcadeFrames) + napArcadeFrames;
         var clockUnitsAtStartOfTick = _clockUnits - ArcadeClock.UnitsPerPortTick;
         return ArcadeClock.ToClockUnits(firstBeatArcadeFrames) - clockUnitsAtStartOfTick;
     }

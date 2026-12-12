@@ -143,7 +143,7 @@ public sealed class DeveloperToolsState : IClosableGameState
         DrawHeading(spriteBatch, Title, TitleRow);
 
         for (var line = 0; line < Options.Length; line++)
-            DrawOption(spriteBatch, line, FirstLineRow + line * LineStep);
+            DrawOption(spriteBatch, line, FirstLineRow + (line * LineStep));
 
         DrawInstruction(spriteBatch, ChooseLine, InstructionsRow);
         DrawInstruction(spriteBatch, DirectLine, SecondInstructionRow);
@@ -220,7 +220,7 @@ public sealed class DeveloperToolsState : IClosableGameState
     private static int Move(int line, int step)
     {
         var count = Options.Length;
-        return (line % count + count + step) % count;
+        return ((line % count) + count + step) % count;
     }
 
     /// <summary>Leaves the page for the screen the highlighted option names.</summary>

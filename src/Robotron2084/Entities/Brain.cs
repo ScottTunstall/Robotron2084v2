@@ -457,7 +457,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// <returns>The place of the animation frame, counting from 0.</returns>
     internal static int GetWalkAnimationFrameIndex(WalkSequence walkSequence, int walkCycleIndex)
     {
-        return (int)walkSequence * 3 + WalkCycle[walkCycleIndex];
+        return ((int)walkSequence * 3) + WalkCycle[walkCycleIndex];
     }
 
     /// <summary>Gets the walk that matches a step. Left and right win over up and down.</summary>

@@ -76,7 +76,7 @@ public sealed class ScoreBoard
     {
         if (_extraLifeEveryPoints == 0) return int.MaxValue;
 
-        var nextThreshold = ((long)score / _extraLifeEveryPoints + 1) * _extraLifeEveryPoints;
+        var nextThreshold = (((long)score / _extraLifeEveryPoints) + 1) * _extraLifeEveryPoints;
         return (int)Math.Min(int.MaxValue, nextThreshold);
     }
 }

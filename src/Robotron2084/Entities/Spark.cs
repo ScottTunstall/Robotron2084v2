@@ -240,8 +240,8 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
         var stepX = _positionRemainderSubpixels.X / ScreenSize.SubpixelsPerPixel;
         var stepY = _positionRemainderSubpixels.Y / ScreenSize.SubpixelsPerPixel;
         _positionRemainderSubpixels = new IntVector2(
-            _positionRemainderSubpixels.X - stepX * ScreenSize.SubpixelsPerPixel,
-            _positionRemainderSubpixels.Y - stepY * ScreenSize.SubpixelsPerPixel);
+            _positionRemainderSubpixels.X - (stepX * ScreenSize.SubpixelsPerPixel),
+            _positionRemainderSubpixels.Y - (stepY * ScreenSize.SubpixelsPerPixel));
 
         MoveBy(playField, stepX, stepY);
     }

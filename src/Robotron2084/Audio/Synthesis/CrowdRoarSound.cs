@@ -43,14 +43,14 @@ internal sealed class CrowdRoarSound
     private const int JumpToNoiseCycles = JumpExtended;
 
     /// <summary><c>NOISLD</c>: five <c>LDAA</c>/<c>STAA</c> pairs and <c>RTS</c>; and the <c>JSR</c> to it.</summary>
-    private const int LoadNoiseCycles = CallExtended + NoiseBytes * (Indexed + StoreDirect) + Return;
+    private const int LoadNoiseCycles = CallExtended + (NoiseBytes * (Indexed + StoreDirect)) + Return;
 
     /// <summary>
     ///     <c>WISLD</c> reading a whistle's settings: five <c>LDAA</c>/<c>STAA</c> pairs, <c>LDAA #5</c>, <c>JSR ADDX</c>
     ///     , <c>STX PTRHI</c>, <c>RTS</c>.
     /// </summary>
     private const int LoadWhistleCycles =
-        5 * (Indexed + StoreDirect) + Branch + Immediate + SubroutineCycles.CallAddToIndex + WordStoreDirect + Return;
+        (5 * (Indexed + StoreDirect)) + Branch + Immediate + SubroutineCycles.CallAddToIndex + WordStoreDirect + Return;
 
     /// <summary>The loop's <c>BRA WIN</c>.</summary>
     private const int LoopBackCycles = Branch;
@@ -60,7 +60,7 @@ internal sealed class CrowdRoarSound
     ///     <c>ANDA #$7</c>, <c>RTS</c>.
     /// </summary>
     private const int Noise1Cycles =
-        CallShort + Direct + 3 * Inherent + Direct + StoreDirect + IndexStep + Immediate + Return;
+        CallShort + Direct + (3 * Inherent) + Direct + StoreDirect + IndexStep + Immediate + Return;
 
     /// <summary>
     ///     <c>NOISE2</c> after the step: <c>LDAA #0</c>, <c>BCC</c>, (<c>LDAA NAMP</c> when the bit is set),

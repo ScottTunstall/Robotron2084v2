@@ -84,7 +84,6 @@ public sealed class WilliamsLogoBorder
     private int _sleepArcadeFrames;
 
     /// <summary>Starts the ring from nothing.</summary>
-    /// <param name="logo">The W's shape: the mask of <c>WilliamsLogo.png</c>, its opaque pixels the colour-1 pixels.</param>
     public WilliamsLogoBorder(SpriteMask logoSpriteMask)
     {
         _logoSpriteMask = logoSpriteMask;
@@ -105,9 +104,9 @@ public sealed class WilliamsLogoBorder
             var x = 0;
             while (x < Width)
             {
-                var paletteIndex = _paletteIndices[y * Width + x];
+                var paletteIndex = _paletteIndices[(y * Width) + x];
                 var runEnd = x + 1;
-                while (runEnd < Width && _paletteIndices[y * Width + runEnd] == paletteIndex) runEnd++;
+                while (runEnd < Width && _paletteIndices[(y * Width) + runEnd] == paletteIndex) runEnd++;
 
                 if (paletteIndex != 0)
                 {
@@ -161,7 +160,7 @@ public sealed class WilliamsLogoBorder
                 var screenX = left + x;
                 var screenY = row + y;
                 if (_logoSpriteMask.IsOpaque(x, y) && screenX < Width && screenY < Height)
-                    _paletteIndices[screenY * Width + screenX] = (byte)paletteIndex;
+                    _paletteIndices[(screenY * Width) + screenX] = (byte)paletteIndex;
             }
     }
 

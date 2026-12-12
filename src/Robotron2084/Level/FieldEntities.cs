@@ -1,13 +1,9 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
-using Robotron2084.Core;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
-using Robotron2084.Entities;
 using Robotron2084.Level.Models;
-using Robotron2084.Tuning;
 
 namespace Robotron2084.Level;
 
@@ -45,13 +41,13 @@ public sealed class FieldEntities
     }
 
     /// <summary>The BerzerkRobots.</summary>
-    public BerzerkRobotList BerzerkRobots { get; } = new();
+    public BerzerkRobotList BerzerkRobots { get; } = [];
 
     /// <summary>The brains.</summary>
-    public BrainList Brains { get; } = new();
+    public BrainList Brains { get; } = [];
 
     /// <summary>The cruise missiles the brains have fired.</summary>
-    public CruiseMissileList CruiseMissiles { get; } = new();
+    public CruiseMissileList CruiseMissiles { get; } = [];
 
     /// <summary>
     ///     The lists drawn behind the player's lasers, in order: the electrodes, the family and their markers, then the
@@ -63,56 +59,56 @@ public sealed class FieldEntities
     public IReadOnlyList<IEntityList> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
 
     /// <summary>The electrodes.</summary>
-    public ElectrodeList Electrodes { get; } = new();
+    public ElectrodeList Electrodes { get; } = [];
 
     /// <summary>The enforcers the spheroids have dropped.</summary>
-    public EnforcerList Enforcers { get; } = new();
+    public EnforcerList Enforcers { get; } = [];
 
     /// <summary>The strip explosions and the wave-start appear effects, which share one pool in the arcade.</summary>
-    public StripEffectList Explosions { get; } = new();
+    public StripEffectList Explosions { get; } = [];
 
     /// <summary>The family: who is on the field and the places the brains and hulks pick them by.</summary>
-    public FamilyList FamilyList { get; } = new();
+    public FamilyList FamilyList { get; } = [];
 
     /// <summary>The Gorfs.</summary>
-    public GorfList Gorfs { get; } = new();
+    public GorfList Gorfs { get; } = [];
 
     /// <summary>The grunts.</summary>
-    public GruntList Grunts { get; } = new();
+    public GruntList Grunts { get; } = [];
 
     /// <summary>The hulks.</summary>
-    public HulkList Hulks { get; } = new();
+    public HulkList Hulks { get; } = [];
 
     /// <summary>The progs: family members the brains have reprogrammed.</summary>
-    public ProgList Progs { get; } = new();
+    public ProgList Progs { get; } = [];
 
     /// <summary>The quarks.</summary>
-    public QuarkList Quarks { get; } = new();
+    public QuarkList Quarks { get; } = [];
 
     /// <summary>The bonus scores shown where family members were rescued.</summary>
-    public RescueBonusMarkerList RescueBonusMarkers { get; } = new();
+    public RescueBonusMarkerList RescueBonusMarkers { get; } = [];
 
     /// <summary>The bursts a spheroid or a quark leaves when it dies, in place of a strip explosion.</summary>
     /// <remarks>
     ///     Original source: <c>CIRKP</c> and <c>CIRKV</c>. They take a free object, not one of the ten shared explosion
     ///     records, so there is no limit on them (notes §64).
     /// </remarks>
-    public ScoreBurstList ScoreBursts { get; } = new();
+    public ScoreBurstList ScoreBursts { get; } = [];
 
     /// <summary>The skulls left where family members were killed.</summary>
-    public SkullMarkerList Skulls { get; } = new();
+    public SkullMarkerList Skulls { get; } = [];
 
     /// <summary>The sparks the enforcers have fired.</summary>
-    public SparkList Sparks { get; } = new();
+    public SparkList Sparks { get; } = [];
 
     /// <summary>The spheroids.</summary>
-    public SpheroidList Spheroids { get; } = new();
+    public SpheroidList Spheroids { get; } = [];
 
     /// <summary>The tanks the quarks have dropped.</summary>
-    public TankList Tanks { get; } = new();
+    public TankList Tanks { get; } = [];
 
     /// <summary>The shells the tanks have fired.</summary>
-    public TankShellList TankShells { get; } = new();
+    public TankShellList TankShells { get; } = [];
 
     /// <summary>Every list the field moves on and clears of the dead, in the order the arcade does them.</summary>
     public IReadOnlyList<IEntityList> UpdateOrder => _updateOrder;

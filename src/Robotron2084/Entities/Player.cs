@@ -287,7 +287,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <returns>The place of the animation frame, counting from 0.</returns>
     internal static int GetWalkAnimationFrameIndex(WalkSequence walkSequence, int walkCycleIndex)
     {
-        return (int)walkSequence * 3 + WalkCycle[walkCycleIndex];
+        return ((int)walkSequence * 3) + WalkCycle[walkCycleIndex];
     }
 
     /// <summary>Works out which walk to show for a direction. Walking diagonally shows the left walk or the right walk.</summary>

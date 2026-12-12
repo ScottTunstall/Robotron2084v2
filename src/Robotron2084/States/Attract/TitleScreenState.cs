@@ -165,7 +165,7 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
             _textureSet.LargeTitleLettersRimTexture,
             _textureSet.LargeTitleLettersCoreTexture,
             new Point(
-                (ScreenSize.Width - _textureSet.LargeTitleLettersRimTexture.Width * ScreenSize.PortPixelsPerArcadePixel) / 2,
+                (ScreenSize.Width - (_textureSet.LargeTitleLettersRimTexture.Width * ScreenSize.PortPixelsPerArcadePixel)) / 2,
                 LargeTitleLettersRow));
 
         // The presentation page runs its OWN decoded colour set (notes §106): entries 1-7 come

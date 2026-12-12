@@ -407,8 +407,8 @@ public sealed class StripEffect : IEntity
         var boundsRows = bounds.Height / ScreenSize.PortPixelsPerArcadePixel;
 
         return (
-            bounds.X / ScreenSize.PortPixelsPerArcadePixel + (boundsWidth - spriteWidth) / 2,
-            bounds.Y / ScreenSize.PortPixelsPerArcadePixel + (boundsRows - spriteRows) / 2);
+            (bounds.X / ScreenSize.PortPixelsPerArcadePixel) + ((boundsWidth - spriteWidth) / 2),
+            (bounds.Y / ScreenSize.PortPixelsPerArcadePixel) + ((boundsRows - spriteRows) / 2));
     }
 
     /// <summary>Says which of the arcade's three strip routines runs this effect.</summary>
@@ -497,7 +497,7 @@ public sealed class StripEffect : IEntity
         var half = spacing >> 1;
         if (split == 0) half = 0;
 
-        var fanBase = centre - spacing * split + half;
+        var fanBase = centre - (spacing * split) + half;
 
         // How far each strip slides to the side for a diagonal shot. A strip slides further the further it is from the chosen strip, and strips on opposite sides of the chosen strip slide opposite ways.
         // The slide is not scaled up with the screen, because then the strips would slide too far.
@@ -505,7 +505,7 @@ public sealed class StripEffect : IEntity
 
         for (var i = 0; i < extent; i++)
         {
-            var along = fanBase + i * step;
+            var along = fanBase + (i * step);
             var lateral = (i - split) * drift;
 
             var x = along;
@@ -533,7 +533,7 @@ public sealed class StripEffect : IEntity
     /// <returns>The strip the effect was given, or the middle one when it was given none.</returns>
     private int GetCentreStripIndex(int extent)
     {
-        return _getCentreStripIndex?.Invoke(extent) ?? extent / 2;
+        return _getCentreStripIndex?.Invoke(extent) ?? (extent / 2);
     }
 
     /// <summary>Says whether a strip is inside the area strips may be drawn in. A strip outside it is not drawn.</summary>

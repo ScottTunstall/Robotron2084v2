@@ -183,7 +183,7 @@ public sealed class Prog : IExplodable, IRemovable
     private readonly IGameEvents _gameEvents;
 
     /// <summary>The ghosts the prog has left behind it, newest first (see <see cref="ProgGhost" />).</summary>
-    private readonly List<ProgGhost> _ghosts = new();
+    private readonly List<ProgGhost> _ghosts = [];
 
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -399,7 +399,7 @@ public sealed class Prog : IExplodable, IRemovable
     /// <returns>The place of the animation frame, counting from 0.</returns>
     internal static int GetWalkAnimationFrameIndex(WalkSequence walkSequence, int walkCycleIndex)
     {
-        return (int)walkSequence * 3 + WalkCycle[walkCycleIndex];
+        return ((int)walkSequence * 3) + WalkCycle[walkCycleIndex];
     }
 
     /// <summary>Works out which walk a prog shows for the way it is going.</summary>
@@ -571,6 +571,6 @@ public sealed class Prog : IExplodable, IRemovable
     {
         _offsetX = (OffsetXRandomMax + 1 - ArcadeRandom.PickUpTo(_random, OffsetXRandomMax) - OffsetXHalfRange) *
                    OffsetXStepColumns;
-        _offsetY = (OffsetYCentre - ArcadeRandom.PickUpTo(_random, OffsetYSteps)) * OffsetYStepRows - OffsetYSteps;
+        _offsetY = ((OffsetYCentre - ArcadeRandom.PickUpTo(_random, OffsetYSteps)) * OffsetYStepRows) - OffsetYSteps;
     }
 }

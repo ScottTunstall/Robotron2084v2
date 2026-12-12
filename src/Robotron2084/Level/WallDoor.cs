@@ -66,7 +66,7 @@ public sealed class WallDoor
     /// <summary>Where the opening starts along the wall, in port pixels.</summary>
     public int GetStart()
     {
-        return Centre - GapLength / 2;
+        return Centre - (GapLength / 2);
     }
 
     /// <summary>Gets whether the door has slid shut again, and is no longer needed.</summary>

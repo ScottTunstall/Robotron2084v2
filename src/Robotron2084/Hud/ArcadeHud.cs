@@ -176,6 +176,6 @@ public static class ArcadeHud
     {
         var pitch = ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudLivesPitchPixels);
 
-        for (var i = 0; i < count; i++) textureSet.ArcadeText.DrawSpareLife(spriteBatch, originX + i * pitch, y);
+        for (var i = 0; i < count; i++) textureSet.ArcadeText.DrawSpareLife(spriteBatch, originX + (i * pitch), y);
     }
 }

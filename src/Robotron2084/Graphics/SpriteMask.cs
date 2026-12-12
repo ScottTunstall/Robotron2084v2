@@ -39,7 +39,7 @@ public sealed class SpriteMask
     public static SpriteMask CreateFromPixels(int width, int height, IEnumerable<(int X, int Y)> opaquePixels)
     {
         var isOpaque = new bool[width * height];
-        foreach (var (x, y) in opaquePixels) isOpaque[y * width + x] = true;
+        foreach (var (x, y) in opaquePixels) isOpaque[(y * width) + x] = true;
 
         return new SpriteMask(width, height, isOpaque);
     }
@@ -95,7 +95,7 @@ public sealed class SpriteMask
     /// <param name="y">Pixel row, from the sprite's top edge.</param>
     public bool IsOpaque(int x, int y)
     {
-        return x >= 0 && y >= 0 && x < Width && y < Height && _opaquePixels[y * Width + x];
+        return x >= 0 && y >= 0 && x < Width && y < Height && _opaquePixels[(y * Width) + x];
     }
 
     /// <summary>

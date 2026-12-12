@@ -20,7 +20,7 @@ internal static class HyperSound
     private const int CheckFlipCycles = Direct + Branch;
 
     /// <summary>One count: <c>LDAB #18</c>, eighteen <c>DECB</c>/<c>BNE</c>, then <c>INCA</c>, <c>BPL</c>.</summary>
-    private const int CountCycles = Immediate + DelayCounts * (Inherent + Branch) + Inherent + Branch;
+    private const int CountCycles = Immediate + (DelayCounts * (Inherent + Branch)) + Inherent + Branch;
 
     /// <summary>Counts in each cycle, and cycles in the sound: both counters stop when they reach the top bit (<c>BPL</c>).</summary>
     private const int CountsPerCycle = 0x80;

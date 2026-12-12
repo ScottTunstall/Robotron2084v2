@@ -102,7 +102,7 @@ public sealed class SoundBoardRenderer
     /// <returns>This sample, after it.</returns>
     private float RemoveSteadyLevel(float input)
     {
-        var output = input - _previousInput + SteadyLevelRetention * _previousOutput;
+        var output = input - _previousInput + (SteadyLevelRetention * _previousOutput);
         _previousInput = input;
         _previousOutput = output;
         return output;

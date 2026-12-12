@@ -57,10 +57,16 @@ public sealed class SoundEngine
     }
 
     /// <summary>True while the board is still playing the last number sent to it.</summary>
-    public bool IsBoardPlaying() => _audioSink.IsPlaying();
+    public bool IsBoardPlaying()
+    {
+        return _audioSink.IsPlaying();
+    }
 
     /// <summary>True while the voice is kept for a sound that outlives its table (<see cref="HoldVoice" />).</summary>
-    public bool IsVoiceHeld() => _holdTicksLeft > 0;
+    public bool IsVoiceHeld()
+    {
+        return _holdTicksLeft > 0;
+    }
 
     /// <summary>
     ///     Asks for a sound. It takes the voice only if it is more important than the one playing; its first

@@ -330,7 +330,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
         }
 
         // Pick the wait before the next drop. This is done even when no tank could be dropped this time.
-        _dropBeatsRemaining = ArcadeRandom.PickUpTo(_random, _dropIntervalMaxBeats / RepeatDropIntervalDivisor + 1);
+        _dropBeatsRemaining = ArcadeRandom.PickUpTo(_random, (_dropIntervalMaxBeats / RepeatDropIntervalDivisor) + 1);
     }
 
     /// <summary>Picks at random how fast the quark drifts, either sideways or up-and-down.</summary>

@@ -121,7 +121,7 @@ public sealed class DefineInputsState : IClosableGameState
         var last = Math.Min(_defineInputsMenu.FirstVisibleLine + DefineInputsMenu.VisibleLines, DefineInputsMenu.LineCount);
         var row = 0;
         for (var line = _defineInputsMenu.FirstVisibleLine; line < last; line++, row++)
-            DrawLine(spriteBatch, line, FirstLineRow + row * LineStep);
+            DrawLine(spriteBatch, line, FirstLineRow + (row * LineStep));
 
         DrawInstruction(spriteBatch, Instructions, InstructionsRow);
         DrawInstruction(spriteBatch, SetAndClear, SetAndClearRow);

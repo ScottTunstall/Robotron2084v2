@@ -51,7 +51,7 @@ public sealed class RobotTaunts
 
     /// <summary>The longest the talk timer starts again from after a taunt, in seconds.</summary>
     public const int LongestTalkTimerSeconds =
-        ShortestTalkTimerSeconds + (TalkTimerRandomRange - 1) * TalkTimerStepSeconds;
+        ShortestTalkTimerSeconds + ((TalkTimerRandomRange - 1) * TalkTimerStepSeconds);
 
     /// <summary>The shortest the talk timer starts again from after a taunt, in seconds.</summary>
     /// <remarks>
@@ -200,7 +200,7 @@ public sealed class RobotTaunts
     /// <returns>The talk timer, in seconds.</returns>
     public int GetRandomTalkTimerSeconds()
     {
-        return ShortestTalkTimerSeconds + _random.Next(TalkTimerRandomRange) * TalkTimerStepSeconds;
+        return ShortestTalkTimerSeconds + (_random.Next(TalkTimerRandomRange) * TalkTimerStepSeconds);
     }
 
     /// <summary>

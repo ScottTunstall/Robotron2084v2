@@ -82,7 +82,7 @@ public sealed class CruiseMissile : IEntity, IRemovable
     ///     The places the missile has just been, oldest first. There are never more than
     ///     <see cref="CruiseMissileTuning.TrailMarks" />.
     /// </summary>
-    private readonly List<IntVector2> _trail = new();
+    private readonly List<IntVector2> _trail = [];
 
     private int _newDirectionBeatsRemaining;
     private IntVector2 _position;

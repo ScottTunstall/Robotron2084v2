@@ -156,7 +156,7 @@ public sealed class PlayField : ICollisionScene
         _collisionResponder = new CollisionResponder(this);
         PlayfieldWall = new PlayfieldWall(innerBounds, wallColourCycle);
 
-        IntVector2 playerStart = new(innerBounds.X + innerBounds.Width / 2, innerBounds.Y + innerBounds.Height / 2);
+        IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
@@ -991,7 +991,7 @@ public sealed class PlayField : ICollisionScene
         if (secondPlayer is null) return;
 
         AddPlayerState(new Player(EntityParams, playerStart + startOffset, secondPlayer.LivesCounter)
-                { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
+        { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
             secondPlayer.PlayerInputSource, secondPlayer.ScoreBoard);
     }
 
@@ -1037,7 +1037,7 @@ public sealed class PlayField : ICollisionScene
     {
         long dx = first.X - second.X;
         long dy = first.Y - second.Y;
-        return dx * dx + dy * dy;
+        return (dx * dx) + (dy * dy);
     }
 
     /// <summary>

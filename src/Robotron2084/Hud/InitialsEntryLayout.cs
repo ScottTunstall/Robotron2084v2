@@ -69,7 +69,7 @@ public static class InitialsEntryLayout
     /// <summary>The X of cell <paramref name="index" /> (0-based), in port pixels.</summary>
     public static int GetCellX(int index)
     {
-        return HudLayout.ToPortColumnX(EchoColumn) + index * GetCellAdvancePixels();
+        return HudLayout.ToPortColumnX(EchoColumn) + (index * GetCellAdvancePixels());
     }
 
     /// <summary>The Y the three letters are drawn at, in port pixels.</summary>

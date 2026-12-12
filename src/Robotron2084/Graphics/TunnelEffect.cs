@@ -100,7 +100,7 @@ public sealed class TunnelEffect
     private const float ArcadePixelToScreenY = ScreenSize.Height / (float)HudLayout.ArcadeScreenHeight;
 
     /// <summary>The erase pass's rings, drawn ON TOP of the coloured ones in black.</summary>
-    private readonly List<TunnelRing> _blackRings = new();
+    private readonly List<TunnelRing> _blackRings = [];
 
     /// <summary>
     ///     Every ring drawn so far. **The ROM never erases the rings it has passed** — each pass
@@ -108,7 +108,7 @@ public sealed class TunnelEffect
     ///     the end the whole area is a filled hatched field. Drawing only the CURRENT ring leaves a
     ///     handful of small rectangles instead.
     /// </summary>
-    private readonly List<TunnelRing> _rings = new();
+    private readonly List<TunnelRing> _rings = [];
 
     private int _bottomRow = StartBottomRow;
 
@@ -313,7 +313,7 @@ public sealed class TunnelEffect
         if (lastColumn < firstColumn) return;
 
         var x = ToPixelX(firstColumn * 2);
-        var width = ToPixelX(lastColumn * 2 + 2) - x;
+        var width = ToPixelX((lastColumn * 2) + 2) - x;
         var y = GetRowY(row);
         DrawEdge(spriteBatch, textureSet, new Rectangle(x, y, width, Math.Max(1, GetRowY(row + 1) - y)), colour);
     }
@@ -369,8 +369,8 @@ public sealed class TunnelEffect
         var y = GetRowY(topRow);
         var height = Math.Max(1, GetRowY(bottomRow + 1) - y);
         var leftX = ToPixelX(column * 2);
-        var middleX = ToPixelX(column * 2 + 1);
-        var rightX = ToPixelX(column * 2 + 2);
+        var middleX = ToPixelX((column * 2) + 1);
+        var rightX = ToPixelX((column * 2) + 2);
 
         DrawEdge(spriteBatch, textureSet, new Rectangle(leftX, y, Math.Max(1, middleX - leftX), height), first);
         DrawEdge(spriteBatch, textureSet, new Rectangle(middleX, y, Math.Max(1, rightX - middleX), height), second);

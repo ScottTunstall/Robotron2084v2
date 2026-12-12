@@ -165,7 +165,7 @@ public sealed class SpeechTestState : IGameState
         var count = _lineNames.Count;
         if (count == 0) return;
 
-        _index = (index % count + count) % count;
+        _index = ((index % count) + count) % count;
         SpeakCurrentLine();
     }
 

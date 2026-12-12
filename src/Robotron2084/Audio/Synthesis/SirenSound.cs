@@ -32,7 +32,7 @@ internal sealed class SirenSound
     private const int DelayStartCycles = Direct;
 
     /// <summary>The wait unit inside <c>ZIRT</c>: <c>LDAA #$2</c>, then <c>DECA</c>/<c>BNE</c> twice.</summary>
-    private const int DelayUnitCycles = Immediate + 2 * (Inherent + Branch) + Inherent + Branch;
+    private const int DelayUnitCycles = Immediate + (2 * (Inherent + Branch)) + Inherent + Branch;
 
     private const ushort FirstEnd = 0xFFE0;
 
@@ -169,6 +169,6 @@ internal sealed class SirenSound
     private void WaitOneLength()
     {
         var count = (byte)(_length >> 8);
-        _boardOutput.Wait(DelayStartCycles + CountdownLoop.Runs(count) * DelayUnitCycles + Return);
+        _boardOutput.Wait(DelayStartCycles + (CountdownLoop.Runs(count) * DelayUnitCycles) + Return);
     }
 }

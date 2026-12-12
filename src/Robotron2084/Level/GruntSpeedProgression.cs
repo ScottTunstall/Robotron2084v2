@@ -94,7 +94,7 @@ public sealed class GruntSpeedProgression
     ///         <item>Disassembly: <c>$289A</c> to <c>$2AC5</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int FirstCheckArcadeFrames = ExecutiveStartArcadeFrames + (FirstCheckPasses - 1) * PassArcadeFrames;
+    private const int FirstCheckArcadeFrames = ExecutiveStartArcadeFrames + ((FirstCheckPasses - 1) * PassArcadeFrames);
 
     /// <summary>
     ///     The pass on which the game makes its first check on whether to lower <see cref="Floor" />. The game makes its

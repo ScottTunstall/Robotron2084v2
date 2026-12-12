@@ -50,7 +50,7 @@ public sealed class SoundBoard : ISoundBoard
     private const int FirstLowWaveTable = 0x01;
 
     /// <summary><c>IRQ00</c>/<c>IRQ00A</c> checking both flags: <c>CLRB</c>, then <c>CMPA</c>, <c>BEQ</c> twice.</summary>
-    private const int FlagCheckCycles = Inherent + 2 * (Immediate + Branch);
+    private const int FlagCheckCycles = Inherent + (2 * (Immediate + Branch));
 
     /// <summary>
     ///     <c>IRQ</c> up to the flag checks: <c>LDS</c>, <c>LDAA SOUND+2</c>, <c>LDX</c>, <c>STX XDECAY</c>, <c>LDX</c>,
@@ -157,8 +157,10 @@ public sealed class SoundBoard : ISoundBoard
     }
 
     /// <inheritdoc />
-    public bool IsPlaying() =>
-        _waitingSoundNumber != NoSoundNumber || _outputChanges is not null || _cyclesLeftInChange > 0;
+    public bool IsPlaying()
+    {
+        return _waitingSoundNumber != NoSoundNumber || _outputChanges is not null || _cyclesLeftInChange > 0;
+    }
 
     /// <summary>Runs the board on, until the next change of level or for <paramref name="maxCycles" />, whichever comes first.</summary>
     /// <param name="maxCycles">The most cycles to run; at least 1.</param>

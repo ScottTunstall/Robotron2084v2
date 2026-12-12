@@ -73,7 +73,7 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     /// <returns>-1 for left, 1 for right, and 0 for neither or for a binding that is not a stick.</returns>
     public int GetDirectionX()
     {
-        if (IsStick()) return Code / 3 - 1;
+        if (IsStick()) return (Code / 3) - 1;
 
         return 0;
     }
@@ -82,7 +82,7 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     /// <returns>-1 for up, 1 for down, and 0 for neither or for a binding that is not a stick.</returns>
     public int GetDirectionY()
     {
-        if (IsStick()) return Code % 3 - 1;
+        if (IsStick()) return (Code % 3) - 1;
 
         return 0;
     }
@@ -209,7 +209,7 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
 
     private static int GetDirectionCode(int dx, int dy)
     {
-        return (dx + 1) * 3 + dy + 1;
+        return ((dx + 1) * 3) + dy + 1;
     }
 
     private static string GetDirectionName(int code)

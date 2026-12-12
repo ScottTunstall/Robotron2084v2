@@ -32,7 +32,7 @@ internal static class ScreamSound
     ///     <c>BNE</c>; then <c>LDAA</c>, <c>STAA</c> to start the first tone.
     /// </summary>
     private const int ClearTableCycles =
-        WordImmediate + 2 * Tones * (ModifyIndexed + IndexStep + WordImmediate + Branch) + Immediate + StoreDirect;
+        WordImmediate + (2 * Tones * (ModifyIndexed + IndexStep + WordImmediate + Branch)) + Immediate + StoreDirect;
 
     /// <summary>Counting a level, after the store: <c>INC TEMPB</c>, <c>BNE</c>.</summary>
     private const int CountLevelCycles = ModifyExtended + Branch;

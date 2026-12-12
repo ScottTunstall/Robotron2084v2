@@ -144,11 +144,13 @@ public sealed class WaveClearState : IClosableGameState
         }
     }
 
-    private bool ShouldPlayInterlude() =>
-        InterludeEnabled &&
+    private bool ShouldPlayInterlude()
+    {
+        return InterludeEnabled &&
         !_isAttractMode &&
         _gameSession.GameSettings.GameStyle == GameStyle.Extended &&
         _gameSession.GetCurrent().Wave == 4;
+    }
 
     /// <summary>One pass of the ROM's palette task: pick the ramp once, then slide its window.</summary>
     private void AdvancePalette()

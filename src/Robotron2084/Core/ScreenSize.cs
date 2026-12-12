@@ -97,8 +97,8 @@ public static class ScreenSize
     /// </remarks>
     public static int ToColumnAndRowDistance(IntVector2 from, IntVector2 to)
     {
-        return Math.Abs(to.X - from.X) / ToPortPixelsFromColumns(1) +
-               Math.Abs(to.Y - from.Y) / ToPortPixelsFromArcadePixels(1);
+        return (Math.Abs(to.X - from.X) / ToPortPixelsFromColumns(1)) +
+               (Math.Abs(to.Y - from.Y) / ToPortPixelsFromArcadePixels(1));
     }
 
     /// <summary>Converts a length in arcade pixels to port pixels.</summary>

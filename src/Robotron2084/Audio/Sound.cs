@@ -93,7 +93,10 @@ public static class Sound
     }
 
     /// <summary>True while the last sound sent is still playing (see <see cref="IAudioSink.IsPlaying" />).</summary>
-    public static bool IsPlaying() => _soundEngine?.IsBoardPlaying() ?? false;
+    public static bool IsPlaying()
+    {
+        return _soundEngine?.IsBoardPlaying() ?? false;
+    }
 
     /// <summary>True while the transporter is still sending its sound to the board.</summary>
     /// <returns>True from <see cref="PlayTransporter" /> until its last send, or until <see cref="StopTransporter" />.</returns>
@@ -106,7 +109,10 @@ public static class Sound
     ///     True while the wave-end music is still playing: from <see cref="PlayWaveEnd" /> until it has played out, which is
     ///     into the start of the next wave, or until a more important sound cuts it off.
     /// </summary>
-    public static bool IsWaveEndMusicPlaying() => _soundEngine?.IsVoiceHeld() ?? false;
+    public static bool IsWaveEndMusicPlaying()
+    {
+        return _soundEngine?.IsVoiceHeld() ?? false;
+    }
 
     /// <summary>Asks for a sound that is heard in the middle, between both speakers.</summary>
     /// <param name="sequence">The sound's table.</param>

@@ -58,7 +58,7 @@ internal sealed class SingSound
     private const int LoudnessBeforeWriteCycles = Inherent + Direct;
 
     /// <summary><c>MOVE</c>: six <c>LDAA</c>/<c>STAA</c> pairs and <c>RTS</c>.</summary>
-    private const int MoveCycles = 6 * (Indexed + StoreDirect) + Return;
+    private const int MoveCycles = (6 * (Indexed + StoreDirect)) + Return;
 
     private const int PitchAfterWriteCycles = StoreDirect + Direct + Direct + Direct + Direct + Branch;
 
@@ -81,7 +81,7 @@ internal sealed class SingSound
     ///     Before the second write: <c>COMA</c>, <c>LDAB FREQ$</c>, <c>BRA *+2</c> and two <c>INX</c>/<c>DEX</c> pairs
     ///     ("SYNC, 20 CYCLES").
     /// </summary>
-    private const int SecondHalfCycles = Inherent + Direct + Branch + 4 * IndexStep;
+    private const int SecondHalfCycles = Inherent + Direct + Branch + (4 * IndexStep);
 
     /// <summary>The bit that makes a byte negative to the processor.</summary>
     private const byte SignBit = 0x80;
@@ -279,7 +279,7 @@ internal sealed class SingSound
         for (var squirt = 0; squirt < SquirtCount; squirt++)
         {
             var low = _boardMemory.RandomLow;
-            _boardOutput.Wait(Direct + Inherent + Direct + Immediate + StoreDirect + SquirtShift * Inherent + Immediate +
+            _boardOutput.Wait(Direct + Inherent + Direct + Immediate + StoreDirect + (SquirtShift * Inherent) + Immediate +
                          StoreDirect + CallShort);
             low = (byte)((low << 1) + low + RandomAdd);
             _boardMemory.SetRandom(_boardMemory.RandomHigh, low);

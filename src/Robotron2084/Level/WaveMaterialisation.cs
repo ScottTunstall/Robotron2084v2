@@ -303,8 +303,8 @@ public sealed class WaveMaterialisation
     /// </remarks>
     internal static Func<int, int> GetCentreColumnFinder(Rectangle robotBounds, Rectangle playfieldBounds)
     {
-        var arcadeColumn = ArcadeLeftColumn + (robotBounds.X - playfieldBounds.X) *
-            (ArcadeRightColumn - ArcadeLeftColumn) / playfieldBounds.Width;
+        var arcadeColumn = ArcadeLeftColumn + ((robotBounds.X - playfieldBounds.X) *
+            (ArcadeRightColumn - ArcadeLeftColumn) / playfieldBounds.Width);
         var arcadePixel = Math.Min(arcadeColumn * ScreenSize.ArcadePixelsPerByte, LargestByte);
         return spritePixelColumns =>
             ((spritePixelColumns / ScreenSize.ArcadePixelsPerByte * arcadePixel) >> ScreenSize.SubpixelBits) *
@@ -334,8 +334,8 @@ public sealed class WaveMaterialisation
     /// </remarks>
     internal static Func<int, int> GetCentreRowFinder(Rectangle robotBounds, Rectangle playfieldBounds)
     {
-        var arcadeRow = ArcadeTopRow + (robotBounds.Y - playfieldBounds.Y) * (ArcadeBottomRow - ArcadeTopRow) /
-            playfieldBounds.Height;
+        var arcadeRow = ArcadeTopRow + ((robotBounds.Y - playfieldBounds.Y) * (ArcadeBottomRow - ArcadeTopRow) /
+            playfieldBounds.Height);
         return spriteRows => (spriteRows * arcadeRow) >> ScreenSize.SubpixelBits;
     }
 

@@ -100,8 +100,8 @@ public sealed class WallDoors
 
         var spacing = gruntLength + WallDoorTuning.GruntGapPixels;
         var lanes = GetLaneCount(door);
-        var offsetFromMiddle = (2 * lane - (lanes - 1)) * spacing / 2;
-        var alongTheWall = door.Centre + offsetFromMiddle - gruntLength / 2;
+        var offsetFromMiddle = ((2 * lane) - (lanes - 1)) * spacing / 2;
+        var alongTheWall = door.Centre + offsetFromMiddle - (gruntLength / 2);
 
         var gruntDepth = gruntWidth;
         if (isInTopOrBottomWall) gruntDepth = gruntHeight;
@@ -132,8 +132,8 @@ public sealed class WallDoors
             wallLength = _playfieldBounds.Width;
         }
 
-        var firstCentre = wallStart + margin + gapLength / 2;
-        var centreRange = wallLength - 2 * margin - gapLength + 1;
+        var firstCentre = wallStart + margin + (gapLength / 2);
+        var centreRange = wallLength - (2 * margin) - gapLength + 1;
         return firstCentre + _random.Next(centreRange);
     }
 

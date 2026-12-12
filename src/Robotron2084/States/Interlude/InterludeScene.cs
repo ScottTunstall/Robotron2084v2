@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
-using Robotron2084.Core.Models;
 using Robotron2084.Entities.Models;
 using Robotron2084.Graphics;
 
@@ -21,6 +20,9 @@ internal sealed class InterludeScene
     private readonly InterludeSprite[] _players;
     private readonly InterludeSpriteFactory _spriteFactory;
 
+    /// <summary>
+    /// 
+    /// </summary>
     /// <param name="spriteFactory">Makes the figures.</param>
     /// <param name="playerCount">How many players give chase.</param>
     /// <param name="createPacer">Makes the pacer, given how far the flight and the chase travel.</param>

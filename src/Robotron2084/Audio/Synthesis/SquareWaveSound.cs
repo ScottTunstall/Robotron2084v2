@@ -45,15 +45,15 @@ internal sealed class SquareWaveSound
     ///     <c>LDX #VVECT</c>, <c>JSR ADDX</c>), then copy all nine bytes (<c>LDAB</c>, <c>JMP TRANS</c>).
     /// </summary>
     private const int LoadCycles =
-        Inherent + 3 * Inherent + Inherent + WordImmediate + WordStoreDirect + WordImmediate +
+        Inherent + (3 * Inherent) + Inherent + WordImmediate + WordStoreDirect + WordImmediate +
         SubroutineCycles.CallAddToIndex
-        + Immediate + JumpExtended + SubroutineCycles.Transfer + VectorBytes * SubroutineCycles.TransferPerByte;
+        + Immediate + JumpExtended + SubroutineCycles.Transfer + (VectorBytes * SubroutineCycles.TransferPerByte);
 
     /// <summary><c>VSWEEP</c> reading the port: <c>LDAA SOUND</c>, <c>BMI</c>.</summary>
     private const int ReadPortCycles = Extended + Branch;
 
     /// <summary><c>VAR0</c> starting both counts: <c>LDAA</c>, <c>STAA</c>, <c>LDAA</c>, <c>STAA</c>.</summary>
-    private const int StartCountsCycles = 2 * Direct + 2 * StoreDirect;
+    private const int StartCountsCycles = (2 * Direct) + (2 * StoreDirect);
 
     /// <summary>The part of a count that runs before the sweep check can leave the loop: <c>DEX</c>, <c>BEQ</c>.</summary>
     private const int SweepCheckCycles = IndexStep + Branch;

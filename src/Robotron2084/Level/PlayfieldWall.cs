@@ -90,8 +90,8 @@ public sealed class PlayfieldWall
         return new Rectangle(
             _playfieldBounds.X - Thickness,
             _playfieldBounds.Y - Thickness,
-            _playfieldBounds.Width + 2 * Thickness,
-            _playfieldBounds.Height + 2 * Thickness);
+            _playfieldBounds.Width + (2 * Thickness),
+            _playfieldBounds.Height + (2 * Thickness));
     }
 
     /// <summary>Gets the rectangles of the wall itself: each of the four strips, cut where a door is.</summary>

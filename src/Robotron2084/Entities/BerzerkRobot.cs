@@ -245,7 +245,6 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     }
 
     /// <summary>Works out which animation frame of a walk to show.</summary>
-    /// <param name="textureSet">The textures the frames come from.</param>
     /// <param name="walkSequence">The way the robot is walking.</param>
     /// <param name="animationStep">How many steps the robot has taken.</param>
     /// <returns>The place of the animation frame in that walk's set.</returns>

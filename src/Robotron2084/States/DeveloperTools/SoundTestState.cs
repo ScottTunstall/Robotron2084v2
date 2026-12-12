@@ -175,7 +175,10 @@ public sealed class SoundTestState : IGameState
     }
 
     /// <summary>The entry the page is on.</summary>
-    internal SoundTestEntry GetCurrentSoundTestEntry() => Entries[_index];
+    internal SoundTestEntry GetCurrentSoundTestEntry()
+    {
+        return Entries[_index];
+    }
 
     /// <summary>Starts an entry: sends its sound number, or starts the transporter when it has none.</summary>
     /// <param name="soundTestEntry">The entry.</param>
@@ -217,7 +220,7 @@ public sealed class SoundTestState : IGameState
     private void MoveTo(int index)
     {
         var count = Entries.Count;
-        _index = (index % count + count) % count;
+        _index = ((index % count) + count) % count;
         StartSound();
     }
 

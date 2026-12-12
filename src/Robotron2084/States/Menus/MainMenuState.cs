@@ -177,7 +177,7 @@ public sealed class MainMenuState : IClosableGameState
 
         var labelColumn = GetLabelColumn();
         var menuLeft = labelColumn - CursorGap;
-        var lastLineRow = FirstLineRow + (Lines.Length - 1) * LineStep;
+        var lastLineRow = FirstLineRow + ((Lines.Length - 1) * LineStep);
         DrawShade(spriteBatch, menuLeft, ScreenSize.Width - menuLeft, FirstLineRow, lastLineRow);
 
         var selectLineLeft = GetCentredSmallTextColumn(SelectLine);
@@ -186,7 +186,7 @@ public sealed class MainMenuState : IClosableGameState
         var valueColumn = labelColumn + GetWidestLabelWidth() + ValueGap;
         for (var index = 0; index < Lines.Length; index++)
         {
-            var y = FirstLineRow + index * LineStep;
+            var y = FirstLineRow + (index * LineStep);
             var paletteIndex = TextPaletteIndex;
             if (index == Line)
             {
@@ -369,8 +369,8 @@ public sealed class MainMenuState : IClosableGameState
     private void DrawShade(SpriteBatch spriteBatch, int left, int right, int firstRow, int lastRow)
     {
         var textHeight = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.FontSmallTextures[0].Height);
-        var bounds = new Rectangle(left - ShadePadding, firstRow - ShadePadding, right - left + 2 * ShadePadding,
-            lastRow - firstRow + textHeight + 2 * ShadePadding);
+        var bounds = new Rectangle(left - ShadePadding, firstRow - ShadePadding, right - left + (2 * ShadePadding),
+            lastRow - firstRow + textHeight + (2 * ShadePadding));
         _textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, bounds, Color.Black * ShadeOpacity);
     }
 

@@ -31,7 +31,7 @@ internal static class WhistleSound
     ///     <c>LDAA ,X</c>.
     /// </summary>
     private const int BeforeWriteCycles =
-        Immediate + WaitCounts * (Inherent + Branch) + Direct + Direct + StoreDirect + PlaceShift * Inherent +
+        Immediate + (WaitCounts * (Inherent + Branch)) + Direct + Direct + StoreDirect + (PlaceShift * Inherent) +
         Immediate + StoreDirect + WordDirect + Indexed;
 
     /// <summary>The speed the phase advances by at the start (<c>LDA #$80</c>, <c>STAA FREQZ</c>).</summary>

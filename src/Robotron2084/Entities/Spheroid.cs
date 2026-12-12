@@ -373,7 +373,7 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
     private static int GetClampedAndDampedVelocity(int velocitySubpixels, int limitSubpixels)
     {
         velocitySubpixels = Math.Clamp(velocitySubpixels, -limitSubpixels, limitSubpixels);
-        return velocitySubpixels + ((-DampingPer256 * velocitySubpixels - DampingBias) >> ScreenSize.SubpixelBits);
+        return velocitySubpixels + (((-DampingPer256 * velocitySubpixels) - DampingBias) >> ScreenSize.SubpixelBits);
     }
 
     /// <summary>

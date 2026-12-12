@@ -188,7 +188,7 @@ public sealed class LargeTitleLetterAppear
 
     private Rectangle GetLetterBounds(LetterSpan letter)
     {
-        return new Rectangle(_bounds.X + letter.Start * ScreenSize.PortPixelsPerArcadePixel, _bounds.Y,
+        return new Rectangle(_bounds.X + (letter.Start * ScreenSize.PortPixelsPerArcadePixel), _bounds.Y,
             letter.Width * ScreenSize.PortPixelsPerArcadePixel, _bounds.Height);
     }
 }

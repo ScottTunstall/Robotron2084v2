@@ -78,7 +78,7 @@ internal sealed class FilteredNoise
     ///     <c>STAB</c>, <c>STAA</c>, <c>BNE</c>.
     /// </summary>
     private const int ShrinkCycles =
-        Direct + Branch + Direct + Direct + ShrinkShift * 2 * Inherent + Inherent + Inherent + Immediate
+        Direct + Branch + Direct + Direct + (ShrinkShift * 2 * Inherent) + Inherent + Inherent + Immediate
         + Direct + Direct + StoreDirect + StoreDirect + Branch;
 
     /// <summary>
@@ -236,7 +236,7 @@ internal sealed class FilteredNoise
         foreach (var change in RandomStep.Run(_boardMemory, _boardOutput, _level, RandomStep.MixLevelCycles)) yield return change;
 
         var slopeCycles = ChooseSlopeCycles;
-        if (!_noiseParams.IsDistorted) slopeCycles = ChooseSlopeCycles - 2 * Direct;
+        if (!_noiseParams.IsDistorted) slopeCycles = ChooseSlopeCycles - (2 * Direct);
 
         _boardOutput.Wait(slopeCycles);
         var slopeHigh = ChooseSlopeHigh();
@@ -259,7 +259,7 @@ internal sealed class FilteredNoise
             position = next;
             _level = (byte)(position >> ByteBits);
             _boardOutput.Wait(CheckTargetCycles);
-            if (isFalling != _level > _boardMemory.RandomLow)
+            if (isFalling != (_level > _boardMemory.RandomLow))
             {
                 if (!isFalling) _boardOutput.Wait(Branch);
 

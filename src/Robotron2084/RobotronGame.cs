@@ -82,7 +82,7 @@ public sealed class RobotronGame : Game
 
         // One tick, rounded to the nearest TimeSpan tick. This is exactly MonoGame's own default for 60 a second.
         TargetElapsedTime = TimeSpan.FromTicks(
-            (TimeSpan.TicksPerSecond + ArcadeClock.PortTicksPerSecond / 2) / ArcadeClock.PortTicksPerSecond);
+            (TimeSpan.TicksPerSecond + (ArcadeClock.PortTicksPerSecond / 2)) / ArcadeClock.PortTicksPerSecond);
     }
 
     protected override void Draw(GameTime gameTime)

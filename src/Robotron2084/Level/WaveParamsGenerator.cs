@@ -90,7 +90,7 @@ public sealed class WaveParamsGenerator
 
         try
         {
-            List<CustomWaveTableRow> rows = new();
+            List<CustomWaveTableRow> rows = [];
             foreach (var rawLine in File.ReadAllLines(path))
             {
                 if (!TryParseRow(rawLine.Trim(),

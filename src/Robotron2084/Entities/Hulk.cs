@@ -484,7 +484,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
         if (_isMovingHorizontally) stepArcadePixels = GetSidewaysStepArcadePixels(_walkCycleIndex);
 
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
-        var next = _position + Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels);
+        var next = _position + (Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels));
         if (playField.HitsWall(new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
         {
             // The step would go into the wall, so the hulk stays where it is and picks a new direction.

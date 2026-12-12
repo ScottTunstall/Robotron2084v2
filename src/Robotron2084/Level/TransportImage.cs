@@ -84,7 +84,7 @@ public sealed class TransportImage
     /// <returns><see cref="PixelOff" />, <see cref="PixelOwnColour" />, or a palette number from 0 to 15 for a sparkle.</returns>
     public int GetPixel(int x, int y)
     {
-        return _pixelStates[y * Width + x];
+        return _pixelStates[(y * Width) + x];
     }
 
     /// <summary>Says whether the sequence has run out: nothing more will change.</summary>
@@ -125,11 +125,11 @@ public sealed class TransportImage
         var bytesInPicture = Width / 2 * Height;
         var column = byteIndex / Height;
         var isLeftPixel = half == 0xF0;
-        var x = column * 2 + 1;
+        var x = (column * 2) + 1;
         if (isLeftPixel) x = column * 2;
 
         var y = byteIndex % Height;
-        pixel = y * Width + x;
+        pixel = (y * Width) + x;
         return byteIndex < bytesInPicture;
     }
 

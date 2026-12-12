@@ -216,7 +216,7 @@ public sealed class Gorf : IExplodable, IRemovable
     /// <returns>The height, in port pixels.</returns>
     internal static int GetHopRisePixels(int stepsTaken)
     {
-        var stepInHop = (stepsTaken - 1) % GorfTuning.HopSteps + 1;
+        var stepInHop = ((stepsTaken - 1) % GorfTuning.HopSteps) + 1;
         return GorfPath.GetHopHeight(stepInHop, GorfTuning.HopSteps, HopPixels);
     }
 
@@ -234,7 +234,7 @@ public sealed class Gorf : IExplodable, IRemovable
     private void ActOnBeat(PlayField playField)
     {
         _stepCount++;
-        _position = new IntVector2(_position.X + _directionSignX * StepPixels, _groundY - GetHopRisePixels(_stepCount));
+        _position = new IntVector2(_position.X + (_directionSignX * StepPixels), _groundY - GetHopRisePixels(_stepCount));
 
         while (_dropSteps.Count > 0 && _stepCount >= _dropSteps.Peek())
         {
@@ -284,13 +284,13 @@ public sealed class Gorf : IExplodable, IRemovable
         var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
         var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
         var spacing = gruntWidth + GorfTuning.DropGapPixels;
-        var centreX = _position.X + (CollisionSize.Width - gruntWidth) / 2;
-        var bodyY = _position.Y + (CollisionSize.Height - gruntHeight) / 2;
+        var centreX = _position.X + ((CollisionSize.Width - gruntWidth) / 2);
+        var bodyY = _position.Y + ((CollisionSize.Height - gruntHeight) / 2);
         var groundY = _groundY + CollisionSize.Height - gruntHeight;
 
         for (var index = 0; index < count; index++)
         {
-            var sideways = (2 * index - (count - 1)) * spacing / 2;
+            var sideways = ((2 * index) - (count - 1)) * spacing / 2;
             playField.SpawnGrunt(new IntVector2(centreX + sideways, bodyY), new IntVector2(centreX + sideways, groundY));
         }
     }
@@ -305,9 +305,9 @@ public sealed class Gorf : IExplodable, IRemovable
         var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
         var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
         var spacing = gruntWidth + GorfTuning.DropGapPixels;
-        var rowWidth = gruntWidth + (count - 1) * spacing;
-        var left = _position.X + (CollisionSize.Width - rowWidth) / 2;
-        var top = _position.Y + (CollisionSize.Height - gruntHeight) / 2;
+        var rowWidth = gruntWidth + ((count - 1) * spacing);
+        var left = _position.X + ((CollisionSize.Width - rowWidth) / 2);
+        var top = _position.Y + ((CollisionSize.Height - gruntHeight) / 2);
         var bottom = _groundY + CollisionSize.Height;
         return new Rectangle(left, top, rowWidth, Math.Max(gruntHeight, bottom - top));
     }
