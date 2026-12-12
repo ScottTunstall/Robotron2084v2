@@ -30,6 +30,12 @@ public sealed class PlayerList : EntityList<Player>
         return [.. this.Where(player => player.IsAlive() && player.IsInvincible())];
     }
 
+    /// <summary>Lists the players a brain is holding to turn into a prog (port only, notes §158).</summary>
+    public PlayerList GetPlayersBeingReprogrammed()
+    {
+        return [.. this.Where(player => player.IsBeingReprogrammed)];
+    }
+
     /// <summary>Lists the players who have begun to die.</summary>
     public PlayerList GetDyingPlayers()
     {

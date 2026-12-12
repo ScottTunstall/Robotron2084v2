@@ -13,6 +13,13 @@ public sealed class BrainList : EntityList<Brain>
         return [.. this.Where(brain => !brain.IsAlive() && brain.IsReprogramming())];
     }
 
+    /// <summary>Finds the brain holding a family member or player, or null when none is.</summary>
+    /// <param name="victim">The family member or player.</param>
+    internal Brain? FindHolding(IBrainVictim victim)
+    {
+        return this.FirstOrDefault(brain => brain.GetVictim() == victim);
+    }
+
     /// <summary>
     ///     Finds each brain that was shot while it was reprogramming a family member. The family member is lost, no prog
     ///     appears, and a skull is left where they stood.
