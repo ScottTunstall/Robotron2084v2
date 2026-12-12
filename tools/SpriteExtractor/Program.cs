@@ -5,8 +5,7 @@
 // HIGH nibble = LEFT pixel, LOW nibble = RIGHT pixel.
 // Each nibble is a 0-15 palette index.
 //
-// Blit modes (arcade blitter, author 2026-09-13 round 6: "make the sprites
-// transparent where they should be"): palette index 0 is the blitter's
+// Blit modes (arcade blitter): palette index 0 is the blitter's
 // TRANSPARENT pixel for most sprites (a 0-nibble does not draw, so sprites
 // no longer paint black boxes over the wall and each other). A few sprites
 // are SOLID blits (every nibble draws, 0 = black) — the arcade uses this
@@ -28,15 +27,15 @@
 // NAME is a name from docs/technical/robotronsprites.txt (e.g. "familydeath"),
 // case-insensitive; prints the ASCII preview + PNG path for validation.
 //
-// Pass A (primary): the DEFINITIVE sprite source (author directive) is
+// Pass A (primary): the DEFINITIVE sprite source is
 //   C:\Users\scott\source\repos\WmsGfxSpriteEditor\WmsGfxSpriteEditor.Roms.Robotron2084\
 //   Shared\Sprites\RobotronBlueLabelSpriteRepository.cs
 // (_sprites.Add(new(id, name, offset, widthInBytes, height, BitsPerPixel));
 //  id and BitsPerPixel ignored — bpp is always 4). docs/technical/robotronsprites.txt
-// is a committed mirror verified byte-identical to it (2026-09-06, 215
+// is a committed mirror verified byte-identical to it (215
 // entries: name, DECIMAL offset into the 64K ROM, width bytes, height px).
 // Data is read straight from ref/rom/robotron64k.bin (byte-level authority).
-// Do NOT scan/reverse-engineer the ROM for sprite locations (author directive).
+// Do NOT scan/reverse-engineer the ROM for sprite locations.
 //
 // Pass B (fallback): original 6809 source listings (ref/original-source/*.ASM)
 // for sprites Riddle's list does not cover. A frame is only emitted when its
@@ -187,7 +186,7 @@ internal static class Program
             _map.AppendLine("24-bit colour PNGs at 1:1 arcade pixel size (4 bits/pixel; high nibble = left pixel).");
             _map.AppendLine("Palette per WmsGfxSpriteEditor RobotronPaletteService (seanriddle.com ripper conversion).");
             _map.AppendLine();
-            _map.AppendLine("- **Pass A**: offsets from the definitive sprite source (author directive) —");
+            _map.AppendLine("- **Pass A**: offsets from the definitive sprite source —");
             _map.AppendLine("  `WmsGfxSpriteEditor.../Shared/Sprites/RobotronBlueLabelSpriteRepository.cs`");
             _map.AppendLine("  (215 entries); `docs/technical/robotronsprites.txt` is a committed mirror verified identical.");
             _map.AppendLine("  Offsets are decimal into `ref/rom/robotron64k.bin`; width in bytes, height in px.");
@@ -373,7 +372,7 @@ internal static class Program
 
     static readonly (string Name, int Off, int W, int H, byte[]? Inline)[] Extras =
         {
-            // Tank shell — author-confirmed 2026-09-12: raw pixel data at $4FF2,
+            // Tank shell — raw pixel data at $4FF2,
             // 7 bytes wide x 16 rows = 14x16 px (notes §11.5). The sprite metadata
             // lives elsewhere and points here; we only need the pixels.
             // Tank shell — offset confirmed by the author's own sprite repository
@@ -399,7 +398,7 @@ internal static class Program
             // SOLID blit. The pre-R5 source's bytes are NOT verbatim in the R5
             // ROM (R5 re-drew the sprite; a byte search for the PGXD pattern
             // finds nothing), and locating R5's replacement would mean
-            // reverse-engineering sprite pointers (author directive: don't).
+            // reverse-engineering sprite pointers, which is not done.
             // We keep the original source's burst as the port's phony burst —
             // same shape/size, correct blit mode.
             //
@@ -407,8 +406,7 @@ internal static class Program
             // first version of this array mis-transcribed the middle rows as
             // EIGHT bytes (it split `FDB $AA00,$0000,$0AA0` into four 16-bit
             // values), so the writer — which reads `w` = 6 bytes per row — walked
-            // a misaligned stream: the PNG decoded to noise, and the author saw
-            // it as the prog's "explosion effect looks weird" (2026-09-17).
+            // a misaligned stream, and the PNG decoded to noise.
             ("ProgBurst", 0, 6, 16, new byte[]
             {
                 0xAA,0xAA, 0xAA,0xAA, 0xAA,0xA0, // $AAAA,$AAAA,$AAA0
