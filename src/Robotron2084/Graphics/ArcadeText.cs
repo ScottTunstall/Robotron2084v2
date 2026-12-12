@@ -67,8 +67,7 @@ public sealed class ArcadeText
     ///     Draws a string in the arcade's LARGE font (the score digits, the title
     ///     screen's "ROBOTRON 2084" / "SAVE THE LAST HUMAN FAMILY", notes §94.1) in
     ///     one palette index, returning the X after the last glyph. Glyphs advance
-    ///     their width + 1 (the ROM's large-font advance, the same rule the score
-    ///     uses — <c>HudScoreDigitAdvancePixels</c>); a space advances the same as
+    ///     their width plus <c>HudSmallFontGlyphGapPixels</c>; a space advances the same as
     ///     the small font's blank; an unknown character is skipped.
     /// </summary>
     public int DrawLargeFontText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
@@ -207,7 +206,31 @@ public sealed class ArcadeText
     /// </summary>
     public int MeasureSmallText(string text)
     {
-        return MeasureText(_fontSmallTextures, text);
+        var width = 0;
+        foreach (var character in text) width += GetSmallFontAdvance(character);
+
+        return width;
+    }
+
+    /// <summary>
+    ///     Gets how far <see cref="DrawSmallFontText" /> moves on past a character, in arcade pixels: 2 for a space, a
+    ///     glyph's width plus the gap for a small-font glyph or for the large-font glyph drawn in place of a character the
+    ///     small font lacks, and 0 for an unknown character.
+    /// </summary>
+    /// <param name="character">The character.</param>
+    /// <returns>The advance, in arcade pixels.</returns>
+    private int GetSmallFontAdvance(char character)
+    {
+        if (character == ' ') return HudLayout.HudSmallFontSpaceAdvancePixels;
+
+        var index = GetGlyphIndex(character);
+        if (index >= 0 && index < _fontSmallTextures.Length)
+            return _fontSmallTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels;
+
+        if (index >= 0 && index < _fontLargeTextures.Length)
+            return _fontLargeTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels;
+
+        return 0;
     }
 
     private static int MeasureText(Texture2D[] glyphTextures, string text)

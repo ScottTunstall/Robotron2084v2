@@ -5,7 +5,7 @@ namespace Robotron2084.Graphics;
 ///     palette indices 10-15 are the colour-cycling palette indices (advanced by the six colour
 ///     processes, §4.12). In the arcade, a blit whose blitter_mask colour is a
 ///     cycling palette index cycles with the live palette — so the port draws glyphs in
-///     those palette indices through the colour-cycle effect with marker-baked variants,
+///     those palette indices through the colour-cycle effect,
 ///     while static palette indices (0-9) are plain tints.
 /// </summary>
 public static class FontPaletteIndices

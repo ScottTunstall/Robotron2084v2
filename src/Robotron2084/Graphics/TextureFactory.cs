@@ -6,10 +6,10 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Graphics;
 
 /// <summary>
-///     Builds every sprite at runtime as a pixel-array <see cref="Texture2D" /> —
-///     no Content pipeline assets needed. Entity silhouettes are
+///     Builds the sprites that are made at runtime as pixel-array <see cref="Texture2D" />s; <see cref="TextureSet" />
+///     loads most of the others from the content pipeline. Entity silhouettes are
 ///     authored fresh for this project (simple symmetric shapes on
-///     a transparent background, in the spec's colour per entity); the four
+///     a transparent background, in the colour set for each entity); the four
 ///     player laser sprites come from the ROM (R5 $35BE-$35DC) and are built at arcade-pixel
 ///     dimensions. Entity patterns are authored on a fixed
 ///     <see cref="DesignSize" />×<see cref="DesignSize" /> design canvas and

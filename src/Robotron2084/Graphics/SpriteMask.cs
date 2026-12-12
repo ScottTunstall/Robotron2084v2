@@ -98,7 +98,10 @@ public sealed class SpriteMask
         return x >= 0 && y >= 0 && x < Width && y < Height && _opaquePixels[y * Width + x];
     }
 
-    /// <summary>The screen pixels both drawn rectangles cover, or an empty rectangle when they miss.</summary>
+    /// <summary>
+    ///     Gets the left, top, right and bottom edges of the screen pixels both drawn rectangles cover. When they miss,
+    ///     left is not less than right, or top is not less than bottom.
+    /// </summary>
     private static (int Left, int Top, int Right, int Bottom) GetSharedScreenEdges(Rectangle a, Rectangle b)
     {
         return (Math.Max(a.Left, b.Left), Math.Max(a.Top, b.Top), Math.Min(a.Right, b.Right),
