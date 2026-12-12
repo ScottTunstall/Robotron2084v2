@@ -95,7 +95,7 @@ public sealed class PlayingStateSimultaneousTests
 
     private static PlayingState CreateState(GameSession gameSession, bool isStartOfTurn = false)
     {
-        return new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1), isStartOfTurn);
+        return new PlayingState(TestGameStateParams.Create(), gameSession, isStartOfTurn);
     }
 
     /// <summary>An input source whose skip-wave key the test presses and lets go.</summary>

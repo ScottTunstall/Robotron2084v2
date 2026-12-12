@@ -16,7 +16,7 @@ public sealed class PlayingStateChickenTests
     {
         var skipWaveInputSource = new SkipWaveInputSource();
         var gameSession = GameSession.CreateNewGame(skipWaveInputSource, 1);
-        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+        var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
         var gameStateManager = new GameStateManager(playingState);
         Assert.False(gameSession.GetCurrent().IsChicken);
 
@@ -36,7 +36,7 @@ public sealed class PlayingStateChickenTests
     {
         var skipWaveInputSource = new SkipWaveInputSource { IsSkipWaveHeld = true };
         var gameSession = GameSession.CreateNewGame(skipWaveInputSource, 1);
-        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+        var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
 
         playingState.Update(new Microsoft.Xna.Framework.GameTime(), new GameStateManager(playingState));
 

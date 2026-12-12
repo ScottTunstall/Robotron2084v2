@@ -51,10 +51,10 @@ public sealed class EnhancedInterludeStateTests
     [Fact]
     public void InterludeShowsTwoPlayerSpritesOnlyForSimultaneousMode()
     {
-        var onePlayer = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended, GameMode.OnePlayer), new Random(1));
-        var simultaneous = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended, GameMode.TwoPlayerSimultaneous), new Random(1));
+        var onePlayer = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended, GameMode.OnePlayer));
+        var simultaneous = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended, GameMode.TwoPlayerSimultaneous));
 
         Assert.Equal(1, onePlayer.PlayerSpriteCount);
         Assert.Equal(2, simultaneous.PlayerSpriteCount);
@@ -63,8 +63,8 @@ public sealed class EnhancedInterludeStateTests
     [Fact]
     public void PlayerIsDrawnAtDoubleSize()
     {
-        var interlude = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended), new Random(1));
+        var interlude = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended));
         var player = Assert.Single(interlude.PlayerSpriteBounds);
 
         Assert.Equal(ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.PlayerCollisionSize.Width) * 2,
@@ -76,8 +76,8 @@ public sealed class EnhancedInterludeStateTests
     [Fact]
     public void FamilyAndBrainsRunInOneRow_WithBrainsQueuedBehindTheFamily()
     {
-        var interlude = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended), new Random(1));
+        var interlude = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended));
         var field = PlayfieldLayout.GetInnerBounds();
         var rowY = field.Top + field.Height / 2;
         var family = interlude.FamilySpriteBounds;
@@ -93,8 +93,8 @@ public sealed class EnhancedInterludeStateTests
     [Fact]
     public void PlayerChasesBehindTheBrainQueue_WithoutOvertaking()
     {
-        var interlude = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended), new Random(1));
+        var interlude = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended));
         var stateManager = new GameStateManager(interlude);
 
         for (var tick = 0; tick < 1000 && !interlude.IsBrainChasePhase; tick++)
@@ -118,8 +118,8 @@ public sealed class EnhancedInterludeStateTests
     public void InterludeCompletesOnTheMusicDuration()
     {
         var duration = TimeSpan.FromSeconds(10);
-        var interlude = new EnhancedInterludeState(TestTextures.SharedTextureSet, null!,
-            CreateSession(GameStyle.Extended), new Random(1), duration);
+        var interlude = new EnhancedInterludeState(TestGameStateParams.Create(),
+            CreateSession(GameStyle.Extended), duration);
         var stateManager = new GameStateManager(interlude);
         var musicTicks = (int)(duration.TotalSeconds * Robotron2084.Core.ArcadeClock.PortTicksPerSecond);
 
@@ -149,7 +149,7 @@ public sealed class EnhancedInterludeStateTests
 
     private static GameStateManager StartWaveClear(GameSession gameSession)
     {
-        var waveClear = new WaveClearState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+        var waveClear = new WaveClearState(TestGameStateParams.Create(), gameSession);
         return new GameStateManager(waveClear);
     }
 

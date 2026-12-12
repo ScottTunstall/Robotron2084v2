@@ -14,7 +14,7 @@ public sealed class LaserSlotsTests
     [Fact]
     public void Fire_AfterDeactivation_ReusesTheFreedSlot()
     {
-        LaserSlots laserSlots = new(TestTextures.SharedTextureSet, NullGameEvents.Instance, new BoxContactTest());
+        LaserSlots laserSlots = new(TestEntityParams.Create(new Random(1)));
 
         for (var i = 0; i < LaserSlots.Capacity; i++)
             laserSlots.Fire(new IntVector2(100 + i * 20, 100), Direction8.Up);
@@ -30,7 +30,7 @@ public sealed class LaserSlotsTests
     [Fact]
     public void Fire_AllowsThreeLiveLasersThenHasNoFreeSlot()
     {
-        LaserSlots laserSlots = new(TestTextures.SharedTextureSet, NullGameEvents.Instance, new BoxContactTest());
+        LaserSlots laserSlots = new(TestEntityParams.Create(new Random(1)));
 
         laserSlots.Fire(new IntVector2(100, 100), Direction8.Up);
         laserSlots.Fire(new IntVector2(120, 100), Direction8.Up);
@@ -42,7 +42,7 @@ public sealed class LaserSlotsTests
     [Fact]
     public void GetHits_GivesTheFirstLivingRobotOfTheKindAskedFor_ForEachLaser()
     {
-        LaserSlots laserSlots = new(TestTextures.SharedTextureSet, NullGameEvents.Instance, new BoxContactTest());
+        LaserSlots laserSlots = new(TestEntityParams.Create(new Random(1)));
         IntVector2 spot = new(200, 200);
         var laser = laserSlots.FireAndGet(spot, Direction8.Up);
         var fieldEntities = new FieldEntities();

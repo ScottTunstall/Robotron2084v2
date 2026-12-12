@@ -232,7 +232,7 @@ public sealed class ProtectedPlayerTests
     {
         var gameSession = GameSession.CreateNewGame(new FakeInputSource(), 1);
 
-        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+        var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
 
         Assert.False(playingState.GetPlayField().Player.IsInvincible());
     }
@@ -244,7 +244,7 @@ public sealed class ProtectedPlayerTests
         var gameSession = GameSession.CreateNewGame(new FakeInputSource(), 1);
         gameSession.GetCurrent().SavedWaveParams = new WaveParams(1, GruntCount: 3);
 
-        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+        var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
 
         Assert.True(playingState.GetPlayField().Player.IsInvincible());
     }

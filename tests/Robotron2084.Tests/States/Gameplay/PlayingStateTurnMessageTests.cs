@@ -35,10 +35,8 @@ public sealed class PlayingStateTurnMessageTests
     private static PlayingState CreateState(int playerCount, bool isStartOfTurn)
     {
         return new PlayingState(
-            TestTextures.SharedTextureSet,
-            null!,
+            TestGameStateParams.Create(),
             GameSession.CreateNewGame(new FakeInputSource(), playerCount, new FakeInputSource()),
-            new Random(1),
             isStartOfTurn);
     }
 }

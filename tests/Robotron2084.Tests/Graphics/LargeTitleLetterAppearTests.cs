@@ -57,12 +57,13 @@ public sealed class LargeTitleLetterAppearTests
 
     private static LargeTitleLetterAppear CreateAppear(int letterCount)
     {
-        return new LargeTitleLetterAppear(
-            null!,
-            null!,
+        var textureSet = TestTextures.SharedTextureSet;
+        return new LargeTitleLetterAppear(new LargeTitleLetterAppearParams(
+            textureSet.LargeTitleLettersRimTexture,
+            textureSet.LargeTitleLettersCoreTexture,
             new Point(200, 29),
             [.. Enumerable.Range(0, letterCount).Select(index => new LetterSpan(index * 25, 20))],
-            new Point(0, 0));
+            new Point(0, 0)));
     }
 
     private static int Started(LargeTitleLetterAppear largeTitleLetterAppear, int ticks)

@@ -161,7 +161,7 @@ public sealed class EntityGameEventTests
     public void ALaserThatIsUsedUpAnnouncesItOnce()
     {
         var recording = new RecordingGameEvents();
-        var laser = new PlayerLaser(TestTextures.SharedTextureSet, recording, new BoxContactTest(), Spot, Direction8.Up);
+        var laser = new PlayerLaser(TestEntityParams.Create(new Random(1), recording), Spot, Direction8.Up);
 
         laser.Kill();
         laser.Kill();
