@@ -109,28 +109,28 @@ public sealed class TextureSet
     /// </param>
     public TextureSet(ITextureSource textureSource)
     {
-        PlayerAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Player_1", PlayerAnimationFrameCount));
-        Player2AnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Player_2", PlayerAnimationFrameCount));
-        GruntAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Grunt", GruntAnimationFrameCount));
-        GorfAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Gorf", 2));
-        BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_Idle", 6));
-        BerzerkRobotWalkRightAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_WalkRight", 2));
-        BerzerkRobotWalkLeftAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_WalkLeft", 2));
-        BerzerkRobotWalkUpAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_WalkUp", 3));
-        BerzerkRobotWalkDownAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/BerzerkRobot_WalkDown", 3));
-        HulkAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Hulk", HulkAnimationFrameCount));
-        SpheroidAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Spheroid", SpheroidAnimationFrameCount));
-        EnforcerAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Enforcer", EnforcerAnimationFrameCount));
+        PlayerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1", PlayerAnimationFrameCount));
+        Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
+        GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
+        GorfAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Gorf", 2));
+        BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_Idle", 6));
+        BerzerkRobotWalkRightAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkRight", 2));
+        BerzerkRobotWalkLeftAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkLeft", 2));
+        BerzerkRobotWalkUpAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkUp", 3));
+        BerzerkRobotWalkDownAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkDown", 3));
+        HulkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Hulk", HulkAnimationFrameCount));
+        SpheroidAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spheroid", SpheroidAnimationFrameCount));
+        EnforcerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Enforcer", EnforcerAnimationFrameCount));
         EnforcerTexture = EnforcerAnimationFrameTextures[0];
-        QuarkAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Quark", QuarkAnimationFrameCount));
-        TankAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Tank", TankAnimationFrameCount));
+        QuarkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Quark", QuarkAnimationFrameCount));
+        TankAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Tank", TankAnimationFrameCount));
 
         // ROM MTNKP1..4 (notes §53): the four birth animation frames. Each is a
         // different size, so the drawer reads each texture's own dimensions
         // rather than the tank's collision box.
-        TankGrowAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/TankGrow", TankTuning.GrowSteps));
-        ElectrodeAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Electrode", ElectrodeAnimationFrameCount));
-        SparkAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Spark", SparkAnimationFrameCount));
+        TankGrowAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/TankGrow", TankTuning.GrowSteps));
+        ElectrodeAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Electrode", ElectrodeAnimationFrameCount));
+        SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
         RescueBonusAnimationFrameTextures = textureSource.LoadAll(
         [
@@ -140,10 +140,10 @@ public sealed class TextureSet
             "Sprites/Score_4000",
             "Sprites/Score_5000"
         ]);
-        MikeyAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Mikey", WalkCycleAnimationFrameCount));
-        MommyAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Mommy", WalkCycleAnimationFrameCount));
-        DaddyAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Daddy", WalkCycleAnimationFrameCount));
-        BrainAnimationFrameTextures = textureSource.LoadAll(GetNumberedNames("Sprites/Brain", WalkCycleAnimationFrameCount));
+        MikeyAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Mikey", WalkCycleAnimationFrameCount));
+        MommyAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Mommy", WalkCycleAnimationFrameCount));
+        DaddyAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Daddy", WalkCycleAnimationFrameCount));
+        BrainAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Brain", WalkCycleAnimationFrameCount));
         ProgBurstTexture = textureSource.Load("Sprites/ProgBurst");
         LargeTitleLettersCoreTexture = textureSource.Load("Sprites/Title_LargeTitleLetters_Core");
         LargeTitleLettersRimTexture = textureSource.Load("Sprites/Title_LargeTitleLetters_Rim");
@@ -372,18 +372,20 @@ public sealed class TextureSet
     private static string[] GetGlyphNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) names[i] = $"{prefix}_{GlyphSuffixes[i]}";
+        for (var i = 0; i < count; i++) 
+            names[i] = $"{prefix}_{GlyphSuffixes[i]}";
 
         return names;
     }
 
-    /// <summary>The asset names of a numbered run, <c>{prefix}_1</c> … <c>{prefix}_{count}</c>.</summary>
-    /// <param name="prefix">The run's asset prefix.</param>
-    /// <param name="count">How many sprites the run holds.</param>
-    private static string[] GetNumberedNames(string prefix, int count)
+    /// <summary>The asset names of an animation's frames, <c>{prefix}_1</c> … <c>{prefix}_{count}</c>.</summary>
+    /// <param name="prefix">The animation's asset prefix.</param>
+    /// <param name="count">How many frames the animation has.</param>
+    private static string[] GetFrameNames(string prefix, int count)
     {
         var names = new string[count];
-        for (var i = 0; i < count; i++) names[i] = $"{prefix}_{i + 1}";
+        for (var i = 0; i < count; i++) 
+            names[i] = $"{prefix}_{i + 1}";
 
         return names;
     }
