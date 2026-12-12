@@ -20,6 +20,9 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
     /// <summary>How many ticks each line takes to speak.</summary>
     public int TicksPerLine { get; init; } = 3;
 
+    /// <summary>How many times the voice was told to stop.</summary>
+    public int StopCount { get; private set; }
+
     /// <inheritdoc />
     public bool IsSpeaking()
     {
@@ -35,9 +38,6 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
         SpokenVolumeShares.Add(volumeShare);
         _ticksLeft = TicksPerLine;
     }
-
-    /// <summary>How many times the voice was told to stop.</summary>
-    public int StopCount { get; private set; }
 
     /// <inheritdoc />
     public void Stop()
