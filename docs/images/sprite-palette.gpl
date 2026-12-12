@@ -1,0 +1,24 @@
+GIMP Palette
+Name: Robotron 2084
+Columns: 8
+# The colours the game's sprite PNGs use (src/Robotron2084/Content/Sprites).
+# Entries 0-9 are the arcade's fixed palette entries (RRS22.ASM CRTAB).
+# Entries 10-15 are the marker colours that stand for the colour-cycling entries;
+# the game swaps each for the entry's live colour when it draws (Content/Effects/ColourCycle.fx).
+# Each name gives the entry and the arcade colour byte.
+  0   0   0	Entry 0 $00
+240   0   0	Entry 1 $07
+240  64   0	Entry 2 $17
+240   0 240	Entry 3 $C7
+240  96   0	Entry 4 $1F
+240 240   0	Entry 5 $3F
+  0 240   0	Entry 6 $38
+  0   0 240	Entry 7 $C0
+144 144 160	Entry 8 $A4
+240 240 240	Entry 9 $FF
+144   0 240	Entry 10 cycling LF laser flash marker $C4
+144 208 240	Entry 11 cycling RGB marker $F4
+144  32 240	Entry 12 cycling DECAY marker $CC
+ 32   0 160	Entry 13 cycling LASER marker $81
+176   0  80	Entry 14 cycling BPR marker $45
+240 176   0	Entry 15 cycling RGOLD marker $2F
