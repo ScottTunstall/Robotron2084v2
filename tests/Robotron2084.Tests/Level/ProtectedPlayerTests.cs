@@ -1,0 +1,260 @@
+using Microsoft.Xna.Framework;
+using Robotron2084.Core;
+using Robotron2084.Core.Models;
+using Robotron2084.Entities;
+using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Models;
+using Robotron2084.Events;
+using Robotron2084.Level;
+using Robotron2084.Level.Models;
+using Robotron2084.Score;
+using Robotron2084.States.Gameplay;
+using Robotron2084.Tuning;
+using Xunit;
+
+namespace Robotron2084.Tests.Level;
+
+/// <summary>
+///     A player coming back from a death is protected for three seconds (port only). A robot or an electrode that touches them dies,
+///     apart from a hulk.
+/// </summary>
+public sealed class ProtectedPlayerTests
+{
+    private static readonly GameTime TickGameTime = new(TimeSpan.FromMilliseconds(16), TimeSpan.FromMilliseconds(16));
+
+    [Fact]
+    public void AGruntWalkingIntoAProtectedPlayer_Dies_AndIsScoredToThatPlayer()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var grunt = new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15);
+        playField.FieldEntities.Grunts.Add(grunt);
+
+        playField.Update(TickGameTime);
+
+        Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
+        Assert.Equal(ScoreValues.Grunt, playField.ScoreBoard.Score);
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void ABerzerkRobotWalkingIntoAProtectedPlayer_Dies()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var berzerkRobot = new BerzerkRobot(TestEntityParams.Create(new Random(1)), playField.Player.Position);
+        playField.FieldEntities.BerzerkRobots.Add(berzerkRobot);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(berzerkRobot.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void AnEnforcerTouchingAProtectedPlayer_Dies_AndIsScoredToThatPlayer()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var enforcer = new Enforcer(TestEntityParams.Create(new Random(1)), playField.Player.Position, 24);
+        playField.FieldEntities.Enforcers.Add(enforcer);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(enforcer.IsAlive());
+        Assert.Equal(ScoreValues.Enforcer, playField.ScoreBoard.Score);
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void AnElectrodeTouchingAProtectedPlayer_Dies_AndThePlayerLives()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, playField.Player.Position);
+        playField.FieldEntities.Electrodes.Add(electrode);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(electrode.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void ASpheroidTouchingAProtectedPlayer_Dies()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var spheroid = new Spheroid(TestEntityParams.Create(new Random(1)), playField.Player.Position, 10, 24);
+        playField.FieldEntities.Spheroids.Add(spheroid);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(spheroid.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void AQuarkTouchingAProtectedPlayer_Dies()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var quark = new Quark(TestEntityParams.Create(new Random(4)), playField.Player.Position, new QuarkWaveParams(10, 1));
+        playField.FieldEntities.Quarks.Add(quark);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(quark.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void ATankTouchingAProtectedPlayer_Dies()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var tank = new Tank(TestEntityParams.Create(new Random(1)), playField.Player.Position, 10, true);
+        playField.FieldEntities.Tanks.Add(tank);
+
+        playField.Update(TickGameTime);
+
+        Assert.False(tank.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+    }
+
+    [Fact]
+    public void EveryKindButTheHulkAndTheShots_DiesTouchingAProtectedPlayer()
+    {
+        RobotKind[] spared = [RobotKind.Hulk, RobotKind.Spark, RobotKind.TankShell, RobotKind.CruiseMissile];
+
+        foreach (var robot in RobotKinds.All) Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingProtectedPlayer);
+    }
+
+    [Fact]
+    public void AHulkWalkingIntoAProtectedPlayer_IsNotHarmed_AndNeitherIsThePlayer()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var hulk = new Hulk(TestEntityParams.Create(new Random(7)), playField.Player.Position, 8, static () => IntVector2.Zero);
+        playField.FieldEntities.Hulks.Add(hulk);
+
+        playField.Update(TickGameTime);
+
+        Assert.True(hulk.IsAlive());
+        Assert.True(playField.Player.IsAlive());
+        Assert.Equal(0, playField.ScoreBoard.Score);
+    }
+
+    [Fact]
+    public void TheProtectionLastsThreeSeconds_ThenAGruntKillsThePlayerAgain()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+
+        RunTicks(playField, PlayerTuning.PlayerInvincibilitySeconds * ArcadeClock.PortTicksPerSecond - 1);
+        Assert.True(playField.Player.IsInvincible());
+
+        playField.Update(TickGameTime);
+        Assert.False(playField.Player.IsInvincible());
+
+        var grunt = new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15);
+        playField.FieldEntities.Grunts.Add(grunt);
+        playField.Update(TickGameTime);
+
+        Assert.True(playField.Player.IsDying());
+        Assert.True(grunt.IsAlive());
+    }
+
+    [Fact]
+    public void AProtectedPlayer_Blinks_ShownThenHidden_FifteenTimesASecond()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+        var blinkTicks = PlayerTuning.InvincibilityFlickerVisibleTicks + PlayerTuning.InvincibilityFlickerHiddenTicks;
+
+        var hidden = new List<bool>();
+        for (var tick = 0; tick < blinkTicks * 3; tick++)
+        {
+            playField.Update(TickGameTime);
+            hidden.Add(playField.Player.IsHiddenByBlink());
+        }
+
+        Assert.Equal(ArcadeClock.PortTicksPerSecond / 15, blinkTicks);
+        Assert.Equal(blinkTicks * 3 / 2, hidden.Count(isHidden => isHidden));
+        for (var tick = blinkTicks; tick < hidden.Count; tick++) Assert.Equal(hidden[tick - blinkTicks], hidden[tick]);
+    }
+
+    [Fact]
+    public void TheBlinkingStops_JustWhenThePlayerCanBeKilledAgain()
+    {
+        var playField = CreateLiveField();
+        playField.Player.ProtectAfterDeath();
+
+        var lastHiddenTick = -1;
+        var tick = 0;
+        for (; playField.Player.IsInvincible(); tick++)
+        {
+            Assert.DoesNotContain(playField.Player, playField.GetPlayersThatCanBeHurt());
+            playField.Update(TickGameTime);
+            if (playField.Player.IsHiddenByBlink()) lastHiddenTick = tick;
+        }
+
+        // It blinked right up to the end of the protection, and never once it was over.
+        Assert.True(lastHiddenTick >= tick - 1 - PlayerTuning.InvincibilityFlickerVisibleTicks);
+        Assert.Contains(playField.Player, playField.GetPlayersThatCanBeHurt());
+        for (var after = 0; after < 30; after++)
+        {
+            playField.Update(TickGameTime);
+            Assert.False(playField.Player.IsHiddenByBlink());
+        }
+    }
+
+    [Fact]
+    public void TheProtectionOnlyCountsDownOnceThePlayerCanMove()
+    {
+        var playField = new PlayFieldBuilder().WithPlayerInvincible(false).Build();
+        playField.Player.ProtectAfterDeath();
+
+        RunTicks(playField, 30);
+        Assert.False(playField.IsLive());
+
+        playField.SkipWaveStart();
+        RunTicks(playField, PlayerTuning.PlayerInvincibilityTicks - 1);
+
+        Assert.True(playField.Player.IsInvincible());
+    }
+
+    [Fact]
+    public void AFreshWave_StartsUnprotected()
+    {
+        var gameSession = GameSession.CreateNewGame(new FakeInputSource(), 1);
+
+        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+
+        Assert.False(playingState.GetPlayField().Player.IsInvincible());
+    }
+
+    [Fact]
+    public void ALifeThatCarriesOnTheWaveThePlayerDiedOn_StartsProtected()
+    {
+        // A death leaves what was left of the wave on the player's slot, for their next life to carry on.
+        var gameSession = GameSession.CreateNewGame(new FakeInputSource(), 1);
+        gameSession.GetCurrent().SavedWaveParams = new WaveParams(1, GruntCount: 3);
+
+        var playingState = new PlayingState(TestTextures.SharedTextureSet, null!, gameSession, new Random(1));
+
+        Assert.True(playingState.GetPlayField().Player.IsInvincible());
+    }
+
+    private static PlayField CreateLiveField()
+    {
+        var playField = new PlayFieldBuilder().WithPlayerInvincible(false).Build();
+        playField.SkipWaveStart();
+        return playField;
+    }
+
+    private static void RunTicks(PlayField playField, int ticks)
+    {
+        for (var tick = 0; tick < ticks; tick++) playField.Update(TickGameTime);
+    }
+}

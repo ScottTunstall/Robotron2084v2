@@ -78,8 +78,13 @@ public sealed class PlayerControlsTests
         var controls = PlayerControls.CreateDefaults(1);
 
         Assert.Equal("UP", controls[InputAction.MoveUp].KeyBinding.GetDisplayName());
+        Assert.Equal("DOWN", controls[InputAction.MoveDown].KeyBinding.GetDisplayName());
+        Assert.Equal("LEFT", controls[InputAction.MoveLeft].KeyBinding.GetDisplayName());
+        Assert.Equal("RIGHT", controls[InputAction.MoveRight].KeyBinding.GetDisplayName());
         Assert.Equal("NUMPAD8", controls[InputAction.ShootUp].KeyBinding.GetDisplayName());
-        Assert.Equal("NUMPAD5", controls[InputAction.ShootDown].KeyBinding.GetDisplayName());
+        Assert.Equal("NUMPAD2", controls[InputAction.ShootDown].KeyBinding.GetDisplayName());
+        Assert.Equal("NUMPAD4", controls[InputAction.ShootLeft].KeyBinding.GetDisplayName());
+        Assert.Equal("NUMPAD6", controls[InputAction.ShootRight].KeyBinding.GetDisplayName());
     }
 
     [Fact]

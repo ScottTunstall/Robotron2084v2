@@ -72,6 +72,7 @@ public sealed class FieldStrategyTests
                 typeof(LaserCollisionRule),
                 typeof(RobotVsElectrodeCollisionRule),
                 typeof(PlayerVsElectrodeCollisionRule),
+                typeof(ProtectedPlayerContactRule),
                 typeof(PlayerContactKillRule),
                 typeof(BrainVictimReleaseRule),
                 typeof(BrainCatchRule),

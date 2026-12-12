@@ -39,6 +39,7 @@ internal sealed class PlayFieldBuilder
     private Random _random = new(DefaultSeed);
     private int _score;
     private ScoreBoard? _scoreBoard;
+    private PlayerStateParams? _secondPlayer;
     private bool _tankShellBugEnabled = true;
     private WaveParams _waveParams = new(1);
 
@@ -60,7 +61,8 @@ internal sealed class PlayFieldBuilder
             tankShellBugEnabled: _tankShellBugEnabled,
             brainsChaseMikeyBugEnabled: _brainsChaseMikeyBug,
             familySlotsLeftOver: _familySlotsLeftOver,
-            gameEvents: _gameEvents);
+            gameEvents: _gameEvents,
+            secondPlayer: _secondPlayer);
     }
 
     /// <summary>Uses these inner bounds.</summary>
@@ -172,6 +174,14 @@ internal sealed class PlayFieldBuilder
     public PlayFieldBuilder WithScoreBoard(ScoreBoard scoreBoard)
     {
         _scoreBoard = scoreBoard;
+        return this;
+    }
+
+    /// <summary>Puts a second player on the field, as a two-player simultaneous game does.</summary>
+    /// <param name="secondPlayer">The second player's controls, lives and score.</param>
+    public PlayFieldBuilder WithSecondPlayer(PlayerStateParams secondPlayer)
+    {
+        _secondPlayer = secondPlayer;
         return this;
     }
 
