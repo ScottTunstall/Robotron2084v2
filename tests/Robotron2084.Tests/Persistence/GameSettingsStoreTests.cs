@@ -145,6 +145,26 @@ public sealed class GameSettingsStoreTests
         Assert.Equal(2, loaded.GorfSpeechVolume);
     }
 
+    [Fact]
+    public void ThePlayerProgChanceSurvivesARoundTrip()
+    {
+        var gameSettings = new GameSettings { PlayerProgChance = PlayerProgChance.Likely };
+
+        var loaded = GameSettingsStore.Parse(GameSettingsStore.Write(gameSettings).Split('\n'));
+
+        Assert.Equal(PlayerProgChance.Likely, loaded.PlayerProgChance);
+    }
+
+    [Theory]
+    [InlineData("playerprogchance=-1")]
+    [InlineData("playerprogchance=5")]
+    public void APlayerProgChanceOffItsStopsIsIgnored(string line)
+    {
+        var loaded = GameSettingsStore.Parse(["[game]", line]);
+
+        Assert.Equal(GameSettings.FactoryPlayerProgChance, loaded.PlayerProgChance);
+    }
+
     [Theory]
     [InlineData("effectsvolume=-1")]
     [InlineData("effectsvolume=11")]

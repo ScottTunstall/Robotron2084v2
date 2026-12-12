@@ -113,7 +113,8 @@ public sealed class GameSettingsTests
             BozoModeEnabled = false,
             EffectsVolume = 10,
             BerzerkSpeechVolume = 0,
-            GorfSpeechVolume = 0
+            GorfSpeechVolume = 0,
+            PlayerProgChance = PlayerProgChance.Always
         };
 
         gameSettings.ResetToFactory();
@@ -128,6 +129,31 @@ public sealed class GameSettingsTests
         Assert.Equal(3, gameSettings.EffectsVolume);
         Assert.Equal(10, gameSettings.BerzerkSpeechVolume);
         Assert.Equal(10, gameSettings.GorfSpeechVolume);
+        Assert.Equal(PlayerProgChance.Never, gameSettings.PlayerProgChance);
+    }
+
+    [Fact]
+    public void ThePlayerProgChanceIsNeverFromTheFactory()
+    {
+        var gameSettings = GameSettings.CreateFactoryDefaults();
+
+        Assert.Equal(PlayerProgChance.Never, gameSettings.PlayerProgChance);
+    }
+
+    [Theory]
+    [InlineData(PlayerProgChance.Unlikely, 1, PlayerProgChance.FiftyFifty)]
+    [InlineData(PlayerProgChance.FiftyFifty, 1, PlayerProgChance.Likely)]
+    [InlineData(PlayerProgChance.Likely, 1, PlayerProgChance.Always)]
+    [InlineData(PlayerProgChance.Unlikely, -1, PlayerProgChance.Never)]
+    [InlineData(PlayerProgChance.Never, -1, PlayerProgChance.Never)]
+    [InlineData(PlayerProgChance.Always, 1, PlayerProgChance.Always)]
+    public void ThePlayerProgChanceStepsOneStop_FromNeverToAlways(PlayerProgChance before, int direction, PlayerProgChance after)
+    {
+        var gameSettings = new GameSettings { PlayerProgChance = before };
+
+        gameSettings.BumpPlayerProgChance(direction);
+
+        Assert.Equal(after, gameSettings.PlayerProgChance);
     }
 
     [Fact]
