@@ -3,6 +3,7 @@ using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Level.Collisions.Models;
+using Robotron2084.Score;
 
 namespace Robotron2084.Level.Collisions;
 
@@ -30,7 +31,8 @@ internal sealed class CollisionResponder
             [typeof(BerzerkRobotHitElectrodeResult)] = collisionResult => RespondToBerzerkRobotHittingElectrode((BerzerkRobotHitElectrodeResult)collisionResult),
             [typeof(HulkHitElectrodeResult)] = collisionResult => RespondToHulkHittingElectrode((HulkHitElectrodeResult)collisionResult),
             [typeof(PlayerHitElectrodeResult)] = collisionResult => RespondToPlayerHittingElectrode((PlayerHitElectrodeResult)collisionResult),
-            [typeof(PlayerTouchedDeadThingResult)] = collisionResult => _playField.KillPlayer(((PlayerTouchedDeadThingResult)collisionResult).Player),
+            [typeof(LaserHitHeldPlayerResult)] = collisionResult => RespondToLaserHittingHeldPlayer((LaserHitHeldPlayerResult)collisionResult),
+            [typeof(PlayerTouchedDeadThingResult)] = collisionResult => RespondToPlayerTouchingDeadThing((PlayerTouchedDeadThingResult)collisionResult),
             [typeof(BrainLostVictimResult)] = collisionResult => RespondToBrainLosingVictim((BrainLostVictimResult)collisionResult),
             [typeof(BrainCaughtFamilyMemberResult)] = collisionResult => RespondToBrainCatchingFamilyMember((BrainCaughtFamilyMemberResult)collisionResult),
             [typeof(HulkKilledFamilyMemberResult)] = collisionResult => RespondToHulkKillingFamilyMember((HulkKilledFamilyMemberResult)collisionResult),
@@ -75,7 +77,10 @@ internal sealed class CollisionResponder
         brainCaughtFamilyMemberResult.Brain.BeginReprogramming(brainCaughtFamilyMemberResult.FamilyMember, _playField.GetPlayfieldBounds());
     }
 
-    /// <summary>The conversion never finishes: the family member is lost, no prog appears, and a skull is left where they stood.</summary>
+    /// <summary>
+    ///     The conversion never finishes: the family member is lost, no prog appears, and a skull is left where they stood.
+    ///     A player the brain was holding is lost the same way, with no death animation (port only, notes §158).
+    /// </summary>
     /// <param name="brainLostVictimResult">The dead brain.</param>
     private void RespondToBrainLosingVictim(BrainLostVictimResult brainLostVictimResult)
     {
@@ -138,6 +143,33 @@ internal sealed class CollisionResponder
         _playField.PlaySoundFrom(laserHitResult.RobotKindRow.LaserHitSound, hitBounds);
         _playField.AwardScore(shooter, laserHitResult.RobotKindRow.Score);
         laserHitResult.PlayerLaser.Kill();
+    }
+
+    /// <summary>
+    ///     The player a brain was holding is lost where they stood, leaving a skull, and the laser's player scores for it
+    ///     (port only, notes §158).
+    /// </summary>
+    /// <param name="laserHitHeldPlayerResult">The hit.</param>
+    private void RespondToLaserHittingHeldPlayer(LaserHitHeldPlayerResult laserHitHeldPlayerResult)
+    {
+        var shooter = _playField.GetLaserOwner(laserHitHeldPlayerResult.PlayerLaser);
+        _playField.KillHeldPlayer(laserHitHeldPlayerResult.Player);
+        _playField.AwardScore(shooter, ScoreValues.HeldPlayer);
+        laserHitHeldPlayerResult.PlayerLaser.Kill();
+    }
+
+    /// <summary>
+    ///     The player dies. Port only: in a two-player simultaneous game, a brain may take the player instead, to turn
+    ///     them into a prog (notes §158).
+    /// </summary>
+    /// <param name="playerTouchedDeadThingResult">The touch.</param>
+    private void RespondToPlayerTouchingDeadThing(PlayerTouchedDeadThingResult playerTouchedDeadThingResult)
+    {
+        var player = playerTouchedDeadThingResult.Player;
+        if (playerTouchedDeadThingResult.DeadEntity is Brain brain && _playField.TryLetBrainTakePlayer(brain, player))
+            return;
+
+        _playField.KillPlayer(player);
     }
 
     /// <summary>The player and the electrode both die.</summary>
