@@ -19,8 +19,7 @@ public sealed class SpawnPlacement
     private const int PercentMaxExclusive = 100;
 
     /// <summary>How big a spot to look for when the thing being put down does not say, in port pixels.</summary>
-    private static readonly int EntitySize =
-        ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EntitySizeArcadePixels);
+    private static readonly int EntitySize = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EntitySizeArcadePixels);
 
     /// <summary>The play area inside the wall, in port pixels.</summary>
     private readonly Rectangle _playfieldBounds;
