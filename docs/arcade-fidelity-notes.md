@@ -11285,3 +11285,10 @@ Found by the 2026-12-12 code review. Two small departures from the sound board's
 
 - **`ADDX` carry cycles.** `ADDX` takes 6 cycles longer when the sum carries into the high byte of the table's address, which depends on where the ROM puts the table. `CrowdRoarSound` times it as if it never carries, as it does for every other use of `ADDX`.
 - **RAM carried between sounds.** The board's RAM keeps its values from one sound to the next. `WhistleSound` keeps its `TIME` in a local that starts at 0 for each play, and `SirenSound` starts the low byte of its length count (`TOP+1`) at 0. The ROM would start each with whatever the last sound left. Not checked against the ROM; if the first moments of either sound ever sound wrong against the arcade, hold these in `BoardMemory`.
+
+## §156 — INVINCIBILITY AND THE SPARK CAP ARE NOT REVIEW ISSUES (author, 2026-12-12)
+
+The 2026-12-12 code review raised two items. The author has settled both; neither is to be raised again.
+
+- **Invincibility.** The game starts with the player invincible for testing (`PlayField` default, `PlayerTuning.PlayerInvincibleForTesting`). This is not an issue right now. It will be dealt with by production time.
+- **Spark cap.** `SparkTuning.MaxActiveSparks` is 10, not the arcade's 20, in both game styles. This is the author's decision and is not to be questioned. It is a deliberate departure (see the remark on the constant).
