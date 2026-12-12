@@ -61,49 +61,53 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 {
-    private readonly CollisionResponder _collisionResponder;
-
-    /// <summary>How many family members were on the field when it was set up.</summary>
-    /// <summary>What comes through a door in the wall once it has opened (notes §157).</summary>
-    private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
-
-    private readonly int _familyMembersAtStart;
-
-    private readonly List<GorfReturn> _gorfReturns = [];
-    private readonly GruntSpeedProgression _gruntSpeedProgression;
-    private readonly LaserWallFlares _laserWallFlares = new();
-    private readonly MidWaveSpawner _midWaveSpawner;
-
     /// <summary>One state for each player on the field, player 1's first: one, or two in a simultaneous game.</summary>
     private readonly PlayerList _players = [];
+
     private readonly List<PlayerState> _playerStates = [];
 
-    /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
-    private readonly bool _tankShellBugEnabled;
+    /// <summary>How many family members were on the field when it was set up.</summary>
+    private readonly int _familyMembersAtStart;
 
-    /// <summary>The doors in the walls (notes §157).</summary>
-    private readonly WallDoors _wallDoors;
-
-    /// <summary>When the robots held back are let in through the doors, and through which walls (notes §157).</summary>
-    private readonly DoorwayReleaseSchedule _doorwayReleaseSchedule;
-
-    private readonly WaveMaterialisation _waveMaterialisation;
-    private readonly WaveStartSequence _waveStartSequence;
     /// <summary>How many family members have been rescued on this field, by either player.</summary>
     private int _familyMembersRescued;
 
     private Action<GorfLine> _gorfLineSayer = static gorfLine => Speech.SayGorf(gorfLine);
+    private readonly List<GorfReturn> _gorfReturns = [];
 
-    /// <summary>Ticks left of the freeze that follows the player's death.</summary>
-    private bool _hasRaisedWaveStarted;
+    private readonly GruntSpeedProgression _gruntSpeedProgression;
 
-    private int _hitStopTicksRemaining;
+    private readonly LaserWallFlares _laserWallFlares = new();
 
     /// <summary>
     ///     How many shells the tanks have fired this wave, less the ones the player has shot. A shell that fizzles out is
     ///     never taken off, so the tanks stop firing once the limit is reached (notes §53).
     /// </summary>
     private int _shellsFiredThisWave;
+
+    /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
+    private readonly bool _tankShellBugEnabled;
+
+    private readonly MidWaveSpawner _midWaveSpawner;
+
+    private readonly CollisionResponder _collisionResponder;
+
+    private bool _hasRaisedWaveStarted;
+
+    /// <summary>Ticks left of the freeze that follows the player's death.</summary>
+    private int _hitStopTicksRemaining;
+
+    private readonly WaveMaterialisation _waveMaterialisation;
+    private readonly WaveStartSequence _waveStartSequence;
+
+    /// <summary>When the robots held back are let in through the doors, and through which walls (notes §157).</summary>
+    private readonly DoorwayReleaseSchedule _doorwayReleaseSchedule;
+
+    /// <summary>What comes through a door in the wall once it has opened (notes §157).</summary>
+    private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
+
+    /// <summary>The doors in the walls (notes §157).</summary>
+    private readonly WallDoors _wallDoors;
 
     /// <summary>Makes the field for one wave and puts everything on it.</summary>
     /// <param name="textureSet">The sprites everything is drawn with.</param>
@@ -203,9 +207,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <summary>Every player on the field, player 1 first: one, or two in a two-player simultaneous game.</summary>
     public PlayerList Players => _players;
 
-    /// <summary>The wall round the playfield.</summary>
-    public PlayfieldWall PlayfieldWall { get; }
-
     /// <summary>
     ///     How many family members player 1 has rescued so far on this wave. Every wave starts at none. In a two-player
     ///     simultaneous game each player has their own count, which starts again when they come back after a death.
@@ -224,354 +225,11 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <summary>Player 1's score board.</summary>
     public ScoreBoard ScoreBoard => _playerStates[0].ScoreBoard;
 
+    /// <summary>The wall round the playfield.</summary>
+    public PlayfieldWall PlayfieldWall { get; }
+
     /// <summary>The wave's numbers: how many of each kind, and how fast.</summary>
     public WaveParams WaveParams { get; }
-
-    /// <summary>What every entity this field builds shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
-    internal EntityParams EntityParams { get; }
-
-    /// <summary>Everything on the field apart from the player, kind by kind.</summary>
-    internal FieldEntities FieldEntities { get; } = new();
-
-    /// <summary>Where the player and the field's entities announce what happens to them.</summary>
-    internal IGameEvents GameEvents { get; }
-
-    /// <summary>The live palette, or null in a test. The player's death fade writes to it (notes §66).</summary>
-    internal GamePalette? GamePalette { get; }
-
-    /// <summary>The texture set this field's entities are built and drawn with — the field owns it because it builds them.</summary>
-    internal TextureSet TextureSet { get; }
-
-    /// <summary>Says whether a spheroid may drop another enforcer: there may be eight at most.</summary>
-    /// <remarks>Original source: <c>ENFCNT</c> (notes §11).</remarks>
-    public bool CanDropEnforcer()
-    {
-        return FieldEntities.Enforcers.CountOnField() < SpawnTuning.MaxEnforcers;
-    }
-
-    /// <summary>Says whether a quark may drop another tank: there may be twenty at most.</summary>
-    /// <remarks>Original source: <c>TNKCNT</c> (notes §11).</remarks>
-    public bool CanDropTank()
-    {
-        return FieldEntities.Tanks.CountOnField() < SpawnTuning.MaxTanks;
-    }
-
-    /// <summary>Says whether a brain may fire another cruise missile.</summary>
-    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, <c>BCMCNT</c>.</remarks>
-    public bool CanFireCruiseMissile()
-    {
-        return FieldEntities.CruiseMissiles.CountOnField() < CruiseMissileTuning.Max;
-    }
-
-    /// <summary>Says whether a tank may fire another shell this wave.</summary>
-    /// <remarks>
-    ///     Original source: <c>RRTK4.ASM</c> <c>TNKFIR</c>, <c>SHLCNT</c>. The ROM stops only when the count is higher than
-    ///     the limit (<c>LBHI</c>), so a count equal to it still fires.
-    ///     With the tank shell bug switched off, the count is the shells on the field, which is what the ROM's count was meant
-    ///     to be.
-    /// </remarks>
-    public bool CanFireShell()
-    {
-        if (_tankShellBugEnabled)
-            return _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
-
-        var shellsOnField = FieldEntities.TankShells.CountOnField();
-        return shellsOnField <= SpawnTuning.MaxShellCount;
-    }
-
-    /// <summary>Draws the field: the wall, then everything on it from the back to the front, with the player last.</summary>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        // 1. Wall.
-        DrawWall(spriteBatch);
-
-        // 1b. Laser-vs-wall flares (RRG23 LASDIE): painted OVER the wall, exactly as the ROM writes those pixels.
-        _laserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
-
-        // 2-4. The electrodes, the family and their markers, then the robots — one loop over the field's draw order.
-        FieldEntities.DrawBehindShots(spriteBatch, this);
-        _waveMaterialisation.DrawTransport(spriteBatch, TextureSet);
-
-        // 5. Player lasers.
-        foreach (var playerState in _playerStates)
-            playerState.LaserSlots.Draw(spriteBatch);
-
-        // 6-7b. The enemy shots, then the explosions and the bursts — over the shots, under the player.
-        FieldEntities.DrawInFrontOfShots(spriteBatch, this);
-
-        // 8. Player — ALWAYS last (spec states this explicitly twice). Its own sprite is not drawn until the game is live;
-        //    before that only the strips of its appear effect are (ROM: STATUS bit 4, "PLAYER OUTPUT", held until PLS2; RRS22.ASM PLA0).
-        if (!IsPlayerVisible())
-            return;
-
-        foreach (var playerState in _playerStates)
-            playerState.Player.Draw(spriteBatch);
-    }
-
-    /// <summary>
-    ///     Draws the wall round the playfield and nothing else. It is what is on the screen, with the scores, while the
-    ///     arcade shows whose turn it is before it sets a wave up.
-    /// </summary>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRG23.ASM</c> <c>GTWCOL</c>, which picks the wall's colour for the wave
-    ///             (<c>WALCOL</c>), and <c>BORDER</c>, which <c>TDISP</c> calls.
-    ///         </item>
-    ///         <item>
-    ///             Disassembly: <c>SET_BORDER_WALL_COLOUR</c> ($2A21), which sets <c>current_wall_colour</c> ($988F), and <c>DRAW_BORDER_WALLS</c> ($3526). The placeholder <see cref="WallColourCycle" /> is only
-    ///             used when there is no live palette, which is in a test.
-    ///         </item>
-    ///     </list>
-    /// </remarks>
-    public void DrawWall(SpriteBatch spriteBatch)
-    {
-        PlayfieldWall.Draw(spriteBatch, TextureSet.WallPixelTexture,
-            GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)), _wallDoors.Doors);
-    }
-
-    /// <summary>Lists every player's lasers that are in flight.</summary>
-    public IEnumerable<PlayerLaser> GetActiveLasers()
-    {
-        return _playerStates.SelectMany(playerState => playerState.LaserSlots.GetActiveLasers());
-    }
-
-    /// <summary>
-    ///     Counts the family members lost on this field so far: killed by a hulk, turned into a prog, or gone any other way
-    ///     but rescued.
-    /// </summary>
-    /// <returns>The family members the field started with, less those rescued and those still on the field.</returns>
-    public int GetFamilyMembersLost()
-    {
-        return _familyMembersAtStart - _familyMembersRescued - FieldEntities.FamilyList.CountAlive();
-    }
-
-    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
-    public PlayerList GetLivingPlayers()
-    {
-        return _players.GetLivingPlayers();
-    }
-
-    /// <summary>Where player 1's top-left corner is.</summary>
-    public IntVector2 GetPlayerPosition()
-    {
-        return Player.Position;
-    }
-
-    /// <summary>Lists the players who can be killed just now: alive, and not protected.</summary>
-    public PlayerList GetPlayersThatCanBeHurt()
-    {
-        return _players.GetPlayersThatCanBeHurt();
-    }
-
-    /// <summary>The inside of the wall, in port pixels.</summary>
-    public Rectangle GetPlayfieldBounds()
-    {
-        return PlayfieldWall.PlayfieldBounds;
-    }
-
-    /// <summary>
-    ///     Gets where the player that a robot at <paramref name="from" /> goes for is: the nearest living player. With one
-    ///     player on the field it is always that player, alive or not, as in the arcade.
-    /// </summary>
-    /// <param name="from">Where the robot is.</param>
-    /// <returns>The player's top-left corner.</returns>
-    /// <remarks>Port only, for the two-player simultaneous game: each robot goes for whichever player is nearer.</remarks>
-    public IntVector2 GetNearestPlayerPosition(IntVector2 from)
-    {
-        if (_playerStates.Count == 1)
-            return Player.Position;
-
-        var candidates = GetLivingPlayers();
-        if (candidates.Count == 0)
-            candidates = _players;
-
-        return candidates.GetNearestPlayers(from)[0].Position;
-    }
-
-    /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the field.</summary>
-    /// <returns>The wave's parameters with the counts of what is left.</returns>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRG23.ASM</c> <c>PLEND</c> (from <c>PLEND1</c>), <c>PLSAV</c> and <c>PLRES</c>
-    ///         </item>
-    ///         <item>Disassembly: the player-death routine and the player save and restore routines it calls</item>
-    ///     </list>
-    ///     <para>
-    ///         A robot or a family member that was killed, or rescued, stays gone. What is left is counted as the arcade
-    ///         counts it: a thing that has begun to die is already off the count, and a family member in a brain's hold
-    ///         has already gone. Enforcers do not carry over; they turn back into spheroids. The speed floor goes back to
-    ///         the wave's own, and the grunts keep the speed limit they had reached, raised to that floor if it is lower
-    ///         (notes §134). The robots still waiting to come through the doors, even those a door had taken, are held back
-    ///         again (notes §157).
-    ///     </para>
-    /// </remarks>
-    public WaveParams GetWaveParamsForNextLife()
-    {
-        var gruntMoveInterval = FieldEntities.Grunts.GetFastestMoveInterval(WaveParams.GruntMoveDelay);
-
-        return WaveParams with
-        {
-            GruntCount = FieldEntities.Grunts.CountAlive(),
-            BerzerkRobotCount = FieldEntities.BerzerkRobots.CountAlive(),
-            ElectrodeCount = FieldEntities.Electrodes.CountAlive(),
-            MikeyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Mikey),
-            MommyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Mommy),
-            DaddyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Daddy),
-            HulkCount = FieldEntities.Hulks.CountAlive(),
-            BrainCount = FieldEntities.Brains.CountAlive(),
-            SpheroidCount = FieldEntities.Spheroids.CountForNextLife(FieldEntities.Enforcers.CountAlive(), WaveParams.SpheroidCount),
-            QuarkCount = FieldEntities.Quarks.CountAlive(),
-            TankCount = FieldEntities.Tanks.CountAlive(),
-            GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Grunt),
-            BrainReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Brain),
-            SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Spheroid),
-            QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Quark),
-            TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Tank),
-            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.BerzerkRobot),
-            GruntMoveDelay = Math.Max(gruntMoveInterval, WaveParams.GruntSpeedFloor)
-        };
-    }
-
-    /// <summary>Says whether a box touches the wall.</summary>
-    /// <param name="bounds">The box to test, in port pixels.</param>
-    public bool HitsWall(Rectangle bounds)
-    {
-        return PlayfieldWall.Intersects(bounds);
-    }
-
-    /// <summary>
-    ///     Says whether the game is live: the start of the wave is over, so the player can move and fire, things can
-    ///     touch the player, and the robots act.
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRG23.ASM</c> <c>PLS2</c>, <c>CLR STATUS</c>.</item>
-    ///         <item>Disassembly: <c>$289A</c>.</item>
-    ///     </list>
-    /// </remarks>
-    public bool IsLive()
-    {
-        return _waveStartSequence.IsLive();
-    }
-
-    /// <summary>Says whether the player is alive, and so can move, shoot and be hit.</summary>
-    public bool IsPlayerAlive()
-    {
-        return Player.IsAlive();
-    }
-
-    /// <summary>Says whether the player has finished dying.</summary>
-    public bool IsPlayerDead()
-    {
-        return Player.IsDead();
-    }
-
-    /// <summary>
-    ///     Says whether the wave is won: every enemy that can be killed is gone. Hulks and electrodes do not count. A wave
-    ///     with doors in its walls is not won until every robot it held back has come in and every door has shut (notes §157).
-    /// </summary>
-    public bool IsWaveCleared()
-    {
-        var isNoGorfToReturn = _gorfReturns.Count == 0;
-        var areDoorsDone = _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.Count == 0;
-        return FieldEntities.AreEnemiesGone() && isNoGorfToReturn && areDoorsDone;
-    }
-
-    /// <summary>Kills player 1.</summary>
-    public void KillPlayer()
-    {
-        KillPlayer(Player);
-    }
-
-    /// <summary>Kills one of the players.</summary>
-    /// <param name="player">The player to kill.</param>
-    public void KillPlayer(Player player)
-    {
-        player.Kill();
-    }
-
-    /// <summary>
-    ///     True while the robots must stand still: until the game goes live at the start of the wave, and while the
-    ///     player is dying. In a two-player simultaneous game a death does not stop the robots, since the other player
-    ///     plays on.
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: each robot's routine waits for <c>STATUS</c> to clear (<c>RRP8.ASM</c>
-    ///             <c>ROBOT</c>, <c>RRH11.ASM</c> <c>HULK</c>).
-    ///         </item>
-    ///         <item>Disassembly: the status byte at <c>$59</c>.</item>
-    ///     </list>
-    /// </remarks>
-    public bool RobotsFrozen()
-    {
-        return !IsLive() || (_playerStates.Count == 1 && Player.IsDying());
-    }
-
-    /// <summary>Has one of Gorf's lines said, on the speech voice that nothing on the sound board can cut off (port only, notes §153).</summary>
-    /// <param name="gorfLine">The line.</param>
-    public void SayGorfLine(GorfLine gorfLine)
-    {
-        _gorfLineSayer(gorfLine);
-    }
-
-    /// <summary>A brain fires a cruise missile at the player.</summary>
-    /// <param name="origin">Where the missile starts.</param>
-    public void SpawnCruiseMissile(IntVector2 origin)
-    {
-        _midWaveSpawner.SpawnCruiseMissile(origin);
-    }
-
-    /// <summary>A spheroid drops an enforcer.</summary>
-    /// <param name="position">Where the enforcer grows.</param>
-    public void SpawnEnforcer(IntVector2 position)
-    {
-        _midWaveSpawner.SpawnEnforcer(position);
-    }
-
-    /// <summary>Gorf drops a grunt, which falls to the ground.</summary>
-    /// <param name="from">Where the grunt starts.</param>
-    /// <param name="landing">Where it ends up standing.</param>
-    public void SpawnGrunt(IntVector2 from, IntVector2 landing)
-    {
-        _midWaveSpawner.SpawnGrunt(from, landing);
-    }
-
-    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
-    /// <param name="position">Where the family member stood.</param>
-    /// <param name="kind">Which family member it was.</param>
-    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
-    {
-        _midWaveSpawner.SpawnProg(position, kind);
-    }
-
-    /// <summary>An enforcer fires a spark at the player.</summary>
-    /// <param name="origin">Where the spark starts.</param>
-    /// <param name="playerPosition">Where the player is.</param>
-    public void SpawnSpark(IntVector2 origin, IntVector2 playerPosition)
-    {
-        _midWaveSpawner.SpawnSpark(origin, playerPosition);
-    }
-
-    /// <summary>A quark drops a tank, which is kept inside the playfield.</summary>
-    /// <param name="position">Where the quark is.</param>
-    /// <returns>The new tank.</returns>
-    public Tank SpawnTank(IntVector2 position)
-    {
-        return _midWaveSpawner.SpawnTank(position);
-    }
-
-    /// <summary>A tank fires a shell.</summary>
-    /// <param name="origin">The tank's top-left corner.</param>
-    public void SpawnTankShell(IntVector2 origin)
-    {
-        _midWaveSpawner.SpawnTankShell(origin);
-    }
 
     /// <summary>Moves the whole field on by one tick.</summary>
     /// <param name="gameTime">The time for this tick.</param>
@@ -631,15 +289,351 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         FieldEntities.PruneDead();
     }
 
-    /// <summary>Adds a rescue's bonus to a player's score, and gives them a spare life if it earns one.</summary>
-    /// <param name="player">The player who made the rescue.</param>
-    /// <param name="rescues">How many family members they have now rescued this life.</param>
-    internal void AwardRescueBonus(Player player, int rescues)
+    /// <summary>Draws the field: the wall, then everything on it from the back to the front, with the player last.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    public void Draw(SpriteBatch spriteBatch)
     {
-        _gruntSpeedProgression.NoteScore();
-        if (GetPlayerState(player).ScoreBoard.Add(ScoreValues.RescueBonus(rescues)))
-            player.AddLife();
+        // 1. Wall.
+        DrawWall(spriteBatch);
+
+        // 1b. Laser-vs-wall flares (RRG23 LASDIE): painted OVER the wall, exactly as the ROM writes those pixels.
+        _laserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
+
+        // 2-4. The electrodes, the family and their markers, then the robots — one loop over the field's draw order.
+        FieldEntities.DrawBehindShots(spriteBatch, this);
+        _waveMaterialisation.DrawTransport(spriteBatch, TextureSet);
+
+        // 5. Player lasers.
+        foreach (var playerState in _playerStates)
+            playerState.LaserSlots.Draw(spriteBatch);
+
+        // 6-7b. The enemy shots, then the explosions and the bursts — over the shots, under the player.
+        FieldEntities.DrawInFrontOfShots(spriteBatch, this);
+
+        // 8. Player — ALWAYS last (spec states this explicitly twice). Its own sprite is not drawn until the game is live;
+        //    before that only the strips of its appear effect are (ROM: STATUS bit 4, "PLAYER OUTPUT", held until PLS2; RRS22.ASM PLA0).
+        if (!IsPlayerVisible())
+            return;
+
+        foreach (var playerState in _playerStates)
+            playerState.Player.Draw(spriteBatch);
     }
+
+    /// <summary>
+    ///     Draws the wall round the playfield and nothing else. It is what is on the screen, with the scores, while the
+    ///     arcade shows whose turn it is before it sets a wave up.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: <c>RRG23.ASM</c> <c>GTWCOL</c>, which picks the wall's colour for the wave
+    ///             (<c>WALCOL</c>), and <c>BORDER</c>, which <c>TDISP</c> calls.
+    ///         </item>
+    ///         <item>
+    ///             Disassembly: <c>SET_BORDER_WALL_COLOUR</c> ($2A21), which sets <c>current_wall_colour</c> ($988F), and <c>DRAW_BORDER_WALLS</c> ($3526). The placeholder <see cref="WallColourCycle" /> is only
+    ///             used when there is no live palette, which is in a test.
+    ///         </item>
+    ///     </list>
+    /// </remarks>
+    public void DrawWall(SpriteBatch spriteBatch)
+    {
+        PlayfieldWall.Draw(spriteBatch, TextureSet.WallPixelTexture,
+            GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)), _wallDoors.Doors);
+    }
+
+    /// <summary>Kills player 1.</summary>
+    public void KillPlayer()
+    {
+        KillPlayer(Player);
+    }
+
+    /// <summary>Kills one of the players.</summary>
+    /// <param name="player">The player to kill.</param>
+    public void KillPlayer(Player player)
+    {
+        player.Kill();
+    }
+
+    /// <summary>Says whether the player is alive, and so can move, shoot and be hit.</summary>
+    public bool IsPlayerAlive()
+    {
+        return Player.IsAlive();
+    }
+
+    /// <summary>Says whether the player has finished dying.</summary>
+    public bool IsPlayerDead()
+    {
+        return Player.IsDead();
+    }
+
+    /// <summary>Where player 1's top-left corner is.</summary>
+    public IntVector2 GetPlayerPosition()
+    {
+        return Player.Position;
+    }
+
+    /// <summary>
+    ///     Gets where the player that a robot at <paramref name="from" /> goes for is: the nearest living player. With one
+    ///     player on the field it is always that player, alive or not, as in the arcade.
+    /// </summary>
+    /// <param name="from">Where the robot is.</param>
+    /// <returns>The player's top-left corner.</returns>
+    /// <remarks>Port only, for the two-player simultaneous game: each robot goes for whichever player is nearer.</remarks>
+    public IntVector2 GetNearestPlayerPosition(IntVector2 from)
+    {
+        if (_playerStates.Count == 1)
+            return Player.Position;
+
+        var candidates = GetLivingPlayers();
+        if (candidates.Count == 0)
+            candidates = _players;
+
+        return candidates.GetNearestPlayers(from)[0].Position;
+    }
+
+    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
+    public PlayerList GetLivingPlayers()
+    {
+        return _players.GetLivingPlayers();
+    }
+
+    /// <summary>Lists the players who can be killed just now: alive, and not protected.</summary>
+    public PlayerList GetPlayersThatCanBeHurt()
+    {
+        return _players.GetPlayersThatCanBeHurt();
+    }
+
+    /// <summary>Lists every player's lasers that are in flight.</summary>
+    public IEnumerable<PlayerLaser> GetActiveLasers()
+    {
+        return _playerStates.SelectMany(playerState => playerState.LaserSlots.GetActiveLasers());
+    }
+
+    /// <summary>
+    ///     True while the robots must stand still: until the game goes live at the start of the wave, and while the
+    ///     player is dying. In a two-player simultaneous game a death does not stop the robots, since the other player
+    ///     plays on.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: each robot's routine waits for <c>STATUS</c> to clear (<c>RRP8.ASM</c>
+    ///             <c>ROBOT</c>, <c>RRH11.ASM</c> <c>HULK</c>).
+    ///         </item>
+    ///         <item>Disassembly: the status byte at <c>$59</c>.</item>
+    ///     </list>
+    /// </remarks>
+    public bool RobotsFrozen()
+    {
+        return !IsLive() || (_playerStates.Count == 1 && Player.IsDying());
+    }
+
+    /// <summary>
+    ///     Says whether the game is live: the start of the wave is over, so the player can move and fire, things can
+    ///     touch the player, and the robots act.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRG23.ASM</c> <c>PLS2</c>, <c>CLR STATUS</c>.</item>
+    ///         <item>Disassembly: <c>$289A</c>.</item>
+    ///     </list>
+    /// </remarks>
+    public bool IsLive()
+    {
+        return _waveStartSequence.IsLive();
+    }
+
+    /// <summary>
+    ///     Says whether the wave is won: every enemy that can be killed is gone. Hulks and electrodes do not count. A wave
+    ///     with doors in its walls is not won until every robot it held back has come in and every door has shut (notes §157).
+    /// </summary>
+    public bool IsWaveCleared()
+    {
+        var isNoGorfToReturn = _gorfReturns.Count == 0;
+        var areDoorsDone = _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.Count == 0;
+        return FieldEntities.AreEnemiesGone() && isNoGorfToReturn && areDoorsDone;
+    }
+
+    /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the field.</summary>
+    /// <returns>The wave's parameters with the counts of what is left.</returns>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: <c>RRG23.ASM</c> <c>PLEND</c> (from <c>PLEND1</c>), <c>PLSAV</c> and <c>PLRES</c>
+    ///         </item>
+    ///         <item>Disassembly: the player-death routine and the player save and restore routines it calls</item>
+    ///     </list>
+    ///     <para>
+    ///         A robot or a family member that was killed, or rescued, stays gone. What is left is counted as the arcade
+    ///         counts it: a thing that has begun to die is already off the count, and a family member in a brain's hold
+    ///         has already gone. Enforcers do not carry over; they turn back into spheroids. The speed floor goes back to
+    ///         the wave's own, and the grunts keep the speed limit they had reached, raised to that floor if it is lower
+    ///         (notes §134). The robots still waiting to come through the doors, even those a door had taken, are held back
+    ///         again (notes §157).
+    ///     </para>
+    /// </remarks>
+    public WaveParams GetWaveParamsForNextLife()
+    {
+        var gruntMoveInterval = FieldEntities.Grunts.GetFastestMoveInterval(WaveParams.GruntMoveDelay);
+
+        return WaveParams with
+        {
+            GruntCount = FieldEntities.Grunts.CountAlive(),
+            BerzerkRobotCount = FieldEntities.BerzerkRobots.CountAlive(),
+            ElectrodeCount = FieldEntities.Electrodes.CountAlive(),
+            MikeyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Mikey),
+            MommyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Mommy),
+            DaddyCount = FieldEntities.FamilyList.CountGraspable(FamilyMemberKind.Daddy),
+            HulkCount = FieldEntities.Hulks.CountAlive(),
+            BrainCount = FieldEntities.Brains.CountAlive(),
+            SpheroidCount = FieldEntities.Spheroids.CountForNextLife(FieldEntities.Enforcers.CountAlive(), WaveParams.SpheroidCount),
+            QuarkCount = FieldEntities.Quarks.CountAlive(),
+            TankCount = FieldEntities.Tanks.CountAlive(),
+            GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Grunt),
+            BrainReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Brain),
+            SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Spheroid),
+            QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Quark),
+            TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Tank),
+            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.BerzerkRobot),
+            GruntMoveDelay = Math.Max(gruntMoveInterval, WaveParams.GruntSpeedFloor)
+        };
+    }
+
+    /// <summary>
+    ///     Counts the family members lost on this field so far: killed by a hulk, turned into a prog, or gone any other way
+    ///     but rescued.
+    /// </summary>
+    /// <returns>The family members the field started with, less those rescued and those still on the field.</returns>
+    public int GetFamilyMembersLost()
+    {
+        return _familyMembersAtStart - _familyMembersRescued - FieldEntities.FamilyList.CountAlive();
+    }
+
+    /// <summary>The inside of the wall, in port pixels.</summary>
+    public Rectangle GetPlayfieldBounds()
+    {
+        return PlayfieldWall.PlayfieldBounds;
+    }
+
+    /// <summary>Says whether a box touches the wall.</summary>
+    /// <param name="bounds">The box to test, in port pixels.</param>
+    public bool HitsWall(Rectangle bounds)
+    {
+        return PlayfieldWall.Intersects(bounds);
+    }
+
+    /// <summary>Says whether a brain may fire another cruise missile.</summary>
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, <c>BCMCNT</c>.</remarks>
+    public bool CanFireCruiseMissile()
+    {
+        return FieldEntities.CruiseMissiles.CountOnField() < CruiseMissileTuning.Max;
+    }
+
+    /// <summary>A brain fires a cruise missile at the player.</summary>
+    /// <param name="origin">Where the missile starts.</param>
+    public void SpawnCruiseMissile(IntVector2 origin)
+    {
+        _midWaveSpawner.SpawnCruiseMissile(origin);
+    }
+
+    /// <summary>Says whether a spheroid may drop another enforcer: there may be eight at most.</summary>
+    /// <remarks>Original source: <c>ENFCNT</c> (notes §11).</remarks>
+    public bool CanDropEnforcer()
+    {
+        return FieldEntities.Enforcers.CountOnField() < SpawnTuning.MaxEnforcers;
+    }
+
+    /// <summary>A spheroid drops an enforcer.</summary>
+    /// <param name="position">Where the enforcer grows.</param>
+    public void SpawnEnforcer(IntVector2 position)
+    {
+        _midWaveSpawner.SpawnEnforcer(position);
+    }
+
+    /// <summary>Gorf drops a grunt, which falls to the ground.</summary>
+    /// <param name="from">Where the grunt starts.</param>
+    /// <param name="landing">Where it ends up standing.</param>
+    public void SpawnGrunt(IntVector2 from, IntVector2 landing)
+    {
+        _midWaveSpawner.SpawnGrunt(from, landing);
+    }
+
+    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
+    /// <param name="position">Where the family member stood.</param>
+    /// <param name="kind">Which family member it was.</param>
+    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
+    {
+        _midWaveSpawner.SpawnProg(position, kind);
+    }
+
+    /// <summary>An enforcer fires a spark at the player.</summary>
+    /// <param name="origin">Where the spark starts.</param>
+    /// <param name="playerPosition">Where the player is.</param>
+    public void SpawnSpark(IntVector2 origin, IntVector2 playerPosition)
+    {
+        _midWaveSpawner.SpawnSpark(origin, playerPosition);
+    }
+
+    /// <summary>Says whether a quark may drop another tank: there may be twenty at most.</summary>
+    /// <remarks>Original source: <c>TNKCNT</c> (notes §11).</remarks>
+    public bool CanDropTank()
+    {
+        return FieldEntities.Tanks.CountOnField() < SpawnTuning.MaxTanks;
+    }
+
+    /// <summary>A quark drops a tank, which is kept inside the playfield.</summary>
+    /// <param name="position">Where the quark is.</param>
+    /// <returns>The new tank.</returns>
+    public Tank SpawnTank(IntVector2 position)
+    {
+        return _midWaveSpawner.SpawnTank(position);
+    }
+
+    /// <summary>Says whether a tank may fire another shell this wave.</summary>
+    /// <remarks>
+    ///     Original source: <c>RRTK4.ASM</c> <c>TNKFIR</c>, <c>SHLCNT</c>. The ROM stops only when the count is higher than
+    ///     the limit (<c>LBHI</c>), so a count equal to it still fires.
+    ///     With the tank shell bug switched off, the count is the shells on the field, which is what the ROM's count was meant
+    ///     to be.
+    /// </remarks>
+    public bool CanFireShell()
+    {
+        if (_tankShellBugEnabled)
+            return _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
+
+        var shellsOnField = FieldEntities.TankShells.CountOnField();
+        return shellsOnField <= SpawnTuning.MaxShellCount;
+    }
+
+    /// <summary>A tank fires a shell.</summary>
+    /// <param name="origin">The tank's top-left corner.</param>
+    public void SpawnTankShell(IntVector2 origin)
+    {
+        _midWaveSpawner.SpawnTankShell(origin);
+    }
+
+    /// <summary>Has one of Gorf's lines said, on the speech voice that nothing on the sound board can cut off (port only, notes §153).</summary>
+    /// <param name="gorfLine">The line.</param>
+    public void SayGorfLine(GorfLine gorfLine)
+    {
+        _gorfLineSayer(gorfLine);
+    }
+
+    /// <summary>Everything on the field apart from the player, kind by kind.</summary>
+    internal FieldEntities FieldEntities { get; } = new();
+
+    /// <summary>What every entity this field builds shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
+    internal EntityParams EntityParams { get; }
+
+    /// <summary>Where the player and the field's entities announce what happens to them.</summary>
+    internal IGameEvents GameEvents { get; }
+
+    /// <summary>The live palette, or null in a test. The player's death fade writes to it (notes §66).</summary>
+    internal GamePalette? GamePalette { get; }
+
+    /// <summary>The texture set this field's entities are built and drawn with — the field owns it because it builds them.</summary>
+    internal TextureSet TextureSet { get; }
 
     /// <summary>Adds to player 1's score, and gives them a spare life with its sound if the score has earned one.</summary>
     /// <param name="value">The points to add.</param>
@@ -663,6 +657,16 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         }
     }
 
+    /// <summary>Adds a rescue's bonus to a player's score, and gives them a spare life if it earns one.</summary>
+    /// <param name="player">The player who made the rescue.</param>
+    /// <param name="rescues">How many family members they have now rescued this life.</param>
+    internal void AwardRescueBonus(Player player, int rescues)
+    {
+        _gruntSpeedProgression.NoteScore();
+        if (GetPlayerState(player).ScoreBoard.Add(ScoreValues.RescueBonus(rescues)))
+            player.AddLife();
+    }
+
     /// <summary>Counts one more family member rescued by player 1 this life.</summary>
     /// <returns>How many player 1 has now rescued this life.</returns>
     /// <remarks>Original source: <c>SAVCNT</c>.</remarks>
@@ -681,45 +685,12 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         return ++GetPlayerState(player).RescuesThisLife;
     }
 
-    /// <summary>The wave's shell count, which only a LASER kill decrements (the fizzle bug, notes §53).</summary>
-    internal void CountShellDestroyed()
+    /// <summary>Shows the bonus for the latest rescue where the family member stood.</summary>
+    /// <param name="position">Where the family member stood.</param>
+    /// <param name="rescues">How many family members the rescuer has now rescued this life, which picks the bonus.</param>
+    internal void ShowRescueBonus(IntVector2 position, int rescues)
     {
-        _shellsFiredThisWave--;
-    }
-
-    /// <summary>Counts one more shell fired this wave.</summary>
-    internal void CountShellFired()
-    {
-        _shellsFiredThisWave++;
-    }
-
-    /// <summary>
-    ///     Makes a robot's beat timer on the tick the game goes live, set so that the robot's first beat comes when the
-    ///     arcade's would.
-    /// </summary>
-    /// <param name="pollArcadeFrames">
-    ///     How many fiftieths of a second the robot sleeps between one look at whether the game is
-    ///     live and the next.
-    /// </param>
-    /// <param name="napArcadeFrames">
-    ///     How many fiftieths of a second the robot sleeps after the look that finds the game live,
-    ///     before its first beat.
-    /// </param>
-    /// <param name="beatIntervalArcadeFrames">The time from one of the robot's beats to the next.</param>
-    /// <returns>The robot's beat timer.</returns>
-    internal ArcadeFrameTimer CreateFirstBeatTimer(int pollArcadeFrames, int napArcadeFrames, int beatIntervalArcadeFrames)
-    {
-        return new ArcadeFrameTimer(ArcadeClock.ToClockUnits(beatIntervalArcadeFrames) -
-                                 _waveStartSequence.GetClockUnitsToFirstBeat(pollArcadeFrames, napArcadeFrames));
-    }
-
-    /// <summary>Draws an entity unless it is still materialising.</summary>
-    /// <param name="entity">The entity to draw.</param>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    internal void DrawEntity(IEntity entity, SpriteBatch spriteBatch)
-    {
-        if (!IsMaterialising(entity))
-            entity.Draw(spriteBatch);
+        FieldEntities.RescueBonusMarkers.Add(new RescueBonusMarker(TextureSet, position, rescues));
     }
 
     /// <summary>
@@ -733,16 +704,19 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
     }
 
-    /// <summary>The shortest wait between moves that the grunts' speed-ups may bring a grunt to (test hook).</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRG23.ASM</c> <c>RMXSPD</c>.</item>
-    ///         <item>Disassembly: <c>$BE5D</c>.</item>
-    ///     </list>
-    /// </remarks>
-    internal int GetGruntSpeedFloor()
+    /// <summary>Fires one of a player's lasers, if one of their three slots is free.</summary>
+    /// <param name="player">The player firing.</param>
+    /// <param name="position">Where the laser starts.</param>
+    /// <param name="direction">The way it flies.</param>
+    /// <returns>True when a laser was fired.</returns>
+    internal bool TryFirePlayerLaser(Player player, IntVector2 position, Direction8 direction)
     {
-        return _gruntSpeedProgression.Floor;
+        var laserSlots = GetPlayerState(player).LaserSlots;
+        if (!laserSlots.HasFreeSlot())
+            return false;
+
+        laserSlots.Fire(position, direction);
+        return true;
     }
 
     /// <summary>Gets the player whose laser it is.</summary>
@@ -753,62 +727,11 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         return _playerStates.First(playerState => playerState.LaserSlots.Slots.Contains(laser)).Player;
     }
 
-    /// <summary>How many flashes of colour are showing where lasers hit the wall (test hook).</summary>
-    internal int GetLaserWallFlareCount()
-    {
-        return _laserWallFlares.Flares.Count;
-    }
-
-    /// <summary>The flashes of colour that are showing where lasers hit the wall (test hook).</summary>
-    internal IReadOnlyList<LaserWallFlare> GetLaserWallFlares()
-    {
-        return _laserWallFlares.Flares;
-    }
-
-    /// <summary>Gets how many fiftieths of a second after the wave is set up the game goes live (test hook).</summary>
-    /// <returns>The fiftieths of a second.</returns>
-    internal int GetLiveArcadeFrames()
-    {
-        return _waveStartSequence.LiveArcadeFrames;
-    }
-
-    /// <summary>How many robots are still waiting for their turn to appear at the start of the wave (test hook).</summary>
-    internal int GetPendingAppearCount()
-    {
-        return _waveMaterialisation.GetPendingCount();
-    }
-
-    /// <summary>Gets how many fiftieths of a second after the wave is set up the player appears (test hook).</summary>
-    /// <returns>The fiftieths of a second.</returns>
-    internal int GetPlayerAppearArcadeFrames()
-    {
-        return _waveStartSequence.PlayerAppearArcadeFrames;
-    }
-
     /// <summary>Gets where a player's moves come from.</summary>
     /// <param name="player">The player.</param>
     internal IPlayerInputSource GetPlayerInputSource(Player player)
     {
         return GetPlayerState(player).PlayerInputSource;
-    }
-
-    /// <summary>
-    ///     Says whether the player has started to appear, so that the strips of its appear effect are on the screen (test
-    ///     hook).
-    /// </summary>
-    internal bool HasPlayerAppeared()
-    {
-        return _waveStartSequence.HasPlayerAppeared();
-    }
-
-    /// <summary>
-    ///     Says whether an entity is still assembling at a wave start. It does not act and is not drawn; its appear
-    ///     effect is.
-    /// </summary>
-    /// <param name="entity">The entity to test.</param>
-    internal bool IsMaterialising(IEntity entity)
-    {
-        return _waveMaterialisation.IsAssembling(entity);
     }
 
     /// <summary>Says whether the player's own sprite is drawn. It is not until the game is live.</summary>
@@ -854,61 +777,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             SpawnExplosion(explodable, direction);
     }
 
-    /// <summary>Leaves a skull where a family member has been killed.</summary>
-    /// <param name="position">Where the family member stood.</param>
-    internal void LeaveSkull(IntVector2 position)
-    {
-        FieldEntities.Skulls.Add(new SkullMarker(TextureSet, position));
-    }
-
-    /// <summary>
-    ///     Asks for a sound that is heard from where its maker is on the playfield: something on the left is heard on the
-    ///     left.
-    /// </summary>
-    /// <param name="soundSequence">The sound's table.</param>
-    /// <param name="maker">The box of whatever made the sound.</param>
-    internal void PlaySoundFrom(SoundSequence soundSequence, Rectangle maker)
-    {
-        var pan = StereoPlacement.GetPan(maker, PlayfieldWall.PlayfieldBounds);
-        Sound.Play(soundSequence, pan);
-    }
-
-    /// <summary>
-    ///     A Gorf was shot with grunts still to drop: a new one comes on a little later to drop them (port only, notes §152).
-    /// </summary>
-    /// <param name="gruntsOwed">How many grunts the new Gorf drops.</param>
-    /// <param name="dropIntervalSteps">How many steps there are between its drops.</param>
-    internal void ScheduleGorfReturn(int gruntsOwed, int dropIntervalSteps)
-    {
-        _gorfReturns.Add(new GorfReturn(gruntsOwed, dropIntervalSteps, GorfTuning.ReturnDelayTicks));
-    }
-
-    /// <summary>Changes what has Gorf's lines said. It is what a test uses to hear the lines without a speech voice.</summary>
-    /// <param name="gorfLineSayer">What to call with each line.</param>
-    internal void SetGorfLineSayer(Action<GorfLine> gorfLineSayer)
-    {
-        _gorfLineSayer = gorfLineSayer;
-    }
-
-    /// <summary>Shows the bonus for the latest rescue where the family member stood.</summary>
-    /// <param name="position">Where the family member stood.</param>
-    /// <param name="rescues">How many family members the rescuer has now rescued this life, which picks the bonus.</param>
-    internal void ShowRescueBonus(IntVector2 position, int rescues)
-    {
-        FieldEntities.RescueBonusMarkers.Add(new RescueBonusMarker(TextureSet, position, rescues));
-    }
-
-    /// <summary>
-    ///     Makes the game live at once and leaves the player's appear effect out, for a test of something that happens in
-    ///     play and not at the start of a wave (test hook).
-    /// </summary>
-    internal void SkipWaveStart()
-    {
-        _waveStartSequence.SkipToLive();
-        foreach (var playerState in _playerStates)
-            playerState.Appear.Skip();
-    }
-
     /// <summary>
     ///     Starts an explosion for something that has died. If the strip routine that would run it has no record free
     ///     there is no explosion, but the thing is still dead.
@@ -935,12 +803,14 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         FieldEntities.Explosions.Add(explosion);
     }
 
-    /// <summary>Starts a flash of colour where a laser ran into the wall (notes §63).</summary>
-    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
-    /// <param name="direction">The way the laser was going.</param>
-    internal void SpawnLaserWallFlare(Rectangle laserBounds, Direction8 direction)
+    /// <summary>
+    ///     A Gorf was shot with grunts still to drop: a new one comes on a little later to drop them (port only, notes §152).
+    /// </summary>
+    /// <param name="gruntsOwed">How many grunts the new Gorf drops.</param>
+    /// <param name="dropIntervalSteps">How many steps there are between its drops.</param>
+    internal void ScheduleGorfReturn(int gruntsOwed, int dropIntervalSteps)
     {
-        _laserWallFlares.Spawn(laserBounds, direction, PlayfieldWall);
+        _gorfReturns.Add(new GorfReturn(gruntsOwed, dropIntervalSteps, GorfTuning.ReturnDelayTicks));
     }
 
     /// <summary>Speeds up every grunt that is still alive, as each grunt's death does (notes §67).</summary>
@@ -949,19 +819,31 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         _gruntSpeedProgression.SpeedUp(FieldEntities.Grunts);
     }
 
-    /// <summary>Fires one of a player's lasers, if one of their three slots is free.</summary>
-    /// <param name="player">The player firing.</param>
-    /// <param name="position">Where the laser starts.</param>
-    /// <param name="direction">The way it flies.</param>
-    /// <returns>True when a laser was fired.</returns>
-    internal bool TryFirePlayerLaser(Player player, IntVector2 position, Direction8 direction)
+    /// <summary>Starts a flash of colour where a laser ran into the wall (notes §63).</summary>
+    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
+    /// <param name="direction">The way the laser was going.</param>
+    internal void SpawnLaserWallFlare(Rectangle laserBounds, Direction8 direction)
     {
-        var laserSlots = GetPlayerState(player).LaserSlots;
-        if (!laserSlots.HasFreeSlot())
-            return false;
+        _laserWallFlares.Spawn(laserBounds, direction, PlayfieldWall);
+    }
 
-        laserSlots.Fire(position, direction);
-        return true;
+    /// <summary>The wave's shell count, which only a LASER kill decrements (the fizzle bug, notes §53).</summary>
+    internal void CountShellDestroyed()
+    {
+        _shellsFiredThisWave--;
+    }
+
+    /// <summary>Counts one more shell fired this wave.</summary>
+    internal void CountShellFired()
+    {
+        _shellsFiredThisWave++;
+    }
+
+    /// <summary>Leaves a skull where a family member has been killed.</summary>
+    /// <param name="position">Where the family member stood.</param>
+    internal void LeaveSkull(IntVector2 position)
+    {
+        FieldEntities.Skulls.Add(new SkullMarker(TextureSet, position));
     }
 
     /// <summary>
@@ -976,14 +858,126 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             entity.Update(gameTime, this);
     }
 
-    /// <summary>Sets up a player's state on the field: their own lasers, and where they come back to.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="playerInputSource">Where their moves come from.</param>
-    /// <param name="scoreBoard">Their score.</param>
-    private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
+    /// <summary>Draws an entity unless it is still materialising.</summary>
+    /// <param name="entity">The entity to draw.</param>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    internal void DrawEntity(IEntity entity, SpriteBatch spriteBatch)
     {
-        _players.Add(player);
-        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
+        if (!IsMaterialising(entity))
+            entity.Draw(spriteBatch);
+    }
+
+    /// <summary>
+    ///     Says whether an entity is still assembling at a wave start. It does not act and is not drawn; its appear
+    ///     effect is.
+    /// </summary>
+    /// <param name="entity">The entity to test.</param>
+    internal bool IsMaterialising(IEntity entity)
+    {
+        return _waveMaterialisation.IsAssembling(entity);
+    }
+
+    /// <summary>
+    ///     Makes a robot's beat timer on the tick the game goes live, set so that the robot's first beat comes when the
+    ///     arcade's would.
+    /// </summary>
+    /// <param name="pollArcadeFrames">
+    ///     How many fiftieths of a second the robot sleeps between one look at whether the game is
+    ///     live and the next.
+    /// </param>
+    /// <param name="napArcadeFrames">
+    ///     How many fiftieths of a second the robot sleeps after the look that finds the game live,
+    ///     before its first beat.
+    /// </param>
+    /// <param name="beatIntervalArcadeFrames">The time from one of the robot's beats to the next.</param>
+    /// <returns>The robot's beat timer.</returns>
+    internal ArcadeFrameTimer CreateFirstBeatTimer(int pollArcadeFrames, int napArcadeFrames, int beatIntervalArcadeFrames)
+    {
+        return new ArcadeFrameTimer(ArcadeClock.ToClockUnits(beatIntervalArcadeFrames) -
+                                 _waveStartSequence.GetClockUnitsToFirstBeat(pollArcadeFrames, napArcadeFrames));
+    }
+
+    /// <summary>
+    ///     Asks for a sound that is heard from where its maker is on the playfield: something on the left is heard on the
+    ///     left.
+    /// </summary>
+    /// <param name="soundSequence">The sound's table.</param>
+    /// <param name="maker">The box of whatever made the sound.</param>
+    internal void PlaySoundFrom(SoundSequence soundSequence, Rectangle maker)
+    {
+        var pan = StereoPlacement.GetPan(maker, PlayfieldWall.PlayfieldBounds);
+        Sound.Play(soundSequence, pan);
+    }
+
+    /// <summary>Gets how many fiftieths of a second after the wave is set up the player appears (test hook).</summary>
+    /// <returns>The fiftieths of a second.</returns>
+    internal int GetPlayerAppearArcadeFrames()
+    {
+        return _waveStartSequence.PlayerAppearArcadeFrames;
+    }
+
+    /// <summary>
+    ///     Says whether the player has started to appear, so that the strips of its appear effect are on the screen (test
+    ///     hook).
+    /// </summary>
+    internal bool HasPlayerAppeared()
+    {
+        return _waveStartSequence.HasPlayerAppeared();
+    }
+
+    /// <summary>Changes what has Gorf's lines said. It is what a test uses to hear the lines without a speech voice.</summary>
+    /// <param name="gorfLineSayer">What to call with each line.</param>
+    internal void SetGorfLineSayer(Action<GorfLine> gorfLineSayer)
+    {
+        _gorfLineSayer = gorfLineSayer;
+    }
+
+    /// <summary>The shortest wait between moves that the grunts' speed-ups may bring a grunt to (test hook).</summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRG23.ASM</c> <c>RMXSPD</c>.</item>
+    ///         <item>Disassembly: <c>$BE5D</c>.</item>
+    ///     </list>
+    /// </remarks>
+    internal int GetGruntSpeedFloor()
+    {
+        return _gruntSpeedProgression.Floor;
+    }
+
+    /// <summary>How many flashes of colour are showing where lasers hit the wall (test hook).</summary>
+    internal int GetLaserWallFlareCount()
+    {
+        return _laserWallFlares.Flares.Count;
+    }
+
+    /// <summary>The flashes of colour that are showing where lasers hit the wall (test hook).</summary>
+    internal IReadOnlyList<LaserWallFlare> GetLaserWallFlares()
+    {
+        return _laserWallFlares.Flares;
+    }
+
+    /// <summary>Gets how many fiftieths of a second after the wave is set up the game goes live (test hook).</summary>
+    /// <returns>The fiftieths of a second.</returns>
+    internal int GetLiveArcadeFrames()
+    {
+        return _waveStartSequence.LiveArcadeFrames;
+    }
+
+    /// <summary>How many robots are still waiting for their turn to appear at the start of the wave (test hook).</summary>
+    internal int GetPendingAppearCount()
+    {
+        return _waveMaterialisation.GetPendingCount();
+    }
+
+    /// <summary>
+    ///     Makes the game live at once and leaves the player's appear effect out, for a test of something that happens in
+    ///     play and not at the start of a wave (test hook).
+    /// </summary>
+    internal void SkipWaveStart()
+    {
+        _waveStartSequence.SkipToLive();
+        foreach (var playerState in _playerStates)
+            playerState.Appear.Skip();
     }
 
     /// <summary>
@@ -1008,6 +1002,23 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         AddPlayerState(new Player(EntityParams, playerStart + startOffset, secondPlayer.LivesCounter)
         { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
             secondPlayer.PlayerInputSource, secondPlayer.ScoreBoard);
+    }
+
+    /// <summary>Sets up a player's state on the field: their own lasers, and where they come back to.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="playerInputSource">Where their moves come from.</param>
+    /// <param name="scoreBoard">Their score.</param>
+    private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
+    {
+        _players.Add(player);
+        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
+    }
+
+    /// <summary>Gets a player's state.</summary>
+    /// <param name="player">The player.</param>
+    private PlayerState GetPlayerState(Player player)
+    {
+        return _playerStates.First(playerState => playerState.Player == player);
     }
 
     /// <summary>
@@ -1041,6 +1052,26 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         }
     }
 
+    /// <summary>Announces that the wave has started, on the field's first tick and never again.</summary>
+    private void RaiseWaveStartedOnce()
+    {
+        if (_hasRaisedWaveStarted)
+            return;
+
+        _hasRaisedWaveStarted = true;
+        GameEvents.Raise(new GameEvent(GameEventKind.WaveStarted, IntVector2.Zero));
+    }
+
+    /// <summary>
+    ///     Tells every robot that was on the field at the start of the wave that the game has gone live, so that each
+    ///     sets the time of its first move.
+    /// </summary>
+    private void TellRobotsTheGameIsLive()
+    {
+        foreach (var robot in GetRobotsInAppearOrder().OfType<IWaveStartRobot>())
+            robot.BeginPlay(this);
+    }
+
     /// <summary>
     ///     Lists the robots that the arcade keeps on its robot list, in the order its appear loop meets them. The arcade
     ///     puts each new robot at the head of the list, so the loop meets the kind that was set up last first, and within a
@@ -1059,13 +1090,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     private IEnumerable<IEntity> GetRobotsInAppearOrder()
     {
         return RobotKinds.GetKindsOnRobotListInAppearOrder().SelectMany(kind => FieldEntities.GetEntitiesLastFirst(kind.Kind));
-    }
-
-    /// <summary>Gets a player's state.</summary>
-    /// <param name="player">The player.</param>
-    private PlayerState GetPlayerState(Player player)
-    {
-        return _playerStates.First(playerState => playerState.Player == player);
     }
 
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
@@ -1119,16 +1143,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 
         if (FieldEntities.Grunts.HasAnyStepped())
             Sound.Play(SoundTables.RobotMove);
-    }
-
-    /// <summary>Announces that the wave has started, on the field's first tick and never again.</summary>
-    private void RaiseWaveStartedOnce()
-    {
-        if (_hasRaisedWaveStarted)
-            return;
-
-        _hasRaisedWaveStarted = true;
-        GameEvents.Raise(new GameEvent(GameEventKind.WaveStarted, IntVector2.Zero));
     }
 
     /// <summary>
@@ -1212,16 +1226,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             foreach (var playerState in _playerStates)
                 foreach (var hit in playerState.LaserSlots.GetHits(robot, FieldEntities))
                     yield return hit;
-    }
-
-    /// <summary>
-    ///     Tells every robot that was on the field at the start of the wave that the game has gone live, so that each
-    ///     sets the time of its first move.
-    /// </summary>
-    private void TellRobotsTheGameIsLive()
-    {
-        foreach (var robot in GetRobotsInAppearOrder().OfType<IWaveStartRobot>())
-            robot.BeginPlay(this);
     }
 
     /// <summary>A door in the wall has opened: the doorway spawn strategy decides what comes through it (notes §157).</summary>
