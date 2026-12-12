@@ -2,6 +2,7 @@ using Robotron2084.Core;
 
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Models;
+using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Entities.Collections;
 
@@ -135,5 +136,18 @@ public sealed class FamilyList : EntityList<FamilyMember>
             .Select(familyMember => familyMember.FamilySlot)
             .Order()
         ];
+    }
+
+    /// <summary>Finds the family members the players are rescuing, member by member in list order.</summary>
+    /// <param name="players">The players.</param>
+    /// <returns>
+    ///     One result for each rescue, found one at a time. Each is responded to before the next is looked for, so a
+    ///     rescued member is not rescued again.
+    /// </returns>
+    internal IEnumerable<PlayerRescuedFamilyMemberResult> GetRescues(PlayerList players)
+    {
+        foreach (var familyMember in this)
+            if (familyMember.GetRescue(players) is { } rescue)
+                yield return rescue;
     }
 }

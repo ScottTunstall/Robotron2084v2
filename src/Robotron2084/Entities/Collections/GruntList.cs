@@ -1,4 +1,5 @@
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Entities.Collections;
 
@@ -33,5 +34,15 @@ public sealed class GruntList : EntityList<Grunt>
     public void SpeedUpAliveAsWaveGoesOn(int floorBeats, int stepBeats)
     {
         foreach (var grunt in this.Where(grunt => grunt.IsAlive())) grunt.SpeedUpAsWaveGoesOn(floorBeats, stepBeats);
+    }
+
+    /// <summary>Finds the electrodes the living grunts are walking onto, grunt by grunt.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>One result for each grunt that touches an electrode, found one at a time.</returns>
+    internal IEnumerable<GruntHitElectrodeResult> GetElectrodeHits(ElectrodeList electrodes)
+    {
+        foreach (var grunt in this)
+            if (grunt.GetElectrodeHit(electrodes) is { } hit)
+                yield return hit;
     }
 }

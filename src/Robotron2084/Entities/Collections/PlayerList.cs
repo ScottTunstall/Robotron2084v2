@@ -1,5 +1,7 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Level;
+using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Entities.Collections;
 
@@ -10,10 +12,22 @@ namespace Robotron2084.Entities.Collections;
 /// </remarks>
 public sealed class PlayerList : EntityList<Player>
 {
-    /// <summary>Lists the players who are dead and have no lives left.</summary>
-    public PlayerList GetDeadPlayersWithNoLivesRemaining()
+    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
+    public PlayerList GetLivingPlayers()
     {
-        return [.. this.Where(player => player.IsDead() && player.Lives <= 0)];
+        return [.. this.Where(player => player.IsAlive())];
+    }
+
+    /// <summary>Lists the players who can be killed just now: alive, and not invincible.</summary>
+    public PlayerList GetPlayersThatCanBeHurt()
+    {
+        return [.. this.Where(player => player.IsAlive() && !player.IsInvincible())];
+    }
+
+    /// <summary>Lists the players who are alive and protected after a death.</summary>
+    public PlayerList GetProtectedPlayers()
+    {
+        return [.. this.Where(player => player.IsAlive() && player.IsInvincible())];
     }
 
     /// <summary>Lists the players who have begun to die.</summary>
@@ -22,10 +36,23 @@ public sealed class PlayerList : EntityList<Player>
         return [.. this.Where(player => player.IsDying())];
     }
 
-    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
-    public PlayerList GetLivingPlayers()
+    /// <summary>Says whether a player other than the one given is playing their death fade.</summary>
+    /// <param name="player">The player to leave out.</param>
+    public bool HasAnotherInDeathFade(Player player)
     {
-        return [.. this.Where(player => player.IsAlive())];
+        return this.Any(other => other != player && other.IsInDeathFade());
+    }
+
+    /// <summary>Lists the players who have no lives left.</summary>
+    public PlayerList GetPlayersWithoutLives()
+    {
+        return [.. this.Where(player => player.Lives <= 0)];
+    }
+
+    /// <summary>Lists the players who are dead and have no lives left.</summary>
+    public PlayerList GetDeadPlayersWithNoLivesRemaining()
+    {
+        return [.. this.Where(player => player.IsDead() && player.Lives <= 0)];
     }
 
     /// <summary>Lists the players nearest a point. It holds more than one only when they are all the same distance away.</summary>
@@ -39,28 +66,33 @@ public sealed class PlayerList : EntityList<Player>
         return [.. this.Where(player => IntVector2.ComputeDistanceSquared(player.Position, from) == nearestDistance)];
     }
 
-    /// <summary>Lists the players who can be killed just now: alive, and not invincible.</summary>
-    public PlayerList GetPlayersThatCanBeHurt()
+    /// <summary>Finds the electrodes the players who can be hurt are walking onto, player by player.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>One result for each player who touches an electrode, found one at a time.</returns>
+    internal IEnumerable<PlayerHitElectrodeResult> GetElectrodeHits(ElectrodeList electrodes)
     {
-        return [.. this.Where(player => player.IsAlive() && !player.IsInvincible())];
+        foreach (var player in GetPlayersThatCanBeHurt())
+            if (player.GetElectrodeHit(electrodes) is { } hit)
+                yield return hit;
     }
 
-    /// <summary>Lists the players who have no lives left.</summary>
-    public PlayerList GetPlayersWithoutLives()
+    /// <summary>Finds the robots touching the players who are protected after a death, player by player.</summary>
+    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <returns>One result for each robot touching a protected player, found one at a time.</returns>
+    internal IEnumerable<RobotTouchedProtectedPlayerResult> GetRobotsTouchingProtectedPlayers(FieldEntities fieldEntities)
     {
-        return [.. this.Where(player => player.Lives <= 0)];
+        foreach (var player in GetProtectedPlayers())
+            foreach (var touch in player.GetRobotsTouchingWhileProtected(fieldEntities))
+                yield return touch;
     }
 
-    /// <summary>Lists the players who are alive and protected after a death.</summary>
-    public PlayerList GetProtectedPlayers()
+    /// <summary>Finds the deadly thing touching each player who can be hurt, player by player.</summary>
+    /// <param name="fieldEntities">The lists of robots and shots, one for each kind.</param>
+    /// <returns>One result for each player touching something deadly, found one at a time.</returns>
+    internal IEnumerable<PlayerTouchedDeadThingResult> GetDeadlyTouches(FieldEntities fieldEntities)
     {
-        return [.. this.Where(player => player.IsAlive() && player.IsInvincible())];
-    }
-
-    /// <summary>Says whether a player other than the one given is playing their death fade.</summary>
-    /// <param name="player">The player to leave out.</param>
-    public bool HasAnotherInDeathFade(Player player)
-    {
-        return this.Any(other => other != player && other.IsInDeathFade());
+        foreach (var player in GetPlayersThatCanBeHurt())
+            if (player.GetDeadlyTouch(fieldEntities) is { } touch)
+                yield return touch;
     }
 }
