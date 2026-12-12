@@ -6,11 +6,11 @@ using Robotron2084.Level.Collisions.Models;
 namespace Robotron2084.Level.Collisions;
 
 /// <summary>
-///     A grunt, a BerzerkRobot or a hulk walking onto an electrode. The robot and the electrode both die; a hulk
+///     A grunt, a hulk or a BerzerkRobot (port only) walking onto an electrode. The robot and the electrode both die; a hulk
 ///     destroys the electrode and walks on.
 /// </summary>
 /// <remarks>
-///     Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>. The electrode shrivels and never bursts, and every grunt that
+///     Original source, for the grunt and the hulk: <c>RRP8.ASM</c> <c>PSTKIL</c>. The BerzerkRobot's meeting is the grunt's, by the port's choice. The electrode shrivels and never bursts, and every grunt that
 ///     dies speeds up the grunts that are left.
 /// </remarks>
 internal sealed class RobotVsElectrodeCollisionRule : ICollisionRule

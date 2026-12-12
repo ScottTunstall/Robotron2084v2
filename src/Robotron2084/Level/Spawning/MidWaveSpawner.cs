@@ -15,7 +15,7 @@ namespace Robotron2084.Level.Spawning;
 /// <remarks>
 ///     The wave-start spawners (<see cref="IWaveSpawner" />) fill the field once. These are asked for by the robots
 ///     themselves,
-///     one at a time, and each plays the sound the ROM asks for when it is made.
+///     one at a time. Where the ROM plays a sound when the thing is made, the spawner plays it too.
 /// </remarks>
 internal sealed class MidWaveSpawner
 {

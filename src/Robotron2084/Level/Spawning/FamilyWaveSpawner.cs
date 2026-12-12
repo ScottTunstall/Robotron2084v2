@@ -13,7 +13,7 @@ namespace Robotron2084.Level.Spawning;
 ///     holds which place in the <see cref="FamilyList" />. A family member will not step onto an electrode, so one put on top of
 ///     an
 ///     electrode would be stuck for the whole wave; each is therefore placed with its own box clear of them (notes §77,
-///     §88).
+///     §88). Do not revert this without asking the author: notes §88.2 records it as a deliberate departure, made on request.
 /// </remarks>
 public sealed class FamilyWaveSpawner : IWaveSpawner
 {

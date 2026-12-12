@@ -6,7 +6,7 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Level.Spawning;
 
 /// <summary>
-///     Puts the wave's BerzerkRobots on the field, off the electrodes and not too near where the player starts, as
+///     Port only. Puts the wave's BerzerkRobots on the field, off the electrodes and not too near where the player starts, as
 ///     the grunts are.
 /// </summary>
 /// <remarks>

@@ -13,7 +13,7 @@ namespace Robotron2084.Level.Spawning;
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>Original source: <c>RRB10.ASM</c> <c>BRNSTV</c>; the sound is <c>RRG23.ASM</c>'s "BRAIN WAVE???" test</item>
-///         <item>Disassembly: <c>INITIALISE_ALL_BRAINS</c> (<c>$1AF6</c>), the target picked at <c>$1B43</c></item>
+///         <item>Disassembly: <c>INITIALISE_ALL_BRAINS</c> (<c>$1AF4</c>), the target picked at <c>$1B43</c></item>
 ///     </list>
 ///     A brain picks its target as it is made, and the brains are made before the family. So the search finds every place
 ///     empty and hands back the first one, which Mikey then fills: the arcade's own "all the brains chase Mikey" bug, kept

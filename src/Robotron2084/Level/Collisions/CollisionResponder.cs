@@ -57,7 +57,7 @@ internal sealed class CollisionResponder
         respond(collisionResult);
     }
 
-    /// <summary>The BerzerkRobot and the electrode both die, as a grunt's do, but the other robots do not speed up.</summary>
+    /// <summary>Port only. The BerzerkRobot and the electrode both die, as a grunt's do, but the other robots do not speed up.</summary>
     /// <param name="berzerkRobotHitElectrodeResult">The hit.</param>
     private void RespondToBerzerkRobotHittingElectrode(BerzerkRobotHitElectrodeResult berzerkRobotHitElectrodeResult)
     {

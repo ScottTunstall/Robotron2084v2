@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Robotron2084.Entities;
 using Robotron2084.Level.Spawning.Models;
 using Robotron2084.Tuning;
@@ -16,12 +17,15 @@ public sealed class ElectrodeWaveSpawner : IWaveSpawner
         var placement = waveSpawnParams.SpawnPlacement;
         var wave = playField.WaveParams.WaveNumber;
 
-        // A spot is found for a square the size of most things. The "2084" electrode is wider than that, so it is moved left if it would stick into the right wall.
-        var furthestRight = playField.GetPlayfieldBounds().Right - Electrode.GetCollisionSize(wave).Width;
+        // A spot is found for a square the size of most things. The "2084" electrode is wider than that, so it is moved left if it would stick into the right wall, and the clearance is tested on the box it ends up with.
+        var (electrodeWidth, electrodeHeight) = Electrode.GetCollisionSize(wave);
+        var furthestRight = playField.GetPlayfieldBounds().Right - electrodeWidth;
         for (var i = 0; i < playField.WaveParams.ElectrodeCount; i++)
         {
             var position = placement.FindSpawnPointAwayFrom(
-                waveSpawnParams.PlayerStart, SpawnTuning.ElectrodeMinDistanceFromPlayer, playField.FieldEntities.Electrodes.IsClearOf);
+                waveSpawnParams.PlayerStart, SpawnTuning.ElectrodeMinDistanceFromPlayer,
+                candidateBounds => playField.FieldEntities.Electrodes.IsClearOf(
+                    new Rectangle(Math.Min(candidateBounds.X, furthestRight), candidateBounds.Y, electrodeWidth, electrodeHeight)));
             position = position with { X = Math.Min(position.X, furthestRight) };
             fieldEntities.Electrodes.Add(new Electrode(playField.TextureSet, playField.GameEvents, position, wave));
         }
