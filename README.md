@@ -35,12 +35,14 @@ Oh yes: in case you think this is AI slop, check my [coding standards](docs/codi
 ### Start a game
 
 1. From any title or attract page, press `Enter` or press a fire/start button to open the [main menu](docs/main-menu.md).
-2. Choose your options on the menu:
-   - Use `Up` / `Down` to select **PLAYER MODE**, then `Left` / `Right` to choose one player, two player alternate, or two player simultaneous.
-   - Select **GAME STYLE** with `Up` / `Down` to switch between `CLASSIC` and `EXTENDED`.
-3. Start the game with either:
-   - `Enter` while **PLAYER MODE** is selected, or
-   - `F1` for one player, `F2` for two player alternate, or `F3` for two player simultaneous.
+2. Use `Up` / `Down` to select **PLAYER MODE**, then `Left` / `Right` to choose one player, two player alternate, or two player simultaneous.
+3. Optionally, use `Up` / `Down` to select **GAME STYLE**, then `Left` / `Right` to switch between gameplay modes:
+   - `CLASSIC` gives you the original Robotron 2084.
+   - `EXTENDED`? Well, find out for yourself.
+4. To start the game, select **PLAYER MODE** again, then press `Enter`. Alternatively, use the shortcut keys:
+   - `F1` for one player
+   - `F2` for two player alternate
+   - `F3` for two player simultaneous
 
    The simultaneous mode is offered but is not fully implemented yet.
 
@@ -60,30 +62,7 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 | [Define inputs](docs/define-inputs.md) | Choosing the keys, controller buttons and sticks for both players |
 | [Settings](docs/settings.md) | Every adjustable setting, with a page for each one explaining what it does |
 
-The settings that reproduce arcade secrets and bugs have their own pages:
-
-> **WARNING: READING THESE PAGES MAY SPOIL YOUR ENJOYMENT OF THE GAME**
-
-- [Bozo mode](docs/settings/bozo-mode.md)
-- [Brain bug](docs/settings/brains-chase-mikey-bug.md)
-- [Tank bug](docs/settings/tank-shell-bug.md)
-
-## Developer controls
-
-**Screens and function keys (SUBJECT TO CHANGE AS USED FOR DEVELOPMENT):**
-
-- The [main menu](docs/main-menu.md) starts a game and chooses the game style.
-- `F5` opens the [settings](docs/settings.md), which are saved to `%LocalAppData%\Robotron2084\gameSettings.ini`.
-- `F4` sound test and `F6` speech test play every sound or speech line one at a time:
-  - `Enter`, `Space`, `Right` or `Down` advance.
-  - `Left` or `Up` go back.
-  - `A` is auto-up.
-- `F10` opens the developer tools:
-  - the attract screens
-  - [`DEFINE INPUTS`](docs/define-inputs.md)
-  - `GAME ADJUSTMENT`
-  - `SOUND TEST` and `SPEECH TEST`
-- `F1` to `F6` work from every attract screen, and `F10` from every screen.
+## Shortcut keys (subject to change)
 
 Keys for jumping around the attract sequence are listed in the
 [technical details](docs/technical/technical-details.md#attract-dev-keys).
