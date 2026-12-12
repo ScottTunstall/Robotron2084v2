@@ -168,36 +168,26 @@ public sealed class WallDoorTests
     [InlineData(WallDoorSide.South)]
     [InlineData(WallDoorSide.East)]
     [InlineData(WallDoorSide.West)]
-    public void Open_PutsADoorInTheWallItIsTold_OutOfTheCorners(WallDoorSide side)
+    public void Open_PutsADoorDeadCentreOfTheWallItIsTold(WallDoorSide side)
     {
-        var margin = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.CornerMarginArcadePixels);
-        var wallStart = Playfield.Y;
-        var wallEnd = Playfield.Bottom;
+        var expectedCentre = Playfield.Center.Y;
         if (side is WallDoorSide.North or WallDoorSide.South)
-        {
-            wallStart = Playfield.X;
-            wallEnd = Playfield.Right;
-        }
+            expectedCentre = Playfield.Center.X;
 
-        for (var seed = 1; seed <= 20; seed++)
-        {
-            var wallDoors = new WallDoors(Playfield, new Random(seed), new RecordingWallDoorEvents());
+        var wallDoors = new WallDoors(Playfield, new RecordingWallDoorEvents());
 
-            wallDoors.Open(side);
+        wallDoors.Open(side);
 
-            wallDoors.Update();
-            var door = Assert.Single(wallDoors.Doors);
-            Assert.Equal(side, door.Side);
-            Assert.InRange(door.GetStart(), wallStart + margin, wallEnd - margin);
-            Assert.InRange(door.GetEnd(), wallStart + margin, wallEnd - margin);
-        }
+        var door = Assert.Single(wallDoors.Doors);
+        Assert.Equal(side, door.Side);
+        Assert.Equal(expectedCentre, door.Centre);
     }
 
     [Fact]
     public void TheDoorsAnnounceTheyAreOpen_AndShutOnlyTheWallTheyAreTold_WhichLeavesTheListOnceShut()
     {
         var doorEvents = new RecordingWallDoorEvents();
-        var wallDoors = new WallDoors(Playfield, new Random(1), doorEvents);
+        var wallDoors = new WallDoors(Playfield, doorEvents);
         wallDoors.Open(WallDoorSide.North);
         wallDoors.Open(WallDoorSide.South);
         for (var tick = 0; tick < WallDoorTuning.OpenTicks; tick++)
@@ -216,7 +206,7 @@ public sealed class WallDoorTests
     public void AWallCanBeOpenedAndShutAsOftenAsItIsTold_ItsDoorStayingWhereItWas()
     {
         var doorEvents = new RecordingWallDoorEvents();
-        var wallDoors = new WallDoors(Playfield, new Random(1), doorEvents);
+        var wallDoors = new WallDoors(Playfield, doorEvents);
         for (var time = 0; time < 3; time++)
         {
             wallDoors.Open(WallDoorSide.East);
@@ -236,7 +226,7 @@ public sealed class WallDoorTests
     [Fact]
     public void AWallToldToOpen_IsAmongTheDoorsAtOnce_BeforeItHasMoved()
     {
-        var wallDoors = new WallDoors(Playfield, new Random(1), new RecordingWallDoorEvents());
+        var wallDoors = new WallDoors(Playfield, new RecordingWallDoorEvents());
 
         wallDoors.Open(WallDoorSide.North);
 
@@ -246,7 +236,7 @@ public sealed class WallDoorTests
     [Fact]
     public void ShuttingAWallThatHasNeverOpened_DoesNothing()
     {
-        var wallDoors = new WallDoors(Playfield, new ScriptedRandom(), new RecordingWallDoorEvents());
+        var wallDoors = new WallDoors(Playfield, new RecordingWallDoorEvents());
 
         wallDoors.Close(WallDoorSide.North);
         wallDoors.Update();

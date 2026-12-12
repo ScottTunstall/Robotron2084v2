@@ -83,7 +83,7 @@ public sealed class WaveTablesTests
     {
         var table = ClassicWaveTable.Table;
 
-        IReadOnlyList<int>[] reserves = [table.GruntsReserve, table.BrainsReserve, table.SpheroidsReserve, table.QuarksReserve, table.BerzerkRobotsReserve];
+        IReadOnlyList<int>[] reserves = [table.GruntsReserve, table.BrainsReserve, table.SpheroidReserve, table.QuarksReserve, table.BerzerkRobotsReserve];
 
         Assert.All(reserves, column => Assert.All(column, count => Assert.Equal(0, count)));
     }
@@ -128,7 +128,7 @@ public sealed class WaveTablesTests
         var table = new WaveTable
         {
             Grunts = [1], Electrodes = [], Mommies = [], Daddies = [], Mikeys = [], Hulks = [], Brains = [], Spheroids = [],
-            Quarks = [], BerzerkRobots = [], GruntsReserve = [], BrainsReserve = [], SpheroidsReserve = [], QuarksReserve = [],
+            Quarks = [], BerzerkRobots = [], GruntsReserve = [], BrainsReserve = [], SpheroidReserve = [], QuarksReserve = [],
             BerzerkRobotsReserve = [], Openings = [], BerzerkSpeak = [], GorfSpeak = [], MaxDropsX2 = [], GruntMoveDelay = [], GruntSpeedFloor = [],
             EnforcerFireDelay = [], SpheroidDropDelay = [], HulkBeatIntervalArcadeFrames = [], BrainFireDelay = [],
             BrainBeatWaitArcadeFrames = [], TankFireDelay = [], ShellSpeed = [], QuarkDropDelay = [], QuarkMaxSpeed = []
