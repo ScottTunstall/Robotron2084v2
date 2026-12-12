@@ -27,8 +27,9 @@ public sealed class HighScoreStore
 
         try
         {
-            var savedTable = JsonSerializer.Deserialize<SavedTable>(File.ReadAllText(path));
-            return HighScoreTable.CreateFromSaved(savedTable?.TopScoreEntry, savedTable?.AllTime);
+            var savedTable = JsonSerializer.Deserialize<SavedTable>(File.ReadAllText(path))
+                             ?? throw new JsonException("The file holds no table.");
+            return HighScoreTable.CreateFromSaved(savedTable.TopScoreEntry, savedTable.AllTime);
         }
         catch (FileNotFoundException)
         {

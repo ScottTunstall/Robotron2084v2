@@ -22,7 +22,7 @@ public static class AtomicFile
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(temporaryPath, text, encoding);
+            WriteAndFlush(temporaryPath, text, encoding);
             File.Move(temporaryPath, path, true);
         }
         catch (IOException exception)
@@ -33,5 +33,19 @@ public static class AtomicFile
         {
             throw new PersistenceException($"The file {path} could not be opened for saving: {exception.Message}", exception);
         }
+    }
+
+    /// <summary>Writes the text to a file and has the system put it on the disk before returning.</summary>
+    /// <param name="path">The file to write.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="encoding">How the text is turned into bytes.</param>
+    private static void WriteAndFlush(string path, string text, Encoding encoding)
+    {
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        var preamble = encoding.GetPreamble();
+        stream.Write(preamble, 0, preamble.Length);
+        var bytes = encoding.GetBytes(text);
+        stream.Write(bytes, 0, bytes.Length);
+        stream.Flush(true);
     }
 }

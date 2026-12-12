@@ -39,8 +39,8 @@ public sealed class HighScoreTable
     /// <summary>ROM `SETBOT`'s `LDA #4` — the maximum when the initials are the top entry's own.</summary>
     public const int MaxAllTimeTopInitials = 4;
 
-    /// <summary>The biggest score an entry can hold: the ROM keeps a score in seven digits.</summary>
-    public const int MaxScore = 9_999_999;
+    /// <summary>The biggest score an entry can hold: the port keeps a score in eight digits (notes §139).</summary>
+    public const int MaxScore = 99_999_999;
 
     /// <summary>
     ///     ROM `TODAYS`: the screen shows 10 (5 per column × 2 columns). It is how many entries <see cref="_today" /> is
@@ -182,6 +182,7 @@ public sealed class HighScoreTable
     /// </param>
     public SubmitResult Submit(int score, string initials)
     {
+        score = Math.Min(score, MaxScore);
         if (score > TopScoreEntry.Score)
         {
             TakeTopEntry(score, initials);
@@ -298,6 +299,7 @@ public sealed class HighScoreTable
         if (CountInitials(_allTime, initials) < MaxAllTimeInitials) return false;
 
         _allTime.RemoveAt(FindLowestInitialsIndex(_allTime, initials));
+        Fill(_allTime, AllTimeCapacity);
         return true;
     }
 
