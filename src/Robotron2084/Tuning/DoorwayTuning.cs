@@ -12,8 +12,17 @@ public static class DoorwayTuning
     /// <summary>The fewest enemies left alive at which robots held back are let in (<see cref="MostEnemiesLeftForRelease" />).</summary>
     public const int FewestEnemiesLeftForRelease = 5;
 
-    /// <summary>The most robots that come through one door each time it opens, a row after another.</summary>
+    /// <summary>
+    ///     The robots that come through one door each time it opens, a row after another, at the recommended difficulty.
+    ///     The difficulty setting moves it (<see cref="Robotron2084.Level.DoorwayDifficulty" />).
+    /// </summary>
     public const int RobotsPerDoor = 12;
+
+    /// <summary>The fewest robots that come through one door each time it opens, at the easiest settings.</summary>
+    public const int FewestRobotsPerDoor = 4;
+
+    /// <summary>The most robots that come through one door each time it opens, at the hardest settings, so a door is never too much.</summary>
+    public const int MostRobotsPerDoor = 16;
 
     /// <summary>The most robots in one row coming through a door. A row is spread across the opening, and its robots may overlap.</summary>
     public const int RobotsPerRow = 3;

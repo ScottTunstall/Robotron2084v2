@@ -1,3 +1,5 @@
+using Robotron2084.Tuning;
+
 namespace Robotron2084.Level.Models;
 
 /// <summary>Everything that makes one wave what it is: how many of each robot it has, and how fast and how often they act.</summary>
@@ -72,6 +74,10 @@ namespace Robotron2084.Level.Models;
 ///     back.
 /// </param>
 /// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back for the doors.</param>
+/// <param name="RobotsPerDoor">
+///     The most robots that come through a door each time it opens. The difficulty setting gives it
+///     (<see cref="DoorwayDifficulty" />).
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -108,7 +114,8 @@ public sealed record WaveParams(
     int SpheroidReserveCount = 0,
     int QuarkReserveCount = 0,
     int TankReserveCount = 0,
-    int BerzerkRobotReserveCount = 0)
+    int BerzerkRobotReserveCount = 0,
+    int RobotsPerDoor = DoorwayTuning.RobotsPerDoor)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>

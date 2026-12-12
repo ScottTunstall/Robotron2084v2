@@ -20,7 +20,7 @@ namespace Robotron2084.Level.Spawning;
 ///             knows how each kind is made there (<see cref="Entries" />). Hulks and electrodes are never held back.
 ///         </item>
 ///         <item>
-///             Each door that opens takes up to <see cref="DoorwayTuning.RobotsPerDoor" /> robots of those still held back,
+///             Each door that opens takes up to <see cref="WaveParams.RobotsPerDoor" /> robots of those still held back,
 ///             picked at random, each kind as likely as its share of what is left (<see cref="RobotReserve" />).
 ///         </item>
 ///         <item>
@@ -67,6 +67,7 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     private readonly PlayField _playField;
     private readonly Random _random;
     private readonly RobotReserve _reserve;
+    private readonly int _robotsPerDoor;
 
     /// <summary>Makes the strategy for a playfield, holding back the robots the wave's reserve counts say.</summary>
     /// <param name="playField">The field the robots come on to.</param>
@@ -77,6 +78,7 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     {
         _playField = playField;
         _reserve = new RobotReserve(CreateCounts(waveParams));
+        _robotsPerDoor = waveParams.RobotsPerDoor;
         _random = random;
         _doorwayEvents = doorwayEvents;
     }
@@ -84,7 +86,7 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     /// <inheritdoc />
     public void Admit(WallDoor door)
     {
-        var robots = _reserve.GetRandomBatch(DoorwayTuning.RobotsPerDoor, _random);
+        var robots = _reserve.GetRandomBatch(_robotsPerDoor, _random);
         _reserve.Remove(robots);
         _doorways.Add(new DoorwayBatch(door, robots, DoorwayTuning.TicksBetweenRows));
     }

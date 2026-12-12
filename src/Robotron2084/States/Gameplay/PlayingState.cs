@@ -350,7 +350,8 @@ public sealed class PlayingState : IGameState
 
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
         var waveParams = ApplyBozoMode(_waveParamsGenerator.Generate(playerSlot.Wave, _gameSettings.GameStyle, _gameSession.GameMode), playerSlot);
-        return DifficultyTuning.Apply(waveParams, _gameSettings.Difficulty, playerSlot.Lives);
+        var adjusted = DifficultyTuning.Apply(waveParams, _gameSettings.Difficulty, playerSlot.Lives);
+        return DoorwayDifficulty.GetWaveParams(adjusted, _gameSettings.Difficulty);
     }
 
     /// <summary>
