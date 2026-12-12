@@ -77,7 +77,7 @@ the repository layout are on a separate page:
 released by **Williams Electronics in 1982**. All of the art, the tables and the
 behaviour decoded here are theirs. This repository is a non-commercial
 reverse-engineering study and is not affiliated with or endorsed by the rights
-holders. The ROM image and the original source listings are **not** distributed here;
+holders - although Eugene and Larry are aware I reverse engineered the original game ROMs. The ROM image and the original source listings are **not** distributed here;
 you need your own copy of the ROM to regenerate assets.
 
 The reverse engineering and the tooling are the author's: the hardware research; the
