@@ -44,6 +44,12 @@ public static class ScoreValues
     /// <summary>The points for killing a grunt.</summary>
     public const int Grunt = 100;
 
+    /// <summary>
+    ///     The points for shooting the other player while a brain holds them, before they become a prog (port only, notes
+    ///     §158).
+    /// </summary>
+    public const int HeldPlayer = 1000;
+
     /// <summary>The points for killing a prog.</summary>
     public const int Prog = 100;
 
