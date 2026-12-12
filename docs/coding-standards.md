@@ -289,7 +289,7 @@ contradict each other. The object can then never be half made, and the code that
 **STR-16. Every game entity takes an `IGameEvents`, and announces what happens to it.** A game entity is a thing with
 behaviour in the game: the player, the family, the robots, the electrodes, the shots. The entity takes an `IGameEvents`
 as a required constructor parameter (STR-15), inside the `EntityParams` that every entity is built with (texture set, `IGameEvents`,
-random source), or on its own when the entity has no random numbers (`Electrode`, `PlayerLaser`), and raises a `GameEvent` from its own state changes
+random source, contact test), or on its own when the entity has no random numbers (`Electrode`), and raises a `GameEvent` from its own state changes
 (`Kill`, `Rescue`, a knock-back), only when the change really happens. It never decides what the game does about the event
 (sound, speech, score): listeners do that. A new kind of entity adds a `GameEventKind` for what is worth announcing
 about it, or uses `RobotKilled` with its `RobotKind`. The entity's xmldoc says which kinds it announces, and nothing about who listens.
