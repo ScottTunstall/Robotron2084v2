@@ -27,7 +27,7 @@ internal sealed class EnhancedInterludeState : IClosableGameState
         _gameSession = gameSession;
         _random = random;
 
-        // TODO: The simultaneous game itself is not implemented; this only depicts both players in the interlude.
+        // Both players are shown in a simultaneous game, as both are on the field.
         var playerCount = gameSession.GameMode == GameMode.TwoPlayerSimultaneous ? 2 : 1;
         var trackDuration = musicDuration ?? Sound.FamilyChaseMusicDuration;
         _scene = new InterludeScene(new InterludeSpriteFactory(textureSet), playerCount,

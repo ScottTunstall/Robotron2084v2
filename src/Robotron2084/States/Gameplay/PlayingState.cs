@@ -6,6 +6,7 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
@@ -31,6 +32,10 @@ namespace Robotron2084.States.Gameplay;
 ///     lives — who resumes at THEIR own wave. When nobody has lives the game ends; when
 ///     only the player who just died is out, the ROM shows "PLAYER n GAME OVER"
 ///     before the other one resumes. A wave clear advances the CURRENT player's wave.
+///     A two-player simultaneous game (port only) puts both players on one field instead: a player who dies comes
+///     back on the same field after a short wait while the other plays on, a player out of lives drops out while the
+///     other plays on, with a white "GAME OVER" taking turns with their score in the HUD, the game ends when both are
+///     out, and a wave clear moves both players on to the next wave together.
 ///     The HUD is the arcade's too (notes §58): each player's score in the top band at
 ///     their own column, their spare lives as spare-life icons to its right, and the wave
 ///     indicator at the bottom of the screen.
@@ -59,8 +64,13 @@ public sealed class PlayingState : IGameState
     // "PLAYER n GAME OVER" (ROM NAP $60)
     private int _playerOutNumber;
 
+    // In a simultaneous game, the tick each player who is out of the game went out on, by their number. A player
+    // already out when this state starts went out on tick 0.
+    private readonly Dictionary<int, int> _playerOutTicks = [];
+
     private PlayField _playField;
     private bool _restartHandled; // one-shot so the death branch fires exactly once
+    private int _ticks; // the ticks this state has run, not counting a pause
     private int _turnMessageTicks; // "PLAYER n" at a 2-player turn start (ROM NAP 115)
 
     /// <summary>Makes the state for the wave the current player is about to play.</summary>
@@ -85,6 +95,7 @@ public sealed class PlayingState : IGameState
         _random = random;
         _gameSettings = gameSession.GameSettings;
         _gameEventHub.Subscribe(new PlayerKilledSpeech(gameSession));
+        foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives())) _playerOutTicks.Add(playerSlot.Number, 0);
         _playField = BuildField();
         if (isStartOfTurn) AnnounceTurn();
     }
@@ -93,8 +104,8 @@ public sealed class PlayingState : IGameState
     ///     Starts a game in one of the port's three modes (notes §101), giving each player
     ///     their OWN input source — which is the point of the DEFINITIONS page, since player
     ///     2 no longer has to share player 1's controls. The mode is what F1/F2/F3 select on
-    ///     the menu page; TWO PLAYER SIMULTANEOUS is
-    ///     carried as far as this call and the second input (the simultaneous field itself is not built yet).
+    ///     the menu page; TWO PLAYER SIMULTANEOUS puts both players on the field at once, player 2 with their own
+    ///     sprites.
     ///     A <see cref="GameStyle.Classic" /> game starts with the arcade's start sound. An
     ///     <see cref="GameStyle.Extended" /> game starts without it, so nothing plays over the Berzerk robot's speech.
     /// </summary>
@@ -126,7 +137,8 @@ public sealed class PlayingState : IGameState
         else
             _playField.Draw(spriteBatch);
 
-        ArcadeHud.DrawScoresAndLives(spriteBatch, _textureSet, _gameSession, PlayfieldLayout.GetInnerBounds());
+        ArcadeHud.DrawScoresAndLives(spriteBatch, _textureSet, _gameSession, PlayfieldLayout.GetInnerBounds(),
+            playerNumbersShowingGameOver: GetPlayerNumbersShowingGameOver());
         ArcadeHud.DrawWaveMessage(spriteBatch, _textureSet, _gameSession.GetCurrent().Wave);
 
         if (_pauseToggle.IsPaused)
@@ -171,23 +183,11 @@ public sealed class PlayingState : IGameState
         _pauseToggle.Tick(_gameSession.ControlSettings.IsPauseHeld(snapshot.KeyboardState, snapshot.PlayerOneGamePadState, snapshot.PlayerTwoGamePadState));
         if (_pauseToggle.IsPaused) return;
 
-        // "PLAYER n GAME OVER" is a WAIT in the ROM (NAP $60): the field behind it
-        // is frozen and the next player's wave has not been built yet.
-        if (_playerOutMessageTicks > 0)
-        {
-            _playerOutMessageTicks--;
-            return;
-        }
-
-        // "PLAYER n" is a wait too, and it comes before the wave is set up (ROM: NAP 115,PLS0B, then PLS0A), so the field does not start until it is over.
-        if (IsAnnouncingTurn())
-        {
-            _turnMessageTicks--;
-            return;
-        }
+        _ticks++;
+        if (IsWaitingOnMessage()) return;
 
         WaveStartSpeech.Say(_gameSession, _playField.WaveParams);
-        _playField.Player.InvincibleForTesting = DeveloperKeys.PlayerInvincible;
+        foreach (var player in _playField.Players) player.InvincibleForTesting = DeveloperKeys.PlayerInvincible;
         _playField.Update(gameTime);
         _gameSession.RobotTaunts.Tick(_gameSession, _playField);
 
@@ -207,12 +207,34 @@ public sealed class PlayingState : IGameState
             return;
         }
 
+        if (IsSimultaneous())
+        {
+            HandleSimultaneousDeaths(gameStateManager);
+            return;
+        }
+
         // Death animation finished this frame (one-shot via _restartHandled).
         if (_playField.IsPlayerDead() && !_restartHandled)
         {
             _restartHandled = true;
             HandlePlayerDeath(gameStateManager);
         }
+    }
+
+    /// <summary>
+    ///     Says whether a player shows a white "GAME OVER" where their score is just now: a player out of a simultaneous
+    ///     game, in turn with their score.
+    /// </summary>
+    /// <param name="playerNumber">1 or 2.</param>
+    internal bool IsShowingGameOverInScore(int playerNumber)
+    {
+        return _playerOutTicks.TryGetValue(playerNumber, out var outTick) && ArcadeHud.IsGameOverShownInScore(_ticks - outTick);
+    }
+
+    /// <summary>The field being played (test hook).</summary>
+    internal PlayField GetPlayField()
+    {
+        return _playField;
     }
 
     /// <summary>Says whether the "PLAYER n" message is on the screen. The wave is not set up until it has gone.</summary>
@@ -242,7 +264,8 @@ public sealed class PlayingState : IGameState
     private void AnnounceTurn()
     {
         _turnMessageTicks = 0;
-        if (_gameSession.IsTwoPlayer()) _turnMessageTicks = ArcadeClock.ToPortTicks(ScreenTuning.PlayerTurnMessageArcadeFrames);
+        // Port only: in a simultaneous game both players are on the field, so it is nobody's turn.
+        if (_gameSession.IsTwoPlayer() && !IsSimultaneous()) _turnMessageTicks = ArcadeClock.ToPortTicks(ScreenTuning.PlayerTurnMessageArcadeFrames);
     }
 
     /// <summary>Eases the wave for a player losing lives early, unless BOZO MODE is switched off on the GAME ADJUSTMENT page.</summary>
@@ -255,29 +278,51 @@ public sealed class PlayingState : IGameState
         return BozoMode.Apply(waveParams, playerSlot.GetSpareLives(), _gameSettings.TurnsPerPlayer);
     }
 
-    /// <summary>Builds the playfield for whoever's turn it is, from their own state.</summary>
+    /// <summary>
+    ///     Builds the playfield for whoever's turn it is, from their own state. In a simultaneous game both players are
+    ///     put on it, player 1 first, and a player who is already out of lives is taken out of play at once. A player
+    ///     coming back to a wave they died on starts protected for a few seconds.
+    /// </summary>
     private PlayField BuildField()
     {
         var playerSlot = _gameSession.GetCurrent();
 
         var waveParams = GetWaveToPlay(playerSlot);
 
+        var firstSlot = playerSlot;
+        PlayerStateParams? secondPlayer = null;
+        if (IsSimultaneous())
+        {
+            firstSlot = _gameSession.PlayerSlots[0];
+            var secondSlot = _gameSession.PlayerSlots[1];
+            secondPlayer = new PlayerStateParams(secondSlot.PlayerInputSource, secondSlot.LivesCounter, secondSlot.ScoreBoard);
+        }
+
         WallColourCycle wallColourCycle = new();
-        return new PlayField(
+        var playField = new PlayField(
             _textureSet,
             waveParams,
-            playerSlot.PlayerInputSource,
+            firstSlot.PlayerInputSource,
             PlayfieldLayout.GetInnerBounds(),
             wallColourCycle,
             _random,
-            playerSlot.LivesCounter,
-            playerSlot.ScoreBoard,
+            firstSlot.LivesCounter,
+            firstSlot.ScoreBoard,
             _textureSet.BlitterDraw.GamePalette,
             contactTest: new PixelContactTest(new SpriteCollision()),
             tankShellBugEnabled: _gameSettings.TankShellBugEnabled,
             brainsChaseMikeyBugEnabled: _gameSettings.BrainsChaseMikeyBugEnabled,
             familySlotsLeftOver: _gameSession.FamilySlotsLeftOver,
-            gameEvents: _gameEventHub);
+            gameEvents: _gameEventHub,
+            secondPlayer: secondPlayer);
+
+        foreach (var player in playField.Players.Where(player => player.Lives <= 0)) player.TakeOutOfPlay();
+
+        // Port only: a life that carries on a wave the player died on starts protected. A simultaneous game's field
+        // protects a player itself as they come back, so its players never have a saved wave.
+        if (playerSlot.SavedWaveParams is not null) playField.Player.ProtectAfterDeath();
+
+        return playField;
     }
 
     /// <summary>Gets the wave a player is about to play: what was left after their last death, or a fresh wave.</summary>
@@ -337,22 +382,84 @@ public sealed class PlayingState : IGameState
     }
 
     /// <summary>
+    ///     A simultaneous game's deaths (port only). A player who has finished dying and has lives left is brought back by
+    ///     the field itself. One who has no lives left drops out, and the turn passes to the other, who plays on. Nothing
+    ///     is put over the field: the HUD shows "GAME OVER" in turn with the score of the player who is out. When neither
+    ///     player is left the game is over.
+    /// </summary>
+    /// <param name="gameStateManager">Moves the game on to the game over screens.</param>
+    private void HandleSimultaneousDeaths(GameStateManager gameStateManager)
+    {
+        if (_playField.Players.All(player => player.IsDead()) && !_gameSession.AnyPlayerSlotHasLives())
+        {
+            gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameSession.GetCurrent().PlayerInputSource, _textureSet, _highScoreStore,
+                _gameSession, _random));
+            return;
+        }
+
+        foreach (var player in _playField.Players.Where(player => player.IsDead() && player.Lives <= 0))
+            _playerOutTicks.TryAdd(player.Number, _ticks);
+
+        if (!_gameSession.GetCurrent().HasLives()) _gameSession.SwitchToPlayerWithLives();
+    }
+
+    /// <summary>
     ///     ROM GEXEC0: the wave is cleared for whoever is playing — only THEIR wave
     ///     counter advances (<c>INC PWAV,X</c>, skipping 0) and only their state
-    ///     carries over.
+    ///     carries over. In a simultaneous game (port only) both players were on the wave, so both move on.
     /// </summary>
     private void HandleWaveCleared(GameStateManager gameStateManager)
     {
-        var playerSlot = _gameSession.GetCurrent();
+        // ROM GEXX/GEXX1: INC PWAV,X / BNE / INC PWAV,X — a byte counter that skips 0.
+        var nextWave = _gameSession.GetCurrent().Wave % WaveCounterWrap + 1;
         NoteFamilySlotsLeftOver();
 
-        // ROM GEXX/GEXX1: INC PWAV,X / BNE / INC PWAV,X — a byte counter that skips 0.
-        playerSlot.Wave = playerSlot.Wave % WaveCounterWrap + 1;
-        playerSlot.SavedWaveParams = null;
-        RecordWaveCleared(playerSlot);
+        IEnumerable<PlayerSlot> playerSlotsOnWave = [_gameSession.GetCurrent()];
+        if (IsSimultaneous()) playerSlotsOnWave = _gameSession.PlayerSlots;
+
+        foreach (var playerSlot in playerSlotsOnWave)
+        {
+            playerSlot.Wave = nextWave;
+            playerSlot.SavedWaveParams = null;
+            RecordWaveCleared(playerSlot);
+        }
 
         _gameEventHub.Raise(new GameEvent(GameEventKind.WaveCompleted, IntVector2.Zero));
         gameStateManager.TransitionTo(new WaveClearState(_textureSet, _highScoreStore, _gameSession, _random));
+    }
+
+    /// <summary>
+    ///     Counts down the message on the screen, if there is one, and says whether the field must wait for it.
+    /// </summary>
+    /// <returns>True when the field does not move on this tick.</returns>
+    private bool IsWaitingOnMessage()
+    {
+        // "PLAYER n GAME OVER" is a WAIT in the ROM (NAP $60): the field behind it
+        // is frozen and the next player's wave has not been built yet.
+        if (_playerOutMessageTicks > 0)
+        {
+            _playerOutMessageTicks--;
+            return true;
+        }
+
+        // "PLAYER n" is a wait too, and it comes before the wave is set up (ROM: NAP 115,PLS0B, then PLS0A), so the field does not start until it is over.
+        if (!IsAnnouncingTurn()) return false;
+
+        _turnMessageTicks--;
+        return true;
+    }
+
+    /// <summary>The players who show a white "GAME OVER" where their score is just now, or null when none do.</summary>
+    private HashSet<int>? GetPlayerNumbersShowingGameOver()
+    {
+        var playerNumbers = _playerOutTicks.Keys.Where(IsShowingGameOverInScore).ToHashSet();
+        return playerNumbers.Count == 0 ? null : playerNumbers;
+    }
+
+    /// <summary>Says whether both players are on the field at once: a two-player simultaneous game.</summary>
+    private bool IsSimultaneous()
+    {
+        return _gameSession.GameMode == GameMode.TwoPlayerSimultaneous;
     }
 
     /// <summary>
