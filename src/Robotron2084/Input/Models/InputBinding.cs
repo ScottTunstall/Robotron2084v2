@@ -91,12 +91,6 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
         return 0;
     }
 
-    /// <summary>Whether this binding is a direction on one of the gamepad sticks.</summary>
-    private bool IsStick()
-    {
-        return Kind is InputBindingKind.GamePadLeftStick or InputBindingKind.GamePadRightStick;
-    }
-
     /// <summary>True while this binding is held down, per the ROM's active-HIGH switch convention.</summary>
     public bool IsHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState, GamePadState playerTwoGamePadState)
     {
@@ -160,6 +154,12 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
 
         binding = CreateKey(key);
         return true;
+    }
+
+    /// <summary>Whether this binding is a direction on one of the gamepad sticks.</summary>
+    private bool IsStick()
+    {
+        return Kind is InputBindingKind.GamePadLeftStick or InputBindingKind.GamePadRightStick;
     }
 
     /// <summary>Parses a "P1 ..."/"P2 ..." value: a stick direction or a gamepad button.</summary>
