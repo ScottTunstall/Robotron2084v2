@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.Entities.Collections;
 
-/// <summary>The brains, and what the collision rules and the field ask of them as a group.</summary>
+/// <summary>The brains, and what the field asks of them as a group, collisions included.</summary>
 public sealed class BrainListTests
 {
     private static readonly GameTime OneTickGameTime = new(TimeSpan.Zero, TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
@@ -28,6 +28,19 @@ public sealed class BrainListTests
         BrainList brains = [deadReprogrammingBrain, deadBrain, aliveReprogrammingBrain];
 
         Assert.Equal([deadReprogrammingBrain], brains.GetDeadBrainsHoldingVictim());
+    }
+
+    [Fact]
+    public void GetVictimsLost_GivesEachBrainKilledWhileReprogramming()
+    {
+        var deadReprogrammingBrain = CreateBrain(new IntVector2(100, 100));
+        deadReprogrammingBrain.BeginReprogramming(CreateFamilyMember(new IntVector2(100, 100)), PlayfieldBounds);
+        deadReprogrammingBrain.Kill();
+        var deadBrain = CreateBrain(new IntVector2(300, 100));
+        deadBrain.Kill();
+        BrainList brains = [deadReprogrammingBrain, deadBrain];
+
+        Assert.Same(deadReprogrammingBrain, Assert.Single(brains.GetVictimsLost()).Brain);
     }
 
     [Fact]
@@ -66,9 +79,10 @@ public sealed class BrainListTests
             farBrain.Update(OneTickGameTime, playField);
         }
 
-        var (brain, caughtFamilyMember) = Assert.Single(brains.GetCatches());
-        Assert.Same(nearBrain, brain);
-        Assert.Same(familyMember, caughtFamilyMember);
+        var catchResult = Assert.Single(brains.GetCatches(new FakeRobotFreeze(false)));
+        Assert.Same(nearBrain, catchResult.Brain);
+        Assert.Same(familyMember, catchResult.FamilyMember);
+        Assert.Empty(brains.GetCatches(new FakeRobotFreeze(true)));
     }
 
     private static Brain CreateBrain(IntVector2 position, int targetFamilySlot = FamilyList.FirstSlot)

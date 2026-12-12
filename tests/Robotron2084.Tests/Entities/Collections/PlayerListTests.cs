@@ -2,12 +2,14 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Events;
 using Robotron2084.Level;
+using Robotron2084.Level.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Entities.Collections;
 
-/// <summary>The players, and the questions about them that the field and the collision rules ask.</summary>
+/// <summary>The players, and the questions about them that the field asks, collisions included.</summary>
 public sealed class PlayerListTests
 {
     private static readonly GameTime OneTickGameTime = new(TimeSpan.Zero, TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
@@ -105,6 +107,64 @@ public sealed class PlayerListTests
         Assert.True(players.HasAnotherInDeathFade(alivePlayer));
         Assert.False(players.HasAnotherInDeathFade(fadingPlayer));
         Assert.False(new PlayerList { alivePlayer }.HasAnotherInDeathFade(fadingPlayer));
+    }
+
+    [Fact]
+    public void GetElectrodeHits_GivesOnlyPlayersWhoCanBeHurt()
+    {
+        var playerOnElectrode = CreatePlayer(new IntVector2(100, 100));
+        var protectedPlayerOnElectrode = CreatePlayer(new IntVector2(100, 100));
+        protectedPlayerOnElectrode.ProtectAfterDeath();
+        var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(100, 100));
+        PlayerList players = [playerOnElectrode, protectedPlayerOnElectrode];
+
+        var hit = Assert.Single(players.GetElectrodeHits([electrode]));
+
+        Assert.Same(playerOnElectrode, hit.Player);
+        Assert.Same(electrode, hit.Electrode);
+    }
+
+    [Fact]
+    public void GetRobotsTouchingProtectedPlayers_GivesTheRobotsThatDie_ButNotTheHulk()
+    {
+        var protectedPlayer = CreatePlayer(new IntVector2(100, 100));
+        protectedPlayer.ProtectAfterDeath();
+        var unprotectedPlayer = CreatePlayer(new IntVector2(400, 100));
+        var fieldEntities = new FieldEntities();
+        var grunt = CreateGrunt(new IntVector2(100, 100));
+        fieldEntities.Grunts.Add(grunt);
+        fieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
+        fieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 2, () => IntVector2.Zero));
+        PlayerList players = [protectedPlayer, unprotectedPlayer];
+
+        var touch = Assert.Single(players.GetRobotsTouchingProtectedPlayers(fieldEntities));
+
+        Assert.Same(grunt, touch.Robot);
+        Assert.Equal(RobotKind.Grunt, touch.RobotKindRow.Kind);
+        Assert.Same(protectedPlayer, touch.Player);
+    }
+
+    [Fact]
+    public void GetDeadlyTouches_GivesTheFirstDeadlyThingTouchingEachPlayerWhoCanBeHurt()
+    {
+        var player = CreatePlayer(new IntVector2(100, 100));
+        var protectedPlayer = CreatePlayer(new IntVector2(400, 100));
+        protectedPlayer.ProtectAfterDeath();
+        var fieldEntities = new FieldEntities();
+        var grunt = CreateGrunt(new IntVector2(100, 100));
+        fieldEntities.Grunts.Add(grunt);
+        fieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
+        PlayerList players = [player, protectedPlayer];
+
+        var touch = Assert.Single(players.GetDeadlyTouches(fieldEntities));
+
+        Assert.Same(grunt, touch.DeadEntity);
+        Assert.Same(player, touch.Player);
+    }
+
+    private static Grunt CreateGrunt(IntVector2 position)
+    {
+        return new Grunt(TestEntityParams.Create(new Random(1)), position, 15);
     }
 
     private static Player CreatePlayer(IntVector2 position, int lives = 3)

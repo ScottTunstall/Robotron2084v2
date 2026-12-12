@@ -1,6 +1,7 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Events;
 using Xunit;
 
 namespace Robotron2084.Tests.Entities.Collections;
@@ -36,6 +37,32 @@ public sealed class GruntListTests
 
         slow.Kill();
         Assert.Equal(15, grunts.GetFastestMoveInterval(15));
+    }
+
+    [Fact]
+    public void GetElectrodeHits_GivesEachLivingGruntOnAStandingElectrode()
+    {
+        var gruntOnElectrode = CreateGrunt(15);
+        var deadGruntOnElectrode = CreateGrunt(15);
+        deadGruntOnElectrode.Kill();
+        var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, gruntOnElectrode.Position);
+        GruntList grunts = [gruntOnElectrode, deadGruntOnElectrode];
+
+        var hit = Assert.Single(grunts.GetElectrodeHits([electrode]));
+
+        Assert.Same(gruntOnElectrode, hit.Grunt);
+        Assert.Same(electrode, hit.Electrode);
+    }
+
+    [Fact]
+    public void GetElectrodeHits_LeavesOutAnElectrodeThatIsAlreadyShrivelling()
+    {
+        var grunt = CreateGrunt(15);
+        var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, grunt.Position);
+        electrode.Kill();
+        GruntList grunts = [grunt];
+
+        Assert.Empty(grunts.GetElectrodeHits([electrode]));
     }
 
     private static Grunt CreateGrunt(int moveIntervalMaxBeats)
