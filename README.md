@@ -74,7 +74,7 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 
 How the port is built, how it was checked against the original, the decode log and
 the repository layout are on a separate page:
-[Technical details](docs/technical/technical-details.md). **WARNING: Contains spoilters.**
+[Technical details](docs/technical/technical-details.md). **WARNING: Contains spoilers.**
 
 ## Credits
 
