@@ -537,7 +537,7 @@ public sealed class Prog : IExplodable, IRemovable
     private Direction8 GetRandomDirection(PlayField playField)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var playerPosition = playField.Player.Position;
+        var playerPosition = playField.GetNearestPlayerPosition(_position);
 
         if (_random.Next(AxisFlipSides) == 0)
         {

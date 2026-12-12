@@ -622,7 +622,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     {
         UpdateTargetSlot(playField);
         TargetFamilyMember = GetTarget(playField);
-        var step = GetStepTowardTarget(TargetFamilyMember?.Position ?? playField.Player.Position);
+        var step = GetStepTowardTarget(TargetFamilyMember?.Position ?? playField.GetNearestPlayerPosition(_position));
         TakeStep(playField, step);
         AdvanceWalkAnimation(step);
 

@@ -157,6 +157,12 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>How many lives the player has left, counting the one being played. Each death takes one off.</summary>
     public int Lives => _livesCounter.Lives;
 
+    /// <summary>
+    ///     Which player this is: 1, or 2 in a two-player simultaneous game. Player 2 is drawn with their own, recoloured
+    ///     sprites (<see cref="TextureSet.Player2AnimationFrameTextures" />).
+    /// </summary>
+    public int Number { get; init; } = 1;
+
     /// <summary>Where the player's top-left corner is.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -182,8 +188,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
     {
         if (this.IsDead()) return;
 
-        // A Player who cannot be hurt flickers. This is the part of the flicker when the Player is not drawn.
-        if (IsInvincible() && _invincibilityFlickerTicks >= PlayerTuning.InvincibilityFlickerVisibleTicks) return;
+        if (IsHiddenByBlink()) return;
 
         // A dying Player is drawn as a shape filled with one colour.
         if (this.IsDying())
@@ -214,7 +219,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>The walk animation frame the player is showing. A dying player is the same shape, filled with one colour.</summary>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        return _textureSet.PlayerAnimationFrameTextures[GetWalkAnimationFrameIndex()];
+        var frames = Number == 2 ? _textureSet.Player2AnimationFrameTextures : _textureSet.PlayerAnimationFrameTextures;
+        return frames[GetWalkAnimationFrameIndex()];
     }
 
     /// <summary>
@@ -261,7 +267,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
 
         AdvanceInvincibility();
 
-        var playerInputState = playField.PlayerInputSource.Poll();
+        var playerInputState = playField.GetPlayerInputSource(this).Poll();
         var move = playerInputState.MoveDirection;
 
         // The shoot stick only picks which way the Player fires. It does not change which way the Player faces.
@@ -325,6 +331,22 @@ public sealed class Player : IEntity, IAnimationFrameSource
         return GetWalkAnimationFrameIndex(_walkSequence, _walkCycleIndex);
     }
 
+    /// <summary>
+    ///     Says whether the player is in the hidden part of a blink. A player protected after a death blinks for exactly as
+    ///     long as the protection lasts, so a player who has stopped blinking can be killed again.
+    /// </summary>
+    /// <remarks>Port only.</remarks>
+    internal bool IsHiddenByBlink()
+    {
+        return IsInvincible() && _invincibilityFlickerTicks >= PlayerTuning.InvincibilityFlickerVisibleTicks;
+    }
+
+    /// <summary>Says whether the death animation has reached its fade, which takes over a palette index.</summary>
+    internal bool IsInDeathFade()
+    {
+        return this.IsDying() && _deathStage == PlayerDeathPhase.Fade;
+    }
+
     /// <summary>Puts the player at <paramref name="position" />.</summary>
     /// <param name="position">Where to put the player's top-left corner.</param>
     internal void MoveTo(IntVector2 position)
@@ -332,10 +354,54 @@ public sealed class Player : IEntity, IAnimationFrameSource
         _position = position;
     }
 
+    /// <summary>
+    ///     Protects the player for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink, as a life
+    ///     that follows a death starts. The ticks only count down once the player can move.
+    /// </summary>
+    /// <remarks>Port only.</remarks>
+    internal void ProtectAfterDeath()
+    {
+        _invincibilityTicksRemaining = PlayerTuning.PlayerInvincibilityTicks;
+        _invincibilityFlickerTicks = 0;
+    }
+
+    /// <summary>
+    ///     Brings a player who has died back on the field at <paramref name="position" />, facing down and standing still,
+    ///     and protected for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink. It does nothing
+    ///     unless the player is dead.
+    /// </summary>
+    /// <param name="position">Where to put the player's top-left corner.</param>
+    /// <remarks>Port only: a two-player simultaneous game brings a player back while the other plays on.</remarks>
+    internal void Rejoin(IntVector2 position)
+    {
+        if (!this.IsDead()) return;
+
+        _position = position;
+        LifeState = EntityLifeState.Alive;
+        FacingDirection = Direction8.Up;
+        _walkSequence = GetWalkSequence(Direction8.Down);
+        _walkCycleIndex = 0;
+        _walkAnimationCountUp = 1;
+        _walkAnimationArcadeFrameTimer.Restart();
+        _wasFiring = false;
+        FiredLaserThisUpdate = false;
+        ProtectAfterDeath();
+    }
+
     /// <summary>Starts the death animation, even when <see cref="InvincibleForTesting" /> is on.</summary>
     internal void StartDeathForTesting()
     {
         if (this.IsAlive()) StartDeath();
+    }
+
+    /// <summary>
+    ///     Takes the player off the field for good, without a death: they are dead from the start, so they are not drawn,
+    ///     do not move and cannot be hit. A player out of lives in a two-player simultaneous game is put on each new field
+    ///     like this.
+    /// </summary>
+    internal void TakeOutOfPlay()
+    {
+        LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Works out where a laser fired in a direction starts, measured from the player's top-left corner.</summary>
@@ -420,7 +486,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
                 WriteDeathFade(playField);
                 if (_deathFadeIndex >= PlayerTuning.PlayerDeathFadeValues.Count - 1)
                 {
-                    playField.GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
+                    playField.EndDeathFade(this);
                     LifeState = EntityLifeState.Dead;
                 }
 
@@ -553,7 +619,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
         {
             var fireDirection = aimDirection ?? FacingDirection;
             var muzzle = _position + GetMuzzleOffset(fireDirection);
-            FiredLaserThisUpdate = playField.TryFirePlayerLaser(muzzle, fireDirection);
+            FiredLaserThisUpdate = playField.TryFirePlayerLaser(this, muzzle, fireDirection);
             _autoFireTicksRemaining = PlayerTuning.PlayerAutoFireTicks;
         }
         else

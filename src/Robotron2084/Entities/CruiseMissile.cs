@@ -196,7 +196,7 @@ public sealed class CruiseMissile : IEntity, IRemovable
     {
         if (--_newDirectionBeatsRemaining <= 0)
         {
-            _velocity = GetRandomDirection(playField.Player.Position);
+            _velocity = GetRandomDirection(playField.GetNearestPlayerPosition(_position));
             _newDirectionBeatsRemaining = ArcadeRandom.PickUpTo(_random, NewDirectionMaxBeats);
         }
 

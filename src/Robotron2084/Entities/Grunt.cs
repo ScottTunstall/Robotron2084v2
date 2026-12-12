@@ -272,7 +272,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
             _walkAnimationFrameNumber % WalkAnimationFrameCount +
             1; // Each step shows the next walk animation frame (DRAW_GRUNT).
 
-        _position = GruntChaseStep.GetNextPosition(_position, playField.Player.Position, playField.PlayfieldWall.PlayfieldBounds,
+        _position = GruntChaseStep.GetNextPosition(_position, playField.GetNearestPlayerPosition(_position), playField.PlayfieldWall.PlayfieldBounds,
             CollisionSize);
     }
 }

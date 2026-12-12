@@ -438,7 +438,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     private void PickDestination(PlayField playField)
     {
         var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
-        if (isHeadingForPlayer) _destination = playField.Player.Position;
+        if (isHeadingForPlayer) _destination = playField.GetNearestPlayerPosition(_position);
         else _destination = GetRandomPointIn(playField);
 
         var dx = Math.Sign(_destination.X - _position.X);
