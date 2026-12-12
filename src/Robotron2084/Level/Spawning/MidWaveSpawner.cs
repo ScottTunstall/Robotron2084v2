@@ -3,7 +3,6 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Models;
-using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Level.Spawning;

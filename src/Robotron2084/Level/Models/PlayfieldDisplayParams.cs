@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Robotron2084.Graphics;
 using Robotron2084.Palette;
 
 namespace Robotron2084.Level.Models;

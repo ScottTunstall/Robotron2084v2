@@ -40,27 +40,16 @@ public sealed class ScoreBurst : IEntity
     private int _burstStepsRemaining;
 
     /// <summary>Makes one burst. <see cref="CreateForQuark" /> and <see cref="CreateForSpheroid" /> both use it.</summary>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="animationFrameTextures">The dead enemy's animation frames, which the burst is drawn from.</param>
-    /// <param name="pointsTexture">The sprite of the points number.</param>
+    /// <param name="display">The sprites the burst is drawn from and the palette indices it is drawn in.</param>
     /// <param name="count">How many steps the burst takes, counting the one that ends it.</param>
-    /// <param name="burstPaletteIndex">The palette index the burst is drawn in.</param>
-    /// <param name="pointsPaletteIndex">The palette index the points are drawn in.</param>
     /// <param name="bounds">The box the enemy took up when it died.</param>
-    private ScoreBurst(
-        TextureSet textureSet,
-        Texture2D[] animationFrameTextures,
-        Texture2D pointsTexture,
-        int count,
-        int burstPaletteIndex,
-        int pointsPaletteIndex,
-        Rectangle bounds)
+    private ScoreBurst(ScoreBurstDisplayParams display, int count, Rectangle bounds)
     {
-        _textureSet = textureSet;
-        _animationFrameTextures = animationFrameTextures;
-        _pointsTexture = pointsTexture;
-        BurstPaletteIndex = burstPaletteIndex;
-        PointsPaletteIndex = pointsPaletteIndex;
+        _textureSet = display.TextureSet;
+        _animationFrameTextures = display.AnimationFrameTextures;
+        _pointsTexture = display.PointsTexture;
+        BurstPaletteIndex = display.BurstPaletteIndex;
+        PointsPaletteIndex = display.PointsPaletteIndex;
         _bounds = bounds;
 
         // The first burst animation frame is already showing, so there is one step fewer left to take.
@@ -105,12 +94,13 @@ public sealed class ScoreBurst : IEntity
     public static ScoreBurst CreateForQuark(TextureSet textureSet, Rectangle bounds)
     {
         return new ScoreBurst(
-            textureSet,
-            textureSet.QuarkAnimationFrameTextures,
-            textureSet.RescueBonusAnimationFrameTextures[0],
+            new ScoreBurstDisplayParams(
+                textureSet,
+                textureSet.QuarkAnimationFrameTextures,
+                textureSet.RescueBonusAnimationFrameTextures[0],
+                ScoreBurstTuning.QuarkBurstPaletteIndex,
+                ScoreBurstTuning.QuarkPointsPaletteIndex),
             ScoreBurstTuning.QuarkCount,
-            ScoreBurstTuning.QuarkBurstPaletteIndex,
-            ScoreBurstTuning.QuarkPointsPaletteIndex,
             bounds);
     }
 
@@ -123,12 +113,13 @@ public sealed class ScoreBurst : IEntity
     public static ScoreBurst CreateForSpheroid(TextureSet textureSet, Rectangle bounds)
     {
         return new ScoreBurst(
-            textureSet,
-            textureSet.SpheroidAnimationFrameTextures,
-            textureSet.RescueBonusAnimationFrameTextures[0],
+            new ScoreBurstDisplayParams(
+                textureSet,
+                textureSet.SpheroidAnimationFrameTextures,
+                textureSet.RescueBonusAnimationFrameTextures[0],
+                ScoreBurstTuning.SpheroidBurstPaletteIndex,
+                ScoreBurstTuning.SpheroidPointsPaletteIndex),
             ScoreBurstTuning.SpheroidCount,
-            ScoreBurstTuning.SpheroidBurstPaletteIndex,
-            ScoreBurstTuning.SpheroidPointsPaletteIndex,
             bounds);
     }
 

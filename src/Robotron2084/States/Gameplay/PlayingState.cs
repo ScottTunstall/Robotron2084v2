@@ -6,7 +6,6 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
@@ -19,6 +18,7 @@ using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
+using Robotron2084.States.Models;
 using Robotron2084.States.ScoreEntry;
 using Robotron2084.Tuning;
 
@@ -52,6 +52,7 @@ public sealed class PlayingState : IGameState
 
     private readonly GameEventHub _gameEventHub = new();
     private readonly GameSession _gameSession;
+    private readonly GameStateParams _gameStateParams;
     private readonly GameSettings _gameSettings;
 
     private readonly HighScoreStore _highScoreStore;
@@ -75,10 +76,8 @@ public sealed class PlayingState : IGameState
     private int _turnMessageTicks; // "PLAYER n" at a 2-player turn start (ROM NAP 115)
 
     /// <summary>Makes the state for the wave the current player is about to play.</summary>
-    /// <param name="textureSet">The texture set that everything is drawn with.</param>
-    /// <param name="highScoreStore">The high score table, which is offered the scores when the game ends.</param>
+    /// <param name="gameStateParams">The texture set, the high score table and the shared source of random numbers.</param>
     /// <param name="gameSession">The game in progress: its players, and whose turn it is.</param>
-    /// <param name="random">The game's shared source of random numbers.</param>
     /// <param name="isStartOfTurn">
     ///     True when a turn is starting, which is at the start of the game. The arcade shows whose
     ///     turn it is then, and after a death, but not when a player goes on from one wave to the next.
@@ -87,13 +86,13 @@ public sealed class PlayingState : IGameState
     ///     Original source: <c>RRG23.ASM</c> <c>PLS000</c>, <c>LDA PCFLG / BNE PLS00C</c> ("NO DEATH.. NO MESSIE POOH");
     ///     <c>PCFLG</c> is set when a game starts and is left set when the player dies. Disassembly: <c>$27E7</c>.
     /// </remarks>
-    public PlayingState(TextureSet textureSet, HighScoreStore highScoreStore, GameSession gameSession, Random random,
-        bool isStartOfTurn = false)
+    public PlayingState(GameStateParams gameStateParams, GameSession gameSession, bool isStartOfTurn = false)
     {
-        _textureSet = textureSet;
-        _highScoreStore = highScoreStore;
+        _gameStateParams = gameStateParams;
+        _textureSet = gameStateParams.TextureSet;
+        _highScoreStore = gameStateParams.HighScoreStore;
         _gameSession = gameSession;
-        _random = random;
+        _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
         _gameEventHub.Subscribe(new PlayerKilledSpeech(gameSession));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
@@ -129,8 +128,9 @@ public sealed class PlayingState : IGameState
         var playerTwoBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 1);
         if (gameSettings.GameStyle == GameStyle.Classic)
             Sound.Play(StartSoundFor(mode));
-        return new PlayingState(textureSet, highScoreStore,
-            GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), random, true);
+        return new PlayingState(
+            new GameStateParams(textureSet, highScoreStore, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random),
+            GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -368,8 +368,8 @@ public sealed class PlayingState : IGameState
             // The score that ends the game is the CURRENT player's — but a 2-player
             // game offers both scores to the high-score table (RRTESTC checks
             // ZP1SCR and ZP2SCR), so the session hands over all of them.
-            gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameSession.GetCurrent().PlayerInputSource, _textureSet, _highScoreStore,
-                _gameSession, _random));
+            gameStateManager.TransitionTo(GameOverState.CreateFromSession(
+                GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource, _random), _gameSession));
             return;
         }
 
@@ -397,8 +397,8 @@ public sealed class PlayingState : IGameState
     {
         if (_playField.Players.AreAllDead() && !_gameSession.AnyPlayerSlotHasLives())
         {
-            gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameSession.GetCurrent().PlayerInputSource, _textureSet, _highScoreStore,
-                _gameSession, _random));
+            gameStateManager.TransitionTo(GameOverState.CreateFromSession(
+                GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource, _random), _gameSession));
             return;
         }
 
@@ -432,7 +432,7 @@ public sealed class PlayingState : IGameState
         }
 
         _gameEventHub.Raise(new GameEvent(GameEventKind.WaveCompleted, IntVector2.Zero));
-        gameStateManager.TransitionTo(new WaveClearState(_textureSet, _highScoreStore, _gameSession, _random));
+        gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession));
     }
 
     /// <summary>

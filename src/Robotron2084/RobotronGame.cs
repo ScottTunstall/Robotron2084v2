@@ -409,8 +409,7 @@ public sealed class RobotronGame : Game
         var gameSession = GameSession.CreateNewGame(GameMode.OnePlayer, _playerInputSource, controlSettings: _controlSettings,
             gameSettings: _gameSettings);
         gameSession.GetCurrent().ScoreBoard.SetScore(DeveloperKeys.QualifyingScore);
-        _gameStateManager.TransitionTo(GameOverState.CreateFromSession(_playerInputSource, _textureSet, _highScoreStore, gameSession,
-            _random));
+        _gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameStateParams, gameSession));
     }
 
     /// <summary>Switches the speech voice on. It is separate from the sound board, so nothing the board plays can stop it.</summary>

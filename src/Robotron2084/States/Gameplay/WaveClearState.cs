@@ -26,6 +26,7 @@ public sealed class WaveClearState : IClosableGameState
     internal static readonly bool InterludeEnabled = false;
 
     private readonly GameSession _gameSession;
+    private readonly GameStateParams _gameStateParams;
     private readonly HighScoreStore _highScoreStore;
 
     /// <summary>
@@ -61,21 +62,20 @@ public sealed class WaveClearState : IClosableGameState
     private int _ticksRemaining = ScreenTuning.WaveClearDisplayTicks;
 
     /// <summary>Makes the tunnel for the wave that has just been cleared.</summary>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="highScoreStore">The high score store.</param>
-    /// <param name="gameSession">The game in progress.</param>
-    /// <param name="random">
-    ///     The game's shared source of random numbers. The tunnel's palette uses it, and so do the screens that follow.
+    /// <param name="gameStateParams">
+    ///     The texture set, the high score store and the game's shared source of random numbers. The tunnel's palette uses
+    ///     the random numbers, and so do the screens that follow.
     /// </param>
+    /// <param name="gameSession">The game in progress.</param>
     /// <param name="isAttractMode">True when the tunnel belongs to the attract demo.</param>
-    public WaveClearState(TextureSet textureSet, HighScoreStore highScoreStore, GameSession gameSession, Random random,
-            bool isAttractMode = false)
+    public WaveClearState(GameStateParams gameStateParams, GameSession gameSession, bool isAttractMode = false)
     {
-        _textureSet = textureSet;
-        _highScoreStore = highScoreStore;
+        _gameStateParams = gameStateParams;
+        _textureSet = gameStateParams.TextureSet;
+        _highScoreStore = gameStateParams.HighScoreStore;
         _gameSession = gameSession;
-        _random = random;
-        _tunnelPalette = new TunnelPalette(random);
+        _random = gameStateParams.Random;
+        _tunnelPalette = new TunnelPalette(_random);
         _isAttractMode = isAttractMode;
     }
 
@@ -132,10 +132,10 @@ public sealed class WaveClearState : IClosableGameState
 
         if (--_ticksRemaining <= 0 && _tunnelEffect.IsFinished)
         {
-            IGameState nextGameState = new PlayingState(_textureSet, _highScoreStore, _gameSession, _random);
+            IGameState nextGameState = new PlayingState(_gameStateParams, _gameSession);
             if (ShouldPlayInterlude())
             {
-                var interlude = new EnhancedInterludeState(_textureSet, _highScoreStore, _gameSession, _random);
+                var interlude = new EnhancedInterludeState(_gameStateParams, _gameSession);
                 interlude.StartBeforeFirstDraw();
                 nextGameState = interlude;
             }

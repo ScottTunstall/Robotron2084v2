@@ -40,16 +40,17 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     private IntVector2 _position;
 
     /// <summary>Makes a laser that flies in the given direction.</summary>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="gameEvents">Where the laser announces what happens to it.</param>
-    /// <param name="contactTest">How the laser tells whether it touches something.</param>
+    /// <param name="entityParams">What every entity shares: the sprites, where the laser announces what happens to it, and how it tells whether it touches something.</param>
     /// <param name="position">Where it starts. The player works this out from the way it is fired.</param>
     /// <param name="direction">The way it flies. This never changes.</param>
-    public PlayerLaser(TextureSet textureSet, IGameEvents gameEvents, IContactTest contactTest, IntVector2 position, Direction8 direction)
+    /// <exception cref="ArgumentNullException"><paramref name="entityParams" /> is null.</exception>
+    public PlayerLaser(EntityParams entityParams, IntVector2 position, Direction8 direction)
     {
-        _textureSet = textureSet;
-        _gameEvents = gameEvents;
-        _contactTest = contactTest;
+        ArgumentNullException.ThrowIfNull(entityParams);
+
+        _textureSet = entityParams.TextureSet;
+        _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = position;
         Direction = direction;
     }

@@ -93,7 +93,7 @@ public sealed class AttractState : IGameState, IAttractState
             var playerSlot = _gameSession.GetCurrent();
             playerSlot.Wave = (playerSlot.Wave % 255) + 1; // ROM GEXX: skip 0
             playerSlot.SavedWaveParams = null;
-            gameStateManager.TransitionTo(new WaveClearState(_textureSet, _highScoreStore, _gameSession, _random, true));
+            gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession, true));
             return;
         }
 

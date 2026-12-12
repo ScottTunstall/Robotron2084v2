@@ -93,49 +93,23 @@ public sealed class StripEffect : IEntity
         _spacingAccumulator; // 256 times the gap between the strips, so that the gap can change by less than a whole pixel at a time (ROM: YSIZER).
 
     /// <summary>Makes one effect. Get one from the Create methods.</summary>
-    /// <param name="getAnimationFrame">Gets the animation frame the strips are cut from.</param>
-    /// <param name="bounds">The box the sprite is drawn in.</param>
-    /// <param name="kind">Whether it is an explosion or an appear.</param>
-    /// <param name="axis">Which way the sprite is cut: into rows or into columns.</param>
-    /// <param name="slope">How the strips lean: -1, 0 or +1.</param>
-    /// <param name="clip">The inside of the playfield. A strip outside it is not drawn.</param>
-    /// <param name="getCentreStripIndex">
-    ///     Works out which strip the others close in on or fly away from. If it is null, the
-    ///     middle strip is used.
-    /// </param>
-    /// <param name="startClockUnits">How far into the wait for its first step the effect starts, in <see cref="Robotron2084.Core.ArcadeClock.ClockUnitsPerSecond">clock units</see>.</param>
-    /// <param name="isClosedUpAtTheEnd">True for an appear that is drawn with its strips fully closed up before it ends.</param>
-    /// <param name="getFollowedBounds">
-    ///     Gets the box of the thing that is appearing, so that the appear can stay with it. It is
-    ///     null when the effect stays where it started.
-    /// </param>
-    /// <param name="stripDrawer">
-    ///     Draws a strip the way the thing that is exploding or appearing draws itself, or null to draw the strip in the
-    ///     animation frame's own colours.
-    /// </param>
-    private StripEffect(
-        Func<Texture2D> getAnimationFrame,
-        Rectangle bounds,
-        StripEffectKind kind,
-        StripFanAxis axis,
-        int slope,
-        StripClip clip,
-        Func<int, int>? getCentreStripIndex = null,
-        int startClockUnits = 0,
-        bool isClosedUpAtTheEnd = false,
-        Func<Rectangle>? getFollowedBounds = null,
-        IStripDrawer? stripDrawer = null)
+    /// <param name="geometry">Where the effect is: its box, where strips may be drawn, and which strip the others centre on.</param>
+    /// <param name="motion">How it moves: whether it explodes or appears, which way the sprite is cut, and how the strips lean.</param>
+    /// <param name="drawing">How it is drawn: the animation frame the strips are cut from, and who draws each strip.</param>
+    /// <param name="timing">When it takes its first step, and how it ends.</param>
+    private StripEffect(StripEffectGeometryParams geometry, StripEffectMotionParams motion, StripEffectDrawingParams drawing,
+        StripEffectTimingParams timing)
     {
-        _getAnimationFrame = getAnimationFrame;
-        _stripDrawer = stripDrawer;
-        _bounds = bounds;
-        Kind = kind;
-        Axis = axis;
-        Slope = slope;
-        _clip = clip;
-        _getCentreStripIndex = getCentreStripIndex;
-        _stepArcadeFrameTimer = new ArcadeFrameTimer(startClockUnits);
-        _getFollowedBounds = getFollowedBounds;
+        _getAnimationFrame = drawing.GetAnimationFrame;
+        _stripDrawer = drawing.StripDrawer;
+        _bounds = geometry.Bounds;
+        Kind = motion.Kind;
+        Axis = motion.Axis;
+        Slope = motion.Slope;
+        _clip = geometry.Clip;
+        _getCentreStripIndex = geometry.GetCentreStripIndex;
+        _stepArcadeFrameTimer = new ArcadeFrameTimer(timing.StartClockUnits);
+        _getFollowedBounds = geometry.GetFollowedBounds;
 
         // How fast an appear closes up. The diagonal routine closes it twice as fast as the other two routines.
         var stripEngine = GetEngine();
@@ -144,13 +118,13 @@ public sealed class StripEffect : IEntity
             _appearSizerStep = StripEffectTuning.SizerStep;
 
         _smallestAppearSpacing = StripEffectTuning.SmallestAppearSpacing;
-        var closesUpFully = isClosedUpAtTheEnd || stripEngine == StripEngine.Horizontal;
+        var closesUpFully = timing.IsClosedUpAtTheEnd || stripEngine == StripEngine.Horizontal;
         if (closesUpFully)
             _smallestAppearSpacing = StripEffectTuning.SmallestClosedAppearSpacing;
 
         // The gap between the strips starts small for an explosion, which then spreads out. It starts large for an appear, which then closes up.
         _spacingAccumulator = StripEffectTuning.AppearStartSizer;
-        if (kind == StripEffectKind.Explode)
+        if (motion.Kind == StripEffectKind.Explode)
             _spacingAccumulator = StripEffectTuning.ExplosionStartSizer;
 
         _arcadeFramesRemaining = StripEffectTuning.ExplosionFrames;
@@ -208,9 +182,11 @@ public sealed class StripEffect : IEntity
     public static StripEffect CreateAppear(IAnimationFrameSource animationFrameSource, Rectangle bounds, StripFanAxis axis, int slope,
         StripClip clip, Func<int, int>? getCentreStripIndex = null, int startClockUnits = 0)
     {
-        return new StripEffect(() => animationFrameSource.GetCurrentAnimationFrameTexture(), bounds, StripEffectKind.Appear, axis, slope,
-            clip,
-            getCentreStripIndex, startClockUnits, stripDrawer: animationFrameSource as IStripDrawer);
+        return new StripEffect(
+            new StripEffectGeometryParams(bounds, clip, getCentreStripIndex),
+            new StripEffectMotionParams(StripEffectKind.Appear, axis, slope),
+            new StripEffectDrawingParams(() => animationFrameSource.GetCurrentAnimationFrameTexture(), animationFrameSource as IStripDrawer),
+            new StripEffectTimingParams(startClockUnits));
     }
 
     /// <summary>
@@ -229,8 +205,11 @@ public sealed class StripEffect : IEntity
     public static StripEffect CreateExplosion(IExplodable deadExplodable, Direction8? direction, StripClip clip)
     {
         var (axis, slope) = GetFanForShot(direction);
-        return new StripEffect(() => deadExplodable.GetExplosionAnimationFrameTexture(), deadExplodable.GetExplosionBounds(),
-            StripEffectKind.Explode, axis, slope, clip, stripDrawer: deadExplodable as IStripDrawer);
+        return new StripEffect(
+            new StripEffectGeometryParams(deadExplodable.GetExplosionBounds(), clip),
+            new StripEffectMotionParams(StripEffectKind.Explode, axis, slope),
+            new StripEffectDrawingParams(() => deadExplodable.GetExplosionAnimationFrameTexture(), deadExplodable as IStripDrawer),
+            new StripEffectTimingParams());
     }
 
     /// <summary>
@@ -262,10 +241,11 @@ public sealed class StripEffect : IEntity
         int centreStripIndex, int startClockUnits)
         where T : IEntity, IAnimationFrameSource
     {
-        return new StripEffect(() => source.GetCurrentAnimationFrameTexture(), source.GetBounds(), StripEffectKind.Appear,
-            axis, slope,
-            clip, _ => centreStripIndex, startClockUnits, getFollowedBounds: () => source.GetBounds(),
-            stripDrawer: source as IStripDrawer);
+        return new StripEffect(
+            new StripEffectGeometryParams(source.GetBounds(), clip, _ => centreStripIndex, () => source.GetBounds()),
+            new StripEffectMotionParams(StripEffectKind.Appear, axis, slope),
+            new StripEffectDrawingParams(() => source.GetCurrentAnimationFrameTexture(), source as IStripDrawer),
+            new StripEffectTimingParams(startClockUnits));
     }
 
     /// <summary>
@@ -361,8 +341,11 @@ public sealed class StripEffect : IEntity
     internal static StripEffect CreateAppear(Texture2D animationFrameTexture, Rectangle bounds, StripFanAxis axis,
         StripClip clip)
     {
-        return new StripEffect(() => animationFrameTexture, bounds, StripEffectKind.Appear, axis, 0, clip,
-            isClosedUpAtTheEnd: true);
+        return new StripEffect(
+            new StripEffectGeometryParams(bounds, clip),
+            new StripEffectMotionParams(StripEffectKind.Appear, axis, 0),
+            new StripEffectDrawingParams(() => animationFrameTexture),
+            new StripEffectTimingParams(isClosedUpAtTheEnd: true));
     }
 
     /// <summary>Works out how a sprite is cut and how its strips lean, from the way the killing laser was going.</summary>

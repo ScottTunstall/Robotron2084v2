@@ -4,8 +4,8 @@ using Robotron2084.Audio;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
-using Robotron2084.Persistence;
 using Robotron2084.States.Gameplay;
+ using Robotron2084.States.Models;
 
 namespace Robotron2084.States.Interlude;
 
@@ -13,19 +13,17 @@ namespace Robotron2084.States.Interlude;
 internal sealed class EnhancedInterludeState : IClosableGameState
 {
     private readonly GameSession _gameSession;
-    private readonly HighScoreStore _highScoreStore;
-    private readonly Random _random;
+    private readonly GameStateParams _gameStateParams;
     private readonly InterludeScene _scene;
     private readonly TextureSet _textureSet;
     private bool _hasEntered;
 
-    public EnhancedInterludeState(TextureSet textureSet, HighScoreStore highScoreStore, GameSession gameSession, Random random,
-        TimeSpan? musicDuration = null)
+    public EnhancedInterludeState(GameStateParams gameStateParams, GameSession gameSession, TimeSpan? musicDuration = null)
     {
+        _gameStateParams = gameStateParams;
+        var textureSet = gameStateParams.TextureSet;
         _textureSet = textureSet;
-        _highScoreStore = highScoreStore;
         _gameSession = gameSession;
-        _random = random;
 
         // Both players are shown in a simultaneous game, as both are on the field.
         var playerCount = gameSession.GameMode == GameMode.TwoPlayerSimultaneous ? 2 : 1;
@@ -74,7 +72,7 @@ internal sealed class EnhancedInterludeState : IClosableGameState
 
         // Leaving the state closes it, which stops the music.
         if (_scene.Update())
-            gameStateManager.TransitionTo(new PlayingState(_textureSet, _highScoreStore, _gameSession, _random));
+            gameStateManager.TransitionTo(new PlayingState(_gameStateParams, _gameSession));
     }
 
     private static IInterludePacer CreatePacer(TimeSpan? musicDuration, int flightDistance, int chaseDistance)

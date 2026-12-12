@@ -2,10 +2,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Events;
-using Robotron2084.Graphics;
+using Robotron2084.Entities.Models;
 using Robotron2084.Level;
-using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 
@@ -29,20 +27,17 @@ public sealed class LaserSlots
     /// <summary>How many lasers the player can have in flight at once.</summary>
     public const int Capacity = 3;
 
-    private readonly IContactTest _contactTest;
-    private readonly IGameEvents _gameEvents;
+    private readonly EntityParams _entityParams;
     private readonly PlayerLaser?[] _slots = new PlayerLaser?[Capacity];
-    private readonly TextureSet _textureSet;
 
     /// <summary>Makes the empty slots, and keeps the sprites that new lasers are drawn with.</summary>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="gameEvents">Where each laser it fires announces what happens to it.</param>
-    /// <param name="contactTest">How each laser it fires tells whether it touches something.</param>
-    public LaserSlots(TextureSet textureSet, IGameEvents gameEvents, IContactTest contactTest)
+    /// <param name="entityParams">What every laser it fires shares: the sprites, where it announces what happens to it, and how it tells whether it touches something.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="entityParams" /> is null.</exception>
+    public LaserSlots(EntityParams entityParams)
     {
-        _textureSet = textureSet;
-        _gameEvents = gameEvents;
-        _contactTest = contactTest;
+        ArgumentNullException.ThrowIfNull(entityParams);
+
+        _entityParams = entityParams;
     }
 
     /// <summary>The lasers in flight, one for each place, in order. A place with no laser holds null.</summary>
@@ -65,7 +60,7 @@ public sealed class LaserSlots
         for (var i = 0; i < Capacity; i++)
             if (_slots[i] is not { } existing || !existing.IsAlive())
             {
-                _slots[i] = new PlayerLaser(_textureSet, _gameEvents, _contactTest, position, direction);
+                _slots[i] = new PlayerLaser(_entityParams, position, direction);
                 return;
             }
 

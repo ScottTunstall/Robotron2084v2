@@ -18,7 +18,6 @@ using Robotron2084.Level.Models;
 using Robotron2084.Level.Spawning;
 using Robotron2084.Level.Spawning.Models;
 using Robotron2084.Palette;
-using Robotron2084.Persistence;
 using Robotron2084.Score;
 using Robotron2084.Tuning;
 
@@ -961,23 +960,22 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             ? IntVector2.Zero
             : new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.SimultaneousStartOffsetArcadePixels), 0);
         AddPlayerState(new Player(EntityParams, playerStart - startOffset, firstPlayer.LivesCounter) { InvincibleForTesting = playerInvincibleForTesting },
-            firstPlayer.PlayerInputSource, firstPlayer.ScoreBoard);
+            firstPlayer);
         if (secondPlayer is null)
             return;
 
         AddPlayerState(new Player(EntityParams, playerStart + startOffset, secondPlayer.LivesCounter)
         { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
-            secondPlayer.PlayerInputSource, secondPlayer.ScoreBoard);
+            secondPlayer);
     }
 
     /// <summary>Sets up a player's state on the field: their own lasers, and where they come back to.</summary>
     /// <param name="player">The player.</param>
-    /// <param name="playerInputSource">Where their moves come from.</param>
-    /// <param name="scoreBoard">Their score.</param>
-    private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
+    /// <param name="playerStateParams">Their controls, lives and score.</param>
+    private void AddPlayerState(Player player, PlayerStateParams playerStateParams)
     {
         _players.Add(player);
-        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
+        _playerStates.Add(new PlayerState(player, playerStateParams, new LaserSlots(EntityParams), player.Position));
     }
 
     /// <summary>Gets a player's state.</summary>

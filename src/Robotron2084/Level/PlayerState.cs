@@ -1,6 +1,7 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Input;
+using Robotron2084.Level.Models;
 using Robotron2084.Score;
 
 namespace Robotron2084.Level;
@@ -10,14 +11,12 @@ namespace Robotron2084.Level;
 ///     a two-player simultaneous field has two.
 /// </summary>
 /// <param name="player">The player.</param>
-/// <param name="playerInputSource">Where the player's moves come from.</param>
-/// <param name="scoreBoard">The player's score board, which their kills and rescues add to.</param>
+/// <param name="playerStateParams">The player's controls, lives and score.</param>
 /// <param name="laserSlots">The player's lasers in flight. Each player has their own three.</param>
 /// <param name="startPosition">Where the player starts the wave, and where they come back after a death.</param>
 internal sealed class PlayerState(
     Player player,
-    IPlayerInputSource playerInputSource,
-    ScoreBoard scoreBoard,
+    PlayerStateParams playerStateParams,
     LaserSlots laserSlots,
     IntVector2 startPosition)
 {
@@ -31,7 +30,7 @@ internal sealed class PlayerState(
     public Player Player { get; } = player;
 
     /// <summary>Where the player's moves come from.</summary>
-    public IPlayerInputSource PlayerInputSource { get; } = playerInputSource;
+    public IPlayerInputSource PlayerInputSource { get; } = playerStateParams.PlayerInputSource;
 
     /// <summary>
     ///     How many ticks are left before a player who has died comes back on the field, or null when they are not waiting
@@ -47,7 +46,7 @@ internal sealed class PlayerState(
     public int RescuesThisLife { get; set; }
 
     /// <summary>The player's score board.</summary>
-    public ScoreBoard ScoreBoard { get; } = scoreBoard;
+    public ScoreBoard ScoreBoard { get; } = playerStateParams.ScoreBoard;
 
     /// <summary>Where the player starts the wave, and where they come back after a death.</summary>
     public IntVector2 StartPosition { get; } = startPosition;

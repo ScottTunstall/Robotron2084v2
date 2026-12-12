@@ -1,10 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
-using Robotron2084.Graphics;
-using Robotron2084.Input;
 using Robotron2084.Level;
-using Robotron2084.Persistence;
 using Robotron2084.Score.Models;
 using Robotron2084.States.Models;
 using Robotron2084.Tuning;
@@ -31,40 +28,20 @@ public sealed class GameOverState : IGameState
     private int _elapsedTicks;
 
     /// <summary>Builds the screen for a finished game's scores.</summary>
-    /// <param name="playerInputSource">Player 1's input, which the states that follow read.</param>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="highScoreStore">The high score store the ceremony writes to.</param>
+    /// <param name="gameStateParams">What every screen needs, which the screens that follow use too.</param>
     /// <param name="scores">Every player's final score, highest first — the ROM's <c>EGSUB</c> runs once per player.</param>
-    /// <param name="random">The game's shared source of random numbers, which the screens that follow use.</param>
-    /// <param name="controlSettings">The port's control definitions.</param>
-    /// <param name="gameSettings">The GAME ADJUSTMENT settings (notes §131).</param>
-    public GameOverState(
-        IPlayerInputSource playerInputSource,
-        TextureSet textureSet,
-        HighScoreStore highScoreStore,
-        IReadOnlyList<FinalScore> scores,
-        Random random,
-        ControlSettings controlSettings,
-        GameSettings gameSettings)
+    public GameOverState(GameStateParams gameStateParams, IReadOnlyList<FinalScore> scores)
     {
-        _gameStateParams = new GameStateParams(textureSet, highScoreStore, controlSettings,
-            playerInputSource, gameSettings, random);
+        _gameStateParams = gameStateParams;
         _scores = scores;
     }
 
     /// <summary>Builds the screen from a session that has just ended.</summary>
-    /// <param name="playerInputSource">Player 1's input.</param>
-    /// <param name="textureSet">The shared texture set.</param>
-    /// <param name="highScoreStore">The high score store.</param>
-    /// <param name="gameSession">The finished game, which supplies the final scores, the controls and the settings.</param>
-    /// <param name="random">The game's shared source of random numbers, which the screens that follow use.</param>
-    public static GameOverState CreateFromSession(IPlayerInputSource playerInputSource, TextureSet textureSet,
-        HighScoreStore highScoreStore, GameSession gameSession, Random random)
+    /// <param name="gameStateParams">What every screen needs.</param>
+    /// <param name="gameSession">The finished game, which supplies the final scores.</param>
+    public static GameOverState CreateFromSession(GameStateParams gameStateParams, GameSession gameSession)
     {
-        return new GameOverState(playerInputSource, textureSet, highScoreStore, gameSession.GetFinalScoresHighestFirst(),
-            random,
-            gameSession.ControlSettings,
-            gameSession.GameSettings);
+        return new GameOverState(gameStateParams, gameSession.GetFinalScoresHighestFirst());
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)

@@ -48,20 +48,18 @@ public sealed class LargeTitleLetterAppear
     private int _clockUnits;
 
     /// <summary>Makes the appear for a word whose letters have been found.</summary>
-    /// <param name="rimTexture">The white mask of the letters' outline.</param>
-    /// <param name="coreTexture">The white mask of the letters' body, the same size as the outline.</param>
-    /// <param name="spriteSize">The size of each mask, in its own pixels.</param>
-    /// <param name="letters">Where each letter sits across the masks.</param>
-    /// <param name="origin">Where the whole picture is drawn, in port pixels.</param>
-    public LargeTitleLetterAppear(Texture2D rimTexture, Texture2D coreTexture, Point spriteSize,
-        IReadOnlyList<LetterSpan> letters, Point origin)
+    /// <param name="appearParams">The two masks, their size, where each letter sits and where the picture is drawn.</param>
+    public LargeTitleLetterAppear(LargeTitleLetterAppearParams appearParams)
     {
+        var rimTexture = appearParams.RimTexture;
+        var letters = appearParams.Letters;
         _rimTexture = rimTexture;
-        _coreTexture = coreTexture;
+        _coreTexture = appearParams.CoreTexture;
         _letterSpans = letters;
-        _spriteHeight = spriteSize.Y;
-        _bounds = new Rectangle(origin.X, origin.Y, spriteSize.X * ScreenSize.PortPixelsPerArcadePixel,
-            spriteSize.Y * ScreenSize.PortPixelsPerArcadePixel);
+        _spriteHeight = appearParams.SpriteSize.Y;
+        _bounds = new Rectangle(appearParams.Origin.X, appearParams.Origin.Y,
+            appearParams.SpriteSize.X * ScreenSize.PortPixelsPerArcadePixel,
+            appearParams.SpriteSize.Y * ScreenSize.PortPixelsPerArcadePixel);
         var wholeScreenClip = StripClip.CreateFromPortPixels(new Rectangle(0, 0, ScreenSize.Width, ScreenSize.Height));
         _effects =
         [
@@ -82,8 +80,8 @@ public sealed class LargeTitleLetterAppear
         for (var index = 0; index < pixels.Length; index++)
             columnHasPixel[index % rimTexture.Width] |= pixels[index].A > 0;
 
-        return new LargeTitleLetterAppear(rimTexture, coreTexture, new Point(rimTexture.Width, rimTexture.Height),
-            FindLetters(columnHasPixel), origin);
+        return new LargeTitleLetterAppear(new LargeTitleLetterAppearParams(rimTexture, coreTexture,
+            new Point(rimTexture.Width, rimTexture.Height), FindLetters(columnHasPixel), origin));
     }
 
     /// <summary>Finds where the letters are across a mask, which are the runs of columns that have something drawn in them.</summary>
