@@ -43,20 +43,6 @@ internal sealed class EnhancedInterludeState : IClosableGameState
         Sound.StopFamilyChaseMusic();
     }
 
-    /// <summary>Brings the family on screen and starts the music.</summary>
-    internal void StartBeforeFirstDraw()
-    {
-        if (_hasEntered)
-            return;
-
-        _hasEntered = true;
-        _scene.Enter();
-
-        Sound.StopRobotronSounds();
-        Speech.Stop();
-        Sound.PlayFamilyChaseMusic();
-    }
-
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
         _scene.Draw(spriteBatch, _textureSet.BlitterDraw);
@@ -73,6 +59,20 @@ internal sealed class EnhancedInterludeState : IClosableGameState
         // Leaving the state closes it, which stops the music.
         if (_scene.Update())
             gameStateManager.TransitionTo(new PlayingState(_gameStateParams, _gameSession));
+    }
+
+    /// <summary>Brings the family on screen and starts the music.</summary>
+    internal void StartBeforeFirstDraw()
+    {
+        if (_hasEntered)
+            return;
+
+        _hasEntered = true;
+        _scene.Enter();
+
+        Sound.StopRobotronSounds();
+        Speech.Stop();
+        Sound.PlayFamilyChaseMusic();
     }
 
     private static IInterludePacer CreatePacer(TimeSpan? musicDuration, int flightDistance, int chaseDistance)
