@@ -7,7 +7,7 @@ namespace Robotron2084.Entities.Models;
 ///     <list type="bullet">
 ///         <item>Original source: <c>RRX7.ASM</c> and <c>RRDX2.ASM</c> for rows, <c>RRHX4.ASM</c> for columns</item>
 ///         <item>
-///             Disassembly: the entry tables at <c>$5B40</c> (vertical), <c>$4680</c> (diagonal) and <c>$F000</c>
+///             Disassembly: the routines at <c>$5B6C</c> (vertical), <c>$46B2</c> (diagonal) and <c>$F03A</c>
 ///             (horizontal); see <see cref="StripEngine" />
 ///         </item>
 ///     </list>

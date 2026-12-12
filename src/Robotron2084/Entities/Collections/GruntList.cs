@@ -5,7 +5,7 @@ namespace Robotron2084.Entities.Collections;
 /// <summary>The grunts on the field.</summary>
 public sealed class GruntList : EntityList<Grunt>
 {
-    /// <summary>Gets the most beats any living grunt waits between steps, at the speed the grunts have reached.</summary>
+    /// <summary>Gets the shortest wait, in beats, between steps of any living grunt, at the speed the grunts have reached.</summary>
     /// <param name="whenNoGrunts">The answer when no grunt is alive.</param>
     /// <returns>The smallest of the grunts' waits: the fastest grunt's.</returns>
     public int GetFastestMoveInterval(int whenNoGrunts)

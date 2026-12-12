@@ -463,7 +463,7 @@ public sealed class StripEffect : IEntity
     ///             their own way of cutting a sprite
     ///         </item>
     ///         <item>
-    ///             Disassembly: the three routines whose entry tables are at <c>$5B40</c>, <c>$F000</c> and <c>$4680</c>
+    ///             Disassembly: the three routines that start at <c>$5B6C</c>, <c>$F03A</c> and <c>$46B2</c>
     ///             (see <see cref="StripEngine" />)
     ///         </item>
     ///     </list>

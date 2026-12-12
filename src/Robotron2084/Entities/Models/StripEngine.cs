@@ -11,8 +11,8 @@ namespace Robotron2084.Entities.Models;
 ///             and <c>RRDX2.ASM</c> (<see cref="Diagonal" />)
 ///         </item>
 ///         <item>
-///             Disassembly: <c>$5B40</c> (<see cref="Vertical" />), <c>$F000</c> (<see cref="Horizontal" />) and
-///             <c>$4680</c> (<see cref="Diagonal" />)
+///             Disassembly: <c>$5B6C</c> (<see cref="Vertical" />), <c>$F03A</c> (<see cref="Horizontal" />) and
+///             <c>$46B2</c> (<see cref="Diagonal" />)
 ///         </item>
 ///     </list>
 ///     The arcade names each
