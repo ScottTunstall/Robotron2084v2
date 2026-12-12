@@ -14,6 +14,7 @@ internal static class CollisionRules
         new LaserCollisionRule(),
         new RobotVsElectrodeCollisionRule(),
         new PlayerVsElectrodeCollisionRule(),
+        new ProtectedPlayerContactRule(),
         new PlayerContactKillRule(),
         new BrainVictimReleaseRule(),
         new BrainCatchRule(),

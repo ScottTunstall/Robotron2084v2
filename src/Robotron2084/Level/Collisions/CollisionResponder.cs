@@ -1,4 +1,7 @@
 using Robotron2084.Audio;
+using Robotron2084.Core.Extensions;
+using Robotron2084.Core.Models;
+using Robotron2084.Entities;
 using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Level.Collisions;
@@ -27,11 +30,13 @@ internal sealed class CollisionResponder
             [typeof(BerzerkRobotHitElectrodeResult)] = collisionResult => RespondToBerzerkRobotHittingElectrode((BerzerkRobotHitElectrodeResult)collisionResult),
             [typeof(HulkHitElectrodeResult)] = collisionResult => RespondToHulkHittingElectrode((HulkHitElectrodeResult)collisionResult),
             [typeof(PlayerHitElectrodeResult)] = collisionResult => RespondToPlayerHittingElectrode((PlayerHitElectrodeResult)collisionResult),
-            [typeof(PlayerTouchedDeadThingResult)] = _ => _playField.KillPlayer(),
+            [typeof(PlayerTouchedDeadThingResult)] = collisionResult => _playField.KillPlayer(((PlayerTouchedDeadThingResult)collisionResult).Player),
             [typeof(BrainLostVictimResult)] = collisionResult => RespondToBrainLosingVictim((BrainLostVictimResult)collisionResult),
             [typeof(BrainCaughtFamilyMemberResult)] = collisionResult => RespondToBrainCatchingFamilyMember((BrainCaughtFamilyMemberResult)collisionResult),
             [typeof(HulkKilledFamilyMemberResult)] = collisionResult => RespondToHulkKillingFamilyMember((HulkKilledFamilyMemberResult)collisionResult),
-            [typeof(PlayerRescuedFamilyMemberResult)] = collisionResult => RespondToPlayerRescuingFamilyMember((PlayerRescuedFamilyMemberResult)collisionResult)
+            [typeof(PlayerRescuedFamilyMemberResult)] = collisionResult => RespondToPlayerRescuingFamilyMember((PlayerRescuedFamilyMemberResult)collisionResult),
+            [typeof(RobotTouchedProtectedPlayerResult)] = collisionResult =>
+                RespondToRobotTouchingProtectedPlayer((RobotTouchedProtectedPlayerResult)collisionResult)
         };
     }
 
@@ -117,7 +122,7 @@ internal sealed class CollisionResponder
 
     /// <summary>
     ///     A laser is used up by the robot it hits: the robot's kind says what happens to it and what sound it makes, and
-    ///     the kill is scored.
+    ///     the kill is scored to the player who fired the laser.
     /// </summary>
     /// <param name="laserHitResult">The hit.</param>
     /// <remarks>
@@ -127,9 +132,10 @@ internal sealed class CollisionResponder
     private void RespondToLaserHit(LaserHitResult laserHitResult)
     {
         var hitBounds = laserHitResult.TargetEntity.GetBounds();
+        var shooter = _playField.GetLaserOwner(laserHitResult.PlayerLaser);
         laserHitResult.RobotKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
         _playField.PlaySoundFrom(laserHitResult.RobotKindRow.LaserHitSound, hitBounds);
-        _playField.AwardScore(laserHitResult.RobotKindRow.Score);
+        _playField.AwardScore(shooter, laserHitResult.RobotKindRow.Score);
         laserHitResult.PlayerLaser.Kill();
     }
 
@@ -137,18 +143,51 @@ internal sealed class CollisionResponder
     /// <param name="playerHitElectrodeResult">The hit.</param>
     private void RespondToPlayerHittingElectrode(PlayerHitElectrodeResult playerHitElectrodeResult)
     {
-        _playField.KillPlayer();
+        _playField.KillPlayer(playerHitElectrodeResult.Player);
         playerHitElectrodeResult.Electrode.Kill();
     }
 
-    /// <summary>The family member is saved, the rescue is counted and shown, and the bonus is scored.</summary>
+    /// <summary>
+    ///     The family member is saved, the rescue is counted and shown, and the bonus is scored, all for the player who
+    ///     made it.
+    /// </summary>
     /// <param name="playerRescuedFamilyMemberResult">The rescue.</param>
     private void RespondToPlayerRescuingFamilyMember(PlayerRescuedFamilyMemberResult playerRescuedFamilyMemberResult)
     {
+        var rescuer = playerRescuedFamilyMemberResult.Player;
         playerRescuedFamilyMemberResult.FamilyMember.Rescue();
-        var rescues = _playField.CountRescuedFamilyMembers();
-        _playField.ShowRescueBonus(playerRescuedFamilyMemberResult.FamilyMember.Position);
+        var rescues = _playField.CountRescuedFamilyMembers(rescuer);
+        _playField.ShowRescueBonus(playerRescuedFamilyMemberResult.FamilyMember.Position, rescues);
         _playField.PlaySoundFrom(SoundTables.SaveAHuman, playerRescuedFamilyMemberResult.FamilyMember.GetBounds());
-        _playField.AwardRescueBonus(rescues);
+        _playField.AwardRescueBonus(rescuer, rescues);
+    }
+
+    /// <summary>The way from a player to something that touched them, or the way the player faces when they overlap exactly.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="entity">What touched them.</param>
+    private static Direction8 GetDirectionAwayFrom(Player player, IEntity entity)
+    {
+        var entityCentre = entity.GetBounds().Center;
+        var playerCentre = player.GetBounds().Center;
+        return Direction8Extensions.CreateFromDelta(new IntVector2(entityCentre.X - playerCentre.X, entityCentre.Y - playerCentre.Y)) ??
+               player.FacingDirection;
+    }
+
+    /// <summary>
+    ///     The robot or electrode dies as if the protected player had lasered it, blown away from the player, and the kill
+    ///     is scored to that player.
+    /// </summary>
+    /// <param name="robotTouchedProtectedPlayerResult">The contact.</param>
+    /// <remarks>Port only.</remarks>
+    private void RespondToRobotTouchingProtectedPlayer(RobotTouchedProtectedPlayerResult robotTouchedProtectedPlayerResult)
+    {
+        var robot = robotTouchedProtectedPlayerResult.Robot;
+        var player = robotTouchedProtectedPlayerResult.Player;
+        var robotKindRow = robotTouchedProtectedPlayerResult.RobotKindRow;
+        var robotBounds = robot.GetBounds();
+
+        robotKindRow.LaserHit(_playField, robot, GetDirectionAwayFrom(player, robot));
+        _playField.PlaySoundFrom(robotKindRow.LaserHitSound, robotBounds);
+        _playField.AwardScore(player, robotKindRow.Score);
     }
 }

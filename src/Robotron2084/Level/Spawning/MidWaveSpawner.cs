@@ -39,7 +39,7 @@ internal sealed class MidWaveSpawner
     /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, which asks for <c>BSHSND</c>.</remarks>
     public void SpawnCruiseMissile(IntVector2 origin)
     {
-        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetPlayerPosition());
+        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetNearestPlayerPosition(origin));
         _fieldEntities.CruiseMissiles.Add(cruiseMissile);
         _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
     }
@@ -167,7 +167,7 @@ internal sealed class MidWaveSpawner
     {
         _playField.CountShellFired();
         var tankShell = new TankShell(_playField.EntityParams, origin,
-            new TankShellAimParams(_playField.GetPlayerPosition(), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
+            new TankShellAimParams(_playField.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
         _fieldEntities.TankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
     }

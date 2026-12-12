@@ -69,13 +69,18 @@ public sealed class PlayField : ICollisionScene
     private readonly GruntSpeedProgression _gruntSpeedProgression;
     private readonly LaserWallFlares _laserWallFlares = new();
     private readonly MidWaveSpawner _midWaveSpawner;
-    private readonly PlayerAppear _playerAppear = new();
+
+    /// <summary>One state for each player on the field, player 1's first: one, or two in a simultaneous game.</summary>
+    private readonly List<PlayerState> _playerStates = [];
 
     /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
     private readonly bool _tankShellBugEnabled;
 
     private readonly WaveMaterialisation _waveMaterialisation;
     private readonly WaveStartSequence _waveStartSequence;
+    /// <summary>How many family members have been rescued on this field, by either player.</summary>
+    private int _familyMembersRescued;
+
     private Action<GorfLine> _gorfLineSayer = static gorfLine => Speech.SayGorf(gorfLine);
 
     /// <summary>Ticks left of the freeze that follows the player's death.</summary>
@@ -114,6 +119,11 @@ public sealed class PlayField : ICollisionScene
     ///     life ended. The hulks pick what to stalk from these. Null means none were left.
     /// </param>
     /// <param name="gameEvents">Where the player and the field's entities announce what happens to them. Null means nowhere.</param>
+    /// <param name="secondPlayer">
+    ///     The second player of a two-player simultaneous game, or null for a field with one player. With two, each starts
+    ///     a little to one side of the middle, scores for their own kills and rescues, and comes back after a death while
+    ///     the other plays on.
+    /// </param>
     public PlayField(
         TextureSet textureSet,
         WaveParams waveParams,
@@ -129,7 +139,8 @@ public sealed class PlayField : ICollisionScene
         bool tankShellBugEnabled = GameSettings.FactoryTankShellBugEnabled,
         bool brainsChaseMikeyBugEnabled = GameSettings.FactoryBrainsChaseMikeyBugEnabled,
         IReadOnlyList<int>? familySlotsLeftOver = null,
-        IGameEvents? gameEvents = null)
+        IGameEvents? gameEvents = null,
+        PlayerStateParams? secondPlayer = null)
     {
         GameEvents = gameEvents ?? NullGameEvents.Instance;
         EntityParams = new EntityParams(textureSet, GameEvents, random);
@@ -137,9 +148,7 @@ public sealed class PlayField : ICollisionScene
         TextureSet = textureSet;
         WaveParams = waveParams;
         _gruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
-        PlayerInputSource = playerInputSource;
         ArgumentNullException.ThrowIfNull(scoreBoard);
-        ScoreBoard = scoreBoard;
         _waveMaterialisation = new WaveMaterialisation(random, waveParams.BrainCount > 0);
         GamePalette = gamePalette;
         _contactTest = contactTest ?? new BoxContactTest();
@@ -148,8 +157,7 @@ public sealed class PlayField : ICollisionScene
         PlayfieldWall = new PlayfieldWall(innerBounds, wallColourCycle);
 
         IntVector2 playerStart = new(innerBounds.X + innerBounds.Width / 2, innerBounds.Y + innerBounds.Height / 2);
-        Player = new Player(EntityParams, playerStart, livesCounter) { InvincibleForTesting = playerInvincibleForTesting };
-        PlayerLaserSlots = new LaserSlots(TextureSet, GameEvents);
+        AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
@@ -172,19 +180,25 @@ public sealed class PlayField : ICollisionScene
                 brain.Retarget(FieldEntities.FamilyList.GetNearestSlot(brain.Position));
     }
 
-    /// <summary>The player.</summary>
-    public Player Player { get; }
+    /// <summary>Player 1, who is on every field. In a two-player simultaneous game, <see cref="Players" /> holds both.</summary>
+    public Player Player => _playerStates[0].Player;
 
-    /// <summary>Where the player's moves come from.</summary>
-    public IPlayerInputSource PlayerInputSource { get; }
+    /// <summary>Where player 1's moves come from.</summary>
+    public IPlayerInputSource PlayerInputSource => _playerStates[0].PlayerInputSource;
 
-    /// <summary>The player's lasers in flight.</summary>
-    public LaserSlots PlayerLaserSlots { get; }
+    /// <summary>Player 1's lasers in flight.</summary>
+    public LaserSlots PlayerLaserSlots => _playerStates[0].LaserSlots;
+
+    /// <summary>Every player on the field, player 1 first: one, or two in a two-player simultaneous game.</summary>
+    public IReadOnlyList<Player> Players => [.. _playerStates.Select(playerState => playerState.Player)];
 
     /// <summary>The wall round the playfield.</summary>
     public PlayfieldWall PlayfieldWall { get; }
 
-    /// <summary>How many family members the player has rescued so far on this wave. Every wave starts at none.</summary>
+    /// <summary>
+    ///     How many family members player 1 has rescued so far on this wave. Every wave starts at none. In a two-player
+    ///     simultaneous game each player has their own count, which starts again when they come back after a death.
+    /// </summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
@@ -194,10 +208,10 @@ public sealed class PlayField : ICollisionScene
     ///         <item>Disassembly: <c>number_of_family_members_saved</c> ($988D).</item>
     ///     </list>
     /// </remarks>
-    public int RescuesThisLife { get; private set; }
+    public int RescuesThisLife => _playerStates[0].RescuesThisLife;
 
-    /// <summary>The score board of the player on the field.</summary>
-    public ScoreBoard ScoreBoard { get; }
+    /// <summary>Player 1's score board.</summary>
+    public ScoreBoard ScoreBoard => _playerStates[0].ScoreBoard;
 
     /// <summary>The wave's numbers: how many of each kind, and how fast.</summary>
     public WaveParams WaveParams { get; }
@@ -253,12 +267,6 @@ public sealed class PlayField : ICollisionScene
         return shellsOnField <= SpawnTuning.MaxShellCount;
     }
 
-    /// <summary>Says whether the player can be killed just now: alive, and not the invincible playtest player.</summary>
-    public bool CanPlayerBeHurt()
-    {
-        return Player.IsAlive() && !Player.IsInvincible();
-    }
-
     /// <summary>Draws the field: the wall, then everything on it from the back to the front, with the player last.</summary>
     /// <param name="spriteBatch">The batch to draw into.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -274,14 +282,16 @@ public sealed class PlayField : ICollisionScene
         _waveMaterialisation.DrawTransport(spriteBatch, TextureSet);
 
         // 5. Player lasers.
-        PlayerLaserSlots.Draw(spriteBatch);
+        foreach (var playerState in _playerStates) playerState.LaserSlots.Draw(spriteBatch);
 
         // 6-7b. The enemy shots, then the explosions and the bursts — over the shots, under the player.
         FieldEntities.DrawInFrontOfShots(spriteBatch, this);
 
         // 8. Player — ALWAYS last (spec states this explicitly twice). Its own sprite is not drawn until the game is live;
         //    before that only the strips of its appear effect are (ROM: STATUS bit 4, "PLAYER OUTPUT", held until PLS2; RRS22.ASM PLA0).
-        if (IsPlayerVisible()) Player.Draw(spriteBatch);
+        if (!IsPlayerVisible()) return;
+
+        foreach (var playerState in _playerStates) playerState.Player.Draw(spriteBatch);
     }
 
     /// <summary>
@@ -307,10 +317,10 @@ public sealed class PlayField : ICollisionScene
             GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)));
     }
 
-    /// <summary>Lists the player's lasers that are in flight.</summary>
+    /// <summary>Lists every player's lasers that are in flight.</summary>
     public IEnumerable<PlayerLaser> GetActiveLasers()
     {
-        return PlayerLaserSlots.GetActiveLasers();
+        return _playerStates.SelectMany(playerState => playerState.LaserSlots.GetActiveLasers());
     }
 
     /// <summary>
@@ -320,19 +330,54 @@ public sealed class PlayField : ICollisionScene
     /// <returns>The family members the field started with, less those rescued and those still on the field.</returns>
     public int GetFamilyMembersLost()
     {
-        return _familyMembersAtStart - RescuesThisLife - FieldEntities.FamilyList.CountAlive();
+        return _familyMembersAtStart - _familyMembersRescued - FieldEntities.FamilyList.CountAlive();
     }
 
-    /// <summary>Where the player's top-left corner is.</summary>
+    /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
+    public IEnumerable<Player> GetLivingPlayers()
+    {
+        return _playerStates.Select(playerState => playerState.Player).Where(player => player.IsAlive());
+    }
+
+    /// <summary>Where player 1's top-left corner is.</summary>
     public IntVector2 GetPlayerPosition()
     {
         return Player.Position;
+    }
+
+    /// <summary>Lists the players who can be killed just now: alive, and not protected.</summary>
+    public IEnumerable<Player> GetPlayersThatCanBeHurt()
+    {
+        return _playerStates.Select(playerState => playerState.Player).Where(CanBeHurt);
+    }
+
+    /// <summary>Lists the players who are alive and protected after a death. A robot or an electrode that touches one dies, apart from a hulk.</summary>
+    public IEnumerable<Player> GetProtectedPlayers()
+    {
+        return _playerStates.Select(playerState => playerState.Player).Where(player => player.IsAlive() && player.IsInvincible());
     }
 
     /// <summary>The inside of the wall, in port pixels.</summary>
     public Rectangle GetPlayfieldBounds()
     {
         return PlayfieldWall.PlayfieldBounds;
+    }
+
+    /// <summary>
+    ///     Gets where the player that a robot at <paramref name="from" /> goes for is: the nearest living player. With one
+    ///     player on the field it is always that player, alive or not, as in the arcade.
+    /// </summary>
+    /// <param name="from">Where the robot is.</param>
+    /// <returns>The player's top-left corner.</returns>
+    /// <remarks>Port only, for the two-player simultaneous game: each robot goes for whichever player is nearer.</remarks>
+    public IntVector2 GetNearestPlayerPosition(IntVector2 from)
+    {
+        if (_playerStates.Count == 1) return Player.Position;
+
+        var candidates = GetLivingPlayers().ToList();
+        if (candidates.Count == 0) candidates = [.. _playerStates.Select(playerState => playerState.Player)];
+
+        return candidates.MinBy(player => GetDistanceSquared(player.Position, from))!.Position;
     }
 
     /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the field.</summary>
@@ -417,15 +462,23 @@ public sealed class PlayField : ICollisionScene
         return FieldEntities.AreEnemiesGone() && isNoGorfToReturn;
     }
 
-    /// <summary>Kills the player.</summary>
+    /// <summary>Kills player 1.</summary>
     public void KillPlayer()
     {
-        Player.Kill();
+        KillPlayer(Player);
+    }
+
+    /// <summary>Kills one of the players.</summary>
+    /// <param name="player">The player to kill.</param>
+    public void KillPlayer(Player player)
+    {
+        player.Kill();
     }
 
     /// <summary>
     ///     True while the robots must stand still: until the game goes live at the start of the wave, and while the
-    ///     player is dying.
+    ///     player is dying. In a two-player simultaneous game a death does not stop the robots, since the other player
+    ///     plays on.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -438,7 +491,7 @@ public sealed class PlayField : ICollisionScene
     /// </remarks>
     public bool RobotsFrozen()
     {
-        return !IsLive() || Player.IsDying();
+        return !IsLive() || (_playerStates.Count == 1 && Player.IsDying());
     }
 
     /// <summary>Has one of Gorf's lines said, on the speech voice that nothing on the sound board can cut off (port only, notes §153).</summary>
@@ -516,13 +569,6 @@ public sealed class PlayField : ICollisionScene
         return _contactTest.Touches(firstEntity, secondEntity);
     }
 
-    /// <summary>Says whether the player is touching an entity.</summary>
-    /// <param name="entity">The entity to test.</param>
-    public bool TouchesPlayer(IEntity entity)
-    {
-        return Touches(Player, entity);
-    }
-
     /// <summary>Moves the whole field on by one tick.</summary>
     /// <param name="gameTime">The time for this tick.</param>
     public void Update(GameTime gameTime)
@@ -544,17 +590,25 @@ public sealed class PlayField : ICollisionScene
         if (_waveStartSequence.HasJustGoneLive()) TellRobotsTheGameIsLive();
 
         _waveMaterialisation.Advance(FieldEntities, PlayfieldWall.PlayfieldBounds);
-        _playerAppear.Update(_waveStartSequence, Player, FieldEntities, StripClip.CreateFromPortPixels(PlayfieldWall.PlayfieldBounds));
+
+        // A player taken out of play (out of lives in a simultaneous game) does not appear.
+        foreach (var playerState in _playerStates.Where(playerState => !playerState.Player.IsDead()))
+            playerState.Appear.Update(_waveStartSequence, playerState.Player, FieldEntities, StripClip.CreateFromPortPixels(PlayfieldWall.PlayfieldBounds));
 
         _laserWallFlares.Update();
 
         PlayfieldWall.Update(gameTime);
         if (!RobotsFrozen()) LetGorfsReturn();
 
-        Player.Update(gameTime, this);
-        // RRG23 LSPROC asks for LASSND as each laser starts (R5 $3221).
-        if (Player.FiredLaserThisUpdate) PlaySoundFrom(SoundTables.PlayerLaser, Player.GetBounds());
-        PlayerLaserSlots.Update(gameTime, this);
+        foreach (var playerState in _playerStates)
+        {
+            playerState.Player.Update(gameTime, this);
+            // RRG23 LSPROC asks for LASSND as each laser starts (R5 $3221).
+            if (playerState.Player.FiredLaserThisUpdate) PlaySoundFrom(SoundTables.PlayerLaser, playerState.Player.GetBounds());
+            playerState.LaserSlots.Update(gameTime, this);
+        }
+
+        BringBackDeadPlayers();
 
         FieldEntities.UpdateAll(gameTime, this);
         PlayShellAndGruntMovementSounds();
@@ -564,33 +618,60 @@ public sealed class PlayField : ICollisionScene
         FieldEntities.PruneDead();
     }
 
-    /// <summary>Adds a rescue's bonus to the score, and gives the player a spare life if it earns one.</summary>
+    /// <summary>Adds a rescue's bonus to player 1's score, and gives them a spare life if it earns one.</summary>
     /// <param name="rescues">How many family members have now been rescued this life.</param>
     internal void AwardRescueBonus(int rescues)
     {
-        _gruntSpeedProgression.NoteScore();
-        if (ScoreBoard.Add(ScoreValues.RescueBonus(rescues))) Player.AddLife();
+        AwardRescueBonus(Player, rescues);
     }
 
-    /// <summary>Adds to the score, and gives the player a spare life with its sound if the score has earned one.</summary>
+    /// <summary>Adds a rescue's bonus to a player's score, and gives them a spare life if it earns one.</summary>
+    /// <param name="player">The player who made the rescue.</param>
+    /// <param name="rescues">How many family members they have now rescued this life.</param>
+    internal void AwardRescueBonus(Player player, int rescues)
+    {
+        _gruntSpeedProgression.NoteScore();
+        if (GetPlayerState(player).ScoreBoard.Add(ScoreValues.RescueBonus(rescues))) player.AddLife();
+    }
+
+    /// <summary>Adds to player 1's score, and gives them a spare life with its sound if the score has earned one.</summary>
     /// <param name="value">The points to add.</param>
     /// <remarks>Disassembly: the score routine at <c>$DBF9</c>.</remarks>
     internal void AwardScore(int value)
     {
+        AwardScore(Player, value);
+    }
+
+    /// <summary>Adds to a player's score, and gives them a spare life with its sound if the score has earned one.</summary>
+    /// <param name="player">The player who scored.</param>
+    /// <param name="value">The points to add.</param>
+    /// <remarks>Disassembly: the score routine at <c>$DBF9</c>.</remarks>
+    internal void AwardScore(Player player, int value)
+    {
         _gruntSpeedProgression.NoteScore();
-        if (ScoreBoard.Add(value))
+        if (GetPlayerState(player).ScoreBoard.Add(value))
         {
-            Player.AddLife();
+            player.AddLife();
             Sound.Play(SoundTables.Replay);
         }
     }
 
-    /// <summary>Counts one more family member rescued this life.</summary>
-    /// <returns>How many have now been rescued this life.</returns>
+    /// <summary>Counts one more family member rescued by player 1 this life.</summary>
+    /// <returns>How many player 1 has now rescued this life.</returns>
     /// <remarks>Original source: <c>SAVCNT</c>.</remarks>
     internal int CountRescuedFamilyMembers()
     {
-        return ++RescuesThisLife;
+        return CountRescuedFamilyMembers(Player);
+    }
+
+    /// <summary>Counts one more family member rescued by a player this life.</summary>
+    /// <param name="player">The player who made the rescue.</param>
+    /// <returns>How many that player has now rescued this life.</returns>
+    /// <remarks>Original source: <c>SAVCNT</c>; here each player has their own.</remarks>
+    internal int CountRescuedFamilyMembers(Player player)
+    {
+        _familyMembersRescued++;
+        return ++GetPlayerState(player).RescuesThisLife;
     }
 
     /// <summary>The wave's shell count, which only a LASER kill decrements (the fizzle bug, notes §53).</summary>
@@ -633,6 +714,17 @@ public sealed class PlayField : ICollisionScene
         if (!IsMaterialising(entity)) entity.Draw(spriteBatch);
     }
 
+    /// <summary>
+    ///     Ends a player's death fade. The fade's palette index gets its own colour changes back, unless another player's
+    ///     fade is still using it.
+    /// </summary>
+    /// <param name="player">The player whose fade is over.</param>
+    internal void EndDeathFade(Player player)
+    {
+        var isAnotherPlayerFading = _playerStates.Any(playerState => playerState.Player != player && playerState.Player.IsInDeathFade());
+        if (!isAnotherPlayerFading) GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
+    }
+
     /// <summary>The shortest wait between moves that the grunts' speed-ups may bring a grunt to (test hook).</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -643,6 +735,14 @@ public sealed class PlayField : ICollisionScene
     internal int GetGruntSpeedFloor()
     {
         return _gruntSpeedProgression.Floor;
+    }
+
+    /// <summary>Gets the player whose laser it is.</summary>
+    /// <param name="laser">A laser in flight.</param>
+    /// <returns>The player who fired it.</returns>
+    internal Player GetLaserOwner(PlayerLaser laser)
+    {
+        return _playerStates.First(playerState => playerState.LaserSlots.Slots.Contains(laser)).Player;
     }
 
     /// <summary>How many flashes of colour are showing where lasers hit the wall (test hook).</summary>
@@ -675,6 +775,13 @@ public sealed class PlayField : ICollisionScene
     internal int GetPlayerAppearArcadeFrames()
     {
         return _waveStartSequence.PlayerAppearArcadeFrames;
+    }
+
+    /// <summary>Gets where a player's moves come from.</summary>
+    /// <param name="player">The player.</param>
+    internal IPlayerInputSource GetPlayerInputSource(Player player)
+    {
+        return GetPlayerState(player).PlayerInputSource;
     }
 
     /// <summary>
@@ -776,9 +883,10 @@ public sealed class PlayField : ICollisionScene
 
     /// <summary>Shows the bonus for the latest rescue where the family member stood.</summary>
     /// <param name="position">Where the family member stood.</param>
-    internal void ShowRescueBonus(IntVector2 position)
+    /// <param name="rescues">How many family members the rescuer has now rescued this life, which picks the bonus.</param>
+    internal void ShowRescueBonus(IntVector2 position, int rescues)
     {
-        FieldEntities.RescueBonusMarkers.Add(new RescueBonusMarker(TextureSet, position, RescuesThisLife));
+        FieldEntities.RescueBonusMarkers.Add(new RescueBonusMarker(TextureSet, position, rescues));
     }
 
     /// <summary>
@@ -788,7 +896,7 @@ public sealed class PlayField : ICollisionScene
     internal void SkipWaveStart()
     {
         _waveStartSequence.SkipToLive();
-        _playerAppear.Skip();
+        foreach (var playerState in _playerStates) playerState.Appear.Skip();
     }
 
     /// <summary>
@@ -830,15 +938,17 @@ public sealed class PlayField : ICollisionScene
         _gruntSpeedProgression.SpeedUp(FieldEntities.Grunts);
     }
 
-    /// <summary>Fires one of the player's lasers, if one of their three slots is free.</summary>
+    /// <summary>Fires one of a player's lasers, if one of their three slots is free.</summary>
+    /// <param name="player">The player firing.</param>
     /// <param name="position">Where the laser starts.</param>
     /// <param name="direction">The way it flies.</param>
     /// <returns>True when a laser was fired.</returns>
-    internal bool TryFirePlayerLaser(IntVector2 position, Direction8 direction)
+    internal bool TryFirePlayerLaser(Player player, IntVector2 position, Direction8 direction)
     {
-        if (!PlayerLaserSlots.HasFreeSlot()) return false;
+        var laserSlots = GetPlayerState(player).LaserSlots;
+        if (!laserSlots.HasFreeSlot()) return false;
 
-        PlayerLaserSlots.Fire(position, direction);
+        laserSlots.Fire(position, direction);
         return true;
     }
 
@@ -851,6 +961,83 @@ public sealed class PlayField : ICollisionScene
     internal void UpdateEntity(IEntity entity, GameTime gameTime)
     {
         if (!entity.IsDead() && !IsMaterialising(entity)) entity.Update(gameTime, this);
+    }
+
+    /// <summary>Sets up a player's state on the field: their own lasers, and where they come back to.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="playerInputSource">Where their moves come from.</param>
+    /// <param name="scoreBoard">Their score.</param>
+    private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
+    {
+        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents), player.Position));
+    }
+
+    /// <summary>
+    ///     Puts the players on the field: player 1 in the middle of the playfield, or, with a second player, each a little to one
+    ///     side of it, player 1 on the left.
+    /// </summary>
+    /// <param name="playerStart">The middle of the playfield.</param>
+    /// <param name="firstPlayer">Player 1's controls, lives and score.</param>
+    /// <param name="secondPlayer">Player 2's, or null for a field with one player.</param>
+    /// <param name="playerInvincibleForTesting">True to make the players invincible, for testing.</param>
+    private void AddPlayerStates(IntVector2 playerStart, PlayerStateParams firstPlayer, PlayerStateParams? secondPlayer,
+        bool playerInvincibleForTesting)
+    {
+        var startOffset = secondPlayer is null
+            ? IntVector2.Zero
+            : new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.SimultaneousStartOffsetArcadePixels), 0);
+        AddPlayerState(new Player(EntityParams, playerStart - startOffset, firstPlayer.LivesCounter) { InvincibleForTesting = playerInvincibleForTesting },
+            firstPlayer.PlayerInputSource, firstPlayer.ScoreBoard);
+        if (secondPlayer is null) return;
+
+        AddPlayerState(new Player(EntityParams, playerStart + startOffset, secondPlayer.LivesCounter)
+                { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
+            secondPlayer.PlayerInputSource, secondPlayer.ScoreBoard);
+    }
+
+    /// <summary>
+    ///     Port only: in a simultaneous game, brings a player who has finished dying back to their start point after a
+    ///     short wait, if they have a life left. The other player plays on meanwhile.
+    /// </summary>
+    private void BringBackDeadPlayers()
+    {
+        if (_playerStates.Count == 1 || !IsLive()) return;
+
+        foreach (var playerState in _playerStates)
+        {
+            if (!playerState.Player.IsDead() || playerState.Player.Lives <= 0) continue;
+
+            // The wait starts on the tick the player finishes dying.
+            if (playerState.RejoinTicksRemaining is null)
+            {
+                playerState.RejoinTicksRemaining = PlayerTuning.RejoinDelayTicks;
+                continue;
+            }
+
+            playerState.RejoinTicksRemaining--;
+            if (playerState.RejoinTicksRemaining > 0) continue;
+
+            playerState.Player.Rejoin(playerState.StartPosition);
+            playerState.RescuesThisLife = 0;
+            playerState.RejoinTicksRemaining = null;
+        }
+    }
+
+    /// <summary>Says whether a player can be killed now: alive and not invincible.</summary>
+    /// <param name="player">The player.</param>
+    private static bool CanBeHurt(Player player)
+    {
+        return player.IsAlive() && !player.IsInvincible();
+    }
+
+    /// <summary>The square of the distance between two points, which is enough to compare distances.</summary>
+    /// <param name="first">One point.</param>
+    /// <param name="second">The other point.</param>
+    private static long GetDistanceSquared(IntVector2 first, IntVector2 second)
+    {
+        long dx = first.X - second.X;
+        long dy = first.Y - second.Y;
+        return dx * dx + dy * dy;
     }
 
     /// <summary>
@@ -874,6 +1061,13 @@ public sealed class PlayField : ICollisionScene
             .Where(kind => kind.IsOnRobotList())
             .OrderByDescending(kind => kind.RobotListSetUpOrder)
             .SelectMany(kind => FieldEntities.GetList(kind.Kind).FieldEntities.Reverse());
+    }
+
+    /// <summary>Gets a player's state.</summary>
+    /// <param name="player">The player.</param>
+    private PlayerState GetPlayerState(Player player)
+    {
+        return _playerStates.First(playerState => playerState.Player == player);
     }
 
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
@@ -939,17 +1133,18 @@ public sealed class PlayField : ICollisionScene
     {
         if (!IsLive()) return;
 
-        var playerWasAlive = Player.IsAlive();
+        var playersAliveBefore = GetLivingPlayers().ToList();
 
         foreach (var rule in CollisionRules.InArcadeOrder)
             foreach (var result in rule.Detect(this, FieldEntities))
                 _collisionResponder.Respond(result);
 
-        if (playerWasAlive && Player.IsDying())
+        foreach (var player in playersAliveBefore.Where(player => player.IsDying()))
         {
-            _hitStopTicksRemaining = PlayerTuning.HitStopTicks;
+            // Port only: with two players on the field the other one plays on, so the game does not freeze.
+            if (_playerStates.Count == 1) _hitStopTicksRemaining = PlayerTuning.HitStopTicks;
             // R5 $30EF (KILL_PLAYER): the death sound ($26D9, p238).
-            PlaySoundFrom(SoundTables.PlayerDeath, Player.GetBounds());
+            PlaySoundFrom(SoundTables.PlayerDeath, player.GetBounds());
         }
     }
 

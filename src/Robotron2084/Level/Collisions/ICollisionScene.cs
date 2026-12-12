@@ -5,14 +5,17 @@ namespace Robotron2084.Level.Collisions;
 /// <summary>Questions about the field. None of them change it.</summary>
 internal interface ICollisionScene
 {
-    /// <summary>Says whether the player can be killed just now.</summary>
-    bool CanPlayerBeHurt();
-
-    /// <summary>Lists the player's lasers that are in flight.</summary>
+    /// <summary>Lists the players' lasers that are in flight.</summary>
     IEnumerable<PlayerLaser> GetActiveLasers();
 
-    /// <summary>Says whether the player is alive.</summary>
-    bool IsPlayerAlive();
+    /// <summary>Lists the players who are alive.</summary>
+    IEnumerable<Player> GetLivingPlayers();
+
+    /// <summary>Lists the players who can be killed just now: alive and not invincible.</summary>
+    IEnumerable<Player> GetPlayersThatCanBeHurt();
+
+    /// <summary>Lists the players who are alive and protected after a death.</summary>
+    IEnumerable<Player> GetProtectedPlayers();
 
     /// <summary>Says whether the robots must stand still just now.</summary>
     bool RobotsFrozen();
@@ -21,8 +24,4 @@ internal interface ICollisionScene
     /// <param name="firstEntity">One entity.</param>
     /// <param name="secondEntity">The other entity.</param>
     bool Touches(IEntity firstEntity, IEntity secondEntity);
-
-    /// <summary>Says whether the player is touching an entity.</summary>
-    /// <param name="entity">The entity to test.</param>
-    bool TouchesPlayer(IEntity entity);
 }

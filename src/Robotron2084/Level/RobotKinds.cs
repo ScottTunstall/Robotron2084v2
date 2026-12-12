@@ -41,7 +41,8 @@ public static class RobotKinds
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
             SoundTables.PostKill,
             Spawn: new ElectrodeWaveSpawner(),
-            IsChasedByDemoPlayer: false),
+            IsChasedByDemoPlayer: false,
+            DiesTouchingProtectedPlayer: true),
 
         new(RobotKind.Grunt,
             static parameters => parameters.GruntCount,
@@ -55,9 +56,11 @@ public static class RobotKinds
             SoundTables.RobotHit,
             true,
             new GruntWaveSpawner(),
-            RobotListSetUpOrder: 4),
+            RobotListSetUpOrder: 4,
+            DiesTouchingProtectedPlayer: true),
 
-        // A hulk is never killed and never scored: the laser only knocks it back (RRH11 HULKIL).
+        // A hulk is never killed and never scored: the laser only knocks it back (RRH11 HULKIL). Walking into a
+        // protected player does not kill it either; every other kind but the shots dies.
         new(RobotKind.Hulk,
             static parameters => parameters.HulkCount,
             0,
@@ -74,13 +77,15 @@ public static class RobotKinds
             static (playField, targetEntity, direction) => playField.KillWithScoreBurst(targetEntity,
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
-            Spawn: new SpheroidWaveSpawner()),
+            Spawn: new SpheroidWaveSpawner(),
+            DiesTouchingProtectedPlayer: true),
 
         new(RobotKind.Enforcer,
             null,
             ScoreValues.Enforcer,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
-            SoundTables.EnforcerKill),
+            SoundTables.EnforcerKill,
+            DiesTouchingProtectedPlayer: true),
 
         new(RobotKind.Quark,
             static parameters => parameters.QuarkCount,
@@ -88,7 +93,8 @@ public static class RobotKinds
             static (playField, targetEntity, direction) =>
                 playField.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
-            Spawn: new QuarkWaveSpawner()),
+            Spawn: new QuarkWaveSpawner(),
+            DiesTouchingProtectedPlayer: true),
 
         // The wave table brings no tanks, but a death keeps the ones that were alive (notes §134).
         new(RobotKind.Tank,
@@ -97,7 +103,8 @@ public static class RobotKinds
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
             SoundTables.TankKill,
             Spawn: new TankWaveSpawner(),
-            RobotListSetUpOrder: 3),
+            RobotListSetUpOrder: 3,
+            DiesTouchingProtectedPlayer: true),
 
         // A brain killed MID-reprogram releases its victim — the field's own family member phase does that (notes §90).
         new(RobotKind.Brain,
@@ -107,14 +114,16 @@ public static class RobotKinds
             SoundTables.BrainKill,
             true,
             new BrainWaveSpawner(),
-            RobotListSetUpOrder: 2),
+            RobotListSetUpOrder: 2,
+            DiesTouchingProtectedPlayer: true),
 
         new(RobotKind.Prog,
             null,
             ScoreValues.Prog,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
             SoundTables.ProgKill,
-            true),
+            true,
+            DiesTouchingProtectedPlayer: true),
 
         // The shots are removed at once: no explosion and no death of their own, but each has its own sound.
         new(RobotKind.Spark,
@@ -153,7 +162,8 @@ public static class RobotKinds
             SoundTables.RobotHit,
             true,
             new BerzerkRobotWaveSpawner(),
-            RobotListSetUpOrder: 5)
+            RobotListSetUpOrder: 5,
+            DiesTouchingProtectedPlayer: true)
     ];
 
     /// <summary>Finds the row for a kind.</summary>

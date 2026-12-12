@@ -60,12 +60,15 @@ public sealed class HulkWaveSpawner : IWaveSpawner
             if (isSearchingFamilyList)
                 (slot, nextSlotToSearch) = FindNextLeftOverSlot(waveSpawnParams.FamilySlotsLeftOver, nextSlotToSearch);
 
+            // With its family member gone, the hulk goes for the nearer player, which needs the hulk's own position.
+            Hulk? hulk = null;
             Func<IntVector2> getTargetPosition = () => phantomTargetPosition;
             if (slot is { } stalkedSlot)
-                getTargetPosition = () => playField.FieldEntities.FamilyList.GetMemberInSlot(stalkedSlot)?.Position ?? playField.GetPlayerPosition();
+                getTargetPosition = () => playField.FieldEntities.FamilyList.GetMemberInSlot(stalkedSlot)?.Position ??
+                                          playField.GetNearestPlayerPosition(hulk!.Position);
 
-            waveSpawnParams.FieldEntities.Hulks.Add(new Hulk(playField.EntityParams, position,
-                playField.WaveParams.HulkBeatIntervalArcadeFrames, getTargetPosition));
+            hulk = new Hulk(playField.EntityParams, position, playField.WaveParams.HulkBeatIntervalArcadeFrames, getTargetPosition);
+            waveSpawnParams.FieldEntities.Hulks.Add(hulk);
         }
     }
 
