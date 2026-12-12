@@ -33,7 +33,6 @@ public static class DoorwayDifficulty
         return waveParams with
         {
             GruntReserveCount = GetReserveCount(waveParams.GruntReserveCount, setting),
-            BrainReserveCount = GetReserveCount(waveParams.BrainReserveCount, setting),
             SpheroidReserveCount = GetReserveCount(waveParams.SpheroidReserveCount, setting),
             QuarkReserveCount = GetReserveCount(waveParams.QuarkReserveCount, setting),
             TankReserveCount = GetReserveCount(waveParams.TankReserveCount, setting),

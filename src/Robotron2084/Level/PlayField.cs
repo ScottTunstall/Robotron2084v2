@@ -60,10 +60,35 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 {
-    /// <summary>One state for each player on the field, player 1's first: one, or two in a simultaneous game.</summary>
+    /// <summary>The start of the wave: the robots and the players appearing, then the moment the game goes live.</summary>
+    private readonly WaveStartSequence _waveStartSequence;
+
+    /// <summary>True once the field has announced that the wave has started.</summary>
+    private bool _hasRaisedWaveStarted;
+
+    /// <summary>Brings the robots on to the field one at a time at the start of the wave.</summary>
+    private readonly WaveMaterialisation _waveMaterialisation;
+
+    /// <summary>Ticks left of the freeze that follows the player's death.</summary>
+    private int _hitStopTicksRemaining;
+
+    /// <summary>Works out what the field does about each thing a collision check reports.</summary>
+    private readonly CollisionResponder _collisionResponder;
+
+    /// <summary>Every player on the field, player 1 first: one, or two in a simultaneous game.</summary>
     private readonly PlayerList _players = [];
 
+    /// <summary>
+    ///     One state for each player on the field, player 1's first: their lasers, score, controls and where they come
+    ///     back to.
+    /// </summary>
     private readonly List<PlayerState> _playerStates = [];
+
+    /// <summary>The flashes the players' lasers leave where they hit the wall.</summary>
+    private readonly LaserWallFlares _laserWallFlares = new();
+
+    /// <summary>Whether a brain that touches a player takes them, to turn them into a prog (notes §158).</summary>
+    private readonly PlayerProgRule _playerProgRule;
 
     /// <summary>How many family members were on the field when it was set up.</summary>
     private readonly int _familyMembersAtStart;
@@ -71,12 +96,17 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <summary>How many family members have been rescued on this field, by either player.</summary>
     private int _familyMembersRescued;
 
-    private Action<GorfLine> _gorfLineSayer = static gorfLine => Speech.SayGorf(gorfLine);
-    private readonly List<GorfReturn> _gorfReturns = [];
+    /// <summary>Puts robots and shots on the field after the wave has started.</summary>
+    private readonly MidWaveSpawner _midWaveSpawner;
 
+    /// <summary>Speeds the grunts up as the wave goes on.</summary>
     private readonly GruntSpeedProgression _gruntSpeedProgression;
 
-    private readonly LaserWallFlares _laserWallFlares = new();
+    /// <summary>The Gorfs that are to come back to drop the grunts a Gorf that was shot did not drop.</summary>
+    private readonly List<GorfReturn> _gorfReturns = [];
+
+    /// <summary>Says a Gorf's line. Tests replace it.</summary>
+    private Action<GorfLine> _gorfLineSayer = static gorfLine => Speech.SayGorf(gorfLine);
 
     /// <summary>
     ///     How many shells the tanks have fired this wave, less the ones the player has shot. A shell that fizzles out is
@@ -87,26 +117,14 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
     private readonly bool _tankShellBugEnabled;
 
-    private readonly MidWaveSpawner _midWaveSpawner;
-
-    private readonly CollisionResponder _collisionResponder;
-
-    private bool _hasRaisedWaveStarted;
-
-    /// <summary>Ticks left of the freeze that follows the player's death.</summary>
-    private int _hitStopTicksRemaining;
-
-    private readonly WaveMaterialisation _waveMaterialisation;
-    private readonly WaveStartSequence _waveStartSequence;
+    /// <summary>The doors in the walls (notes §157).</summary>
+    private readonly WallDoors _wallDoors;
 
     /// <summary>When the robots held back are let in through the doors, and through which walls (notes §157).</summary>
     private readonly DoorwayReleaseSchedule _doorwayReleaseSchedule;
 
     /// <summary>What comes through a door in the wall once it has opened (notes §157).</summary>
     private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
-
-    /// <summary>The doors in the walls (notes §157).</summary>
-    private readonly WallDoors _wallDoors;
 
     /// <summary>Makes the field for one wave and puts everything on it.</summary>
     /// <param name="entityParams">What every entity on the playfield shares: the sprites, where events are announced, the random source and how touching is tested.</param>
@@ -138,6 +156,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, players);
+        _playerProgRule = new PlayerProgRule(players.PlayerProgChance, random);
         _wallDoors = new WallDoors(innerBounds, this);
         _doorwayReleaseSchedule = new DoorwayReleaseSchedule(innerBounds, random, waveParams.Openings);
 
@@ -357,6 +376,26 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         return candidates.GetNearestPlayers(from)[0].Position;
     }
 
+    /// <summary>
+    ///     Gets where the nearest living player is, leaving one player out: the one a prog used to be, so that it goes for
+    ///     the other (port only, notes §158). With no other player alive, or none to leave out, it is
+    ///     <see cref="GetNearestPlayerPosition(IntVector2)" />.
+    /// </summary>
+    /// <param name="from">Where the robot is.</param>
+    /// <param name="playerLeftOut">The player not to go for, or null.</param>
+    /// <returns>The player's top-left corner.</returns>
+    public IntVector2 GetNearestPlayerPosition(IntVector2 from, Player? playerLeftOut)
+    {
+        if (playerLeftOut is null)
+            return GetNearestPlayerPosition(from);
+
+        PlayerList others = [.. GetLivingPlayers().Where(player => player != playerLeftOut)];
+        if (others.Count == 0)
+            return GetNearestPlayerPosition(from);
+
+        return others.GetNearestPlayers(from)[0].Position;
+    }
+
     /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
     public PlayerList GetLivingPlayers()
     {
@@ -456,7 +495,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             QuarkCount = FieldEntities.Quarks.CountAlive(),
             TankCount = FieldEntities.Tanks.CountAlive(),
             GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Grunt),
-            BrainReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Brain),
             SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Spheroid),
             QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Quark),
             TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Tank),
@@ -714,6 +752,36 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         return IsLive();
     }
 
+    /// <summary>
+    ///     A brain has touched a player: in a two-player simultaneous game it may take them, to turn them into a prog,
+    ///     instead of killing them (port only, notes §158).
+    /// </summary>
+    /// <param name="brain">The brain.</param>
+    /// <param name="player">The player it touched.</param>
+    /// <returns>True when the brain took the player. Otherwise nothing has happened, and the player is to be killed.</returns>
+    internal bool TryLetBrainTakePlayer(Brain brain, Player player)
+    {
+        if (!_playerProgRule.DoesBrainTakePlayer(brain, player, _players))
+            return false;
+
+        brain.BeginReprogramming(player, GetPlayfieldBounds());
+        GetPlayerState(player).WasTakenByBrain = true;
+        return true;
+    }
+
+    /// <summary>
+    ///     The other player has shot a player a brain was holding (port only, notes §158): the brain lets go, and the player
+    ///     is lost where they stood, leaving a skull. They play no death animation.
+    /// </summary>
+    /// <param name="player">The player the brain held.</param>
+    internal void KillHeldPlayer(Player player)
+    {
+        FieldEntities.Brains.FindHolding(player)?.ReleaseVictim();
+        player.FinishReprogramming();
+        LeaveSkull(player.Position);
+        PlaySoundFrom(SoundTables.KillAHuman, player.GetBounds());
+    }
+
     /// <summary>The death of a robot that plays its OWN burst instead of the strip explosion (notes §64).</summary>
     /// <param name="targetEntity">The robot being killed.</param>
     /// <param name="scoreBurst">The burst its kind's row built from it.</param>
@@ -766,6 +834,16 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             return; // ROM: no record free → no explosion
 
         FieldEntities.Explosions.Add(explosion);
+    }
+
+    /// <summary>
+    ///     A brain has finished reprogramming a family member or, in a two-player simultaneous game, a player (notes §158):
+    ///     the prog they turn into appears where they stand.
+    /// </summary>
+    /// <param name="victim">The family member or player.</param>
+    internal void SpawnProgFrom(IBrainVictim victim)
+    {
+        _midWaveSpawner.SpawnProg(victim);
     }
 
     /// <summary>
@@ -987,7 +1065,9 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 
     /// <summary>
     ///     Port only: in a simultaneous game, brings a player who has finished dying back to their start point after a
-    ///     short wait, if they have a life left. The other player plays on meanwhile.
+    ///     short wait, if they have a life left. The other player plays on meanwhile. A player a brain took comes back at
+    ///     once, with no wait, as soon as the prog they were turned into is gone, or the other player is not on the field
+    ///     to shoot it (notes §158).
     /// </summary>
     private void BringBackDeadPlayers()
     {
@@ -998,6 +1078,16 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         {
             if (!playerState.Player.IsDead() || playerState.Player.Lives <= 0)
                 continue;
+
+            if (playerState.WasTakenByBrain)
+            {
+                if (IsKeptOutByOwnProg(playerState.Player))
+                    continue;
+
+                playerState.WasTakenByBrain = false;
+                Rejoin(playerState);
+                continue;
+            }
 
             // The wait starts on the tick the player finishes dying.
             if (playerState.RejoinTicksRemaining is null)
@@ -1010,10 +1100,29 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             if (playerState.RejoinTicksRemaining > 0)
                 continue;
 
-            playerState.Player.Rejoin(playerState.StartPosition);
-            playerState.RescuesThisLife = 0;
-            playerState.RejoinTicksRemaining = null;
+            Rejoin(playerState);
         }
+    }
+
+    /// <summary>Brings a dead player back on the field at their start point, protected for a while.</summary>
+    /// <param name="playerState">The player's state.</param>
+    private void Rejoin(PlayerState playerState)
+    {
+        playerState.Player.Rejoin(playerState.StartPosition);
+        playerState.RescuesThisLife = 0;
+        playerState.RejoinTicksRemaining = null;
+    }
+
+    /// <summary>
+    ///     Says whether a player a brain took must stay off the field: the prog they were turned into is still loose, and
+    ///     the other player is on the field to shoot it (notes §158).
+    /// </summary>
+    /// <param name="player">The player.</param>
+    private bool IsKeptOutByOwnProg(Player player)
+    {
+        var isOwnProgLoose = FieldEntities.Progs.Any(prog => prog.IsAlive() && prog.FormerPlayer == player);
+        var isOtherPlayerOnField = _players.Any(other => other != player && other.IsAlive());
+        return isOwnProgLoose && isOtherPlayerOnField;
     }
 
     /// <summary>Announces that the wave has started, on the field's first tick and never again.</summary>
@@ -1138,7 +1247,8 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         foreach (var collisionResult in GetCollisionResultsInArcadeOrder())
             _collisionResponder.Respond(collisionResult);
 
-        foreach (var player in playersAliveBefore.GetDyingPlayers())
+        // A player a brain has taken makes no death sound: the brain's own sounds play (notes §158).
+        foreach (var player in playersAliveBefore.GetDyingPlayers().Where(player => !player.IsBeingReprogrammed))
         {
             // Port only: with two players on the field the other one plays on, so the game does not freeze.
             if (_playerStates.Count == 1)
@@ -1166,6 +1276,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         IEnumerable<CollisionResult>[] resultsInArcadeOrder =
         [
             GetLaserHits(),
+            GetHeldPlayerHits(),
             FieldEntities.Grunts.GetElectrodeHits(electrodes),
             FieldEntities.BerzerkRobots.GetElectrodeHits(electrodes),
             FieldEntities.Hulks.GetElectrodeHits(electrodes),
@@ -1190,6 +1301,21 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             foreach (var playerState in _playerStates)
                 foreach (var hit in playerState.LaserSlots.GetHits(robot, FieldEntities))
                     yield return hit;
+    }
+
+    /// <summary>
+    ///     Finds each player's laser that hits the other player while a brain holds them (port only, notes §158). A laser
+    ///     never hits its own player.
+    /// </summary>
+    /// <returns>The hits, found one at a time.</returns>
+    private IEnumerable<LaserHitHeldPlayerResult> GetHeldPlayerHits()
+    {
+        foreach (var playerState in _playerStates)
+        {
+            PlayerList others = [.. _players.Where(player => player != playerState.Player)];
+            foreach (var hit in playerState.LaserSlots.GetHeldPlayerHits(others))
+                yield return hit;
+        }
     }
 
     /// <summary>A door in the wall has opened: the doorway spawn strategy decides what comes through it (notes §157).</summary>

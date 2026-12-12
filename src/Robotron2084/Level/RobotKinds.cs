@@ -120,7 +120,13 @@ public static class RobotKinds
         new(RobotKind.Prog,
             null,
             ScoreValues.Prog,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) =>
+            {
+                playField.KillWithStripExplosion(targetEntity, direction);
+                // Port only: a prog that was a player leaves a skull where it dies (notes §158).
+                if (targetEntity is Prog { FormerPlayer: not null } prog)
+                    playField.LeaveSkull(prog.Position);
+            },
             SoundTables.ProgKill,
             true,
             DiesTouchingProtectedPlayer: true),

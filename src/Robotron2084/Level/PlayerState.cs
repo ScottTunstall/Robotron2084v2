@@ -39,6 +39,13 @@ internal sealed class PlayerState(
     public int? RejoinTicksRemaining { get; set; }
 
     /// <summary>
+    ///     True from when a brain takes the player until they come back on the field (port only, notes §158). Such a player
+    ///     comes back at once, with no wait, unless the prog they were turned into is still loose for the other player to
+    ///     shoot.
+    /// </summary>
+    public bool WasTakenByBrain { get; set; }
+
+    /// <summary>
     ///     How many family members the player has rescued since the wave began or they last came back on the field. It
     ///     picks the bonus for their next rescue.
     /// </summary>
