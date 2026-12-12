@@ -3,13 +3,13 @@ using Robotron2084.Audio.Models;
 namespace Robotron2084.Audio;
 
 /// <summary>
-///     The Berzerk robot's voice: the pitch and the volume the game asks its speech board for, each from 0 to 7
+///     Port only. The Berzerk robot's voice: the pitch and the volume the game asks its speech board for, each from 0 to 7
 ///     (<see cref="BerzerkVoiceSetting" />).
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
-///             Original source: MAME <c>berzerk.cpp</c>, <c>berzerk_state::audio_w</c>. The game writes the pitch to its
+///             Source: the speech board's behaviour as the MAME Berzerk driver emulates it (not part of the arcade Robotron code). The game writes the pitch to its
 ///             speech board, which divides the speech chip's clock by 16 less the pitch. The chip makes one sample a clock,
 ///             so the pitch changes how fast the same samples play: a higher pitch is higher and quicker. The volume sets
 ///             the board's loudness to the volume's sevenths: 0 is silent and 7 is full.

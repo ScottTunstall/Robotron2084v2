@@ -107,7 +107,7 @@ public static class XnbSoundEffectReader
             _ = reader.ReadInt32(); // its version
         }
 
-        _ = reader.Read7BitEncodedInt(); // the shared resources
+        if (reader.Read7BitEncodedInt() != 0) throw new InvalidDataException("The built sound effect has shared resources.");
         _ = reader.Read7BitEncodedInt(); // the sound's type reader
     }
 

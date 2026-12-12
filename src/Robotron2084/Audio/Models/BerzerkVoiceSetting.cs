@@ -33,7 +33,7 @@ public readonly record struct BerzerkVoiceSetting(int Pitch, int Volume)
     /// <summary>The setting the word samples were recorded at, which plays them as they are.</summary>
     public static BerzerkVoiceSetting Sample { get; } = new(BerzerkVoice.SamplePitch, BerzerkVoice.SampleVolume);
 
-    /// <summary>Makes the setting a control byte for the speech board asks for.</summary>
+    /// <summary>Makes a setting from a control byte the speech board is sent.</summary>
     /// <param name="controlByte">The control byte, such as <c>$7B</c>.</param>
     /// <returns>The pitch from its bits 0 to 2, and the volume from its bits 3 to 5.</returns>
     public static BerzerkVoiceSetting CreateFromControlByte(int controlByte)

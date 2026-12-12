@@ -61,7 +61,7 @@ public static class Sound
         _transporterSound = new TransporterSound();
     }
 
-    /// <summary>Sets the looping music used by the Extended-mode interlude.</summary>
+    /// <summary>Sets the music the Extended-mode interlude plays once.</summary>
     /// <param name="soundEffect">The family chase music loaded from the content pipeline.</param>
     public static void InitialiseFamilyChaseMusic(SoundEffect soundEffect)
     {

@@ -76,4 +76,23 @@ public sealed class SpeechPriorityTests
         Assert.Equal(0, _voice.StopCount);
         Assert.Equal(["GOT"], _voice.SpokenLineNames);
     }
+
+    [Fact]
+    public void ANormalLine_QueuedBehindAnImportantOne_DoesNotKeepTheChannelImportantOnceItIsSpeaking()
+    {
+        _speechChannel.Say("GOT", speechPriority: SpeechPriority.Important);
+        _speechChannel.Say("KILL");
+        _speechChannel.Tick();
+        for (var tick = 0; tick < 11; tick++)
+        {
+            _voice.Tick();
+            _speechChannel.Tick();
+        }
+
+        _speechChannel.Say("THE", speechPriority: SpeechPriority.Important);
+        _speechChannel.Tick();
+
+        Assert.Equal(1, _voice.StopCount);
+        Assert.Equal(["GOT", "KILL", "THE"], _voice.SpokenLineNames);
+    }
 }

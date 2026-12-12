@@ -62,7 +62,7 @@ public sealed class SpeechChannel
         ArgumentException.ThrowIfNullOrEmpty(lineName);
 
         MakeWayFor(speechPriority);
-        _waitingEntries.Enqueue(new SpeechChannelEntry(lineName, pitchOctaves, volumeShare, 0));
+        _waitingEntries.Enqueue(new SpeechChannelEntry(lineName, pitchOctaves, volumeShare, 0, speechPriority));
     }
 
     /// <summary>Counts a silence down, or gives the voice the next waiting line if it has finished the last one.</summary>
@@ -75,6 +75,7 @@ public sealed class SpeechChannel
         if (!isVoiceFree || !hasWaitingEntry) return;
 
         var nextEntry = _waitingEntries.Dequeue();
+        _speechPriority = nextEntry.SpeechPriority;
         if (nextEntry.LineName is not { } lineName)
         {
             _silenceTicksLeft = nextEntry.SilenceTicks;
@@ -98,7 +99,7 @@ public sealed class SpeechChannel
         ArgumentOutOfRangeException.ThrowIfNegative(ticks);
 
         MakeWayFor(speechPriority);
-        _waitingEntries.Enqueue(new SpeechChannelEntry(null, 0f, 0f, ticks));
+        _waitingEntries.Enqueue(new SpeechChannelEntry(null, 0f, 0f, ticks, speechPriority));
     }
 
     /// <summary>Stops the current line and drops every queued line and silence.</summary>

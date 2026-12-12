@@ -7,4 +7,6 @@ namespace Robotron2084.Audio.Models;
 /// <param name="SilenceTicks">
 ///     For a silence, how long it lasts, in <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.
 /// </param>
-public readonly record struct SpeechChannelEntry(string? LineName, float PitchOctaves, float VolumeShare, int SilenceTicks);
+/// <param name="SpeechPriority">How much the entry matters. It becomes the channel's priority when the entry starts.</param>
+public readonly record struct SpeechChannelEntry(string? LineName, float PitchOctaves, float VolumeShare, int SilenceTicks,
+    SpeechPriority SpeechPriority = SpeechPriority.Normal);
