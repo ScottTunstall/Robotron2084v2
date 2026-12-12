@@ -38,3 +38,9 @@ dotnet_diagnostic.CS1591.severity = error
 
 # CS1591: Missing XML comment for publicly visible type or member
 dotnet_diagnostic.CS1591.severity = error
+
+# FMT-1a: the statement after an if, else, for, foreach or while goes on its own line, braces or not.
+# Neither the .NET analysers nor `dotnet format` move it, so this is read by ReSharper and Rider (their cleanup and
+# Reformat Code). CodeMaid has no such option of its own; it follows Visual Studio's Format Document, which is
+# ReSharper's when ReSharper is installed.
+resharper_place_simple_embedded_statement_on_same_line = never

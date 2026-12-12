@@ -920,10 +920,17 @@ loss.
 **FMT-1. One declaration per line.** A `///` comment starts its own line and sits directly above its member.
 No blank line directly after an opening brace. Use target-typed `new()` or `var` consistently within a file.
 
+**FMT-1a. The statement after an `if`, `else`, `for`, `foreach` or `while` goes on its own line.** Braces or not, `if (x)` never has
+its statement after it on the same line: write `if (x)` then the statement indented on the next line (`else` and `else if` the same).
+`.editorconfig` sets `resharper_place_simple_embedded_statement_on_same_line = never`, and `Robotron2084.sln.DotSettings` sets the
+same, so ReSharper and Rider's Reformat Code and cleanup apply it. The .NET analysers and `dotnet format` cannot enforce it, so a
+reviewer must look for it (a grep: `^\s*(if|else if|foreach|for|while) \(.*\) [a-zA-Z_].*;$`). Existing one-line forms are changed
+when the line is next touched, not all at once.
+
 **FMT-2. A ternary (`? :`) is allowed only as the whole value of a simple `return`.** Allowed: `return isRight ? 1 : -1;`
 and `return pad == 1 ? playerTwoGamePadState : playerOneGamePadState;`. The condition is one name, one short comparison, or one `Is…`/`Has…`
 call. Each branch is a name, a literal or a constant: no arithmetic, no calls, no slicing. Everywhere else, write an `if`. That means never:
-- on the same line as an `if`: `if (a) return b ? c : d;`
+- as the statement after an `if`, `else` or loop, even on its own line (FMT-1a): `if (a)` then `return b ? c : d;` below it
 - as an argument, inside a string, or inside another expression
 - nested, or with `&&`/`||` in the condition
 - with a branch that does arithmetic or calls something with arguments
