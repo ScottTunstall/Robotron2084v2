@@ -66,20 +66,11 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 | `F1` | Starts a one player game |
 | `F2` | Starts a two player game, players taking turns |
 | `F3` | Starts a two player simultaneous game (not fully implemented yet) |
-| `F10` | Opens the **DEVELOPER TOOLS** page from any screen, including mid-game. Press `F10` again to go back to the title |
+| `F10` | Opens the [**DEVELOPER TOOLS**](docs/developer-tools.md) page from any screen, including mid-game. Press `F10` again to go back to the title |
 
 `F1` to `F3` work from the main menu and every attract screen.
 
-The **DEVELOPER TOOLS** page lists:
-
-- the main menu, the story and the high scores
-- [Define inputs](docs/define-inputs.md)
-- game adjustment (the [settings](docs/settings.md))
-- sprite test
-- sound test
-- Gorf and Berzerk speech tests
-
-`F10` also leaves the settings, define inputs, sound test and speech test pages, saving your settings on the way out.
+The [developer tools](docs/developer-tools.md) page lists the attract screens, the settings, the sprite test, the sound test and the speech tests. `F10` also leaves the pages it opens, saving your settings on the way out.
 
 Keys for jumping around the attract sequence are listed in the
 [technical details](docs/technical/technical-details.md#attract-dev-keys).
