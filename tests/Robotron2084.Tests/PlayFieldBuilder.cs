@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
+using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
@@ -46,23 +47,18 @@ internal sealed class PlayFieldBuilder
     /// <summary>Builds the field.</summary>
     public PlayField Build()
     {
+        IContactTest contactTest = new BoxContactTest();
+        if (_pixelCollision is not null)
+            contactTest = new PixelContactTest(_pixelCollision);
+
         return new PlayField(
-            TestTextures.SharedTextureSet,
-            _waveParams,
-            _playerInputSource,
-            _bounds,
-            new WallColourCycle(),
-            _random,
-            _livesCounter ?? new LivesCounter(_lives),
-            _scoreBoard ?? new ScoreBoard(_score),
-            _gamePalette,
-            _playerInvincible,
-            _pixelCollision is null ? null : new PixelContactTest(_pixelCollision),
-            tankShellBugEnabled: _tankShellBugEnabled,
-            brainsChaseMikeyBugEnabled: _brainsChaseMikeyBug,
-            familySlotsLeftOver: _familySlotsLeftOver,
-            gameEvents: _gameEvents,
-            secondPlayer: _secondPlayer);
+            new EntityParams(TestTextures.SharedTextureSet, _gameEvents ?? NullGameEvents.Instance, _random, contactTest),
+            new WaveStartParams(_waveParams, new ArcadeBugParams(_tankShellBugEnabled, _brainsChaseMikeyBug), _familySlotsLeftOver),
+            new PlayfieldPlayersParams(
+                new PlayerStateParams(_playerInputSource, _livesCounter ?? new LivesCounter(_lives), _scoreBoard ?? new ScoreBoard(_score)),
+                _secondPlayer,
+                _playerInvincible),
+            new PlayfieldDisplayParams(_bounds, new WallColourCycle(), _gamePalette));
     }
 
     /// <summary>Uses these inner bounds.</summary>
