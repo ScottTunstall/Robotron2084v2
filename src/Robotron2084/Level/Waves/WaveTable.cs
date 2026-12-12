@@ -222,7 +222,7 @@ public sealed class WaveTable
     ///     How many spheroids each wave holds back, to come in later through the doors in the playfield's walls (port only,
     ///     notes §157). The CLASSIC one-player table has none.
     /// </summary>
-    public required IReadOnlyList<int> SpheroidReserve { get; init; }
+    public required IReadOnlyList<int> SpheroidsReserve { get; init; }
 
     /// <summary>How many beats a tank waits between shells, for each wave. A smaller number is faster fire.</summary>
     /// <remarks>
@@ -263,7 +263,7 @@ public sealed class WaveTable
             BerzerkRobots[i],
             GruntsReserve[i],
             BrainsReserve[i],
-            SpheroidReserve[i],
+            SpheroidsReserve[i],
             QuarksReserve[i],
             BerzerkRobotsReserve[i],
             Openings[i],
@@ -325,7 +325,7 @@ public sealed class WaveTable
             BerzerkRobots,
             GruntsReserve,
             BrainsReserve,
-            SpheroidReserve,
+            SpheroidsReserve,
             QuarksReserve,
             BerzerkRobotsReserve,
             Openings,
