@@ -25,7 +25,7 @@ Each MOVE and SHOOT line holds two bindings: one for the **keyboard** and one fo
 | Action | Player 1 keyboard | Player 2 keyboard | Controller |
 |---|---|---|---|
 | Move up, down, left, right | `W` `S` `A` `D` | `Up` `Down` `Left` `Right` | Left stick |
-| Shoot up, down, left, right | `I` `K` `J` `L` | `NumPad8` `NumPad5` `NumPad4` `NumPad6` | Right stick |
+| Shoot up, down, left, right | `I` `K` `J` `L` | `NumPad8` `NumPad2` `NumPad4` `NumPad6` | Right stick |
 | Pause | `P` | | |
 
 Player 1 uses the first controller and player 2 uses the second.

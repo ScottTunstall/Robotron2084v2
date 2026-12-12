@@ -41,7 +41,7 @@ No. I've kept an eye on the code. Check my [coding standards](docs/coding-standa
    - `F2` for two player alternate
    - `F3` for two player simultaneous
 
-   The simultaneous mode is offered but is not fully implemented yet.
+   In the simultaneous mode both players are on the playfield at once, each with their own controls and score. A player's laser cannot hurt the other player.
 
 ### Play
 
@@ -65,7 +65,7 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 |---|---|
 | `F1` | Starts a one player game |
 | `F2` | Starts a two player game, players taking turns |
-| `F3` | Starts a two player simultaneous game (not fully implemented yet) |
+| `F3` | Starts a two player simultaneous game, both players on the playfield at once |
 | `F10` | Opens the [**DEVELOPER TOOLS**](docs/developer-tools.md) page from any screen, including mid-game. **WARNING: Contains spoilers.** Press `F10` again to go back to the title |
 
 `F1` to `F3` work from the main menu and every attract screen.

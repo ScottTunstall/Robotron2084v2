@@ -24,7 +24,7 @@ The main menu is the page from which a game is started. It shows the cabinet art
 
 - **One player.** A single player.
 - **Two player alternate.** Two players take turns, as on the arcade cabinet. The game announces which player is up.
-- **Two player simultaneous.** The mode is offered on the menu. Sharing the playfield between two players is not built yet.
+- **Two player simultaneous.** Both players are on the playfield at once, player 2 in their own colours. Each player scores for their own kills and rescues, and a player's laser cannot hurt the other player. A player who dies comes back after a short wait while the other plays on. A player who runs out of lives drops out, and the game ends when both are out. Both players move on to the next wave together.
 
 ## Game style
 
