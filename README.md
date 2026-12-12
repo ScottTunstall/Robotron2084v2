@@ -73,16 +73,10 @@ the repository layout are on a separate page:
 
 ## Credits
 
+(Claude generated these. It wrote a lot of crap about rights etc. NOT impressed, Anthropic)
+
 **Robotron: 2084** was designed by Eugene Jarvis and Larry DeMar (Vid Kidz) and
-released by **Williams Electronics in 1982**. All of the art, the tables and the
-behaviour decoded here are theirs. This repository is a non-commercial
-reverse-engineering study and is not affiliated with or endorsed by the rights
+released by **Williams Electronics in 1982**. This repository is not affiliated with or endorsed by the rights
 holders - although Eugene and Larry are aware I reverse engineered the original game ROMs. The ROM image and the original source listings are **not** distributed here;
 you need your own copy of the ROM to regenerate assets.
 
-The reverse engineering and the tooling are the author's: the hardware research; the
-**sprite editor** (`WmsGfxSpriteEditor`), whose `RobotronBlueLabelSpriteRepository` is
-the definitive name, offset and size list for every sprite and whose
-`RobotronPaletteService` is the palette guide (following seanriddle.com's byte-to-RGB
-conversion); the **annotated 6809 disassembly** (`asm/robomame.asm`) that ships in this
-repository; and the playtesting that decided what the original really does.
