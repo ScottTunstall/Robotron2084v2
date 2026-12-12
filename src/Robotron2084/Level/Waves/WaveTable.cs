@@ -63,12 +63,6 @@ public sealed class WaveTable
     /// <remarks>Disassembly: the counts at <c>$2E24</c>.</remarks>
     public required IReadOnlyList<int> Brains { get; init; }
 
-    /// <summary>
-    ///     How many brains each wave holds back, to come in later through the doors in the playfield's walls (port only,
-    ///     notes §157). The CLASSIC one-player table has none.
-    /// </summary>
-    public required IReadOnlyList<int> BrainsReserve { get; init; }
-
     /// <summary>How many Daddies each wave has.</summary>
     /// <remarks>Disassembly: the counts at <c>$2E24</c>.</remarks>
     public required IReadOnlyList<int> Daddies { get; init; }
@@ -262,7 +256,6 @@ public sealed class WaveTable
             Quarks[i],
             BerzerkRobots[i],
             GruntsReserve[i],
-            BrainsReserve[i],
             SpheroidsReserve[i],
             QuarksReserve[i],
             BerzerkRobotsReserve[i],
@@ -324,7 +317,6 @@ public sealed class WaveTable
             Quarks,
             BerzerkRobots,
             GruntsReserve,
-            BrainsReserve,
             SpheroidsReserve,
             QuarksReserve,
             BerzerkRobotsReserve,
