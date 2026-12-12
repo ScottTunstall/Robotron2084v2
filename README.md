@@ -10,11 +10,17 @@ Thanks to the advent of AI coding, I thought I'd create something I always dream
 
 I wanted to extend the original game but add new gameplay elements and surprises. 
 
+My roadmap isn't set in stone, but I'm aiming for:
+
+1. New gameplay modes (incl 2 player simultaneous)
+2. New robots
+3. Extras that make the player smile
+
+
 **I have an advantage most other developers don't** - I know how the original game works internally, at a very low level. I reverse engineered the Robotron: 2084 Blue Label Arcade ROM back in 2014.
 
-**I know secrets**. 
+So, if anything, the game (in CLASSIC mode) should be quite arcade accurate. In EXTENDED mode - anything goes.
 
-I hope you enjoy.
 
 Oh yes: in case you think this is AI slop, you might want to check my [coding standards](docs/coding-standards.md) and my [code review documents](docs/code-review/). I keep hands on in the code and review it myself. I **aggressively refactor** the code I deem unacceptable.
 
