@@ -19,6 +19,7 @@ namespace Robotron2084.Persistence;
 /// effectsvolume=3
 /// berzerkvolume=10
 /// gorfvolume=10
+/// playerprogchance=0
 /// </code>
 ///     A missing file yields the factory settings — the same "a fresh cabinet comes up with its
 ///     defaults" rule the other stores follow. A value outside the arcade's own range (or, for
@@ -108,6 +109,8 @@ public sealed class GameSettingsStore
         text.AppendLine("; tankshellbug, brainschasemikeybug and bozomode are 1 (as the arcade) or 0.");
         text.AppendLine("; gamestyle is 0 for CLASSIC (the arcade's game) or 1 for EXTENDED, as chosen on the menu page.");
         text.AppendLine("; effectsvolume, berzerkvolume and gorfvolume are 0 (silent) to 10.");
+        text.AppendLine("; playerprogchance is how likely a brain is to turn a player into a prog in a two-player simultaneous game:");
+        text.AppendLine("; 0 never, 1 unlikely, 2 fifty-fifty, 3 likely, 4 always.");
         text.AppendLine();
         text.AppendLine($"[{Section}]");
         text.AppendLine($"extramanevery={gameSettings.ExtraLifeEvery}");
@@ -121,6 +124,7 @@ public sealed class GameSettingsStore
         text.AppendLine($"berzerkvolume={gameSettings.BerzerkSpeechVolume}");
         text.AppendLine($"gorfvolume={gameSettings.GorfSpeechVolume}");
         text.AppendLine($"gamestyle={(int)gameSettings.GameStyle}");
+        text.AppendLine($"playerprogchance={(int)gameSettings.PlayerProgChance}");
         return text.ToString();
     }
 
@@ -175,9 +179,17 @@ public sealed class GameSettingsStore
                 break;
 
             default:
+                ApplyPlayerProgChance(gameSettings, name, value);
                 ApplyVolume(gameSettings, name, value);
                 break;
         }
+    }
+
+    /// <summary>Applies the PLAYER PROG CHANCE key when the value is one of its stops, ignoring it otherwise.</summary>
+    private static void ApplyPlayerProgChance(GameSettings gameSettings, string name, int value)
+    {
+        if (name == "playerprogchance" && Enum.IsDefined((Level.Models.PlayerProgChance)value))
+            gameSettings.PlayerProgChance = (Level.Models.PlayerProgChance)value;
     }
 
     /// <summary>Applies a volume key when the value is a volume, ignoring it otherwise.</summary>

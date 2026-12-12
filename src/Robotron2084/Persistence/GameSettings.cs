@@ -31,6 +31,10 @@ namespace Robotron2084.Persistence;
 ///             <b>GAME EFFECTS VOLUME</b>, <b>BERZERK SPEECH VOLUME</b> and <b>GORF SPEECH VOLUME</b> — PORT-ONLY, from
 ///             silent to full.
 ///         </item>
+///         <item>
+///             <b>PLAYER PROG CHANCE</b> — PORT-ONLY: in a two-player simultaneous game, how likely it is that a brain
+///             that touches a player turns them into a prog, from NEVER to ALWAYS (notes §158). NEVER from the factory.
+///         </item>
 ///     </list>
 ///     It also keeps the game style chosen on the menu page (<see cref="GameStyle" />), which is not a GAME ADJUSTMENT
 ///     row.
@@ -83,6 +87,12 @@ public sealed class GameSettings
     ///     ADJUSTMENT row.
     /// </summary>
     public const Level.Models.GameStyle FactoryGameStyle = Level.Models.GameStyle.Classic;
+
+    /// <summary>
+    ///     Factory PLAYER PROG CHANCE: NEVER, so a brain's touch kills, as in the arcade. It is the starting value of <see cref="PlayerProgChance" />, and the value it
+    ///     is set back to when the settings are restored.
+    /// </summary>
+    public const Level.Models.PlayerProgChance FactoryPlayerProgChance = Level.Models.PlayerProgChance.Never;
 
     /// <summary>
     ///     Factory TANK SHELL BUG: on, as the arcade is. It is the starting value of <see cref="TankShellBugEnabled" />,
@@ -198,6 +208,12 @@ public sealed class GameSettings
     /// </summary>
     public int ExtraLifeEvery { get; set; } = FactoryExtraLifeEveryThousands;
 
+    /// <summary>
+    ///     How likely it is that a brain touching a player in a two-player simultaneous game takes them to turn into a prog,
+    ///     instead of killing them (port only, notes §158). NEVER keeps the arcade's kill.
+    /// </summary>
+    public Level.Models.PlayerProgChance PlayerProgChance { get; set; } = FactoryPlayerProgChance;
+
     /// <summary>Which game is played: the arcade's, or the one with the author's changes (port only).</summary>
     public Level.Models.GameStyle GameStyle { get; set; } = FactoryGameStyle;
 
@@ -279,6 +295,13 @@ public sealed class GameSettings
         GorfSpeechVolume = GetSteppedVolume(GorfSpeechVolume, direction);
     }
 
+    /// <summary>Moves PLAYER PROG CHANCE one stop, from NEVER up to ALWAYS, stopping at the ends.</summary>
+    public void BumpPlayerProgChance(int direction)
+    {
+        PlayerProgChance = (Level.Models.PlayerProgChance)Math.Clamp((int)PlayerProgChance + direction,
+            (int)Level.Models.PlayerProgChance.Never, (int)Level.Models.PlayerProgChance.Always);
+    }
+
     /// <summary>Turns TANK SHELL BUG on (right) or off (left).</summary>
     public void BumpTankShellBug(int direction)
     {
@@ -338,6 +361,7 @@ public sealed class GameSettings
         EffectsVolume = FactoryEffectsVolume;
         BerzerkSpeechVolume = FactoryBerzerkSpeechVolume;
         GorfSpeechVolume = FactoryGorfSpeechVolume;
+        PlayerProgChance = FactoryPlayerProgChance;
     }
 
     /// <summary>Switches the game style from CLASSIC to EXTENDED, or back.</summary>
