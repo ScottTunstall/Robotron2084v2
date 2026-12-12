@@ -314,7 +314,8 @@ public sealed class PlayingState : IGameState
                 waveParams,
                 new ArcadeBugParams(_gameSettings.TankShellBugEnabled, _gameSettings.BrainsChaseMikeyBugEnabled),
                 _gameSession.FamilySlotsLeftOver),
-            new PlayfieldPlayersParams(new PlayerStateParams(firstSlot.PlayerInputSource, firstSlot.LivesCounter, firstSlot.ScoreBoard), secondPlayer),
+            new PlayfieldPlayersParams(new PlayerStateParams(firstSlot.PlayerInputSource, firstSlot.LivesCounter, firstSlot.ScoreBoard), secondPlayer,
+                playerProgChance: _gameSettings.PlayerProgChance),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
 
         foreach (var player in playField.Players.GetPlayersWithoutLives())
