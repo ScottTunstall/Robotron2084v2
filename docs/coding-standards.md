@@ -81,7 +81,9 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
 To change a wave, change its table. The only changes code makes to a wave's parameters are the ones that come from
-playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), bozo mode, and what a life leaves for the next
+playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
+robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
+mode, and what a life leaves for the next
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
 ## 1. Vocabulary: one word per concept
