@@ -2,6 +2,8 @@
 
 [Back to the README](../../README.md)
 
+**WARNING: THIS PAGE CONTAINS SPOILERS THAT MAY RUIN YOUR ENJOYMENT OF THE GAME MODES.**
+
 This page is for readers who want to know how the port is built and how it was verified against the original.
 
 ## Two game styles
