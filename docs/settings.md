@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Main menu](main-menu.md)
 
-The settings page is the arcade cabinet's **GAME ADJUSTMENT** page in this game's own presentation. It is opened from the [main menu](main-menu.md) or with `F5`.
+The settings page is the arcade cabinet's **GAME ADJUSTMENT** page in this game's own presentation. Open it from the [main menu](main-menu.md) or from [Developer tools](developer-tools.md).
 
 The arcade's rows that change how a game plays are included on the **GAME SETTINGS** sub page, in the arcade's order, with the arcade's own ranges and factory values. The coin and pricing rows are omitted because the game has no coin handling.
 

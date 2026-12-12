@@ -62,4 +62,4 @@ These are fixed and are not listed on the page:
 
 ## Where the inputs are stored
 
-Inputs are saved to `%LocalAppData%\Robotron2084\controls.ini`. The file can be edited by hand and is read when the game starts. Game settings are kept separately in `settings.ini` (see [Settings](settings.md)).
+Inputs are saved to `%LocalAppData%\Robotron2084\controls.ini`. The file can be edited by hand and is read when the game starts. Game settings are kept separately in `gameSettings.ini` (see [Settings](settings.md)).
