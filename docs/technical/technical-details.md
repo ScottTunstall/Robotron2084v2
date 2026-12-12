@@ -4,34 +4,63 @@
 
 This page is for readers who want to know how the port is built and how it was verified against the original.
 
+## Two game styles
+
+The game has two styles, chosen on the [main menu](../main-menu.md) and saved as soon as the choice changes (`GameStyle`, `src/Robotron2084/Level/Models/GameStyle.cs`).
+
+| | CLASSIC (the default) | EXTENDED |
+|---|---|---|
+| **What it is** | The arcade game, with the one addition that two players can also play at the same time (not fully built yet) | The same game with the author's own changes worked out on top |
+| **Arcade accuracy** | Everything in [the rules below](#what-port-means-here) applies. Wave tables, speeds, timings and behaviour are the original's | The classic wave is generated first and left as it is, then the author's settings are applied to a copy of it |
+| **Berzerk robot's speech** | Never | On a wave with grunts and no brains or quarks. Also says "INTRUDER ALERT INTRUDER ALERT" once per game, and a line when a player is killed |
+| **Gorf's speech** | Never | Off on every wave, for now |
+| **Game start** | Plays the arcade's start sound | Starts without it, so nothing plays over the Berzerk robot's speech |
+| **Main menu** | Silent | If left alone for a while, the Berzerk robot says "NO COINS DETECTED IN POCKET", once per spell of being left alone |
+| **After wave 3** | Straight on to wave 4 | An interlude of the family fleeing the brains, with its own looping music, before wave 4 |
+
+The EXTENDED changes are kept separate from the arcade logic: a CLASSIC game never reaches them (`WaveParamsGenerator.Generate` returns the arcade's wave untouched for CLASSIC), so nothing in EXTENDED can disturb the arcade behaviour that the ROM tests pin down.
+
+Some entities and screens are port-only whatever the style, such as the Berzerk robot and Gorf, the speech voice and the test pages. See [Port-only features](#port-only-features).
+
 ## What "port" means here
 
-The rules the project follows, developed over about 90 documented decode rounds:
+The rules the project follows, developed over more than 150 documented decode rounds:
 
 - **The arcade is the standard.** *"Don't cut corners unless it's ABSOLUTELY something impossible."* No stand-in art and no "good enough" behaviour while the real one can still be recovered. If a playtest disagrees with the ROM, the decode is wrong, so the search continues. That rule found the shader bug behind a black robot trail, the font that was mirrored inside every byte, four separate explosion errors and the spheroid's missing animation frame.
 - **Source hierarchy.** The original 1982 6809 listings are the authority for *semantics*. The author's annotated 6809 disassembly (`asm/robomame.asm`, the blue-label R5 build, committed in this repository) is a guide for locating code in the released build and for byte-level data. Its comments are leads, and at least one of them is wrong. Sprite and table bytes come from the verified ROM image, at the offsets the author's sprite editor supplies.
 - **Model the game, not the hardware.** There is no blitter, DMA behaviour, beam tracking, watchdog, 4bpp screen RAM, coin door or self-test mode. The visible consequences of the hardware (colour cycling, the palettes, the partial-blit effects) are re-created with ordinary effects.
 - **Two deviations, both documented:** the human family walks at 16 ROM frames a step instead of the original's 8, and humans are never placed on top of an electrode. Everything else is intended to be the arcade's behaviour.
 
-## What is in the box
+## What is in the box (CLASSIC)
+
+These are the arcade features the port reproduces.
 
 | | |
 |---|---|
-| **Playfield** | The 304×256 arcade buffer mapped into a 320×200 internal canvas, integer-scaled to the window (F11 cycles the scale), 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
+| **Playfield** | The 304×256 arcade buffer mapped into a 320×200 internal canvas, integer-scaled to the window, 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
 | **Robots** | Grunts (with the kill-driven speed ramp), hulks, spheroids that pulse, give birth to enforcers and then flee sideways, quarks that drop tanks, tanks and their shells, brains that reprogram humans into progs, cruise missiles, electrodes/posts, sparks |
 | **Humans** | Mommy, Daddy and Mikey, walking their ROM cadence, rescued or lost for score, and converted into progs when a brain catches them |
 | **Effects** | The three-engine strip explosion (rows, columns, diagonal chevron), the wave-start materialisation, the wave-complete colour-cycling tunnel, the score bursts, the player's own `PDTHV` flash-and-fade |
 | **Presentation** | The arcade HUD (score layout, blanked leading zeros, the mini-man spare lives, "<n> WAVE"), arcade font glyphs, 1- and 2-player alternating games with the ROM's turn-passing and "PLAYER n" announcement |
 | **Attract** | The arcade's whole attract sequence, driven by its own script: the title screen, then the story movie (the 2084 text crawl, the hero, the family and their name popups, the grunts, the hulk, the spheroid/tank/enforcer scene with a human reprogrammed into a prog, and the score posts, about 96 s), then the machine's demo game. Both script interpreters run the ROM's own bytes. Each page waits until the page before it is done, however long that takes (in the arcade's own timing the waits change nothing, and a test checks it frame for frame) |
 | **Sound** | The ROM's priority sound sequencer (`$D3C7`/`$D3E0`) and its tables drive a native C# sound board, ported routine by routine from the sound ROM's own source (`VSNDRM3.SRC`: the wave table synth, square wave, noise, radio, hyper and scream routines) and timed in the board's clock cycles. It matches the real ROM change for change, needs no ROM, and plays through MonoGame on Windows and Linux. Sounds are placed in stereo by their maker's position |
-| **Speech** | Port-only (the arcade has no speech chip): a separate voice, apart from the sound board, plays the speech lines in `Content/Speech/` (built by the content pipeline). A line is never cut off by a sound effect or by the next line; sound effects still cut each other off, as on the arcade's one-voice board |
-| **Game adjustment** | The cabinet's service-mode GAME ADJUSTMENT page (minus its coin/pricing rows), on `F5`: extra-man score, turns per player, difficulty of play (the ROM's own `$2C20` wave-table scaling) and the factory/high-score resets, plus a port-only attract-sound switch and switches for three arcade behaviours (Bozo mode and two bugs). See [Settings](../settings.md) |
+| **Game adjustment** | The cabinet's service-mode GAME ADJUSTMENT page (minus its coin/pricing rows), reached from the main menu's SETTINGS row and from the [developer tools](../developer-tools.md): extra-man score, turns per player, difficulty of play (the ROM's own `$2C20` wave-table scaling) and the factory/high-score resets, plus a port-only attract-sound switch, switches for three arcade behaviours (Bozo mode and two bugs) and the volume controls. See [Settings](../settings.md) |
 
-**Deliberately absent:** the self-test and bookkeeping screens, coin counting and the pricing rows of the adjustment page (its gameplay rows are built, press `F5`), and the marquee art claim (author asset pending).
+**Deliberately absent:** the self-test and bookkeeping screens, coin counting and the pricing rows of the adjustment page (its gameplay rows are built), and the marquee art claim (author asset pending).
+
+## Port-only features
+
+Not in the arcade game. The first group is in neither style's arcade logic; the second is EXTENDED only (see [Two game styles](#two-game-styles)).
+
+- **Speech.** The arcade has no speech chip, so a voice separate from the sound board plays the lines in `Content/Speech/` (Berzerk and Gorf, built by the content pipeline). A line is never cut off by a sound effect or by the next line; sound effects still cut each other off, as on the arcade's one-voice board. Speech and effects have their own volume settings.
+- **Two new robots.** The author's own Berzerk robot and Gorf (`Entities/BerzerkRobot.cs`, `Entities/Gorf.cs`; notes §138). Gorf hops across the screen dropping grunts and does not shoot.
+- **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (offered, not fully built). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
+- **Menus and test pages.** The [main menu](../main-menu.md), the settings pages, and the [developer tools](../developer-tools.md): sprite test, sound test and the Gorf and Berzerk speech tests.
+- **EXTENDED only:** the Berzerk robot's wave taunts, intruder alert and player-killed lines, the main menu's idle line, and the wave 3 interlude. The interlude draws the player at double size and plays `Content/Interludes/familychase.ogg`.
 
 ## The decode log
 
-The main record of the project is the decode log. Every finding, false start and retraction is in [arcade-fidelity-notes.md](../arcade-fidelity-notes.md): 96 numbered sections of ROM analysis, many of them ending with a correction to an earlier section.
+The main record of the project is the decode log. Every finding, false start and retraction is in [arcade-fidelity-notes.md](../arcade-fidelity-notes.md): more than 150 numbered sections of ROM analysis (the latest is §154), many of them ending with a correction to an earlier section.
 
 Some of the findings that took the longest, and what they showed:
 
@@ -48,10 +77,10 @@ The method that works: read the routine, distrust the port, find a second witnes
 
 | Path | What it is |
 |---|---|
-| `src/Robotron2084/` | The game: `Entities/`, `Level/`, `States/`, `Rendering/`, `Audio/`, `Input/`, `Tuning/GameplayConstants.cs` |
-| `tests/Robotron2084.Tests/` | Over 800 tests: ROM contracts (timings, counts, layouts), not smoke checks |
+| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Entities/`, `Graphics/`, `Hud/`, `Input/`, `Level/`, `Persistence/`, `States/` (in feature folders: `Attract/`, `Gameplay/`, `Interlude/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`) and `Tuning/` |
+| `tests/Robotron2084.Tests/` | Around 900 tests: ROM contracts (timings, counts, layouts), not smoke checks |
 | `docs/arcade-fidelity-notes.md` | The master decode log (ROM versus port, with retractions) |
-| `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, the current state, and the per-checkpoint ledger |
+| `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, an early statement of the project's state (`status.md` dates from September 2026) and the per-checkpoint ledger |
 | `docs/coding-standards.md`, `docs/code-review/refactoring-ledger.md` | The coding rules, and the record of code changed to meet them: every renamed member, old name to new |
 | `asm/robomame.asm` | The author's annotated 6809 disassembly of the blue-label ROM, the locator and second witness behind most of the notes |
 | `tools/SpriteExtractor/` | Sprite/table extraction (148 PNGs) and the inline passthrough art |
@@ -74,7 +103,7 @@ These work on the attract screens only. In a game, `Ins` skips a wave.
 
 ```bash
 dotnet build Robotron2084.slnx                                     # 0 warnings
-./tests/Robotron2084.Tests/bin/Debug/net10.0/Robotron2084.Tests.exe # over 800 tests
+./tests/Robotron2084.Tests/bin/Debug/net10.0/Robotron2084.Tests.exe # around 900 tests
 ./src/Robotron2084/bin/Debug/net10.0/Robotron2084.exe              # launch smoke
 python tools/verify-playfield.py                                   # a started wave really draws
 python tools/verify-fonts.py                                       # all 82 glyph masters, pixel for pixel
