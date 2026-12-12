@@ -1,5 +1,6 @@
 using Robotron2084.Hud;
 using Robotron2084.Hud.Models;
+using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Xunit;
 
@@ -207,6 +208,28 @@ public sealed class SettingsMenuTests
 
         settingsMenu.Edit(gameSettings);
         Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, line));
+    }
+
+    [Fact]
+    public void ThePlayerProgChanceRow_IsNeverFromTheFactory_ShowsItsWords_AndEnterGoesRoundFromAlwaysToNever()
+    {
+        var settingsMenu = new SettingsMenu(SettingsPage.GameSettings);
+        var gameSettings = new GameSettings();
+        GoTo(settingsMenu, SettingsRow.PlayerProgChance);
+
+        Assert.Equal("PLAYER PROG CHANCE", SettingsMenu.GetLabel(SettingsRow.PlayerProgChance));
+        Assert.Equal("NEVER", settingsMenu.GetValue(gameSettings, SettingsRow.PlayerProgChance));
+        Assert.Equal("SIMULTANEOUS ONLY", SettingsMenu.GetNote(gameSettings, SettingsRow.PlayerProgChance));
+
+        string[] words = ["UNLIKELY", "FIFTY FIFTY", "LIKELY", "ALWAYS", "NEVER", "UNLIKELY"];
+        foreach (var word in words)
+        {
+            settingsMenu.Edit(gameSettings);
+            Assert.Equal(word, settingsMenu.GetValue(gameSettings, SettingsRow.PlayerProgChance));
+        }
+
+        settingsMenu.Change(gameSettings, -1);
+        Assert.Equal(PlayerProgChance.Never, gameSettings.PlayerProgChance);
     }
 
     [Fact]
