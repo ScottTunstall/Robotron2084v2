@@ -30,9 +30,10 @@ Oh yes: in case you think this is AI slop, you might want to check my [coding st
 1. If you haven't already, install the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 2. Open the solution with VS Code or Visual Studio 2026, then run.  **I will be creating an installer for this game soon, when I feel its ready to release.**
 3. From any title or attract page, press `Enter` or press a fire/start button to open the [main menu](docs/main-menu.md).
-4. On the menu, use `Up` / `Down` to select **PLAYER MODE** and `Left` / `Right` to choose one player, two player alternate, or two player simultaneous. Select **GAME STYLE** with `Left` / `Right` if you want to switch between `CLASSIC` and `EXTENDED`.
-5. Start the game by pressing `Enter` while **PLAYER MODE** is selected, or use `F1` for one player, `F2` for two player alternate, or `F3` for two player simultaneous. The simultaneous mode is offered but is not fully implemented yet.
-6. Play:
+4. On the menu, use `Up` / `Down` to select **PLAYER MODE** and `Left` / `Right` to choose one player, two player alternate, or two player simultaneous.
+5. Optionally, use 'Up' / 'Down' to select **GAME STYLE** then `Left` / `Right` if you want to switch between `CLASSIC` and `EXTENDED` gameplay mode. CLASSIC gives you Original Robotron 2084.
+6. Start the game by pressing `Enter` while **PLAYER MODE** is selected, or use `F1` for one player, `F2` for two player alternate, or `F3` for two player simultaneous. The simultaneous mode is offered but is not fully implemented yet.
+7. Play:
    - `WASD` moves.
    - `IJKL` aims and fires. You can change the controls on the [Define inputs](docs/define-inputs.md) page.
    - `P` pauses and `Esc` quits.
