@@ -270,6 +270,22 @@ object that holds everything, which only moves the long list somewhere else.
 - **Four or fewer stay as they are.** Do not make a record for two or three values. A test that builds the object a lot gets a builder
   (`PlayFieldBuilder`), so the groups are not repeated in every test.
 
+**STR-15b. Poka-yoke: an important class or record cannot be made with invalid values.** The constructor checks what it is given
+and throws (`ArgumentNullException`, `ArgumentOutOfRangeException`, `ArgumentException`) when a value cannot be right: a null that
+must not be null, a count below zero, a size of nothing, a list that is empty when it needs a member, two values that
+contradict each other. The object can then never be half made, and the code that uses it need not check again.
+- **Which types:** the ones the game's rules rest on: parameter objects (STR-15), wave and table rows, entities, and the records
+  that carry a player's state, score or settings. A trivial holder of two values that any value suits (`ArcadeBugParams`) has
+  nothing to check, and needs no ceremony.
+- **Unless it needs something outside itself.** Check only what the type can check from its own values. If the answer needs an
+  external service, the file system, the clock, another object's state or a calculation the type cannot do alone, do not check
+  it in the constructor; the code that has what it needs checks it where it can, and the type's summary says what the
+  caller must guarantee.
+- **It stays valid for its whole life.** Properties are get-only, or `init` only when the setter checks too, so that neither a
+  `with` expression nor an object initializer can put an invalid value in afterwards. A mutable property that can be set to a
+  bad value is a hole in the check.
+- **A test of the type** proves each throw, and that a valid object is made.
+
 **STR-16. Every game entity takes an `IGameEvents`, and announces what happens to it.** A game entity is a thing with
 behaviour in the game: the player, the family, the robots, the electrodes, the shots. The entity takes an `IGameEvents`
 as a required constructor parameter (STR-15), inside the `EntityParams` that every entity is built with (texture set, `IGameEvents`,
