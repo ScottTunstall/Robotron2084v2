@@ -65,7 +65,8 @@ public sealed class RescueBonusMarker : IEntity
     /// <param name="spriteBatch">What the number is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, _textureSet.RescueBonusAnimationFrameTextures[_displayIndex], GetBounds(), Color.White);
     }
@@ -81,6 +82,7 @@ public sealed class RescueBonusMarker : IEntity
     /// <param name="playField">Not used.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (_lifeArcadeFrameTimer.Tick(LifeArcadeFrames)) LifeState = EntityLifeState.Dead;
+        if (_lifeArcadeFrameTimer.Tick(LifeArcadeFrames))
+            LifeState = EntityLifeState.Dead;
     }
 }

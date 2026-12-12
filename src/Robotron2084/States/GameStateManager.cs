@@ -39,7 +39,8 @@ public sealed class GameStateManager
     {
         ArgumentNullException.ThrowIfNull(nextGameState);
 
-        if (CurrentGameState is IClosableGameState closableGameState) closableGameState.Close();
+        if (CurrentGameState is IClosableGameState closableGameState)
+            closableGameState.Close();
 
         CurrentGameState = nextGameState;
     }

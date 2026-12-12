@@ -26,11 +26,14 @@ public readonly record struct ActionBinding(InputBinding KeyBinding, InputBindin
         {
             var hasKey = KeyBinding.Kind != InputBindingKind.None;
             var hasPad = PadBinding.Kind != InputBindingKind.None;
-            if (!hasKey && !hasPad) return "NONE";
+            if (!hasKey && !hasPad)
+                return "NONE";
 
-            if (!hasKey) return PadBinding.GetDisplayName();
+            if (!hasKey)
+                return PadBinding.GetDisplayName();
 
-            if (!hasPad) return KeyBinding.GetDisplayName();
+            if (!hasPad)
+                return KeyBinding.GetDisplayName();
 
             return $"{KeyBinding.GetDisplayName()} OR {PadBinding.GetDisplayName()}";
         }

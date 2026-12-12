@@ -49,7 +49,8 @@ public sealed class ScoreBoard
         ArgumentOutOfRangeException.ThrowIfNegative(points);
 
         Score = (int)Math.Min(int.MaxValue, (long)Score + points);
-        if (Score < _nextExtraLifeThreshold) return false;
+        if (Score < _nextExtraLifeThreshold)
+            return false;
 
         _nextExtraLifeThreshold = GetNextThreshold(Score);
         return true;
@@ -74,7 +75,8 @@ public sealed class ScoreBoard
     /// <returns>The next multiple, or the biggest number a score can hold when no spare life is to be had.</returns>
     private int GetNextThreshold(int score)
     {
-        if (_extraLifeEveryPoints == 0) return int.MaxValue;
+        if (_extraLifeEveryPoints == 0)
+            return int.MaxValue;
 
         var nextThreshold = (((long)score / _extraLifeEveryPoints) + 1) * _extraLifeEveryPoints;
         return (int)Math.Min(int.MaxValue, nextThreshold);

@@ -43,7 +43,8 @@ public sealed class FieldStrategyTests
     [Fact]
     public void EveryKindTheWaveBrings_HasItsOwnSpawner_AndEveryOtherKindHasNone()
     {
-        foreach (var robot in RobotKinds.All) Assert.Equal(robot.WaveCount is not null, robot.Spawn is not null);
+        foreach (var robot in RobotKinds.All)
+            Assert.Equal(robot.WaveCount is not null, robot.Spawn is not null);
 
         var spawners = RobotKinds.All.Where(robot => robot.Spawn is not null).Select(robot => robot.Spawn!.GetType())
             .ToArray();
@@ -121,7 +122,8 @@ public sealed class FieldStrategyTests
     public void TheFieldsEntities_HaveAListForEveryKind_AndIgnoreHulksAndElectrodesWhenTheWaveIsWon()
     {
         var fieldEntities = new FieldEntities();
-        foreach (var kind in Enum.GetValues<RobotKind>()) Assert.NotNull(fieldEntities.GetList(kind));
+        foreach (var kind in Enum.GetValues<RobotKind>())
+            Assert.NotNull(fieldEntities.GetList(kind));
 
         fieldEntities.Electrodes.Add(new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(10, 10)));
         fieldEntities.Hulks.Add(

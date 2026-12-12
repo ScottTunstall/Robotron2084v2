@@ -52,7 +52,8 @@ public sealed class LaserSlots
     /// <param name="spriteBatch">What the lasers are drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        foreach (var laser in _slots) laser?.Draw(spriteBatch);
+        foreach (var laser in _slots)
+            laser?.Draw(spriteBatch);
     }
 
     /// <summary>Fires a laser into the first empty slot. Call <see cref="HasFreeSlot" /> first.</summary>

@@ -179,7 +179,8 @@ internal sealed class FilteredNoise
     private byte ChooseSlopeHigh()
     {
         var limitHigh = (byte)(_limit >> ByteBits);
-        if (!_noiseParams.IsDistorted) return limitHigh;
+        if (!_noiseParams.IsDistorted)
+            return limitHigh;
 
         return (byte)((limitHigh & _boardMemory.RandomHigh) + _noiseParams.SmallestSlope);
     }
@@ -201,7 +202,8 @@ internal sealed class FilteredNoise
             bool hasLevelsLeft;
             do
             {
-                foreach (var change in SlideToTarget()) yield return change;
+                foreach (var change in SlideToTarget())
+                    yield return change;
 
                 hasLevelsLeft = _levelsLeft != 0;
             } while (hasLevelsLeft);
@@ -220,7 +222,8 @@ internal sealed class FilteredNoise
 
         _boardOutput.Wait(ShrinkCycles);
         _limit = (ushort)(_limit - (_limit >> ShrinkShift));
-        if (_limit >> ByteBits != 0) return true;
+        if (_limit >> ByteBits != 0)
+            return true;
 
         _boardOutput.Wait(Immediate + Branch);
         return (byte)_limit != FinalLimitLow;
@@ -233,10 +236,12 @@ internal sealed class FilteredNoise
     /// <returns>The output changes.</returns>
     private IEnumerable<OutputChange> SlideToTarget()
     {
-        foreach (var change in RandomStep.Run(_boardMemory, _boardOutput, _level, RandomStep.MixLevelCycles)) yield return change;
+        foreach (var change in RandomStep.Run(_boardMemory, _boardOutput, _level, RandomStep.MixLevelCycles))
+            yield return change;
 
         var slopeCycles = ChooseSlopeCycles;
-        if (!_noiseParams.IsDistorted) slopeCycles = ChooseSlopeCycles - (2 * Direct);
+        if (!_noiseParams.IsDistorted)
+            slopeCycles = ChooseSlopeCycles - (2 * Direct);
 
         _boardOutput.Wait(slopeCycles);
         var slopeHigh = ChooseSlopeHigh();
@@ -247,21 +252,25 @@ internal sealed class FilteredNoise
         {
             _boardOutput.Wait(CountLevelCycles);
             _levelsLeft--;
-            if (_levelsLeft == 0) yield break;
+            if (_levelsLeft == 0)
+                yield break;
 
             yield return _boardOutput.Store(_level);
             _boardOutput.Wait(SlideCycles);
             var next = position + slope;
-            if (isFalling) next = position - slope;
+            if (isFalling)
+                next = position - slope;
 
-            if (next < 0 || next > WordMask) break;
+            if (next < 0 || next > WordMask)
+                break;
 
             position = next;
             _level = (byte)(position >> ByteBits);
             _boardOutput.Wait(CheckTargetCycles);
             if (isFalling != (_level > _boardMemory.RandomLow))
             {
-                if (!isFalling) _boardOutput.Wait(Branch);
+                if (!isFalling)
+                    _boardOutput.Wait(Branch);
 
                 break;
             }

@@ -40,7 +40,8 @@ public sealed class PlayingStateSimultaneousTests
     {
         var gameSession = CreateSession();
         var playerTwoLives = gameSession.PlayerSlots[1].LivesCounter;
-        while (playerTwoLives.Lives > 0) playerTwoLives.LoseLife();
+        while (playerTwoLives.Lives > 0)
+            playerTwoLives.LoseLife();
 
         var players = CreateState(gameSession).GetPlayField().Players;
 
@@ -53,7 +54,8 @@ public sealed class PlayingStateSimultaneousTests
     {
         var gameSession = CreateSession();
         var playerTwoLives = gameSession.PlayerSlots[1].LivesCounter;
-        while (playerTwoLives.Lives > 0) playerTwoLives.LoseLife();
+        while (playerTwoLives.Lives > 0)
+            playerTwoLives.LoseLife();
 
         var playingState = CreateState(gameSession);
 

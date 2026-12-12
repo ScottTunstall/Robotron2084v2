@@ -138,7 +138,8 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="spriteBatch">What the grunt is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
     }
@@ -185,7 +186,8 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Grunt));
@@ -205,7 +207,8 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     public void SpeedUp(int floorBeats)
     {
         var next = MoveIntervalMaxBeats * 7 / 8;
-        if (next >= floorBeats) MoveIntervalMaxBeats = next;
+        if (next >= floorBeats)
+            MoveIntervalMaxBeats = next;
     }
 
     /// <summary>Speeds the grunt up as the wave goes on, by taking some <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> off the most it waits between steps.</summary>
@@ -227,9 +230,11 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     public void Update(GameTime gameTime, PlayField playField)
     {
         SteppedThisUpdate = false;
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         if (IsFalling())
         {
@@ -237,7 +242,8 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Works out which of the grunt's animation frames to draw, from the arcade's walk number.</summary>
@@ -263,9 +269,11 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
     internal GruntHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (!this.IsAlive()) return null;
+        if (!this.IsAlive())
+            return null;
 
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+            return null;
 
         return new GruntHitElectrodeResult(this, electrode);
     }
@@ -282,7 +290,8 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="playField">The playfield.</param>
     private void ActOnBeat(PlayField playField)
     {
-        if (--_moveBeatsRemaining > 0) return;
+        if (--_moveBeatsRemaining > 0)
+            return;
 
         _moveBeatsRemaining = _random.Next(1, MoveIntervalMaxBeats + 1);
         SteppedThisUpdate = true;

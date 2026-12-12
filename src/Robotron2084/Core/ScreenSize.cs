@@ -78,7 +78,8 @@ public static class ScreenSize
     /// </summary>
     public static int ComputeMaxIntegerScale(int availableWidth, int availableHeight)
     {
-        if (availableWidth <= 0 || availableHeight <= 0) return 1;
+        if (availableWidth <= 0 || availableHeight <= 0)
+            return 1;
 
         var scale = Math.Min(availableWidth / Width, availableHeight / Height);
         return Math.Max(1, scale);

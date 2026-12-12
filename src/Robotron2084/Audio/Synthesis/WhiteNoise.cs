@@ -71,11 +71,13 @@ internal static class WhiteNoise
         while (true)
         {
             boardOutput.Wait(StoreGapCycles + StartRoundCycles);
-            foreach (var change in PlayRound(boardMemory, boardOutput, gap, loudness)) yield return change;
+            foreach (var change in PlayRound(boardMemory, boardOutput, gap, loudness))
+                yield return change;
 
             boardOutput.Wait(FadeCycles);
             loudness -= TurboFade;
-            if (loudness == 0) yield break;
+            if (loudness == 0)
+                yield break;
 
             boardOutput.Wait(GrowGapCycles + Branch);
             gap++;

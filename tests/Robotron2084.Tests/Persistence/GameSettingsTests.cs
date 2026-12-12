@@ -44,7 +44,8 @@ public sealed class GameSettingsTests
         gameSettings.BumpExtraLifeEvery(1); // already at the top
         Assert.Equal(50, gameSettings.ExtraLifeEvery);
 
-        for (var i = 0; i < 5; i++) gameSettings.BumpExtraLifeEvery(-1);
+        for (var i = 0; i < 5; i++)
+            gameSettings.BumpExtraLifeEvery(-1);
 
         Assert.Equal(0, gameSettings.ExtraLifeEvery);
         Assert.Equal(0, gameSettings.GetExtraLifeEveryPoints());

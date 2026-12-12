@@ -94,10 +94,12 @@ public sealed class DefineInputsMenu
     /// </summary>
     public bool Assign(ControlSettings controlSettings, InputBinding binding)
     {
-        if (!IsArmed || binding.Kind == InputBindingKind.None) return false;
+        if (!IsArmed || binding.Kind == InputBindingKind.None)
+            return false;
 
         SetLine(controlSettings, Line, binding);
-        if (Line < PauseLine) MoveTo(NextLine(Line));
+        if (Line < PauseLine)
+            MoveTo(NextLine(Line));
 
         IsArmed = false;
         return true;
@@ -137,7 +139,8 @@ public sealed class DefineInputsMenu
     /// <summary>Scrolls the highlight down one line, wrapping and skipping the spacers.</summary>
     public void MoveDown()
     {
-        if (!IsArmed) MoveTo(NextLine(Line));
+        if (!IsArmed)
+            MoveTo(NextLine(Line));
     }
 
     /// <summary>
@@ -146,7 +149,8 @@ public sealed class DefineInputsMenu
     /// </summary>
     public void MoveUp()
     {
-        if (!IsArmed) MoveTo(GetPreviousLine(Line));
+        if (!IsArmed)
+            MoveTo(GetPreviousLine(Line));
     }
 
     /// <summary>The page's <c>R</c>: every line of both players, and PAUSE, back to the factory scheme.</summary>
@@ -162,8 +166,10 @@ public sealed class DefineInputsMenu
         do
         {
             var isOnFirstLine = candidate == 0;
-            if (isOnFirstLine) candidate = PauseLine;
-            else candidate--;
+            if (isOnFirstLine)
+                candidate = PauseLine;
+            else
+                candidate--;
         } while (IsSpacer(candidate) && candidate != line);
 
         return candidate;
@@ -176,8 +182,10 @@ public sealed class DefineInputsMenu
         do
         {
             var isOnLastLine = candidate == PauseLine;
-            if (isOnLastLine) candidate = 0;
-            else candidate++;
+            if (isOnLastLine)
+                candidate = 0;
+            else
+                candidate++;
         } while (IsSpacer(candidate) && candidate != line);
 
         return candidate;
@@ -190,7 +198,8 @@ public sealed class DefineInputsMenu
         if (line == PauseLine)
         {
             controlSettings.Pause = binding;
-            if (clearing) controlSettings.Pause = InputBinding.None;
+            if (clearing)
+                controlSettings.Pause = InputBinding.None;
 
             return;
         }
@@ -198,7 +207,8 @@ public sealed class DefineInputsMenu
         var controls = controlSettings[PlayerOf(line)];
         var action = GetAction(line)!.Value;
         controls[action] = controls[action].With(binding);
-        if (clearing) controls[action] = ActionBinding.None;
+        if (clearing)
+            controls[action] = ActionBinding.None;
     }
 
     /// <summary>Moves the highlight and scrolls the window just enough to keep it visible.</summary>
@@ -207,6 +217,7 @@ public sealed class DefineInputsMenu
         Line = line;
         if (Line < FirstVisibleLine)
             FirstVisibleLine = Line;
-        else if (Line >= FirstVisibleLine + VisibleLines) FirstVisibleLine = Line - VisibleLines + 1;
+        else if (Line >= FirstVisibleLine + VisibleLines)
+            FirstVisibleLine = Line - VisibleLines + 1;
     }
 }

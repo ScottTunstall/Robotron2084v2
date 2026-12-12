@@ -110,11 +110,13 @@ internal sealed class ElectricSound
     {
         for (var periodLeft = period; ;)
         {
-            if (CountRound()) return true;
+            if (CountRound())
+                return true;
 
             _boardOutput.Wait(PeriodCountCycles);
             periodLeft--;
-            if (periodLeft == 0) return false;
+            if (periodLeft == 0)
+                return false;
         }
     }
 
@@ -136,13 +138,16 @@ internal sealed class ElectricSound
                 // SND1B: the first half-wave.
                 _boardOutput.Wait(SetPeriodCycles);
                 yield return _boardOutput.Store(WaveLevel);
-                if (HoldHalfWave(period)) break;
-                if (CountRound()) break;
+                if (HoldHalfWave(period))
+                    break;
+                if (CountRound())
+                    break;
 
                 // SND1D: the second half-wave, the first's complement.
                 _boardOutput.Wait(SetPeriodCycles);
                 yield return _boardOutput.Complement();
-                if (HoldHalfWave(period)) break;
+                if (HoldHalfWave(period))
+                    break;
 
                 _boardOutput.Wait(LoopBackCycles);
             }

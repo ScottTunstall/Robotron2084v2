@@ -111,7 +111,8 @@ public sealed class ScoreBurstTests
         {
             var before = scoreBurst.AnimationFrameIndex;
             Advance(scoreBurst, 1);
-            if (scoreBurst.AnimationFrameIndex != before) seen.Add(scoreBurst.AnimationFrameIndex);
+            if (scoreBurst.AnimationFrameIndex != before)
+                seen.Add(scoreBurst.AnimationFrameIndex);
         }
 
         // Animation frames 2..7 for the spheroid: `LDA #7` IS the last animation frame's index,
@@ -195,7 +196,8 @@ public sealed class ScoreBurstTests
     /// <summary>Drains the wave-start appear chain so only kill effects remain.</summary>
     private static void Settle(PlayField playField)
     {
-        for (var i = 0; i < 30; i++) playField.Update(Tick16GameTime);
+        for (var i = 0; i < 30; i++)
+            playField.Update(Tick16GameTime);
 
         Assert.Empty(playField.FieldEntities.Explosions);
     }

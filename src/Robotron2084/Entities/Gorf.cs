@@ -98,13 +98,15 @@ public sealed class Gorf : IExplodable, IRemovable
         _maxDropsX2 = drops.MaxDropsX2;
         _directionSignX = DirectionSigns.Left;
         var isEnteringFromLeft = entityParams.Random.Next(2) == 0;
-        if (isEnteringFromLeft) _directionSignX = DirectionSigns.Right;
+        if (isEnteringFromLeft)
+            _directionSignX = DirectionSigns.Right;
 
         var highest = playfield.Bounds.Y + HopPixels;
         var lowest = Math.Max(highest, playfield.Bounds.Bottom - CollisionSize.Height);
         _groundY = ChooseGroundY(highest, lowest, playfield.PlayerBoxToAvoid);
         var startX = playfield.Bounds.Right;
-        if (isEnteringFromLeft) startX = playfield.Bounds.X - CollisionSize.Width;
+        if (isEnteringFromLeft)
+            startX = playfield.Bounds.X - CollisionSize.Width;
 
         _position = new IntVector2(startX, _groundY);
         _totalSteps = (playfield.Bounds.Width + CollisionSize.Width) / StepPixels;
@@ -113,8 +115,10 @@ public sealed class Gorf : IExplodable, IRemovable
         if (_dropIntervalSteps <= 0 && drops.GruntDropCount > 0)
             _dropIntervalSteps = Math.Max(1, _totalSteps / (drops.GruntDropCount + 1));
 
-        if (drops.GruntDropCount > 0) PlanGradualDrops(drops.GruntDropCount);
-        else PlanDropStops();
+        if (drops.GruntDropCount > 0)
+            PlanGradualDrops(drops.GruntDropCount);
+        else
+            PlanDropStops();
     }
 
     /// <summary>
@@ -136,12 +140,14 @@ public sealed class Gorf : IExplodable, IRemovable
     /// <param name="spriteBatch">What Gorf is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         var animationFrame = GetCurrentAnimationFrameTexture();
         var drawn = BlitterDraw.GetDrawnBounds(GetBounds(), animationFrame);
         var visible = Rectangle.Intersect(drawn, _playfieldBounds);
-        if (visible.IsEmpty) return;
+        if (visible.IsEmpty)
+            return;
 
         var pixel = ScreenSize.ToPortPixelsFromArcadePixels(1);
         var source = new Rectangle((visible.X - drawn.X) / pixel, (visible.Y - drawn.Y) / pixel, visible.Width / pixel,
@@ -184,7 +190,8 @@ public sealed class Gorf : IExplodable, IRemovable
     /// </summary>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _gameEvents.Raise(new GameEvent(GameEventKind.GorfKilled, Position));
         Remove();
@@ -199,13 +206,16 @@ public sealed class Gorf : IExplodable, IRemovable
     /// <param name="playField">The playfield, which the dropped grunts are put on.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive() || playField.RobotsFrozen()) return;
+        if (!this.IsAlive() || playField.RobotsFrozen())
+            return;
 
         _playField = playField;
         SayTheAppearanceLine(playField);
 
-        if (_animationArcadeFrameTimer.Tick(GorfTuning.AnimationIntervalArcadeFrames)) ShowNextAnimationFrame();
-        if (_beatArcadeFrameTimer.Tick(GorfTuning.BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_animationArcadeFrameTimer.Tick(GorfTuning.AnimationIntervalArcadeFrames))
+            ShowNextAnimationFrame();
+        if (_beatArcadeFrameTimer.Tick(GorfTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -238,10 +248,12 @@ public sealed class Gorf : IExplodable, IRemovable
 
         while (_dropSteps.Count > 0 && _stepCount >= _dropSteps.Peek())
         {
-            if (_pendingDropCount == 0) _pendingDropCount = GetDropCount();
+            if (_pendingDropCount == 0)
+                _pendingDropCount = GetDropCount();
 
             // A drop never lands on an electrode: it waits until Gorf has moved on to somewhere clear.
-            if (!playField.FieldEntities.Electrodes.IsClearOf(GetDropColumn(_pendingDropCount))) break;
+            if (!playField.FieldEntities.Electrodes.IsClearOf(GetDropColumn(_pendingDropCount)))
+                break;
 
             _dropSteps.Dequeue();
             var count = _pendingDropCount;
@@ -249,7 +261,8 @@ public sealed class Gorf : IExplodable, IRemovable
             DropGrunts(playField, count);
         }
 
-        if (_stepCount >= _totalSteps) Remove();
+        if (_stepCount >= _totalSteps)
+            Remove();
     }
 
     /// <summary>
@@ -261,17 +274,20 @@ public sealed class Gorf : IExplodable, IRemovable
     /// <param name="playerBoxToAvoid">Where the player is, or null.</param>
     private int ChooseGroundY(int highest, int lowest, Rectangle? playerBoxToAvoid)
     {
-        if (playerBoxToAvoid is not { } playerBox) return highest + _random.Next(lowest - highest + 1);
+        if (playerBoxToAvoid is not { } playerBox)
+            return highest + _random.Next(lowest - highest + 1);
 
         // Gorf's body runs from HopPixels above the ground to its own height below it.
         var lowestGroundAbovePlayer = Math.Min(lowest, playerBox.Y - CollisionSize.Height - GorfTuning.PlayerClearancePixels);
         var highestGroundBelowPlayer = Math.Max(highest, playerBox.Bottom + HopPixels + GorfTuning.PlayerClearancePixels);
         var roomAbove = Math.Max(0, lowestGroundAbovePlayer - highest + 1);
         var roomBelow = Math.Max(0, lowest - highestGroundBelowPlayer + 1);
-        if (roomAbove + roomBelow == 0) return highest + _random.Next(lowest - highest + 1);
+        if (roomAbove + roomBelow == 0)
+            return highest + _random.Next(lowest - highest + 1);
 
         var pick = _random.Next(roomAbove + roomBelow);
-        if (pick < roomAbove) return highest + pick;
+        if (pick < roomAbove)
+            return highest + pick;
 
         return highestGroundBelowPlayer + (pick - roomAbove);
     }
@@ -319,7 +335,8 @@ public sealed class Gorf : IExplodable, IRemovable
     /// </summary>
     private int GetDropCount()
     {
-        if (_dropCounts.Count > 0) return _dropCounts.Dequeue();
+        if (_dropCounts.Count > 0)
+            return _dropCounts.Dequeue();
 
         return Math.Min(GorfTuning.MaxGruntsPerDrop, (_random.Next(_maxDropsX2) + 2) / 2);
     }
@@ -348,7 +365,8 @@ public sealed class Gorf : IExplodable, IRemovable
     private void Remove()
     {
         LifeState = EntityLifeState.Dead;
-        if (_playField is null || (_dropCounts.Count == 0 && _pendingDropCount == 0)) return;
+        if (_playField is null || (_dropCounts.Count == 0 && _pendingDropCount == 0))
+            return;
 
         var gruntsOwed = _dropCounts.Sum() + _pendingDropCount;
         _pendingDropCount = 0;
@@ -362,7 +380,8 @@ public sealed class Gorf : IExplodable, IRemovable
     /// <param name="playField">The playfield, which has the line said.</param>
     private void SayTheAppearanceLine(PlayField playField)
     {
-        if (_lineToSay is not { } gorfLine) return;
+        if (_lineToSay is not { } gorfLine)
+            return;
 
         _lineToSay = null;
         playField.SayGorfLine(gorfLine);

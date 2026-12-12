@@ -351,7 +351,8 @@ public static class WaveTable
     public static int ResolveWave(int waveNumber)
     {
         var wave = Math.Max(1, waveNumber);
-        while (wave > WaveCount) wave -= RepeatedCount;
+        while (wave > WaveCount)
+            wave -= RepeatedCount;
 
         return wave;
     }

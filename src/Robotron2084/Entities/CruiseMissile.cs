@@ -129,7 +129,8 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// </remarks>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         var markWidth = ScreenSize.ToPortPixelsFromArcadePixels(CruiseMissileTuning.MarkArcadeWidth);
         var markHeight = ScreenSize.ToPortPixelsFromArcadePixels(CruiseMissileTuning.MarkArcadeHeight);
@@ -164,7 +165,8 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <remarks>ROM: <c>CMKIL</c>. Nothing is left behind.</remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.CruiseMissile));
@@ -176,9 +178,11 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -200,7 +204,8 @@ public sealed class CruiseMissile : IEntity, IRemovable
             _newDirectionBeatsRemaining = ArcadeRandom.PickUpTo(_random, NewDirectionMaxBeats);
         }
 
-        for (var move = 0; move < MovesPerBeat; move++) MoveOnce(playField);
+        for (var move = 0; move < MovesPerBeat; move++)
+            MoveOnce(playField);
     }
 
     /// <summary>
@@ -215,12 +220,14 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// </remarks>
     private IntVector2 GetRandomDirection(IntVector2 playerPosition)
     {
-        if (_random.Next(2) != 0) return new IntVector2(0, GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels);
+        if (_random.Next(2) != 0)
+            return new IntVector2(0, GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels);
 
         var dx = GetRandomDirectionSign(playerPosition.X, _position.X) * StepXPortPixels;
         var dy = 0;
         var isMovingDiagonally = _random.Next(2) == 0;
-        if (isMovingDiagonally) dy = GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels;
+        if (isMovingDiagonally)
+            dy = GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels;
 
         return new IntVector2(dx, dy);
     }
@@ -278,6 +285,7 @@ public sealed class CruiseMissile : IEntity, IRemovable
 
         // Leave a mark where the missile just was. When there are too many marks, the oldest one is taken away.
         _trail.Add(positionBeforeMove);
-        if (_trail.Count > CruiseMissileTuning.TrailMarks) _trail.RemoveAt(0);
+        if (_trail.Count > CruiseMissileTuning.TrailMarks)
+            _trail.RemoveAt(0);
     }
 }

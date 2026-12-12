@@ -55,9 +55,11 @@ public sealed class WallDoor
     /// <summary>Gets how long the opening is now, in port pixels: 0 when the door is shut, the whole gap when it is wide open.</summary>
     public int GetOpenLength()
     {
-        if (_ticksSinceStart < WallDoorTuning.OpenTicks) return GapLength * _ticksSinceStart / WallDoorTuning.OpenTicks;
+        if (_ticksSinceStart < WallDoorTuning.OpenTicks)
+            return GapLength * _ticksSinceStart / WallDoorTuning.OpenTicks;
 
-        if (_ticksSinceStart < WallDoorTuning.OpenTicks + WallDoorTuning.HoldTicks) return GapLength;
+        if (_ticksSinceStart < WallDoorTuning.OpenTicks + WallDoorTuning.HoldTicks)
+            return GapLength;
 
         var ticksLeft = Math.Max(0, TotalTicks - _ticksSinceStart);
         return GapLength * ticksLeft / WallDoorTuning.CloseTicks;

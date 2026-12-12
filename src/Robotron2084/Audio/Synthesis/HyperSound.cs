@@ -53,7 +53,8 @@ internal static class HyperSound
             for (var count = 0; count < CountsPerCycle; count++)
             {
                 boardOutput.Wait(CheckFlipCycles);
-                if (count == boardMemory.ScratchA) yield return boardOutput.Complement();
+                if (count == boardMemory.ScratchA)
+                    yield return boardOutput.Complement();
 
                 boardOutput.Wait(CountCycles);
             }

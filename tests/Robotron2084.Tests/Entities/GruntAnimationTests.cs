@@ -46,7 +46,8 @@ public sealed class GruntAnimationTests
         Grunt grunt = new(TestEntityParams.Create(new Random(3)), new IntVector2(player.X - 200, player.Y + rowsBelowPlayer * ScreenSize.ToPortPixelsFromArcadePixels(1)), 15);
         var startY = grunt.Position.Y;
 
-        for (var tick = 0; tick < 600 && !grunt.SteppedThisUpdate; tick++) grunt.Update(OneTick(), playField);
+        for (var tick = 0; tick < 600 && !grunt.SteppedThisUpdate; tick++)
+            grunt.Update(OneTick(), playField);
 
         Assert.True(grunt.SteppedThisUpdate);
         Assert.Equal(startY + expectedDy, grunt.Position.Y);
@@ -110,7 +111,8 @@ public sealed class GruntAnimationTests
         for (var tick = 0; tick < 600; tick++)
         {
             grunt.Update(OneTick(), playField);
-            if (grunt.Position == last) continue;
+            if (grunt.Position == last)
+                continue;
 
             var dx = grunt.Position.X - last.X;
             var dy = grunt.Position.Y - last.Y;
@@ -137,7 +139,8 @@ public sealed class GruntAnimationTests
         Grunt grunt = new(TestEntityParams.Create(new Random(11)), new IntVector2(player.X - 300, player.Y - 300), 300);
 
         Assert.Equal(1, grunt.WalkAnimationFrameNumber);
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(4) * 10; tick++) grunt.Update(OneTick(), playField);
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(4) * 10; tick++)
+            grunt.Update(OneTick(), playField);
 
         Assert.Equal(1, grunt.WalkAnimationFrameNumber); // 10 beat passes, no step, no frame change
 
@@ -149,9 +152,11 @@ public sealed class GruntAnimationTests
         for (var tick = 0; tick < 6000; tick++)
         {
             grunt.Update(OneTick(), playField);
-            if (grunt.Position != last) last = grunt.Position;
+            if (grunt.Position != last)
+                last = grunt.Position;
 
-            if (grunt.WalkAnimationFrameNumber != 1) advanced = true;
+            if (grunt.WalkAnimationFrameNumber != 1)
+                advanced = true;
         }
 
         Assert.True(advanced, "walk frame never advanced while stepping");
@@ -170,6 +175,7 @@ public sealed class GruntAnimationTests
     /// <summary>Drives the field through the start of the wave, until the game is live.</summary>
     private static void RunUntilLive(PlayField playField)
     {
-        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
     }
 }

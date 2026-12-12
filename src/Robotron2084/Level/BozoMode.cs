@@ -63,9 +63,11 @@ public static class BozoMode
     /// <param name="startingLives">The lives each player starts with: the TURNS PER PLAYER setting (notes §131).</param>
     public static bool AppliesTo(int wave, int spareLives, int startingLives = PlayerTuning.StartingLives)
     {
-        if (wave > LastWave) return false;
+        if (wave > LastWave)
+            return false;
 
-        if (spareLives == 0) return true;
+        if (spareLives == 0)
+            return true;
 
         return wave <= LastWaveForBehindPlayer && startingLives - 1 > spareLives;
     }
@@ -77,7 +79,8 @@ public static class BozoMode
     public static WaveParams Apply(WaveParams waveParams, int spareLives,
         int startingLives = PlayerTuning.StartingLives)
     {
-        if (!AppliesTo(waveParams.WaveNumber, spareLives, startingLives)) return waveParams;
+        if (!AppliesTo(waveParams.WaveNumber, spareLives, startingLives))
+            return waveParams;
 
         var row = Table[waveParams.WaveNumber - 1];
         return waveParams with

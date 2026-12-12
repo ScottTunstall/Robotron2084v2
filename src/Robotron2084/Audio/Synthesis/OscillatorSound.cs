@@ -270,7 +270,8 @@ internal sealed class OscillatorSound
         bool isReachedByBranch)
     {
         var copyCycles = CopyAndCallCycles - Branch;
-        if (isReachedByBranch) copyCycles = CopyAndCallCycles;
+        if (isReachedByBranch)
+            copyCycles = CopyAndCallCycles;
 
         boardOutput.Wait(copyCycles);
         return new OscillatorSound(boardMemory, boardOutput, vector).Play();
@@ -286,16 +287,19 @@ internal sealed class OscillatorSound
     {
         noise = null;
         _boardOutput.Wait(CountVoiceCycles);
-        if (--_ram[CounterGroup + NoiseVoice] != 0) return true;
+        if (--_ram[CounterGroup + NoiseVoice] != 0)
+            return true;
 
         _boardOutput.Wait(CheckNoisePitchCycles);
-        if (_ram[FrequencyGroup + NoiseVoice] == 0) return true;
+        if (_ram[FrequencyGroup + NoiseVoice] == 0)
+            return true;
 
         _boardOutput.Wait(ReloadNoiseCycles + NextRandomCycles + CountDecayCycles);
         _ram[CounterGroup + NoiseVoice] = (byte)(_ram[FrequencyGroup + NoiseVoice] & NotSignBit);
         var low = _boardMemory.RandomLow;
         _boardMemory.SetRandom(_boardMemory.RandomHigh, (byte)((low << 1) + low + RandomAdd));
-        if (--_ram[CycleCounterGroup + NoiseVoice] == 0 && !StepDecay()) return false;
+        if (--_ram[CycleCounterGroup + NoiseVoice] == 0 && !StepDecay())
+            return false;
 
         _boardOutput.Wait(NoiseAmplitudeCycles + AddNoiseCycles);
         var amount = _boardMemory.RandomLow & _ram[AmplitudeGroup + NoiseVoice] & NotSignBit;
@@ -322,13 +326,15 @@ internal sealed class OscillatorSound
     private bool ChangeOscillator(int voice)
     {
         var branchCycles = 0;
-        if (voice < 2) branchCycles = SelectVoiceBranchCycles;
+        if (voice < 2)
+            branchCycles = SelectVoiceBranchCycles;
 
         _boardOutput.Wait(SelectVoiceCycles + branchCycles + CheckCyclesCycles);
         if (_ram[CycleCounterGroup + voice] != 0)
         {
             _boardOutput.Wait(CountCyclesCycles);
-            if (--_ram[CycleCounterGroup + voice] == 0 && !MovePitch(voice)) return false;
+            if (--_ram[CycleCounterGroup + voice] == 0 && !MovePitch(voice))
+                return false;
         }
 
         _boardOutput.Wait(NextLevelCycles);
@@ -345,7 +351,8 @@ internal sealed class OscillatorSound
         for (var voice = 0; voice < NoiseVoice; voice++)
         {
             _boardOutput.Wait(CountVoiceCycles);
-            if (--_ram[CounterGroup + voice] == 0) return voice;
+            if (--_ram[CounterGroup + voice] == 0)
+                return voice;
         }
 
         return -1;
@@ -381,15 +388,18 @@ internal sealed class OscillatorSound
             var due = CountVoices();
             if (due >= 0)
             {
-                if (!ChangeOscillator(due)) yield break;
+                if (!ChangeOscillator(due))
+                    yield break;
 
                 yield return WriteLevel(_level, OscillatorLoopBackCycles);
                 continue;
             }
 
-            if (!ChangeNoise(out var noise)) yield break;
+            if (!ChangeNoise(out var noise))
+                yield break;
 
-            if (noise is { } amount) yield return WriteLevel((byte)(_level + amount), NoiseLoopBackCycles);
+            if (noise is { } amount)
+                yield return WriteLevel((byte)(_level + amount), NoiseLoopBackCycles);
         }
     }
 

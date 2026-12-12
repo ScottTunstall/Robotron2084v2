@@ -229,7 +229,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
         // Pick at random whether the spheroid will escape to the left or to the right.
         _escapeDirectionSignX = DirectionSigns.Right;
         var isEscapingLeft = entityParams.Random.Next(2) == 0;
-        if (isEscapingLeft) _escapeDirectionSignX = DirectionSigns.Left;
+        if (isEscapingLeft)
+            _escapeDirectionSignX = DirectionSigns.Left;
 
         // How many times the spheroid spins before it first drops an enforcer.
         _dropRotationsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, dropDelayRotations);
@@ -275,7 +276,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="spriteBatch">What the spheroid is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
     }
@@ -308,7 +310,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Spheroid));
@@ -323,12 +326,15 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         // The spheroid does not move while the robots are frozen, before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) MoveOnce(playField);
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
 
-        if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -351,7 +357,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
         var step = nextRemainder >> ScreenSize.SubpixelBits;
         var next = position + step;
         // The move would leave the playfield, so it is not made.
-        if (next < min || next > max) return (position, remainderSubpixels);
+        if (next < min || next > max)
+            return (position, remainderSubpixels);
 
         return (next, nextRemainder - (step << ScreenSize.SubpixelBits));
     }
@@ -401,7 +408,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
         // wrapPass is true when the animation is on its last animation frame. The count of spins left before a drop only goes down on those beats.
         var lastAnimationFrame = SpinLastAnimationFrame;
         var isDroppingAnEnforcer = _isDropping && !_isEscaping;
-        if (isDroppingAnEnforcer) lastAnimationFrame = DropLastAnimationFrame;
+        if (isDroppingAnEnforcer)
+            lastAnimationFrame = DropLastAnimationFrame;
 
         var wrapPass = _animationFrameIndex >= lastAnimationFrame;
 
@@ -413,7 +421,8 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
 
         // On every beat the spheroid's speed changes. When its countdown runs out, it picks a new random amount for the speed to change by.
         AccelerateAndDamp();
-        if (--_accelBeatsRemaining <= 0) SetRandomAccelerations();
+        if (--_accelBeatsRemaining <= 0)
+            SetRandomAccelerations();
 
         if (!wrapPass)
         {

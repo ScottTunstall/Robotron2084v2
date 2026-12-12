@@ -29,11 +29,13 @@ public sealed class FamilyMemberSpawnTests
 
             foreach (var familyMember in playField.FieldEntities.FamilyList)
             {
-                if (!familyMember.IsAlive() || familyMember.IsBeingReprogrammed) continue;
+                if (!familyMember.IsAlive() || familyMember.IsBeingReprogrammed)
+                    continue;
 
                 foreach (var electrode in playField.FieldEntities.Electrodes)
                 {
-                    if (!electrode.IsAlive()) continue;
+                    if (!electrode.IsAlive())
+                        continue;
 
                     Assert.False(
                         electrode.GetBounds().Intersects(familyMember.GetBounds()),
@@ -76,7 +78,8 @@ public sealed class FamilyMemberSpawnTests
         Assert.NotEmpty(familyMembers);
         var start = familyMembers.ToDictionary(h => h, h => h.Position);
 
-        for (var tick = 0; tick < 30; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 30; tick++)
+            playField.Update(OneTick());
 
         Assert.True(playField.RobotsFrozen(), "the start of the wave must still be holding the robots");
 

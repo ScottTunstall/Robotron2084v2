@@ -30,7 +30,8 @@ public sealed class WallDoorTests
         for (; tick < TicksLimit && doors.IsBusy(); tick++)
         {
             doors.Update();
-            if (doors.Doors.Any(door => door.IsWideOpen())) wideOpenTicks.Add(tick);
+            if (doors.Doors.Any(door => door.IsWideOpen()))
+                wideOpenTicks.Add(tick);
         }
 
         Assert.All(gruntTicks, gruntTick => Assert.Contains(gruntTick, wideOpenTicks));
@@ -66,10 +67,12 @@ public sealed class WallDoorTests
         var waveParams = new WaveParams(1, 6, GruntMoveDelay: 15);
         var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(5).Build();
         var gameTime = new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / 60.0));
-        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++) playField.Update(gameTime);
+        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++)
+            playField.Update(gameTime);
 
         // The grunts already on the field are speeded up, as they are every time a grunt is killed.
-        foreach (var grunt in playField.FieldEntities.Grunts) grunt.SpeedUpAsWaveGoesOn(4, 8);
+        foreach (var grunt in playField.FieldEntities.Grunts)
+            grunt.SpeedUpAsWaveGoesOn(4, 8);
         Assert.All(playField.FieldEntities.Grunts, grunt => Assert.True(grunt.MoveIntervalMaxBeats < 15));
         var knownGrunts = playField.FieldEntities.Grunts.ToList();
 
@@ -108,8 +111,10 @@ public sealed class WallDoorTests
         for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
         {
             doors.Update();
-            foreach (var door in doors.Doors) sidesSeen.Add(door.Side);
-            if (doors.Doors.Count > previousDoorCount) openingsSeen++;
+            foreach (var door in doors.Doors)
+                sidesSeen.Add(door.Side);
+            if (doors.Doors.Count > previousDoorCount)
+                openingsSeen++;
 
             previousDoorCount = doors.Doors.Count;
         }
@@ -124,7 +129,8 @@ public sealed class WallDoorTests
     {
         var wall = CreateWall();
         var door = CreateDoor(WallDoorSide.South);
-        for (var tick = 0; tick < WallDoorTuning.OpenTicks + 1; tick++) door.Tick();
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks + 1; tick++)
+            door.Tick();
         WallDoor[] doors = [door];
 
         Assert.Empty(wall.GetDoorPanels(doors));
@@ -147,10 +153,12 @@ public sealed class WallDoorTests
             for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
             {
                 doors.Update();
-                if (doors.Doors.Count > previousDoorCount) openings.Add([]);
+                if (doors.Doors.Count > previousDoorCount)
+                    openings.Add([]);
 
                 previousDoorCount = doors.Doors.Count;
-                if (openings.Count > 0) openings[^1].AddRange(grunts);
+                if (openings.Count > 0)
+                    openings[^1].AddRange(grunts);
 
                 grunts.Clear();
             }
@@ -165,7 +173,8 @@ public sealed class WallDoorTests
         var grunts = new List<IntVector2>();
         var doors = new WallDoors(Playfield, new Random(3), grunts.Add);
 
-        for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++) doors.Update();
+        for (var tick = 0; tick < TicksLimit && doors.IsBusy(); tick++)
+            doors.Update();
 
         var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
         var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
@@ -182,7 +191,8 @@ public sealed class WallDoorTests
     {
         var wall = CreateWall();
         var door = CreateDoor(WallDoorSide.North);
-        for (var tick = 0; tick < WallDoorTuning.OpenTicks / 2; tick++) door.Tick();
+        for (var tick = 0; tick < WallDoorTuning.OpenTicks / 2; tick++)
+            door.Tick();
 
         var panels = wall.GetDoorPanels([door]);
 

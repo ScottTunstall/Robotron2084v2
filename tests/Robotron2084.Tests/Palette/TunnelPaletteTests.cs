@@ -27,7 +27,8 @@ public sealed class TunnelPaletteTests
         Assert.Equal(pointer + 1, tunnelPalette.WindowStartIndex);
         Assert.Equal(3, tunnelPalette.BlackOffset);
 
-        for (var i = 0; i < 3; i++) tunnelPalette.Advance();
+        for (var i = 0; i < 3; i++)
+            tunnelPalette.Advance();
 
         Assert.Equal(0, tunnelPalette.BlackOffset);
 
@@ -102,7 +103,8 @@ public sealed class TunnelPaletteTests
             var expected = ramp[index % ramp.Count];
             index++;
 
-            if (BlackedPaletteIndices(tunnelPalette).Contains(TunnelPalette.FirstPaletteIndex + paletteIndex)) continue;
+            if (BlackedPaletteIndices(tunnelPalette).Contains(TunnelPalette.FirstPaletteIndex + paletteIndex))
+                continue;
 
             Assert.Equal(expected, gamePalette.GetPaletteIndexValue(TunnelPalette.FirstPaletteIndex + paletteIndex));
         }

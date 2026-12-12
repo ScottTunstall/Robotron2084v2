@@ -186,7 +186,8 @@ public sealed class WaveMaterialisation
     /// </remarks>
     public WaveMaterialisation(Random random, bool beamsIn)
     {
-        if (beamsIn) _robotTransporter = new RobotTransporter(random);
+        if (beamsIn)
+            _robotTransporter = new RobotTransporter(random);
     }
 
     /// <summary>
@@ -206,7 +207,8 @@ public sealed class WaveMaterialisation
     /// </remarks>
     public void Advance(FieldEntities fieldEntities, Rectangle playfieldBounds)
     {
-        if (_robotTransporter is not null) AdvanceTransport(_robotTransporter);
+        if (_robotTransporter is not null)
+            AdvanceTransport(_robotTransporter);
 
         if (_appearNumbers.Count == 0)
         {
@@ -216,7 +218,8 @@ public sealed class WaveMaterialisation
         }
 
         _appearClockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_appearClockUnits < ArcadeClock.UnitsPerArcadeFrame) return;
+        if (_appearClockUnits < ArcadeClock.UnitsPerArcadeFrame)
+            return;
 
         _appearClockUnits -= ArcadeClock.UnitsPerArcadeFrame;
         MakePass(fieldEntities, playfieldBounds);
@@ -363,10 +366,12 @@ public sealed class WaveMaterialisation
             _transportBegun = true;
         }
 
-        if (!_transportBegun) return;
+        if (!_transportBegun)
+            return;
 
         robotTransporter.Update();
-        if (robotTransporter.IsFinished()) _transported.Clear();
+        if (robotTransporter.IsFinished())
+            _transported.Clear();
     }
 
     /// <summary>Makes one pass of the loop.</summary>
@@ -413,13 +418,16 @@ public sealed class WaveMaterialisation
     /// </remarks>
     private void StartAppear(IEntity robotEntity, FieldEntities fieldEntities, Rectangle playfieldBounds)
     {
-        if (robotEntity is not IAnimationFrameSource animationFrameSource) return;
+        if (robotEntity is not IAnimationFrameSource animationFrameSource)
+            return;
 
         var fansInByColumns = ((_passes - 1) & ColumnFanSequenceMask) == ColumnFanSequenceMask;
         var stripEngine = StripEngine.Vertical;
-        if (fansInByColumns) stripEngine = StripEngine.Horizontal;
+        if (fansInByColumns)
+            stripEngine = StripEngine.Horizontal;
 
-        if (!fieldEntities.Explosions.HasRoomFor(stripEngine)) return;
+        if (!fieldEntities.Explosions.HasRoomFor(stripEngine))
+            return;
 
         var robotBounds = robotEntity.GetBounds();
 

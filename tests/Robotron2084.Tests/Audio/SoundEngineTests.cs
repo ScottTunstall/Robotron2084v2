@@ -165,7 +165,8 @@ public class SoundEngineTests
 
     private static void RunTicks(SoundEngine soundEngine, int ticks)
     {
-        for (var i = 0; i < ticks; i++) soundEngine.Tick();
+        for (var i = 0; i < ticks; i++)
+            soundEngine.Tick();
     }
 
     private static SoundSequence Sequence(int priority,

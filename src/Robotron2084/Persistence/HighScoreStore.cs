@@ -23,7 +23,8 @@ public sealed class HighScoreStore
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     public static HighScoreTable Load(string path)
     {
-        if (!File.Exists(path)) return HighScoreTable.CreateWithFactoryScores();
+        if (!File.Exists(path))
+            return HighScoreTable.CreateWithFactoryScores();
 
         try
         {

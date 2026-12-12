@@ -121,7 +121,8 @@ public sealed class SpeechChannelTests
         channel.Tick();
         Assert.True(channel.IsBusy()); // being spoken
 
-        for (var tick = 0; tick < 3; tick++) voice.Tick();
+        for (var tick = 0; tick < 3; tick++)
+            voice.Tick();
         Assert.False(channel.IsBusy());
     }
 

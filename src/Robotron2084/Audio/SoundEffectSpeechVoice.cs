@@ -56,7 +56,8 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
         {
             var lineName = Path.GetFileName(linePath).ToUpperInvariant();
             var isBerzerkWord = linePath.StartsWith(BerzerkFolderStart, StringComparison.Ordinal);
-            if (isBerzerkWord) _berzerkLineNames.Add(lineName);
+            if (isBerzerkWord)
+                _berzerkLineNames.Add(lineName);
             _soundEffectsByLineName[lineName] = isBerzerkWord
                 ? CreateTrimmedSoundEffect(contentManager, linePath)
                 : contentManager.Load<SoundEffect>(linePath);
@@ -67,7 +68,8 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     public void Dispose()
     {
         _soundEffectInstance?.Dispose();
-        foreach (var soundEffect in _ownSoundEffects) soundEffect.Dispose();
+        foreach (var soundEffect in _ownSoundEffects)
+            soundEffect.Dispose();
     }
 
     /// <inheritdoc />
@@ -80,7 +82,8 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     public void Speak(string lineName, float pitchOctaves, float volumeShare)
     {
         var hasLine = _soundEffectsByLineName.TryGetValue(lineName.ToUpperInvariant(), out var soundEffect);
-        if (!hasLine || soundEffect is null) return;
+        if (!hasLine || soundEffect is null)
+            return;
 
         _soundEffectInstance?.Dispose();
         _soundEffectInstance = soundEffect.CreateInstance();

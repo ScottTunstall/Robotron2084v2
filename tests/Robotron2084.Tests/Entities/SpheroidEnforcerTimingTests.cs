@@ -42,7 +42,8 @@ public sealed class SpheroidEnforcerTimingTests
         var playField = CreateField(11);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(1234)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);
 
-        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
         var seen = new HashSet<Spark>();
         var fireTicks = new List<int>();
@@ -79,7 +80,8 @@ public sealed class SpheroidEnforcerTimingTests
         var playField = CreateField(7);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(42)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);
 
-        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
         int[] expectedStarts = { 1, 11, 22, 33, 44 };
         var growTicks = ArcadeClock.ToPortTicksRoundedUp(EnforcerTuning.GrowSteps * EnforcerTuning.GrowIntervalArcadeFrames); // 54
@@ -103,7 +105,8 @@ public sealed class SpheroidEnforcerTimingTests
         var start = enforcer.Position;
 
         // Run through the start of the wave so RobotsFrozen() is false for the enforcer.
-        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
         // The ROM grow-up is 45 frames = 54 port ticks (notes §65; the old model said
         // 40 frames, which is why this used to stop at PortTicks(40) = 48). The last
@@ -115,7 +118,8 @@ public sealed class SpheroidEnforcerTimingTests
             Assert.True(playField.FieldEntities.Sparks.CountAlive() == 0, $"fired during grow-up at tick {tick}");
         }
 
-        for (var tick = 1; tick <= 160 && enforcer.Position == start; tick++) enforcer.Update(OneTick(), playField);
+        for (var tick = 1; tick <= 160 && enforcer.Position == start; tick++)
+            enforcer.Update(OneTick(), playField);
 
         Assert.True(enforcer.Position != start, "enforcer never left the grow-up spot");
     }
@@ -129,7 +133,8 @@ public sealed class SpheroidEnforcerTimingTests
         var playField = CreateField(11);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(1234)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);
 
-        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
         var player = playField.Player.Position;
 
@@ -160,9 +165,11 @@ public sealed class SpheroidEnforcerTimingTests
             // its drops land in the field (field.EnforcerCount) but the
             // dropped enforcers are never updated, so they cannot kill the
             // standing player and freeze the simulation.
-            for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+            for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+                playField.Update(OneTick());
 
-            for (var tick = 0; tick < 2000 && !spheroid.IsDead(); tick++) spheroid.Update(OneTick(), playField);
+            for (var tick = 0; tick < 2000 && !spheroid.IsDead(); tick++)
+                spheroid.Update(OneTick(), playField);
 
             Assert.Equal(EntityLifeState.Dead, spheroid.LifeState);
             var dropped = playField.FieldEntities.Enforcers.Count(entity => !entity.IsDead());

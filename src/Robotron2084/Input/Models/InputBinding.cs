@@ -58,10 +58,12 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     {
         dx = Math.Clamp(dx, DirectionSigns.Left, DirectionSigns.Right);
         dy = Math.Clamp(dy, DirectionSigns.Up, DirectionSigns.Down);
-        if (dx == 0 && dy == 0) throw new ArgumentOutOfRangeException(nameof(dx), "a stick binding needs a direction");
+        if (dx == 0 && dy == 0)
+            throw new ArgumentOutOfRangeException(nameof(dx), "a stick binding needs a direction");
 
         var kind = InputBindingKind.GamePadLeftStick;
-        if (isRightStick) kind = InputBindingKind.GamePadRightStick;
+        if (isRightStick)
+            kind = InputBindingKind.GamePadRightStick;
 
         return new InputBinding(
             kind,
@@ -73,7 +75,8 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     /// <returns>-1 for left, 1 for right, and 0 for neither or for a binding that is not a stick.</returns>
     public int GetDirectionX()
     {
-        if (IsStick()) return (Code / 3) - 1;
+        if (IsStick())
+            return (Code / 3) - 1;
 
         return 0;
     }
@@ -82,7 +85,8 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     /// <returns>-1 for up, 1 for down, and 0 for neither or for a binding that is not a stick.</returns>
     public int GetDirectionY()
     {
-        if (IsStick()) return (Code % 3) - 1;
+        if (IsStick())
+            return (Code % 3) - 1;
 
         return 0;
     }
@@ -97,7 +101,8 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     public bool IsHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState, GamePadState playerTwoGamePadState)
     {
         var pad = playerOneGamePadState;
-        if (GamePadIndex == 1) pad = playerTwoGamePadState;
+        if (GamePadIndex == 1)
+            pad = playerTwoGamePadState;
 
         return Kind switch
         {
@@ -142,14 +147,16 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
         binding = None;
         text = text?.Trim();
         if (string.IsNullOrEmpty(text) || text == "-" ||
-            string.Equals(text, "NONE", StringComparison.OrdinalIgnoreCase)) return true;
+            string.Equals(text, "NONE", StringComparison.OrdinalIgnoreCase))
+            return true;
 
         var parts = text.Replace(':', ' ').Replace('-', ' ')
             .Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2 && parts[0].Length == 2 && parts[0][0] is 'P' or 'p' && parts[0][1] is '1' or '2')
             return TryParseGamePad(parts, out binding);
 
-        if (!Enum.TryParse(text, true, out Keys key)) return false;
+        if (!Enum.TryParse(text, true, out Keys key))
+            return false;
 
         binding = CreateKey(key);
         return true;
@@ -165,13 +172,15 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
         var padIndex = parts[0][1] - '1';
         if (TryStick(parts, out var isRightStick, out var directionFrom))
         {
-            if (!TryDirection(string.Join(' ', parts[directionFrom..]), out var dx, out var dy)) return false;
+            if (!TryDirection(string.Join(' ', parts[directionFrom..]), out var dx, out var dy))
+                return false;
 
             binding = CreateStick(padIndex, isRightStick, dx, dy);
             return true;
         }
 
-        if (!Enum.TryParse(parts[1], true, out Buttons button)) return false;
+        if (!Enum.TryParse(parts[1], true, out Buttons button))
+            return false;
 
         binding = CreateButton(padIndex, button);
         return true;
@@ -186,7 +195,8 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     {
         isRightStick = false;
         directionFrom = 0;
-        if (parts.Length < 2) return false;
+        if (parts.Length < 2)
+            return false;
 
         if (parts[1].Equals("LS", StringComparison.OrdinalIgnoreCase)
             || parts[1].Equals("RS", StringComparison.OrdinalIgnoreCase))

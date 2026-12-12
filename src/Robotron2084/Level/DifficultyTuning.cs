@@ -193,7 +193,8 @@ public static class DifficultyTuning
     public static WaveParams Apply(WaveParams waveParams, int difficulty, int lives)
     {
         var effectiveDifficulty = GetEffectiveDifficulty(waveParams.WaveNumber, difficulty, lives);
-        if (effectiveDifficulty == GameSettings.RecommendedDifficulty) return waveParams;
+        if (effectiveDifficulty == GameSettings.RecommendedDifficulty)
+            return waveParams;
 
         var delta = effectiveDifficulty - GameSettings.RecommendedDifficulty;
         var magnitude = Math.Abs(delta);
@@ -243,7 +244,8 @@ public static class DifficultyTuning
 
         var isSubtracted = (((delta & 0xFF) ^ header.Multiplier) & ReversedFlag) != 0;
         var adjusted = value + step;
-        if (isSubtracted) adjusted = value - step;
+        if (isSubtracted)
+            adjusted = value - step;
 
         return Math.Clamp(adjusted, header.Min, header.Max);
     }
@@ -264,7 +266,8 @@ public static class DifficultyTuning
     private static int GetEffectiveDifficulty(int wave, int difficulty, int lives)
     {
         var effective = Math.Clamp(difficulty, GameSettings.MinimumDifficulty, GameSettings.MaxDifficulty);
-        if (effective >= GameSettings.RecommendedDifficulty) return effective;
+        if (effective >= GameSettings.RecommendedDifficulty)
+            return effective;
 
         if (wave >= WellPlayedWave || (wave >= EarlyWave && lives >= ComfortableLives))
             return GameSettings.RecommendedDifficulty;

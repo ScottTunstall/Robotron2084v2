@@ -17,7 +17,8 @@ public sealed record GorfPlayfieldParams
     public GorfPlayfieldParams(Rectangle bounds, Rectangle? playerBoxToAvoid = null)
     {
         EntityArguments.ThrowIfEmpty(bounds);
-        if (playerBoxToAvoid is { } box) EntityArguments.ThrowIfEmpty(box, nameof(playerBoxToAvoid));
+        if (playerBoxToAvoid is { } box)
+            EntityArguments.ThrowIfEmpty(box, nameof(playerBoxToAvoid));
 
         Bounds = bounds;
         PlayerBoxToAvoid = playerBoxToAvoid;

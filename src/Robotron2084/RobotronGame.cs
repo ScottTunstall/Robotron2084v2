@@ -179,7 +179,8 @@ public sealed class RobotronGame : Game
     {
         var keyboardState = Keyboard.GetState();
 
-        if (keyboardState.IsKeyDown(Keys.Escape)) Exit();
+        if (keyboardState.IsKeyDown(Keys.Escape))
+            Exit();
 
         HandlePresentationKeys(keyboardState);
         HandleAttractDeveloperKeys(keyboardState);
@@ -273,7 +274,8 @@ public sealed class RobotronGame : Game
         var onAttractScreen = _gameStateManager.CurrentGameState is IAttractState;
         HandleAttractNavigationKeys(keyboardState);
         DeveloperKeys.AttractFastForward = onAttractScreen && keyboardState.IsKeyDown(Keys.PageUp);
-        if (!onAttractScreen) return;
+        if (!onAttractScreen)
+            return;
 
         if (WasPressed(keyboardState, Keys.End))
             _gameStateManager.TransitionTo(new StorylineState(_gameStateParams));
@@ -281,7 +283,8 @@ public sealed class RobotronGame : Game
             _gameStateManager.TransitionTo(new AttractState(_gameStateParams));
         else if (WasPressed(keyboardState, Keys.Insert))
             _gameStateManager.TransitionTo(new HighScoreTableState(_gameStateParams));
-        else if (WasPressed(keyboardState, Keys.Delete)) StartEndOfGameFlow();
+        else if (WasPressed(keyboardState, Keys.Delete))
+            StartEndOfGameFlow();
     }
 
     /// <summary>
@@ -293,12 +296,16 @@ public sealed class RobotronGame : Game
     private void HandleAttractNavigationKeys(KeyboardState keyboardState)
     {
         var step = AttractNavigation.GetStep(_gameStateManager.CurrentGameState);
-        if (step is not { } currentStep) return;
+        if (step is not { } currentStep)
+            return;
 
         var direction = 0;
-        if (WasPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight)) direction = 1;
-        else if (WasPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft)) direction = -1;
-        if (direction == 0) return;
+        if (WasPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight))
+            direction = 1;
+        else if (WasPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft))
+            direction = -1;
+        if (direction == 0)
+            return;
 
         var nextStep = AttractNavigation.GetNeighbourStep(currentStep, direction);
         _gameStateManager.TransitionTo(AttractNavigation.CreateState(nextStep, _gameStateParams));
@@ -314,7 +321,8 @@ public sealed class RobotronGame : Game
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleDeveloperToolsKey(KeyboardState keyboardState)
     {
-        if (!WasPressed(keyboardState, Keys.F10)) return;
+        if (!WasPressed(keyboardState, Keys.F10))
+            return;
 
         // The page's own F10 closes it, and the service pages handle their own way out.
         if (_gameStateManager.CurrentGameState is DeveloperToolsState or SettingsState or DefineInputsState or SoundTestState or SpeechTestState)
@@ -336,7 +344,8 @@ public sealed class RobotronGame : Game
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleTemporaryInvincibilityKey(KeyboardState keyboardState)
     {
-        if (!WasPressed(keyboardState, Keys.CapsLock)) return;
+        if (!WasPressed(keyboardState, Keys.CapsLock))
+            return;
 
         DeveloperKeys.PlayerInvincible = !DeveloperKeys.PlayerInvincible;
         Window.Title = GetWindowTitle();
@@ -347,7 +356,8 @@ public sealed class RobotronGame : Game
     private void HandlePresentationKeys(KeyboardState keyboardState)
     {
         var altHeld = keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt);
-        if (altHeld && WasPressed(keyboardState, Keys.Enter)) ToggleFullScreen();
+        if (altHeld && WasPressed(keyboardState, Keys.Enter))
+            ToggleFullScreen();
     }
 
     /// <summary>
@@ -365,7 +375,8 @@ public sealed class RobotronGame : Game
     /// </remarks>
     private void HandleStartKeys(KeyboardState keyboardState)
     {
-        if (_gameStateManager.CurrentGameState is not IAttractState) return;
+        if (_gameStateManager.CurrentGameState is not IAttractState)
+            return;
 
         if (WasPressed(keyboardState, Keys.D5))
         {
@@ -375,7 +386,8 @@ public sealed class RobotronGame : Game
 
         foreach (var (key, gameMode) in StartGameKeys)
         {
-            if (!WasPressed(keyboardState, key)) continue;
+            if (!WasPressed(keyboardState, key))
+                continue;
 
             _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode, _textureSet,
                 _highScoreStore, _random));

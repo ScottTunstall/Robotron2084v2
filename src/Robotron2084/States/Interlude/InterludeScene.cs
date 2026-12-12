@@ -75,7 +75,8 @@ internal sealed class InterludeScene
     /// <returns>True once the chase is over.</returns>
     public bool Update()
     {
-        if (IsBrainChasePhase) return UpdateChase();
+        if (IsBrainChasePhase)
+            return UpdateChase();
 
         UpdateFlight();
         return false;

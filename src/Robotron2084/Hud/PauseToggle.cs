@@ -22,7 +22,8 @@ public sealed class PauseToggle
     /// <summary>One tick: toggles when <paramref name="isPauseHeld" /> goes from up to down.</summary>
     public void Tick(bool isPauseHeld)
     {
-        if (isPauseHeld && !_wasHeld) IsPaused = !IsPaused;
+        if (isPauseHeld && !_wasHeld)
+            IsPaused = !IsPaused;
 
         _wasHeld = isPauseHeld;
     }

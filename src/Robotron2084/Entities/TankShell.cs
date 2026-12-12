@@ -93,8 +93,10 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         _position = position +
                     new IntVector2(ScreenSize.ToPortPixelsFromColumns(TankShellTuning.StartOffsetColumns), 0);
         var isReboundShot = entityParams.Random.Next(TankShellTuning.ShotTypeRandomRange) >= TankShellTuning.ReboundRandomAtOrAbove;
-        if (isReboundShot) _velocity = GetReboundVelocity(aim.PlayerPosition, aim.ShellSpeed, entityParams.Random);
-        else _velocity = GetAimedVelocity(aim.PlayerPosition, aim.ShellSpeed, entityParams.Random);
+        if (isReboundShot)
+            _velocity = GetReboundVelocity(aim.PlayerPosition, aim.ShellSpeed, entityParams.Random);
+        else
+            _velocity = GetAimedVelocity(aim.PlayerPosition, aim.ShellSpeed, entityParams.Random);
 
         _lifeBeatsRemaining = TankShellTuning.LifeBaseBeats + entityParams.Random.Next(TankShellTuning.LifeExtraBeatsMaxExclusive);
     }
@@ -143,7 +145,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.TankShell));
@@ -170,10 +173,13 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     {
         BouncedThisUpdate = false;
 
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) MoveOnce();
-        if (_beatArcadeFrameTimer.Tick(TankShellTuning.BeatIntervalArcadeFrames)) ActOnBeat();
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce();
+        if (_beatArcadeFrameTimer.Tick(TankShellTuning.BeatIntervalArcadeFrames))
+            ActOnBeat();
     }
 
     /// <summary>
@@ -200,7 +206,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         var distance = Math.Min(Math.Abs(gap), byte.MaxValue);
         var scaled = distance * shellSpeed / TankShellTuning.AimedSpeedDivisor;
         var isMovingForwards = gap >= 0;
-        if (isMovingForwards) return scaled * TankShellTuning.AimedSpeedMultiplier;
+        if (isMovingForwards)
+            return scaled * TankShellTuning.AimedSpeedMultiplier;
 
         return -(scaled + 1) * TankShellTuning.AimedSpeedMultiplier;
     }
@@ -234,7 +241,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         {
             var fastEnoughSideways = velocity.X <= sidewaysLow || velocity.X >= sidewaysHigh;
             var fastEnoughUpAndDown = velocity.Y <= upAndDownLow || velocity.Y >= upAndDownHigh;
-            if (fastEnoughSideways || fastEnoughUpAndDown) break;
+            if (fastEnoughSideways || fastEnoughUpAndDown)
+                break;
 
             velocity = new IntVector2(velocity.X * 2, velocity.Y * 2);
         }
@@ -283,7 +291,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             return;
         }
 
-        if (--_lifeBeatsRemaining <= 0) LifeState = EntityLifeState.Dead;
+        if (--_lifeBeatsRemaining <= 0)
+            LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Works out the starting speed of a shot aimed at the player, give or take a miss.</summary>
@@ -304,7 +313,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         var missRows = random.Next(2 * TankShellTuning.AimMissRange) - TankShellTuning.AimMissRange;
 
         var columnsFromLeftWall = playerColumn - GetQuotientRoundedDown(_playfieldBounds.X, ColumnPixels);
-        if (columnsFromLeftWall < TankShellTuning.NoSidewaysMissColumnsFromLeftWall) missColumns = 0;
+        if (columnsFromLeftWall < TankShellTuning.NoSidewaysMissColumnsFromLeftWall)
+            missColumns = 0;
 
         var gapColumns = playerColumn + missColumns - GetQuotientRoundedDown(_position.X, ColumnPixels);
         var gapRows = playerRow + missRows - GetQuotientRoundedDown(_position.Y, RowPixels);
@@ -371,7 +381,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             var playerInBottomHalf = playerRow >= (topRow + bottomRow) / 2;
             var aimsAtBottomRow = playerInBottomHalf != farSide;
             targetRow = topRow;
-            if (aimsAtBottomRow) targetRow = bottomRow;
+            if (aimsAtBottomRow)
+                targetRow = bottomRow;
         }
         else
         {
@@ -381,7 +392,8 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             var playerInRightHalf = playerColumn >= (leftColumn + rightColumn) / 2;
             var aimsAtRightColumn = playerInRightHalf != farSide;
             targetColumn = leftColumn;
-            if (aimsAtRightColumn) targetColumn = rightColumn;
+            if (aimsAtRightColumn)
+                targetColumn = rightColumn;
         }
 
         return GetBoostedVelocity(new IntVector2(targetColumn - shellColumn, targetRow - shellRow), shellSpeed);

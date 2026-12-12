@@ -163,7 +163,8 @@ public sealed class PlayField : IRobotFreeze
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
             playerStart, familySlotsLeftOver ?? []);
-        foreach (var robot in RobotKinds.All) robot.Spawn?.Spawn(waveSpawnParams);
+        foreach (var robot in RobotKinds.All)
+            robot.Spawn?.Spawn(waveSpawnParams);
 
         // The family is put on last, after every robot (ROM HUMSTV).
         new FamilyWaveSpawner().Spawn(waveSpawnParams);
@@ -171,7 +172,8 @@ public sealed class PlayField : IRobotFreeze
 
         // The robots on the arcade's robot list are brought on in the order its appear loop meets them (ROM: RRG23.ASM APPEAR).
         IEntity[] robotsInAppearOrder = [.. GetRobotsInAppearOrder()];
-        foreach (var robot in robotsInAppearOrder) _waveMaterialisation.Queue(robot);
+        foreach (var robot in robotsInAppearOrder)
+            _waveMaterialisation.Queue(robot);
 
         _waveStartSequence = new WaveStartSequence(robotsInAppearOrder.Length, waveParams.BrainCount > 0);
 
@@ -258,7 +260,8 @@ public sealed class PlayField : IRobotFreeze
     /// </remarks>
     public bool CanFireShell()
     {
-        if (_tankShellBugEnabled) return _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
+        if (_tankShellBugEnabled)
+            return _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
 
         var shellsOnField = FieldEntities.TankShells.CountOnField();
         return shellsOnField <= SpawnTuning.MaxShellCount;
@@ -279,16 +282,19 @@ public sealed class PlayField : IRobotFreeze
         _waveMaterialisation.DrawTransport(spriteBatch, TextureSet);
 
         // 5. Player lasers.
-        foreach (var playerState in _playerStates) playerState.LaserSlots.Draw(spriteBatch);
+        foreach (var playerState in _playerStates)
+            playerState.LaserSlots.Draw(spriteBatch);
 
         // 6-7b. The enemy shots, then the explosions and the bursts — over the shots, under the player.
         FieldEntities.DrawInFrontOfShots(spriteBatch, this);
 
         // 8. Player — ALWAYS last (spec states this explicitly twice). Its own sprite is not drawn until the game is live;
         //    before that only the strips of its appear effect are (ROM: STATUS bit 4, "PLAYER OUTPUT", held until PLS2; RRS22.ASM PLA0).
-        if (!IsPlayerVisible()) return;
+        if (!IsPlayerVisible())
+            return;
 
-        foreach (var playerState in _playerStates) playerState.Player.Draw(spriteBatch);
+        foreach (var playerState in _playerStates)
+            playerState.Player.Draw(spriteBatch);
     }
 
     /// <summary>
@@ -363,10 +369,12 @@ public sealed class PlayField : IRobotFreeze
     /// <remarks>Port only, for the two-player simultaneous game: each robot goes for whichever player is nearer.</remarks>
     public IntVector2 GetNearestPlayerPosition(IntVector2 from)
     {
-        if (_playerStates.Count == 1) return Player.Position;
+        if (_playerStates.Count == 1)
+            return Player.Position;
 
         var candidates = GetLivingPlayers();
-        if (candidates.Count == 0) candidates = _players;
+        if (candidates.Count == 0)
+            candidates = _players;
 
         return candidates.GetNearestPlayers(from)[0].Position;
     }
@@ -568,9 +576,11 @@ public sealed class PlayField : IRobotFreeze
         _waveStartSequence.Update();
 
         // The arcade times the grunt speed checks from when the game goes live (ROM: RRG23.ASM PLS2, CLR STATUS).
-        if (IsLive()) _gruntSpeedProgression.Update(FieldEntities.Grunts, _waveStartSequence.GetLiveClockUnitsThisTick());
+        if (IsLive())
+            _gruntSpeedProgression.Update(FieldEntities.Grunts, _waveStartSequence.GetLiveClockUnitsThisTick());
 
-        if (_waveStartSequence.HasJustGoneLive()) TellRobotsTheGameIsLive();
+        if (_waveStartSequence.HasJustGoneLive())
+            TellRobotsTheGameIsLive();
 
         _waveMaterialisation.Advance(FieldEntities, PlayfieldWall.PlayfieldBounds);
 
@@ -581,13 +591,15 @@ public sealed class PlayField : IRobotFreeze
         _laserWallFlares.Update();
 
         PlayfieldWall.Update(gameTime);
-        if (!RobotsFrozen()) LetGorfsReturn();
+        if (!RobotsFrozen())
+            LetGorfsReturn();
 
         foreach (var playerState in _playerStates)
         {
             playerState.Player.Update(gameTime, this);
             // RRG23 LSPROC asks for LASSND as each laser starts (R5 $3221).
-            if (playerState.Player.FiredLaserThisUpdate) PlaySoundFrom(SoundTables.PlayerLaser, playerState.Player.GetBounds());
+            if (playerState.Player.FiredLaserThisUpdate)
+                PlaySoundFrom(SoundTables.PlayerLaser, playerState.Player.GetBounds());
             playerState.LaserSlots.Update(gameTime, this);
         }
 
@@ -607,7 +619,8 @@ public sealed class PlayField : IRobotFreeze
     internal void AwardRescueBonus(Player player, int rescues)
     {
         _gruntSpeedProgression.NoteScore();
-        if (GetPlayerState(player).ScoreBoard.Add(ScoreValues.RescueBonus(rescues))) player.AddLife();
+        if (GetPlayerState(player).ScoreBoard.Add(ScoreValues.RescueBonus(rescues)))
+            player.AddLife();
     }
 
     /// <summary>Adds to player 1's score, and gives them a spare life with its sound if the score has earned one.</summary>
@@ -687,7 +700,8 @@ public sealed class PlayField : IRobotFreeze
     /// <param name="spriteBatch">The batch to draw into.</param>
     internal void DrawEntity(IEntity entity, SpriteBatch spriteBatch)
     {
-        if (!IsMaterialising(entity)) entity.Draw(spriteBatch);
+        if (!IsMaterialising(entity))
+            entity.Draw(spriteBatch);
     }
 
     /// <summary>
@@ -697,7 +711,8 @@ public sealed class PlayField : IRobotFreeze
     /// <param name="player">The player whose fade is over.</param>
     internal void EndDeathFade(Player player)
     {
-        if (!_players.HasAnotherInDeathFade(player)) GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
+        if (!_players.HasAnotherInDeathFade(player))
+            GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
     }
 
     /// <summary>The shortest wait between moves that the grunts' speed-ups may bring a grunt to (test hook).</summary>
@@ -817,7 +832,8 @@ public sealed class PlayField : IRobotFreeze
     internal void KillWithStripExplosion(IEntity targetEntity, Direction8 direction)
     {
         targetEntity.GetAs<IRemovable>().Kill();
-        if (targetEntity is IExplodable explodable) SpawnExplosion(explodable, direction);
+        if (targetEntity is IExplodable explodable)
+            SpawnExplosion(explodable, direction);
     }
 
     /// <summary>Leaves a skull where a family member has been killed.</summary>
@@ -871,7 +887,8 @@ public sealed class PlayField : IRobotFreeze
     internal void SkipWaveStart()
     {
         _waveStartSequence.SkipToLive();
-        foreach (var playerState in _playerStates) playerState.Appear.Skip();
+        foreach (var playerState in _playerStates)
+            playerState.Appear.Skip();
     }
 
     /// <summary>
@@ -894,7 +911,8 @@ public sealed class PlayField : IRobotFreeze
     {
         var explosion =
             StripEffect.CreateExplosion(deadExplodable, direction, StripClip.CreateFromPortPixels(PlayfieldWall.PlayfieldBounds));
-        if (!FieldEntities.Explosions.HasRoomFor(explosion.GetEngine())) return; // ROM: no record free → no explosion
+        if (!FieldEntities.Explosions.HasRoomFor(explosion.GetEngine()))
+            return; // ROM: no record free → no explosion
 
         FieldEntities.Explosions.Add(explosion);
     }
@@ -921,7 +939,8 @@ public sealed class PlayField : IRobotFreeze
     internal bool TryFirePlayerLaser(Player player, IntVector2 position, Direction8 direction)
     {
         var laserSlots = GetPlayerState(player).LaserSlots;
-        if (!laserSlots.HasFreeSlot()) return false;
+        if (!laserSlots.HasFreeSlot())
+            return false;
 
         laserSlots.Fire(position, direction);
         return true;
@@ -935,7 +954,8 @@ public sealed class PlayField : IRobotFreeze
     /// <param name="gameTime">The time for this tick.</param>
     internal void UpdateEntity(IEntity entity, GameTime gameTime)
     {
-        if (!entity.IsDead() && !IsMaterialising(entity)) entity.Update(gameTime, this);
+        if (!entity.IsDead() && !IsMaterialising(entity))
+            entity.Update(gameTime, this);
     }
 
     /// <summary>Sets up a player's state on the field: their own lasers, and where they come back to.</summary>
@@ -964,7 +984,8 @@ public sealed class PlayField : IRobotFreeze
             : new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.SimultaneousStartOffsetArcadePixels), 0);
         AddPlayerState(new Player(EntityParams, playerStart - startOffset, firstPlayer.LivesCounter) { InvincibleForTesting = playerInvincibleForTesting },
             firstPlayer.PlayerInputSource, firstPlayer.ScoreBoard);
-        if (secondPlayer is null) return;
+        if (secondPlayer is null)
+            return;
 
         AddPlayerState(new Player(EntityParams, playerStart + startOffset, secondPlayer.LivesCounter)
         { InvincibleForTesting = playerInvincibleForTesting, Number = 2 },
@@ -977,11 +998,13 @@ public sealed class PlayField : IRobotFreeze
     /// </summary>
     private void BringBackDeadPlayers()
     {
-        if (_playerStates.Count == 1 || !IsLive()) return;
+        if (_playerStates.Count == 1 || !IsLive())
+            return;
 
         foreach (var playerState in _playerStates)
         {
-            if (!playerState.Player.IsDead() || playerState.Player.Lives <= 0) continue;
+            if (!playerState.Player.IsDead() || playerState.Player.Lives <= 0)
+                continue;
 
             // The wait starts on the tick the player finishes dying.
             if (playerState.RejoinTicksRemaining is null)
@@ -991,7 +1014,8 @@ public sealed class PlayField : IRobotFreeze
             }
 
             playerState.RejoinTicksRemaining--;
-            if (playerState.RejoinTicksRemaining > 0) continue;
+            if (playerState.RejoinTicksRemaining > 0)
+                continue;
 
             playerState.Player.Rejoin(playerState.StartPosition);
             playerState.RescuesThisLife = 0;
@@ -1029,11 +1053,13 @@ public sealed class PlayField : IRobotFreeze
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
     private void LetGorfsReturn()
     {
-        foreach (var gorfReturn in _gorfReturns) gorfReturn.Tick();
+        foreach (var gorfReturn in _gorfReturns)
+            gorfReturn.Tick();
 
         var due = _gorfReturns.Where(gorfReturn => gorfReturn.IsDue()).ToList();
         _gorfReturns.RemoveAll(gorfReturn => gorfReturn.IsDue());
-        foreach (var gorfReturn in due) _midWaveSpawner.SpawnReturningGorf(gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps);
+        foreach (var gorfReturn in due)
+            _midWaveSpawner.SpawnReturningGorf(gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps);
     }
 
     /// <summary>
@@ -1054,13 +1080,15 @@ public sealed class PlayField : IRobotFreeze
         foreach (var shell in FieldEntities.TankShells.GetBouncedThisUpdate())
             PlaySoundFrom(SoundTables.ShellRebound, shell.GetBounds());
 
-        if (FieldEntities.Grunts.HasAnyStepped()) Sound.Play(SoundTables.RobotMove);
+        if (FieldEntities.Grunts.HasAnyStepped())
+            Sound.Play(SoundTables.RobotMove);
     }
 
     /// <summary>Announces that the wave has started, on the field's first tick and never again.</summary>
     private void RaiseWaveStartedOnce()
     {
-        if (_hasRaisedWaveStarted) return;
+        if (_hasRaisedWaveStarted)
+            return;
 
         _hasRaisedWaveStarted = true;
         GameEvents.Raise(new GameEvent(GameEventKind.WaveStarted, IntVector2.Zero));
@@ -1087,16 +1115,19 @@ public sealed class PlayField : IRobotFreeze
     /// </remarks>
     private void ResolveCollisions()
     {
-        if (!IsLive()) return;
+        if (!IsLive())
+            return;
 
         var playersAliveBefore = GetLivingPlayers();
 
-        foreach (var collisionResult in GetCollisionResultsInArcadeOrder()) _collisionResponder.Respond(collisionResult);
+        foreach (var collisionResult in GetCollisionResultsInArcadeOrder())
+            _collisionResponder.Respond(collisionResult);
 
         foreach (var player in playersAliveBefore.GetDyingPlayers())
         {
             // Port only: with two players on the field the other one plays on, so the game does not freeze.
-            if (_playerStates.Count == 1) _hitStopTicksRemaining = PlayerTuning.HitStopTicks;
+            if (_playerStates.Count == 1)
+                _hitStopTicksRemaining = PlayerTuning.HitStopTicks;
             // R5 $30EF (KILL_PLAYER): the death sound ($26D9, p238).
             PlaySoundFrom(SoundTables.PlayerDeath, player.GetBounds());
         }
@@ -1152,6 +1183,7 @@ public sealed class PlayField : IRobotFreeze
     /// </summary>
     private void TellRobotsTheGameIsLive()
     {
-        foreach (var robot in GetRobotsInAppearOrder().OfType<IWaveStartRobot>()) robot.BeginPlay(this);
+        foreach (var robot in GetRobotsInAppearOrder().OfType<IWaveStartRobot>())
+            robot.BeginPlay(this);
     }
 }

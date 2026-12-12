@@ -14,9 +14,11 @@ internal sealed class CommandLine
     /// <param name="args">The words after the player's name.</param>
     public CommandLine(IReadOnlyList<string> args)
     {
-        for (var i = 0; i < args.Count && Error is null; i++) i = ReadWord(args, i);
+        for (var i = 0; i < args.Count && Error is null; i++)
+            i = ReadWord(args, i);
 
-        if (Error is null && _words.Count > 2) Error = $"Too many words: {string.Join(" ", _words)}";
+        if (Error is null && _words.Count > 2)
+            Error = $"Too many words: {string.Join(" ", _words)}";
     }
 
     /// <summary>What to play: a name, a place in the list or a sound number.</summary>

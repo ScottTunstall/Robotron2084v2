@@ -64,7 +64,8 @@ public sealed class TunnelEffectTests
             Assert.InRange(colour1, 0, 15);
 
             pair = TunnelEffect.NextPair(pair);
-            if (pair == 0) break; // the erase pass draws in black
+            if (pair == 0)
+                break; // the erase pass draws in black
         }
     }
 
@@ -85,7 +86,8 @@ public sealed class TunnelEffectTests
         // The rings keep growing until the outward walk covers the screen: the last ring of the
         // colouring pass starts at $0616 (column 6, row 22) and ends on the screen's own edges.
         var guard = 0;
-        while (!tunnelEffect.IsErasing() && guard++ < 1000) tunnelEffect.Update();
+        while (!tunnelEffect.IsErasing() && guard++ < 1000)
+            tunnelEffect.Update();
 
         Assert.Equal(54, tunnelEffect.GetRingsRetained()); // every coloured ring is still there
         var (left, top, right, bottom) = tunnelEffect.GetOutermostRing();
@@ -104,7 +106,8 @@ public sealed class TunnelEffectTests
         var tunnelEffect = new TunnelEffect();
 
         var guard = 0;
-        while (!tunnelEffect.IsErasing() && guard++ < 500) tunnelEffect.Update();
+        while (!tunnelEffect.IsErasing() && guard++ < 500)
+            tunnelEffect.Update();
 
         Assert.True(tunnelEffect.IsErasing());
         Assert.Equal(0, tunnelEffect.PackedColourPair);
@@ -143,7 +146,8 @@ public sealed class TunnelEffectTests
         var tunnelEffect = new TunnelEffect();
 
         var guard = 0;
-        while (!tunnelEffect.IsFinished && guard++ < 500) tunnelEffect.Update();
+        while (!tunnelEffect.IsFinished && guard++ < 500)
+            tunnelEffect.Update();
 
         Assert.True(tunnelEffect.IsFinished, "the tunnel must finish");
         Assert.Equal(108, tunnelEffect.RingsDrawn);
@@ -184,6 +188,7 @@ public sealed class TunnelEffectTests
     /// <summary>Ticks the effect the way the game does — one call a tick — for <paramref name="ticks" /> ticks.</summary>
     private static void Ticks(TunnelEffect tunnelEffect, int ticks)
     {
-        for (var i = 0; i < ticks; i++) tunnelEffect.Update();
+        for (var i = 0; i < ticks; i++)
+            tunnelEffect.Update();
     }
 }

@@ -96,7 +96,8 @@ public sealed class GruntSpeedProgressTests
         for (var i = 0; i < 29; i++)
         {
             Grunt grunt = new(TestEntityParams.Create(new Random(i)), new IntVector2(100 + i % 5 * 24, 100 + i / 5 * 24), 15);
-            if (i == 0) trackedGrunt = grunt;
+            if (i == 0)
+                trackedGrunt = grunt;
 
             playField.FieldEntities.Grunts.Add(grunt);
         }
@@ -204,7 +205,8 @@ public sealed class GruntSpeedProgressTests
 
     private static void Tick(PlayField playField, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ticks; tick++)
+            playField.Update(OneTick());
     }
 
     /// <summary>

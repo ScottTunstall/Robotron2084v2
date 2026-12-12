@@ -190,7 +190,8 @@ public sealed class PlayerListTests
     {
         var playField = new PlayFieldBuilder().Build();
         var player = CreateDyingPlayer(position);
-        for (var tick = 0; tick < 2000 && !player.IsInDeathFade(); tick++) player.Update(OneTickGameTime, playField);
+        for (var tick = 0; tick < 2000 && !player.IsInDeathFade(); tick++)
+            player.Update(OneTickGameTime, playField);
 
         Assert.True(player.IsInDeathFade(), "the player's death never reached its fade");
         return player;

@@ -57,10 +57,14 @@ internal static class AttractNavigation
         ArgumentOutOfRangeException.ThrowIfNegative(step);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(step, StepCount);
 
-        if (step == TitleArcadePaneStep) return new TitleScreenState(gameStateParams, TitleTextPane.Arcade);
-        if (step == TitlePortPaneStep) return new TitleScreenState(gameStateParams, TitleTextPane.Port);
-        if (step == DemoStep) return new AttractState(gameStateParams);
-        if (step == HighScoresStep) return new HighScoreTableState(gameStateParams);
+        if (step == TitleArcadePaneStep)
+            return new TitleScreenState(gameStateParams, TitleTextPane.Arcade);
+        if (step == TitlePortPaneStep)
+            return new TitleScreenState(gameStateParams, TitleTextPane.Port);
+        if (step == DemoStep)
+            return new AttractState(gameStateParams);
+        if (step == HighScoresStep)
+            return new HighScoreTableState(gameStateParams);
 
         var storyPage = step - FirstStoryPageStep + 1;
         return new StorylineState(gameStateParams, storyPage);
@@ -91,7 +95,8 @@ internal static class AttractNavigation
 
     private static int GetTitleStep(TitleScreenState titleScreenState)
     {
-        if (titleScreenState.GetShownPane() == TitleTextPane.Port) return TitlePortPaneStep;
+        if (titleScreenState.GetShownPane() == TitleTextPane.Port)
+            return TitlePortPaneStep;
 
         return TitleArcadePaneStep;
     }

@@ -47,7 +47,8 @@ public sealed class LargeTitleLetterAppearTests
         var largeTitleLetterAppear = CreateAppear(9);
         var ticks = ArcadeClock.ToPortTicksRoundedUp(8 * 8 + 0x20);
 
-        for (var tick = 0; tick < ticks - 1; tick++) largeTitleLetterAppear.Update();
+        for (var tick = 0; tick < ticks - 1; tick++)
+            largeTitleLetterAppear.Update();
 
         Assert.False(largeTitleLetterAppear.IsFinished());
         largeTitleLetterAppear.Update();
@@ -66,7 +67,8 @@ public sealed class LargeTitleLetterAppearTests
 
     private static int Started(LargeTitleLetterAppear largeTitleLetterAppear, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) largeTitleLetterAppear.Update();
+        for (var tick = 0; tick < ticks; tick++)
+            largeTitleLetterAppear.Update();
 
         return largeTitleLetterAppear.GetStartedLetterCount();
     }

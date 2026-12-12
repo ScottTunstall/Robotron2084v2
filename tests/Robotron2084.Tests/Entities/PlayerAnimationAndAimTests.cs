@@ -29,7 +29,8 @@ public sealed class PlayerAnimationAndAimTests
         var playField = CreateField(playerInputSource);
         playField.SkipWaveStart();
 
-        for (var tick = 0; tick < 4; tick++) playField.Update(new GameTime());
+        for (var tick = 0; tick < 4; tick++)
+            playField.Update(new GameTime());
 
         Assert.Equal(1, playField.Player.GetWalkAnimationFrameIndex()); // left walk, frame 2 (index 1)
 
@@ -151,7 +152,8 @@ public sealed class PlayerAnimationAndAimTests
         {
             playField.Update(new GameTime());
             var frame = playField.Player.GetWalkAnimationFrameIndex();
-            if (frame != runs[^1]) runs.Add(frame);
+            if (frame != runs[^1])
+                runs.Add(frame);
         }
 
         // It starts on the first DOWN frame and turns to the left walk at once. Left walk = frames 1,2,1,3, which are

@@ -98,7 +98,8 @@ internal static class Mc6800Alu
         var highDigit = value >> BitsPerDigit;
         var carry = mc6800Cpu.HasFlag(Mc6800ConditionCodes.Carry);
         var correction = 0;
-        if (lowDigit > LargestDigit || mc6800Cpu.HasFlag(Mc6800ConditionCodes.HalfCarry)) correction |= LowDigitCorrection;
+        if (lowDigit > LargestDigit || mc6800Cpu.HasFlag(Mc6800ConditionCodes.HalfCarry))
+            correction |= LowDigitCorrection;
 
         if (carry || highDigit > LargestDigit || (highDigit >= LargestDigit && lowDigit > LargestDigit))
         {

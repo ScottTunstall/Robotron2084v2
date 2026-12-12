@@ -95,9 +95,11 @@ public sealed class PlayingState : IGameState
         _random = random;
         _gameSettings = gameSession.GameSettings;
         _gameEventHub.Subscribe(new PlayerKilledSpeech(gameSession));
-        foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives())) _playerOutTicks.Add(playerSlot.Number, 0);
+        foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
+            _playerOutTicks.Add(playerSlot.Number, 0);
         _playField = BuildField();
-        if (isStartOfTurn) AnnounceTurn();
+        if (isStartOfTurn)
+            AnnounceTurn();
     }
 
     /// <summary>
@@ -124,7 +126,8 @@ public sealed class PlayingState : IGameState
     {
         var playerOneBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 0);
         var playerTwoBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 1);
-        if (gameSettings.GameStyle == GameStyle.Classic) Sound.Play(StartSoundFor(mode));
+        if (gameSettings.GameStyle == GameStyle.Classic)
+            Sound.Play(StartSoundFor(mode));
         return new PlayingState(textureSet, highScoreStore,
             GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), random, true);
     }
@@ -181,13 +184,16 @@ public sealed class PlayingState : IGameState
         // frozen but the toggle still polls, or the key that paused could never unpause.
         var snapshot = InputSnapshot.Read();
         _pauseToggle.Tick(_gameSession.ControlSettings.IsPauseHeld(snapshot.KeyboardState, snapshot.PlayerOneGamePadState, snapshot.PlayerTwoGamePadState));
-        if (_pauseToggle.IsPaused) return;
+        if (_pauseToggle.IsPaused)
+            return;
 
         _ticks++;
-        if (IsWaitingOnMessage()) return;
+        if (IsWaitingOnMessage())
+            return;
 
         WaveStartSpeech.Say(_gameSession, _playField.WaveParams);
-        foreach (var player in _playField.Players) player.InvincibleForTesting = DeveloperKeys.PlayerInvincible;
+        foreach (var player in _playField.Players)
+            player.InvincibleForTesting = DeveloperKeys.PlayerInvincible;
         _playField.Update(gameTime);
         _gameSession.RobotTaunts.Tick(_gameSession, _playField);
 
@@ -265,7 +271,8 @@ public sealed class PlayingState : IGameState
     {
         _turnMessageTicks = 0;
         // Port only: in a simultaneous game both players are on the field, so it is nobody's turn.
-        if (_gameSession.IsTwoPlayer() && !IsSimultaneous()) _turnMessageTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.PlayerTurnMessageArcadeFrames);
+        if (_gameSession.IsTwoPlayer() && !IsSimultaneous())
+            _turnMessageTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.PlayerTurnMessageArcadeFrames);
     }
 
     /// <summary>Eases the wave for a player losing lives early, unless BOZO MODE is switched off on the GAME ADJUSTMENT page.</summary>
@@ -273,7 +280,8 @@ public sealed class PlayingState : IGameState
     /// <param name="playerSlot">The player whose turn it is.</param>
     private WaveParams ApplyBozoMode(WaveParams waveParams, PlayerSlot playerSlot)
     {
-        if (!_gameSettings.BozoModeEnabled) return waveParams;
+        if (!_gameSettings.BozoModeEnabled)
+            return waveParams;
 
         return BozoMode.Apply(waveParams, playerSlot.GetSpareLives(), _gameSettings.TurnsPerPlayer);
     }
@@ -316,11 +324,13 @@ public sealed class PlayingState : IGameState
             gameEvents: _gameEventHub,
             secondPlayer: secondPlayer);
 
-        foreach (var player in playField.Players.GetPlayersWithoutLives()) player.TakeOutOfPlay();
+        foreach (var player in playField.Players.GetPlayersWithoutLives())
+            player.TakeOutOfPlay();
 
         // Port only: a life that carries on a wave the player died on starts protected. A simultaneous game's field
         // protects a player itself as they come back, so its players never have a saved wave.
-        if (playerSlot.SavedWaveParams is not null) playField.Player.ProtectAfterDeath();
+        if (playerSlot.SavedWaveParams is not null)
+            playField.Player.ProtectAfterDeath();
 
         return playField;
     }
@@ -335,7 +345,8 @@ public sealed class PlayingState : IGameState
     /// </remarks>
     private WaveParams GetWaveToPlay(PlayerSlot playerSlot)
     {
-        if (playerSlot.SavedWaveParams is { } saved) return ApplyBozoMode(saved, playerSlot);
+        if (playerSlot.SavedWaveParams is { } saved)
+            return ApplyBozoMode(saved, playerSlot);
 
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
         var waveParams = ApplyBozoMode(_waveParamsGenerator.Generate(playerSlot.Wave, _gameSettings.GameStyle), playerSlot);
@@ -400,7 +411,8 @@ public sealed class PlayingState : IGameState
         foreach (var player in _playField.Players.GetDeadPlayersWithNoLivesRemaining())
             _playerOutTicks.TryAdd(player.Number, _ticks);
 
-        if (!_gameSession.GetCurrent().HasLives()) _gameSession.SwitchToPlayerWithLives();
+        if (!_gameSession.GetCurrent().HasLives())
+            _gameSession.SwitchToPlayerWithLives();
     }
 
     /// <summary>
@@ -415,7 +427,8 @@ public sealed class PlayingState : IGameState
         NoteFamilySlotsLeftOver();
 
         IEnumerable<PlayerSlot> playerSlotsOnWave = [_gameSession.GetCurrent()];
-        if (IsSimultaneous()) playerSlotsOnWave = _gameSession.PlayerSlots;
+        if (IsSimultaneous())
+            playerSlotsOnWave = _gameSession.PlayerSlots;
 
         foreach (var playerSlot in playerSlotsOnWave)
         {
@@ -443,7 +456,8 @@ public sealed class PlayingState : IGameState
         }
 
         // "PLAYER n" is a wait too, and it comes before the wave is set up (ROM: NAP 115,PLS0B, then PLS0A), so the field does not start until it is over.
-        if (!IsAnnouncingTurn()) return false;
+        if (!IsAnnouncingTurn())
+            return false;
 
         _turnMessageTicks--;
         return true;

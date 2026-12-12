@@ -91,7 +91,8 @@ public sealed class ControlSettings
         var move = controls.GetMoveDirection(keyboardState, playerOneGamePadState, playerTwoGamePadState);
         var shoot = controls.GetShootDirection(keyboardState, playerOneGamePadState, playerTwoGamePadState);
         var ownPad = playerOneGamePadState;
-        if (playerIndex == 1) ownPad = playerTwoGamePadState;
+        if (playerIndex == 1)
+            ownPad = playerTwoGamePadState;
 
         var fire = controls.IsFiring(keyboardState, playerOneGamePadState, playerTwoGamePadState)
                    || ownPad.IsButtonDown(FireAliasButton)
@@ -109,7 +110,8 @@ public sealed class ControlSettings
     /// <summary>The page's <c>R</c>: every line back to the factory scheme.</summary>
     public void ResetToDefaults()
     {
-        for (var playerIndex = 0; playerIndex < PlayerCount; playerIndex++) _players[playerIndex] = PlayerControls.CreateDefaults(playerIndex);
+        for (var playerIndex = 0; playerIndex < PlayerCount; playerIndex++)
+            _players[playerIndex] = PlayerControls.CreateDefaults(playerIndex);
 
         Pause = InputBinding.CreateKey(Keys.P);
     }

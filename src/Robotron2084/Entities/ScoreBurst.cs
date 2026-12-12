@@ -136,7 +136,8 @@ public sealed class ScoreBurst : IEntity
     /// <param name="spriteBatch">What the burst is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         if (IsVisible)
         {
@@ -164,9 +165,11 @@ public sealed class ScoreBurst : IEntity
     /// <param name="playField">Not used.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (!_stepArcadeFrameTimer.Tick(ScoreBurstTuning.StepIntervalArcadeFrames)) return;
+        if (!_stepArcadeFrameTimer.Tick(ScoreBurstTuning.StepIntervalArcadeFrames))
+            return;
 
         if (!IsVisible)
         {
@@ -182,6 +185,7 @@ public sealed class ScoreBurst : IEntity
             return;
         }
 
-        if (--PointsStepsRemaining <= 0) LifeState = EntityLifeState.Dead;
+        if (--PointsStepsRemaining <= 0)
+            LifeState = EntityLifeState.Dead;
     }
 }

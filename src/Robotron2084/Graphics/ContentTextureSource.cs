@@ -44,7 +44,8 @@ public sealed class ContentTextureSource : ITextureSource
     public Texture2D[] LoadAll(string[] assetNames)
     {
         var sprites = new Texture2D[assetNames.Length];
-        for (var i = 0; i < assetNames.Length; i++) sprites[i] = Load(assetNames[i]);
+        for (var i = 0; i < assetNames.Length; i++)
+            sprites[i] = Load(assetNames[i]);
 
         return sprites;
     }

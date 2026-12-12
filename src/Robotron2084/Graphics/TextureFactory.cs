@@ -113,7 +113,8 @@ public sealed class TextureFactory
     public static Color[] BuildLaserColumnPattern(Color colour)
     {
         var pattern = new Color[2 * LaserDiagonalSize];
-        for (var row = 0; row < LaserDiagonalSize; row++) pattern[row * 2] = colour; // left pixel (the ROM high nibble)
+        for (var row = 0; row < LaserDiagonalSize; row++)
+            pattern[row * 2] = colour; // left pixel (the ROM high nibble)
 
         return pattern;
     }
@@ -138,7 +139,8 @@ public sealed class TextureFactory
     public static Color[] BuildLaserDiagonalMainPattern(Color colour)
     {
         var pattern = new Color[LaserDiagonalSize * LaserDiagonalSize];
-        for (var i = 0; i < LaserDiagonalSize; i++) pattern[(i * LaserDiagonalSize) + i] = colour;
+        for (var i = 0; i < LaserDiagonalSize; i++)
+            pattern[(i * LaserDiagonalSize) + i] = colour;
 
         return pattern;
     }
@@ -165,7 +167,8 @@ public sealed class TextureFactory
             {
                 var dx = x - 15;
                 var dy = y - 15;
-                if (Math.Abs(dx) + Math.Abs(dy) <= 13) canvas[(y * DesignSize) + x] = colour;
+                if (Math.Abs(dx) + Math.Abs(dy) <= 13)
+                    canvas[(y * DesignSize) + x] = colour;
             }
 
         return ScalePattern(canvas);
@@ -181,7 +184,8 @@ public sealed class TextureFactory
             {
                 var dx = x - 15;
                 var dy = y - 15;
-                if ((dx * dx) + (dy * dy) <= 13 * 13) canvas[(y * DesignSize) + x] = colour;
+                if ((dx * dx) + (dy * dy) <= 13 * 13)
+                    canvas[(y * DesignSize) + x] = colour;
             }
 
         return ScalePattern(canvas);
@@ -229,7 +233,8 @@ public sealed class TextureFactory
     /// <summary>Nearest-neighbour scales a DesignSize×DesignSize pattern to PatternSize×PatternSize.</summary>
     private static Color[] ScalePattern(Color[] design)
     {
-        if (PatternSize == DesignSize) return design;
+        if (PatternSize == DesignSize)
+            return design;
 
         var output = new Color[PatternSize * PatternSize];
         for (var y = 0; y < PatternSize; y++)

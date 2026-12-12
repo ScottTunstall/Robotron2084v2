@@ -60,7 +60,8 @@ public static class BerzerkVoice
     /// <exception cref="ArgumentOutOfRangeException">The word is <see cref="BerzerkWord.Pause" />.</exception>
     public static string GetLineName(BerzerkWord berzerkWord)
     {
-        if (berzerkWord == BerzerkWord.Pause) throw new ArgumentOutOfRangeException(nameof(berzerkWord), berzerkWord, "A pause has no speech line.");
+        if (berzerkWord == BerzerkWord.Pause)
+            throw new ArgumentOutOfRangeException(nameof(berzerkWord), berzerkWord, "A pause has no speech line.");
 
         return berzerkWord.ToString().ToUpperInvariant();
     }

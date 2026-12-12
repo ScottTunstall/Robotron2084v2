@@ -40,7 +40,8 @@ public sealed class SpheroidEscapeTests
             var playField = CreateField(seed);
             var spheroid = playField.FieldEntities.Spheroids[0];
 
-            if (!StartEscape(playField, spheroid) || FollowRightwardEscape(playField, spheroid) is not { } escape) continue;
+            if (!StartEscape(playField, spheroid) || FollowRightwardEscape(playField, spheroid) is not { } escape)
+                continue;
 
             // The line sits between the last wrap beat that did not trigger the exit and
             // the one that did.
@@ -77,11 +78,14 @@ public sealed class SpheroidEscapeTests
         {
             spheroid.Update(OneTick(), playField);
 
-            if (spheroid.Position.X < startX) return null; // this seed escaped leftwards
+            if (spheroid.Position.X < startX)
+                return null; // this seed escaped leftwards
 
-            if (spheroid.IsDead()) return (lastWrapBeatX, spheroid.Position.X);
+            if (spheroid.IsDead())
+                return (lastWrapBeatX, spheroid.Position.X);
 
-            if (spheroid.AnimationFrameIndex < previousAnimationFrame) lastWrapBeatX = spheroid.Position.X;
+            if (spheroid.AnimationFrameIndex < previousAnimationFrame)
+                lastWrapBeatX = spheroid.Position.X;
 
             previousAnimationFrame = spheroid.AnimationFrameIndex;
         }
@@ -98,9 +102,11 @@ public sealed class SpheroidEscapeTests
     /// <returns>True when the spheroid is escaping.</returns>
     private static bool StartEscape(PlayField playField, Spheroid spheroid)
     {
-        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
-        for (var guard = 0; guard < 4000 && !spheroid.IsEscaping; guard++) spheroid.Update(OneTick(), playField);
+        for (var guard = 0; guard < 4000 && !spheroid.IsEscaping; guard++)
+            spheroid.Update(OneTick(), playField);
 
         return spheroid.IsEscaping;
     }

@@ -145,7 +145,8 @@ public sealed class SpriteTestState : IClosableGameState
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
 
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Start(palette);
     }
 
     /// <summary>The place in the list of the sprite showing, counting from 0.</summary>
@@ -172,13 +173,15 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Update(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
         if (IsAnyControlTouched(now))
@@ -191,12 +194,17 @@ public sealed class SpriteTestState : IClosableGameState
             _idleTicks++;
         }
 
-        if (WasPressed(now, Keys.Enter, Buttons.RightShoulder)) MoveTo(Index + 1);
-        else if (WasPressed(now, Keys.Back, Buttons.LeftShoulder)) MoveTo(Index - 1);
-        else if (WasPressed(now, Keys.PageDown, Buttons.RightTrigger)) MoveTo(Index + PageStep);
-        else if (WasPressed(now, Keys.PageUp, Buttons.LeftTrigger)) MoveTo(Index - PageStep);
+        if (WasPressed(now, Keys.Enter, Buttons.RightShoulder))
+            MoveTo(Index + 1);
+        else if (WasPressed(now, Keys.Back, Buttons.LeftShoulder))
+            MoveTo(Index - 1);
+        else if (WasPressed(now, Keys.PageDown, Buttons.RightTrigger))
+            MoveTo(Index + PageStep);
+        else if (WasPressed(now, Keys.PageUp, Buttons.LeftTrigger))
+            MoveTo(Index - PageStep);
 
-        if (_walkOnRun is null && _idleTicks >= IdleTicksBeforeWalkOn) StartWalkOn();
+        if (_walkOnRun is null && _idleTicks >= IdleTicksBeforeWalkOn)
+            StartWalkOn();
 
         if (_walkOnRun is { } walkOnRun)
             TickWalkOn(walkOnRun);
@@ -222,10 +230,14 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Adds what one control is holding to the sideways and up-and-down totals.</summary>
     private static void AddHeld(bool isLeft, bool isRight, bool isUp, bool isDown, ref int x, ref int y)
     {
-        if (isLeft) x--;
-        if (isRight) x++;
-        if (isUp) y--;
-        if (isDown) y++;
+        if (isLeft)
+            x--;
+        if (isRight)
+            x++;
+        if (isUp)
+            y--;
+        if (isDown)
+            y++;
     }
 
     /// <summary>Gets the name of a way, in characters the small font has.</summary>
@@ -248,16 +260,19 @@ public sealed class SpriteTestState : IClosableGameState
     /// <param name="now">This tick's input.</param>
     private static bool IsAnyControlTouched(InputSnapshot now)
     {
-        if (now.KeyboardState.GetPressedKeyCount() > 0) return true;
+        if (now.KeyboardState.GetPressedKeyCount() > 0)
+            return true;
 
         foreach (var pad in new[] { now.PlayerOneGamePadState, now.PlayerTwoGamePadState })
         {
-            if (!pad.IsConnected) continue;
+            if (!pad.IsConnected)
+                continue;
 
             var isButtonDown = pad.Buttons != new GamePadButtons() || pad.DPad != new GamePadDPad();
             var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero || GamePadSticks.Read(pad, true) != IntVector2.Zero;
             var isTriggerPulled = pad.Triggers.Left > TriggerTouchedAt || pad.Triggers.Right > TriggerTouchedAt;
-            if (isButtonDown || isStickPushed || isTriggerPulled) return true;
+            if (isButtonDown || isStickPushed || isTriggerPulled)
+                return true;
         }
 
         return false;
@@ -329,7 +344,8 @@ public sealed class SpriteTestState : IClosableGameState
     {
         var texture = _animator.GetCurrentAnimationFrameTexture();
         var bounds = GetHomeBounds();
-        if (_walkOnRun is { } walkOnRun) bounds = bounds with { X = walkOnRun.X, Y = bounds.Y - walkOnRun.Rise };
+        if (_walkOnRun is { } walkOnRun)
+            bounds = bounds with { X = walkOnRun.X, Y = bounds.Y - walkOnRun.Rise };
 
         var blitterDraw = _textureSet.BlitterDraw;
         switch (entry.DrawStyle)
@@ -357,10 +373,12 @@ public sealed class SpriteTestState : IClosableGameState
     private string GetDetails(SpriteTestEntry entry)
     {
         var frame = $"FRAME {_animator.FrameIndex + 1} OF {_animator.FrameCount}";
-        if (!entry.IsSteerable) return frame;
+        if (!entry.IsSteerable)
+            return frame;
 
         var way = "NONE";
-        if (_heldDirection is { } held) way = GetWayName(held);
+        if (_heldDirection is { } held)
+            way = GetWayName(held);
 
         return $"{way}   {frame}";
     }
@@ -377,7 +395,8 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Puts the page's own palette indices back on their usual values.</summary>
     private void RestorePalette()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
         foreach (var paletteIndex in OwnedPaletteIndices)
             palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
@@ -390,7 +409,8 @@ public sealed class SpriteTestState : IClosableGameState
     private void StartWalkOn()
     {
         _idleTicks = 0;
-        if (_entries[Index].WalkOn is not { } walkOn) return;
+        if (_entries[Index].WalkOn is not { } walkOn)
+            return;
 
         _animator = new SpriteTestAnimator(_entries[Index], _random);
         _walkOnRun = new SpriteTestWalkOnRun(walkOn, ScreenSize.Width, _animator);
@@ -403,7 +423,8 @@ public sealed class SpriteTestState : IClosableGameState
         _heldDirection = Direction8.Left;
         _animator.Tick(_heldDirection);
         walkOnRun.Tick(_animator);
-        if (walkOnRun.X > GetHomeBounds().X) return;
+        if (walkOnRun.X > GetHomeBounds().X)
+            return;
 
         // It has arrived. It stands in its place, and the wait for the next walk starts again.
         _walkOnRun = null;

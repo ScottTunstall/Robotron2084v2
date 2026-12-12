@@ -39,7 +39,8 @@ public sealed class SpriteMask
     public static SpriteMask CreateFromPixels(int width, int height, IEnumerable<(int X, int Y)> opaquePixels)
     {
         var isOpaque = new bool[width * height];
-        foreach (var (x, y) in opaquePixels) isOpaque[(y * width) + x] = true;
+        foreach (var (x, y) in opaquePixels)
+            isOpaque[(y * width) + x] = true;
 
         return new SpriteMask(width, height, isOpaque);
     }
@@ -52,7 +53,8 @@ public sealed class SpriteMask
         texture.GetData(pixels);
 
         var isOpaque = new bool[pixels.Length];
-        for (var pixel = 0; pixel < pixels.Length; pixel++) isOpaque[pixel] = pixels[pixel].A != 0;
+        for (var pixel = 0; pixel < pixels.Length; pixel++)
+            isOpaque[pixel] = pixels[pixel].A != 0;
 
         return new SpriteMask(texture.Width, texture.Height, isOpaque);
     }
@@ -75,7 +77,8 @@ public sealed class SpriteMask
     public static bool Overlaps(SpriteMask firstSpriteMask, Rectangle firstDrawnBounds, SpriteMask secondSpriteMask, Rectangle secondDrawnBounds)
     {
         var (left, top, right, bottom) = GetSharedScreenEdges(firstDrawnBounds, secondDrawnBounds);
-        if (left >= right || top >= bottom) return false;
+        if (left >= right || top >= bottom)
+            return false;
 
         var cell = firstDrawnBounds.Width / firstSpriteMask.Width;
         for (var y = top; y < bottom; y++)

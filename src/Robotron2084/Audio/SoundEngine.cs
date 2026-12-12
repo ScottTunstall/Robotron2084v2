@@ -76,7 +76,8 @@ public sealed class SoundEngine
     /// <param name="pan">Where the sound is heard: -1 is wholly left, 0 the middle, 1 wholly right.</param>
     public void Play(SoundSequence sequence, float pan)
     {
-        if (sequence.Priority <= CurrentPriority) return;
+        if (sequence.Priority <= CurrentPriority)
+            return;
 
         _holdTicksLeft = 0;
         CurrentPriority = sequence.Priority;
@@ -117,9 +118,11 @@ public sealed class SoundEngine
         _audioSink.Tick();
         AdvanceVoiceHold();
 
-        if (_entries.Length == 0) return;
+        if (_entries.Length == 0)
+            return;
 
-        if (_ticksLeftInSend > 0 && --_ticksLeftInSend > 0) return;
+        if (_ticksLeftInSend > 0 && --_ticksLeftInSend > 0)
+            return;
 
         if (--_repetitionsLeft > 0)
         {
@@ -134,13 +137,15 @@ public sealed class SoundEngine
     /// <summary>Counts a held voice down, freeing it once the sound has played itself out.</summary>
     private void AdvanceVoiceHold()
     {
-        if (_holdTicksLeft > 0 && --_holdTicksLeft == 0) CurrentPriority = 0;
+        if (_holdTicksLeft > 0 && --_holdTicksLeft == 0)
+            CurrentPriority = 0;
     }
 
     /// <summary>Frees the voice: the table has ended (<c>STA SNDPRI</c> with the zero repeat count).</summary>
     private void EndSequence()
     {
-        if (_holdTicksLeft == 0) CurrentPriority = 0;
+        if (_holdTicksLeft == 0)
+            CurrentPriority = 0;
 
         _entries = [];
         _entryIndex = -1;

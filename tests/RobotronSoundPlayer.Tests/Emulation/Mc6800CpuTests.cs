@@ -17,7 +17,8 @@ public class Mc6800CpuTests
         mc6800Cpu.Reset();
 
         var cycles = 0;
-        for (var step = 0; step < 7; step++) cycles += mc6800Cpu.Step();
+        for (var step = 0; step < 7; step++)
+            cycles += mc6800Cpu.Step();
 
         Assert.Equal(0, mc6800Cpu.B);
         Assert.Equal(2 + 3 * (2 + 4), cycles);
@@ -187,6 +188,7 @@ public class Mc6800CpuTests
 
     private static void StepTimes(Mc6800Cpu mc6800Cpu, int steps)
     {
-        for (var i = 0; i < steps; i++) mc6800Cpu.Step();
+        for (var i = 0; i < steps; i++)
+            mc6800Cpu.Step();
     }
 }

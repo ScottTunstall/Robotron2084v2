@@ -148,9 +148,11 @@ public sealed class TunnelEffect
     /// </summary>
     public void Draw(SpriteBatch spriteBatch, TextureSet textureSet)
     {
-        foreach (var ring in _rings) DrawRing(spriteBatch, textureSet, ring);
+        foreach (var ring in _rings)
+            DrawRing(spriteBatch, textureSet, ring);
 
-        foreach (var ring in _blackRings) DrawRing(spriteBatch, textureSet, ring);
+        foreach (var ring in _blackRings)
+            DrawRing(spriteBatch, textureSet, ring);
     }
 
     /// <summary>
@@ -161,12 +163,14 @@ public sealed class TunnelEffect
     /// </summary>
     public void Update()
     {
-        if (IsFinished) return;
+        if (IsFinished)
+            return;
 
         // One task pass per PassClockUnits — the clock-unit accumulator §52/§65 use for every ROM
         // delay, so the pace is the ROM's unit rather than a rounded frame count.
         _clockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_clockUnits < PassClockUnits) return;
+        if (_clockUnits < PassClockUnits)
+            return;
 
         _clockUnits -= PassClockUnits;
 
@@ -227,7 +231,8 @@ public sealed class TunnelEffect
     /// </summary>
     internal (int Left, int Top, int Right, int Bottom) GetOutermostRing()
     {
-        if (_rings.Count == 0) return (_leftColumn, _topRow, _rightColumn, _bottomRow);
+        if (_rings.Count == 0)
+            return (_leftColumn, _topRow, _rightColumn, _bottomRow);
 
         var outermost = _rings[^1];
         return (outermost.Left, outermost.Top, outermost.Right, outermost.Bottom);
@@ -259,13 +264,15 @@ public sealed class TunnelEffect
     {
         // 5731 draws the ring from the CURRENT corners and pair — so record it before stepping.
         var ringsToRecordIn = _rings;
-        if (_packedColourPair == 0) ringsToRecordIn = _blackRings;
+        if (_packedColourPair == 0)
+            ringsToRecordIn = _blackRings;
 
         ringsToRecordIn.Add(new TunnelRing(_leftColumn, _topRow, _rightColumn, _bottomRow, _packedColourPair));
         RingsDrawn++;
 
         // 5734: `TSTA / BEQ $5751` — a black pass does not touch the colours.
-        if (_packedColourPair != 0) _packedColourPair = NextPair(_packedColourPair);
+        if (_packedColourPair != 0)
+            _packedColourPair = NextPair(_packedColourPair);
 
         // 5751/5754: `CMPX #$0616 / BEQ $5764` — the top-left has reached the middle.
         if (_leftColumn == EndLeftColumn && _topRow == EndTopRow)
@@ -300,7 +307,8 @@ public sealed class TunnelEffect
     private void DrawHorizontalLine(
         SpriteBatch spriteBatch, TextureSet textureSet, int left, int right, int row, Color colour, bool isInset)
     {
-        if (row < 0 || row > 255) return;
+        if (row < 0 || row > 255)
+            return;
 
         var firstColumn = left;
         var lastColumn = right;
@@ -310,7 +318,8 @@ public sealed class TunnelEffect
             lastColumn = right - 1;
         }
 
-        if (lastColumn < firstColumn) return;
+        if (lastColumn < firstColumn)
+            return;
 
         var x = ToPixelX(firstColumn * 2);
         var width = ToPixelX((lastColumn * 2) + 2) - x;
@@ -334,7 +343,8 @@ public sealed class TunnelEffect
 
         // $5A29: `SUBB $C8 / RORB / BCC / DEC $C9` — if the height is ODD, pull the bottom up
         // by one so the two-row bands at top and bottom sit inside the ring.
-        if (((bottom - top) & 1) != 0) bottom--;
+        if (((bottom - top) & 1) != 0)
+            bottom--;
 
         // The top edge: row `top` in colour 0 across the whole ring, then row `top+1` in colour 1
         // — but through $5AAA, which moves the blit one column right and makes it one column
@@ -364,7 +374,8 @@ public sealed class TunnelEffect
     private void DrawVerticalEdge(
         SpriteBatch spriteBatch, TextureSet textureSet, int column, int topRow, int bottomRow, Color first, Color second)
     {
-        if (column < 0 || column > 151 || bottomRow < topRow) return;
+        if (column < 0 || column > 151 || bottomRow < topRow)
+            return;
 
         var y = GetRowY(topRow);
         var height = Math.Max(1, GetRowY(bottomRow + 1) - y);

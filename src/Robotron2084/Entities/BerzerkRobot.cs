@@ -158,7 +158,8 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <param name="spriteBatch">What the robot is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Colour);
     }
@@ -180,7 +181,8 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <returns>The animation frame that is showing.</returns>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        if (!_hasMoved) return _textureSet.BerzerkRobotIdleAnimationFrameTextures[_animationStep % _textureSet.BerzerkRobotIdleAnimationFrameTextures.Length];
+        if (!_hasMoved)
+            return _textureSet.BerzerkRobotIdleAnimationFrameTextures[_animationStep % _textureSet.BerzerkRobotIdleAnimationFrameTextures.Length];
 
         var frames = GetWalkFrames(_textureSet, WalkSequence);
         return frames[GetWalkFrameIndex(WalkSequence, _animationStep)];
@@ -203,7 +205,8 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <summary>Kills the robot at once, with no flash and no death animation.</summary>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.BerzerkRobot));
@@ -215,9 +218,11 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     public void Update(GameTime gameTime, PlayField playField)
     {
         SteppedThisUpdate = false;
-        if (!this.IsAlive() || playField.RobotsFrozen()) return;
+        if (!this.IsAlive() || playField.RobotsFrozen())
+            return;
 
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -311,9 +316,11 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <remarks>Port only: the BerzerkRobot meets an electrode as a grunt does.</remarks>
     internal BerzerkRobotHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (!this.IsAlive()) return null;
+        if (!this.IsAlive())
+            return null;
 
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+            return null;
 
         return new BerzerkRobotHitElectrodeResult(this, electrode);
     }
@@ -328,9 +335,11 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
-        if (!_hasMoved) _animationStep++;
+        if (!_hasMoved)
+            _animationStep++;
 
-        if (--_stepBeatsRemaining > 0) return;
+        if (--_stepBeatsRemaining > 0)
+            return;
 
         _stepBeatsRemaining = StepIntervalBeats;
         Step(playField);

@@ -243,7 +243,8 @@ public sealed class AttractObjectMachine
     {
         foreach (var movieObject in _objects)
         {
-            if (movieObject.IsDead) continue;
+            if (movieObject.IsDead)
+                continue;
 
             if (movieObject.IsLaser)
             {

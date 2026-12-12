@@ -74,7 +74,8 @@ public sealed class TransporterSound
     /// <param name="soundEngine">The sound sequencer, which passes the send straight to the board.</param>
     public void Tick(SoundEngine soundEngine)
     {
-        if (!IsRunning() || --_ticksUntilNextSend > 0) return;
+        if (!IsRunning() || --_ticksUntilNextSend > 0)
+            return;
 
         if (_closeSendsLeft > 0)
         {
@@ -91,7 +92,8 @@ public sealed class TransporterSound
         soundEngine.SendDirect(WarpInSoundNumber, 0f);
         _closeSendsLeft--;
         _ticksUntilNextSend = 1;
-        if (_closeSendsLeft == 0) SendSpaced(soundEngine);
+        if (_closeSendsLeft == 0)
+            SendSpaced(soundEngine);
     }
 
     /// <summary>One of the sends two vblanks apart.</summary>

@@ -83,7 +83,8 @@ public sealed class Pia6821
         var hasChanged = _isCb1High != isHigh;
         _isCb1High = isHigh;
         var firesOnRise = (_controlB & RisingEdgeBit) != 0;
-        if (hasChanged && isHigh == firesOnRise) _controlB |= FirstInterruptFlag;
+        if (hasChanged && isHigh == firesOnRise)
+            _controlB |= FirstInterruptFlag;
     }
 
     /// <summary>Sets what the outside world presents on port B's pins.</summary>
@@ -134,7 +135,8 @@ public sealed class Pia6821
     /// <summary>Reads port A's data (clearing its interrupt flags) or its direction register.</summary>
     private byte ReadPortA()
     {
-        if ((_controlA & DataSelectBit) == 0) return _directionA;
+        if ((_controlA & DataSelectBit) == 0)
+            return _directionA;
 
         _controlA = (byte)(_controlA & ~InterruptFlags);
         return PortAPins;
@@ -143,7 +145,8 @@ public sealed class Pia6821
     /// <summary>Reads port B's data (clearing its interrupt flags, which lets the interrupt go) or its direction register.</summary>
     private byte ReadPortB()
     {
-        if ((_controlB & DataSelectBit) == 0) return _directionB;
+        if ((_controlB & DataSelectBit) == 0)
+            return _directionB;
 
         _controlB = (byte)(_controlB & ~InterruptFlags);
         return (byte)((_inputB & ~_directionB) | (_outputB & _directionB));

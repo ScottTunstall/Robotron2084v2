@@ -37,7 +37,8 @@ public sealed class GorfTests
         var gorf = new Gorf(TestEntityParams.Create(new ScriptedRandom(0, 0, 0, 0, 0)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(10));
         playField.FieldEntities.Gorfs.Add(gorf);
 
-        for (var tick = 0; tick < 3000 && playField.FieldEntities.Grunts.Count == 0; tick++) playField.Update(OneTickGameTime);
+        for (var tick = 0; tick < 3000 && playField.FieldEntities.Grunts.Count == 0; tick++)
+            playField.Update(OneTickGameTime);
 
         var dropped = playField.FieldEntities.Grunts[0];
         Assert.True(dropped.IsFalling());
@@ -46,7 +47,8 @@ public sealed class GorfTests
         var startY = dropped.Position.Y;
 
         var guard = 0;
-        while (dropped.IsFalling() && guard++ < 200) playField.Update(OneTickGameTime);
+        while (dropped.IsFalling() && guard++ < 200)
+            playField.Update(OneTickGameTime);
 
         Assert.False(dropped.IsFalling());
         Assert.True(dropped.Position.Y >= startY);
@@ -59,7 +61,8 @@ public sealed class GorfTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), new IntVector2(300, 100), 1);
         grunt.BeginFall(100 + 40);
 
-        for (var tick = 0; tick < 4; tick++) grunt.Update(OneTickGameTime, playField);
+        for (var tick = 0; tick < 4; tick++)
+            grunt.Update(OneTickGameTime, playField);
 
         Assert.True(grunt.IsFalling());
         Assert.Equal(300, grunt.Position.X);
@@ -76,7 +79,8 @@ public sealed class GorfTests
         playField.FieldEntities.Gorfs.Add(gorf);
         Assert.Empty(lines); // not before it appears
 
-        for (var tick = 0; tick < 200; tick++) playField.Update(OneTickGameTime);
+        for (var tick = 0; tick < 200; tick++)
+            playField.Update(OneTickGameTime);
 
         Assert.Equal([GorfLine.GorfianDoom], lines);
     }
@@ -89,7 +93,8 @@ public sealed class GorfTests
         playField.SetGorfLineSayer(lines.Add);
         playField.FieldEntities.Gorfs.Add(CreateRandomGorf(playField, 4));
 
-        for (var tick = 0; tick < 200; tick++) playField.Update(OneTickGameTime);
+        for (var tick = 0; tick < 200; tick++)
+            playField.Update(OneTickGameTime);
 
         Assert.Empty(lines);
     }
@@ -143,7 +148,8 @@ public sealed class GorfTests
             var up = GorfPath.GetHopHeight(step, hopSteps, height);
             Assert.InRange(up, 0, height);
             Assert.Equal(up, GorfPath.GetHopHeight(hopSteps - step, hopSteps, height));
-            if (step > 0 && step <= hopSteps / 2) Assert.True(up >= GorfPath.GetHopHeight(step - 1, hopSteps, height));
+            if (step > 0 && step <= hopSteps / 2)
+                Assert.True(up >= GorfPath.GetHopHeight(step - 1, hopSteps, height));
         }
     }
 
@@ -266,11 +272,13 @@ public sealed class GorfTests
         var ticksPerFrame = ArcadeClock.ToPortTicksRoundedUp(GorfTuning.AnimationIntervalArcadeFrames);
         Assert.Equal(0, gorf.AnimationFrameIndex);
 
-        for (var tick = 0; tick < ticksPerFrame; tick++) gorf.Update(OneTickGameTime, playField);
+        for (var tick = 0; tick < ticksPerFrame; tick++)
+            gorf.Update(OneTickGameTime, playField);
 
         Assert.Equal(1, gorf.AnimationFrameIndex);
 
-        for (var tick = 0; tick < ticksPerFrame; tick++) gorf.Update(OneTickGameTime, playField);
+        for (var tick = 0; tick < ticksPerFrame; tick++)
+            gorf.Update(OneTickGameTime, playField);
 
         Assert.Equal(0, gorf.AnimationFrameIndex);
     }
@@ -321,7 +329,8 @@ public sealed class GorfTests
     private static PlayField CreateFieldInPlay(WaveParams? waveParams = null)
     {
         var playField = new PlayFieldBuilder().WithParameters(waveParams ?? new WaveParams(1)).WithSeed(5).Build();
-        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++) playField.Update(OneTickGameTime);
+        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++)
+            playField.Update(OneTickGameTime);
 
         return playField;
     }
@@ -351,7 +360,8 @@ public sealed class GorfTests
         var playField = CreateFieldInPlay(waveParams);
         foreach (var grunt in
                  playField.FieldEntities.Grunts
-                     .ToList()) grunt.Kill(); // the wave's own grunts: only the ones Gorf drops are counted
+                     .ToList())
+            grunt.Kill(); // the wave's own grunts: only the ones Gorf drops are counted
 
         var gorf = new Gorf(TestEntityParams.Create(new ScriptedRandom(randomNumbers)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(maxDropsX2, gruntDropCount));
         playField.FieldEntities.Gorfs.Add(gorf);

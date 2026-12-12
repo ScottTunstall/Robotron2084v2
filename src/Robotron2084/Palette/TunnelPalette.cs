@@ -214,10 +214,13 @@ public sealed class TunnelPalette
     {
         _windowStartIndex += SlidePerPass;
         var ramp = Ramps[RampIndex];
-        while (_windowStartIndex >= ramp.Count) _windowStartIndex -= ramp.Count;
+        while (_windowStartIndex >= ramp.Count)
+            _windowStartIndex -= ramp.Count;
 
-        if (BlackOffset == 0) BlackOffset = 4;
-        else BlackOffset--;
+        if (BlackOffset == 0)
+            BlackOffset = 4;
+        else
+            BlackOffset--;
     }
 
     /// <summary>
@@ -248,10 +251,12 @@ public sealed class TunnelPalette
         {
             gamePalette.SetPaletteIndexValue(FirstPaletteIndex + paletteIndex, ramp[index]);
             index++;
-            if (index >= ramp.Count) index = 0; // the end of the ramp wraps round to its start
+            if (index >= ramp.Count)
+                index = 0; // the end of the ramp wraps round to its start
         }
 
-        foreach (var offset in BlackPaletteIndices) gamePalette.SetPaletteIndexValue(FirstPaletteIndex + offset + BlackOffset, 0x00);
+        foreach (var offset in BlackPaletteIndices)
+            gamePalette.SetPaletteIndexValue(FirstPaletteIndex + offset + BlackOffset, 0x00);
     }
 
     /// <summary>Picks a ramp at random, and a random place in it for the window to start.</summary>

@@ -127,7 +127,8 @@ public sealed class ProtectedPlayerTests
     {
         RobotKind[] spared = [RobotKind.Hulk, RobotKind.Spark, RobotKind.TankShell, RobotKind.CruiseMissile];
 
-        foreach (var robot in RobotKinds.All) Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingProtectedPlayer);
+        foreach (var robot in RobotKinds.All)
+            Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingProtectedPlayer);
     }
 
     [Fact]
@@ -181,7 +182,8 @@ public sealed class ProtectedPlayerTests
 
         Assert.Equal(ArcadeClock.PortTicksPerSecond / 15, blinkTicks);
         Assert.Equal(blinkTicks * 3 / 2, hidden.Count(isHidden => isHidden));
-        for (var tick = blinkTicks; tick < hidden.Count; tick++) Assert.Equal(hidden[tick - blinkTicks], hidden[tick]);
+        for (var tick = blinkTicks; tick < hidden.Count; tick++)
+            Assert.Equal(hidden[tick - blinkTicks], hidden[tick]);
     }
 
     [Fact]
@@ -196,7 +198,8 @@ public sealed class ProtectedPlayerTests
         {
             Assert.DoesNotContain(playField.Player, playField.GetPlayersThatCanBeHurt());
             playField.Update(TickGameTime);
-            if (playField.Player.IsHiddenByBlink()) lastHiddenTick = tick;
+            if (playField.Player.IsHiddenByBlink())
+                lastHiddenTick = tick;
         }
 
         // It blinked right up to the end of the protection, and never once it was over.
@@ -255,6 +258,7 @@ public sealed class ProtectedPlayerTests
 
     private static void RunTicks(PlayField playField, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) playField.Update(TickGameTime);
+        for (var tick = 0; tick < ticks; tick++)
+            playField.Update(TickGameTime);
     }
 }

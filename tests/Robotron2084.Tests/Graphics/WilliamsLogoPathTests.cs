@@ -10,7 +10,8 @@ public sealed class WilliamsLogoPathTests
     public void ResetGoesBackToTheFirstW()
     {
         var williamsLogoPath = new WilliamsLogoPath();
-        for (var i = 0; i < 40; i++) williamsLogoPath.Step();
+        for (var i = 0; i < 40; i++)
+            williamsLogoPath.Step();
 
         williamsLogoPath.Reset();
 

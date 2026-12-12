@@ -130,7 +130,8 @@ public sealed class ArcadeFrameTimer
     {
         _clockUnits += ArcadeClock.UnitsPerPortTick;
         var intervalClockUnits = ArcadeClock.ToClockUnits(intervalArcadeFrames);
-        if (_clockUnits < intervalClockUnits) return false;
+        if (_clockUnits < intervalClockUnits)
+            return false;
 
         _clockUnits -= intervalClockUnits;
         return true;

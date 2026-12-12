@@ -60,7 +60,8 @@ public sealed class PlayerList : EntityList<Player>
     /// <returns>The nearest players, in list order. It is empty when the list is.</returns>
     public PlayerList GetNearestPlayers(IntVector2 from)
     {
-        if (Count == 0) return [];
+        if (Count == 0)
+            return [];
 
         var nearestDistance = this.Min(player => IntVector2.ComputeDistanceSquared(player.Position, from));
         return [.. this.Where(player => IntVector2.ComputeDistanceSquared(player.Position, from) == nearestDistance)];

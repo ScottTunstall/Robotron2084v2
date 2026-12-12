@@ -121,7 +121,8 @@ internal static class ScreamSound
             if (pitches[tone] != 0)
             {
                 boardOutput.Wait(CheckStartNextCycles);
-                if (pitches[tone] == StartNextAtPitch) StartNextTone(boardOutput, pitches, tone);
+                if (pitches[tone] == StartNextAtPitch)
+                    StartNextTone(boardOutput, pitches, tone);
 
                 boardOutput.Wait(FallCycles);
                 pitches[tone]--;
@@ -175,6 +176,7 @@ internal static class ScreamSound
     private static void StartNextTone(BoardOutput boardOutput, byte[] pitches, int tone)
     {
         boardOutput.Wait(StartNextCycles);
-        if (tone + 1 < Tones) pitches[tone + 1] = NextPitch;
+        if (tone + 1 < Tones)
+            pitches[tone + 1] = NextPitch;
     }
 }

@@ -191,9 +191,11 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <param name="spriteBatch">What the player is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (this.IsDead()) return;
+        if (this.IsDead())
+            return;
 
-        if (IsHiddenByBlink()) return;
+        if (IsHiddenByBlink())
+            return;
 
         // A dying Player is drawn as a shape filled with one colour.
         if (this.IsDying())
@@ -240,9 +242,11 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>Kills the player, when something deadly touches them. It does nothing if the player is already dying or dead.</summary>
     public void Kill()
     {
-        if (InvincibleForTesting) return; // The Player cannot be killed while InvincibleForTesting is on.
+        if (InvincibleForTesting)
+            return; // The Player cannot be killed while InvincibleForTesting is on.
 
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         StartDeath();
     }
@@ -258,7 +262,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// </remarks>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (this.IsDead()) return;
+        if (this.IsDead())
+            return;
 
         if (this.IsDying())
         {
@@ -268,7 +273,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
         }
 
         // The Player cannot move or fire until the start of the wave is over (ROM: RRG23.ASM PLAYRV).
-        if (!playField.IsLive()) return;
+        if (!playField.IsLive())
+            return;
 
         AdvanceInvincibility();
 
@@ -315,7 +321,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <returns>The meeting, or null when the player touches none.</returns>
     internal PlayerHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+            return null;
 
         return new PlayerHitElectrodeResult(electrode, this);
     }
@@ -364,7 +371,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     internal int GetDeathSolidPaletteIndex()
     {
         var isFading = _deathStage == PlayerDeathPhase.Fade;
-        if (isFading) return PlayerTuning.PlayerDeathFadePaletteIndex;
+        if (isFading)
+            return PlayerTuning.PlayerDeathFadePaletteIndex;
 
         return _deathFlashPaletteIndex;
     }
@@ -422,7 +430,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <remarks>Port only: a two-player simultaneous game brings a player back while the other plays on.</remarks>
     internal void Rejoin(IntVector2 position)
     {
-        if (!this.IsDead()) return;
+        if (!this.IsDead())
+            return;
 
         _position = position;
         LifeState = EntityLifeState.Alive;
@@ -439,7 +448,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>Starts the death animation, even when <see cref="InvincibleForTesting" /> is on.</summary>
     internal void StartDeathForTesting()
     {
-        if (this.IsAlive()) StartDeath();
+        if (this.IsAlive())
+            StartDeath();
     }
 
     /// <summary>
@@ -509,7 +519,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
             _ => PlayerTuning.PlayerDeathFadeArcadeFrames
         };
 
-        if (!_deathArcadeFrameTimer.Tick(intervalArcadeFrames)) return;
+        if (!_deathArcadeFrameTimer.Tick(intervalArcadeFrames))
+            return;
 
         switch (_deathStage)
         {
@@ -545,7 +556,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the countdown for the time the player cannot be hurt, and of its flicker.</summary>
     private void AdvanceInvincibility()
     {
-        if (_invincibilityTicksRemaining > 0) _invincibilityTicksRemaining--;
+        if (_invincibilityTicksRemaining > 0)
+            _invincibilityTicksRemaining--;
 
         _invincibilityFlickerTicks =
             (_invincibilityFlickerTicks + 1) % (PlayerTuning.InvincibilityFlickerVisibleTicks +
@@ -565,8 +577,10 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// </remarks>
     private void AdvanceWalkAnimation(IntVector2 move)
     {
-        if (move == IntVector2.Zero) return;
-        if (!_walkAnimationArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) return;
+        if (move == IntVector2.Zero)
+            return;
+        if (!_walkAnimationArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            return;
 
         var walkSequence = GetWalkSequence(FacingDirection);
         if (walkSequence != _walkSequence)
@@ -578,7 +592,8 @@ public sealed class Player : IEntity, IAnimationFrameSource
             return;
         }
 
-        if (_walkAnimationCountUp == 0) _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
+        if (_walkAnimationCountUp == 0)
+            _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
 
         _walkAnimationCountUp = (_walkAnimationCountUp + 1) % WalkAnimationIntervalArcadeFrames;
     }
@@ -614,17 +629,20 @@ public sealed class Player : IEntity, IAnimationFrameSource
     /// <param name="playField">The playfield, whose wall the player cannot go into.</param>
     private void MoveFromInput(IntVector2 move, PlayField playField)
     {
-        if (move == IntVector2.Zero) return;
+        if (move == IntVector2.Zero)
+            return;
 
         FacingDirection = Direction8Extensions.CreateFromDelta(move)!.Value;
 
         // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall is not made.
         var candidate = _position;
         var dx = move.X * PlayerTuning.PlayerSpeedX;
-        if (dx != 0) candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField.PlayfieldWall);
+        if (dx != 0)
+            candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField.PlayfieldWall);
 
         var dy = move.Y * PlayerTuning.PlayerSpeedY;
-        if (dy != 0) candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField.PlayfieldWall);
+        if (dy != 0)
+            candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField.PlayfieldWall);
 
         _position = candidate;
     }

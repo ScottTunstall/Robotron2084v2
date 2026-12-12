@@ -14,7 +14,8 @@ public sealed class PlayerKilledSpeech(GameSession gameSession) : IGameEventList
     /// <param name="gameEvent">What happened.</param>
     public void Handle(GameEvent gameEvent)
     {
-        if (gameEvent.Kind != GameEventKind.PlayerKilled) return;
+        if (gameEvent.Kind != GameEventKind.PlayerKilled)
+            return;
 
         gameSession.RobotTaunts.SayPlayerKilled(gameSession);
     }

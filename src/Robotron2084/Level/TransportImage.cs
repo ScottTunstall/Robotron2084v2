@@ -97,7 +97,8 @@ public sealed class TransportImage
     /// <param name="random">Where the sparkle's starting point comes from.</param>
     public void Step(Random random)
     {
-        if (IsFinished()) return;
+        if (IsFinished())
+            return;
 
         if (_nextStep == TransporterTuning.StepCount)
         {
@@ -126,7 +127,8 @@ public sealed class TransportImage
         var column = byteIndex / Height;
         var isLeftPixel = half == 0xF0;
         var x = (column * 2) + 1;
-        if (isLeftPixel) x = column * 2;
+        if (isLeftPixel)
+            x = column * 2;
 
         var y = byteIndex % Height;
         pixel = (y * Width) + x;
@@ -139,7 +141,8 @@ public sealed class TransportImage
     {
         foreach (var (byteIndex, half) in group)
         {
-            if (!TryGetPixelIndex(byteIndex, half, out var pixel)) return;
+            if (!TryGetPixelIndex(byteIndex, half, out var pixel))
+                return;
 
             _pixelStates[pixel] = PixelOff;
         }
@@ -151,9 +154,11 @@ public sealed class TransportImage
     {
         foreach (var (byteIndex, half) in group)
         {
-            if (!TryGetPixelIndex(byteIndex, half, out var pixel)) return;
+            if (!TryGetPixelIndex(byteIndex, half, out var pixel))
+                return;
 
-            if (_drawnInTemplate[pixel]) _pixelStates[pixel] = PixelOwnColour;
+            if (_drawnInTemplate[pixel])
+                _pixelStates[pixel] = PixelOwnColour;
         }
     }
 
@@ -165,14 +170,17 @@ public sealed class TransportImage
         var sparkle = _sparkleSetStart + random.Next(8);
         foreach (var (byteIndex, half) in group)
         {
-            if (!TryGetPixelIndex(byteIndex, half, out var pixel)) return;
+            if (!TryGetPixelIndex(byteIndex, half, out var pixel))
+                return;
 
-            if (!_drawnInTemplate[pixel]) continue;
+            if (!_drawnInTemplate[pixel])
+                continue;
 
             var colourPair = TransporterTuning.SparkleColours[sparkle++ % TransporterTuning.SparkleColours.Count];
             var isLeftPixel = half == 0xF0;
             _pixelStates[pixel] = colourPair & 0x0F;
-            if (isLeftPixel) _pixelStates[pixel] = colourPair >> 4;
+            if (isLeftPixel)
+                _pixelStates[pixel] = colourPair >> 4;
         }
     }
 }

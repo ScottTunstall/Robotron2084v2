@@ -38,7 +38,8 @@ public sealed class SpriteTestWalkOnRun
     {
         if (_walkOn.StepIntervalClockUnits is not { } stepIntervalClockUnits)
         {
-            if (animator.FrameChangeCount == _frameChangesSeen) return;
+            if (animator.FrameChangeCount == _frameChangesSeen)
+                return;
 
             _frameChangesSeen = animator.FrameChangeCount;
             TakeStep(animator.FrameIndex);

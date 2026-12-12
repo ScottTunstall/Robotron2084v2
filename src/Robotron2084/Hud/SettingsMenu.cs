@@ -199,7 +199,8 @@ public sealed class SettingsMenu
     /// <summary>The hint beside an action row once it has been set to YES.</summary>
     public string GetActionHint(SettingsRow row)
     {
-        if (IsArmed(row)) return "PRESS ENTER";
+        if (IsArmed(row))
+            return "PRESS ENTER";
 
         return string.Empty;
     }
@@ -258,7 +259,8 @@ public sealed class SettingsMenu
     public void MoveTo(SettingsRow row)
     {
         var line = Array.IndexOf(_rows, row);
-        if (line < 0) throw new ArgumentException($"The row {row} is not on the page {Page}.", nameof(row));
+        if (line < 0)
+            throw new ArgumentException($"The row {row} is not on the page {Page}.", nameof(row));
 
         Line = line;
     }
@@ -291,9 +293,11 @@ public sealed class SettingsMenu
     private SettingsAction Activate(GameSettings gameSettings)
     {
         var row = GetRow(Line);
-        if (!_armedRows.Remove(row)) return SettingsAction.None;
+        if (!_armedRows.Remove(row))
+            return SettingsAction.None;
 
-        if (row == SettingsRow.HighScoreReset) return SettingsAction.ResetHighScores;
+        if (row == SettingsRow.HighScoreReset)
+            return SettingsAction.ResetHighScores;
 
         gameSettings.ResetToFactory();
         return SettingsAction.RestoreFactorySettings;
@@ -308,7 +312,8 @@ public sealed class SettingsMenu
         var row = GetRow(Line);
         var valueBefore = GetValue(gameSettings, row);
         Change(gameSettings, 1);
-        if (GetValue(gameSettings, row) == valueBefore) StepToLowest(gameSettings, row);
+        if (GetValue(gameSettings, row) == valueBefore)
+            StepToLowest(gameSettings, row);
 
         return SettingsAction.SettingChanged;
     }
@@ -357,8 +362,10 @@ public sealed class SettingsMenu
 
     private void SetArmed(SettingsRow row, bool isArmed)
     {
-        if (isArmed) _armedRows.Add(row);
-        else _armedRows.Remove(row);
+        if (isArmed)
+            _armedRows.Add(row);
+        else
+            _armedRows.Remove(row);
     }
 
     /// <summary>Steps the highlighted row down until it stops changing.</summary>

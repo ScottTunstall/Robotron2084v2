@@ -71,13 +71,15 @@ internal static class GruntChaseStep
         var rowsBelowPlayer = GetQuotientRoundedDown(position.Y - playerPosition.Y, RowPixels);
 
         var dx = StepXPixels;
-        if (columnsRightOfPlayer > 0) dx = -StepXPixels;
+        if (columnsRightOfPlayer > 0)
+            dx = -StepXPixels;
 
         var dy = 0;
         if (rowsBelowPlayer > 0)
         {
             var isFarBelowPlayer = rowsBelowPlayer > StayPutGapRows;
-            if (isFarBelowPlayer) dy = -StepYPixels;
+            if (isFarBelowPlayer)
+                dy = -StepYPixels;
         }
         else if (rowsBelowPlayer != -StayPutGapRows)
         {
@@ -85,10 +87,12 @@ internal static class GruntChaseStep
         }
 
         var y = position.Y + dy;
-        if (dy != 0 && y >= playfieldBounds.Y && y + size.Height <= playfieldBounds.Bottom) position = position with { Y = y };
+        if (dy != 0 && y >= playfieldBounds.Y && y + size.Height <= playfieldBounds.Bottom)
+            position = position with { Y = y };
 
         var x = position.X + dx;
-        if (x >= playfieldBounds.X && x + size.Width <= playfieldBounds.Right) position = position with { X = x };
+        if (x >= playfieldBounds.X && x + size.Width <= playfieldBounds.Right)
+            position = position with { X = x };
 
         return position;
     }

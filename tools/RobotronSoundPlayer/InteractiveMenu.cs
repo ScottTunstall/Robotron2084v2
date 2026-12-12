@@ -15,7 +15,8 @@ internal static class InteractiveMenu
             Console.WriteLine();
             Console.Write("Play which? (a name, a number from the list, $00-$3F, 'list', or 'q' to quit): ");
             var answer = Console.ReadLine()?.Trim();
-            if (answer is null || IsQuit(answer)) return;
+            if (answer is null || IsQuit(answer))
+                return;
 
             Answer(answer, soundCatalog, soundPlayback, seconds);
         }
@@ -28,7 +29,8 @@ internal static class InteractiveMenu
     /// <param name="seconds">How long to play, or null to stop when it goes quiet.</param>
     private static void Answer(string answer, SoundCatalog soundCatalog, SoundPlayback soundPlayback, double? seconds)
     {
-        if (answer.Length == 0) return;
+        if (answer.Length == 0)
+            return;
 
         if (answer.Equals("list", StringComparison.OrdinalIgnoreCase))
         {

@@ -140,15 +140,18 @@ public sealed class StripEffect : IEntity
         // How fast an appear closes up. The diagonal routine closes it twice as fast as the other two routines.
         var stripEngine = GetEngine();
         _appearSizerStep = StripEffectTuning.SlowAppearSizerStep;
-        if (stripEngine == StripEngine.Diagonal) _appearSizerStep = StripEffectTuning.SizerStep;
+        if (stripEngine == StripEngine.Diagonal)
+            _appearSizerStep = StripEffectTuning.SizerStep;
 
         _smallestAppearSpacing = StripEffectTuning.SmallestAppearSpacing;
         var closesUpFully = isClosedUpAtTheEnd || stripEngine == StripEngine.Horizontal;
-        if (closesUpFully) _smallestAppearSpacing = StripEffectTuning.SmallestClosedAppearSpacing;
+        if (closesUpFully)
+            _smallestAppearSpacing = StripEffectTuning.SmallestClosedAppearSpacing;
 
         // The gap between the strips starts small for an explosion, which then spreads out. It starts large for an appear, which then closes up.
         _spacingAccumulator = StripEffectTuning.AppearStartSizer;
-        if (kind == StripEffectKind.Explode) _spacingAccumulator = StripEffectTuning.ExplosionStartSizer;
+        if (kind == StripEffectKind.Explode)
+            _spacingAccumulator = StripEffectTuning.ExplosionStartSizer;
 
         _arcadeFramesRemaining = StripEffectTuning.ExplosionFrames;
     }
@@ -272,7 +275,8 @@ public sealed class StripEffect : IEntity
     /// <param name="spriteBatch">What the strips are drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive() || !IsVisible()) return;
+        if (!this.IsAlive() || !IsVisible())
+            return;
 
         var animationFrameTexture = _getAnimationFrame();
 
@@ -316,9 +320,11 @@ public sealed class StripEffect : IEntity
     /// <param name="playField">Not used.</param>
     public void Update(GameTime gameTime, PlayField? playField = null)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (!_stepArcadeFrameTimer.Tick(StepIntervalArcadeFrames)) return;
+        if (!_stepArcadeFrameTimer.Tick(StepIntervalArcadeFrames))
+            return;
 
         if (Kind == StripEffectKind.Explode)
         {
@@ -427,7 +433,8 @@ public sealed class StripEffect : IEntity
     /// </remarks>
     internal StripEngine GetEngine()
     {
-        if (Axis == StripFanAxis.Columns) return StripEngine.Horizontal;
+        if (Axis == StripFanAxis.Columns)
+            return StripEngine.Horizontal;
 
         return Slope == 0 ? StripEngine.Vertical : StripEngine.Diagonal;
     }
@@ -472,11 +479,13 @@ public sealed class StripEffect : IEntity
     {
         var fansByRows = Axis == StripFanAxis.Rows;
         var extent = spriteWidth;
-        if (fansByRows) extent = spriteRows;
+        if (fansByRows)
+            extent = spriteRows;
 
         var strips = new List<Strip>(extent);
         var spacing = _spacingAccumulator >> 8;
-        if (spacing < 1) spacing = 1;
+        if (spacing < 1)
+            spacing = 1;
 
         // The strips spread out from one chosen strip, or from the middle strip when none was chosen.
         var split = GetCentreStripIndex(extent);
@@ -486,7 +495,8 @@ public sealed class StripEffect : IEntity
 
         // Where the chosen strip is on the screen: its row, or its column when the sprite is cut into columns.
         var spriteStart = spriteLeft;
-        if (fansByRows) spriteStart = spriteTop;
+        if (fansByRows)
+            spriteStart = spriteTop;
 
         var centre = spriteStart + split;
 
@@ -495,7 +505,8 @@ public sealed class StripEffect : IEntity
 
         // Where the first strip goes. The arcade has a bug here, and it is kept: when the chosen strip is the very first strip, the half gap is left out.
         var half = spacing >> 1;
-        if (split == 0) half = 0;
+        if (split == 0)
+            half = 0;
 
         var fanBase = centre - (spacing * split) + half;
 
@@ -516,7 +527,8 @@ public sealed class StripEffect : IEntity
                 y = along;
             }
 
-            if (IsInside(x, y, spriteWidth, spriteRows)) strips.Add(new Strip(i, x, y));
+            if (IsInside(x, y, spriteWidth, spriteRows))
+                strips.Add(new Strip(i, x, y));
         }
 
         return strips;
@@ -582,6 +594,7 @@ public sealed class StripEffect : IEntity
 
         _spacingAccumulator = next;
         _hasAppearBeenDrawn = true;
-        if (_getFollowedBounds is not null) _bounds = _getFollowedBounds();
+        if (_getFollowedBounds is not null)
+            _bounds = _getFollowedBounds();
     }
 }

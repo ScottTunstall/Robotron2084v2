@@ -86,7 +86,8 @@ public sealed class WaveParamsGenerator
     private static CustomWaveTableRow[]? LoadTable(string? path)
     {
         path ??= Path.Combine(AppContext.BaseDirectory, "Content", "CustomWaveTable.csv");
-        if (!File.Exists(path)) return null;
+        if (!File.Exists(path))
+            return null;
 
         try
         {
@@ -94,12 +95,15 @@ public sealed class WaveParamsGenerator
             foreach (var rawLine in File.ReadAllLines(path))
             {
                 if (!TryParseRow(rawLine.Trim(),
-                        out var customWaveTableRow)) return null; // malformed data row -> treat the whole table as unusable
+                        out var customWaveTableRow))
+                    return null; // malformed data row -> treat the whole table as unusable
 
-                if (customWaveTableRow is not null) rows.Add(customWaveTableRow);
+                if (customWaveTableRow is not null)
+                    rows.Add(customWaveTableRow);
             }
 
-            if (rows.Count == 0) return null;
+            if (rows.Count == 0)
+                return null;
 
             return rows.ToArray();
         }
@@ -125,7 +129,8 @@ public sealed class WaveParamsGenerator
             if (!int.TryParse(fields[i + 1], out counts[i]))
                 return false;
 
-        if (!AreValidCounts(counts)) return false;
+        if (!AreValidCounts(counts))
+            return false;
 
         customWaveTableRow = new CustomWaveTableRow(counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6]);
         return true;

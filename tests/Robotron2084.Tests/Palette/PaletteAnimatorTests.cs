@@ -221,7 +221,8 @@ public sealed class PaletteAnimatorTests
 
     private static void Tick(PaletteAnimator paletteAnimator, int ticks)
     {
-        for (var i = 0; i < ticks; i++) paletteAnimator.Update();
+        for (var i = 0; i < ticks; i++)
+            paletteAnimator.Update();
     }
 
     private sealed class MaxRecordingRandom : Random

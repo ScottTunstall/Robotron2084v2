@@ -16,7 +16,8 @@ public sealed class HighScorePageHoldTests
     public void AHeldSwitchDelaysTheExit_ForTheRoms255Checks()
     {
         var highScorePageHold = new HighScorePageHold();
-        for (var tick = 0; tick < 720; tick++) highScorePageHold.Tick(true);
+        for (var tick = 0; tick < 720; tick++)
+            highScorePageHold.Tick(true);
 
         var ticks = 0;
         while (!highScorePageHold.Tick(true))
@@ -50,10 +51,12 @@ public sealed class HighScorePageHoldTests
     public void ReleasingTheSwitchesLeavesAtTheNextCheck()
     {
         var highScorePageHold = new HighScorePageHold();
-        for (var tick = 0; tick < 720; tick++) highScorePageHold.Tick(false);
+        for (var tick = 0; tick < 720; tick++)
+            highScorePageHold.Tick(false);
 
         // Hold a switch through five checks, then let go.
-        while (highScorePageHold.ChecksWithSwitchDown < 5) Assert.False(highScorePageHold.Tick(true));
+        while (highScorePageHold.ChecksWithSwitchDown < 5)
+            Assert.False(highScorePageHold.Tick(true));
 
         var ticks = 0;
         while (!highScorePageHold.Tick(false))
@@ -69,7 +72,8 @@ public sealed class HighScorePageHoldTests
     public void WithNothingHeld_ThePageLeavesOneNapFourAfterTheHold()
     {
         var highScorePageHold = new HighScorePageHold();
-        for (var tick = 0; tick < 720; tick++) highScorePageHold.Tick(false);
+        for (var tick = 0; tick < 720; tick++)
+            highScorePageHold.Tick(false);
 
         // TAB777's NAP 4 — 4 fiftieths of a second ≈ 4.8 ticks — is the first switch read.
         var ticks = 0;

@@ -178,7 +178,8 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
         bool startFullyGrown)
     {
         _growStep = 0;
-        if (startFullyGrown) _growStep = TankTuning.GrowSteps;
+        if (startFullyGrown)
+            _growStep = TankTuning.GrowSteps;
 
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
@@ -231,7 +232,8 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="spriteBatch">What the tank is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         // A tank being born is drawn with the arcade's own small tank animation frames, each at its own size (ROM: MTNKP1..4). They are not the full-size tank made smaller.
         if (_growStep < TankTuning.GrowSteps)
@@ -281,7 +283,8 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        if (_growStep < TankTuning.GrowSteps) return _textureSet.TankGrowAnimationFrameTextures[_growStep];
+        if (_growStep < TankTuning.GrowSteps)
+            return _textureSet.TankGrowAnimationFrameTextures[_growStep];
 
         return _textureSet.TankAnimationFrameTextures[TreadFrameIndex];
     }
@@ -309,7 +312,8 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Tank));
@@ -324,15 +328,20 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         // A growing tank cannot move or fire. It may finish growing on this tick, and then it can have a beat at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames)) TakeGrowStep();
-        if (IsGrowing()) return;
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep();
+        if (IsGrowing())
+            return;
 
-        if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Moves a spot so that a tank standing on it is wholly inside the playfield.</summary>
@@ -408,9 +417,11 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="playField">The playfield.</param>
     private void FireIfDue(PlayField playField)
     {
-        if (--_fireBeatsRemaining > 0) return;
+        if (--_fireBeatsRemaining > 0)
+            return;
 
-        if (playField.CanFireShell()) playField.SpawnTankShell(_position);
+        if (playField.CanFireShell())
+            playField.SpawnTankShell(_position);
 
         // Every shot after the first waits this wave's gap between shots, with no random extra beats.
         _fireBeatsRemaining = _fireIntervalBeats;
@@ -438,13 +449,16 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
     private void PickDestination(PlayField playField)
     {
         var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
-        if (isHeadingForPlayer) _destination = playField.GetNearestPlayerPosition(_position);
-        else _destination = GetRandomPointIn(playField);
+        if (isHeadingForPlayer)
+            _destination = playField.GetNearestPlayerPosition(_position);
+        else
+            _destination = GetRandomPointIn(playField);
 
         var dx = Math.Sign(_destination.X - _position.X);
         var dy = 0;
         var isFarEnoughAwayVertically = Math.Abs(_destination.Y - _position.Y) > VerticalMoveThreshold;
-        if (isFarEnoughAwayVertically) dy = Math.Sign(_destination.Y - _position.Y);
+        if (isFarEnoughAwayVertically)
+            dy = Math.Sign(_destination.Y - _position.Y);
 
         _stepDirection = new IntVector2(dx, dy);
     }

@@ -41,9 +41,11 @@ public static class Presentation
     /// </remarks>
     public static float GetScale(int clientWidth, int clientHeight, ScaleMode mode)
     {
-        if (clientWidth <= 0 || clientHeight <= 0) return 1f;
+        if (clientWidth <= 0 || clientHeight <= 0)
+            return 1f;
 
-        if (mode == ScaleMode.Integer) return ScreenSize.ComputeMaxIntegerScale(clientWidth, clientHeight);
+        if (mode == ScaleMode.Integer)
+            return ScreenSize.ComputeMaxIntegerScale(clientWidth, clientHeight);
 
         return Math.Min((float)clientWidth / ScreenSize.Width, (float)clientHeight / ScreenSize.Height);
     }

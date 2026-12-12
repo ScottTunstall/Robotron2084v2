@@ -55,7 +55,8 @@ public sealed class RobotTauntsPlayerKilledTests
     public void InExtended_WhenEveryPlayerOfATwoPlayerGameIsOut_TheyGetTheHumanoidsThenTheIntruders()
     {
         var gameSession = CreateGame(GameStyle.Extended, GameMode.TwoPlayerAlternate);
-        foreach (var playerSlot in gameSession.PlayerSlots) playerSlot.LivesCounter.SetLives(0);
+        foreach (var playerSlot in gameSession.PlayerSlots)
+            playerSlot.LivesCounter.SetLives(0);
 
         CreateRobotTaunts().SayPlayerKilled(gameSession);
 

@@ -85,9 +85,11 @@ public sealed class EmulatedSoundBoard : IMc6800Bus, ISoundBoard
     /// <returns>The byte there; an address with nothing wired to it reads as zero.</returns>
     public byte ReadByte(ushort address)
     {
-        if (IsPiaAddress(address)) return _pia6821.ReadRegister(address & PiaRegisterBits);
+        if (IsPiaAddress(address))
+            return _pia6821.ReadRegister(address & PiaRegisterBits);
 
-        if (IsRamAddress(address)) return _ram[address & RamAddressBits];
+        if (IsRamAddress(address))
+            return _ram[address & RamAddressBits];
 
         return address >= RomStart ? _rom[address - RomStart] : (byte)0;
     }
@@ -131,7 +133,8 @@ public sealed class EmulatedSoundBoard : IMc6800Bus, ISoundBoard
             return;
         }
 
-        if (IsRamAddress(address)) _ram[address & RamAddressBits] = value;
+        if (IsRamAddress(address))
+            _ram[address & RamAddressBits] = value;
     }
 
     /// <summary>True when an address reaches the input-output chip.</summary>

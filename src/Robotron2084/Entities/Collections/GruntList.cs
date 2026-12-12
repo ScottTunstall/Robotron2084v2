@@ -25,7 +25,8 @@ public sealed class GruntList : EntityList<Grunt>
     /// <param name="floorBeats">The fewest beats a grunt may be brought down to.</param>
     public void SpeedUpAlive(int floorBeats)
     {
-        foreach (var grunt in this.Where(grunt => grunt.IsAlive())) grunt.SpeedUp(floorBeats);
+        foreach (var grunt in this.Where(grunt => grunt.IsAlive()))
+            grunt.SpeedUp(floorBeats);
     }
 
     /// <summary>Makes every living grunt faster as the wave goes on.</summary>
@@ -33,7 +34,8 @@ public sealed class GruntList : EntityList<Grunt>
     /// <param name="stepBeats">How many beats each grunt's longest wait is cut by.</param>
     public void SpeedUpAliveAsWaveGoesOn(int floorBeats, int stepBeats)
     {
-        foreach (var grunt in this.Where(grunt => grunt.IsAlive())) grunt.SpeedUpAsWaveGoesOn(floorBeats, stepBeats);
+        foreach (var grunt in this.Where(grunt => grunt.IsAlive()))
+            grunt.SpeedUpAsWaveGoesOn(floorBeats, stepBeats);
     }
 
     /// <summary>Finds the electrodes the living grunts are walking onto, grunt by grunt.</summary>

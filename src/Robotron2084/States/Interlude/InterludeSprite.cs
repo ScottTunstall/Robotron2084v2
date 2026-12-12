@@ -41,7 +41,8 @@ internal sealed class InterludeSprite(Texture2D[] frames, Point size, int animat
     {
         Bounds = Bounds with { X = Bounds.X + dx };
         _animationTicks++;
-        if (_animationTicks < animationIntervalTicks) return;
+        if (_animationTicks < animationIntervalTicks)
+            return;
 
         _animationTicks = 0;
         _animationStep = (_animationStep + 1) % _frames.Length;

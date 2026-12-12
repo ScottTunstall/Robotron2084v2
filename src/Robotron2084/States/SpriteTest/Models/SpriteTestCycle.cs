@@ -17,7 +17,8 @@ public sealed class SpriteTestCycle
     /// <exception cref="ArgumentException"><paramref name="frames" /> is empty.</exception>
     public SpriteTestCycle(IReadOnlyList<SpriteTestFrame> frames, int randomHoldMax = 1)
     {
-        if (frames.Count == 0) throw new ArgumentException("A cycle needs at least one frame.", nameof(frames));
+        if (frames.Count == 0)
+            throw new ArgumentException("A cycle needs at least one frame.", nameof(frames));
 
         Frames = frames;
         RandomHoldMax = randomHoldMax;

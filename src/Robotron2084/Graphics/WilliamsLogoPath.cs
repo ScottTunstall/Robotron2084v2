@@ -135,7 +135,8 @@ public sealed class WilliamsLogoPath
     {
         var next = ColourOperand - ColourOperandStep;
         ColourOperand = next;
-        if (next <= 0) ColourOperand = StartColourOperand;
+        if (next <= 0)
+            ColourOperand = StartColourOperand;
     }
 
     private void StepDown()

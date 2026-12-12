@@ -60,8 +60,10 @@ public static class MovieAnimationFrames
         if (remap is not null)
         {
             var isInRange = index >= 0 && index < remap.Length;
-            if (isInRange) index = remap[index];
-            else index = 0;
+            if (isInRange)
+                index = remap[index];
+            else
+                index = 0;
         }
 
         return frames[index % frames.Length];

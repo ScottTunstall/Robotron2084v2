@@ -40,7 +40,8 @@ public sealed class QuarkTankBehaviourTests
             playField.FieldEntities.Quarks.Add(quark);
             var startX = quark.Position.X;
 
-            for (var tick = 0; tick < 12; tick++) playField.Update(OneTick());
+            for (var tick = 0; tick < 12; tick++)
+                playField.Update(OneTick());
 
             Assert.True(quark.Position.X >= startX,
                 $"seed {seed}: the quark drifted left from {startX} to {quark.Position.X}");
@@ -65,7 +66,8 @@ public sealed class QuarkTankBehaviourTests
         for (var tick = 0; tick < 400; tick++)
         {
             playField.Update(OneTick());
-            if (!quark.IsAlive()) break;
+            if (!quark.IsAlive())
+                break;
 
             aliveTicksSampled++;
             var dx = Math.Abs(quark.Position.X - prev.X);
@@ -116,7 +118,8 @@ public sealed class QuarkTankBehaviourTests
 
         // Robots are frozen until the game goes live at the start of the wave; the
         // first drop is due within 2 ticks after it ends.
-        for (var tick = 0; tick < 200 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 200 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+            playField.Update(OneTick());
 
         var tank = Assert.Single(playField.FieldEntities.Tanks);
         // The drop happens after the quark's own move in the same Update, so at
@@ -154,7 +157,8 @@ public sealed class QuarkTankBehaviourTests
 
         // Robots are frozen until the game goes live at the start of the wave — run through it so
         // the tank's birth runs unfrozen.
-        for (var tick = 0; tick < 130; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 130; tick++)
+            playField.Update(OneTick());
 
         playField.SpawnTank(new IntVector2(400, 200)); // 80 px right of the player start
         var tank = Assert.Single(playField.FieldEntities.Tanks);
@@ -175,7 +179,8 @@ public sealed class QuarkTankBehaviourTests
         }
 
         // It finishes growing.
-        while (tank.IsGrowing()) playField.Update(OneTick());
+        while (tank.IsGrowing())
+            playField.Update(OneTick());
 
         // MTANK walks the mini tank up-left as it grows: the four animation frames' own
         // (dx,dy) come to -2 columns and -6 rows (notes §53), so the full 14x16
@@ -191,7 +196,8 @@ public sealed class QuarkTankBehaviourTests
         // (TNKSPD 2 + 1 = 3 fiftieths of a second ≈ 4 ticks) — not every tick like the port
         // used to.
         var beforeStep = tank.Position;
-        for (var tick = 0; tick < 8 && tank.Position == beforeStep; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 8 && tank.Position == beforeStep; tick++)
+            playField.Update(OneTick());
 
         Assert.NotEqual(beforeStep, tank.Position);
     }

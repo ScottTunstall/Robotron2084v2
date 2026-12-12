@@ -190,7 +190,8 @@ public sealed class StripEffectTests
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
 
-        for (var i = 0; i < records + 4; i++) playField.SpawnExplosion(new FakeDead(Sprite), shot);
+        for (var i = 0; i < records + 4; i++)
+            playField.SpawnExplosion(new FakeDead(Sprite), shot);
 
         Assert.Equal(records, playField.FieldEntities.Explosions.Count);
     }
@@ -239,7 +240,8 @@ public sealed class StripEffectTests
         // LEFT COLUMN" — notes §72), so base = 54 − 2*4 + (2>>1) = 47 and the
         // segments step one pixel each: 47, 49, 51, …
         Assert.Equal(collisionColumn - 2 * 4 + (2 >> 1), strips[0].X);
-        for (var i = 1; i < strips.Count; i++) Assert.Equal(strips[i - 1].X + 2, strips[i].X);
+        for (var i = 1; i < strips.Count; i++)
+            Assert.Equal(strips[i - 1].X + 2, strips[i].X);
 
         Assert.True(strips[0].X < collisionColumn, "the fan must reach left of the collision");
         Assert.True(strips[^1].X > collisionColumn, "the fan must reach right of it");
@@ -422,7 +424,8 @@ public sealed class StripEffectTests
 
         // Every next segment is one spacing further down, so the far end is well
         // below the sprite's bottom row as well: up AND down.
-        for (var i = 1; i < strips.Count; i++) Assert.Equal(strips[i - 1].Y + 3, strips[i].Y);
+        for (var i = 1; i < strips.Count; i++)
+            Assert.Equal(strips[i - 1].Y + 3, strips[i].Y);
 
         Assert.Equal(expectedBase + (HeightRows - 1) * 3, strips[^1].Y);
         Assert.True(strips[^1].Y > SpriteTop + HeightRows - 1, "the fan must reach below the sprite");
@@ -507,7 +510,8 @@ public sealed class StripEffectTests
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
 
-        for (var i = 0; i < 20; i++) playField.SpawnExplosion(new FakeDead(Sprite), Direction8.Left);
+        for (var i = 0; i < 20; i++)
+            playField.SpawnExplosion(new FakeDead(Sprite), Direction8.Left);
 
         Assert.Equal(20, playField.FieldEntities.Explosions.Count);
     }
@@ -550,7 +554,8 @@ public sealed class StripEffectTests
     {
         var target = explosionStripEffect.GetSpacing() + frames;
         var guard = 0;
-        while ((explosionStripEffect.GetSpacing() < target || target < 1) && guard++ < 200) explosionStripEffect.Update(new GameTime());
+        while ((explosionStripEffect.GetSpacing() < target || target < 1) && guard++ < 200)
+            explosionStripEffect.Update(new GameTime());
     }
 
     /// <summary>Advances whole frames, then lays the strips out.</summary>

@@ -39,6 +39,7 @@ public sealed class BrainWaveSpawner : IWaveSpawner
             fieldEntities.Brains.Add(brain);
         }
 
-        if (playField.WaveParams.BrainCount > 0) Sound.PlayTransporter();
+        if (playField.WaveParams.BrainCount > 0)
+            Sound.PlayTransporter();
     }
 }

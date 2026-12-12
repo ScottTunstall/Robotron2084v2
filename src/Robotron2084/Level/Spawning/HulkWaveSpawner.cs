@@ -88,7 +88,8 @@ public sealed class HulkWaveSpawner : IWaveSpawner
         for (var searched = 0; searched < FamilyList.SlotCount; searched++)
         {
             var slot = (nextSlotToSearch + searched) % FamilyList.SlotCount;
-            if (familySlotsLeftOver.Contains(slot)) return (slot, slot + 1);
+            if (familySlotsLeftOver.Contains(slot))
+                return (slot, slot + 1);
         }
 
         return (null, nextSlotToSearch);

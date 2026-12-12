@@ -106,7 +106,8 @@ public sealed class GameSession
                 "Robotron is a 1 or 2 player game (ROM PLRCNT).");
 
         var mode = GameMode.OnePlayer;
-        if (playerCount == 2) mode = GameMode.TwoPlayerAlternate;
+        if (playerCount == 2)
+            mode = GameMode.TwoPlayerAlternate;
 
         return CreateNewGame(
             mode,
@@ -140,7 +141,8 @@ public sealed class GameSession
     {
         var chosenGameSettings = gameSettings ?? GameSettings.CreateFactoryDefaults();
         var playerCount = 2;
-        if (mode == GameMode.OnePlayer) playerCount = 1;
+        if (mode == GameMode.OnePlayer)
+            playerCount = 1;
 
         var playerSlots = new PlayerSlot[playerCount];
         for (var i = 0; i < playerCount; i++)
@@ -212,11 +214,13 @@ public sealed class GameSession
     /// </remarks>
     public bool SwitchToPlayerWithLives()
     {
-        if (PlayerSlots.Count < 2) return false;
+        if (PlayerSlots.Count < 2)
+            return false;
 
         var otherIndex = (CurrentIndex + 1) % PlayerSlots.Count;
         if (!PlayerSlots[otherIndex]
-                .HasLives()) return false;
+                .HasLives())
+            return false;
 
         CurrentIndex = otherIndex;
         return true;

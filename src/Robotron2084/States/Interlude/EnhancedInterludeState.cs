@@ -48,7 +48,8 @@ internal sealed class EnhancedInterludeState : IClosableGameState
     /// <summary>Brings the family on screen and starts the music.</summary>
     internal void StartBeforeFirstDraw()
     {
-        if (_hasEntered) return;
+        if (_hasEntered)
+            return;
 
         _hasEntered = true;
         _scene.Enter();

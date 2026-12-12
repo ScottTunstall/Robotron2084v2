@@ -37,6 +37,7 @@ internal static class LevelRecorder
     /// <param name="cycles">How long to run it, in clock cycles.</param>
     public static void Skip(ISoundBoard soundBoard, long cycles)
     {
-        for (long elapsed = 0; elapsed < cycles;) elapsed += soundBoard.Run((int)Math.Min(int.MaxValue, cycles - elapsed));
+        for (long elapsed = 0; elapsed < cycles;)
+            elapsed += soundBoard.Run((int)Math.Min(int.MaxValue, cycles - elapsed));
     }
 }

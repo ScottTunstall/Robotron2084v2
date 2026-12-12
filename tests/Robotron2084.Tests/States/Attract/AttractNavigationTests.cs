@@ -54,7 +54,8 @@ public sealed class AttractNavigationTests
     {
         var script = AttractStoryline.Create(AttractMovieData.Rom.Histo);
         var attractMovie = new AttractMovie(AttractMovieData.Rom, script, new Random(3));
-        for (var page = 1; page <= AttractNavigation.StoryPageCount; page++) attractMovie.SkipToNextPage();
+        for (var page = 1; page <= AttractNavigation.StoryPageCount; page++)
+            attractMovie.SkipToNextPage();
 
         Assert.Equal(AttractNavigation.StoryPageCount, attractMovie.AttractPageMachine.PagesStarted);
         Assert.False(attractMovie.IsFinished());

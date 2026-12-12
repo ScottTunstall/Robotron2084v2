@@ -33,7 +33,8 @@ public static class ArcadeRandom
         ArgumentOutOfRangeException.ThrowIfNegative(limit);
 
         var value = random.Next(MaxValue);
-        while (value > limit) value >>= 1;
+        while (value > limit)
+            value >>= 1;
 
         return value == 0 ? 1 : value;
     }

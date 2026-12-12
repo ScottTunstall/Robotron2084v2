@@ -43,7 +43,8 @@ public sealed class PlayerControls
         var playerControls = new PlayerControls();
         var isSecondPlayer = playerIndex == 1;
         var pad = 0;
-        if (isSecondPlayer) pad = 1;
+        if (isSecondPlayer)
+            pad = 1;
 
         (int dx, int dy)[] directions =
         [
@@ -73,7 +74,8 @@ public sealed class PlayerControls
             var (dx, dy) = directions[i];
 
             var key = moveKeys[index];
-            if (shooting) key = shootKeys[index];
+            if (shooting)
+                key = shootKeys[index];
 
             playerControls[action] = new ActionBinding(
                 InputBinding.CreateKey(key),
@@ -115,8 +117,10 @@ public sealed class PlayerControls
         GamePadState playerTwoGamePadState)
     {
         var value = 0;
-        if (this[positive].IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState)) value++;
-        if (this[negative].IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState)) value--;
+        if (this[positive].IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState))
+            value++;
+        if (this[negative].IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState))
+            value--;
 
         return Math.Clamp(value, DirectionSigns.Left, DirectionSigns.Right);
     }

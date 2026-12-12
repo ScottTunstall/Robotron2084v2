@@ -195,7 +195,8 @@ public sealed class HighScoreTable
         }
 
         var maxInitials = MaxAllTimeInitials;
-        if (TopCarriesInitials(initials)) maxInitials = MaxAllTimeTopInitials;
+        if (TopCarriesInitials(initials))
+            maxInitials = MaxAllTimeTopInitials;
 
         var enteredToday = Insert(_today, new HighScoreEntry(initials, score), TodayCapacity);
         var (enteredAllTime, reachedMaximum) = InsertAllTime(score, initials, maxInitials);
@@ -226,9 +227,11 @@ public sealed class HighScoreTable
     /// <summary>Pads a list out to the ROM's full table with its blank entry (`NULSCR`).</summary>
     private static void Fill(List<HighScoreEntry> list, int capacity)
     {
-        while (list.Count < capacity) list.Add(HighScoreEntry.BlankHighScoreEntry);
+        while (list.Count < capacity)
+            list.Add(HighScoreEntry.BlankHighScoreEntry);
 
-        if (list.Count > capacity) list.RemoveRange(capacity, list.Count - capacity);
+        if (list.Count > capacity)
+            list.RemoveRange(capacity, list.Count - capacity);
     }
 
     /// <summary>The index of the list's lowest-scoring entry carrying these initials — the fifth `SETBOT` finds.</summary>
@@ -255,7 +258,8 @@ public sealed class HighScoreTable
     /// <summary>The three initials a name starts with (the ROM's `GODINT`, three CMOS characters).</summary>
     private static string GetInitialsOf(string name)
     {
-        if (name.Length >= InitialsLength) return name[..InitialsLength];
+        if (name.Length >= InitialsLength)
+            return name[..InitialsLength];
 
         return name.PadRight(InitialsLength);
     }
@@ -268,14 +272,17 @@ public sealed class HighScoreTable
     private static bool Insert(List<HighScoreEntry> list, HighScoreEntry highScoreEntry, int capacity)
     {
         Fill(list, capacity);
-        if (list.Count >= capacity && highScoreEntry.Score <= list[^1].Score) return false;
+        if (list.Count >= capacity && highScoreEntry.Score <= list[^1].Score)
+            return false;
 
         var insertIndex = list.FindIndex(e => highScoreEntry.Score > e.Score);
         var isLowestScore = insertIndex < 0;
-        if (isLowestScore) insertIndex = list.Count;
+        if (isLowestScore)
+            insertIndex = list.Count;
 
         list.Insert(insertIndex, highScoreEntry);
-        if (list.Count > capacity) list.RemoveAt(list.Count - 1);
+        if (list.Count > capacity)
+            list.RemoveAt(list.Count - 1);
 
         return true;
     }
@@ -284,7 +291,8 @@ public sealed class HighScoreTable
         IReadOnlyList<HighScoreEntry> fallback)
     {
         List<HighScoreEntry> source = [.. fallback];
-        if (entries is { Count: > 0 }) source = [.. entries];
+        if (entries is { Count: > 0 })
+            source = [.. entries];
 
         Fill(source, capacity);
         return source;
@@ -296,7 +304,8 @@ public sealed class HighScoreTable
     /// </summary>
     private bool EnforceMaxAllTimeInitials(string initials)
     {
-        if (CountInitials(_allTime, initials) < MaxAllTimeInitials) return false;
+        if (CountInitials(_allTime, initials) < MaxAllTimeInitials)
+            return false;
 
         _allTime.RemoveAt(FindLowestInitialsIndex(_allTime, initials));
         Fill(_allTime, AllTimeCapacity);
@@ -310,13 +319,15 @@ public sealed class HighScoreTable
     /// </summary>
     private (bool Entered, bool Maximum) InsertAllTime(int score, string initials, int maxInitials)
     {
-        if (!Beats(_allTime, score)) return (false, false);
+        if (!Beats(_allTime, score))
+            return (false, false);
 
         var isAtMaxInitials = CountInitials(_allTime, initials) >= maxInitials;
         if (isAtMaxInitials)
         {
             var lowest = FindLowestInitialsIndex(_allTime, initials);
-            if (score <= _allTime[lowest].Score) return (false, true);
+            if (score <= _allTime[lowest].Score)
+                return (false, true);
 
             _allTime.RemoveAt(lowest);
         }

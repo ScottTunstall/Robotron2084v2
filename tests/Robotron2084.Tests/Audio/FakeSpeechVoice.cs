@@ -49,6 +49,7 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
     /// <summary>Lets one tick of the line pass.</summary>
     public void Tick()
     {
-        if (_ticksLeft > 0) _ticksLeft--;
+        if (_ticksLeft > 0)
+            _ticksLeft--;
     }
 }

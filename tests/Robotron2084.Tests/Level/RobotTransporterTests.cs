@@ -121,6 +121,7 @@ public sealed class RobotTransporterTests
     private static void RunToTheEnd(TransportImage transportImage)
     {
         var random = new Random(3);
-        while (!transportImage.IsFinished()) transportImage.Step(random);
+        while (!transportImage.IsFinished())
+            transportImage.Step(random);
     }
 }

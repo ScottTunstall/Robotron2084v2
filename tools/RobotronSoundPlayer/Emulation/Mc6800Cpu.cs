@@ -81,9 +81,11 @@ public sealed class Mc6800Cpu
     /// <returns>The clock cycles used.</returns>
     public int Step()
     {
-        if (IsInterruptRequested && !HasFlag(Mc6800ConditionCodes.InterruptMask)) return AnswerInterrupt();
+        if (IsInterruptRequested && !HasFlag(Mc6800ConditionCodes.InterruptMask))
+            return AnswerInterrupt();
 
-        if (_isWaitingForInterrupt) return WaitCycles;
+        if (_isWaitingForInterrupt)
+            return WaitCycles;
 
         var instruction = Mc6800InstructionSet.GetInstruction(FetchByte());
         instruction.Execute(this);
@@ -95,7 +97,8 @@ public sealed class Mc6800Cpu
     internal void BranchIf(bool condition)
     {
         var offset = (sbyte)FetchByte();
-        if (condition) ProgramCounter = (ushort)(ProgramCounter + offset);
+        if (condition)
+            ProgramCounter = (ushort)(ProgramCounter + offset);
     }
 
     /// <summary>Saves where to come back to, then moves on by the offset in the next byte (BSR).</summary>
@@ -320,7 +323,8 @@ public sealed class Mc6800Cpu
     /// <returns>The clock cycles used.</returns>
     private int AnswerInterrupt()
     {
-        if (!_isWaitingForInterrupt) SaveRegisters();
+        if (!_isWaitingForInterrupt)
+            SaveRegisters();
 
         _isWaitingForInterrupt = false;
         SetFlag(Mc6800ConditionCodes.InterruptMask, true);

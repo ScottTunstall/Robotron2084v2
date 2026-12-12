@@ -42,7 +42,8 @@ public sealed class HighScorePaletteTests
 
         // The ROM kills the game's colour processes when the game ends; in the port the
         // in-game animator owns 10-15 until this suspends the three the page drives.
-        foreach (var paletteIndex in HighScorePalette.OwnedPaletteIndices) Assert.True(gamePalette.IsPaletteIndexSuspended(paletteIndex), $"palette index {paletteIndex}");
+        foreach (var paletteIndex in HighScorePalette.OwnedPaletteIndices)
+            Assert.True(gamePalette.IsPaletteIndexSuspended(paletteIndex), $"palette index {paletteIndex}");
 
         Assert.False(gamePalette.IsPaletteIndexSuspended(8));
         Assert.False(gamePalette.IsPaletteIndexSuspended(11));
@@ -63,7 +64,8 @@ public sealed class HighScorePaletteTests
         Assert.Equal(HighScorePalette.AccentTable[0], gamePalette.GetPaletteIndexValue(13)); // COLD starts at CCTAB
 
         // Starting them twice is a no-op (the ROM's MAKPs happen once).
-        for (var tick = 0; tick < 5; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 5; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         var stepped = (byte)gamePalette.GetPaletteIndexValue(9);
         cycleHighScorePalette.StartRamps(gamePalette);
@@ -75,7 +77,8 @@ public sealed class HighScorePaletteTests
     {
         var (gamePalette, cycleHighScorePalette) = Started();
 
-        for (var tick = 0; tick < 40; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 40; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         cycleHighScorePalette.Stop(gamePalette);
 
@@ -91,7 +94,8 @@ public sealed class HighScorePaletteTests
     {
         var (gamePalette, cycleHighScorePalette) = Started();
 
-        for (var tick = 0; tick < 5; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 5; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(0xD2, gamePalette.GetPaletteIndexValue(12)); // COLC was started at CCTAB+7 ($E4)
         Assert.Equal(0xFF, gamePalette.GetPaletteIndexValue(13)); // COLD is still in CCTAB's seven $FFs
@@ -106,7 +110,8 @@ public sealed class HighScorePaletteTests
         Assert.Equal(0x07, gamePalette.GetPaletteIndexValue(10));
 
         // 4 fiftieths of a second = 24 clock units = 4.8 ticks: the first step lands on tick 5.
-        for (var tick = 0; tick < 5; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 5; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(0x57, gamePalette.GetPaletteIndexValue(9)); // CATAB+8 — DECAZ is a step ahead
         Assert.Equal(0x07, gamePalette.GetPaletteIndexValue(10)); // COLA's table opens with eight $07s
@@ -137,7 +142,8 @@ public sealed class HighScorePaletteTests
     {
         var (gamePalette, cycleHighScorePalette) = FrameOnly();
 
-        for (var tick = 0; tick < 100; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 100; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(0x00, gamePalette.GetPaletteIndexValue(9));
         Assert.Equal(0x00, gamePalette.GetPaletteIndexValue(10));
@@ -155,7 +161,8 @@ public sealed class HighScorePaletteTests
 
         // 21 entries at 3 fiftieths of a second each = 63 fiftieths of a second = 378 clock units = 75.6 port ticks,
         // so one lap later the process is back at the table's start.
-        for (var tick = 0; tick < 76; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 76; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(HighScorePalette.CycleTable[0], gamePalette.GetPaletteIndexValue(8));
     }
@@ -166,7 +173,8 @@ public sealed class HighScorePaletteTests
         var (gamePalette, cycleHighScorePalette) = Started();
 
         // 3 fiftieths of a second = 18 clock units = 3.6 port ticks, so the first step lands on tick 4.
-        for (var tick = 0; tick < 3; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 3; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(HighScorePalette.CycleTable[0], gamePalette.GetPaletteIndexValue(8));
 
@@ -174,7 +182,8 @@ public sealed class HighScorePaletteTests
         Assert.Equal(HighScorePalette.CycleTable[1], gamePalette.GetPaletteIndexValue(8));
         Assert.Equal(HighScorePalette.CycleTable[0], gamePalette.GetPaletteIndexValue(7));
 
-        for (var tick = 0; tick < 4; tick++) cycleHighScorePalette.Update(gamePalette);
+        for (var tick = 0; tick < 4; tick++)
+            cycleHighScorePalette.Update(gamePalette);
 
         Assert.Equal(HighScorePalette.CycleTable[2], gamePalette.GetPaletteIndexValue(8));
         Assert.Equal(HighScorePalette.CycleTable[1], gamePalette.GetPaletteIndexValue(7));

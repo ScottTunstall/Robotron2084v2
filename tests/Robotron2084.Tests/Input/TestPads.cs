@@ -19,7 +19,8 @@ internal static class TestPads
         float rightTrigger = 0f)
     {
         var buttons = new List<Buttons>();
-        if (button != Buttons.None) buttons.Add(button);
+        if (button != Buttons.None)
+            buttons.Add(button);
 
         return new GamePadState(leftStick, isRightStick, 0f, rightTrigger, [.. buttons]);
     }

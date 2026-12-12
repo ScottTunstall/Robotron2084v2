@@ -25,7 +25,8 @@ public sealed class HulkList : EntityList<Hulk>
     /// </returns>
     internal IEnumerable<HulkKilledFamilyMemberResult> GetFamilyMembersStomped(FamilyList familyList, IRobotFreeze robotFreeze)
     {
-        if (robotFreeze.RobotsFrozen()) yield break;
+        if (robotFreeze.RobotsFrozen())
+            yield break;
 
         foreach (var hulk in this)
             foreach (var result in hulk.GetFamilyMembersStomped(familyList))

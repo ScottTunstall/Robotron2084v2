@@ -172,13 +172,15 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         // from the original's seven-byte table (LCTAB, $8A70 in the disassembly) with a white flash running through them every
         // 3 frames, and the message sits in entry 6. The message reads as "cycling between orange
         // and white", which is what this white flash does (notes §106).
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _presentationPagePalette.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _presentationPagePalette.Start(palette);
     }
 
     /// <summary>Puts the palette entries the page's own colours took over back on the game's usual colours.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _presentationPagePalette.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _presentationPagePalette.Stop(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -198,7 +200,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         // sprite scale.
         _largeTitleLetterAppear.Draw(spriteBatch, _textureSet.BlitterDraw, _presentationPagePalette.GetLargeTitleLettersRimPaletteIndex(),
             _presentationPagePalette.GetLargeTitleLettersPaletteIndex());
-        if (_largeTitleLetterAppear.IsFinished()) DrawCentredLogo(spriteBatch, _textureSet.Title2084Texture, Logo2084Row);
+        if (_largeTitleLetterAppear.IsFinished())
+            DrawCentredLogo(spriteBatch, _textureSet.Title2084Texture, Logo2084Row);
 
         // The page's text: ONE of its two panes, alternating (the arcade pane for TitleArcadeTextSeconds, the port's for TitlePortTextSeconds)
         // (notes §107). Both are drawn in the page's own text palette index — the ROM's operand `$66`, entry
@@ -214,7 +217,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } live) _presentationPagePalette.Update(live);
+        if (_textureSet.BlitterDraw.GamePalette is { } live)
+            _presentationPagePalette.Update(live);
 
         AdvanceFooter(gameTime);
 
@@ -233,7 +237,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
 
         // Any button held means a human is at the machine — the arcade's
         // attract only runs while the cabinet sits idle.
-        if (playerInputState.FireHeld || playerInputState.StartOnePlayerHeld || playerInputState.StartTwoPlayersHeld) _idleElapsed = TimeSpan.Zero;
+        if (playerInputState.FireHeld || playerInputState.StartOnePlayerHeld || playerInputState.StartTwoPlayersHeld)
+            _idleElapsed = TimeSpan.Zero;
 
         // Blink removed with the port's old prompt: the port's credit is not a prompt, and
         // flickering it every second made it hard to read (notes §101).
@@ -246,7 +251,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         {
             _textElapsed += gameTime.ElapsedGameTime;
             var textDuration = _portTextDuration;
-            if (_isShowingArcadeText) textDuration = _arcadeTextDuration;
+            if (_isShowingArcadeText)
+                textDuration = _arcadeTextDuration;
 
             if (_textElapsed >= textDuration)
             {
@@ -274,7 +280,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     /// <summary>Gets which of the two text panes is up now.</summary>
     internal TitleTextPane GetShownPane()
     {
-        if (_isShowingArcadeText) return TitleTextPane.Arcade;
+        if (_isShowingArcadeText)
+            return TitleTextPane.Arcade;
 
         return TitleTextPane.Port;
     }
@@ -283,7 +290,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     private void AdvanceFooter(GameTime gameTime)
     {
         _footerElapsed += gameTime.ElapsedGameTime;
-        if (_footerElapsed < TimeSpan.FromSeconds(AttractTuning.TitleFooterSeconds)) return;
+        if (_footerElapsed < TimeSpan.FromSeconds(AttractTuning.TitleFooterSeconds))
+            return;
 
         _footerElapsed = TimeSpan.Zero;
         _isShowingMenuPrompt = !_isShowingMenuPrompt;
@@ -359,7 +367,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     private int GetCentredX(string text, bool isLarge)
     {
         var textWidth = _textureSet.ArcadeText.MeasureSmallText(text);
-        if (isLarge) textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
+        if (isLarge)
+            textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
 
         var width = ScreenSize.ToPortPixelsFromArcadePixels(textWidth);
         return (ScreenSize.Width - width) / 2;

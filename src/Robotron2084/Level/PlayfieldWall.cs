@@ -56,10 +56,12 @@ public sealed class PlayfieldWall
         var colour = colourOverride ?? _wallColourCycle.CurrentColour;
         var doorList = doors ?? [];
 
-        foreach (var piece in GetWallPieces(doorList)) spriteBatch.Draw(wallPixelTexture, piece, colour);
+        foreach (var piece in GetWallPieces(doorList))
+            spriteBatch.Draw(wallPixelTexture, piece, colour);
 
         var panelColour = Color.Lerp(colour, Color.White, PanelBrightening);
-        foreach (var panel in GetDoorPanels(doorList)) spriteBatch.Draw(wallPixelTexture, panel, panelColour);
+        foreach (var panel in GetDoorPanels(doorList))
+            spriteBatch.Draw(wallPixelTexture, panel, panelColour);
     }
 
     /// <summary>Gets the rectangles of the two panels of each door: what is left of the shut door after it has slid open.</summary>
@@ -146,22 +148,27 @@ public sealed class PlayfieldWall
     /// <summary>Adds the part of a strip between two places along it, if it is not empty.</summary>
     private static void AddPiece(List<Rectangle> pieces, Rectangle strip, bool isAlongX, int from, int to)
     {
-        if (to <= from) return;
+        if (to <= from)
+            return;
 
-        if (isAlongX) pieces.Add(new Rectangle(from, strip.Y, to - from, strip.Height));
-        else pieces.Add(new Rectangle(strip.X, from, strip.Width, to - from));
+        if (isAlongX)
+            pieces.Add(new Rectangle(from, strip.Y, to - from, strip.Height));
+        else
+            pieces.Add(new Rectangle(strip.X, from, strip.Width, to - from));
     }
 
     private static int GetEnd(Rectangle strip, bool isAlongX)
     {
-        if (isAlongX) return strip.Right;
+        if (isAlongX)
+            return strip.Right;
 
         return strip.Bottom;
     }
 
     private static int GetStart(Rectangle strip, bool isAlongX)
     {
-        if (isAlongX) return strip.X;
+        if (isAlongX)
+            return strip.X;
 
         return strip.Y;
     }

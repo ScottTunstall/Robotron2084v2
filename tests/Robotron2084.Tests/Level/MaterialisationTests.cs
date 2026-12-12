@@ -93,7 +93,8 @@ public class MaterialisationTests
         while (axes.Count < 8)
         {
             Advance(playField, 1);
-            if (playField.FieldEntities.Explosions.Count > axes.Count) axes.Add(playField.FieldEntities.Explosions[^1].Axis);
+            if (playField.FieldEntities.Explosions.Count > axes.Count)
+                axes.Add(playField.FieldEntities.Explosions[^1].Axis);
         }
 
         Assert.Equal(StripFanAxis.Rows, axes[0]);

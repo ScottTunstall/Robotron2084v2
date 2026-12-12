@@ -63,7 +63,8 @@ public sealed class SpheroidAnimationTests
             {
                 spheroid.Update(OneTick(), playField);
 
-                if (spheroid.AnimationFrameIndex == previous) continue;
+                if (spheroid.AnimationFrameIndex == previous)
+                    continue;
 
                 // One animation frame per `NAP 2` beat: 3.6 port ticks each, which the
                 // clock-unit clock lands 3 and 4 ticks apart. The per-tick strobe was 1.
@@ -117,7 +118,8 @@ public sealed class SpheroidAnimationTests
             else
                 spheroid.Update(OneTick(), playField);
 
-            if (spheroid.AnimationFrameIndex > 4) dropping = true;
+            if (spheroid.AnimationFrameIndex > 4)
+                dropping = true;
 
             (dropping ? dropAnimationFrames : spinAnimationFrames).Add(spheroid.AnimationFrameIndex);
         }
@@ -152,9 +154,11 @@ public sealed class SpheroidAnimationTests
         var playField = CreateField(seed);
         var spheroid = playField.FieldEntities.Spheroids[0];
 
-        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
-        for (var guard = 0; guard < 4000 && !spheroid.IsEscaping; guard++) spheroid.Update(OneTick(), playField);
+        for (var guard = 0; guard < 4000 && !spheroid.IsEscaping; guard++)
+            spheroid.Update(OneTick(), playField);
 
         Assert.True(spheroid.IsEscaping, "the spheroid never reached its escape phase");
         return (playField, spheroid);

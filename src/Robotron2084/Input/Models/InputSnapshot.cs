@@ -14,7 +14,8 @@ public readonly record struct InputSnapshot(KeyboardState KeyboardState, GamePad
     /// <returns>The state of that gamepad.</returns>
     public GamePadState GetPad(int padIndex)
     {
-        if (padIndex == 1) return PlayerTwoGamePadState;
+        if (padIndex == 1)
+            return PlayerTwoGamePadState;
 
         return PlayerOneGamePadState;
     }

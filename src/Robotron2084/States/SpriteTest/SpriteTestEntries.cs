@@ -298,7 +298,8 @@ public static class SpriteTestEntries
     {
         var wavesBeforeTheShapesRepeat = WavePaletteTables.ElectrodeVariantByWaveMod10.Count;
         for (var wave = 1; wave <= wavesBeforeTheShapesRepeat; wave++)
-            if (WavePaletteTables.GetElectrodeVariant(wave) == variant) return wave;
+            if (WavePaletteTables.GetElectrodeVariant(wave) == variant)
+                return wave;
 
         throw new ArgumentOutOfRangeException(nameof(variant), variant, "No wave shows this electrode shape.");
     }

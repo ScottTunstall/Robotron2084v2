@@ -206,7 +206,8 @@ public sealed class PlayFieldCollisionTests
 
         // Fly it up into the top wall.
         var guard = 0;
-        while (laser!.IsAlive() && guard++ < 200) playField.Update(TickGameTime);
+        while (laser!.IsAlive() && guard++ < 200)
+            playField.Update(TickGameTime);
 
         // The laser is gone and its flare sits in the TOP wall band, dithered
         // (LASDIV — the ROM mixes WALCOL into LASCOL there).

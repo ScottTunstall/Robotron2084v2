@@ -28,12 +28,14 @@ public sealed class HighScoreFrameAnimationTests
     public void TheErasePass_StopsLeavingTheEightStrokeBandAndStaysThere()
     {
         var frame = new HighScoreFrameAnimation();
-        while (!frame.IsFinished()) frame.Tick();
+        while (!frame.IsFinished())
+            frame.Tick();
 
         Assert.Equal(HighScoreTableLayout.FrameLastStroke, frame.GetDrawnStroke());
         Assert.Equal(HighScoreTableLayout.FrameEraseLastStroke, frame.GetErasedStroke());
 
-        for (var tick = 0; tick < 100; tick++) frame.Tick();
+        for (var tick = 0; tick < 100; tick++)
+            frame.Tick();
 
         Assert.Equal(HighScoreTableLayout.FrameLastStroke, frame.GetDrawnStroke());
         Assert.Equal(HighScoreTableLayout.FrameEraseLastStroke, frame.GetErasedStroke());
@@ -64,7 +66,8 @@ public sealed class HighScoreFrameAnimationTests
         // leaves behind are palette indices 8…1 — the eight simultaneously cycling colours the
         // author sees on the cabinet.
         var frame = new HighScoreFrameAnimation();
-        while (!frame.IsFinished()) frame.Tick();
+        while (!frame.IsFinished())
+            frame.Tick();
 
         var paletteIndices = new int[frame.GetDrawnStroke() - frame.GetErasedStroke()];
         for (var stroke = frame.GetErasedStroke() + 1; stroke <= frame.GetDrawnStroke(); stroke++)

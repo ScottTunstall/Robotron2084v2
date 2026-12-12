@@ -35,9 +35,11 @@ internal sealed class SoundPlayback(byte[] soundRom)
     private static string DescribeEnding(PlaybackLength playbackLength, double? seconds)
     {
         var heard = playbackLength.HeardSeconds.ToString("F1", CultureInfo.InvariantCulture);
-        if (seconds is not null) return $"Played {heard} s, as asked.";
+        if (seconds is not null)
+            return $"Played {heard} s, as asked.";
 
-        if (playbackLength.FellSilent) return $"It went quiet after {heard} s.";
+        if (playbackLength.FellSilent)
+            return $"It went quiet after {heard} s.";
 
         return
             $"Still sounding at the {PlaybackLength.LimitSeconds} s limit: this sound does not stop by itself. Use --seconds to hear more.";

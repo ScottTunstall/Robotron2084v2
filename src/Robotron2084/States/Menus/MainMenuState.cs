@@ -160,7 +160,8 @@ public sealed class MainMenuState : IClosableGameState
         _gameSettingsStore = gameSettingsStore ?? new GameSettingsStore();
         _previousSnapshot = InputSnapshot.Read();
 
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
         palette.SetPaletteIndexValue(TextPaletteIndex, GamePalette.DefaultPaletteValues[TextPaletteIndex]);
         _defineInputsHighlight.Start(palette);
@@ -206,13 +207,15 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Update(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
         _idleElapsed += gameTime.ElapsedGameTime;
@@ -226,9 +229,11 @@ public sealed class MainMenuState : IClosableGameState
 
         var isLeaving = HandleShortcuts(now, gameStateManager) || HandleCursorKeys(now, gameStateManager);
         _previousSnapshot = now;
-        if (isLeaving) return;
+        if (isLeaving)
+            return;
 
-        if (_idleElapsed >= _idleDuration) gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
+        if (_idleElapsed >= _idleDuration)
+            gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
     }
 
     /// <summary>Gets the name of a game, as the first row shows it.</summary>
@@ -245,7 +250,8 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>Gets the name of a game style, as the second row shows it.</summary>
     internal static string GetGameStyleName(GameStyle gameStyle)
     {
-        if (gameStyle == GameStyle.Extended) return "EXTENDED";
+        if (gameStyle == GameStyle.Extended)
+            return "EXTENDED";
 
         return "CLASSIC";
     }
@@ -272,9 +278,11 @@ public sealed class MainMenuState : IClosableGameState
     /// <returns>The words, in characters the small font has, or an empty string.</returns>
     internal static string GetValue(MainMenuLine line, GameMode gameMode, GameStyle gameStyle)
     {
-        if (line == MainMenuLine.StartGame) return GetGameModeName(gameMode);
+        if (line == MainMenuLine.StartGame)
+            return GetGameModeName(gameMode);
 
-        if (line == MainMenuLine.GameStyle) return GetGameStyleName(gameStyle);
+        if (line == MainMenuLine.GameStyle)
+            return GetGameStyleName(gameStyle);
 
         return string.Empty;
     }
@@ -294,7 +302,8 @@ public sealed class MainMenuState : IClosableGameState
             return;
         }
 
-        if (Lines[Line] == MainMenuLine.GameStyle) SwitchGameStyle();
+        if (Lines[Line] == MainMenuLine.GameStyle)
+            SwitchGameStyle();
     }
 
     /// <summary>
@@ -407,15 +416,20 @@ public sealed class MainMenuState : IClosableGameState
     /// <returns>True when the page has been left for another.</returns>
     private bool HandleCursorKeys(InputSnapshot now, GameStateManager gameStateManager)
     {
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp) || WasPressed(now, Keys.Up, Buttons.LeftThumbstickUp)) MoveCursor(-1);
+        if (WasPressed(now, Keys.Up, Buttons.DPadUp) || WasPressed(now, Keys.Up, Buttons.LeftThumbstickUp))
+            MoveCursor(-1);
 
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown) || WasPressed(now, Keys.Down, Buttons.LeftThumbstickDown)) MoveCursor(1);
+        if (WasPressed(now, Keys.Down, Buttons.DPadDown) || WasPressed(now, Keys.Down, Buttons.LeftThumbstickDown))
+            MoveCursor(1);
 
-        if (WasPressed(now, Keys.Left, Buttons.DPadLeft)) ChangeValue(-1);
+        if (WasPressed(now, Keys.Left, Buttons.DPadLeft))
+            ChangeValue(-1);
 
-        if (WasPressed(now, Keys.Right, Buttons.DPadRight)) ChangeValue(1);
+        if (WasPressed(now, Keys.Right, Buttons.DPadRight))
+            ChangeValue(1);
 
-        if (WasPressed(now, Keys.Enter, Buttons.A)) return Choose(Lines[Line], gameStateManager);
+        if (WasPressed(now, Keys.Enter, Buttons.A))
+            return Choose(Lines[Line], gameStateManager);
 
         return false;
     }
@@ -431,7 +445,8 @@ public sealed class MainMenuState : IClosableGameState
     {
         foreach (var (key, gameMode) in GameModeKeys)
         {
-            if (!WasKeyPressed(now, key)) continue;
+            if (!WasKeyPressed(now, key))
+                continue;
 
             _gameMode = gameMode;
             return Choose(MainMenuLine.StartGame, gameStateManager);
@@ -460,7 +475,8 @@ public sealed class MainMenuState : IClosableGameState
     {
         var isLeftAlone = _idleElapsed >= TimeSpan.FromSeconds(NoCoinsIdleSeconds);
         var isExtended = _gameStateParams.GameSettings.GameStyle == GameStyle.Extended;
-        if (_hasSpokenThisIdleSpell || !isLeftAlone || !isExtended) return;
+        if (_hasSpokenThisIdleSpell || !isLeftAlone || !isExtended)
+            return;
 
         _hasSpokenThisIdleSpell = true;
         Speech.SayBerzerk(NoCoinsVoiceSetting, NoCoinsSpeech);

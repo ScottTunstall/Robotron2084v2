@@ -92,11 +92,14 @@ public sealed class WaveClearState : IClosableGameState
     /// </summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
-        for (var paletteIndex = 1; paletteIndex <= 15; paletteIndex++) palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        for (var paletteIndex = 1; paletteIndex <= 15; paletteIndex++)
+            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
 
-        for (var paletteIndex = FontPaletteIndices.FirstCyclingPaletteIndex; paletteIndex <= 15; paletteIndex++) palette.ResumePaletteIndex(paletteIndex);
+        for (var paletteIndex = FontPaletteIndices.FirstCyclingPaletteIndex; paletteIndex <= 15; paletteIndex++)
+            palette.ResumePaletteIndex(paletteIndex);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -121,7 +124,8 @@ public sealed class WaveClearState : IClosableGameState
         {
             // The palette task runs beside the walker's, on the same delay of 1, so the ramp's
             // window slides once per ring pass (notes §86).
-            if (_ringsPaletted != _tunnelEffect.RingsDrawn) AdvancePalette();
+            if (_ringsPaletted != _tunnelEffect.RingsDrawn)
+                AdvancePalette();
 
             _tunnelEffect.Update();
         }
@@ -173,6 +177,7 @@ public sealed class WaveClearState : IClosableGameState
                     live.SuspendPaletteIndex(paletteIndex);
         }
 
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _tunnelPalette.Apply(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _tunnelPalette.Apply(palette);
     }
 }

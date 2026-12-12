@@ -159,7 +159,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="spriteBatch">What the quark is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
     }
@@ -189,7 +190,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Quark));
@@ -204,12 +206,15 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         // The quark does not move while the robots are frozen: before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) MoveOnce(playField);
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
 
-        if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Picks where a quark starts a wave: anywhere along the top wall or the bottom wall.</summary>
@@ -232,7 +237,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
         var x = random.Next(playfieldBounds.X, playfieldBounds.Right - CollisionSize.Width + 1);
         var startsAtTop = random.Next(2) == 0;
         var y = playfieldBounds.Bottom - CollisionSize.Height;
-        if (startsAtTop) y = playfieldBounds.Y;
+        if (startsAtTop)
+            y = playfieldBounds.Y;
 
         return new IntVector2(x, y);
     }
@@ -252,10 +258,12 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
             return;
         }
 
-        if (--_newDirectionBeatsRemaining <= 0) SetRandomVelocity(playField.GetPlayfieldBounds());
+        if (--_newDirectionBeatsRemaining <= 0)
+            SetRandomVelocity(playField.GetPlayfieldBounds());
 
         // While the robots are frozen, the quark still animates and still picks new directions, but it does not count down to its next tank drop.
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         AdvanceTankDrop(playField);
     }
@@ -278,18 +286,22 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
         if (_isFleeing)
         {
             var isOnFirstFrame = _animationFrameIndex <= 0;
-            if (isOnFirstFrame) _animationFrameIndex = QuarkTuning.TotalAnimationFrames - 1;
-            else _animationFrameIndex--;
+            if (isOnFirstFrame)
+                _animationFrameIndex = QuarkTuning.TotalAnimationFrames - 1;
+            else
+                _animationFrameIndex--;
 
             return;
         }
 
         var last = QuarkTuning.TravelAnimationFrames - 1;
-        if (_isDroppingTanks) last = QuarkTuning.TotalAnimationFrames - 1;
+        if (_isDroppingTanks)
+            last = QuarkTuning.TotalAnimationFrames - 1;
 
         var isOnLastFrame = _animationFrameIndex >= last;
         var nextFrameIndex = _animationFrameIndex + 1;
-        if (isOnLastFrame) nextFrameIndex = 0;
+        if (isOnLastFrame)
+            nextFrameIndex = 0;
 
         _animationFrameIndex = nextFrameIndex;
     }
@@ -306,9 +318,11 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     private void AdvanceTankDrop(PlayField playField)
     {
-        if (!_isDroppingTanks && _animationFrameIndex != 0) return;
+        if (!_isDroppingTanks && _animationFrameIndex != 0)
+            return;
 
-        if (--_dropBeatsRemaining > 0) return;
+        if (--_dropBeatsRemaining > 0)
+            return;
 
         if (_tanksRemaining > 0 && playField.CanDropTank())
         {
@@ -317,7 +331,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
             // The new tank appears a little to the right of the quark and below it. It is one row lower when the quark is against the top wall (ROM: TNKDRP).
             var rowOffset = TankTuning.BirthOffsetRowsOffTopWall;
             var isAgainstTopWall = _position.Y == playField.GetPlayfieldBounds().Y;
-            if (isAgainstTopWall) rowOffset = TankTuning.BirthOffsetRowsOnTopWall;
+            if (isAgainstTopWall)
+                rowOffset = TankTuning.BirthOffsetRowsOnTopWall;
 
             playField.SpawnTank(_position + new IntVector2(
                 ScreenSize.ToPortPixelsFromColumns(TankTuning.BirthOffsetColumns),
@@ -387,7 +402,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
                        ScreenSize.ToPortPixelsFromArcadePixels(QuarkTuning.FleeExitLowRows);
         var bottomExitY = playField.GetPlayfieldBounds().Bottom -
                           ScreenSize.ToPortPixelsFromArcadePixels(QuarkTuning.FleeExitHighRows);
-        if (_position.Y <= topExitY || _position.Y >= bottomExitY) LifeState = EntityLifeState.Dead;
+        if (_position.Y <= topExitY || _position.Y >= bottomExitY)
+            LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Makes one move, by whole pixels. The fraction of a pixel left over is kept for the next move.</summary>
@@ -455,7 +471,8 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
         var subpixels = QuarkTuning.FleeVelocityRom * ScreenSize.ToPortPixelsFromArcadePixels(1);
         var verticalSubpixels = -subpixels;
         var isFleeingDown = _random.Next(CoinFlipSides) == 0;
-        if (isFleeingDown) verticalSubpixels = subpixels;
+        if (isFleeingDown)
+            verticalSubpixels = subpixels;
 
         _velocitySubpixels = new IntVector2(0, verticalSubpixels);
         _remainderSubpixels = IntVector2.Zero;

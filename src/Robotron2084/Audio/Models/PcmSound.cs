@@ -36,13 +36,16 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
         var lastLoudFrame = -1;
         for (var frame = 0; frame < frameCount; frame++)
         {
-            if (!IsLoud(frame, bytesPerFrame, silenceLevel)) continue;
+            if (!IsLoud(frame, bytesPerFrame, silenceLevel))
+                continue;
 
-            if (firstLoudFrame < 0) firstLoudFrame = frame;
+            if (firstLoudFrame < 0)
+                firstLoudFrame = frame;
             lastLoudFrame = frame;
         }
 
-        if (firstLoudFrame < 0) return this;
+        if (firstLoudFrame < 0)
+            return this;
 
         var marginFrames = (int)Math.Min(int.MaxValue, (long)SampleRate * marginMilliseconds / MillisecondsPerSecond);
         var startFrame = (int)Math.Max(0L, firstLoudFrame - (long)marginFrames);
@@ -61,7 +64,8 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
         for (var offset = 0; offset < bytesPerFrame; offset += BytesPerSample)
         {
             var sample = BitConverter.ToInt16(Samples, (frame * bytesPerFrame) + offset);
-            if (Math.Abs((int)sample) > silenceLevel) return true;
+            if (Math.Abs((int)sample) > silenceLevel)
+                return true;
         }
 
         return false;

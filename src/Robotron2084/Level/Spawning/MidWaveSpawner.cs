@@ -95,7 +95,8 @@ internal sealed class MidWaveSpawner
         var waveParams = _playField.WaveParams;
         var gruntLimit = Math.Max(waveParams.GruntCount, GorfTuning.MinGruntCount);
         var isWaveFull = _fieldEntities.Grunts.CountOnField() >= gruntLimit;
-        if (isWaveFull) return;
+        if (isWaveFull)
+            return;
 
         var bounds = _playField.GetPlayfieldBounds();
         var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);

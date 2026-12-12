@@ -117,7 +117,8 @@ public static class AttractStoryline
     private static byte[] InsertBefore(byte[] script, byte[] marker, byte[] inserted)
     {
         var index = script.AsSpan().IndexOf(marker);
-        if (index < 0) return [.. script];
+        if (index < 0)
+            return [.. script];
 
         var bytesBeforeMarker = script[..index];
         var bytesFromMarker = script[index..];
@@ -128,7 +129,8 @@ public static class AttractStoryline
     private static byte[] Replace(byte[] script, byte[] marker, byte[] replacement)
     {
         var index = script.AsSpan().IndexOf(marker);
-        if (index < 0) return [.. script];
+        if (index < 0)
+            return [.. script];
 
         var endOfMarker = index + marker.Length;
         var bytesBeforeMarker = script[..index];

@@ -44,18 +44,21 @@ public static class ControlCapture
     /// </summary>
     public static InputBinding GetNewlyPressed(InputSnapshot previous, InputSnapshot current)
     {
-        foreach (var key in GetNewlyPressedKeys(previous.KeyboardState, current.KeyboardState)) return InputBinding.CreateKey(key);
+        foreach (var key in GetNewlyPressedKeys(previous.KeyboardState, current.KeyboardState))
+            return InputBinding.CreateKey(key);
 
         for (var pad = 0; pad < 2; pad++)
         {
             var stickBinding = GetNewlyPressedStick(pad, previous, current);
-            if (stickBinding.Kind != InputBindingKind.None) return stickBinding;
+            if (stickBinding.Kind != InputBindingKind.None)
+                return stickBinding;
         }
 
         for (var pad = 0; pad < 2; pad++)
         {
             var button = GetNewlyPressedButton(pad, previous, current);
-            if (button.Kind != InputBindingKind.None) return button;
+            if (button.Kind != InputBindingKind.None)
+                return button;
         }
 
         return InputBinding.None;

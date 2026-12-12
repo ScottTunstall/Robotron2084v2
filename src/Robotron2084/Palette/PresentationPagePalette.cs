@@ -149,7 +149,8 @@ public sealed class PresentationPagePalette
     public int GetLargeTitleLettersRimPaletteIndex()
     {
         var largeTitleLettersPaletteIndex = GetLargeTitleLettersPaletteIndex();
-        if (largeTitleLettersPaletteIndex == FirstPaletteIndex) return LastPaletteIndex;
+        if (largeTitleLettersPaletteIndex == FirstPaletteIndex)
+            return LastPaletteIndex;
 
         return largeTitleLettersPaletteIndex - 1;
     }
@@ -173,7 +174,8 @@ public sealed class PresentationPagePalette
     /// </remarks>
     public void Start(GamePalette gamePalette)
     {
-        for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++) gamePalette.SetPaletteIndexValue(paletteIndex, PageColours[paletteIndex - FirstPaletteIndex]);
+        for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++)
+            gamePalette.SetPaletteIndexValue(paletteIndex, PageColours[paletteIndex - FirstPaletteIndex]);
     }
 
     /// <summary>Puts the page's seven palette entries back to their usual colours when the page is left.</summary>
@@ -191,7 +193,8 @@ public sealed class PresentationPagePalette
     /// </remarks>
     public void Stop(GamePalette gamePalette)
     {
-        for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++) gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++)
+            gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
     }
 
     /// <summary>Moves both timers on by one port tick, and changes the colours when a cycle is due.</summary>
@@ -203,8 +206,10 @@ public sealed class PresentationPagePalette
         if (isWhiteFlashCycleDue)
         {
             var isOnLastPaletteIndex = _whiteFlashPaletteIndex >= LastPaletteIndex;
-            if (isOnLastPaletteIndex) _whiteFlashPaletteIndex = FirstPaletteIndex;
-            else _whiteFlashPaletteIndex++;
+            if (isOnLastPaletteIndex)
+                _whiteFlashPaletteIndex = FirstPaletteIndex;
+            else
+                _whiteFlashPaletteIndex++;
 
             // Like the original, copy all seven colours again first, then turn the current entry white.
             Start(gamePalette);
@@ -224,7 +229,8 @@ public sealed class PresentationPagePalette
     private static (bool IsDue, int ClockUnits) TakeCycleIfDue(int clockUnits, int arcadeFrames)
     {
         var period = ArcadeClock.ToClockUnits(arcadeFrames);
-        if (clockUnits < period) return (false, clockUnits);
+        if (clockUnits < period)
+            return (false, clockUnits);
 
         return (true, clockUnits - period);
     }

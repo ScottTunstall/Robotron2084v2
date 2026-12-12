@@ -89,7 +89,8 @@ public sealed class MainMenuStateSoundTests : IDisposable
 
     private List<int> GetSoundsPlayed()
     {
-        for (var tick = 0; tick < 5; tick++) Sound.Tick();
+        for (var tick = 0; tick < 5; tick++)
+            Sound.Tick();
 
         return _recordingSink.SoundNumbers();
     }

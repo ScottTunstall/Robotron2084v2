@@ -49,7 +49,8 @@ public sealed class SpriteTestAnimator
     public void Tick(Direction8? heldDirection)
     {
         var cycle = _entry.GetCycle(heldDirection);
-        if (cycle is null) return;
+        if (cycle is null)
+            return;
 
         if (!ReferenceEquals(cycle, _cycle))
         {
@@ -58,7 +59,8 @@ public sealed class SpriteTestAnimator
         }
 
         _clockUnitsLeft -= ArcadeClock.UnitsPerPortTick;
-        if (_clockUnitsLeft > 0) return;
+        if (_clockUnitsLeft > 0)
+            return;
 
         FrameIndex = (FrameIndex + 1) % _cycle.Frames.Count;
         FrameChangeCount++;

@@ -69,7 +69,8 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
         _getVolumeShare = getVolumeShare;
         _soundBoardRenderer = new SoundBoardRenderer(soundBoard, SampleRate);
         _dynamicSoundEffectInstance = new DynamicSoundEffectInstance(SampleRate, AudioChannels.Stereo);
-        for (var tick = 0; tick < MinimumQueuedTicks; tick++) QueueOnePortTick();
+        for (var tick = 0; tick < MinimumQueuedTicks; tick++)
+            QueueOnePortTick();
 
         _dynamicSoundEffectInstance.Play();
     }
@@ -104,7 +105,8 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
         _dynamicSoundEffectInstance.Stop();
         _dynamicSoundEffectInstance.Dispose();
         _dynamicSoundEffectInstance = new DynamicSoundEffectInstance(SampleRate, AudioChannels.Stereo);
-        for (var tick = 0; tick < MinimumQueuedTicks; tick++) QueueOnePortTick();
+        for (var tick = 0; tick < MinimumQueuedTicks; tick++)
+            QueueOnePortTick();
 
         _dynamicSoundEffectInstance.Play();
     }
@@ -113,7 +115,8 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     public void Tick()
     {
         QueueOnePortTick();
-        while (_dynamicSoundEffectInstance.PendingBufferCount < MinimumQueuedTicks) QueueOnePortTick();
+        while (_dynamicSoundEffectInstance.PendingBufferCount < MinimumQueuedTicks)
+            QueueOnePortTick();
     }
 
     /// <summary>Runs the board for one port tick and queues the sound, unless the queue is already full.</summary>
@@ -123,7 +126,8 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
         _boardVolumeDuringSpeech.Advance(_isSpeechTalking());
         var volume = SoundTuning.MasterVolume * _getVolumeShare() * _boardVolumeDuringSpeech.Volume;
         _stereoPanner.Spread(_monoSamples, volume, _stereoSamples);
-        if (_dynamicSoundEffectInstance.PendingBufferCount >= MaximumQueuedTicks) return;
+        if (_dynamicSoundEffectInstance.PendingBufferCount >= MaximumQueuedTicks)
+            return;
 
         var pcmBytes = MemoryMarshal.AsBytes(_stereoSamples.AsSpan()).ToArray();
         _dynamicSoundEffectInstance.SubmitBuffer(pcmBytes);

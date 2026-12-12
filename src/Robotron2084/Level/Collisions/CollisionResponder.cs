@@ -81,7 +81,8 @@ internal sealed class CollisionResponder
     {
         var victim = brainLostVictimResult.Brain.GetVictim();
         brainLostVictimResult.Brain.ReleaseVictim();
-        if (victim is not null) _playField.LeaveSkull(victim.Position);
+        if (victim is not null)
+            _playField.LeaveSkull(victim.Position);
     }
 
     /// <summary>

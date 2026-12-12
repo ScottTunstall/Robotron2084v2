@@ -158,7 +158,8 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Kills the spark at once.</summary>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Spark));
@@ -173,7 +174,8 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         if (_lifeArcadeFrameTimer.Tick(_lifeArcadeFrames))
         {
@@ -181,8 +183,10 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(SparkTuning.BeatIntervalArcadeFrames)) ActOnBeat();
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) MoveOnce(playField);
+        if (_beatArcadeFrameTimer.Tick(SparkTuning.BeatIntervalArcadeFrames))
+            ActOnBeat();
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
     }
 
     /// <summary>Which of the flicker animation frames is showing, counting from 0.</summary>
@@ -222,9 +226,11 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         var x = _position.X;
         var y = _position.Y;
-        if (x + stepX - OverhangX >= inner.X && x + stepX + Size + OverhangX <= inner.Right) x += stepX;
+        if (x + stepX - OverhangX >= inner.X && x + stepX + Size + OverhangX <= inner.Right)
+            x += stepX;
 
-        if (y + stepY - OverhangY >= inner.Y && y + stepY + Size + OverhangY <= inner.Bottom) y += stepY;
+        if (y + stepY - OverhangY >= inner.Y && y + stepY + Size + OverhangY <= inner.Bottom)
+            y += stepY;
 
         _position = new IntVector2(x, y);
     }

@@ -62,7 +62,8 @@ public sealed class HighScorePrintSequenceTests
     {
         var highScorePrintSequence = new HighScorePrintSequence();
 
-        for (var tick = 0; tick < 200; tick++) highScorePrintSequence.Tick(false, Today, AllTime);
+        for (var tick = 0; tick < 200; tick++)
+            highScorePrintSequence.Tick(false, Today, AllTime);
 
         Assert.False(highScorePrintSequence.IsPrinting());
         Assert.Equal(0, highScorePrintSequence.TodayRows);
@@ -104,12 +105,14 @@ public sealed class HighScorePrintSequenceTests
     /// <summary>Ticks <paramref name="frames" /> fiftieths of a second' worth of printing.</summary>
     private static void TickFrames(HighScorePrintSequence highScorePrintSequence, int frames)
     {
-        for (var tick = 0; tick < (frames * 6 + 4) / 5; tick++) highScorePrintSequence.Tick(false, Today, AllTime);
+        for (var tick = 0; tick < (frames * 6 + 4) / 5; tick++)
+            highScorePrintSequence.Tick(false, Today, AllTime);
     }
 
     private static void TickUntil(HighScorePrintSequence highScorePrintSequence, Func<HighScorePrintSequence, bool> condition)
     {
-        for (var tick = 0; tick < 200 && !condition(highScorePrintSequence); tick++) highScorePrintSequence.Tick(false, Today, AllTime);
+        for (var tick = 0; tick < 200 && !condition(highScorePrintSequence); tick++)
+            highScorePrintSequence.Tick(false, Today, AllTime);
 
         Assert.True(condition(highScorePrintSequence), "the page never reached the expected state");
     }

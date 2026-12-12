@@ -86,7 +86,8 @@ public sealed class SimultaneousTwoPlayerFieldTests
         for (var tick = 0; tick < 60; tick++)
         {
             playField.Update(TickGameTime);
-            if (playerOne.FiredLaserThisUpdate) shotsFired++;
+            if (playerOne.FiredLaserThisUpdate)
+                shotsFired++;
         }
 
         Assert.True(shotsFired > 0);
@@ -142,7 +143,8 @@ public sealed class SimultaneousTwoPlayerFieldTests
         Assert.False(playField.RobotsFrozen());
         Assert.True(playField.Players[0].IsAlive());
 
-        for (var tick = 0; tick < 1000 && !playerTwo.IsDead(); tick++) playField.Update(TickGameTime);
+        for (var tick = 0; tick < 1000 && !playerTwo.IsDead(); tick++)
+            playField.Update(TickGameTime);
         Assert.True(playerTwo.IsDead());
 
         RunTicks(playField, PlayerTuning.RejoinDelayTicks - 1);
@@ -236,6 +238,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
 
     private static void RunTicks(PlayField playField, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) playField.Update(TickGameTime);
+        for (var tick = 0; tick < ticks; tick++)
+            playField.Update(TickGameTime);
     }
 }

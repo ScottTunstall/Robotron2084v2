@@ -37,7 +37,8 @@ public sealed class SoundTests : IDisposable
         Sound.AttractMuted = true;
 
         Sound.Play(SoundTables.PlayerLaser);
-        for (var i = 0; i < 20; i++) Sound.Tick();
+        for (var i = 0; i < 20; i++)
+            Sound.Tick();
 
         Assert.Empty(recordingSink.Sends);
     }
@@ -50,7 +51,8 @@ public sealed class SoundTests : IDisposable
         Sound.Enabled = false;
 
         Sound.Play(SoundTables.PlayerLaser);
-        for (var i = 0; i < 20; i++) Sound.Tick();
+        for (var i = 0; i < 20; i++)
+            Sound.Tick();
 
         Assert.Empty(recordingSink.Sends);
     }
@@ -64,7 +66,8 @@ public sealed class SoundTests : IDisposable
         Sound.AttractMuted = false;
 
         Sound.Play(SoundTables.PlayerLaser);
-        for (var i = 0; i < 20; i++) Sound.Tick();
+        for (var i = 0; i < 20; i++)
+            Sound.Tick();
 
         Assert.Single(recordingSink.Sends);
     }

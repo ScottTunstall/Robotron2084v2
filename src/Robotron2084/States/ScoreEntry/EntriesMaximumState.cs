@@ -47,7 +47,8 @@ public sealed class EntriesMaximumState : IGameState
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (++_elapsedTicks < _holdTicks) return;
+        if (++_elapsedTicks < _holdTicks)
+            return;
 
         gameStateManager.TransitionTo(_scoreEntryCeremony.NextScreen());
     }

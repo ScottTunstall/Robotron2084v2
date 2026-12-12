@@ -116,9 +116,11 @@ internal sealed class SquareWaveSound
             _highCount = _vector.HighWait;
             do
             {
-                foreach (var change in PlayUntilSweep()) yield return change;
+                foreach (var change in PlayUntilSweep())
+                    yield return change;
 
-                foreach (var change in Sweep()) yield return change;
+                foreach (var change in Sweep())
+                    yield return change;
             } while (_highCount != _vector.HighWaitEnd);
         } while (ChangeLowWait());
     }
@@ -151,11 +153,13 @@ internal sealed class SquareWaveSound
         {
             _boardOutput.Wait(SweepCheckCycles);
             _sweepCountsLeft--;
-            if (_sweepCountsLeft == 0) return false;
+            if (_sweepCountsLeft == 0)
+                return false;
 
             _boardOutput.Wait(CountCycles - SweepCheckCycles);
             count--;
-            if (count == 0) return true;
+            if (count == 0)
+                return true;
         }
     }
 
@@ -169,11 +173,13 @@ internal sealed class SquareWaveSound
         {
             _boardOutput.Wait(Direct);
             yield return _boardOutput.Complement();
-            if (!CountDown(_lowCount)) yield break;
+            if (!CountDown(_lowCount))
+                yield break;
 
             yield return _boardOutput.Complement();
             _boardOutput.Wait(Direct);
-            if (!CountDown(_highCount)) yield break;
+            if (!CountDown(_highCount))
+                yield break;
 
             _boardOutput.Wait(Branch);
         }

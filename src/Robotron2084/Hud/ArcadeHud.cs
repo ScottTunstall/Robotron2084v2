@@ -36,7 +36,8 @@ public static class ArcadeHud
             }
 
             var index = ArcadeText.GetGlyphIndex(character);
-            if (index < 0 || index >= textureSet.FontLargeTextures.Length) continue;
+            if (index < 0 || index >= textureSet.FontLargeTextures.Length)
+                continue;
 
             width += ScreenSize.ToPortPixelsFromArcadePixels(textureSet.FontLargeTextures[index].Width +
                                                              HudLayout.HudSmallFontGlyphGapPixels);
@@ -98,7 +99,8 @@ public static class ArcadeHud
             var paletteIndex = HudLayout.HudScorePaletteIndexIdle;
             var isCurrentPlayer = ReferenceEquals(playerSlot, gameSession.GetCurrent());
             var isPlayingAlongside = gameSession.GameMode == GameMode.TwoPlayerSimultaneous && playerSlot.HasLives();
-            if (isCurrentPlayer || isPlayingAlongside) paletteIndex = HudLayout.HudScorePaletteIndexCurrent;
+            if (isCurrentPlayer || isPlayingAlongside)
+                paletteIndex = HudLayout.HudScorePaletteIndexCurrent;
 
             var scoreX = HudLayout.ToPortX(scoreColumn * 2);
             if (playerNumbersShowingGameOver?.Contains(playerSlot.Number) == true)
@@ -176,6 +178,7 @@ public static class ArcadeHud
     {
         var pitch = ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudLivesPitchPixels);
 
-        for (var i = 0; i < count; i++) textureSet.ArcadeText.DrawSpareLife(spriteBatch, originX + (i * pitch), y);
+        for (var i = 0; i < count; i++)
+            textureSet.ArcadeText.DrawSpareLife(spriteBatch, originX + (i * pitch), y);
     }
 }

@@ -162,7 +162,8 @@ public sealed class CodeReviewFixesTests
         }
         finally
         {
-            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
         }
     }
 

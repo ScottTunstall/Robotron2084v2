@@ -255,7 +255,8 @@ public sealed class RobotTaunts
     public void SayPlayerKilled(GameSession gameSession)
     {
         ArgumentNullException.ThrowIfNull(gameSession);
-        if (gameSession.GameSettings.GameStyle != GameStyle.Extended) return;
+        if (gameSession.GameSettings.GameStyle != GameStyle.Extended)
+            return;
 
         var isEveryPlayerOut = gameSession.IsTwoPlayer() && !gameSession.AnyPlayerSlotHasLives();
         _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Important, isEveryPlayerOut ? GotTheHumanoids : GotTheHumanoid);
@@ -275,12 +276,15 @@ public sealed class RobotTaunts
     /// </remarks>
     public void Tick(GameSession gameSession, PlayField playField)
     {
-        if (++_ticksSinceSecond < ArcadeClock.PortTicksPerSecond) return;
+        if (++_ticksSinceSecond < ArcadeClock.PortTicksPerSecond)
+            return;
 
         _ticksSinceSecond = 0;
-        if (!IsAllowedToTaunt(playField)) return;
+        if (!IsAllowedToTaunt(playField))
+            return;
 
-        if (--_talkTimerSeconds > 0) return;
+        if (--_talkTimerSeconds > 0)
+            return;
 
         _talkTimerSeconds = GetRandomTalkTimerSeconds();
         _sayBerzerkWords(GetRandomVoiceSetting(), SpeechPriority.Normal, GetRandomSentence(gameSession, playField));
@@ -304,7 +308,8 @@ public sealed class RobotTaunts
     /// <param name="gameSession">The game.</param>
     private static bool IsChickenTaunted(GameSession gameSession)
     {
-        if (IsTwoPlayersOnField(gameSession)) return gameSession.PlayerSlots.Any(playerSlot => playerSlot.IsChicken);
+        if (IsTwoPlayersOnField(gameSession))
+            return gameSession.PlayerSlots.Any(playerSlot => playerSlot.IsChicken);
 
         return gameSession.GetCurrent().IsChicken;
     }

@@ -127,7 +127,8 @@ public static class HighScoreTableLayout
     /// </summary>
     public static int GetFrameStrokePaletteIndex(int stroke)
     {
-        if (stroke <= 0) return 1;
+        if (stroke <= 0)
+            return 1;
 
         return 8 - ((stroke - 1) % 8);
     }

@@ -115,7 +115,8 @@ public sealed class SoundTestState : IGameState
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _previousSnapshot = InputSnapshot.Read();
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) palette.SetPaletteIndexValue(TextPaletteIndex, GamePalette.DefaultPaletteValues[TextPaletteIndex]);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            palette.SetPaletteIndexValue(TextPaletteIndex, GamePalette.DefaultPaletteValues[TextPaletteIndex]);
 
         StartSound();
     }
@@ -128,7 +129,8 @@ public sealed class SoundTestState : IGameState
         DrawLarge(spriteBatch, ToDisplay(soundTestEntry.Name), NameRow);
         DrawSmall(spriteBatch, ToDisplay(soundTestEntry.Description), DescriptionRow);
         var autoUpWord = "OFF";
-        if (_isAutoUp) autoUpWord = "ON";
+        if (_isAutoUp)
+            autoUpWord = "ON";
 
         DrawSmall(spriteBatch, $"{_index + 1} OF {Entries.Count}   AUTO UP {autoUpWord}", PositionRow);
         DrawSmall(spriteBatch, AdvanceLine, InstructionsRow);
@@ -148,7 +150,8 @@ public sealed class SoundTestState : IGameState
             return;
         }
 
-        if (IsPressed(now, Keys.A)) _isAutoUp = !_isAutoUp;
+        if (IsPressed(now, Keys.A))
+            _isAutoUp = !_isAutoUp;
 
         if (IsPressed(now, Keys.Enter) || IsPressed(now, Keys.Space) || IsPressed(now, Keys.Right) ||
             IsPressed(now, Keys.Down))
@@ -244,10 +247,13 @@ public sealed class SoundTestState : IGameState
 
         _repeatTicksLeft--;
         var isSoundActive = Sound.IsPlaying() || Sound.IsTransporterRunning();
-        if (isSoundActive) _quietTicks = 0;
-        else _quietTicks++;
+        if (isSoundActive)
+            _quietTicks = 0;
+        else
+            _quietTicks++;
 
-        if (_repeatTicksLeft > 0 || _quietTicks < QuietTicksNeeded) return;
+        if (_repeatTicksLeft > 0 || _quietTicks < QuietTicksNeeded)
+            return;
 
         if (_isAutoUp)
             MoveTo(_index + 1);

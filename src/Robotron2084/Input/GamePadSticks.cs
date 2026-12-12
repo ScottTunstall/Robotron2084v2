@@ -18,9 +18,11 @@ public static class GamePadSticks
     public static IntVector2 Read(GamePadState gamePadState, bool isRightStick)
     {
         var stick = gamePadState.ThumbSticks.Left;
-        if (isRightStick) stick = gamePadState.ThumbSticks.Right;
+        if (isRightStick)
+            stick = gamePadState.ThumbSticks.Right;
 
-        if (stick.LengthSquared() < DeadZoneLengthSquared) return IntVector2.Zero;
+        if (stick.LengthSquared() < DeadZoneLengthSquared)
+            return IntVector2.Zero;
 
         return new IntVector2(Math.Sign(stick.X), Math.Sign(-stick.Y));
     }

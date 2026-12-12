@@ -207,7 +207,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="spriteBatch">What the family member is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         var frames = Kind.GetAnimationFrames(_textureSet);
 
@@ -249,7 +250,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberKilled, Position));
@@ -258,7 +260,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Rescues the family member.</summary>
     public void Rescue()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberRescued, Position));
@@ -276,12 +279,14 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     public void Update(GameTime gameTime, PlayField playField)
     {
         // Unlike the robots, family members do not wait for the wave to start. They walk about while the robots are still appearing.
-        if (!this.IsAlive() || IsBeingReprogrammed) return;
+        if (!this.IsAlive() || IsBeingReprogrammed)
+            return;
 
         if (_firstStepTicksRemaining > 0)
         {
             // When this wait is over, the family member has its first beat on this tick.
-            if (--_firstStepTicksRemaining > 0) return;
+            if (--_firstStepTicksRemaining > 0)
+                return;
         }
         else if (!_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
         {
@@ -365,10 +370,12 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     internal PlayerRescuedFamilyMemberResult? GetRescue(PlayerList players)
     {
-        if (!IsGraspable()) return null;
+        if (!IsGraspable())
+            return null;
 
         PlayerList touchingPlayers = [.. players.GetLivingPlayers().Where(player => _contactTest.Touches(player, this))];
-        if (touchingPlayers.Count == 0) return null;
+        if (touchingPlayers.Count == 0)
+            return null;
 
         return new PlayerRescuedFamilyMemberResult(this, PickRescuer(touchingPlayers.GetNearestPlayers(Position)));
     }
@@ -465,7 +472,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
 
         _position = possibleNextPosition;
         _subStep = (_subStep + 1) % SubStepsPerDirection;
-        if (--_newDirectionStepsRemaining <= 0) PickNewDirection();
+        if (--_newDirectionStepsRemaining <= 0)
+            PickNewDirection();
     }
 
     /// <summary>Picks a new direction at random, and picks at random how many steps to take before the next change.</summary>

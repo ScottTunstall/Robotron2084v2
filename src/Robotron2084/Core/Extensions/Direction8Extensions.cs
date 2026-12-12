@@ -15,7 +15,8 @@ public static class Direction8Extensions
     /// </summary>
     public static Direction8? CreateFromDelta(IntVector2 delta)
     {
-        if (delta == IntVector2.Zero) return null;
+        if (delta == IntVector2.Zero)
+            return null;
 
         var dx = Math.Sign(delta.X);
         var dy = Math.Sign(delta.Y);

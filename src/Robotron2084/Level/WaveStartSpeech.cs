@@ -19,7 +19,8 @@ public static class WaveStartSpeech
     /// <param name="waveParams">The wave that is starting.</param>
     public static void Say(GameSession gameSession, WaveParams waveParams)
     {
-        if (gameSession.HasSaidIntruderAlert || !waveParams.EnableBerzerkSpeak) return;
+        if (gameSession.HasSaidIntruderAlert || !waveParams.EnableBerzerkSpeak)
+            return;
 
         gameSession.HasSaidIntruderAlert = true;
         Speech.SayBerzerk(Intruder, Alert, Pause, Intruder, Alert);

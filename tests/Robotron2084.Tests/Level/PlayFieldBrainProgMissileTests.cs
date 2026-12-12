@@ -68,13 +68,15 @@ public sealed class PlayFieldBrainProgMissileTests
         // 120). Through it the brain must not move (it is a solid block, not a
         // chaser).
         var brainSpot = brain.Position;
-        for (var tick = 0; tick < 130; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 130; tick++)
+            playField.Update(OneTick());
 
         Assert.True(brain.IsReprogramming());
         Assert.Equal(brainSpot, brain.Position);
         Assert.Equal(0, playField.FieldEntities.Progs.Count(entity => !entity.IsDead()));
 
-        for (var tick = 0; tick < 25; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 25; tick++)
+            playField.Update(OneTick());
 
         // Done: the family member is gone, a PROG stands at its last position and keeps
         // its animation frames and box, and the brain is free to move again.
@@ -155,7 +157,8 @@ public sealed class PlayFieldBrainProgMissileTests
         var brain = new Brain(TestEntityParams.Create(new Random(22)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
         playField.FieldEntities.Brains.Add(brain);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(brainSpot.X, brain.Position.X); // the wall still holds
         Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y); // but it is not stuck
@@ -237,7 +240,8 @@ public sealed class PlayFieldBrainProgMissileTests
         // (notes 26: SLEEP(BRNSPD) + one beat-execution arcade frame). In the
         // 19-tick window exactly one beat runs = 1 column sideways (RRB10 BRNL1
         // steps XTEMP = 1 in column units) and 1 row up or down toward the target.
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(brainSpot.X + ScreenSize.ToPortPixelsFromColumns(1), brain.Position.X);
         Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y);
@@ -261,7 +265,8 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.FieldEntities.Brains.Add(brain);
 
         // One beat in the 19-tick window (period PortTicks(9) = 10, notes 26).
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(brainSpot.X - ScreenSize.ToPortPixelsFromColumns(1), brain.Position.X);
         Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y);
@@ -283,7 +288,8 @@ public sealed class PlayFieldBrainProgMissileTests
         var brain = new Brain(TestEntityParams.Create(new Random(21)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
         playField.FieldEntities.Brains.Add(brain);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(brainSpot.X, brain.Position.X); // dead zone holds X
         Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y); // Y keeps closing
@@ -402,7 +408,8 @@ public sealed class PlayFieldBrainProgMissileTests
 
         // Two beats = 4 CMMOVs = 4 marks (the missile flies on while the
         // start of the wave holds the robots). Beats land on ticks 4 and 8.
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 2; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 2; tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(4, cruiseMissile.Trail.Count);
         Assert.Equal(spot, cruiseMissile.Trail[0]); // the fire position is vacated first
@@ -418,7 +425,8 @@ public sealed class PlayFieldBrainProgMissileTests
         }
 
         // A long flight must not grow the tail past the ring.
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 40; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 40; tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(CruiseMissileTuning.TrailMarks, cruiseMissile.Trail.Count);
 
@@ -440,7 +448,8 @@ public sealed class PlayFieldBrainProgMissileTests
         // The first beat (2 x 1px CMMOV) lands on tick 4 (3 fiftieths of a second = 3.6),
         // and the re-aim timer cannot fire that early (RND(1..7) >= 1 decrement
         // per beat, re-aim on reaching 0).
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++)
+            playField.Update(OneTick());
 
         var dx = Math.Abs(cruiseMissile.Position.X - spot.X);
         var dy = Math.Abs(cruiseMissile.Position.Y - spot.Y);
@@ -469,7 +478,8 @@ public sealed class PlayFieldBrainProgMissileTests
             var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(seed)), new IntVector2(inner.X + 200, inner.Y + 150), new IntVector2(inner.X + 300, inner.Y + 150));
 
             Assert.NotEqual(IntVector2.Zero, cruiseMissile.Velocity); // never stalls
-            if (cruiseMissile.Velocity.X != 0) xArmed++;
+            if (cruiseMissile.Velocity.X != 0)
+                xArmed++;
         }
 
         // X is armed on 50% of re-aims (SEED bit 7); Y on 75%. The port's old
@@ -514,7 +524,8 @@ public sealed class PlayFieldBrainProgMissileTests
         // ROM WVCHEK counts only grunts, spheroids, enforcers, brains, tanks and quarks:
         // a prog and a cruise missile left flying do not hold the wave open.
         brain.Kill();
-        for (var tick = 0; tick < 200 && !playField.IsWaveCleared(); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 200 && !playField.IsWaveCleared(); tick++)
+            playField.Update(OneTick());
 
         Assert.True(playField.IsWaveCleared());
         Assert.True(prog.IsAlive());
@@ -622,7 +633,8 @@ public sealed class PlayFieldBrainProgMissileTests
             var prog = new Prog(TestEntityParams.Create(new Random(seed)), spot, FamilyMemberKind.Daddy);
             playField.FieldEntities.Progs.Add(prog);
 
-            for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++) playField.Update(OneTick());
+            for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++)
+                playField.Update(OneTick());
 
             var dx = Math.Abs(prog.Position.X - spot.X);
             var dy = Math.Abs(prog.Position.Y - spot.Y);
@@ -659,14 +671,16 @@ public sealed class PlayFieldBrainProgMissileTests
         var prog = new Prog(TestEntityParams.Create(new Random(6)), spot, FamilyMemberKind.Daddy);
         playField.FieldEntities.Progs.Add(prog);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 3; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 3; tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(3, prog.GetGhostTrail().Count); // one per beat
         Assert.Equal(spot, prog.GetGhostTrail()[^1]); // newest first, so the spawn spot is last
         Assert.Equal(3, prog.GetGhostFrames().Count);
 
         // Capped at the ROM's seven — the ring never grows.
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 12; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 12; tick++)
+            playField.Update(OneTick());
 
         Assert.Equal(ProgTuning.GhostCount, prog.GetGhostTrail().Count);
         Assert.Equal(ProgTuning.GhostCount, prog.GetGhostFrames().Count);

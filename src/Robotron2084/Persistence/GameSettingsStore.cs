@@ -36,7 +36,8 @@ public sealed class GameSettingsStore
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     public static GameSettings Load(string path)
     {
-        if (!File.Exists(path)) return GameSettings.CreateFactoryDefaults();
+        if (!File.Exists(path))
+            return GameSettings.CreateFactoryDefaults();
 
         try
         {
@@ -67,7 +68,8 @@ public sealed class GameSettingsStore
         foreach (var raw in lines)
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line[0] is ';' or '#') continue;
+            if (line.Length == 0 || line[0] is ';' or '#')
+                continue;
 
             if (line[0] == '[' && line[^1] == ']')
             {
@@ -76,10 +78,12 @@ public sealed class GameSettingsStore
             }
 
             var separator = line.IndexOf('=');
-            if (separator <= 0 || section != Section) continue;
+            if (separator <= 0 || section != Section)
+                continue;
 
             var name = line[..separator].Trim().ToLowerInvariant();
-            if (!int.TryParse(line[(separator + 1)..].Trim(), out var value)) continue;
+            if (!int.TryParse(line[(separator + 1)..].Trim(), out var value))
+                continue;
 
             Apply(gameSettings, name, value);
         }
@@ -179,7 +183,8 @@ public sealed class GameSettingsStore
     /// <summary>Applies a volume key when the value is a volume, ignoring it otherwise.</summary>
     private static void ApplyVolume(GameSettings gameSettings, string name, int value)
     {
-        if (value is < GameSettings.MinimumVolume or > GameSettings.MaxVolume) return;
+        if (value is < GameSettings.MinimumVolume or > GameSettings.MaxVolume)
+            return;
 
         switch (name)
         {
@@ -201,7 +206,8 @@ public sealed class GameSettingsStore
     /// <param name="isOn">Whether the setting is on.</param>
     private static int GetFlag(bool isOn)
     {
-        if (isOn) return 1;
+        if (isOn)
+            return 1;
 
         return 0;
     }

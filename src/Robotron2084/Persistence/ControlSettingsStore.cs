@@ -35,7 +35,8 @@ public sealed class ControlSettingsStore
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     public static ControlSettings Load(string path)
     {
-        if (!File.Exists(path)) return ControlSettings.CreateDefaults();
+        if (!File.Exists(path))
+            return ControlSettings.CreateDefaults();
 
         try
         {
@@ -66,7 +67,8 @@ public sealed class ControlSettingsStore
         foreach (var raw in lines)
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line[0] is ';' or '#') continue;
+            if (line.Length == 0 || line[0] is ';' or '#')
+                continue;
 
             if (line[0] == '[' && line[^1] == ']')
             {
@@ -75,11 +77,13 @@ public sealed class ControlSettingsStore
             }
 
             var separator = line.IndexOf('=');
-            if (separator <= 0) continue;
+            if (separator <= 0)
+                continue;
 
             var name = line[..separator].Trim().ToLowerInvariant();
             if (!InputBinding.TryParse(line[(separator + 1)..].Trim(),
-                    out var binding)) continue; // an unrecognised value leaves that slot at its default
+                    out var binding))
+                continue; // an unrecognised value leaves that slot at its default
 
             Apply(controlSettings, section, name, binding);
         }
@@ -139,13 +143,15 @@ public sealed class ControlSettingsStore
         {
             // PAUSE is a single binding with no dot in its name, so any of these names,
             // old or new, sets the whole line.
-            if (name is "input" or "key" or "pad") controlSettings.Pause = binding;
+            if (name is "input" or "key" or "pad")
+                controlSettings.Pause = binding;
 
             return;
         }
 
         var isPadSlot = name.EndsWith(".pad", StringComparison.Ordinal);
-        if (!isPadSlot && !name.EndsWith(".key", StringComparison.Ordinal)) return;
+        if (!isPadSlot && !name.EndsWith(".key", StringComparison.Ordinal))
+            return;
 
         var key = name[..name.LastIndexOf('.')];
 
@@ -154,7 +160,8 @@ public sealed class ControlSettingsStore
             || number is < 1 or > ControlSettings.PlayerCount)
             return;
 
-        if (FindAction(key) is not { } action) return;
+        if (FindAction(key) is not { } action)
+            return;
 
         var controls = controlSettings[number - 1];
         controls[action] = AssignSlot(controls[action], isPadSlot, binding);

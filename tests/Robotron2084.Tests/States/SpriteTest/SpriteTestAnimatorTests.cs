@@ -24,7 +24,8 @@ public sealed class SpriteTestAnimatorTests
         for (var tick = 0; tick < ticks; tick++)
         {
             animator.Tick(null);
-            if (animator.FrameIndex != previous) changes++;
+            if (animator.FrameIndex != previous)
+                changes++;
             previous = animator.FrameIndex;
         }
 
@@ -59,7 +60,8 @@ public sealed class SpriteTestAnimatorTests
         animator.Tick(Direction8.Down);
         Assert.Equal(1, animator.FrameIndex);
 
-        for (var tick = 0; tick < 10; tick++) animator.Tick(null);
+        for (var tick = 0; tick < 10; tick++)
+            animator.Tick(null);
 
         Assert.Equal(1, animator.FrameIndex);
     }

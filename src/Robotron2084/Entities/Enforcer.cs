@@ -130,7 +130,8 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
     /// <param name="spriteBatch">What the enforcer is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
     }
@@ -151,7 +152,8 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
     /// </remarks>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        if (!this.IsAlive() || !IsGrowing()) return _textureSet.EnforcerTexture;
+        if (!this.IsAlive() || !IsGrowing())
+            return _textureSet.EnforcerTexture;
 
         var frame = Math.Clamp(GetGrowAnimationFrameIndex(), 0, _textureSet.EnforcerAnimationFrameTextures.Length - 2);
         return _textureSet.EnforcerAnimationFrameTextures[1 + frame];
@@ -180,7 +182,8 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Enforcer));
@@ -194,16 +197,22 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         // A growing enforcer cannot move or shoot. It may finish growing on this tick, and then it moves at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames)) TakeGrowStep();
-        if (IsGrowing()) return;
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep();
+        if (IsGrowing())
+            return;
 
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames)) MoveOnce(playField);
-        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Which of the growing animation frames is showing, counting from 0, or -1 once the enforcer has grown.</summary>

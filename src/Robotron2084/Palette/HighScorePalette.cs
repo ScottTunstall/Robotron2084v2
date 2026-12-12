@@ -171,9 +171,11 @@ public sealed class HighScorePalette
     /// </remarks>
     public void Start(GamePalette gamePalette)
     {
-        for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++) gamePalette.SetPaletteIndexValue(paletteIndex, 0x00);
+        for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++)
+            gamePalette.SetPaletteIndexValue(paletteIndex, 0x00);
 
-        foreach (var paletteIndex in OwnedPaletteIndices) gamePalette.SuspendPaletteIndex(paletteIndex);
+        foreach (var paletteIndex in OwnedPaletteIndices)
+            gamePalette.SuspendPaletteIndex(paletteIndex);
 
         Apply(gamePalette, _colourProcesses[0], _colourProcesses[0].ColourTable[_colourProcesses[0].ColourIndex]);
     }
@@ -192,7 +194,8 @@ public sealed class HighScorePalette
     /// </remarks>
     public void StartRamps(GamePalette gamePalette)
     {
-        if (RampsStarted) return;
+        if (RampsStarted)
+            return;
 
         RampsStarted = true;
         for (var i = RampProcessStart; i < _colourProcesses.Length; i++)
@@ -214,9 +217,11 @@ public sealed class HighScorePalette
     /// </remarks>
     public void Stop(GamePalette gamePalette)
     {
-        for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++) gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++)
+            gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
 
-        foreach (var paletteIndex in OwnedPaletteIndices) gamePalette.ResumePaletteIndex(paletteIndex);
+        foreach (var paletteIndex in OwnedPaletteIndices)
+            gamePalette.ResumePaletteIndex(paletteIndex);
     }
 
     /// <summary>Moves every process on by one port tick, and changes a colour when a process's cycle is due.</summary>
@@ -227,12 +232,14 @@ public sealed class HighScorePalette
         {
             // The pulsing processes do not exist until the page has finished printing.
             if (i >= RampProcessStart &&
-                !RampsStarted) continue;
+                !RampsStarted)
+                continue;
 
             var process = _colourProcesses[i];
             process.ClockUnits += ArcadeClock.UnitsPerPortTick;
             var period = ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle);
-            if (process.ClockUnits < period) continue;
+            if (process.ClockUnits < period)
+                continue;
 
             process.ClockUnits -= period;
             process.ColourIndex = Advance(process.ColourTable, process.ColourIndex);
@@ -253,7 +260,8 @@ public sealed class HighScorePalette
     private static int Advance(IReadOnlyList<byte> table, int index)
     {
         var next = (index + 1) % table.Count;
-        for (var guard = 0; guard < table.Count && table[next] == 0; guard++) next = (next + 1) % table.Count;
+        for (var guard = 0; guard < table.Count && table[next] == 0; guard++)
+            next = (next + 1) % table.Count;
 
         return next;
     }
@@ -282,7 +290,8 @@ public sealed class HighScorePalette
             return;
         }
 
-        for (var paletteIndex = 1; paletteIndex <= 7; paletteIndex++) gamePalette.SetPaletteIndexValue(paletteIndex, (byte)gamePalette.GetPaletteIndexValue(paletteIndex + 1));
+        for (var paletteIndex = 1; paletteIndex <= 7; paletteIndex++)
+            gamePalette.SetPaletteIndexValue(paletteIndex, (byte)gamePalette.GetPaletteIndexValue(paletteIndex + 1));
 
         gamePalette.SetPaletteIndexValue(8, value);
     }

@@ -19,11 +19,13 @@ public static class RobotronColour
     {
         // The red component is stored in bits 0-2.
         var red = (value & 0x07) << 1;
-        if (red > 6) red++;
+        if (red > 6)
+            red++;
 
         // The green component is stored in bits 3-5.
         var green = (value & 0x38) >> 2;
-        if (green > 6) green++;
+        if (green > 6)
+            green++;
 
         // The blue component is stored in the top 2 bits.
         var blue = ((value & 0xC0) >> 6) * 5;

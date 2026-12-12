@@ -111,7 +111,8 @@ public sealed class DefineInputsState : IClosableGameState
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
 
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Start(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -131,12 +132,14 @@ public sealed class DefineInputsState : IClosableGameState
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Update(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
 
@@ -154,7 +157,8 @@ public sealed class DefineInputsState : IClosableGameState
     /// </summary>
     private static string GetLabel(int line)
     {
-        if (line == DefineInputsMenu.PauseLine) return "PAUSE";
+        if (line == DefineInputsMenu.PauseLine)
+            return "PAUSE";
 
         return $"P{DefineInputsMenu.PlayerOf(line) + 1} {DefineInputsMenu.GetAction(line)!.Value.GetLabel()}";
     }
@@ -207,9 +211,11 @@ public sealed class DefineInputsState : IClosableGameState
     /// </summary>
     private void DrawLine(SpriteBatch spriteBatch, int line, int y)
     {
-        if (DefineInputsMenu.IsSpacer(line)) return;
+        if (DefineInputsMenu.IsSpacer(line))
+            return;
 
-        if (_defineInputsMenu.IsCursorOn(line)) DrawCursor(spriteBatch, y);
+        if (_defineInputsMenu.IsCursorOn(line))
+            DrawCursor(spriteBatch, y);
 
         // The arrow hides itself while armed (IsCursorOn): the next input pressed becomes the
         // binding rather than moving the cursor, so the armed line is identified by its prompt.
@@ -218,7 +224,8 @@ public sealed class DefineInputsState : IClosableGameState
         // The selected line's label is the page's one cycling thing (notes §115): it strobes in the
         // highlight's palette index — while armed as well — and the line's value stays on the page's green.
         var labelPaletteIndex = InputPaletteIndex;
-        if (_defineInputsMenu.Line == line) labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
+        if (_defineInputsMenu.Line == line)
+            labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
 
         DrawText(spriteBatch, GetLabel(line), LabelColumn, y, labelPaletteIndex);
         DrawValue(spriteBatch, line, isArmed, InputPaletteIndex, y);
@@ -252,16 +259,20 @@ public sealed class DefineInputsState : IClosableGameState
         }
 
         var x = ValueColumn;
-        if (hasKeyBinding) x = DrawText(spriteBatch, binding.KeyBinding.GetDisplayName(), x, y, paletteIndex);
+        if (hasKeyBinding)
+            x = DrawText(spriteBatch, binding.KeyBinding.GetDisplayName(), x, y, paletteIndex);
 
-        if (hasKeyBinding && hasPadBinding) x = DrawText(spriteBatch, " OR ", x, y, SeparatorPaletteIndex);
+        if (hasKeyBinding && hasPadBinding)
+            x = DrawText(spriteBatch, " OR ", x, y, SeparatorPaletteIndex);
 
-        if (hasPadBinding) DrawText(spriteBatch, binding.PadBinding.GetDisplayName(), x, y, paletteIndex);
+        if (hasPadBinding)
+            DrawText(spriteBatch, binding.PadBinding.GetDisplayName(), x, y, paletteIndex);
     }
 
     private ActionBinding GetBinding(int line)
     {
-        if (line == DefineInputsMenu.PauseLine) return new ActionBinding(_controlSettings.Pause, InputBinding.None);
+        if (line == DefineInputsMenu.PauseLine)
+            return new ActionBinding(_controlSettings.Pause, InputBinding.None);
 
         return _controlSettings[DefineInputsMenu.PlayerOf(line)][DefineInputsMenu.GetAction(line)!.Value];
     }
@@ -270,7 +281,8 @@ public sealed class DefineInputsState : IClosableGameState
     private int GetCentredX(string text, bool isLarge = false)
     {
         var textWidth = _textureSet.ArcadeText.MeasureSmallText(text);
-        if (isLarge) textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
+        if (isLarge)
+            textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
 
         var width = ScreenSize.ToPortPixelsFromArcadePixels(textWidth);
         return (ScreenSize.Width - width) / 2;
@@ -307,19 +319,24 @@ public sealed class DefineInputsState : IClosableGameState
     /// </summary>
     private void RestorePalette()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices) palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        foreach (var paletteIndex in OwnedPaletteIndices)
+            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
     }
 
     /// <summary>Moves the highlight up or down, or arms the highlighted row for a new binding.</summary>
     private void ScrollOrArm(InputSnapshot now)
     {
-        if (WasKeyboardPressed(now, Keys.Up) || WasPadPressed(now, Buttons.DPadUp)) _defineInputsMenu.MoveUp();
+        if (WasKeyboardPressed(now, Keys.Up) || WasPadPressed(now, Buttons.DPadUp))
+            _defineInputsMenu.MoveUp();
 
-        if (WasKeyboardPressed(now, Keys.Down) || WasPadPressed(now, Buttons.DPadDown)) _defineInputsMenu.MoveDown();
+        if (WasKeyboardPressed(now, Keys.Down) || WasPadPressed(now, Buttons.DPadDown))
+            _defineInputsMenu.MoveDown();
 
-        if (WasKeyboardPressed(now, Keys.Enter) || WasPadPressed(now, Buttons.A)) _defineInputsMenu.Arm();
+        if (WasKeyboardPressed(now, Keys.Enter) || WasPadPressed(now, Buttons.A))
+            _defineInputsMenu.Arm();
     }
 
     private bool WasKeyboardPressed(InputSnapshot now, Keys key)

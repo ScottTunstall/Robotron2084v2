@@ -125,7 +125,8 @@ public sealed class PlayerAppear
         {
             var row = GetSpriteColumns(player) / 2;
             var isAboveLastRow = rowsLeft > 0;
-            if (isAboveLastRow) row = rowsLeft - 1;
+            if (isAboveLastRow)
+                row = rowsLeft - 1;
 
             foreach (var slope in LeaningStripSlopes)
                 if (fieldEntities.Explosions.HasRoomFor(StripEngine.Diagonal))

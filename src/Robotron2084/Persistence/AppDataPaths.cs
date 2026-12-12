@@ -9,7 +9,8 @@ public static class AppDataPaths
     public static string GetFilePath(string fileName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
-        if (fileName != Path.GetFileName(fileName)) throw new ArgumentException("The file name must not have a folder in it.", nameof(fileName));
+        if (fileName != Path.GetFileName(fileName))
+            throw new ArgumentException("The file name must not have a folder in it.", nameof(fileName));
 
         return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

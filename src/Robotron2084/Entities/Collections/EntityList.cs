@@ -83,7 +83,8 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
     /// <inheritdoc />
     public void DrawAll(SpriteBatch spriteBatch, PlayField playField)
     {
-        foreach (var entity in _items) playField.DrawEntity(entity, spriteBatch);
+        foreach (var entity in _items)
+            playField.DrawEntity(entity, spriteBatch);
     }
 
     /// <summary>Finds the first entity that is alive and matches a test.</summary>
@@ -149,6 +150,7 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
     /// <inheritdoc />
     public void UpdateAll(GameTime gameTime, PlayField playField)
     {
-        foreach (var entity in _items) playField.UpdateEntity(entity, gameTime);
+        foreach (var entity in _items)
+            playField.UpdateEntity(entity, gameTime);
     }
 }

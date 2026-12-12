@@ -281,7 +281,8 @@ internal sealed class WaveTableSound
     {
         _waveLength = WaveTableData.Waves[_waveStart];
         _boardOutput.Wait(TransferCycles + (_waveLength * SubroutineCycles.TransferPerByte));
-        for (var i = 0; i < _waveLength; i++) _waveSamples[i] = WaveTableData.Waves[_waveStart + 1 + i];
+        for (var i = 0; i < _waveLength; i++)
+            _waveSamples[i] = WaveTableData.Waves[_waveStart + 1 + i];
     }
 
     /// <summary>
@@ -346,7 +347,8 @@ internal sealed class WaveTableSound
         {
             _boardOutput.Wait(WaveSearchCheckCycles);
             _boardMemory.ScratchA--;
-            if (_boardMemory.ScratchA >= NegativeBit) return;
+            if (_boardMemory.ScratchA >= NegativeBit)
+                return;
 
             _boardOutput.Wait(WaveSearchStepCycles);
             _waveStart += WaveTableData.Waves[_waveStart] + 1;
@@ -365,12 +367,14 @@ internal sealed class WaveTableSound
         _boardOutput.Wait(TestPitchCycles);
         if (_pitchStep < NegativeBit)
         {
-            if (!hasCarry) _boardOutput.Wait(Branch);
+            if (!hasCarry)
+                _boardOutput.Wait(Branch);
 
             return !hasCarry;
         }
 
-        if ((byte)sum == 0) return false;
+        if ((byte)sum == 0)
+            return false;
 
         _boardOutput.Wait(Branch);
         return hasCarry;
@@ -430,7 +434,8 @@ internal sealed class WaveTableSound
     /// <returns>The sound's output changes.</returns>
     private IEnumerable<OutputChange> MovePitchThenPlay()
     {
-        if (MovePitch()) return Play();
+        if (MovePitch())
+            return Play();
 
         return [];
     }
@@ -444,10 +449,12 @@ internal sealed class WaveTableSound
     {
         do
         {
-            foreach (var change in PlayEchoes()) yield return change;
+            foreach (var change in PlayEchoes())
+                yield return change;
 
             _boardOutput.Wait(CheckFlagCycles);
-            if (_boardMemory.IsLaserBallBonusRepeating) yield break;
+            if (_boardMemory.IsLaserBallBonusRepeating)
+                yield break;
         } while (MovePitch());
     }
 
@@ -470,7 +477,8 @@ internal sealed class WaveTableSound
 
             _boardOutput.Wait(CountPlayCycles);
             playsLeft--;
-            if (playsLeft == 0) yield break;
+            if (playsLeft == 0)
+                yield break;
 
             _boardOutput.Wait(ReplaySyncCycles);
         }
@@ -480,7 +488,8 @@ internal sealed class WaveTableSound
     {
         while (FindPlayableRange())
         {
-            foreach (var change in Play()) yield return change;
+            foreach (var change in Play())
+                yield return change;
 
             _boardOutput.Wait(BackgroundLoopCycles);
             _pitchStepsLeft++;
@@ -496,7 +505,8 @@ internal sealed class WaveTableSound
         do
         {
             _boardOutput.Wait(StartPatternCycles);
-            foreach (var change in PlayPattern()) yield return change;
+            foreach (var change in PlayPattern())
+                yield return change;
 
             _boardOutput.Wait(CallEchoDecayCycles);
             Decay(_echoDecay);
@@ -512,11 +522,13 @@ internal sealed class WaveTableSound
         for (var place = _patternStart; ; place++)
         {
             _boardOutput.Wait(ReadPitchCycles);
-            if (place == _patternEnd) yield break;
+            if (place == _patternEnd)
+                yield break;
 
             var wait = (byte)(WaveTableData.Patterns[place] + _pitchOffset);
             _boardOutput.Wait(StartPitchCycles);
-            foreach (var change in PlayAtPitch(wait)) yield return change;
+            foreach (var change in PlayAtPitch(wait))
+                yield return change;
         }
     }
 
@@ -544,10 +556,12 @@ internal sealed class WaveTableSound
             }
 
             _boardOutput.Wait(NextPitchCycles);
-            if (place + 1 != _patternEnd) continue;
+            if (place + 1 != _patternEnd)
+                continue;
 
             _boardOutput.Wait(CheckFoundCycles);
-            if (hasStart) return place + 1;
+            if (hasStart)
+                return place + 1;
 
             return null;
         }

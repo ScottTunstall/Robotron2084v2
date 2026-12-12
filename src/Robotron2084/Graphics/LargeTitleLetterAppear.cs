@@ -120,7 +120,8 @@ public sealed class LargeTitleLetterAppear
         var arcadeFrames = GetArcadeFrames();
         for (var index = 0; index < _effects.Length; index++)
         {
-            if (arcadeFrames < GetStartFrame(index)) continue;
+            if (arcadeFrames < GetStartFrame(index))
+                continue;
 
             if (_effects[index].IsAlive())
                 DrawStrips(spriteBatch, blitterDraw, index, rimPaletteIndex, corePaletteIndex);

@@ -209,9 +209,11 @@ public sealed class FieldEntities
         foreach (var list in RobotKinds.GetKindsChasedByDemoPlayer().Select(kind => GetList(kind.Kind)))
         {
             var entity = list.FindNearestAlive(from);
-            if (entity is null) continue;
+            if (entity is null)
+                continue;
 
-            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from)) nearest = entity;
+            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from))
+                nearest = entity;
         }
 
         return nearest?.Position;
@@ -220,7 +222,8 @@ public sealed class FieldEntities
     /// <summary>Takes the dead out of every list.</summary>
     public void PruneDead()
     {
-        foreach (var list in _updateOrder) list.PruneDead();
+        foreach (var list in _updateOrder)
+            list.PruneDead();
     }
 
     /// <summary>Moves every list on by one tick, in the order the arcade does them.</summary>
@@ -228,7 +231,8 @@ public sealed class FieldEntities
     /// <param name="playField">The field the entities are on.</param>
     public void UpdateAll(GameTime gameTime, PlayField playField)
     {
-        foreach (var list in _updateOrder) list.UpdateAll(gameTime, playField);
+        foreach (var list in _updateOrder)
+            list.UpdateAll(gameTime, playField);
     }
 
     /// <summary>Draws some lists in order.</summary>
@@ -237,6 +241,7 @@ public sealed class FieldEntities
     /// <param name="playField">The field, which decides what may be drawn yet.</param>
     private static void DrawAll(IEntityList[] lists, SpriteBatch spriteBatch, PlayField playField)
     {
-        foreach (var list in lists) list.DrawAll(spriteBatch, playField);
+        foreach (var list in lists)
+            list.DrawAll(spriteBatch, playField);
     }
 }

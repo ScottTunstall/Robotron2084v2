@@ -93,13 +93,15 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
         // RRTABLE's TABLE starts the page's colour processes before it draws anything
         // (MAKP LOOPP comes first, the other four after the lists are printed).
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _highScorePalette.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _highScorePalette.Start(palette);
     }
 
     /// <summary>Puts the palette entries the table's pulsing colours took over back on the game's usual colours.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _highScorePalette.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _highScorePalette.Stop(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -111,7 +113,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         // all-time list, the headers (PRJNK + TABLE + SCRMES).
         DrawTodayList(spriteBatch, _highScorePrintSequence.TodayRows);
 
-        if (_highScorePrintSequence.TopPrinted) DrawTopEntry(spriteBatch);
+        if (_highScorePrintSequence.TopPrinted)
+            DrawTopEntry(spriteBatch);
 
         DrawAllTimeList(spriteBatch, _highScorePrintSequence.AllTimeRows);
 
@@ -141,7 +144,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             if (!_rampsStarted)
             {
                 _rampsStarted = true;
-                if (_textureSet.BlitterDraw.GamePalette is { } livePalette) _highScorePalette.StartRamps(livePalette);
+                if (_textureSet.BlitterDraw.GamePalette is { } livePalette)
+                    _highScorePalette.StartRamps(livePalette);
             }
 
             // TAB888's 200 x NAP 3 with NO switch check at all, then TAB777/TAB999 —
@@ -154,7 +158,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             }
         }
 
-        if (_textureSet.BlitterDraw.GamePalette is { } live) _highScorePalette.Update(live);
+        if (_textureSet.BlitterDraw.GamePalette is { } live)
+            _highScorePalette.Update(live);
     }
 
     /// <summary>
@@ -234,7 +239,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
         for (var y = top; y <= bottom; y++)
         {
-            if (!HighScoreTableLayout.IsFramePixelLit(column, y)) continue;
+            if (!HighScoreTableLayout.IsFramePixelLit(column, y))
+                continue;
 
             var portY = HudLayout.ToPortY(y);
             _textureSet.BlitterDraw.DrawSolidRectangle(
@@ -252,7 +258,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
         for (var x = left; x <= right; x++)
         {
-            if (!HighScoreTableLayout.IsFramePixelLit(x, row)) continue;
+            if (!HighScoreTableLayout.IsFramePixelLit(x, row))
+                continue;
 
             var portX = HudLayout.ToPortX(x);
             _textureSet.BlitterDraw.DrawSolidRectangle(
@@ -280,7 +287,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     private int DrawRank(SpriteBatch spriteBatch, int rank, int x, int y, int paletteIndex, bool isLarge)
     {
         var text = $"{rank}) ";
-        if (isLarge) return _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, paletteIndex);
+        if (isLarge)
+            return _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, paletteIndex);
 
         return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
     }
@@ -371,7 +379,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     private int GetPaletteIndex(int score, int normalPaletteIndex, int highlightPaletteIndex)
     {
         var isPostedScore = score != 0 && _postedScores.Contains(score);
-        if (isPostedScore) return highlightPaletteIndex;
+        if (isPostedScore)
+            return highlightPaletteIndex;
 
         return normalPaletteIndex;
     }

@@ -38,7 +38,8 @@ public sealed class AttractMovieTests
         {
             attractMovie.Update(Tick());
             var lines = Lines(attractMovie.AttractPageMachine);
-            if (lines.Contains("AND THEREFORE MUST BE DESTROYED.")) prologue = lines;
+            if (lines.Contains("AND THEREFORE MUST BE DESTROYED."))
+                prologue = lines;
         }
 
         Assert.NotNull(prologue);
@@ -107,7 +108,8 @@ public sealed class AttractMovieTests
         attractObjectMachine.StepFrame();
         Assert.NotEmpty(attractObjectMachine.Objects);
 
-        for (var frame = 0; frame < 255; frame++) attractObjectMachine.StepFrame();
+        for (var frame = 0; frame < 255; frame++)
+            attractObjectMachine.StepFrame();
 
         Assert.NotEmpty(attractObjectMachine.Objects);
         attractObjectMachine.StepFrame();
@@ -188,11 +190,13 @@ public sealed class AttractMovieTests
         byte[] script = [0x41, 0x5F, 0x42];
         var attractPageMachine = new AttractPageMachine(AttractMovieData.Rom, script, new AttractObjectMachine(AttractMovieData.Rom, new Random(1)), new Random(1));
 
-        for (var frame = 0; frame < 3; frame++) attractPageMachine.StepFrame();
+        for (var frame = 0; frame < 3; frame++)
+            attractPageMachine.StepFrame();
 
         Assert.Equal(['A'], attractPageMachine.TextCells.Select(c => c.Character).ToArray());
 
-        for (var frame = 0; frame < 200; frame++) attractPageMachine.StepFrame();
+        for (var frame = 0; frame < 200; frame++)
+            attractPageMachine.StepFrame();
 
         Assert.Equal(['A', 'B'], attractPageMachine.TextCells.Select(c => c.Character).ToArray());
     }
@@ -212,7 +216,8 @@ public sealed class AttractMovieTests
                 if (item.Descriptor is { } descriptor)
                     seen.Add(descriptor.Animation);
 
-            if (attractMovie.AttractPageMachine.Message is { } message) messages.Add(message.Text);
+            if (attractMovie.AttractPageMachine.Message is { } message)
+                messages.Add(message.Text);
 
             exploded |= attractMovie.AttractObjectMachine.DrainExplosions().Count > 0;
         }

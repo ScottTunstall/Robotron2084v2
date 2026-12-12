@@ -119,7 +119,8 @@ public sealed class RobotTransporter
 
         for (var index = 0; index < shown.Length; index++)
         {
-            if (imageNumbers[index] == _images.Count) _images.Add(CreateImage(animationFrameTextures[index]));
+            if (imageNumbers[index] == _images.Count)
+                _images.Add(CreateImage(animationFrameTextures[index]));
 
             _robots.Add((shown[index].RobotEntity, _images[imageNumbers[index]]));
         }
@@ -153,7 +154,8 @@ public sealed class RobotTransporter
         while (_clockUnits >= ArcadeClock.UnitsPerArcadeFrame)
         {
             _clockUnits -= ArcadeClock.UnitsPerArcadeFrame;
-            foreach (var transportImage in _images) transportImage.Step(_random);
+            foreach (var transportImage in _images)
+                transportImage.Step(_random);
         }
     }
 
@@ -169,11 +171,14 @@ public sealed class RobotTransporter
             for (var x = 0; x < transportImage.Width; x++)
             {
                 var pixel = transportImage.GetPixel(x, y);
-                if (pixel == TransportImage.PixelOff) continue;
+                if (pixel == TransportImage.PixelOff)
+                    continue;
 
                 Color colour;
-                if (pixel == TransportImage.PixelOwnColour) colour = transportImage.Template[(y * transportImage.Width) + x];
-                else colour = textureSet.BlitterDraw.GetPaletteIndexColour(pixel);
+                if (pixel == TransportImage.PixelOwnColour)
+                    colour = transportImage.Template[(y * transportImage.Width) + x];
+                else
+                    colour = textureSet.BlitterDraw.GetPaletteIndexColour(pixel);
 
                 spriteBatch.Draw(textureSet.WallPixelTexture,
                     new Rectangle(topLeft.X + (x * pixelSize), topLeft.Y + (y * pixelSize), pixelSize, pixelSize), colour);

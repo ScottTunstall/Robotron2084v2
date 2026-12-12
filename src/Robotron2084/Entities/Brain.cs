@@ -345,7 +345,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="spriteBatch">What the brain is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         if (IsReprogramming())
             _textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, GetBounds(),
@@ -407,7 +408,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Brain));
@@ -427,17 +429,21 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         if (_victimFamilyMember is { } victimFamilyMember)
         {
-            if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames)) TakeReprogramStep(playField, victimFamilyMember);
+            if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
+                TakeReprogramStep(playField, victimFamilyMember);
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Works out the time from one of a brain's beats to the next.</summary>
@@ -469,13 +475,15 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         if (isMovingSideways)
         {
             var isMovingRight = step.X > 0;
-            if (isMovingRight) return WalkSequence.Right;
+            if (isMovingRight)
+                return WalkSequence.Right;
 
             return WalkSequence.Left;
         }
 
         var isMovingUp = step.Y < 0;
-        if (isMovingUp) return WalkSequence.Up;
+        if (isMovingUp)
+            return WalkSequence.Up;
 
         return WalkSequence.Down;
     }
@@ -540,9 +548,11 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     internal FamilyMember? GetCatchableTarget()
     {
-        if (!this.IsAlive() || IsReprogramming()) return null;
+        if (!this.IsAlive() || IsReprogramming())
+            return null;
 
-        if (TargetFamilyMember is not { } familyMember || !familyMember.IsGraspable()) return null;
+        if (TargetFamilyMember is not { } familyMember || !familyMember.IsGraspable())
+            return null;
 
         var inReach = Math.Abs(_position.X - familyMember.Position.X) <= CatchReachX
                       && Math.Abs(_position.Y - familyMember.Position.Y) <= CatchReachY;
@@ -581,7 +591,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     {
         var victimFamilyMember = _victimFamilyMember;
         _victimFamilyMember = null;
-        if (victimFamilyMember is null) return;
+        if (victimFamilyMember is null)
+            return;
 
         victimFamilyMember.FinishReprogramming();
         _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberKilled, victimFamilyMember.Position));
@@ -626,7 +637,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         TakeStep(playField, step);
         AdvanceWalkAnimation(step);
 
-        if (--_fireBeatsRemaining <= 0) FireIfPossible(playField);
+        if (--_fireBeatsRemaining <= 0)
+            FireIfPossible(playField);
     }
 
     /// <summary>
@@ -694,11 +706,13 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     {
         var dx = 0;
         var targetDeltaX = target.X - _position.X;
-        if (Math.Abs(targetDeltaX) > ApproachDeadZonePixels) dx = Math.Sign(targetDeltaX) * StepXPixels;
+        if (Math.Abs(targetDeltaX) > ApproachDeadZonePixels)
+            dx = Math.Sign(targetDeltaX) * StepXPixels;
 
         var dy = -StepYPixels;
         var isTargetBelowOrLevel = target.Y >= _position.Y;
-        if (isTargetBelowOrLevel) dy = StepYPixels;
+        if (isTargetBelowOrLevel)
+            dy = StepYPixels;
 
         return new IntVector2(dx, dy);
     }
@@ -735,11 +749,13 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
         var jitter = _random.Next(ReprogramTuning.JitterPixels);
         var height = victimFamilyMember.GetBounds().Height;
         var y = Math.Max(_victimRestingY - jitter, bounds.Y);
-        if (_reprogramMovingDown) y = Math.Min(_victimRestingY + jitter, bounds.Bottom - height);
+        if (_reprogramMovingDown)
+            y = Math.Min(_victimRestingY + jitter, bounds.Bottom - height);
 
         victimFamilyMember.MoveTo(new IntVector2(victimFamilyMember.Position.X, y));
 
-        if (_reprogramMovingDown) playField.PlaySoundFrom(SoundTables.Programming, victimFamilyMember.GetBounds());
+        if (_reprogramMovingDown)
+            playField.PlaySoundFrom(SoundTables.Programming, victimFamilyMember.GetBounds());
 
         if (--_reprogramRedrawsRemaining > 0)
         {
@@ -765,9 +781,11 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     private void TakeStep(PlayField playField, IntVector2 step)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (step.X != 0 && IsInsideX(bounds, _position.X + step.X)) _position = _position with { X = _position.X + step.X };
+        if (step.X != 0 && IsInsideX(bounds, _position.X + step.X))
+            _position = _position with { X = _position.X + step.X };
 
-        if (IsInsideY(bounds, _position.Y + step.Y)) _position = _position with { Y = _position.Y + step.Y };
+        if (IsInsideY(bounds, _position.Y + step.Y))
+            _position = _position with { Y = _position.Y + step.Y };
     }
 
     /// <summary>
@@ -788,9 +806,11 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     private void UpdateTargetSlot(PlayField playField)
     {
-        if (playField.FieldEntities.FamilyList.GetMemberInSlot(_targetSlot) is not null) return;
+        if (playField.FieldEntities.FamilyList.GetMemberInSlot(_targetSlot) is not null)
+            return;
 
-        if (!playField.FieldEntities.FamilyList.AnyAvailable()) return;
+        if (!playField.FieldEntities.FamilyList.AnyAvailable())
+            return;
 
         _targetSlot = playField.FieldEntities.FamilyList.GetNearestSlot(_position);
     }

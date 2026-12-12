@@ -24,7 +24,8 @@ public sealed class PauseToggleTests
         pauseToggle.Tick(true);
         Assert.True(pauseToggle.IsPaused);
 
-        for (var tick = 0; tick < 100; tick++) pauseToggle.Tick(true);
+        for (var tick = 0; tick < 100; tick++)
+            pauseToggle.Tick(true);
 
         Assert.True(pauseToggle.IsPaused); // still one pause, however long the key is down
     }

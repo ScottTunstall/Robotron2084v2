@@ -215,7 +215,8 @@ public sealed class InitialsEditorTests
     /// <summary>Types a letter: <paramref name="steps" /> presses of up, then fire.</summary>
     private static void CommitLetter(InitialsEditor initialsEditor, int steps, PlayerInputState direction)
     {
-        for (var step = 0; step < steps; step++) Press(initialsEditor, direction);
+        for (var step = 0; step < steps; step++)
+            Press(initialsEditor, direction);
 
         PressFire(initialsEditor);
     }
@@ -249,7 +250,8 @@ public sealed class InitialsEditorTests
 
     private static void Tick(InitialsEditor initialsEditor, PlayerInputState input, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) initialsEditor.Tick(input);
+        for (var tick = 0; tick < ticks; tick++)
+            initialsEditor.Tick(input);
     }
 
     /// <summary>A port tick is five clock units, and a fiftieth of a second is six, so N frames are (N x 6 + 4) / 5 ticks.</summary>

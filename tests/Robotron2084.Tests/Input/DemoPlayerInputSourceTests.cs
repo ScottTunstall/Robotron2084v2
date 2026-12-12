@@ -67,7 +67,8 @@ public sealed class DemoPlayerInputSourceTests
         var playField = EmptyFieldWithInput(small, leftMutableStick);
 
         var clearance = ScreenSize.ToPortPixelsFromArcadePixels(AttractTuning.DemoWallClearanceArcadePixels);
-        while (playField.Player.Position.X >= clearance) playField.Update(new GameTime());
+        while (playField.Player.Position.X >= clearance)
+            playField.Update(new GameTime());
 
         // A robot on the CENTRE side of the player: fleeing it means running
         // into the left wall, which the demo must refuse.
@@ -115,7 +116,8 @@ public sealed class DemoPlayerInputSourceTests
         var leftMutableStick = new MutableStick { State = new PlayerInputState(new IntVector2(-1, 0), false) };
         playField = EmptyFieldWithInput(FullBounds, leftMutableStick);
         playField.SkipWaveStart();
-        for (var i = 0; i < 40; i++) playField.Update(new GameTime());
+        for (var i = 0; i < 40; i++)
+            playField.Update(new GameTime());
 
         IntVector2 centre = new(playField.PlayfieldWall.PlayfieldBounds.X + playField.PlayfieldWall.PlayfieldBounds.Width / 2,
             playField.PlayfieldWall.PlayfieldBounds.Y + playField.PlayfieldWall.PlayfieldBounds.Height / 2);

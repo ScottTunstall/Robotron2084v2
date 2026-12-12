@@ -78,7 +78,8 @@ public sealed class HighScorePrintSequence
     {
         if (_phase == HighScorePrintPhase.Waiting)
         {
-            if (!frameFinished) return;
+            if (!frameFinished)
+                return;
 
             // PRJNK's first group prints the moment it is called (TOD44 falls straight
             // into TOD33), so the first four rows appear with the frame's last stroke.
@@ -87,7 +88,8 @@ public sealed class HighScorePrintSequence
             return;
         }
 
-        if (_phase == HighScorePrintPhase.Done) return;
+        if (_phase == HighScorePrintPhase.Done)
+            return;
 
         _clockUnits += ArcadeClock.UnitsPerPortTick;
         while (_clockUnits >= ArcadeClock.UnitsPerArcadeFrame)
@@ -105,7 +107,8 @@ public sealed class HighScorePrintSequence
             {
                 case HighScorePrintPhase.Today:
                     TodayRows = Math.Min(todayCount, TodayRows + RowsPerGroup);
-                    if (TodayRows < todayCount) return;
+                    if (TodayRows < todayCount)
+                        return;
 
                     _phase = HighScorePrintPhase.Top;
                     continue;
@@ -118,7 +121,8 @@ public sealed class HighScorePrintSequence
 
                 case HighScorePrintPhase.AllTime:
                     AllTimeRows = Math.Min(allTimeCount, AllTimeRows + RowsPerGroup);
-                    if (AllTimeRows < allTimeCount) return;
+                    if (AllTimeRows < allTimeCount)
+                        return;
 
                     _phase = HighScorePrintPhase.Headers;
                     continue;

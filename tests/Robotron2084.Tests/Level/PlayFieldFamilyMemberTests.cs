@@ -63,7 +63,8 @@ public sealed class PlayFieldFamilyMemberTests
         // why the grid is measured from it rather than from the object's creation.
         // The family member is driven directly so a wave change cannot swap the object out.
         var playField = CreateField(FamilyMemberWave(0, 0, 4));
-        for (var tick = 0; tick < 130; tick++) playField.Update(OneTick()); // the robots are held until the game goes live
+        for (var tick = 0; tick < 130; tick++)
+            playField.Update(OneTick()); // the robots are held until the game goes live
 
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(7)), new IntVector2(inner.Center.X, inner.Center.Y), FamilyMemberKind.Mommy);
@@ -130,7 +131,8 @@ public sealed class PlayFieldFamilyMemberTests
         // The hulk waits for STATUS (`HULK LDA STATUS WAIT FOR STATUS TO GO`) and the ROM
         // creates its collision process only after the wave-start appear, so no robot can touch
         // a family member before the game goes live — run through the start of the wave first (notes §88).
-        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
 
         var familyMember = playField.FieldEntities.FamilyList[0];
         var scoreBefore = playField.ScoreBoard.Score;
@@ -176,7 +178,8 @@ public sealed class PlayFieldFamilyMemberTests
         Assert.Single(playField.FieldEntities.RescueBonusMarkers);
         Assert.Equal(familyMember.Position, playField.FieldEntities.RescueBonusMarkers[0].Position);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(60) - 1; tick++) playField.Update(new GameTime());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(60) - 1; tick++)
+            playField.Update(new GameTime());
 
         Assert.Single(playField.FieldEntities.RescueBonusMarkers); // still up just before the linger ends
 
@@ -189,7 +192,8 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var playField = CreateField(FamilyMemberWave(0, 0, 9));
         playField.SkipWaveStart();
-        foreach (var familyMember in playField.FieldEntities.FamilyList) familyMember.MoveTo(playField.Player.Position);
+        foreach (var familyMember in playField.FieldEntities.FamilyList)
+            familyMember.MoveTo(playField.Player.Position);
 
         var scoreBefore = playField.ScoreBoard.Score;
         playField.Update(new GameTime());
@@ -208,14 +212,16 @@ public sealed class PlayFieldFamilyMemberTests
 
         for (var tick = 0;
              tick < WaveStartTicks.UntilLive(playField);
-             tick++) playField.Update(OneTick()); // the hulk cannot act until the game is live (notes §88)
+             tick++)
+            playField.Update(OneTick()); // the hulk cannot act until the game is live (notes §88)
 
         var familyMember = playField.FieldEntities.FamilyList[0];
         familyMember.MoveTo(playField.FieldEntities.Hulks[0].Position);
         playField.Update(OneTick());
         Assert.Single(playField.FieldEntities.Skulls);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(90) - 1; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(90) - 1; tick++)
+            playField.Update(OneTick());
 
         Assert.Single(playField.FieldEntities.Skulls); // still up just before the linger ends
 

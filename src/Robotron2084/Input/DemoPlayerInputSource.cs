@@ -61,7 +61,8 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
 
     public PlayerInputState Poll()
     {
-        if (_playField is not { } playField || !playField.IsPlayerAlive()) return new PlayerInputState(IntVector2.Zero, false);
+        if (_playField is not { } playField || !playField.IsPlayerAlive())
+            return new PlayerInputState(IntVector2.Zero, false);
 
         var position = playField.Player.Position;
         var nearest = playField.FieldEntities.GetNearestLivingRobotPosition(position);
@@ -134,11 +135,13 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
         var headingIntoWall = (move.X < 0 && position.X < bounds.X + clearance)
                               || (move.X > 0 && position.X > bounds.Right - clearance);
 
-        if (!headingIntoWall) return move;
+        if (!headingIntoWall)
+            return move;
 
         var bendX = DirectionSigns.Left;
         var isCentreToTheRight = centre.X >= position.X;
-        if (isCentreToTheRight) bendX = DirectionSigns.Right;
+        if (isCentreToTheRight)
+            bendX = DirectionSigns.Right;
 
         return move + new IntVector2(bendX, 0);
     }
@@ -155,11 +158,13 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
         var headingIntoWall = (move.Y < 0 && position.Y < bounds.Y + clearance)
                               || (move.Y > 0 && position.Y > bounds.Bottom - clearance);
 
-        if (!headingIntoWall) return move;
+        if (!headingIntoWall)
+            return move;
 
         var bendY = DirectionSigns.Up;
         var isCentreBelow = centre.Y >= position.Y;
-        if (isCentreBelow) bendY = DirectionSigns.Down;
+        if (isCentreBelow)
+            bendY = DirectionSigns.Down;
 
         return move + new IntVector2(0, bendY);
     }
@@ -186,10 +191,12 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
             _heldMove = move;
             _directionVotes = 0;
             _holdTicks = AttractTuning.DemoDirectionHoldTicks;
-            if (move == IntVector2.Zero) _holdTicks = 0;
+            if (move == IntVector2.Zero)
+                _holdTicks = 0;
         }
 
-        if (_holdTicks > 0) _holdTicks--;
+        if (_holdTicks > 0)
+            _holdTicks--;
 
         return _heldMove;
     }

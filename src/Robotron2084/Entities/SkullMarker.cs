@@ -59,7 +59,8 @@ public sealed class SkullMarker : IEntity
     /// <param name="spriteBatch">What the skull is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, _textureSet.SkullTexture, GetBounds(), Color.White);
     }

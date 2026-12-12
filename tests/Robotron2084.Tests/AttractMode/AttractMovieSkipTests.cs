@@ -14,7 +14,8 @@ public sealed class AttractMovieSkipTests
     public void ASkip_ThrowsAwayTheExplosionsOfThePagesItPassed()
     {
         var attractMovie = CreateMovie();
-        for (var page = 1; page <= PageCount; page++) attractMovie.SkipToNextPage();
+        for (var page = 1; page <= PageCount; page++)
+            attractMovie.SkipToNextPage();
 
         Assert.Empty(attractMovie.AttractObjectMachine.DrainExplosions());
     }
@@ -38,7 +39,8 @@ public sealed class AttractMovieSkipTests
     {
         var script = AttractStoryline.Create(AttractMovieData.Rom.Histo);
         var stepByStep = new AttractMovie(AttractMovieData.Rom, script, new Random(3));
-        for (var page = 1; page <= 4; page++) stepByStep.SkipToNextPage();
+        for (var page = 1; page <= 4; page++)
+            stepByStep.SkipToNextPage();
 
         var atPage = AttractMovie.CreateAtPage(AttractMovieData.Rom, script, new Random(3), 4);
 
@@ -73,7 +75,8 @@ public sealed class AttractMovieSkipTests
     public void SkippingFromTheLastPage_RunsTheMovieToItsEnd()
     {
         var attractMovie = CreateMovie();
-        for (var page = 1; page <= PageCount; page++) attractMovie.SkipToNextPage();
+        for (var page = 1; page <= PageCount; page++)
+            attractMovie.SkipToNextPage();
 
         attractMovie.SkipToNextPage();
 

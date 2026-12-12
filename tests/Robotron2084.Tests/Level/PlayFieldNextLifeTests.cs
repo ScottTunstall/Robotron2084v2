@@ -43,9 +43,11 @@ public sealed class PlayFieldNextLifeTests
         int expected)
     {
         var playField = CreateField(new WaveParams(1, SpheroidCount: startedWith));
-        for (var i = 0; i < startedWith - spheroidsLeft; i++) playField.FieldEntities.Spheroids[i].Kill();
+        for (var i = 0; i < startedWith - spheroidsLeft; i++)
+            playField.FieldEntities.Spheroids[i].Kill();
 
-        for (var i = 0; i < enforcers; i++) playField.FieldEntities.Enforcers.Add(CreateEnforcer());
+        for (var i = 0; i < enforcers; i++)
+            playField.FieldEntities.Enforcers.Add(CreateEnforcer());
 
         Assert.Equal(expected, playField.GetWaveParamsForNextLife().SpheroidCount);
     }
@@ -68,7 +70,8 @@ public sealed class PlayFieldNextLifeTests
     public void TheGrunts_KeepTheSpeedLimitTheyReached_ButNeverSlowerThanTheWavesFloorAllows()
     {
         var playField = CreateField(new WaveParams(1, 3, GruntMoveDelay: 20, GruntSpeedFloor: 9));
-        foreach (var grunt in playField.FieldEntities.Grunts) grunt.SpeedUp(1);
+        foreach (var grunt in playField.FieldEntities.Grunts)
+            grunt.SpeedUp(1);
 
         Assert.Equal(17, playField.GetWaveParamsForNextLife().GruntMoveDelay); // 20 x 7/8, truncated: kept
         Assert.Equal(9, playField.GetWaveParamsForNextLife().GruntSpeedFloor); // the floor goes back to the wave's own

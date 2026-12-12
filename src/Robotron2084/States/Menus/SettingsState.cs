@@ -98,7 +98,8 @@ public sealed class SettingsState : IClosableGameState
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
 
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Start(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -114,28 +115,36 @@ public sealed class SettingsState : IClosableGameState
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Update(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
 
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp)) _settingsMenu.MoveUp();
+        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
+            _settingsMenu.MoveUp();
 
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown)) _settingsMenu.MoveDown();
+        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
+            _settingsMenu.MoveDown();
 
-        if (WasPressed(now, Keys.Left, Buttons.DPadLeft)) Change(-1);
+        if (WasPressed(now, Keys.Left, Buttons.DPadLeft))
+            Change(-1);
 
-        if (WasPressed(now, Keys.Right, Buttons.DPadRight)) Change(1);
+        if (WasPressed(now, Keys.Right, Buttons.DPadRight))
+            Change(1);
 
         // Alt+Enter is the full-screen key, so Enter with Alt held edits nothing.
         var isAltHeld = now.KeyboardState.IsKeyDown(Keys.LeftAlt) || now.KeyboardState.IsKeyDown(Keys.RightAlt);
-        if (WasPressed(now, Keys.Enter, Buttons.A) && !isAltHeld) Edit(gameStateManager);
+        if (WasPressed(now, Keys.Enter, Buttons.A) && !isAltHeld)
+            Edit(gameStateManager);
 
-        if (WasKeyboardPressed(now, Keys.F10)) Close(gameStateManager);
+        if (WasKeyboardPressed(now, Keys.F10))
+            Close(gameStateManager);
 
         _previousSnapshot = now;
     }
@@ -182,7 +191,8 @@ public sealed class SettingsState : IClosableGameState
         }
 
         var linkRow = SettingsRow.SoundSettingsPage;
-        if (_settingsMenu.Page == SettingsPage.GameSettings) linkRow = SettingsRow.GameSettingsPage;
+        if (_settingsMenu.Page == SettingsPage.GameSettings)
+            linkRow = SettingsRow.GameSettingsPage;
 
         SettingsMenu gameAdjustmentMenu = new();
         gameAdjustmentMenu.MoveTo(linkRow);
@@ -225,7 +235,8 @@ public sealed class SettingsState : IClosableGameState
         _settingsMenu.Change(_gameSettings, direction);
         _gameSettingsStore.Save(_gameSettings);
 
-        if (_gameSettings.EffectsVolume != effectsVolumeBefore) Sound.PlayVolumePreview(Random.Shared);
+        if (_gameSettings.EffectsVolume != effectsVolumeBefore)
+            Sound.PlayVolumePreview(Random.Shared);
     }
 
     /// <summary>
@@ -256,22 +267,28 @@ public sealed class SettingsState : IClosableGameState
     /// </summary>
     private void DrawLine(SpriteBatch spriteBatch, int line, int y)
     {
-        if (_settingsMenu.Line == line) DrawCursor(spriteBatch, y);
+        if (_settingsMenu.Line == line)
+            DrawCursor(spriteBatch, y);
 
         var labelPaletteIndex = InputPaletteIndex;
-        if (_settingsMenu.Line == line) labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
+        if (_settingsMenu.Line == line)
+            labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
 
         var row = _settingsMenu.GetRow(line);
         DrawText(spriteBatch, SettingsMenu.GetLabel(row), LabelColumn, y, labelPaletteIndex);
 
         var value = _settingsMenu.GetValue(_gameSettings, row);
-        if (value.Length > 0) DrawText(spriteBatch, value, ValueColumn, y, InputPaletteIndex);
+        if (value.Length > 0)
+            DrawText(spriteBatch, value, ValueColumn, y, InputPaletteIndex);
 
         string note;
-        if (SettingsMenu.IsActionRow(row)) note = _settingsMenu.GetActionHint(row);
-        else note = SettingsMenu.GetNote(_gameSettings, row);
+        if (SettingsMenu.IsActionRow(row))
+            note = _settingsMenu.GetActionHint(row);
+        else
+            note = SettingsMenu.GetNote(_gameSettings, row);
 
-        if (note.Length > 0) DrawText(spriteBatch, note, NoteColumn, y, HeadingPaletteIndex);
+        if (note.Length > 0)
+            DrawText(spriteBatch, note, NoteColumn, y, HeadingPaletteIndex);
     }
 
     private int DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
@@ -283,7 +300,8 @@ public sealed class SettingsState : IClosableGameState
     private int GetCentredX(string text, bool isLarge = false)
     {
         var textWidth = _textureSet.ArcadeText.MeasureSmallText(text);
-        if (isLarge) textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
+        if (isLarge)
+            textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
 
         var width = ScreenSize.ToPortPixelsFromArcadePixels(textWidth);
         return (ScreenSize.Width - width) / 2;
@@ -295,9 +313,11 @@ public sealed class SettingsState : IClosableGameState
     /// </summary>
     private void RestorePalette()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices) palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        foreach (var paletteIndex in OwnedPaletteIndices)
+            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
     }
 
     private bool WasKeyboardPressed(InputSnapshot now, Keys key)

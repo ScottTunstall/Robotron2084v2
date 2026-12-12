@@ -85,6 +85,7 @@ public sealed class WilliamsLogoBorderTests
         // A fiftieth of a second is six clock units and a port tick five, so N frames take 6N/5 ticks, rounded up.
         var ticks = (ArcadeClock.ToClockUnits(arcadeFrames) + ArcadeClock.UnitsPerPortTick - 1) /
                     ArcadeClock.UnitsPerPortTick;
-        for (var i = 0; i < ticks; i++) williamsLogoBorder.Tick();
+        for (var i = 0; i < ticks; i++)
+            williamsLogoBorder.Tick();
     }
 }

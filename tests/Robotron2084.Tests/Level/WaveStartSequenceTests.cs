@@ -203,6 +203,7 @@ public sealed class WaveStartSequenceTests
 
     private static void Tick(PlayField playField, int ticks)
     {
-        for (var tick = 0; tick < ticks; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < ticks; tick++)
+            playField.Update(OneTick());
     }
 }

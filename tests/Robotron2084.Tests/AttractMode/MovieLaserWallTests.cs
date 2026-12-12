@@ -15,7 +15,8 @@ public sealed class MovieLaserWallTests
         var boltMovieObject = new MovieObject(null, 0, startColumn << 8, 100 << 8)
         { IsLaser = true, XVelocitySubpixels = velocity };
 
-        for (var frame = 0; frame < 100; frame++) AttractObjectMachine.MoveLaserWithinTheWalls(boltMovieObject);
+        for (var frame = 0; frame < 100; frame++)
+            AttractObjectMachine.MoveLaserWithinTheWalls(boltMovieObject);
 
         Assert.InRange(boltMovieObject.GetColumn(), 7, 0x8F + 1 - 3);
     }

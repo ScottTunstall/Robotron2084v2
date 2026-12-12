@@ -337,12 +337,14 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
         var shouldShoveSidewaysDouble = unitVector.X != 0 && _random.Next(ShoveSidewaysDoubleRandomRange) == 0;
 
         var dx = unitVector.X;
-        if (shouldShoveSidewaysDouble) dx = unitVector.X * ShoveSidewaysDoubleFactor;
+        if (shouldShoveSidewaysDouble)
+            dx = unitVector.X * ShoveSidewaysDoubleFactor;
 
         var dy = unitVector.Y;
         var shouldShoveVerticalQuadruple = unitVector.Y != 0 &&
                                            _random.Next(ShoveVerticalQuadrupleRandomRange) < ShoveVerticalQuadrupleRandomBelow;
-        if (shouldShoveVerticalQuadruple) dy = unitVector.Y * ShoveVerticalQuadrupleFactor;
+        if (shouldShoveVerticalQuadruple)
+            dy = unitVector.Y * ShoveVerticalQuadrupleFactor;
 
         _position += new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(dx),
             ScreenSize.ToPortPixelsFromArcadePixels(dy));
@@ -399,7 +401,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     public void Update(GameTime gameTime, PlayField playField)
     {
         _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
         if (!_hasPickedFirstDirection)
         {
@@ -407,7 +410,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Gets the walk animation frames for a direction, in the order they are shown.</summary>
@@ -465,7 +469,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
     internal HulkHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+            return null;
 
         return new HulkHitElectrodeResult(this, electrode);
     }
@@ -511,7 +516,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
         // Show this step's walk animation frame, then move. Sideways steps go short, long, short, long.
         _animationFrameIndex = GetFrames(Direction)[_walkCycleIndex];
         var stepArcadePixels = VerticalStepArcadePixels;
-        if (_isMovingHorizontally) stepArcadePixels = GetSidewaysStepArcadePixels(_walkCycleIndex);
+        if (_isMovingHorizontally)
+            stepArcadePixels = GetSidewaysStepArcadePixels(_walkCycleIndex);
 
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
         var next = _position + (Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels));
@@ -524,7 +530,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
 
         _position = next;
 
-        if (--_newDirectionStepsRemaining <= 0) TurnToNewDirection(playField);
+        if (--_newDirectionStepsRemaining <= 0)
+            TurnToNewDirection(playField);
     }
 
     /// <summary>Picks at random how many steps the hulk takes before its next turn.</summary>
@@ -565,11 +572,13 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
         if (_isMovingHorizontally)
         {
             var destinationX = target.X + ScreenSize.ToPortPixelsFromColumns(offsetFromTarget);
-            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(DestinationWrapColumnsPastRightWall)) destinationX = bounds.X;
+            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(DestinationWrapColumnsPastRightWall))
+                destinationX = bounds.X;
 
             Direction = Direction8.Right;
             var isDestinationLeftOrLevel = destinationX <= _position.X;
-            if (isDestinationLeftOrLevel) Direction = Direction8.Left;
+            if (isDestinationLeftOrLevel)
+                Direction = Direction8.Left;
         }
         else
         {
@@ -579,7 +588,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
 
             Direction = Direction8.Down;
             var isDestinationAboveOrLevel = destinationY <= _position.Y;
-            if (isDestinationAboveOrLevel) Direction = Direction8.Up;
+            if (isDestinationAboveOrLevel)
+                Direction = Direction8.Up;
         }
     }
 

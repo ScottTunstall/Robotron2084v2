@@ -111,7 +111,8 @@ public sealed class SoundBoardRenderer
     /// <summary>Runs the board's start-up, then starts the filter from the level the board settled on.</summary>
     private void WarmUp()
     {
-        for (var cycles = 0; cycles < WarmUpCycles;) cycles += _soundBoard.Run(WarmUpCycles - cycles);
+        for (var cycles = 0; cycles < WarmUpCycles;)
+            cycles += _soundBoard.Run(WarmUpCycles - cycles);
 
         _level = _soundBoard.OutputLevel;
         _previousInput = (_level - MidLevel) / MidLevel;

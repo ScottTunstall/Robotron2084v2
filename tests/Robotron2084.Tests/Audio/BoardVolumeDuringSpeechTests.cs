@@ -64,7 +64,8 @@ public sealed class BoardVolumeDuringSpeechTests
     private static BoardVolumeDuringSpeech AdvanceFor(int ticks, bool isSpeechTalking, BoardVolumeDuringSpeech? volume = null)
     {
         volume ??= new BoardVolumeDuringSpeech();
-        for (var tick = 0; tick < ticks; tick++) volume.Advance(isSpeechTalking);
+        for (var tick = 0; tick < ticks; tick++)
+            volume.Advance(isSpeechTalking);
 
         return volume;
     }

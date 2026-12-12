@@ -76,7 +76,8 @@ public sealed class DefineInputsHighlight
         }
 
         var colour = Green;
-        if (_stepIndex == 0) colour = White;
+        if (_stepIndex == 0)
+            colour = White;
 
         gamePalette.SetPaletteIndexValue(PaletteIndex, colour);
     }

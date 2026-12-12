@@ -29,7 +29,8 @@ public sealed class DefineInputsHighlightTests
     {
         var (gamePalette, defineInputsHighlight) = Started();
 
-        for (var tick = 0; tick < 300; tick++) defineInputsHighlight.Update(gamePalette);
+        for (var tick = 0; tick < 300; tick++)
+            defineInputsHighlight.Update(gamePalette);
 
         foreach (var paletteIndex in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15 })
             Assert.Equal(GamePalette.DefaultPaletteValues[paletteIndex], gamePalette.GetPaletteIndexValue(paletteIndex));
@@ -44,7 +45,8 @@ public sealed class DefineInputsHighlightTests
 
         for (var tick = 0; tick < Ticks; tick++)
         {
-            if (gamePalette.GetPaletteIndexValue(DefineInputsHighlight.PaletteIndex) == 0xFF) white++;
+            if (gamePalette.GetPaletteIndexValue(DefineInputsHighlight.PaletteIndex) == 0xFF)
+                white++;
 
             defineInputsHighlight.Update(gamePalette);
         }
@@ -78,7 +80,8 @@ public sealed class DefineInputsHighlightTests
         {
             defineInputsHighlight.Update(gamePalette);
             var isWhite = gamePalette.GetPaletteIndexValue(DefineInputsHighlight.PaletteIndex) == 0xFF;
-            if (isWhite && !wasWhite) flashTicks.Add(tick);
+            if (isWhite && !wasWhite)
+                flashTicks.Add(tick);
 
             wasWhite = isWhite;
         }

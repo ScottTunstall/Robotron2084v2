@@ -52,7 +52,8 @@ public sealed class PlayerDeathTests
         player.StartDeathForTesting();
 
         // The flash ends on tick 96, where the fade's FIRST byte goes in.
-        for (var tick = 0; tick < 96; tick++) playField.Update(TickGameTime);
+        for (var tick = 0; tick < 96; tick++)
+            playField.Update(TickGameTime);
 
         Assert.Equal(EntityLifeState.Dying, player.LifeState);
         Assert.Equal(PlayerTuning.PlayerDeathFadePaletteIndex, player.GetDeathSolidPaletteIndex());
@@ -64,7 +65,8 @@ public sealed class PlayerDeathTests
         int[] gaps = [5, 5, 5, 5, 4, 5, 5];
         for (var i = 0; i < gaps.Length; i++)
         {
-            for (var tick = 0; tick < gaps[i]; tick++) playField.Update(TickGameTime);
+            for (var tick = 0; tick < gaps[i]; tick++)
+                playField.Update(TickGameTime);
 
             // The last write is the trailing $00 — the death ends with it.
             Assert.Equal(PlayerTuning.PlayerDeathFadeValues[i + 1], gamePalette.GetPaletteIndexValue(12));

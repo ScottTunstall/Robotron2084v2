@@ -96,7 +96,8 @@ public sealed class DefineInputsMenuTests
         var defineInputsMenu = new DefineInputsMenu();
         var controlSettings = ControlSettings.CreateDefaults();
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++)
+            defineInputsMenu.MoveDown();
 
         defineInputsMenu.Arm();
         defineInputsMenu.Assign(controlSettings, InputBinding.CreateKey(Keys.Z));
@@ -129,7 +130,8 @@ public sealed class DefineInputsMenuTests
     {
         var defineInputsMenu = new DefineInputsMenu();
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer - 1; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer - 1; i++)
+            defineInputsMenu.MoveDown();
 
         Assert.Equal(InputAction.ShootRight, defineInputsMenu.GetHighlightedAction());
         Assert.Equal(0, DefineInputsMenu.PlayerOf(defineInputsMenu.Line));
@@ -138,7 +140,8 @@ public sealed class DefineInputsMenuTests
         Assert.Equal(InputAction.MoveUp, defineInputsMenu.GetHighlightedAction());
         Assert.Equal(1, DefineInputsMenu.PlayerOf(defineInputsMenu.Line)); // player 2's section
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++)
+            defineInputsMenu.MoveDown();
 
         Assert.True(defineInputsMenu.IsPauseLine());
 
@@ -163,7 +166,8 @@ public sealed class DefineInputsMenuTests
     {
         var defineInputsMenu = new DefineInputsMenu();
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++)
+            defineInputsMenu.MoveDown();
 
         Assert.Equal(DefineInputsMenu.PlayerTwoLine, defineInputsMenu.Line);
         Assert.True(defineInputsMenu.FirstVisibleLine > 0); // the P1 section has moved up
@@ -186,13 +190,15 @@ public sealed class DefineInputsMenuTests
     {
         var defineInputsMenu = new DefineInputsMenu();
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++)
+            defineInputsMenu.MoveDown();
 
         // Seven steps through player 1, then straight onto player 2's first line.
         Assert.Equal(DefineInputsMenu.PlayerTwoLine, defineInputsMenu.Line);
         Assert.Equal(InputAction.MoveUp, defineInputsMenu.GetHighlightedAction());
 
-        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++) defineInputsMenu.MoveDown();
+        for (var i = 0; i < DefineInputsMenu.LinesPerPlayer; i++)
+            defineInputsMenu.MoveDown();
 
         Assert.True(defineInputsMenu.IsPauseLine()); // the gap before PAUSE is stepped over too
 

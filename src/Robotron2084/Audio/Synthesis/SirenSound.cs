@@ -107,11 +107,13 @@ internal sealed class SirenSound
     private IEnumerable<OutputChange> Play()
     {
         _boardOutput.Wait(SetUpCycles);
-        foreach (var change in PlayPass(FirstSlope, FirstEnd)) yield return change;
+        foreach (var change in PlayPass(FirstSlope, FirstEnd))
+            yield return change;
 
         _boardOutput.Wait(Return);
         _boardOutput.Wait(SecondSetUpCycles);
-        foreach (var change in PlayPass(SecondSlope, SecondEnd)) yield return change;
+        foreach (var change in PlayPass(SecondSlope, SecondEnd))
+            yield return change;
 
         _boardOutput.Wait(Return);
     }
@@ -127,7 +129,8 @@ internal sealed class SirenSound
         {
             for (var round = 0; round < RoundsPerSweep; round++)
             {
-                foreach (var change in PlayTriangle()) yield return change;
+                foreach (var change in PlayTriangle())
+                    yield return change;
 
                 _boardOutput.Wait(AddSweepCycles);
                 _length = (ushort)(_length + _sweep);
@@ -135,7 +138,8 @@ internal sealed class SirenSound
 
             var carryCycles = 0;
             var sweepCarries = (_sweep & 0xFF) + slope > 0xFF;
-            if (sweepCarries) carryCycles = ModifyExtended;
+            if (sweepCarries)
+                carryCycles = ModifyExtended;
 
             _boardOutput.Wait(GrowSweepCycles + carryCycles);
             _sweep = (ushort)(_sweep + slope);

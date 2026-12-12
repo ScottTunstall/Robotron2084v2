@@ -72,7 +72,8 @@ internal static class RadioSound
             if (timer > ushort.MaxValue)
             {
                 speed++;
-                if (speed == 0) yield break;
+                if (speed == 0)
+                    yield break;
             }
 
             boardOutput.Wait(PickLevelCycles);

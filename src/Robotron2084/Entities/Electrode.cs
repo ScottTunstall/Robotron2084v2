@@ -69,7 +69,8 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="spriteBatch">What the electrode is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (this.IsDead()) return;
+        if (this.IsDead())
+            return;
 
         _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(),
             _textureSet.BlitterDraw.GetPaletteIndexColour(GetTintPaletteIndex()));
@@ -86,7 +87,8 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     {
         var baseFrame = GetVariantIndex() * WavePaletteTables.ElectrodeAnimationFramesPerVariant;
         var frame = baseFrame;
-        if (this.IsDying()) frame = baseFrame + _shrivelStep;
+        if (this.IsDying())
+            frame = baseFrame + _shrivelStep;
 
         return _textureSet.ElectrodeAnimationFrameTextures[frame];
     }
@@ -94,7 +96,8 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Starts the electrode shrivelling. It does nothing if the electrode is not alive.</summary>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dying;
         _shrivelStep = 0;
@@ -110,12 +113,15 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="playField">Not used.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsDying()) return;
+        if (!this.IsDying())
+            return;
 
-        if (!_shrivelArcadeFrameTimer.Tick(ShrivelIntervalArcadeFrames[_shrivelStep])) return;
+        if (!_shrivelArcadeFrameTimer.Tick(ShrivelIntervalArcadeFrames[_shrivelStep]))
+            return;
 
         _shrivelStep++;
-        if (_shrivelStep >= ShrivelIntervalArcadeFrames.Length) LifeState = EntityLifeState.Dead;
+        if (_shrivelStep >= ShrivelIntervalArcadeFrames.Length)
+            LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Works out how big a wave's electrodes are, in port pixels. Each shape of electrode has its own size.</summary>

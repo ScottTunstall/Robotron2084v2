@@ -69,9 +69,11 @@ public static class XnbSoundEffectReader
     private static (int Channels, int SampleRate) ReadFormat(BinaryReader reader)
     {
         var formatSize = reader.ReadInt32();
-        if (formatSize < 0 || formatSize > GetBytesLeft(reader)) throw new InvalidDataException("The sound's format is longer than the file.");
+        if (formatSize < 0 || formatSize > GetBytesLeft(reader))
+            throw new InvalidDataException("The sound's format is longer than the file.");
 
-        if (formatSize < ShortestFormatSize) throw new InvalidDataException("The sound's format is too short.");
+        if (formatSize < ShortestFormatSize)
+            throw new InvalidDataException("The sound's format is too short.");
 
         var format = reader.ReadBytes(formatSize);
         var formatTag = BitConverter.ToUInt16(format, 0);
@@ -81,7 +83,8 @@ public static class XnbSoundEffectReader
         if (formatTag != PcmFormatTag || bitsPerSample != BitsPerSample || channels is < 1 or > 2)
             throw new InvalidDataException("The sound is not 16-bit samples in one or two channels.");
 
-        if (sampleRate <= 0) throw new InvalidDataException("The sound's sample rate is not above 0.");
+        if (sampleRate <= 0)
+            throw new InvalidDataException("The sound's sample rate is not above 0.");
 
         return (channels, sampleRate);
     }
@@ -92,12 +95,14 @@ public static class XnbSoundEffectReader
     private static void ReadHeader(BinaryReader reader)
     {
         var signature = Encoding.ASCII.GetString(reader.ReadBytes(Signature.Length));
-        if (signature != Signature) throw new InvalidDataException("This is not a built content file.");
+        if (signature != Signature)
+            throw new InvalidDataException("This is not a built content file.");
 
         _ = reader.ReadByte(); // the platform letter
         _ = reader.ReadByte(); // the version
         var flags = reader.ReadByte();
-        if ((flags & CompressedFlags) != 0) throw new InvalidDataException("The built sound effect is compressed.");
+        if ((flags & CompressedFlags) != 0)
+            throw new InvalidDataException("The built sound effect is compressed.");
 
         _ = reader.ReadInt32(); // the file's length
         var typeReaderCount = reader.Read7BitEncodedInt();
@@ -107,7 +112,8 @@ public static class XnbSoundEffectReader
             _ = reader.ReadInt32(); // its version
         }
 
-        if (reader.Read7BitEncodedInt() != 0) throw new InvalidDataException("The built sound effect has shared resources.");
+        if (reader.Read7BitEncodedInt() != 0)
+            throw new InvalidDataException("The built sound effect has shared resources.");
         _ = reader.Read7BitEncodedInt(); // the sound's type reader
     }
 
@@ -119,12 +125,15 @@ public static class XnbSoundEffectReader
     private static byte[] ReadSamples(BinaryReader reader, int channels)
     {
         var sampleBytes = reader.ReadInt32();
-        if (sampleBytes < 0 || sampleBytes > GetBytesLeft(reader)) throw new InvalidDataException("The built sound effect ends too soon.");
+        if (sampleBytes < 0 || sampleBytes > GetBytesLeft(reader))
+            throw new InvalidDataException("The built sound effect ends too soon.");
 
-        if (sampleBytes % (BytesPerSample * channels) != 0) throw new InvalidDataException("The sound's samples do not fill whole frames.");
+        if (sampleBytes % (BytesPerSample * channels) != 0)
+            throw new InvalidDataException("The sound's samples do not fill whole frames.");
 
         var samples = reader.ReadBytes(sampleBytes);
-        if (samples.Length != sampleBytes) throw new InvalidDataException("The built sound effect ends too soon.");
+        if (samples.Length != sampleBytes)
+            throw new InvalidDataException("The built sound effect ends too soon.");
 
         return samples;
     }

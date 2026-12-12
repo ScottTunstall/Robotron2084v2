@@ -53,7 +53,8 @@ public sealed class InitialsEntryState : IGameState
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
         var playerInputState = _playerInputSource.Poll();
-        if (!_initialsEditor.Tick(playerInputState)) return;
+        if (!_initialsEditor.Tick(playerInputState))
+            return;
 
         var result = _scoreEntryCeremony.Submit(_score, _initialsEditor.GetInitials());
         if (result.ReachedEntriesMaximum)
@@ -134,7 +135,8 @@ public sealed class InitialsEntryState : IGameState
     /// </summary>
     private void RestorePalette()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
         palette.SetPaletteIndexValue(InitialsEntryLayout.InkPaletteIndex, GamePalette.DefaultPaletteValues[InitialsEntryLayout.InkPaletteIndex]);
         palette.SetPaletteIndexValue(InitialsEntryLayout.InstructionPaletteIndex,

@@ -67,7 +67,8 @@ public sealed class SparkTests
         var spark = playField.FieldEntities.Sparks[^1];
         var start = spark.Position;
 
-        for (var tick = 0; tick < 4; tick++) playField.Update(OneTick());
+        for (var tick = 0; tick < 4; tick++)
+            playField.Update(OneTick());
 
         Assert.InRange(spark.Position.X - start.X, -24, -13);
         // Y had zero aim distance: only the jitter (±64 port px → ±1 px per
@@ -105,7 +106,8 @@ public sealed class SparkTests
         for (var tick = 1; tick <= 250; tick++)
         {
             playField.Update(OneTick());
-            if (spark.IsDead()) break;
+            if (spark.IsDead())
+                break;
 
             // Never leaves the playfield, even pinned against the wall.
             Assert.True(spark.GetBounds().X >= inner.X, $"tick {tick}: x {spark.GetBounds().X} < {inner.X}");
@@ -230,7 +232,8 @@ public sealed class SparkTests
 
         for (var move = 0; move < 6; move++)
         {
-            for (var tick = 0; tick < beatInterval; tick++) playField.Update(OneTick());
+            for (var tick = 0; tick < beatInterval; tick++)
+                playField.Update(OneTick());
 
             changes.Add(new IntVector2(spark.VelocitySubpixels.X - previous.X, spark.VelocitySubpixels.Y - previous.Y));
             previous = spark.VelocitySubpixels;

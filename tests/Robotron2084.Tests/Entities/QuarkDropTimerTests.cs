@@ -36,7 +36,8 @@ public sealed class QuarkDropTimerTests
         playField.FieldEntities.Quarks.Add(quark);
 
         var tick = 0;
-        for (; tick < 800 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++) playField.Update(OneTick());
+        for (; tick < 800 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+            playField.Update(OneTick());
 
         var beatTicks = (int)Math.Ceiling(QuarkTuning.BeatIntervalArcadeFrames * 1.2); // 6/5 a frame
         var oneCycle = (QuarkTuning.TravelAnimationFrames + 1) * beatTicks;

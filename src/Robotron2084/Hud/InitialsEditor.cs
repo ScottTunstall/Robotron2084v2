@@ -154,10 +154,12 @@ public sealed class InitialsEditor
     /// <param name="input">Player 1's input — the bound move stick cycles, the bound fire commits.</param>
     public bool Tick(PlayerInputState input)
     {
-        if (IsComplete) return true;
+        if (IsComplete)
+            return true;
 
         AdvanceTimeout();
-        if (!IsComplete) Step(input);
+        if (!IsComplete)
+            Step(input);
 
         return IsComplete;
     }
@@ -174,12 +176,15 @@ public sealed class InitialsEditor
     private void AdvanceTimeout()
     {
         _timeoutClockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_timeoutClockUnits < LetterTimeoutClockUnits) return;
+        if (_timeoutClockUnits < LetterTimeoutClockUnits)
+            return;
 
         _timeoutClockUnits -= LetterTimeoutClockUnits;
-        if (--_lettersLeft > 0) return;
+        if (--_lettersLeft > 0)
+            return;
 
-        if (LetterIndex < LetterCount && IsPreviewRub()) _initials[LetterIndex] = BlankHighScoreEntry;
+        if (LetterIndex < LetterCount && IsPreviewRub())
+            _initials[LetterIndex] = BlankHighScoreEntry;
 
         IsComplete = true;
     }
@@ -198,7 +203,8 @@ public sealed class InitialsEditor
     /// <summary>GETLZZ: the screen comes up under a held fire, so the entry first waits for the release.</summary>
     private void CheckFireReleased(PlayerInputState input)
     {
-        if (input.FireHeld) return;
+        if (input.FireHeld)
+            return;
 
         EnterMainLoop();
     }
@@ -234,8 +240,10 @@ public sealed class InitialsEditor
     {
         var preview = GetPreview();
         var isGoingUp = direction == UpDirection;
-        if (isGoingUp) _initials[LetterIndex] = NextLetter(preview);
-        else _initials[LetterIndex] = GetPreviousLetter(preview);
+        if (isGoingUp)
+            _initials[LetterIndex] = NextLetter(preview);
+        else
+            _initials[LetterIndex] = GetPreviousLetter(preview);
     }
 
     /// <summary>GETLT1: back to reading the switches every two frames.</summary>
@@ -277,7 +285,8 @@ public sealed class InitialsEditor
             BeginCycling(UpDirection);
         else if (input.MoveDirection.Y > 0)
             BeginCycling(DownDirection);
-        else if (input.FireHeld) Commit(FirstTypematicCounts);
+        else if (input.FireHeld)
+            Commit(FirstTypematicCounts);
     }
 
     /// <summary>
@@ -290,13 +299,15 @@ public sealed class InitialsEditor
         if (!IsHeld(input, _cycleDirection))
         {
             EnterMainLoop();
-            if (input.FireHeld) Commit(FirstTypematicCounts);
+            if (input.FireHeld)
+                Commit(FirstTypematicCounts);
 
             return;
         }
 
         _repeatClockUnits -= CyclePollClockUnits;
-        if (_repeatClockUnits > 0) return;
+        if (_repeatClockUnits > 0)
+            return;
 
         Cycle(_cycleDirection);
         _repeatClockUnits = CycleIntervalClockUnits;
@@ -315,7 +326,8 @@ public sealed class InitialsEditor
             return;
         }
 
-        if (_lettersLeft <= 1 || --_typematicCounts > 0) return;
+        if (_lettersLeft <= 1 || --_typematicCounts > 0)
+            return;
 
         Commit(LaterTypematicCounts);
     }
@@ -346,7 +358,8 @@ public sealed class InitialsEditor
     private void Step(PlayerInputState input)
     {
         _clockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_clockUnits < _periodClockUnits) return;
+        if (_clockUnits < _periodClockUnits)
+            return;
 
         _clockUnits -= _periodClockUnits;
         switch (_phase)

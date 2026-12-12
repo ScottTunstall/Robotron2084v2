@@ -132,7 +132,8 @@ public sealed class DeveloperToolsState : IClosableGameState
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
 
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Start(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Start(palette);
     }
 
     /// <summary>The option the cursor is on.</summary>
@@ -153,23 +154,28 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
     public void Close()
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Update(palette);
+        if (_textureSet.BlitterDraw.GamePalette is { } palette)
+            _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
 
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp)) _line = Move(_line, -1);
+        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
+            _line = Move(_line, -1);
 
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown)) _line = Move(_line, 1);
+        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
+            _line = Move(_line, 1);
 
         var chosen = WasPressed(now, Keys.Enter, Buttons.A);
         for (var key = 0; key < DirectKeys.Length; key++)
         {
-            if (!WasKeyboardPressed(now, DirectKeys[key])) continue;
+            if (!WasKeyboardPressed(now, DirectKeys[key]))
+                continue;
 
             _line = key;
             chosen = true;
@@ -181,7 +187,8 @@ public sealed class DeveloperToolsState : IClosableGameState
             return;
         }
 
-        if (chosen) Choose(_line, gameStateManager);
+        if (chosen)
+            Choose(_line, gameStateManager);
 
         _previousSnapshot = now;
     }
@@ -256,10 +263,12 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// </summary>
     private void DrawOption(SpriteBatch spriteBatch, int line, int y)
     {
-        if (_line == line) DrawCursor(spriteBatch, y);
+        if (_line == line)
+            DrawCursor(spriteBatch, y);
 
         var paletteIndex = OptionPaletteIndex;
-        if (_line == line) paletteIndex = DefineInputsHighlight.PaletteIndex;
+        if (_line == line)
+            paletteIndex = DefineInputsHighlight.PaletteIndex;
 
         DrawText(spriteBatch, Options[line], LabelColumn, y, paletteIndex);
     }
@@ -273,7 +282,8 @@ public sealed class DeveloperToolsState : IClosableGameState
     private int GetCentredX(string text, bool isLarge = false)
     {
         var textWidth = _textureSet.ArcadeText.MeasureSmallText(text);
-        if (isLarge) textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
+        if (isLarge)
+            textWidth = _textureSet.ArcadeText.MeasureLargeText(text);
 
         var width = ScreenSize.ToPortPixelsFromArcadePixels(textWidth);
         return (ScreenSize.Width - width) / 2;
@@ -285,9 +295,11 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// </summary>
     private void RestorePalette()
     {
-        if (_textureSet.BlitterDraw.GamePalette is not { } palette) return;
+        if (_textureSet.BlitterDraw.GamePalette is not { } palette)
+            return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices) palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        foreach (var paletteIndex in OwnedPaletteIndices)
+            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
     }
 
     private bool WasKeyboardPressed(InputSnapshot now, Keys key)

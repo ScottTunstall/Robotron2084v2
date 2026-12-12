@@ -69,7 +69,8 @@ public sealed class RobotTauntsTests
         var playField = CreateLiveField(classicWaveParams);
         var robotTaunts = CreateRobotTaunts();
 
-        for (var tick = 0; tick < 3 * LongestTalkTimerTicks; tick++) robotTaunts.Tick(CreateGame(), playField);
+        for (var tick = 0; tick < 3 * LongestTalkTimerTicks; tick++)
+            robotTaunts.Tick(CreateGame(), playField);
 
         Assert.False(robotTaunts.IsAllowedToTaunt(playField));
         Assert.Empty(_saidSentences);
@@ -86,7 +87,8 @@ public sealed class RobotTauntsTests
         for (var tick = 1; tick <= 200 * LongestTalkTimerTicks; tick++)
         {
             robotTaunts.Tick(gameSession, playField);
-            if (_saidSentences.Count > tauntTicks.Count) tauntTicks.Add(tick);
+            if (_saidSentences.Count > tauntTicks.Count)
+                tauntTicks.Add(tick);
         }
 
         var gapsInSeconds = tauntTicks.Zip(tauntTicks.Skip(1),
@@ -140,7 +142,8 @@ public sealed class RobotTauntsTests
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame();
 
-        for (var tick = 0; tick < 200 * LongestTalkTimerTicks; tick++) robotTaunts.Tick(gameSession, playField);
+        for (var tick = 0; tick < 200 * LongestTalkTimerTicks; tick++)
+            robotTaunts.Tick(gameSession, playField);
 
         Assert.True(_saidVoiceSettings.Count >= 100, $"only {_saidVoiceSettings.Count} taunts");
         var pitches = _saidVoiceSettings.Select(berzerkVoiceSetting => berzerkVoiceSetting.Pitch).Distinct().Order();
@@ -243,7 +246,8 @@ public sealed class RobotTauntsTests
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame();
 
-        for (var tick = 1; tick < TicksPerSecond; tick++) robotTaunts.Tick(gameSession, playField);
+        for (var tick = 1; tick < TicksPerSecond; tick++)
+            robotTaunts.Tick(gameSession, playField);
         Assert.Empty(_saidSentences);
 
         robotTaunts.Tick(gameSession, playField);
@@ -303,11 +307,13 @@ public sealed class RobotTauntsTests
         var playField = CreateLiveField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame();
-        for (var tick = 0; tick < TicksPerSecond; tick++) robotTaunts.Tick(gameSession, playField);
+        for (var tick = 0; tick < TicksPerSecond; tick++)
+            robotTaunts.Tick(gameSession, playField);
         Assert.Single(_saidSentences);
 
         _isSpeechBusy = true;
-        for (var tick = 0; tick < 3 * LongestTalkTimerTicks; tick++) robotTaunts.Tick(gameSession, playField);
+        for (var tick = 0; tick < 3 * LongestTalkTimerTicks; tick++)
+            robotTaunts.Tick(gameSession, playField);
         Assert.Single(_saidSentences);
 
         _isSpeechBusy = false;

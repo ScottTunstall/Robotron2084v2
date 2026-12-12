@@ -25,7 +25,8 @@ internal static class SpeakerOutput
         outputDynamicSoundEffectInstance.Play();
         while (!playbackLength.IsOver)
         {
-            if (WasKeyPressed()) return true;
+            if (WasKeyPressed())
+                return true;
 
             TopUp(outputDynamicSoundEffectInstance, soundSource, playbackLength, samples);
             Thread.Sleep(PollMilliseconds);
@@ -53,7 +54,8 @@ internal static class SpeakerOutput
     {
         while (outputDynamicSoundEffectInstance.PendingBufferCount > 0)
         {
-            if (WasKeyPressed()) return true;
+            if (WasKeyPressed())
+                return true;
 
             FrameworkDispatcher.Update();
             Thread.Sleep(PollMilliseconds);
@@ -65,7 +67,8 @@ internal static class SpeakerOutput
     /// <summary>True when a key has been pressed in the console; the key is used up.</summary>
     private static bool WasKeyPressed()
     {
-        if (Console.IsInputRedirected || !Console.KeyAvailable) return false;
+        if (Console.IsInputRedirected || !Console.KeyAvailable)
+            return false;
 
         Console.ReadKey(true);
         return true;

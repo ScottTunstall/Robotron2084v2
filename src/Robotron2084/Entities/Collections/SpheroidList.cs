@@ -21,10 +21,12 @@ public sealed class SpheroidList : EntityList<Spheroid>
         ArgumentOutOfRangeException.ThrowIfNegative(startedWith);
 
         var spheroids = CountAlive();
-        if (enforcersLeft == 0) return spheroids;
+        if (enforcersLeft == 0)
+            return spheroids;
 
         var spheroidsFromEnforcers = enforcersLeft / EnforcersPerSpheroid;
-        if (spheroidsFromEnforcers == 0 && spheroids == 0) spheroidsFromEnforcers = 1;
+        if (spheroidsFromEnforcers == 0 && spheroids == 0)
+            spheroidsFromEnforcers = 1;
 
         return Math.Min(spheroidsFromEnforcers + spheroids, startedWith);
     }

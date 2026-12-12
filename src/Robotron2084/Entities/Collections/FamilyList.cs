@@ -52,7 +52,8 @@ public sealed class FamilyList : EntityList<FamilyMember>
     public override void Add(FamilyMember entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
-        if (_nextSlot >= SlotCount) throw new InvalidOperationException($"The family list has only {SlotCount} places.");
+        if (_nextSlot >= SlotCount)
+            throw new InvalidOperationException($"The family list has only {SlotCount} places.");
 
         entity.FamilySlot = _nextSlot++;
         base.Add(entity);
@@ -101,7 +102,8 @@ public sealed class FamilyList : EntityList<FamilyMember>
         var nearestDistance = int.MaxValue;
         foreach (var familyMember in this)
         {
-            if (!familyMember.IsGraspable()) continue;
+            if (!familyMember.IsGraspable())
+                continue;
 
             var distance = ScreenSize.ToColumnAndRowDistance(familyMember.Position, from);
             if (distance <= nearestDistance)

@@ -145,7 +145,8 @@ public sealed class AttractPageMachine
     {
         SpawnQueuedGrunts();
 
-        if (_waitArcadeFrames > 0 && --_waitArcadeFrames > 0) return;
+        if (_waitArcadeFrames > 0 && --_waitArcadeFrames > 0)
+            return;
 
         while (!IsFinished)
         {
@@ -159,7 +160,8 @@ public sealed class AttractPageMachine
             if (opcode <= PageScriptOpcodes.WaitUntilDone)
             {
                 RunAction(opcode);
-                if (_waitArcadeFrames > 0 || IsFinished) return;
+                if (_waitArcadeFrames > 0 || IsFinished)
+                    return;
 
                 continue;
             }
@@ -225,7 +227,8 @@ public sealed class AttractPageMachine
     {
         var index = number - _movieData.FirstMessageNumber;
         var isKnownMessage = index >= 0 && index < _movieData.Messages.Length;
-        if (!isKnownMessage) return string.Empty;
+        if (!isKnownMessage)
+            return string.Empty;
 
         return _movieData.Messages[index];
     }
@@ -252,9 +255,11 @@ public sealed class AttractPageMachine
     /// </remarks>
     private void PrintCharacter(byte code)
     {
-        if (code == 0x20) code = 0x3A;
+        if (code == 0x20)
+            code = 0x3A;
 
-        if (code < 0x30 || code > 0x5E) return;
+        if (code < 0x30 || code > 0x5E)
+            return;
 
         var character = DecodeCharacter(code);
         if (character is not null)
@@ -348,9 +353,11 @@ public sealed class AttractPageMachine
 
     private void SpawnQueuedGrunts()
     {
-        if (_gruntsLeft <= 0) return;
+        if (_gruntsLeft <= 0)
+            return;
 
-        if (--_gruntTimer > 0) return;
+        if (--_gruntTimer > 0)
+            return;
 
         _gruntTimer = 16;
         _gruntsLeft--;
@@ -366,7 +373,8 @@ public sealed class AttractPageMachine
     /// </remarks>
     private void WaitUntilDone()
     {
-        if (AttractSequenceDoneRules.IsDone((AttractSequence)NextByte(), _attractObjectMachine)) return;
+        if (AttractSequenceDoneRules.IsDone((AttractSequence)NextByte(), _attractObjectMachine))
+            return;
 
         _scriptIndex -= WaitUntilDoneLength;
         _waitArcadeFrames = 1;

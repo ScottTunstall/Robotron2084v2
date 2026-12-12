@@ -26,7 +26,8 @@ public sealed class GameEventHub : IGameEvents
     public void Raise(GameEvent gameEvent)
     {
         // The array is replaced, never changed, when a listener comes or goes, so this loop keeps the listeners it started with.
-        foreach (var listener in _listeners) listener.Handle(gameEvent);
+        foreach (var listener in _listeners)
+            listener.Handle(gameEvent);
     }
 
     /// <summary>Starts telling a listener about every event from now on. A listener that is already subscribed is left as it is.</summary>
@@ -36,7 +37,8 @@ public sealed class GameEventHub : IGameEvents
     {
         ArgumentNullException.ThrowIfNull(listener);
 
-        if (Array.IndexOf(_listeners, listener) >= 0) return;
+        if (Array.IndexOf(_listeners, listener) >= 0)
+            return;
 
         _listeners = [.. _listeners, listener];
     }

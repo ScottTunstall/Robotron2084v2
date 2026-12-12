@@ -18,7 +18,8 @@ public sealed class PresentationPagePaletteTests
 
         for (var cycle = 0; cycle < 15; cycle++)
         {
-            for (var tick = 0; tick < 4; tick++) presentationPagePalette.Update(gamePalette);
+            for (var tick = 0; tick < 4; tick++)
+                presentationPagePalette.Update(gamePalette);
 
             var white = WhitePaletteIndex(gamePalette);
             for (var paletteIndex = PresentationPagePalette.FirstPaletteIndex; paletteIndex <= PresentationPagePalette.LastPaletteIndex; paletteIndex++)
@@ -74,7 +75,8 @@ public sealed class PresentationPagePaletteTests
 
         for (var cycle = 1; cycle < expected.Length; cycle++)
         {
-            for (var tick = 0; tick < Ticks(28); tick++) presentationPagePalette.Update(gamePalette);
+            for (var tick = 0; tick < Ticks(28); tick++)
+                presentationPagePalette.Update(gamePalette);
 
             Assert.Equal(expected[cycle].PaletteIndex, presentationPagePalette.GetLargeTitleLettersPaletteIndex());
             Assert.Equal(expected[cycle].Rim, presentationPagePalette.GetLargeTitleLettersRimPaletteIndex());
@@ -95,7 +97,8 @@ public sealed class PresentationPagePaletteTests
 
         for (var tick = 0; tick < Ticks; tick++)
         {
-            if (gamePalette.GetPaletteIndexValue(PresentationPagePalette.TextPaletteIndex) == 0xFF) white++;
+            if (gamePalette.GetPaletteIndexValue(PresentationPagePalette.TextPaletteIndex) == 0xFF)
+                white++;
 
             presentationPagePalette.Update(gamePalette);
         }
@@ -119,7 +122,8 @@ public sealed class PresentationPagePaletteTests
             // Once the white flash has started, exactly one entry is white at a time — and it walks
             // 2,3,…,7,1 and round.
             var white = WhitePaletteIndex(gamePalette);
-            if (current != 0) Assert.NotEqual(0, white);
+            if (current != 0)
+                Assert.NotEqual(0, white);
 
             if (white != current && white != 0)
             {

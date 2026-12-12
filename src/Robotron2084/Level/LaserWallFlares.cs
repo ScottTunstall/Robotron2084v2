@@ -50,7 +50,8 @@ internal sealed class LaserWallFlares
     /// <param name="waveNumber">The wave, which picks the colour.</param>
     public void Draw(SpriteBatch spriteBatch, TextureSet textureSet, int waveNumber)
     {
-        if (_flares.Count == 0) return;
+        if (_flares.Count == 0)
+            return;
 
         var flareColour = textureSet.BlitterDraw.GetPaletteIndexColour(WavePaletteTables.GetLaserWallPaletteIndex(waveNumber));
         foreach (var flare in _flares)
@@ -93,7 +94,8 @@ internal sealed class LaserWallFlares
         {
             var y = outer.Bottom - FlareThickness;
             var isAtTopWall = laserBounds.Top < inner.Top;
-            if (isAtTopWall) y = outer.Y;
+            if (isAtTopWall)
+                y = outer.Y;
 
             var x = Math.Clamp(laserBounds.Center.X - (FlareThickness / 2), inner.Left, inner.Right - FlareThickness);
             bounds = new Rectangle(x, y, FlareThickness, FlareLength);
@@ -102,7 +104,8 @@ internal sealed class LaserWallFlares
         {
             var x = outer.Right - FlareThickness;
             var isAtLeftWall = laserBounds.Left < inner.Left;
-            if (isAtLeftWall) x = outer.X;
+            if (isAtLeftWall)
+                x = outer.X;
 
             var y = Math.Clamp(laserBounds.Center.Y - (FlareThickness / 2), inner.Top, inner.Bottom - FlareLength);
             bounds = new Rectangle(x, y, FlareThickness, FlareLength);

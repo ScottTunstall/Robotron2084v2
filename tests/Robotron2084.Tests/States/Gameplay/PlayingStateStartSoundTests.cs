@@ -55,7 +55,8 @@ public sealed class PlayingStateStartSoundTests : IDisposable
         gameSettings.GameStyle = gameStyle;
         _ = PlayingState.CreateNewGame(ControlSettings.CreateDefaults(), gameSettings, GameMode.OnePlayer,
             TestTextures.SharedTextureSet, null!, new Random(1));
-        for (var tick = 0; tick < TicksToListen; tick++) Sound.Tick();
+        for (var tick = 0; tick < TicksToListen; tick++)
+            Sound.Tick();
 
         return _recordingSink.SoundNumbers();
     }

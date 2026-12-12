@@ -170,13 +170,16 @@ public sealed class SoundBoard : ISoundBoard
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxCycles, 1);
 
-        if (_cyclesLeftInChange == 0) AnswerWaitingSoundNumber();
+        if (_cyclesLeftInChange == 0)
+            AnswerWaitingSoundNumber();
 
-        if (_cyclesLeftInChange == 0 && !TakeNextChange()) return maxCycles;
+        if (_cyclesLeftInChange == 0 && !TakeNextChange())
+            return maxCycles;
 
         var cycles = Math.Min(maxCycles, _cyclesLeftInChange);
         _cyclesLeftInChange -= cycles;
-        if (_cyclesLeftInChange == 0) OutputLevel = _nextLevel;
+        if (_cyclesLeftInChange == 0)
+            OutputLevel = _nextLevel;
 
         return cycles;
     }
@@ -192,7 +195,8 @@ public sealed class SoundBoard : ISoundBoard
     public void SendSoundNumber(int soundNumber)
     {
         var number = soundNumber & SoundLines;
-        if (number == 0) return;
+        if (number == 0)
+            return;
 
         if (!CanPlay(number))
             throw new ArgumentOutOfRangeException(
@@ -200,7 +204,8 @@ public sealed class SoundBoard : ISoundBoard
                 $"Sound ${number:X2} has no routine. Port it from VSNDRM3.SRC and add it to {nameof(BuildRoutines)}.");
 
         _waitingSoundNumber = number;
-        if (!IsWriteUnderWay()) _cyclesLeftInChange = 0;
+        if (!IsWriteUnderWay())
+            _cyclesLeftInChange = 0;
     }
 
     /// <inheritdoc />
@@ -273,7 +278,8 @@ public sealed class SoundBoard : ISoundBoard
     /// </summary>
     private void AnswerWaitingSoundNumber()
     {
-        if (_waitingSoundNumber == NoSoundNumber) return;
+        if (_waitingSoundNumber == NoSoundNumber)
+            return;
 
         var number = _waitingSoundNumber;
         _waitingSoundNumber = NoSoundNumber;
@@ -443,7 +449,8 @@ public sealed class SoundBoard : ISoundBoard
         _boardMemory.IsBackground1On = false;
         var level = _boardMemory.Background2Level;
         var nextLevel = level + 1;
-        if (level == Background2MaxLevel) nextLevel = 1;
+        if (level == Background2MaxLevel)
+            nextLevel = 1;
 
         _boardMemory.Background2Level = (byte)nextLevel;
         return [];
@@ -484,7 +491,8 @@ public sealed class SoundBoard : ISoundBoard
             _nextLevel = change.Level;
             _nextWriteCycles = change.WriteCycles;
             _cyclesLeftInChange = change.CyclesBefore;
-            if (_cyclesLeftInChange > 0) return true;
+            if (_cyclesLeftInChange > 0)
+                return true;
 
             OutputLevel = change.Level;
         }
@@ -501,17 +509,22 @@ public sealed class SoundBoard : ISoundBoard
     /// <returns>The sound's output changes, and the background's.</returns>
     private IEnumerable<OutputChange> WithBackground(IEnumerable<OutputChange> routine)
     {
-        foreach (var change in routine) yield return change;
+        foreach (var change in routine)
+            yield return change;
 
         _boardOutput.Wait(BackgroundCheckCycles);
-        if (!_boardMemory.IsBackground1On && _boardMemory.Background2Level == 0) yield break;
+        if (!_boardMemory.IsBackground1On && _boardMemory.Background2Level == 0)
+            yield break;
 
         _boardOutput.Wait(BackgroundStartCycles);
         _boardMemory.IsLaserBallBonusRepeating = false;
         IEnumerable<OutputChange> background;
-        if (_boardMemory.IsBackground1On) background = FilteredNoise.PlayBackground1(_boardMemory, _boardOutput);
-        else background = _waveTableSound.PlayBackground2(_boardMemory.Background2Level);
+        if (_boardMemory.IsBackground1On)
+            background = FilteredNoise.PlayBackground1(_boardMemory, _boardOutput);
+        else
+            background = _waveTableSound.PlayBackground2(_boardMemory.Background2Level);
 
-        foreach (var change in background) yield return change;
+        foreach (var change in background)
+            yield return change;
     }
 }

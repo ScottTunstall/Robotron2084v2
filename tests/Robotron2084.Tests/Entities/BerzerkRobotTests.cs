@@ -115,7 +115,8 @@ public sealed class BerzerkRobotTests
         for (var tick = 0; tick < 300; tick++)
         {
             berzerkRobot.Update(new GameTime(), playField);
-            if (berzerkRobot.SteppedThisUpdate) stepTicks.Add(tick);
+            if (berzerkRobot.SteppedThisUpdate)
+                stepTicks.Add(tick);
         }
 
         var gapsInTicks = stepTicks.Zip(stepTicks.Skip(1), (earlierTick, laterTick) => laterTick - earlierTick).ToList();
@@ -151,7 +152,8 @@ public sealed class BerzerkRobotTests
 
         Assert.Equal(2, playField.GetWaveParamsForNextLife().BerzerkRobotCount);
 
-        foreach (var berzerkRobot in playField.FieldEntities.BerzerkRobots) berzerkRobot.Kill();
+        foreach (var berzerkRobot in playField.FieldEntities.BerzerkRobots)
+            berzerkRobot.Kill();
 
         Assert.True(playField.IsWaveCleared());
     }
@@ -183,7 +185,8 @@ public sealed class BerzerkRobotTests
     {
         var playField = CreateField();
         var frame = new GameTime(TimeSpan.Zero, TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
-        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++) playField.Update(frame);
+        for (var tick = 0; tick < 400 && playField.RobotsFrozen(); tick++)
+            playField.Update(frame);
 
         return playField;
     }

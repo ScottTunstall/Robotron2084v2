@@ -45,7 +45,8 @@ public sealed class BrainList : EntityList<Brain>
     /// <remarks>The test for being close enough is the brain's own (<see cref="Brain.GetCatchableTarget" />).</remarks>
     internal IEnumerable<BrainCaughtFamilyMemberResult> GetCatches(IRobotFreeze robotFreeze)
     {
-        if (robotFreeze.RobotsFrozen()) yield break;
+        if (robotFreeze.RobotsFrozen())
+            yield break;
 
         foreach (var brain in this)
             if (brain.GetCatchableTarget() is { } familyMember)
@@ -56,6 +57,7 @@ public sealed class BrainList : EntityList<Brain>
     /// <param name="familyList">The family the brains pick from.</param>
     internal void RetargetAll(FamilyList familyList)
     {
-        foreach (var brain in this) brain.Retarget(familyList.GetNearestSlot(brain.Position));
+        foreach (var brain in this)
+            brain.Retarget(familyList.GetNearestSlot(brain.Position));
     }
 }

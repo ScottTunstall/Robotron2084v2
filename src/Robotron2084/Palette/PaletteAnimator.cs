@@ -152,7 +152,8 @@ public sealed class PaletteAnimator
         ];
 
         // Like the original, each process writes its first colour straight away and only then waits for its first cycle.
-        foreach (var process in _colourProcesses) process.ClockUnits = ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle);
+        foreach (var process in _colourProcesses)
+            process.ClockUnits = ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle);
     }
 
     /// <summary>Moves every process on by one game tick, and changes a colour when a process's cycle is due.</summary>
@@ -178,7 +179,8 @@ public sealed class PaletteAnimator
             waitClockUnits = ArcadeClock.ToClockUnits(_laserFlashWaitArcadeFrames);
 
             // The player's death fade, or another caller, owns entry 10 for now.
-            if (_gamePalette.IsPaletteIndexSuspended(10)) continue;
+            if (_gamePalette.IsPaletteIndexSuspended(10))
+                continue;
 
             _gamePalette.SetPaletteIndexValue(10, flashColour);
         }
@@ -187,10 +189,12 @@ public sealed class PaletteAnimator
         {
             // A suspended entry is a process the original has ended: it does not advance either, so resuming picks it up
             // where it left off.
-            if (_gamePalette.IsPaletteIndexSuspended(process.PaletteIndex)) continue;
+            if (_gamePalette.IsPaletteIndexSuspended(process.PaletteIndex))
+                continue;
 
             process.ClockUnits += ArcadeClock.UnitsPerPortTick;
-            if (process.ClockUnits < ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle)) continue;
+            if (process.ClockUnits < ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle))
+                continue;
 
             process.ClockUnits -= ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle);
             _gamePalette.SetPaletteIndexValue(process.PaletteIndex, process.ColourTable[process.ColourIndex]);

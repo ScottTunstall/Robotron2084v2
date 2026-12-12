@@ -81,7 +81,8 @@ public sealed class GameOverState : IGameState
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
         if (++_elapsedTicks <
-            _holdTicks) return; // NAP 120: the message holds for 2.4 s, and the ROM waits for nothing here
+            _holdTicks)
+            return; // NAP 120: the message holds for 2.4 s, and the ROM waits for nothing here
 
         // ENDPRC → ENDGAM → GOV: the scores are offered to the table in turn, and the table itself is
         // the end of the ceremony (notes §98).

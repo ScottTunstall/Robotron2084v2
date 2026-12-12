@@ -330,15 +330,18 @@ public sealed class GruntSpeedProgression
     {
         _checkClockUnits += clockUnits;
         ForgetScoreWhenTheExecutiveStarts();
-        if (_checkClockUnits < ArcadeClock.ToClockUnits(_checkWaitArcadeFrames)) return;
+        if (_checkClockUnits < ArcadeClock.ToClockUnits(_checkWaitArcadeFrames))
+            return;
 
         _checkClockUnits -= ArcadeClock.ToClockUnits(_checkWaitArcadeFrames);
         _checkWaitArcadeFrames = CheckIntervalArcadeFrames;
 
-        if (grunts.CountOnField() >= GruntCountThatHoldsTheFloor) return;
+        if (grunts.CountOnField() >= GruntCountThatHoldsTheFloor)
+            return;
 
         var floorStep = LargeFloorStep;
-        if (_hasPlayerScoredSinceLastCheck) floorStep = SmallFloorStep;
+        if (_hasPlayerScoredSinceLastCheck)
+            floorStep = SmallFloorStep;
 
         _hasPlayerScoredSinceLastCheck = false;
 
@@ -355,7 +358,8 @@ public sealed class GruntSpeedProgression
     /// </remarks>
     private void ForgetScoreWhenTheExecutiveStarts()
     {
-        if (_hasExecutiveStarted || _checkClockUnits < ArcadeClock.ToClockUnits(ExecutiveStartArcadeFrames)) return;
+        if (_hasExecutiveStarted || _checkClockUnits < ArcadeClock.ToClockUnits(ExecutiveStartArcadeFrames))
+            return;
 
         _hasExecutiveStarted = true;
         _hasPlayerScoredSinceLastCheck = false;

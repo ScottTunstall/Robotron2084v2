@@ -94,6 +94,7 @@ public class EmulatedSoundBoardTests
 
     private static void RunInstructions(EmulatedSoundBoard emulatedSoundBoard, int count)
     {
-        for (var i = 0; i < count; i++) emulatedSoundBoard.Run(1);
+        for (var i = 0; i < count; i++)
+            emulatedSoundBoard.Run(1);
     }
 }

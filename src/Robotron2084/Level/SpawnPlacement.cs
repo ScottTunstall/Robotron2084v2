@@ -61,7 +61,8 @@ public sealed class SpawnPlacement
         for (var attempt = 0; attempt < SpawnTuning.SpawnPlacementMaxAttempts; attempt++)
         {
             var candidate = candidateSource?.Invoke() ?? PickRandomPointInside(size);
-            if (isAcceptable(new Rectangle(candidate.X, candidate.Y, size, size))) return candidate;
+            if (isAcceptable(new Rectangle(candidate.X, candidate.Y, size, size)))
+                return candidate;
         }
 
         // Last resort: one pixel at a time so a gap between two obstacles cannot be stepped over.
@@ -134,7 +135,8 @@ public sealed class SpawnPlacement
     /// <summary>Picks a spot to try for a spheroid. Usually it is near a wall.</summary>
     private IntVector2 PickRandomSpheroidCandidate()
     {
-        if (_random.Next(PercentMaxExclusive) >= SpheroidTuning.NearWallBiasPercent) return PickRandomPointInside(EntitySize);
+        if (_random.Next(PercentMaxExclusive) >= SpheroidTuning.NearWallBiasPercent)
+            return PickRandomPointInside(EntitySize);
 
         var bias = ScreenSize.ToPortPixelsFromArcadePixels(SpheroidTuning.NearWallBiasDistance);
         var inner = _playfieldBounds;

@@ -230,7 +230,8 @@ internal sealed class SingSound
             _boardOutput.Wait(CallShort + CallExtended);
             Move(singSettings);
             _boardOutput.Wait(CallExtended);
-            foreach (var change in Sing()) yield return change;
+            foreach (var change in Sing())
+                yield return change;
 
             _boardOutput.Wait(Return + EchoCycles);
             if ((byte)(_loudness - EchoStep) < SignBit)
@@ -263,7 +264,8 @@ internal sealed class SingSound
                 _boardOutput.Wait(WordImmediate + CallShort + CallExtended);
                 Move(singSettings);
                 _boardOutput.Wait(CallExtended);
-                foreach (var change in Sing()) yield return change;
+                foreach (var change in Sing())
+                    yield return change;
 
                 _boardOutput.Wait(Return);
             }
@@ -284,7 +286,8 @@ internal sealed class SingSound
             low = (byte)((low << 1) + low + RandomAdd);
             _boardMemory.SetRandom(_boardMemory.RandomHigh, low);
             _pitch = (byte)((low >> SquirtShift) + SquirtBase);
-            foreach (var change in Sing()) yield return change;
+            foreach (var change in Sing())
+                yield return change;
 
             _boardOutput.Wait(Inherent + Branch);
         }
@@ -327,16 +330,19 @@ internal sealed class SingSound
             _pitchCyclesLeft--;
             if (_pitchCyclesLeft == 0)
             {
-                foreach (var change in StepPitch()) yield return change;
+                foreach (var change in StepPitch())
+                    yield return change;
             }
             else
             {
                 _boardOutput.Wait(CountLoudnessCycles);
                 _loudnessCyclesLeft--;
                 isStartOfCycle = _loudnessCyclesLeft != 0;
-                if (isStartOfCycle) continue;
+                if (isStartOfCycle)
+                    continue;
 
-                foreach (var change in StepLoudness()) yield return change;
+                foreach (var change in StepLoudness())
+                    yield return change;
             }
 
             if (_hasEnded)

@@ -252,7 +252,8 @@ public sealed class Prog : IExplodable, IRemovable
     /// <param name="spriteBatch">What the prog is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         var frames = Kind.GetAnimationFrames(_textureSet);
         var animationFrame = frames[GetWalkAnimationFrameIndex()];
@@ -368,7 +369,8 @@ public sealed class Prog : IExplodable, IRemovable
     /// </remarks>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Prog));
@@ -383,11 +385,14 @@ public sealed class Prog : IExplodable, IRemovable
     public void Update(GameTime gameTime, PlayField playField)
     {
         _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
-        if (playField.RobotsFrozen()) return;
+        if (playField.RobotsFrozen())
+            return;
 
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames)) ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -420,7 +425,8 @@ public sealed class Prog : IExplodable, IRemovable
     internal IReadOnlyList<int> GetGhostFrames()
     {
         var frames = new List<int>(_ghosts.Count);
-        foreach (var ghost in _ghosts) frames.Add(ghost.AnimationFrameIndex);
+        foreach (var ghost in _ghosts)
+            frames.Add(ghost.AnimationFrameIndex);
 
         return frames;
     }
@@ -429,7 +435,8 @@ public sealed class Prog : IExplodable, IRemovable
     internal IReadOnlyList<IntVector2> GetGhostTrail()
     {
         var positions = new List<IntVector2>(_ghosts.Count);
-        foreach (var ghost in _ghosts) positions.Add(ghost.Position);
+        foreach (var ghost in _ghosts)
+            positions.Add(ghost.Position);
 
         return positions;
     }
@@ -474,7 +481,8 @@ public sealed class Prog : IExplodable, IRemovable
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
 
         // Now and then the prog changes how far off the Player the spot is that it heads for. This comes before picking a direction, because the direction depends on it.
-        if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256) SetRandomOffsets();
+        if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256)
+            SetRandomOffsets();
 
         if (_random.Next(ThresholdRandomRange) > ReDirectionThreshold256)
         {
@@ -484,7 +492,8 @@ public sealed class Prog : IExplodable, IRemovable
 
         // Leave a ghost where the prog is standing, even if it then cannot take its step. Only the newest ghosts are kept (ROM: PROG3).
         _ghosts.Insert(0, new ProgGhost(_position, GetWalkAnimationFrameIndex()));
-        if (_ghosts.Count > ProgTuning.GhostCount) _ghosts.RemoveAt(_ghosts.Count - 1);
+        if (_ghosts.Count > ProgTuning.GhostCount)
+            _ghosts.RemoveAt(_ghosts.Count - 1);
 
         // A step goes left, right, up or down. It never goes diagonally.
         var stepX = ScreenSize.ToPortPixelsFromColumns(StepXColumns);
@@ -543,13 +552,15 @@ public sealed class Prog : IExplodable, IRemovable
         {
             // _offsetX is in columns, so it is changed to pixels.
             var destinationX = playerPosition.X + ScreenSize.ToPortPixelsFromColumns(_offsetX);
-            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(WrapMarginXColumns)) destinationX = bounds.Left;
+            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(WrapMarginXColumns))
+                destinationX = bounds.Left;
 
             return destinationX <= _position.X ? Direction8.Left : Direction8.Right;
         }
 
         var destinationY = playerPosition.Y + ScreenSize.ToPortPixelsFromArcadePixels(_offsetY);
-        if (destinationY > bounds.Bottom + ScreenSize.ToPortPixelsFromArcadePixels(WrapMarginYRows)) destinationY = bounds.Top;
+        if (destinationY > bounds.Bottom + ScreenSize.ToPortPixelsFromArcadePixels(WrapMarginYRows))
+            destinationY = bounds.Top;
 
         return destinationY <= _position.Y ? Direction8.Up : Direction8.Down;
     }

@@ -76,7 +76,8 @@ public sealed class PresentationTests
     [MemberData(nameof(ClientAreas))]
     public void FillModeUsesTheWholeOfTheLimitingAxis(int width, int height)
     {
-        if (width <= 0 || height <= 0) return; // the empty client area is covered by the centring test
+        if (width <= 0 || height <= 0)
+            return; // the empty client area is covered by the centring test
 
         var canvas = Presentation.CanvasDestination(width, height, ScaleMode.Fill);
         var widthLimited = (long)width * ScreenSize.Height <= (long)height * ScreenSize.Width;

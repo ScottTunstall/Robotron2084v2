@@ -38,10 +38,12 @@ internal sealed class SoundCatalog
     {
         var trimmed = choice.Trim();
         var byName = GameSounds.FirstOrDefault(sound => sound.Name.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
-        if (byName is not null) return byName;
+        if (byName is not null)
+            return byName;
 
         var soundNumber = ParseSoundNumber(trimmed);
-        if (soundNumber is not null) return SoundNumbers[soundNumber.Value];
+        if (soundNumber is not null)
+            return SoundNumbers[soundNumber.Value];
 
         var isPlace = int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var place);
         return isPlace && place >= 1 && place <= GameSounds.Count ? GameSounds[place - 1] : null;
@@ -65,7 +67,8 @@ internal sealed class SoundCatalog
     /// <returns>The number, or null when the text does not start with the prefix or the digits do not read.</returns>
     private static int? ParseWithPrefix(string text, string prefix, NumberStyles style)
     {
-        if (!text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+        if (!text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            return null;
 
         var isNumber = int.TryParse(text.AsSpan(prefix.Length), style, CultureInfo.InvariantCulture, out var value);
         return isNumber ? value : null;

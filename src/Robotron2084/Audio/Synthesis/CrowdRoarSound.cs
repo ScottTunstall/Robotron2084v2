@@ -268,7 +268,8 @@ internal sealed class CrowdRoarSound
         if (_whistleCount != 0)
         {
             var endCycles = WhistleCountSilentCycles + Return;
-            if (_noiseLoudness != 0) endCycles = Return;
+            if (_noiseLoudness != 0)
+                endCycles = Return;
 
             _boardOutput.Wait(WhistleCountWaitingCycles + endCycles);
             return;
@@ -323,11 +324,13 @@ internal sealed class CrowdRoarSound
         _whistleGlide = 0;
         _whistleCount = FirstWhistleCount;
         _whistleValue = 0;
-        foreach (var change in RunNoise()) yield return change;
+        foreach (var change in RunNoise())
+            yield return change;
 
         LoadNoise(Fade);
         _boardOutput.Wait(JumpToNoiseCycles + WordImmediate);
-        foreach (var change in RunNoise()) yield return change;
+        foreach (var change in RunNoise())
+            yield return change;
     }
 
     /// <summary>
@@ -356,11 +359,13 @@ internal sealed class CrowdRoarSound
             _boardMemory.RotateRandomLow();
             var isBitSet = _boardMemory.RandomBitOut;
             var bitCycles = 0;
-            if (isBitSet) bitCycles = Direct;
+            if (isBitSet)
+                bitCycles = Direct;
 
             _boardOutput.Wait(ModifyExtended + Noise2EndCycles + bitCycles);
             _noiseNext = 0;
-            if (isBitSet) _noiseNext = _noiseLoudness;
+            if (isBitSet)
+                _noiseNext = _noiseLoudness;
 
             yield return WriteWhistle(CallWhistleFromJsrCycles);
             _boardOutput.Wait(Return);
@@ -377,7 +382,8 @@ internal sealed class CrowdRoarSound
             _boardOutput.Wait(Return);
 
             // TRIFRQ: the whistle's end, which may end the whole noise, and a write.
-            if (!TestWhistleEnd()) yield break;
+            if (!TestWhistleEnd())
+                yield break;
 
             yield return WriteWhistle(CallWhistleFromBsrCycles);
             _boardOutput.Wait(Return);
@@ -445,7 +451,8 @@ internal sealed class CrowdRoarSound
         }
 
         _boardOutput.Wait(WhistleGoingCycles);
-        if (_noiseLoudness == 0) return false;
+        if (_noiseLoudness == 0)
+            return false;
 
         _boardOutput.Wait(Return);
         return true;

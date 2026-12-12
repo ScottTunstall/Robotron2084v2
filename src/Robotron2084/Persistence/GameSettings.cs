@@ -267,7 +267,8 @@ public sealed class GameSettings
     public void BumpExtraLifeEvery(int direction)
     {
         var index = Array.IndexOf(ExtraLifeEveryValues, ExtraLifeEvery);
-        if (index < 0) index = Array.IndexOf(ExtraLifeEveryValues, FactoryExtraLifeEveryThousands);
+        if (index < 0)
+            index = Array.IndexOf(ExtraLifeEveryValues, FactoryExtraLifeEveryThousands);
 
         ExtraLifeEvery = ExtraLifeEveryValues[Math.Clamp(index + direction, 0, ExtraLifeEveryValues.Length - 1)];
     }
@@ -344,7 +345,8 @@ public sealed class GameSettings
     {
         var isClassic = GameStyle == Level.Models.GameStyle.Classic;
         GameStyle = Level.Models.GameStyle.Classic;
-        if (isClassic) GameStyle = Level.Models.GameStyle.Extended;
+        if (isClassic)
+            GameStyle = Level.Models.GameStyle.Extended;
     }
 
     private static int GetSteppedVolume(int volume, int direction)

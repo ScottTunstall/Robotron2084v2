@@ -60,12 +60,14 @@ internal sealed record MovieProcess
     /// <summary>One step of this process.</summary>
     public void Step(AttractObjectMachine attractObjectMachine)
     {
-        if (WaitArcadeFrames > 0 && --WaitArcadeFrames > 0) return;
+        if (WaitArcadeFrames > 0 && --WaitArcadeFrames > 0)
+            return;
 
         if (Action != MovieAction.None)
         {
             RunAction(attractObjectMachine);
-            if (WaitArcadeFrames > 0 || !IsAlive || Action != MovieAction.None) return;
+            if (WaitArcadeFrames > 0 || !IsAlive || Action != MovieAction.None)
+                return;
 
             // The action finished: the ROM returns into the script loop with
             // `JMP [LEV2,U]`, i.e. the next opcode runs in this same pass.
@@ -255,9 +257,11 @@ internal sealed record MovieProcess
                 {
                     int count = attractObjectMachine.Read(this);
                     var labelIndex = attractObjectMachine.ReadWord(this) - attractObjectMachine.MovieData.ScriptBase;
-                    if (LoopPassesLeft == 0) LoopPassesLeft = count;
+                    if (LoopPassesLeft == 0)
+                        LoopPassesLeft = count;
 
-                    if (--LoopPassesLeft != 0) ScriptIndex = labelIndex;
+                    if (--LoopPassesLeft != 0)
+                        ScriptIndex = labelIndex;
 
                     return true;
                 }
@@ -349,7 +353,8 @@ internal sealed record MovieProcess
 
     private bool BeginWalk(int steps, WalkSequence walkSequence)
     {
-        if (MovieObject.Descriptor is not { } descriptor || steps <= 0) return true;
+        if (MovieObject.Descriptor is not { } descriptor || steps <= 0)
+            return true;
 
         StepsLeft = steps;
         Action = MovieAction.Walk;
@@ -419,17 +424,20 @@ internal sealed record MovieProcess
             BrainStep(descriptor, attractObjectMachine.MovieData);
             StepsLeft--;
             WaitArcadeFrames = 0;
-            if (StepsLeft > 0) WaitArcadeFrames = descriptor.StepNap;
+            if (StepsLeft > 0)
+                WaitArcadeFrames = descriptor.StepNap;
         }
         else
         {
             TableStep(descriptor.Walk, attractObjectMachine.MovieData);
             StepsLeft--;
             WaitArcadeFrames = 0;
-            if (StepsLeft > 0) WaitArcadeFrames = AttractObjectMachine.WalkStepArcadeFrames;
+            if (StepsLeft > 0)
+                WaitArcadeFrames = AttractObjectMachine.WalkStepArcadeFrames;
         }
 
-        if (StepsLeft <= 0) Action = MovieAction.None;
+        if (StepsLeft <= 0)
+            Action = MovieAction.None;
     }
 
     /// <summary>Moves the boxed object along, and redraws its box.</summary>
@@ -494,13 +502,15 @@ internal sealed record MovieProcess
     private void TableStep(MovieWalk walk, AttractMovieData movieData)
     {
         var table = movieData.WalkFamilyMember;
-        if (walk == MovieWalk.Hulk) table = movieData.WalkHulk;
+        if (walk == MovieWalk.Hulk)
+            table = movieData.WalkHulk;
 
         SetImage(table[WalkIndex] >> 2);
         ApplyStep((sbyte)table[WalkIndex + 1], (sbyte)table[WalkIndex + 2]);
 
         WalkIndex += 3;
-        if (table[WalkIndex] == 0xFF) WalkIndex -= 12;
+        if (table[WalkIndex] == 0xFF)
+            WalkIndex -= 12;
     }
 
     /// <summary>BR* — the descriptor's own step size, cycling the 4-entry ANATAB.</summary>
@@ -541,7 +551,8 @@ internal sealed record MovieProcess
     private void AdvanceImage()
     {
         var count = MovieObject.Descriptor?.AnimationFrameCount ?? 1;
-        if (count > 1) SetImage((MovieObject.AnimationFrameIndex + 1) % count);
+        if (count > 1)
+            SetImage((MovieObject.AnimationFrameIndex + 1) % count);
     }
 
     private void SetImage(int index)

@@ -54,10 +54,12 @@ public sealed class SettingsMenuTests
         settingsMenu.Change(gameSettings, -1);
         Assert.Equal("4", settingsMenu.GetValue(gameSettings, row));
 
-        for (var press = 0; press < 20; press++) settingsMenu.Change(gameSettings, -1);
+        for (var press = 0; press < 20; press++)
+            settingsMenu.Change(gameSettings, -1);
         Assert.Equal("0", settingsMenu.GetValue(gameSettings, row));
 
-        for (var press = 0; press < 20; press++) settingsMenu.Change(gameSettings, 1);
+        for (var press = 0; press < 20; press++)
+            settingsMenu.Change(gameSettings, 1);
         Assert.Equal("10", settingsMenu.GetValue(gameSettings, row));
 
         settingsMenu.Edit(gameSettings);

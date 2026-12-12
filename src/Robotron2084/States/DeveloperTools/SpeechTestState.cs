@@ -100,7 +100,8 @@ public sealed class SpeechTestState : IGameState
         DrawLarge(spriteBatch, SoundTestState.ToDisplay(GetCurrentLineName()), NameRow);
         DrawSmall(spriteBatch, _description, DescriptionRow);
         var autoUpWord = "OFF";
-        if (_isAutoUp) autoUpWord = "ON";
+        if (_isAutoUp)
+            autoUpWord = "ON";
 
         DrawSmall(spriteBatch, $"{_index + 1} OF {_lineNames.Count}   AUTO UP {autoUpWord}", PositionRow);
         DrawSmall(spriteBatch, AdvanceLine, InstructionsRow);
@@ -119,7 +120,8 @@ public sealed class SpeechTestState : IGameState
             return;
         }
 
-        if (IsPressed(now, Keys.A)) _isAutoUp = !_isAutoUp;
+        if (IsPressed(now, Keys.A))
+            _isAutoUp = !_isAutoUp;
 
         if (IsPressed(now, Keys.Enter) || IsPressed(now, Keys.Space) || IsPressed(now, Keys.Right) ||
             IsPressed(now, Keys.Down))
@@ -135,7 +137,8 @@ public sealed class SpeechTestState : IGameState
     /// <summary>Gets the name of the line the page is on, or an empty string when there are no lines.</summary>
     internal string GetCurrentLineName()
     {
-        if (_lineNames.Count == 0) return string.Empty;
+        if (_lineNames.Count == 0)
+            return string.Empty;
 
         return _lineNames[_index];
     }
@@ -163,7 +166,8 @@ public sealed class SpeechTestState : IGameState
     private void MoveTo(int index)
     {
         var count = _lineNames.Count;
-        if (count == 0) return;
+        if (count == 0)
+            return;
 
         _index = ((index % count) + count) % count;
         SpeakCurrentLine();
@@ -179,7 +183,8 @@ public sealed class SpeechTestState : IGameState
         }
 
         _quietTicks++;
-        if (_quietTicks < RepeatTicks) return;
+        if (_quietTicks < RepeatTicks)
+            return;
 
         if (_isAutoUp)
             MoveTo(_index + 1);
@@ -192,6 +197,7 @@ public sealed class SpeechTestState : IGameState
     {
         _quietTicks = 0;
         var lineName = GetCurrentLineName();
-        if (lineName.Length > 0) Speech.Say(lineName);
+        if (lineName.Length > 0)
+            Speech.Say(lineName);
     }
 }

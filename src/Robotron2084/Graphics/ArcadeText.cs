@@ -81,7 +81,8 @@ public sealed class ArcadeText
             }
 
             var index = GetGlyphIndex(character);
-            if (index < 0 || index >= _fontLargeTextures.Length) continue;
+            if (index < 0 || index >= _fontLargeTextures.Length)
+                continue;
 
             _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, _fontLargeTextures, index, x, y, paletteIndex);
             x += ScreenSize.ToPortPixelsFromArcadePixels(_fontLargeTextures[index].Width +
@@ -182,7 +183,8 @@ public sealed class ArcadeText
     {
         foreach (var digit in ScoreFormatter.GetDigits(value))
         {
-            if (digit.Suppressed) continue;
+            if (digit.Suppressed)
+                continue;
 
             _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, glyphTextures, digit.Value, x, y, paletteIndex);
             x += ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[digit.Value].Width +
@@ -207,7 +209,8 @@ public sealed class ArcadeText
     public int MeasureSmallText(string text)
     {
         var width = 0;
-        foreach (var character in text) width += GetSmallFontAdvance(character);
+        foreach (var character in text)
+            width += GetSmallFontAdvance(character);
 
         return width;
     }
@@ -221,7 +224,8 @@ public sealed class ArcadeText
     /// <returns>The advance, in arcade pixels.</returns>
     private int GetSmallFontAdvance(char character)
     {
-        if (character == ' ') return HudLayout.HudSmallFontSpaceAdvancePixels;
+        if (character == ' ')
+            return HudLayout.HudSmallFontSpaceAdvancePixels;
 
         var index = GetGlyphIndex(character);
         if (index >= 0 && index < _fontSmallTextures.Length)

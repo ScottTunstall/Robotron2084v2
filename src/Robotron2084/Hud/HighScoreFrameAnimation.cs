@@ -66,7 +66,8 @@ public sealed class HighScoreFrameAnimation
     /// <summary>Advances the pass by one port tick (call once per Update).</summary>
     public void Tick()
     {
-        if (IsFinished()) return;
+        if (IsFinished())
+            return;
 
         _clockUnits += ArcadeClock.UnitsPerPortTick;
         while (_clockUnits >= ArcadeClock.UnitsPerArcadeFrame)

@@ -106,7 +106,8 @@ public sealed class WilliamsLogoBorder
             {
                 var paletteIndex = _paletteIndices[(y * Width) + x];
                 var runEnd = x + 1;
-                while (runEnd < Width && _paletteIndices[(y * Width) + runEnd] == paletteIndex) runEnd++;
+                while (runEnd < Width && _paletteIndices[(y * Width) + runEnd] == paletteIndex)
+                    runEnd++;
 
                 if (paletteIndex != 0)
                 {
@@ -147,7 +148,8 @@ public sealed class WilliamsLogoBorder
 
         if (!_isMoving)
             DrawNextOfTheRing();
-        else if (_movingFramesRemaining > 0) MoveSomeLogos();
+        else if (_movingFramesRemaining > 0)
+            MoveSomeLogos();
     }
 
     /// <summary>ROM <c>$8A19</c>: the W's shape in one palette index; palette index 0 erases it.</summary>

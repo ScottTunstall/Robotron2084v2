@@ -154,7 +154,8 @@ public sealed class SpriteTestEntriesTests
     public void ThePlayerWalksOnlyWhileAWayIsHeld_ChangingFrameAsOftenAsInTheGame()
     {
         var animator = new SpriteTestAnimator(GetEntry("PLAYER 1"), new Random(1));
-        for (var tick = 0; tick < 10; tick++) animator.Tick(null);
+        for (var tick = 0; tick < 10; tick++)
+            animator.Tick(null);
         Assert.Equal(0, animator.FrameIndex);
 
         animator.Tick(Direction8.Left); // turning to the left walk starts it

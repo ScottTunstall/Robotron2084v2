@@ -48,7 +48,8 @@ public static class Sound
     /// <param name="volumeShare">The share of full volume, from 0 (silent) to 1.</param>
     public static void SetFamilyChaseMusicVolume(float volumeShare)
     {
-        if (_familyChaseMusic is { } familyChaseMusic) familyChaseMusic.Volume = volumeShare;
+        if (_familyChaseMusic is { } familyChaseMusic)
+            familyChaseMusic.Volume = volumeShare;
     }
 
     /// <summary>Sets up the sound service with the sink that will play the sound numbers.</summary>
@@ -74,7 +75,8 @@ public static class Sound
     /// <summary>Starts the family chase music if sound is enabled.</summary>
     public static void PlayFamilyChaseMusic()
     {
-        if (!Enabled || AttractMuted) return;
+        if (!Enabled || AttractMuted)
+            return;
 
         _familyChaseMusic?.Play();
     }
@@ -126,7 +128,8 @@ public static class Sound
     /// <param name="pan">Where the sound is heard: -1 is wholly left, 0 the middle, 1 wholly right.</param>
     public static void Play(SoundSequence sequence, float pan)
     {
-        if (!Enabled || AttractMuted) return;
+        if (!Enabled || AttractMuted)
+            return;
 
         _soundEngine?.Play(sequence, pan);
     }
@@ -175,7 +178,8 @@ public static class Sound
     /// </remarks>
     public static void PlayTransporter()
     {
-        if (!Enabled || AttractMuted || _soundEngine is null) return;
+        if (!Enabled || AttractMuted || _soundEngine is null)
+            return;
 
         _transporterSound.Start(_soundEngine);
     }
@@ -188,7 +192,8 @@ public static class Sound
     /// </summary>
     public static void PlayWaveEnd()
     {
-        if (!Enabled || AttractMuted) return;
+        if (!Enabled || AttractMuted)
+            return;
 
         Play(SoundTables.WaveEnd);
         _soundEngine?.HoldVoice(SoundTuning.WaveEndMusicTicks);
@@ -201,7 +206,8 @@ public static class Sound
     /// <param name="soundNumber">The sound number (<c>SND#</c>), 1 to 63.</param>
     public static void SendDirect(int soundNumber)
     {
-        if (!Enabled || AttractMuted) return;
+        if (!Enabled || AttractMuted)
+            return;
 
         _soundEngine?.SendDirect(soundNumber, 0f);
     }
@@ -229,7 +235,8 @@ public static class Sound
     /// <summary>Moves the sound on by one port tick.</summary>
     public static void Tick()
     {
-        if (!Enabled || AttractMuted || _soundEngine is null) return;
+        if (!Enabled || AttractMuted || _soundEngine is null)
+            return;
 
         _soundEngine.Tick();
         _transporterSound.Tick(_soundEngine);

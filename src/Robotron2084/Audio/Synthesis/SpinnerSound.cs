@@ -62,7 +62,8 @@ internal static class SpinnerSound
         while (true)
         {
             boardOutput.Wait(CallExtended);
-            foreach (var change in squareWaveSound.Play()) yield return change;
+            foreach (var change in squareWaveSound.Play())
+                yield return change;
 
             boardOutput.Wait(Branch);
         }
@@ -102,7 +103,8 @@ internal static class SpinnerSound
         while (true)
         {
             boardOutput.Wait(LargeStepTestCycles);
-            if (stepsLeft <= LargeStepThreshold) break;
+            if (stepsLeft <= LargeStepThreshold)
+                break;
 
             boardOutput.Wait(LargeStepCycles);
             lowWait += LargeLowWaitStep;

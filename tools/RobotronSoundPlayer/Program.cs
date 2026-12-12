@@ -35,7 +35,8 @@ internal static class Program
     private static int Main(string[] args)
     {
         var commandLine = new CommandLine(args);
-        if (commandLine.Error is not null) return Fail(commandLine.Error);
+        if (commandLine.Error is not null)
+            return Fail(commandLine.Error);
 
         switch (commandLine.Command)
         {
@@ -64,7 +65,8 @@ internal static class Program
     private static int Play(SoundCatalog soundCatalog, ISoundRequest? soundRequest, CommandLine commandLine,
         SoundPlayback soundPlayback)
     {
-        if (soundRequest is not null && commandLine.WavPath is not null) return WriteToFile(soundPlayback, soundRequest, commandLine);
+        if (soundRequest is not null && commandLine.WavPath is not null)
+            return WriteToFile(soundPlayback, soundRequest, commandLine);
 
         try
         {

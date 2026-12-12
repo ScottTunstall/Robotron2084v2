@@ -64,7 +64,8 @@ public sealed class WallDoors
     /// <summary>Moves the doors on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
     public void Update()
     {
-        foreach (var door in _doors) door.Tick();
+        foreach (var door in _doors)
+            door.Tick();
 
         LetGruntsThrough();
         _doors.RemoveAll(door => door.IsFinished());
@@ -78,7 +79,8 @@ public sealed class WallDoors
         var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
         var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
         var gruntLength = gruntHeight;
-        if (door.Side is WallDoorSide.North or WallDoorSide.South) gruntLength = gruntWidth;
+        if (door.Side is WallDoorSide.North or WallDoorSide.South)
+            gruntLength = gruntWidth;
 
         return Math.Max(1, door.GapLength / (gruntLength + WallDoorTuning.GruntGapPixels));
     }
@@ -96,7 +98,8 @@ public sealed class WallDoors
         var gruntHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
         var isInTopOrBottomWall = door.Side is WallDoorSide.North or WallDoorSide.South;
         var gruntLength = gruntHeight;
-        if (isInTopOrBottomWall) gruntLength = gruntWidth;
+        if (isInTopOrBottomWall)
+            gruntLength = gruntWidth;
 
         var spacing = gruntLength + WallDoorTuning.GruntGapPixels;
         var lanes = GetLaneCount(door);
@@ -104,7 +107,8 @@ public sealed class WallDoors
         var alongTheWall = door.Centre + offsetFromMiddle - (gruntLength / 2);
 
         var gruntDepth = gruntWidth;
-        if (isInTopOrBottomWall) gruntDepth = gruntHeight;
+        if (isInTopOrBottomWall)
+            gruntDepth = gruntHeight;
 
         var inward = row * (gruntDepth + WallDoorTuning.GruntGapPixels);
 
@@ -147,10 +151,12 @@ public sealed class WallDoors
     private void LetGruntsThrough()
     {
         var wideOpenDoor = _doors.FirstOrDefault(door => door.IsWideOpen());
-        if (wideOpenDoor is null || _gruntsLeftForThisDoor <= 0) return;
+        if (wideOpenDoor is null || _gruntsLeftForThisDoor <= 0)
+            return;
 
         _gruntTimerTicks--;
-        if (_gruntTimerTicks > 0) return;
+        if (_gruntTimerTicks > 0)
+            return;
 
         var gruntsInThisRow = Math.Min(GetLaneCount(wideOpenDoor), _gruntsLeftForThisDoor);
         for (var lane = 0; lane < gruntsInThisRow; lane++)
@@ -166,10 +172,12 @@ public sealed class WallDoors
     {
         var isDoorStillMoving = _doors.Count > 0 || _gruntsLeftForThisDoor > 0;
         var hasOpeningsToCome = _openingsMade < WallDoorTuning.OpeningsPerWave;
-        if (isDoorStillMoving || !hasOpeningsToCome) return;
+        if (isDoorStillMoving || !hasOpeningsToCome)
+            return;
 
         _ticksUntilNextOpening--;
-        if (_ticksUntilNextOpening > 0) return;
+        if (_ticksUntilNextOpening > 0)
+            return;
 
         var side = (WallDoorSide)_random.Next(Enum.GetValues<WallDoorSide>().Length);
         var gapLength = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.GapArcadePixels);

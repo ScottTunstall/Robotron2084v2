@@ -16,7 +16,8 @@ public sealed class SpriteCollision : IPixelCollision
     /// <inheritdoc />
     public SpriteShape? GetShape(IEntity entity)
     {
-        if (entity is not IAnimationFrameSource animationFrameSource) return null;
+        if (entity is not IAnimationFrameSource animationFrameSource)
+            return null;
 
         var animationFrameTexture = animationFrameSource.GetCurrentAnimationFrameTexture();
         return new SpriteShape(GetMask(animationFrameTexture), BlitterDraw.GetDrawnBounds(entity.GetBounds(), animationFrameTexture));

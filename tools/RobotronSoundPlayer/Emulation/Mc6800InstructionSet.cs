@@ -357,7 +357,8 @@ internal static class Mc6800InstructionSet
         bool writesBack)
     {
         var result = compute(mc6800Cpu, mc6800Cpu.ReadByte(address));
-        if (writesBack) mc6800Cpu.WriteByte(address, result);
+        if (writesBack)
+            mc6800Cpu.WriteByte(address, result);
     }
 
     /// <summary>Moves the index register by one and sets the zero flag from it (INX, DEX).</summary>

@@ -57,7 +57,8 @@ public sealed class AttractMovie
     public static AttractMovie CreateAtPage(AttractMovieData movieData, byte[] script, Random random, int page)
     {
         var attractMovie = new AttractMovie(movieData, script, random);
-        for (var pagesSkipped = 0; pagesSkipped < page; pagesSkipped++) attractMovie.SkipToNextPage();
+        for (var pagesSkipped = 0; pagesSkipped < page; pagesSkipped++)
+            attractMovie.SkipToNextPage();
 
         return attractMovie;
     }
@@ -102,7 +103,8 @@ public sealed class AttractMovie
     public void Update(GameTime gameTime)
     {
         _clockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_clockUnits < ArcadeClock.UnitsPerArcadeFrame) return;
+        if (_clockUnits < ArcadeClock.UnitsPerArcadeFrame)
+            return;
 
         _clockUnits -= ArcadeClock.UnitsPerArcadeFrame;
         RunArcadeFrame();

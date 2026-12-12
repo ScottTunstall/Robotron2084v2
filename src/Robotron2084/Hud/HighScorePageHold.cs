@@ -64,7 +64,8 @@ public sealed class HighScorePageHold
         if (!HoldIsOver)
         {
             _holdClockUnits += ArcadeClock.UnitsPerPortTick;
-            if (_holdClockUnits < ArcadeClock.ToClockUnits(ScreenTuning.HighScoreHoldArcadeFrames)) return false;
+            if (_holdClockUnits < ArcadeClock.ToClockUnits(ScreenTuning.HighScoreHoldArcadeFrames))
+                return false;
 
             // The hold is over and TAB777's first NAP 4 starts now, so the first switch
             // read is four fiftieths of a second away.
@@ -74,7 +75,8 @@ public sealed class HighScorePageHold
         }
 
         _checkClockUnits += ArcadeClock.UnitsPerPortTick;
-        if (_checkClockUnits < ArcadeClock.ToClockUnits(ScreenTuning.HighScoreLeaveCheckArcadeFrames)) return false;
+        if (_checkClockUnits < ArcadeClock.ToClockUnits(ScreenTuning.HighScoreLeaveCheckArcadeFrames))
+            return false;
 
         _checkClockUnits -= ArcadeClock.ToClockUnits(ScreenTuning.HighScoreLeaveCheckArcadeFrames);
 

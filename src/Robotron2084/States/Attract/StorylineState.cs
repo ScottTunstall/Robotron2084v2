@@ -61,7 +61,8 @@ public sealed class StorylineState : IGameState, IAttractState
         _gameSession = GameSession.CreateNewGame(_humanPlayerInputSource, 1);
         var storylineScript = AttractStoryline.Create(AttractMovieData.Rom.Histo);
         _attractMovie = new AttractMovie(AttractMovieData.Rom, storylineScript, gameStateParams.Random);
-        if (startPage is { } page) _attractMovie = AttractMovie.CreateAtPage(AttractMovieData.Rom, storylineScript, gameStateParams.Random, page);
+        if (startPage is { } page)
+            _attractMovie = AttractMovie.CreateAtPage(AttractMovieData.Rom, storylineScript, gameStateParams.Random, page);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -78,7 +79,8 @@ public sealed class StorylineState : IGameState, IAttractState
 
         DrawObjects(spriteBatch);
 
-        foreach (var explosion in _stripEffects) explosion.Draw(spriteBatch);
+        foreach (var explosion in _stripEffects)
+            explosion.Draw(spriteBatch);
 
         foreach (var cell in _attractMovie.AttractPageMachine.TextCells)
         {
@@ -130,7 +132,8 @@ public sealed class StorylineState : IGameState, IAttractState
             // dispatch turns into the ROW-splitting fan.
             var animationFrameTexture =
                 MovieAnimationFrames.Resolve(_textureSet, exploded.Animation, exploded.AnimationFrameIndex);
-            if (animationFrameTexture is null) continue;
+            if (animationFrameTexture is null)
+                continue;
 
             _stripEffects.Add(StripEffect.CreateExplosion(
                 new MovieExplosionSource(
@@ -147,12 +150,14 @@ public sealed class StorylineState : IGameState, IAttractState
         for (var i = _stripEffects.Count - 1; i >= 0; i--)
         {
             _stripEffects[i].Update(gameTime);
-            if (!_stripEffects[i].IsAlive()) _stripEffects.RemoveAt(i);
+            if (!_stripEffects[i].IsAlive())
+                _stripEffects.RemoveAt(i);
         }
 
         // HISTO ends with DONE2, which the ROM answers with RUNIT: the machine
         // starts its phony-player game.
-        if (_attractMovie.IsFinished()) gameStateManager.TransitionTo(new AttractState(_gameStateParams));
+        if (_attractMovie.IsFinished())
+            gameStateManager.TransitionTo(new AttractState(_gameStateParams));
     }
 
     /// <summary>Gets the page of the story the movie is on, counted from 1. The very start counts as the first page.</summary>
@@ -190,14 +195,16 @@ public sealed class StorylineState : IGameState, IAttractState
 
         _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, animationFrameTexture, bounds,
             _textureSet.BlitterDraw.GetPaletteIndexColour(movieObject.MonoSilhouettePaletteIndex));
-        if (movieObject.BrainVisible) _textureSet.BlitterDraw.DrawSprite(spriteBatch, animationFrameTexture, bounds, Color.White);
+        if (movieObject.BrainVisible)
+            _textureSet.BlitterDraw.DrawSprite(spriteBatch, animationFrameTexture, bounds, Color.White);
     }
 
     private void DrawObjects(SpriteBatch spriteBatch)
     {
         foreach (var movieObject in _attractMovie.AttractObjectMachine.Objects)
         {
-            if (movieObject.IsDead || (!movieObject.IsOnList && !movieObject.IsMonoActive)) continue;
+            if (movieObject.IsDead || (!movieObject.IsOnList && !movieObject.IsMonoActive))
+                continue;
 
             if (movieObject.IsLaser)
             {
@@ -205,10 +212,12 @@ public sealed class StorylineState : IGameState, IAttractState
                 continue;
             }
 
-            if (movieObject.Descriptor is not { } descriptor) continue;
+            if (movieObject.Descriptor is not { } descriptor)
+                continue;
 
             var animationFrameTexture = MovieAnimationFrames.Resolve(_textureSet, descriptor.Animation, movieObject.AnimationFrameIndex);
-            if (animationFrameTexture is null) continue;
+            if (animationFrameTexture is null)
+                continue;
 
             var bounds = new Rectangle(
                 HudLayout.ToPortX(movieObject.GetArcadeX()),

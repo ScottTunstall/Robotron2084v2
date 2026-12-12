@@ -13,7 +13,8 @@ public sealed class ArcadeRandomTests
         const int Samples = 100000;
         var random = new Random(42);
         long total = 0;
-        for (var i = 0; i < Samples; i++) total += ArcadeRandom.PickUpTo(random, Limit);
+        for (var i = 0; i < Samples; i++)
+            total += ArcadeRandom.PickUpTo(random, Limit);
 
         // An even spread from 1 to 30 averages 15.5. The arcade's halving averages about 21.5.
         var mean = (double)total / Samples;

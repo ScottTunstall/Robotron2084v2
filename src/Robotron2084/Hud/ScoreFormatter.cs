@@ -59,7 +59,8 @@ public static class ScoreFormatter
             var isInLastTwo = position >= DigitPositions - 2;
             var isSuppressed = !hasPrinted && !isInLastTwo && digit == 0;
 
-            if (!isSuppressed) hasPrinted = true;
+            if (!isSuppressed)
+                hasPrinted = true;
 
             digits[position] = new ScoreDigit(digit, isSuppressed);
         }
@@ -97,7 +98,8 @@ public static class ScoreFormatter
     private static int GetDigitAt(int score, int position)
     {
         var divisor = 1;
-        for (var i = position; i < DigitPositions - 1; i++) divisor *= 10;
+        for (var i = position; i < DigitPositions - 1; i++)
+            divisor *= 10;
 
         return score / divisor % 10;
     }

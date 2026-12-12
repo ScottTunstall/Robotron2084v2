@@ -68,11 +68,13 @@ public sealed class SpeechChannel
     /// <summary>Counts a silence down, or gives the voice the next waiting line if it has finished the last one.</summary>
     public void Tick()
     {
-        if (_silenceTicksLeft > 0 && --_silenceTicksLeft > 0) return;
+        if (_silenceTicksLeft > 0 && --_silenceTicksLeft > 0)
+            return;
 
         var isVoiceFree = !_speechVoice.IsSpeaking();
         var hasWaitingEntry = _waitingEntries.Count > 0;
-        if (!isVoiceFree || !hasWaitingEntry) return;
+        if (!isVoiceFree || !hasWaitingEntry)
+            return;
 
         var nextEntry = _waitingEntries.Dequeue();
         _speechPriority = nextEntry.SpeechPriority;
@@ -125,6 +127,7 @@ public sealed class SpeechChannel
             _speechVoice.Stop();
         }
 
-        if (!IsBusy()) _speechPriority = speechPriority;
+        if (!IsBusy())
+            _speechPriority = speechPriority;
     }
 }

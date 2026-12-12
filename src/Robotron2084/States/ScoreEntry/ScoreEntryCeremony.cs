@@ -40,7 +40,8 @@ public sealed class ScoreEntryCeremony
         while (_pendingScores.Count > 0)
         {
             var score = _pendingScores.Dequeue();
-            if (_highScoreTable.Qualifies(score.Score)) return new InitialsEntryState(_gameStateParams, this, score);
+            if (_highScoreTable.Qualifies(score.Score))
+                return new InitialsEntryState(_gameStateParams, this, score);
         }
 
         return new HighScoreTableState(_gameStateParams, _sessionScores, _highScoreTable);

@@ -67,7 +67,8 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="spriteBatch">What the laser is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         // The laser's palette index keeps changing colour, so the whole laser flashes.
         _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(),
@@ -103,7 +104,8 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Kills the laser at once, which frees its slot for a new laser.</summary>
     public void Kill()
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.PlayerLaserDestroyed, Position));
@@ -120,7 +122,8 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive()) return;
+        if (!this.IsAlive())
+            return;
 
         // The wall is checked along the whole of this move, not just where the laser ends up. Otherwise a laser could jump right over the wall.
         var boundsBeforeMove = GetBounds();
@@ -139,7 +142,8 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <returns>The hit, or null when the laser touches no living robot of that kind.</returns>
     internal LaserHitResult? GetHit(RobotKindRow robot, FieldEntities fieldEntities)
     {
-        if (fieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is not { } targetEntity) return null;
+        if (fieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is not { } targetEntity)
+            return null;
 
         return new LaserHitResult(this, targetEntity, robot);
     }

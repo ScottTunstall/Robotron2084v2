@@ -50,7 +50,8 @@ public static class Speech
     /// <param name="lineName">The name of the line: the WAV file's name without the extension.</param>
     public static void Say(string lineName)
     {
-        if (AttractMuted) return;
+        if (AttractMuted)
+            return;
 
         _speechChannel?.Say(lineName);
     }
@@ -91,7 +92,8 @@ public static class Speech
     {
         var pitchOctaves = BerzerkVoice.GetPitchOctaves(berzerkVoiceSetting.Pitch);
         var volumeShare = BerzerkVoice.GetVolumeShare(berzerkVoiceSetting.Volume);
-        if (AttractMuted || _speechChannel is not { } speechChannel) return;
+        if (AttractMuted || _speechChannel is not { } speechChannel)
+            return;
 
         foreach (var berzerkWord in berzerkWords)
         {
@@ -117,7 +119,8 @@ public static class Speech
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pitchOctaves, -GorfVoice.MaximumPitchOctaves);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pitchOctaves, GorfVoice.MaximumPitchOctaves);
-        if (AttractMuted) return;
+        if (AttractMuted)
+            return;
 
         _speechChannel?.Say(GorfVoice.GetLineName(gorfLine), pitchOctaves);
     }
@@ -142,7 +145,8 @@ public static class Speech
     /// <summary>Moves the speech on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
     public static void Tick()
     {
-        if (AttractMuted) return;
+        if (AttractMuted)
+            return;
 
         _speechChannel?.Tick();
     }
