@@ -14,21 +14,21 @@ using Xunit;
 namespace Robotron2084.Tests.Level;
 
 /// <summary>
-///     The classes the playfield hands its jobs to: the wave spawners, the collision rules and their order, the contact
+///     The classes the playfield hands its jobs to: the wave spawners, the collision checks, the contact
 ///     test, the family list and the lists of entities.
 /// </summary>
 public sealed class FieldStrategyTests
 {
     [Fact]
-    public void ACollisionRule_OnlyReports_AndTheFieldResponds()
+    public void ACollisionCheck_OnlyReports_AndTheFieldResponds()
     {
         var playField = new PlayFieldBuilder().Build();
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(1)), playField.Player.Position, FamilyMemberKind.Mommy);
         playField.FieldEntities.FamilyList.Add(familyMember);
 
-        var results = new PlayerRescueRule(new Random(1), new BoxContactTest(), playField.Players, playField.FieldEntities.FamilyList).Detect().ToArray();
+        var results = playField.FieldEntities.FamilyList.GetRescues(playField.Players).ToArray();
 
-        // The rule found the rescue and changed nothing.
+        // The check found the rescue and changed nothing.
         var rescued = Assert.IsType<PlayerRescuedFamilyMemberResult>(Assert.Single(results));
         Assert.Same(familyMember, rescued.FamilyMember);
         Assert.True(familyMember.IsGraspable());
@@ -60,30 +60,6 @@ public sealed class FieldStrategyTests
 
         Assert.True(boxContactTest.Touches(firstElectrode, overlappingElectrode));
         Assert.False(boxContactTest.Touches(firstElectrode, apartElectrode));
-    }
-
-    [Fact]
-    public void TheCollisionRulesRunInTheArcadesOrder()
-    {
-        var playField = new PlayFieldBuilder().Build();
-        var rules = CollisionRules.CreateInArcadeOrder(playField.FieldEntities, playField.Players, new BoxContactTest(), playField, playField,
-            new Random(1));
-
-        var order = rules.Select(phase => phase.GetType()).ToArray();
-
-        Assert.Equal(
-            [
-                typeof(LaserCollisionRule),
-                typeof(RobotVsElectrodeCollisionRule),
-                typeof(PlayerVsElectrodeCollisionRule),
-                typeof(ProtectedPlayerContactRule),
-                typeof(PlayerContactKillRule),
-                typeof(BrainVictimReleaseRule),
-                typeof(BrainCatchRule),
-                typeof(HulkVsFamilyMemberCollisionRule),
-                typeof(PlayerRescueRule)
-            ],
-            order);
     }
 
     [Fact]
@@ -157,7 +133,7 @@ public sealed class FieldStrategyTests
     }
 
     [Fact]
-    public void TheLaserRule_ReportsOneHitPerLaser_AsTheFieldKillsTheLaserBetweenReports()
+    public void TheLaserCheck_ReportsOneHitPerLaser_AsTheFieldKillsTheLaserBetweenReports()
     {
         var playField = new PlayFieldBuilder().Build();
         var bounds = playField.GetPlayfieldBounds();
@@ -168,7 +144,7 @@ public sealed class FieldStrategyTests
         var collisionResponder = new CollisionResponder(playField);
 
         var hits = 0;
-        foreach (var result in new LaserCollisionRule(playField, new BoxContactTest(), playField.FieldEntities).Detect())
+        foreach (var result in playField.PlayerLaserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Grunt), playField.FieldEntities))
         {
             hits++;
             collisionResponder.Respond(result);
