@@ -43,5 +43,8 @@ public enum SettingsRow
     BerzerkSpeechVolume,
 
     /// <summary>GORF SPEECH VOLUME (port only).</summary>
-    GorfSpeechVolume
+    GorfSpeechVolume,
+
+    /// <summary>PLAYER PROG CHANCE (port only), from NEVER to ALWAYS.</summary>
+    PlayerProgChance
 }
