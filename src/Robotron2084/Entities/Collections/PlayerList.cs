@@ -11,7 +11,7 @@ namespace Robotron2084.Entities.Collections;
 public sealed class PlayerList : EntityList<Player>
 {
     /// <summary>Lists the players who are dead and have no lives left.</summary>
-    public PlayerList GetDeadPlayersWithoutLives()
+    public PlayerList GetDeadPlayersWithNoLivesRemaining()
     {
         return [.. this.Where(player => player.IsDead() && player.Lives <= 0)];
     }

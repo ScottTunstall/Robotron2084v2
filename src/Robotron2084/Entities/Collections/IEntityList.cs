@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Core.Models;
 using Robotron2084.Level;
 
 namespace Robotron2084.Entities.Collections;
@@ -16,6 +17,23 @@ public interface IEntityList
     /// <summary>Says whether every entity in the list is dead. An empty list counts as all dead.</summary>
     /// <returns>True when none is alive or still dying.</returns>
     bool AreAllDead();
+
+    /// <summary>Lists the entities that are alive and match a test, in list order.</summary>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    IReadOnlyList<IEntity> GetAlive(Func<IEntity, bool> isMatch);
+
+    /// <summary>Finds the first entity that is alive and matches a test.</summary>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    /// <returns>The entity, or null when none that is alive matches.</returns>
+    IEntity? FindFirstAlive(Func<IEntity, bool> isMatch);
+
+    /// <summary>Finds the living entity nearest a point, measuring sideways plus up and down. The first in the list wins a tie.</summary>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The entity, or null when none is alive.</returns>
+    IEntity? FindNearestAlive(IntVector2 from);
+
+    /// <summary>Lists the entities from the last one added to the first.</summary>
+    IEnumerable<IEntity> GetEntitiesLastFirst();
 
     /// <summary>Draws the entities, in the order they are in the list.</summary>
     /// <param name="spriteBatch">What the entities are drawn with.</param>

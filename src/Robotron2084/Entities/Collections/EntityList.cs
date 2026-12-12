@@ -1,6 +1,7 @@
 using System.Collections;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level;
 
@@ -85,6 +86,34 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
         foreach (var entity in _items) playField.DrawEntity(entity, spriteBatch);
     }
 
+    /// <summary>Finds the first entity that is alive and matches a test.</summary>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    /// <returns>The entity, or null when none that is alive matches.</returns>
+    public T? FindFirstAlive(Func<T, bool> isMatch)
+    {
+        return _items.FirstOrDefault(entity => entity.IsAlive() && isMatch(entity));
+    }
+
+    /// <summary>Finds the living entity nearest a point, measuring sideways plus up and down. The first in the list wins a tie.</summary>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The entity, or null when none is alive.</returns>
+    public T? FindNearestAlive(IntVector2 from)
+    {
+        return _items.Where(entity => entity.IsAlive()).MinBy(entity => entity.Position.GetManhattanDistance(from));
+    }
+
+    /// <summary>Lists the entities that are alive, in list order.</summary>
+    public IReadOnlyList<T> GetAlive()
+    {
+        return [.. _items.Where(entity => entity.IsAlive())];
+    }
+
+    /// <inheritdoc />
+    public IEnumerable<IEntity> GetEntitiesLastFirst()
+    {
+        return Enumerable.Reverse(_items);
+    }
+
     /// <summary>Goes through the list in order.</summary>
     public IEnumerator<T> GetEnumerator()
     {
@@ -94,6 +123,21 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    IEntity? IEntityList.FindFirstAlive(Func<IEntity, bool> isMatch)
+    {
+        return FindFirstAlive(isMatch);
+    }
+
+    IReadOnlyList<IEntity> IEntityList.GetAlive(Func<IEntity, bool> isMatch)
+    {
+        return [.. _items.Where(entity => entity.IsAlive() && isMatch(entity))];
+    }
+
+    IEntity? IEntityList.FindNearestAlive(IntVector2 from)
+    {
+        return FindNearestAlive(from);
     }
 
     /// <inheritdoc />
