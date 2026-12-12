@@ -26,7 +26,7 @@ public sealed class FieldStrategyTests
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(1)), playField.Player.Position, FamilyMemberKind.Mommy);
         playField.FieldEntities.FamilyList.Add(familyMember);
 
-        var results = new PlayerRescueRule().Detect(playField, playField.FieldEntities).ToArray();
+        var results = new PlayerRescueRule(new Random(1), new BoxContactTest(), playField.Players, playField.FieldEntities.FamilyList).Detect().ToArray();
 
         // The rule found the rescue and changed nothing.
         var rescued = Assert.IsType<PlayerRescuedFamilyMemberResult>(Assert.Single(results));
@@ -65,7 +65,11 @@ public sealed class FieldStrategyTests
     [Fact]
     public void TheCollisionRulesRunInTheArcadesOrder()
     {
-        var order = CollisionRules.InArcadeOrder.Select(phase => phase.GetType()).ToArray();
+        var playField = new PlayFieldBuilder().Build();
+        var rules = CollisionRules.CreateInArcadeOrder(playField.FieldEntities, playField.Players, new BoxContactTest(), playField, playField,
+            new Random(1));
+
+        var order = rules.Select(phase => phase.GetType()).ToArray();
 
         Assert.Equal(
             [
@@ -164,7 +168,7 @@ public sealed class FieldStrategyTests
         var collisionResponder = new CollisionResponder(playField);
 
         var hits = 0;
-        foreach (var result in new LaserCollisionRule().Detect(playField, playField.FieldEntities))
+        foreach (var result in new LaserCollisionRule(playField, new BoxContactTest(), playField.FieldEntities).Detect())
         {
             hits++;
             collisionResponder.Respond(result);
