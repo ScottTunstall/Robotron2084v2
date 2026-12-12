@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Hud;
@@ -65,12 +66,17 @@ public static class ArcadeHud
     ///     arcade.
     /// </param>
     /// <param name="isSpareLivesVisible">False while the demo plays: the phony player's spare lives are not shown.</param>
+    /// <param name="playerNumbersShowingGameOver">
+    ///     The players whose score is replaced by a white "GAME OVER" just now, or null for none. Port only: a player out
+    ///     of a simultaneous game shows it in turn with their score (<see cref="IsGameOverShownInScore" />).
+    /// </param>
     public static void DrawScoresAndLives(
         SpriteBatch spriteBatch,
         TextureSet textureSet,
         GameSession gameSession,
         Rectangle innerBounds,
-        bool isSpareLivesVisible = true)
+        bool isSpareLivesVisible = true,
+        IReadOnlySet<int>? playerNumbersShowingGameOver = null)
     {
         var hudY = GetScoresAndLivesY(innerBounds);
 
@@ -87,12 +93,19 @@ public static class ArcadeHud
 
             // ROM $DC13/$DC19: the player whose turn it is blits their score with
             // $AA (palette index 10 — one of the colour-CYCLING palette indices); an idle player's
-            // uses $11 (palette index 1).
+            // uses $11 (palette index 1). Port only: in a simultaneous game every player still in it is playing, so
+            // each of their scores is lit.
             var paletteIndex = HudLayout.HudScorePaletteIndexIdle;
             var isCurrentPlayer = ReferenceEquals(playerSlot, gameSession.GetCurrent());
-            if (isCurrentPlayer) paletteIndex = HudLayout.HudScorePaletteIndexCurrent;
+            var isPlayingAlongside = gameSession.GameMode == GameMode.TwoPlayerSimultaneous && playerSlot.HasLives();
+            if (isCurrentPlayer || isPlayingAlongside) paletteIndex = HudLayout.HudScorePaletteIndexCurrent;
 
-            DrawScore(spriteBatch, textureSet, playerSlot.Score, HudLayout.ToPortX(scoreColumn * 2), hudY, paletteIndex);
+            var scoreX = HudLayout.ToPortX(scoreColumn * 2);
+            if (playerNumbersShowingGameOver?.Contains(playerSlot.Number) == true)
+                textureSet.ArcadeText.DrawLargeFontText(spriteBatch, "GAME OVER", scoreX, hudY, HudLayout.HudGameOverPaletteIndex);
+            else
+                DrawScore(spriteBatch, textureSet, playerSlot.Score, scoreX, hudY, paletteIndex);
+
             if (isSpareLivesVisible)
                 DrawSpareLives(spriteBatch, textureSet, playerSlot.GetDisplayedSpareLives(), HudLayout.ToPortX(livesColumn * 2), hudY);
         }
@@ -119,6 +132,18 @@ public static class ArcadeHud
         x = textureSet.ArcadeText.DrawSmallFontText(spriteBatch, (wave % 10).ToString(), x, y, numberPaletteIndex);
         x += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudWaveNumberGapPixels);
         textureSet.ArcadeText.DrawSmallFontText(spriteBatch, " WAVE", x, y, HudLayout.HudWaveTextPaletteIndex);
+    }
+
+    /// <summary>
+    ///     Says whether a player out of a simultaneous game shows "GAME OVER" where their score is, rather than the score.
+    ///     The two take turns, <see cref="HudLayout.HudGameOverAlternateSeconds" /> each, starting with "GAME OVER".
+    /// </summary>
+    /// <param name="ticksSinceOut">How many ticks ago the player went out of the game.</param>
+    /// <remarks>Port only.</remarks>
+    internal static bool IsGameOverShownInScore(int ticksSinceOut)
+    {
+        const int ticksEach = HudLayout.HudGameOverAlternateSeconds * ArcadeClock.PortTicksPerSecond;
+        return ticksSinceOut / ticksEach % 2 == 0;
     }
 
     /// <summary>
