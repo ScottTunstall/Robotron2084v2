@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Audio;
+using RobotronSoundPlayer.Emulation;
 
 namespace RobotronSoundPlayer;
 
@@ -63,11 +64,7 @@ internal static class Program
     private static int Play(SoundCatalog soundCatalog, ISoundRequest? soundRequest, CommandLine commandLine,
         SoundPlayback soundPlayback)
     {
-        if (soundRequest is not null && commandLine.WavPath is not null)
-        {
-            soundPlayback.WriteToFile(soundRequest, commandLine.Seconds, commandLine.WavPath);
-            return Success;
-        }
+        if (soundRequest is not null && commandLine.WavPath is not null) return WriteToFile(soundPlayback, soundRequest, commandLine);
 
         try
         {
@@ -88,11 +85,33 @@ internal static class Program
         }
     }
 
+    /// <summary>Writes one sound to the WAV file the command line names.</summary>
+    /// <param name="soundPlayback">Plays a sound.</param>
+    /// <param name="soundRequest">The sound to write.</param>
+    /// <param name="commandLine">The command line, which names the file.</param>
+    /// <returns>An exit code.</returns>
+    private static int WriteToFile(SoundPlayback soundPlayback, ISoundRequest soundRequest, CommandLine commandLine)
+    {
+        try
+        {
+            soundPlayback.WriteToFile(soundRequest, commandLine.Seconds, commandLine.WavPath!);
+            return Success;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"The file {commandLine.WavPath} could not be written: {exception.Message}");
+            return CannotPlay;
+        }
+    }
+
     /// <summary>Plays the sound the command line names, or shows the menu when it names none.</summary>
     /// <param name="commandLine">The command line.</param>
     /// <returns>An exit code.</returns>
     private static int PlayOrShowMenu(CommandLine commandLine)
     {
+        if (commandLine.Command != "play" && commandLine.WavPath is not null)
+            return Fail("--wav needs a sound to write. Run 'RobotronSoundPlayer play <sound> --wav <file>'.");
+
         var soundCatalog = new SoundCatalog();
         ISoundRequest? soundRequest = null;
         if (commandLine.Command == "play")
@@ -111,7 +130,25 @@ internal static class Program
             return CannotPlay;
         }
 
-        return Play(soundCatalog, soundRequest, commandLine, new SoundPlayback(File.ReadAllBytes(romPath)));
+        byte[] romBytes;
+        try
+        {
+            romBytes = File.ReadAllBytes(romPath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"The sound ROM {romPath} could not be read: {exception.Message}");
+            return CannotPlay;
+        }
+
+        if (romBytes.Length != EmulatedSoundBoard.RomLength)
+        {
+            Console.Error.WriteLine(
+                $"The sound ROM {romPath} is {romBytes.Length} bytes long. It must be {EmulatedSoundBoard.RomLength} bytes.");
+            return CannotPlay;
+        }
+
+        return Play(soundCatalog, soundRequest, commandLine, new SoundPlayback(romBytes));
     }
 
     /// <summary>Prints how to use the player.</summary>

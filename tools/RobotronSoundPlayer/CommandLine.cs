@@ -5,6 +5,9 @@ namespace RobotronSoundPlayer;
 /// <summary>What the user typed after the player's name: a command, what to play, and the options.</summary>
 internal sealed class CommandLine
 {
+    /// <summary>The longest time <c>--seconds</c> may ask for.</summary>
+    private const int MaximumSeconds = 600;
+
     private readonly List<string> _words = [];
 
     /// <summary>Reads the command line.</summary>
@@ -64,9 +67,9 @@ internal sealed class CommandLine
     private void ReadSeconds(string value)
     {
         var isNumber = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds);
-        if (!isNumber || seconds <= 0)
+        if (!isNumber || !double.IsFinite(seconds) || seconds <= 0 || seconds > MaximumSeconds)
         {
-            Error = $"--seconds needs a number above zero, not {value}.";
+            Error = $"--seconds needs a number above zero and at most {MaximumSeconds}, not {value}.";
             return;
         }
 
