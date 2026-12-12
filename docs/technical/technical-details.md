@@ -18,7 +18,6 @@ The game has two styles, chosen on the [main menu](../main-menu.md) and saved as
 | **Gorf's speech** | Never | Off on every wave, for now |
 | **Game start** | Plays the arcade's start sound | Starts without it, so nothing plays over the Berzerk robot's speech |
 | **Main menu** | Silent | If left alone for a while, the Berzerk robot says "NO COINS DETECTED IN POCKET", once per spell of being left alone |
-| **After wave 3** | Straight on to wave 4 | An interlude of the family fleeing the brains, with its own looping music, before wave 4 |
 
 The EXTENDED changes are kept separate from the arcade logic: a CLASSIC game never reaches them (`WaveParamsGenerator.Generate` returns the arcade's wave untouched for CLASSIC), so nothing in EXTENDED can disturb the arcade behaviour that the ROM tests pin down.
 
@@ -39,7 +38,7 @@ These are the arcade features the port reproduces.
 
 | | |
 |---|---|
-| **Playfield** | The 304×256 arcade buffer mapped into a 320×200 internal canvas, integer-scaled to the window, 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
+| **Playfield** | The arcade's 304×256 buffer drawn on a 640×400 canvas (a 320×200 layout at two port pixels per arcade pixel, so every arcade row has at least one canvas row of its own), integer-scaled to the window and never below 640×400, 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
 | **Robots** | Grunts (with the kill-driven speed ramp), hulks, spheroids that pulse, give birth to enforcers and then flee sideways, quarks that drop tanks, tanks and their shells, brains that reprogram humans into progs, cruise missiles, electrodes/posts, sparks |
 | **Humans** | Mommy, Daddy and Mikey, walking their ROM cadence, rescued or lost for score, and converted into progs when a brain catches them |
 | **Effects** | The three-engine strip explosion (rows, columns, diagonal chevron), the wave-start materialisation, the wave-complete colour-cycling tunnel, the score bursts, the player's own `PDTHV` flash-and-fade |
@@ -58,7 +57,7 @@ Not in the arcade game. The first group is in neither style's arcade logic; the 
 - **Two new robots.** The author's own Berzerk robot and Gorf (`Entities/BerzerkRobot.cs`, `Entities/Gorf.cs`; notes §138). Gorf hops across the screen dropping grunts and does not shoot.
 - **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (offered, not fully built). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
 - **Menus and test pages.** The [main menu](../main-menu.md), the settings pages, and the [developer tools](../developer-tools.md): sprite test, sound test and the Gorf and Berzerk speech tests.
-- **EXTENDED only:** the Berzerk robot's wave taunts, intruder alert and player-killed lines, the main menu's idle line, and the wave 3 interlude. The interlude draws the player at double size and plays `Content/Interludes/familychase.ogg`.
+- **EXTENDED only:** the Berzerk robot's wave taunts, intruder alert and player-killed lines, and the main menu's idle line.
 
 ## The decode log
 
@@ -79,7 +78,7 @@ The method that works: read the routine, distrust the port, find a second witnes
 
 | Path | What it is |
 |---|---|
-| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Entities/`, `Graphics/`, `Hud/`, `Input/`, `Level/`, `Persistence/`, `States/` (in feature folders: `Attract/`, `Gameplay/`, `Interlude/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`) and `Tuning/` |
+| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Entities/`, `Graphics/`, `Hud/`, `Input/`, `Level/`, `Persistence/`, `States/` (in feature folders: `Attract/`, `Gameplay/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`) and `Tuning/` |
 | `tests/Robotron2084.Tests/` | Around 900 tests: ROM contracts (timings, counts, layouts), not smoke checks |
 | `docs/arcade-fidelity-notes.md` | The master decode log (ROM versus port, with retractions) |
 | `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, an early statement of the project's state (`status.md` dates from September 2026) and the per-checkpoint ledger |
