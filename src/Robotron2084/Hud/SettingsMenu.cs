@@ -1,4 +1,5 @@
 using Robotron2084.Hud.Models;
+using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 
 namespace Robotron2084.Hud;
@@ -14,7 +15,7 @@ namespace Robotron2084.Hud;
 ///         <item>
 ///             GAME SETTINGS — the arcade's own gameplay rows, in the arcade's order (its coin/pricing rows are not
 ///             built), then the port's BOZO MODE, BRAINS CHASE MIKEY BUG and TANK SHELL BUG, each switching one of the
-///             arcade's own behaviours on or off;
+///             arcade's own behaviours on or off, then the port's PLAYER PROG CHANCE;
 ///         </item>
 ///         <item>
 ///             SOUND SETTINGS — port only: the volumes of the game's effects, the Berzerk speech and the GORF speech, and
@@ -41,7 +42,7 @@ public sealed class SettingsMenu
     private static readonly SettingsRow[] GameSettingsRows =
     [
         SettingsRow.ExtraLife, SettingsRow.Turns, SettingsRow.Difficulty, SettingsRow.BozoMode,
-        SettingsRow.BrainsChaseMikeyBug, SettingsRow.TankShellBug
+        SettingsRow.BrainsChaseMikeyBug, SettingsRow.TankShellBug, SettingsRow.PlayerProgChance
     ];
 
     private static readonly SettingsRow[] SoundSettingsRows =
@@ -94,6 +95,7 @@ public sealed class SettingsMenu
             SettingsRow.EffectsVolume => "GAME EFFECTS VOLUME",
             SettingsRow.BerzerkSpeechVolume => "BERZERK SPEECH VOLUME",
             SettingsRow.GorfSpeechVolume => "GORF SPEECH VOLUME",
+            SettingsRow.PlayerProgChance => "PLAYER PROG CHANCE",
             _ => throw new ArgumentOutOfRangeException(nameof(row), row, null)
         };
     }
@@ -134,6 +136,7 @@ public sealed class SettingsMenu
             SettingsRow.TankShellBug => GetArcadeNote(gameSettings.TankShellBugEnabled),
             SettingsRow.BrainsChaseMikeyBug => GetArcadeNote(gameSettings.BrainsChaseMikeyBugEnabled),
             SettingsRow.BozoMode => GetArcadeNote(gameSettings.BozoModeEnabled),
+            SettingsRow.PlayerProgChance => "SIMULTANEOUS ONLY",
             _ => string.Empty
         };
     }
@@ -163,6 +166,10 @@ public sealed class SettingsMenu
 
             case SettingsRow.Difficulty:
                 gameSettings.BumpDifficulty(direction);
+                break;
+
+            case SettingsRow.PlayerProgChance:
+                gameSettings.BumpPlayerProgChance(direction);
                 break;
 
             case SettingsRow.RestoreFactory:
@@ -236,6 +243,7 @@ public sealed class SettingsMenu
             SettingsRow.EffectsVolume => gameSettings.EffectsVolume.ToString(),
             SettingsRow.BerzerkSpeechVolume => gameSettings.BerzerkSpeechVolume.ToString(),
             SettingsRow.GorfSpeechVolume => gameSettings.GorfSpeechVolume.ToString(),
+            SettingsRow.PlayerProgChance => GetPlayerProgChanceWords(gameSettings.PlayerProgChance),
             SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => GetYesNo(IsArmed(row)),
             _ => string.Empty
         };
@@ -275,6 +283,22 @@ public sealed class SettingsMenu
     private static string GetArcadeNote(bool isOn)
     {
         return isOn ? "RECOMMENDED" : string.Empty;
+    }
+
+    /// <summary>
+    ///     The words for a PLAYER PROG CHANCE. The small font has no hyphen, so FIFTY-FIFTY is shown with a space.
+    /// </summary>
+    private static string GetPlayerProgChanceWords(PlayerProgChance playerProgChance)
+    {
+        return playerProgChance switch
+        {
+            PlayerProgChance.Never => "NEVER",
+            PlayerProgChance.Unlikely => "UNLIKELY",
+            PlayerProgChance.FiftyFifty => "FIFTY FIFTY",
+            PlayerProgChance.Likely => "LIKELY",
+            PlayerProgChance.Always => "ALWAYS",
+            _ => throw new ArgumentOutOfRangeException(nameof(playerProgChance), playerProgChance, null)
+        };
     }
 
     /// <summary>The word for an ON/OFF row's value.</summary>
