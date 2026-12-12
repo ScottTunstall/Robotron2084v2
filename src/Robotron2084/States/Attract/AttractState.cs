@@ -127,7 +127,7 @@ public sealed class AttractState : IGameState, IAttractState
         return new PlayField(
             new EntityParams(_textureSet, NullGameEvents.Instance, _random, new PixelContactTest(new SpriteCollision())),
             new WaveStartParams(waveParams, new ArcadeBugParams()),
-            new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), InvincibleForTesting: false),
+            new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), invincibleForTesting: false),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
     }
 }

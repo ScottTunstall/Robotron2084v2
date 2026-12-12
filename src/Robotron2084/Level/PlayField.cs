@@ -976,7 +976,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// <param name="scoreBoard">Their score.</param>
     private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
     {
-        ArgumentNullException.ThrowIfNull(scoreBoard);
         _players.Add(player);
         _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
     }
