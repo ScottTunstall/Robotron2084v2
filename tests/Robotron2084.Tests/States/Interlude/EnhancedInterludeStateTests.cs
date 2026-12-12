@@ -15,7 +15,7 @@ namespace Robotron2084.Tests.States.Interlude;
 
 public sealed class EnhancedInterludeStateTests
 {
-    [Fact]
+    [Fact(Skip = "The interlude is temporarily disabled (WaveClearState.InterludeEnabled).")]
     public void ClearingWaveThreeInExtendedMode_PlaysInterludeThenResumes()
     {
         var gameSession = CreateSession(GameStyle.Extended);

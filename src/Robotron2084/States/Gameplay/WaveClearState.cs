@@ -22,6 +22,9 @@ namespace Robotron2084.States.Gameplay;
 /// </summary>
 public sealed class WaveClearState : IClosableGameState
 {
+    /// <summary>Temporarily off: the Extended-mode interlude (after wave 3) isn't ready to ship yet.</summary>
+    internal static readonly bool InterludeEnabled = false;
+
     private readonly GameSession _gameSession;
     private readonly HighScoreStore _highScoreStore;
 
@@ -126,9 +129,7 @@ public sealed class WaveClearState : IClosableGameState
         if (--_ticksRemaining <= 0 && _tunnelEffect.IsFinished)
         {
             IGameState nextGameState = new PlayingState(_textureSet, _highScoreStore, _gameSession, _random);
-            if (!_isAttractMode &&
-                _gameSession.GameSettings.GameStyle == GameStyle.Extended &&
-                _gameSession.GetCurrent().Wave == 4)
+            if (ShouldPlayInterlude())
             {
                 var interlude = new EnhancedInterludeState(_textureSet, _highScoreStore, _gameSession, _random);
                 interlude.StartBeforeFirstDraw();
@@ -142,6 +143,12 @@ public sealed class WaveClearState : IClosableGameState
             gameStateManager.TransitionTo(nextGameState);
         }
     }
+
+    private bool ShouldPlayInterlude() =>
+        InterludeEnabled &&
+        !_isAttractMode &&
+        _gameSession.GameSettings.GameStyle == GameStyle.Extended &&
+        _gameSession.GetCurrent().Wave == 4;
 
     /// <summary>One pass of the ROM's palette task: pick the ramp once, then slide its window.</summary>
     private void AdvancePalette()
