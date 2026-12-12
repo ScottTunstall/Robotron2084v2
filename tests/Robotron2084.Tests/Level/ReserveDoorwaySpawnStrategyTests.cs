@@ -78,6 +78,21 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         Assert.Equal(20 - DoorwayTuning.RobotsPerDoor, strategy.CountRobotsWaiting());
     }
 
+    [Fact]
+    public void ADoorTakesAsManyRobotsAsTheWaveSaysComeThroughADoor()
+    {
+        var playField = CreateEmptyField();
+        var doorwayEvents = new RecordingDoorwayEvents();
+        var strategy = CreateStrategy(playField, new WaveParams(2, Openings: 1, GruntReserveCount: 20, RobotsPerDoor: 5), 1, doorwayEvents);
+
+        strategy.Admit(CreateDoor(playField, WallDoorSide.East));
+        for (var tick = 0; tick < TicksLimit && doorwayEvents.FinishedDoors.Count == 0; tick++)
+            strategy.Update();
+
+        Assert.Equal(5, playField.FieldEntities.Grunts.Count);
+        Assert.Equal(15, strategy.CountRobotsWaiting());
+    }
+
     [Theory]
     [InlineData(WallDoorSide.North)]
     [InlineData(WallDoorSide.South)]
