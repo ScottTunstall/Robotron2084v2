@@ -109,7 +109,7 @@ public sealed class PlayFieldRobotRegistryTests
     {
         var kinds = Enum.GetValues<RobotKind>();
 
-        Assert.Equal(kinds.Length, RobotKinds.All.Length);
+        Assert.Equal(kinds.Length, RobotKinds.All.Count);
         for (var index = 0; index < kinds.Length; index++)
         {
             // The order of `All` is behaviour: it is the order the laser phases resolve in.

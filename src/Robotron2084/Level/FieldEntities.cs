@@ -123,7 +123,7 @@ public sealed class FieldEntities
     ///         <item>
     ///             Hulks cannot be killed and electrodes are obstacles, so neither counts. Nor do progs and
     ///             cruise missiles: the arcade only counts the grunts, spheroids, enforcers, brains, tanks and
-    ///             quarks, and clears away anything else when the wave ends. Original source: <c>RRG23.ASM</c>
+    ///             quarks, and clears away anything else when the wave ends. The list below also counts the port-only BerzerkRobots and Gorfs. Original source: <c>RRG23.ASM</c>
     ///             <c>WVCHEK</c>.
     ///         </item>
     ///         <item>Disassembly: <c>COUNT_ENEMIES_ON_SCREEN</c> (<c>$2A73</c>).</item>

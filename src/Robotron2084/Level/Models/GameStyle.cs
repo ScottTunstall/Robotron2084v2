@@ -7,6 +7,6 @@ public enum GameStyle
     /// <summary>The arcade's game exactly, except that two players can also play at the same time.</summary>
     Classic,
 
-    /// <summary>The game with the author's own changes. For now it plays the same as <see cref="Classic" />.</summary>
+    /// <summary>The game with the author's own changes, which are port-only. See the notes for how it differs from <see cref="Classic" />.</summary>
     Extended
 }

@@ -7,8 +7,7 @@ namespace Robotron2084.Level;
 /// <summary>Works out where the playfield sits on the screen.</summary>
 public static class PlayfieldLayout
 {
-    // Nothing here may depend on the order static fields are set up in: a static initialiser that reads another
-    // member of its own class can read that member's default. Both members below are computed, so there is no order.
+    // Both members below are methods, so nothing here depends on the order static fields are set up in.
 
     /// <summary>Gets the play area inside the wall, which is the screen less the gap on every side.</summary>
     public static Rectangle GetInnerBounds()

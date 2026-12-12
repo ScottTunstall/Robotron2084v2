@@ -32,7 +32,7 @@ public sealed class PlayfieldWall
 
     /// <summary>Makes the wall for a play area.</summary>
     /// <param name="playfieldBounds">The play area inside the wall, in port pixels.</param>
-    /// <param name="cycle">The colours the wall cycles through when it is not given one.</param>
+    /// <param name="wallColourCycle">The colours the wall cycles through when it is not given one.</param>
     public PlayfieldWall(Rectangle playfieldBounds, WallColourCycle wallColourCycle)
     {
         _playfieldBounds = playfieldBounds;

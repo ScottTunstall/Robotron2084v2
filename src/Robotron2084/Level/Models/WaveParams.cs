@@ -34,7 +34,7 @@ namespace Robotron2084.Level.Models;
 /// <param name="GruntMoveDelay">The most beats a grunt waits between steps.</param>
 /// <param name="GruntSpeedFloor">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
 /// <param name="EnforcerFireDelay">The most beats an enforcer waits between sparks.</param>
-/// <param name="SpheroidDropDelay">The most times a spheroid spins before it drops an enforcer.</param>
+/// <param name="SpheroidDropDelay">The most beats a spheroid waits before it drops an enforcer.</param>
 /// <param name="HulkBeatIntervalArcadeFrames">How many arcade frames a hulk waits between steps.</param>
 /// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
 /// <param name="BrainBeatWaitArcadeFrames">How long a brain waits after each beat, in arcade frames.</param>

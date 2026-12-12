@@ -22,7 +22,8 @@ namespace Robotron2084.Level;
 ///         , notes §11), where the waves after the fortieth repeat the second half of the
 ///         table. If a <c>CustomWaveTable.csv</c> file is found, either at a path it is given or in the game's
 ///         <c>Content</c> folder, its rows are used instead and start again from the top after the last row.
-///         A missing or damaged file is ignored.
+///         A missing or damaged file is ignored. Port only: the arcade has no custom table, so a custom table
+///         silently replaces the CLASSIC waves.
 ///     </para>
 /// </remarks>
 public sealed class WaveParamsGenerator

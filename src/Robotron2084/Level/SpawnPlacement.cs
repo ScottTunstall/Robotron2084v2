@@ -75,7 +75,7 @@ public sealed class SpawnPlacement
     }
 
     /// <summary>Finds a random spot that is far enough from a point, such as where the player starts.</summary>
-    /// <param name="point">The point to keep away from, in port pixels.</param>
+    /// <param name="avoidedPosition">The point to keep away from, in port pixels.</param>
     /// <param name="minDistanceArcadePixels">How far away the spot must be, in arcade pixels.</param>
     /// <param name="isAlsoAcceptable">A further test of a candidate's box; null when being far enough is all that is asked.</param>
     public IntVector2 FindSpawnPointAwayFrom(IntVector2 avoidedPosition, int minDistanceArcadePixels,
@@ -97,7 +97,7 @@ public sealed class SpawnPlacement
     }
 
     /// <summary>Finds a spot for a spheroid (see <see cref="FindSpheroidSpawnPoint" />) that is far enough from a point.</summary>
-    /// <param name="point">The point to keep away from, in port pixels.</param>
+    /// <param name="avoidedPosition">The point to keep away from, in port pixels.</param>
     /// <param name="minDistanceArcadePixels">How far away the spot must be, in arcade pixels.</param>
     public IntVector2 FindSpheroidSpawnPointAwayFrom(IntVector2 avoidedPosition, int minDistanceArcadePixels)
     {
@@ -106,7 +106,7 @@ public sealed class SpawnPlacement
 
     /// <summary>Says whether a candidate box's top-left corner is more than the given distance from a point.</summary>
     /// <param name="candidateBounds">The candidate's box, in port pixels.</param>
-    /// <param name="point">The point to keep away from.</param>
+    /// <param name="avoidedPosition">The point to keep away from.</param>
     /// <param name="minDistanceArcadePixels">The distance, in arcade pixels.</param>
     private static bool IsFarEnough(Rectangle candidateBounds, IntVector2 avoidedPosition, int minDistanceArcadePixels)
     {

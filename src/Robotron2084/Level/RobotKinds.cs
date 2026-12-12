@@ -17,7 +17,7 @@ namespace Robotron2084.Level;
 ///     <para>
 ///         To add a kind of robot: write its class, add its animation frames, add a <see cref="RobotKind" /> value and a
 ///         row here, add a list for it and a
-///         <c>GetList</c> case in <see cref="PlayField" />, add that list to the field's update and draw orders, and add
+///         <c>GetList</c> case in <see cref="FieldEntities" />, add that list to the field's update and draw orders, and add
 ///         it to <c>GetNearestLivingRobotPosition</c>.
 ///         A test fails until the enum, this list, the field's list orders and its own tables all agree. Nothing more is
 ///         needed, unless the kind does something
@@ -32,7 +32,7 @@ public static class RobotKinds
     // the tanks and then the grunts (ROM: RRG23.ASM PLS0A, JSR HULKST / BRNST / TANKST ... RINIT; disassembly $2831 onwards).
     // The author's own BerzerkRobot is put after the grunts, since it is a grunt in all but looks.
     /// <summary>Every kind, in the order the arcade's collision code deals with them.</summary>
-    public static readonly RobotKindRow[] All =
+    public static readonly IReadOnlyList<RobotKindRow> All =
     [
         // The electrodes come first, and a laser that reaches one is spent on it.
         new(RobotKind.Electrode,
