@@ -2,12 +2,15 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
@@ -62,6 +65,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
         (ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height));
 
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -95,6 +99,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = position;
         MoveIntervalMaxBeats = moveIntervalMaxBeats;
         _random = entityParams.Random;
@@ -250,6 +255,19 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
             4 => 2,
             _ => 0
         };
+    }
+
+    /// <summary>Finds the first living electrode this grunt is touching. The grunt and the electrode both die.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>The meeting, or null when the grunt touches none or is not alive.</returns>
+    /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
+    internal GruntHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
+    {
+        if (!this.IsAlive()) return null;
+
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+
+        return new GruntHitElectrodeResult(this, electrode);
     }
 
     /// <summary>Lets the grunt fall from where it is to the ground. It waits there until it lands.</summary>

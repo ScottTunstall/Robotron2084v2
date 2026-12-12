@@ -5,6 +5,9 @@ using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
+using Robotron2084.Level.Models;
 
 namespace Robotron2084.Entities;
 
@@ -26,6 +29,7 @@ public sealed class LaserSlots
     /// <summary>How many lasers the player can have in flight at once.</summary>
     public const int Capacity = 3;
 
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly PlayerLaser?[] _slots = new PlayerLaser?[Capacity];
     private readonly TextureSet _textureSet;
@@ -33,10 +37,12 @@ public sealed class LaserSlots
     /// <summary>Makes the empty slots, and keeps the sprites that new lasers are drawn with.</summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="gameEvents">Where each laser it fires announces what happens to it.</param>
-    public LaserSlots(TextureSet textureSet, IGameEvents gameEvents)
+    /// <param name="contactTest">How each laser it fires tells whether it touches something.</param>
+    public LaserSlots(TextureSet textureSet, IGameEvents gameEvents, IContactTest contactTest)
     {
         _textureSet = textureSet;
         _gameEvents = gameEvents;
+        _contactTest = contactTest;
     }
 
     /// <summary>The lasers in flight, one for each place, in order. A place with no laser holds null.</summary>
@@ -58,7 +64,7 @@ public sealed class LaserSlots
         for (var i = 0; i < Capacity; i++)
             if (_slots[i] is not { } existing || !existing.IsAlive())
             {
-                _slots[i] = new PlayerLaser(_textureSet, _gameEvents, position, direction);
+                _slots[i] = new PlayerLaser(_textureSet, _gameEvents, _contactTest, position, direction);
                 return;
             }
 
@@ -89,5 +95,19 @@ public sealed class LaserSlots
         for (var i = 0; i < Capacity; i++)
             if (_slots[i] is { } slot && slot.IsAlive())
                 slot.Update(gameTime, playField);
+    }
+
+    /// <summary>Finds what each laser in flight hits among the living robots of one kind, laser by laser in slot order.</summary>
+    /// <param name="robot">The kind of robot to look for.</param>
+    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <returns>
+    ///     One hit for each laser that touches a robot of that kind, found one at a time. Each is responded to before the
+    ///     next is looked for, so a laser spent on one robot is not tried again.
+    /// </returns>
+    internal IEnumerable<LaserHitResult> GetHits(RobotKindRow robot, FieldEntities fieldEntities)
+    {
+        foreach (var laser in GetActiveLasers())
+            if (laser.GetHit(robot, fieldEntities) is { } hit)
+                yield return hit;
     }
 }

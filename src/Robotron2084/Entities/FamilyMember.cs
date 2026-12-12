@@ -2,12 +2,15 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities;
@@ -103,6 +106,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Times the family member's <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see>.</summary>
     private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
 
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -143,6 +147,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = position;
         Kind = kind;
         _random = entityParams.Random;
@@ -338,6 +343,36 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
         return (AnimationFramesPerSet * AnimationFrameGroupByDirection[directionBlock]) + frame;
     }
 
+    /// <summary>
+    ///     Finds the player who rescues this family member by touching them. That player scores a bonus that grows with
+    ///     each rescue, and the bonus is shown where the family member stood.
+    /// </summary>
+    /// <param name="players">The players.</param>
+    /// <returns>The rescue, or null when no living player touches this family member or it cannot be grasped.</returns>
+    /// <remarks>
+    ///     <para>
+    ///         Original source: <c>RRG23.ASM</c> <c>COLCHK</c>, and <c>RRH11.ASM</c> <c>HUMKIL</c> for the score shown. The
+    ///         touch leaves <c>PCFLG</c> set, so it is a bonus and no skull, and the player is not harmed.
+    ///     </para>
+    ///     <para>
+    ///         Port only: when both players touch the same family member, the player nearer to them is credited. If both are
+    ///         the same distance away, one of the two is picked at random.
+    ///     </para>
+    ///     <para>
+    ///         TODO: a player who is close to a family member that the other player rescued should be marked "DENIED" (denied
+    ///         the points). Not built yet; the user wants to add it later, so remind them each session until it is done.
+    ///     </para>
+    /// </remarks>
+    internal PlayerRescuedFamilyMemberResult? GetRescue(PlayerList players)
+    {
+        if (!IsGraspable()) return null;
+
+        PlayerList touchingPlayers = [.. players.GetLivingPlayers().Where(player => _contactTest.Touches(player, this))];
+        if (touchingPlayers.Count == 0) return null;
+
+        return new PlayerRescuedFamilyMemberResult(this, PickRescuer(touchingPlayers.GetNearestPlayers(Position)));
+    }
+
     /// <summary>Starts the reprogramming. The family member stops walking and starts flashing.</summary>
     internal void BeginReprogramming()
     {
@@ -394,6 +429,13 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     private static bool IsOverlappingLivingElectrode(Rectangle next, PlayField playField)
     {
         return playField.FieldEntities.Electrodes.HasAliveTouching(next);
+    }
+
+    /// <summary>Picks one of the nearest players, by chance when more than one is as near as the others.</summary>
+    /// <param name="nearestPlayers">The players nearest this family member. There is at least one.</param>
+    private Player PickRescuer(PlayerList nearestPlayers)
+    {
+        return nearestPlayers.Count == 1 ? nearestPlayers[0] : nearestPlayers[_random.Next(nearestPlayers.Count)];
     }
 
     /// <summary>

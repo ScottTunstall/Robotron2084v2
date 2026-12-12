@@ -3,11 +3,14 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities;
@@ -233,6 +236,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     /// </remarks>
     private readonly int _beatIntervalArcadeFrames;
 
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly Func<IntVector2> _getTargetPosition;
 
@@ -288,6 +292,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = position;
         _random = entityParams.Random;
         _beatIntervalArcadeFrames = beatIntervalArcadeFrames;
@@ -452,6 +457,31 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     {
         var isShortStep = walkCycleIndex % 2 == 0;
         return isShortStep ? SidewaysShortStepArcadePixels : SidewaysLongStepArcadePixels;
+    }
+
+    /// <summary>Finds the first living electrode this hulk is walking onto. The electrode dies; the hulk walks on.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>The meeting, or null when the hulk touches none.</returns>
+    /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
+    internal HulkHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
+    {
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+
+        return new HulkHitElectrodeResult(this, electrode);
+    }
+
+    /// <summary>Finds the family members this hulk is standing on. Each one dies at once and leaves a skull.</summary>
+    /// <param name="familyList">The family.</param>
+    /// <returns>One result for each family member stomped, found one at a time.</returns>
+    /// <remarks>
+    ///     Original source: <c>RRH11.ASM</c> <c>HULK</c>, the only robot whose collision check walks the family list,
+    ///     and <c>HUMKIL</c> for the skull and the sound. A family member in a brain's hold cannot be stomped.
+    /// </remarks>
+    internal IEnumerable<HulkKilledFamilyMemberResult> GetFamilyMembersStomped(FamilyList familyList)
+    {
+        foreach (var familyMember in familyList)
+            if (familyMember.IsGraspable() && _contactTest.Touches(this, familyMember))
+                yield return new HulkKilledFamilyMemberResult(this, familyMember);
     }
 
     /// <summary>

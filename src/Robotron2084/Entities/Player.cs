@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
@@ -10,6 +11,8 @@ using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities;
@@ -72,6 +75,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
     private static readonly int[] WalkCycle = { 0, 1, 0, 2 };
 
     private readonly ArcadeFrameTimer _deathArcadeFrameTimer = new();
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly LivesCounter _livesCounter;
     private readonly Random _random;
@@ -123,6 +127,7 @@ public sealed class Player : IEntity, IAnimationFrameSource
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = startPosition;
         _random = entityParams.Random;
         ArgumentNullException.ThrowIfNull(livesCounter);
@@ -303,6 +308,49 @@ public sealed class Player : IEntity, IAnimationFrameSource
             Direction8.Down => WalkSequence.Down,
             _ => WalkSequence.Up
         };
+    }
+
+    /// <summary>Finds the first living electrode this player is walking onto. The player and the electrode both die.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>The meeting, or null when the player touches none.</returns>
+    internal PlayerHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
+    {
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+
+        return new PlayerHitElectrodeResult(electrode, this);
+    }
+
+    /// <summary>
+    ///     Finds the first deadly thing this player is touching: a walking robot or an enemy shot, looked for kind by kind
+    ///     in the arcade's order. Only the player dies; the thing touched is not removed.
+    /// </summary>
+    /// <param name="fieldEntities">The lists of robots and shots, one for each kind.</param>
+    /// <returns>The touch, or null when nothing deadly touches the player.</returns>
+    /// <remarks>Which kinds are deadly comes from <see cref="RobotKindRow.KillsPlayerOnContact" />.</remarks>
+    internal PlayerTouchedDeadThingResult? GetDeadlyTouch(FieldEntities fieldEntities)
+    {
+        foreach (var robot in RobotKinds.GetKindsThatKillPlayerOnContact())
+            if (fieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is { } deadEntity)
+                return new PlayerTouchedDeadThingResult(deadEntity, this);
+
+        return null;
+    }
+
+    /// <summary>
+    ///     Finds every living robot or electrode touching this player while they are protected after a death. Each one dies;
+    ///     the player is not harmed.
+    /// </summary>
+    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <returns>One result for each robot touching, kind by kind in the arcade's order.</returns>
+    /// <remarks>
+    ///     Port only. Which kinds die comes from <see cref="RobotKindRow.DiesTouchingProtectedPlayer" />: every kind apart
+    ///     from the hulk and the enemy shots, which pass through a protected player harmlessly.
+    /// </remarks>
+    internal IEnumerable<RobotTouchedProtectedPlayerResult> GetRobotsTouchingWhileProtected(FieldEntities fieldEntities)
+    {
+        foreach (var robot in RobotKinds.GetKindsThatDieTouchingProtectedPlayer())
+            foreach (var touched in fieldEntities.GetAlive(robot.Kind, entity => _contactTest.Touches(this, entity)))
+                yield return new RobotTouchedProtectedPlayerResult(touched, robot, this);
     }
 
     /// <summary>The palette index that the dying player is filled with.</summary>

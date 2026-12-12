@@ -9,6 +9,9 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
+using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities;
@@ -31,6 +34,7 @@ namespace Robotron2084.Entities;
 public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
 {
     private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.MissileSizeArcadePixels);
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly TextureSet _textureSet;
     private IntVector2 _position;
@@ -38,12 +42,14 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Makes a laser that flies in the given direction.</summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="gameEvents">Where the laser announces what happens to it.</param>
+    /// <param name="contactTest">How the laser tells whether it touches something.</param>
     /// <param name="position">Where it starts. The player works this out from the way it is fired.</param>
     /// <param name="direction">The way it flies. This never changes.</param>
-    public PlayerLaser(TextureSet textureSet, IGameEvents gameEvents, IntVector2 position, Direction8 direction)
+    public PlayerLaser(TextureSet textureSet, IGameEvents gameEvents, IContactTest contactTest, IntVector2 position, Direction8 direction)
     {
         _textureSet = textureSet;
         _gameEvents = gameEvents;
+        _contactTest = contactTest;
         _position = position;
         Direction = direction;
     }
@@ -125,5 +131,16 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
             playField.SpawnLaserWallFlare(GetBounds(), Direction);
             Kill();
         }
+    }
+
+    /// <summary>Finds the first living robot of one kind that this laser touches.</summary>
+    /// <param name="robot">The kind of robot to look for.</param>
+    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <returns>The hit, or null when the laser touches no living robot of that kind.</returns>
+    internal LaserHitResult? GetHit(RobotKindRow robot, FieldEntities fieldEntities)
+    {
+        if (fieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is not { } targetEntity) return null;
+
+        return new LaserHitResult(this, targetEntity, robot);
     }
 }

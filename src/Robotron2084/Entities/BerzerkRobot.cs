@@ -2,12 +2,15 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
@@ -93,6 +96,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <summary>The order the up and down walks show their three animation frames in: first, second, third, second.</summary>
     private static readonly int[] UpAndDownWalkOrder = [0, 1, 2, 1];
 
+    private readonly IContactTest _contactTest;
     private readonly IGameEvents _gameEvents;
     private readonly TextureSet _textureSet;
     private int _animationStep;
@@ -114,6 +118,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
+        _contactTest = entityParams.ContactTest;
         _position = position;
         Colour = colour ?? DefaultColour;
     }
@@ -298,6 +303,19 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
 
         var isPlayerBelow = gapY >= 0;
         return isPlayerBelow ? WalkSequence.Down : WalkSequence.Up;
+    }
+
+    /// <summary>Finds the first living electrode this BerzerkRobot is touching. The robot and the electrode both die.</summary>
+    /// <param name="electrodes">The electrodes.</param>
+    /// <returns>The meeting, or null when the robot touches none or is not alive.</returns>
+    /// <remarks>Port only: the BerzerkRobot meets an electrode as a grunt does.</remarks>
+    internal BerzerkRobotHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
+    {
+        if (!this.IsAlive()) return null;
+
+        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode) return null;
+
+        return new BerzerkRobotHitElectrodeResult(this, electrode);
     }
 
     /// <summary>
