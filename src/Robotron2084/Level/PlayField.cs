@@ -13,6 +13,7 @@ using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Level.Collisions;
+using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Level.Spawning;
 using Robotron2084.Level.Spawning.Models;
@@ -39,13 +40,13 @@ namespace Robotron2084.Level;
 /// </summary>
 /// <remarks>
 ///     The field coordinates; the rules live elsewhere. What is on the field is in <see cref="FieldEntities" />, how each
-///     kind is put there at the start of a wave is its <see cref="IWaveSpawner" />, what happens when two things touch is
-///     an <see cref="ICollisionRule" /> that only reports what touched what, and the field responds to each report
-///     (<see cref="CollisionResponder" />). Whether two things are touching is the <see cref="IContactTest" /> the field
-///     is given.
+///     kind is put there at the start of a wave is its <see cref="IWaveSpawner" />, and what touches what is worked out by
+///     the entities themselves, which only report it; the field calls their checks in the arcade's order and responds to
+///     each report (<see cref="CollisionResponder" />). Whether two things are touching is the <see cref="IContactTest" />
+///     the field is given, which every entity is built with.
 ///     Each tick, in order: the freeze after the player's death, the start of the wave, the grunts' speed-up, the robots'
 ///     and the player's appear, the wall,
-///     the player and the lasers, every list of entities, the collision rules, then the dead are taken out.
+///     the player and the lasers, every list of entities, the collision checks, then the dead are taken out.
 ///     <para>
 ///         Where a tick comes from: MonoGame's fixed time step, which <see cref="RobotronGame" /> switches on and leaves
 ///         at MonoGame's own rate of 60 updates a second.
@@ -58,10 +59,9 @@ namespace Robotron2084.Level;
 ///         is the entity's own business, and is described on the entity (CMT-16).
 ///     </para>
 /// </remarks>
-public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
+public sealed class PlayField : IRobotFreeze
 {
     private readonly CollisionResponder _collisionResponder;
-    private readonly IReadOnlyList<ICollisionRule> _collisionRules;
 
     /// <summary>How many family members were on the field when it was set up.</summary>
     private readonly int _familyMembersAtStart;
@@ -145,7 +145,7 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
         PlayerStateParams? secondPlayer = null)
     {
         GameEvents = gameEvents ?? NullGameEvents.Instance;
-        EntityParams = new EntityParams(textureSet, GameEvents, random);
+        EntityParams = new EntityParams(textureSet, GameEvents, random, contactTest ?? new BoxContactTest());
         _tankShellBugEnabled = tankShellBugEnabled;
         TextureSet = textureSet;
         WaveParams = waveParams;
@@ -159,7 +159,6 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
-        _collisionRules = CollisionRules.CreateInArcadeOrder(FieldEntities, _players, contactTest ?? new BoxContactTest(), this, this, random);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
@@ -946,7 +945,7 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
     private void AddPlayerState(Player player, IPlayerInputSource playerInputSource, ScoreBoard scoreBoard)
     {
         _players.Add(player);
-        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents), player.Position));
+        _playerStates.Add(new PlayerState(player, playerInputSource, scoreBoard, new LaserSlots(TextureSet, GameEvents, EntityParams.ContactTest), player.Position));
     }
 
     /// <summary>
@@ -1068,7 +1067,7 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
     }
 
     /// <summary>
-    ///     Runs every collision rule in the arcade's order, then freezes the game for a moment if the player has just
+    ///     Responds to every collision in the arcade's order, then freezes the game for a moment if the player has just
     ///     been killed. Nothing collides until the game is live.
     /// </summary>
     /// <remarks>
@@ -1083,8 +1082,8 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
     ///         </item>
     ///         <item>Disassembly: <c>$2895</c>.</item>
     ///     </list>
-    ///     Each result is responded to before the rule is asked for the next one, so the rule sees the field as it is
-    ///     after each response: a laser that has hit something is gone before the next robot is tried.
+    ///     Each result is responded to before the next is looked for, so each check sees the field as it is after each
+    ///     response: a laser that has hit something is gone before the next robot is tried.
     /// </remarks>
     private void ResolveCollisions()
     {
@@ -1092,9 +1091,7 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
 
         var playersAliveBefore = GetLivingPlayers();
 
-        foreach (var rule in _collisionRules)
-            foreach (var result in rule.Detect())
-                _collisionResponder.Respond(result);
+        foreach (var collisionResult in GetCollisionResultsInArcadeOrder()) _collisionResponder.Respond(collisionResult);
 
         foreach (var player in playersAliveBefore.GetDyingPlayers())
         {
@@ -1103,6 +1100,50 @@ public sealed class PlayField : IRobotFreeze, IPlayerLaserSource
             // R5 $30EF (KILL_PLAYER): the death sound ($26D9, p238).
             PlaySoundFrom(SoundTables.PlayerDeath, player.GetBounds());
         }
+    }
+
+    /// <summary>
+    ///     Finds every collision on the field, each entity working out what it touches, in the order the arcade checks
+    ///     them. The order is behaviour: a laser is spent on the first thing it meets, and a player's death is checked
+    ///     before a rescue.
+    /// </summary>
+    /// <returns>
+    ///     The results, found one at a time. Nothing is looked for until the result before it has been responded to.
+    /// </returns>
+    /// <remarks>
+    ///     Lasers against the wall are not here: a laser tests the wall itself as it moves. No check makes a spheroid, an
+    ///     enforcer, a quark or a tank fatal to touch; they harm the player only through what they drop and fire.
+    /// </remarks>
+    private IEnumerable<CollisionResult> GetCollisionResultsInArcadeOrder()
+    {
+        var electrodes = FieldEntities.Electrodes;
+        IEnumerable<CollisionResult>[] resultsInArcadeOrder =
+        [
+            GetLaserHits(),
+            FieldEntities.Grunts.GetElectrodeHits(electrodes),
+            FieldEntities.BerzerkRobots.GetElectrodeHits(electrodes),
+            FieldEntities.Hulks.GetElectrodeHits(electrodes),
+            _players.GetElectrodeHits(electrodes),
+            _players.GetRobotsTouchingProtectedPlayers(FieldEntities),
+            _players.GetDeadlyTouches(FieldEntities),
+            FieldEntities.Brains.GetVictimsLost(),
+            FieldEntities.Brains.GetCatches(this),
+            FieldEntities.Hulks.GetFamilyMembersStomped(FieldEntities.FamilyList, this),
+            FieldEntities.FamilyList.GetRescues(_players)
+        ];
+
+        return resultsInArcadeOrder.SelectMany(results => results);
+    }
+
+    /// <summary>Finds what the players' lasers hit, kind by kind in <see cref="RobotKinds.All" />'s order.</summary>
+    /// <returns>The hits, found one at a time. A laser cannot hit two things in one tick.</returns>
+    /// <remarks>What a hit does to a robot, the sound it makes and its score all come from the kind's own row.</remarks>
+    private IEnumerable<LaserHitResult> GetLaserHits()
+    {
+        foreach (var robot in RobotKinds.All)
+            foreach (var playerState in _playerStates)
+                foreach (var hit in playerState.LaserSlots.GetHits(robot, FieldEntities))
+                    yield return hit;
     }
 
     /// <summary>
