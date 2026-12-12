@@ -92,6 +92,12 @@ The glossary is [glossary.md](glossary.md). It is part of the solution, so code 
 A reviewer should reject a new synonym for any word in it, and should reject a `<summary>` that needs the
 glossary to be understood unless it links there (CMT-11).
 
+**VOC-1. Do not create a new name for something that already has one. Reuse the terminology.** A thing in the game has one
+name, and it is the name the code already uses: the class is `PlayField`, so its parameter objects are `PlayfieldPlayersParams`
+and `PlayfieldDisplayParams`, not `Field...`, `Arena...` or `Board...`. Before naming a type, a member, a variable or a word in a
+comment, search the code and the glossary for what it is called now, and use that. The same goes for a part of a name: a
+playfield is not a "field" or a "stage" in one place and a "playfield" in another.
+
 ## 2. Structure and responsibility (§114, §120, §121)
 
 **STR-1. One reason to change per class.** If a class summary needs "and" to describe what it does, split it.
@@ -239,7 +245,7 @@ place, so they can change without touching the objects.
 afterwards through a settable property, and do not give it a default that quietly does nothing. A property that has to be
 set before the class works is a hidden step that a caller can forget.
 Think poka-yoke (mistake-proofing): build the class so that it cannot be made wrong. If it compiles, the object is
-complete. When a constructor takes more than four parameters, gather what belongs together into a **parameter object**
+complete. When a constructor takes more than four parameters, gather what belongs together into a **parameter object** (STR-15a)
 (a `readonly record struct` or `sealed record` named for what it holds, in its own file, STR-3). The parameter object is
 still passed to the constructor and its members are still required. It is not a bag of optional settings.
 Group by purpose, and check what is given: a parameter object's constructor throws on a value that makes no sense
@@ -251,6 +257,18 @@ Records, record structs, enums and other plain data holders live in a `Models` f
 so on, in every folder that has such types), with the namespace to match (`Robotron2084.Entities.Models`), so that a developer can see at a glance that they are
 simple types with no behaviour of their own beyond checking what they are given. A new record or enum goes straight into the `Models`
 folder of its area. Classes with behaviour (even when their name ends in `Model`), static tables and interfaces stay where they are.
+
+**STR-15a. More than four parameters: consider parameter objects, grouped by what they are about.** When a constructor or a
+method needs more than four parameters, consider gathering them into parameter objects (STR-15), one for each responsibility or
+concept: the players' (`PlayfieldPlayersParams`), the display's (`PlayfieldDisplayParams`), the arcade bugs' (`ArcadeBugParams`). Not one
+object that holds everything, which only moves the long list somewhere else.
+- **Each group is one idea** that its name says in a phrase. A group of leftovers, or a name like `Options` or `Misc`, means the
+  grouping is wrong, or that the method does too much (STR-1, STR-2).
+- **A group may hold another group** (`WaveStartParams` holds `ArcadeBugParams`), so that the caller's list is short at every level.
+- **Group what already exists as a group.** A parameter object that is already passed round (`EntityParams`, `PlayerStateParams`) is
+  used as it is, not taken apart and put together again.
+- **Four or fewer stay as they are.** Do not make a record for two or three values. A test that builds the object a lot gets a builder
+  (`PlayFieldBuilder`), so the groups are not repeated in every test.
 
 **STR-16. Every game entity takes an `IGameEvents`, and announces what happens to it.** A game entity is a thing with
 behaviour in the game: the player, the family, the robots, the electrodes, the shots. The entity takes an `IGameEvents`
