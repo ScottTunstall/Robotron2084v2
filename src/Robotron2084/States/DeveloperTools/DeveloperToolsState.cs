@@ -32,7 +32,7 @@ namespace Robotron2084.States.DeveloperTools;
 ///     directly. F10 closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
 /// </summary>
-public sealed class DeveloperToolsState : IGameState
+public sealed class DeveloperToolsState : IClosableGameState
 {
     private const string ChooseLine = "UP DOWN - SELECT AN OPTION   ENTER - CHOOSE IT";
 
@@ -148,6 +148,12 @@ public sealed class DeveloperToolsState : IGameState
         DrawInstruction(spriteBatch, ChooseLine, InstructionsRow);
         DrawInstruction(spriteBatch, DirectLine, SecondInstructionRow);
         DrawInstruction(spriteBatch, ExitLine, ExitRow);
+    }
+
+    /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
+    public void Close()
+    {
+        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)

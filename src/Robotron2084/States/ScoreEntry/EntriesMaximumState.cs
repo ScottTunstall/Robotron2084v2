@@ -26,7 +26,7 @@ public sealed class EntriesMaximumState : IGameState
     private const int SecondLineRow = 144;
 
     private readonly GameStateParams _gameStateParams;
-    private readonly int _holdTicks = ArcadeClock.ToPortTicks(ScreenTuning.EntriesMaximumHoldArcadeFrames);
+    private readonly int _holdTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.EntriesMaximumHoldArcadeFrames);
     private readonly ScoreEntryCeremony _scoreEntryCeremony;
     private int _elapsedTicks;
 

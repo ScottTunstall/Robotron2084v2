@@ -265,7 +265,7 @@ public sealed class PlayingState : IGameState
     {
         _turnMessageTicks = 0;
         // Port only: in a simultaneous game both players are on the field, so it is nobody's turn.
-        if (_gameSession.IsTwoPlayer() && !IsSimultaneous()) _turnMessageTicks = ArcadeClock.ToPortTicks(ScreenTuning.PlayerTurnMessageArcadeFrames);
+        if (_gameSession.IsTwoPlayer() && !IsSimultaneous()) _turnMessageTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.PlayerTurnMessageArcadeFrames);
     }
 
     /// <summary>Eases the wave for a player losing lives early, unless BOZO MODE is switched off on the GAME ADJUSTMENT page.</summary>
@@ -373,7 +373,7 @@ public sealed class PlayingState : IGameState
             // ROM PLEND3: this player is out and the other still has lives — print
             // "PLAYER n GAME OVER" and wait NAP $60 before the turn passes.
             _playerOutNumber = deadPlayerSlot.Number;
-            _playerOutMessageTicks = ArcadeClock.ToPortTicks(ScreenTuning.PlayerGameOverMessageArcadeFrames);
+            _playerOutMessageTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.PlayerGameOverMessageArcadeFrames);
         }
 
         _playField = BuildField();

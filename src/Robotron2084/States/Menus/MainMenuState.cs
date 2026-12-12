@@ -49,7 +49,7 @@ namespace Robotron2084.States.Menus;
 ///         </item>
 ///     </list>
 /// </remarks>
-public sealed class MainMenuState : IGameState
+public sealed class MainMenuState : IClosableGameState
 {
     private const string ChooseLine = "ENTER - DO IT";
 
@@ -201,6 +201,12 @@ public sealed class MainMenuState : IGameState
 
         DrawCentredSmallText(spriteBatch, SelectLine, SelectLineRow);
         DrawCentredSmallText(spriteBatch, ChooseLine, ChooseLineRow);
+    }
+
+    /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
+    public void Close()
+    {
+        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />

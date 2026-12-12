@@ -76,8 +76,6 @@ public sealed class SpeechTestState : IGameState
     private InputSnapshot _previousSnapshot;
     private int _quietTicks;
 
-    /// <summary>Opens the page and speaks the first line.</summary>
-    /// <param name="gameStateParams">The shared services.</param>
     /// <summary>Opens the page on the first line of a robot's speech, and speaks it.</summary>
     /// <param name="gameStateParams">The attract sequence's shared services.</param>
     /// <param name="folder">The robot's content folder under <c>Content/Speech/</c>: <see cref="SpeechFolders.Gorf" /> or <see cref="SpeechFolders.Berzerk" />.</param>

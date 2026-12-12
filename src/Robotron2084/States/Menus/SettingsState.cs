@@ -26,7 +26,7 @@ namespace Robotron2084.States.Menus;
 ///     Every change is written straight to <c>gameSettings.ini</c>, so the settings are there the next time the game
 ///     starts whatever happens next.
 /// </summary>
-public sealed class SettingsState : IGameState
+public sealed class SettingsState : IClosableGameState
 {
     private const string ChangeLine = "LEFT RIGHT - CHANGE IT";
     private const string ChooseLine = "UP DOWN - SELECT A SETTING   ENTER - EDIT IT";
@@ -109,6 +109,12 @@ public sealed class SettingsState : IGameState
             DrawLine(spriteBatch, line, FirstLineRow + line * LineStep);
 
         DrawInstructions(spriteBatch);
+    }
+
+    /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
+    public void Close()
+    {
+        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)

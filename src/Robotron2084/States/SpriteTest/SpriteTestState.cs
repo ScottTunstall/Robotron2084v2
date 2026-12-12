@@ -41,7 +41,7 @@ namespace Robotron2084.States.SpriteTest;
 ///         </item>
 ///     </list>
 /// </remarks>
-public sealed class SpriteTestState : IGameState
+public sealed class SpriteTestState : IClosableGameState
 {
     /// <summary>Where the cursor is drawn, in port pixels from the left: just left of the names.</summary>
     private const int CursorColumn = 24;
@@ -167,6 +167,12 @@ public sealed class SpriteTestState : IGameState
         DrawSmallCentred(spriteBatch, PageLine, ScreenSize.Width / 2, PageLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, IdleLine, ScreenSize.Width / 2, IdleLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, ExitLine, ScreenSize.Width / 2, ExitRow, TextPaletteIndex);
+    }
+
+    /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
+    public void Close()
+    {
+        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />

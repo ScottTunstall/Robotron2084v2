@@ -34,7 +34,7 @@ namespace Robotron2084.States.Menus;
 ///     Every change is written straight to <c>controls.ini</c>, so the definitions are there
 ///     the next time the game starts whatever happens next.
 /// </summary>
-public sealed class DefineInputsState : IGameState
+public sealed class DefineInputsState : IClosableGameState
 {
     private const string ArmedPrompt = "PRESS AN INPUT";
 
@@ -126,6 +126,12 @@ public sealed class DefineInputsState : IGameState
         DrawInstruction(spriteBatch, Instructions, InstructionsRow);
         DrawInstruction(spriteBatch, SetAndClear, SetAndClearRow);
         DrawInstruction(spriteBatch, ExitLine, ExitRow);
+    }
+
+    /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
+    public void Close()
+    {
+        if (_textureSet.BlitterDraw.GamePalette is { } palette) _defineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)

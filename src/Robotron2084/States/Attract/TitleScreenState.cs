@@ -175,11 +175,6 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         if (_textureSet.BlitterDraw.GamePalette is { } palette) _presentationPagePalette.Start(palette);
     }
 
-    /// <summary>Draws an arcade-small-font line centred on the canvas.</summary>
-    /// <summary>
-    ///     The page's colour set dies with the page (notes §103.3/§106): both ways off this screen
-    ///     stand the ROM's CRTAB values back up over the seven entries the page had taken.
-    /// </summary>
     /// <summary>Puts the palette entries the page's own colours took over back on the game's usual colours.</summary>
     public void Close()
     {

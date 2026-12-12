@@ -26,7 +26,7 @@ namespace Robotron2084.States.ScoreEntry;
 public sealed class GameOverState : IGameState
 {
     private readonly GameStateParams _gameStateParams;
-    private readonly int _holdTicks = ArcadeClock.ToPortTicks(ScreenTuning.GameOverMessageArcadeFrames);
+    private readonly int _holdTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.GameOverMessageArcadeFrames);
     private readonly IReadOnlyList<FinalScore> _scores;
     private int _elapsedTicks;
 
@@ -44,11 +44,11 @@ public sealed class GameOverState : IGameState
         HighScoreStore highScoreStore,
         IReadOnlyList<FinalScore> scores,
         Random random,
-        ControlSettings? controlSettings = null,
-        GameSettings? gameSettings = null)
+        ControlSettings controlSettings,
+        GameSettings gameSettings)
     {
-        _gameStateParams = new GameStateParams(textureSet, highScoreStore, controlSettings ?? ControlSettings.CreateDefaults(),
-            playerInputSource, gameSettings ?? GameSettings.CreateFactoryDefaults(), random);
+        _gameStateParams = new GameStateParams(textureSet, highScoreStore, controlSettings,
+            playerInputSource, gameSettings, random);
         _scores = scores;
     }
 

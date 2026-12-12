@@ -57,15 +57,24 @@ public sealed class DefineInputsHighlight
         gamePalette.SetPaletteIndexValue(PaletteIndex, Green);
     }
 
+    /// <summary>Puts the palette index back on the value the game's palette starts with, when the page is left.</summary>
+    /// <param name="gamePalette">The palette to restore.</param>
+    public void Stop(GamePalette gamePalette)
+    {
+        gamePalette.SetPaletteIndexValue(PaletteIndex, GamePalette.DefaultPaletteValues[PaletteIndex]);
+    }
+
     /// <summary>Advances the chase by one port tick (call once per Update).</summary>
     public void Update(GamePalette gamePalette)
     {
         _chaseClockUnits += ArcadeClock.UnitsPerPortTick;
         var stepClockUnits = ArcadeClock.ToClockUnits(ArcadeFramesPerStep);
-        if (_chaseClockUnits < stepClockUnits) return;
+        if (_chaseClockUnits >= stepClockUnits)
+        {
+            _chaseClockUnits -= stepClockUnits;
+            _stepIndex = (_stepIndex + 1) % StepsPerLap;
+        }
 
-        _chaseClockUnits -= stepClockUnits;
-        _stepIndex = (_stepIndex + 1) % StepsPerLap;
         var colour = Green;
         if (_stepIndex == 0) colour = White;
 
