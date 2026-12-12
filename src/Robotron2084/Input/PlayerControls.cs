@@ -33,8 +33,7 @@ public sealed class PlayerControls
 
     /// <summary>
     ///     The port's factory controls, which keep every previously-documented scheme
-    ///     working. Player 1: WASD to move, IJKL to shoot (the port's keyboard since
-    ///     2026-09-12). Player 2: the cursor keys to move and the numeric keypad to shoot,
+    ///     working. Player 1: WASD to move, IJKL to shoot. Player 2: the cursor keys to move and the numeric keypad to shoot,
     ///     which is the only scheme that shares one keyboard cleanly. The pad defaults are
     ///     the arcade's own two sticks: pad 1 for player 1, pad 2 for player 2.
     /// </summary>

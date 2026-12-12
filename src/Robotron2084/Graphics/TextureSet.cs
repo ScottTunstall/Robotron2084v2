@@ -287,7 +287,7 @@ public sealed class TextureSet
 
     /// <summary>
     ///     The menu page's picture: red robots on a green grid, 320 by 200 arcade pixels, in the arcade's own colours. The
-    ///     front robot's eyes are in the grunt's eye colour, so they flash the same way. Made from the author's painting
+    ///     front robot's eyes are in the grunt's eye colour, so they flash the same way. Made from a painting
     ///     by <c>tools/make-main-menu-art.py</c>. Port only.
     /// </summary>
     public Texture2D MainMenuRobotTexture { get; }

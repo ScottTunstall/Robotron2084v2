@@ -8,6 +8,7 @@ using Robotron2084.Entities.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Robotron2084.States.SpriteTest.Models;
 using Robotron2084.Tuning;
 
@@ -18,7 +19,7 @@ namespace Robotron2084.States.SpriteTest;
 ///     <list type="bullet">
 ///         <item>
 ///             Each sprite's frames and timings come from the entity that shows it. A speed that changes from wave to
-///             wave is the one in the first wave that has the sprite, taken from <see cref="WaveTable" />.
+///             wave is the one in the first wave that has the sprite, taken from <see cref="ClassicWaveTable" />.
 ///         </item>
 ///         <item>
 ///             A sprite that walks a different way for each way held shows that walk while the way is held, and stays on
@@ -122,7 +123,7 @@ public static class SpriteTestEntries
 
     private static SpriteTestEntry CreateBrain(TextureSet textureSet)
     {
-        var waveParams = GetFirstWaveWith(WaveTable.Brains);
+        var waveParams = GetFirstWaveWith(ClassicWaveTable.Table.Brains);
         return CreateSteerable("BRAIN", direction => Brain.GetWalkSequence(direction.ToIntVector()), walkSequence =>
             SpriteTestCycle.CreateFromArcadeFrames(
                 Enumerable.Range(0, Brain.WalkCycleLength)
@@ -187,7 +188,7 @@ public static class SpriteTestEntries
     /// <summary>Makes the grunt: it walks the same whichever way it goes, and steps after a random number of beats.</summary>
     private static SpriteTestEntry CreateGrunt(TextureSet textureSet)
     {
-        var waveParams = GetFirstWaveWith(WaveTable.Grunts);
+        var waveParams = GetFirstWaveWith(ClassicWaveTable.Table.Grunts);
         return SpriteTestEntry.CreateUnsteerable("GRUNT", SpriteTestCycle.CreateFromArcadeFrames(
             Enumerable.Range(1, Grunt.WalkAnimationFrameCount)
                 .Select(arcadeAnimationFrameNumber => textureSet.GruntAnimationFrameTextures[Grunt.GetAnimationFrameIndex(arcadeAnimationFrameNumber)]),
@@ -199,7 +200,7 @@ public static class SpriteTestEntries
 
     private static SpriteTestEntry CreateHulk(TextureSet textureSet)
     {
-        var waveParams = GetFirstWaveWith(WaveTable.Hulks);
+        var waveParams = GetFirstWaveWith(ClassicWaveTable.Table.Hulks);
         return CreateSteerable("HULK", direction => direction, direction => SpriteTestCycle.CreateFromArcadeFrames(
             Hulk.GetFrames(direction).Select(frame => textureSet.HulkAnimationFrameTextures[frame]),
             waveParams.HulkBeatIntervalArcadeFrames)) with
@@ -284,11 +285,11 @@ public static class SpriteTestEntries
     }
 
     /// <summary>Gets the parameters of the first wave whose count in a wave table column is more than 0.</summary>
-    /// <param name="countByWave">A column of <see cref="WaveTable" />, one count per wave.</param>
+    /// <param name="countByWave">A column of <see cref="ClassicWaveTable" />, one count per wave.</param>
     private static WaveParams GetFirstWaveWith(IReadOnlyList<int> countByWave)
     {
         var wave = countByWave.ToList().FindIndex(count => count > 0) + 1;
-        return WaveParams.CreateFromWave(wave, WaveTable.GetParameters(wave));
+        return WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave));
     }
 
     /// <summary>Gets the first wave that shows an electrode shape.</summary>

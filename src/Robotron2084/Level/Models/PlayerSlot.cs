@@ -72,7 +72,7 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     ///             family was not all rescued.
     ///         </item>
     ///         <item>
-    ///             The author expects what makes a chicken to change. For now it is not rescuing the whole family. A wave
+    ///             For now a chicken is a player who did not rescue the whole family. A wave
     ///             always ends with every robot that can die dead, so "killed all the robots" is not part of it.
     ///         </item>
     ///     </list>

@@ -11,13 +11,13 @@ namespace Robotron2084.Level.Models;
 ///             Disassembly: <c>INITIALISE_SETTINGS_AND_OBJECT_COUNTS_FOR_CURRENT_PLAYER_WAVE</c>
 ///             (<c>$2B7C</c>)
 ///         </item>
-///         <item>The values come from the arcade's wave tables (<see cref="WaveTable" />, notes §11).</item>
+///         <item>The values come from the wave table for the game style and game mode (<see cref="Waves.WaveTables" />, notes §11).</item>
 ///         <item>A parameter left out gets a value that a hand-built wave in a test can use.</item>
 ///         <item>Times are counted in fiftieths of a second, and the port turns them into its own ticks where they are used.</item>
 ///     </list>
 /// </remarks>
 /// <param name="WaveNumber">The wave's number, counted from 1.</param>
-/// <param name="GruntCount">How many grunts the wave starts with.</param>
+/// <param name="GruntCount">How many grunts the wave starts with, on the field.</param>
 /// <param name="ElectrodeCount">How many electrodes.</param>
 /// <param name="MommyCount">How many Mommies.</param>
 /// <param name="DaddyCount">How many Daddies.</param>
@@ -56,6 +56,22 @@ namespace Robotron2084.Level.Models;
 ///     Whether Gorf speaks on this wave. Only a <see cref="GameStyle.Extended" /> wave can have it on; a
 ///     <see cref="GameStyle.Classic" /> wave always has it off.
 /// </param>
+/// <param name="Openings">
+///     How many doors open in the playfield's walls each time robots are let in through them (port only, notes §157). Only
+///     the two-player simultaneous game's tables have any (<see cref="Waves.WaveTables" />).
+/// </param>
+/// <param name="GruntReserveCount">
+///     How many grunts the wave holds back, to come in later through the doors (port only, notes §157). A CLASSIC
+///     one-player or two-player alternate wave never holds any back.
+/// </param>
+/// <param name="BrainReserveCount">How many brains the wave holds back for the doors.</param>
+/// <param name="SpheroidReserveCount">How many spheroids the wave holds back for the doors.</param>
+/// <param name="QuarkReserveCount">How many quarks the wave holds back for the doors.</param>
+/// <param name="TankReserveCount">
+///     How many tanks the wave holds back for the doors. The wave tables have none, but a death keeps the ones still held
+///     back.
+/// </param>
+/// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back for the doors.</param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -85,9 +101,16 @@ public sealed record WaveParams(
     int TankCount = 0,
     int BerzerkRobotCount = 0,
     bool EnableBerzerkSpeak = false,
-    bool EnableGorfSpeak = false)
+    bool EnableGorfSpeak = false,
+    int Openings = 0,
+    int GruntReserveCount = 0,
+    int BrainReserveCount = 0,
+    int SpheroidReserveCount = 0,
+    int QuarkReserveCount = 0,
+    int TankReserveCount = 0,
+    int BerzerkRobotReserveCount = 0)
 {
-    /// <summary>Makes the parameters for a wave from the arcade's wave table.</summary>
+    /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
     /// <param name="waveTableRow">The wave table's row for it.</param>
     /// <remarks>
@@ -121,6 +144,15 @@ public sealed record WaveParams(
             waveTableRow.ShellSpeed,
             waveTableRow.QuarkDropDelay,
             waveTableRow.QuarkMaxSpeed,
-            0);
+            0,
+            BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
+            Openings: waveTableRow.Openings,
+            GruntReserveCount: waveTableRow.GruntReserveCount,
+            BrainReserveCount: waveTableRow.BrainReserveCount,
+            SpheroidReserveCount: waveTableRow.SpheroidReserveCount,
+            QuarkReserveCount: waveTableRow.QuarkReserveCount,
+            BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
+            EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
+            EnableGorfSpeak: waveTableRow.GorfSpeak);
     }
 }

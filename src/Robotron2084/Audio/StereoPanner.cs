@@ -7,8 +7,8 @@ namespace Robotron2084.Audio;
 /// <remarks>
 ///     The volumes follow the "constant power" rule: the two volumes, each squared, always add up to 1, so a sound
 ///     sounds as loud wherever it is placed. A sound in the middle is played at about 71% in each speaker.
-///     The volumes are square roots, not <c>Sin</c> and <c>Cos</c>: the author does not allow <c>Sin</c> or
-///     <c>Cos</c> anywhere in the code.
+///     The volumes are square roots, not <c>Sin</c> and <c>Cos</c>: the code has no <c>Sin</c> or <c>Cos</c>
+///     anywhere (NUM-8).
 /// </remarks>
 public sealed class StereoPanner
 {

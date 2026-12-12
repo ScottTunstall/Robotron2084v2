@@ -41,7 +41,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <summary>
     ///     The robot's colour when it is not given one: blue, the arcade's colour byte <c>$C0</c> (0, 0, 240).
     /// </summary>
-    /// <remarks>Not from the arcade: the author's choice.</remarks>
+    /// <remarks>Not from the arcade (notes §138).</remarks>
     public static readonly Color DefaultColour = RobotronColour.CreateFromByte(0xC0);
 
     /// <summary>How long one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> lasts. It is the same as a grunt's.</summary>
@@ -52,7 +52,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     ///     the same, so the robot moves at a steady pace. Two beats are 8 arcade frames.
     /// </summary>
     /// <remarks>
-    ///     Not from the arcade: the author asked for "a constant slow speed" for now. With <see cref="StepArcadePixels" />,
+    ///     Not from the arcade (notes §138): a constant slow speed. With <see cref="StepArcadePixels" />,
     ///     it is about 6 arcade pixels a second, near a grunt's average pace on wave 1.
     /// </remarks>
     internal const int StepIntervalBeats = 2;
@@ -62,15 +62,15 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
 
     /// <summary>How long the robot waits after the look that finds the game live, before its first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.</summary>
     /// <remarks>
-    ///     This number is not from the arcade (FID-4a), because this robot is not in the arcade game. The author chose it
-    ///     to be like the grunt's (<see cref="Grunt" />).
+    ///     This number is not from the arcade (FID-4a), because this robot is not in the arcade game. It is
+    ///     the same as the grunt's (<see cref="Grunt" />).
     /// </remarks>
     private const int FirstBeatNapArcadeFrames = 10;
 
     /// <summary>How long the robot waits between one look at whether the game is live and the next.</summary>
     /// <remarks>
-    ///     This number is not from the arcade (FID-4a), because this robot is not in the arcade game. The author chose it
-    ///     to be like the grunt's (<see cref="Grunt" />).
+    ///     This number is not from the arcade (FID-4a), because this robot is not in the arcade game. It is
+    ///     the same as the grunt's (<see cref="Grunt" />).
     /// </remarks>
     private const int LivePollArcadeFrames = 2;
 
@@ -83,8 +83,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// </summary>
     /// <remarks>
     ///     A robot in the Berzerk arcade game also moves one pixel at a time (the author's Berzerk disassembly,
-    ///     <c>berzerk.asm</c> <c>MOVE_ANIMATE_VECTOR</c>, <c>$27A9</c>). The author: "The berzerk robots cannot move
-    ///     diagonally".
+    ///     <c>berzerk.asm</c> <c>MOVE_ANIMATE_VECTOR</c>, <c>$27A9</c>), and never on a slant.
     /// </remarks>
     private const int StepArcadePixels = 1;
 
@@ -260,7 +259,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <returns>The place of the animation frame in that walk's set.</returns>
     /// <remarks>
     ///     A sideways walk shows the first, then the second. A walk up or down shows the first, second, third, then the
-    ///     second again. This order is the author's (notes §138).
+    ///     second again. This order is the port's own (notes §138).
     /// </remarks>
     internal static int GetWalkFrameIndex(WalkSequence walkSequence, int animationStep)
     {

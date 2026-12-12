@@ -128,8 +128,16 @@ public sealed class FieldEntities
     /// </remarks>
     public bool AreEnemiesGone()
     {
-        IEntityList[] enemyLists = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
-        return enemyLists.All(list => list.AreAllDead());
+        return GetEnemyLists().All(list => list.AreAllDead());
+    }
+
+    /// <summary>
+    ///     Counts the enemies still alive that must be cleared to finish the wave: the same kinds as
+    ///     <see cref="AreEnemiesGone" />, so no hulks or electrodes. One that has begun to die is not counted.
+    /// </summary>
+    public int CountEnemiesAlive()
+    {
+        return GetEnemyLists().Sum(list => list.CountAlive());
     }
 
     /// <summary>Draws the lists that go behind the player's lasers.</summary>
@@ -233,6 +241,12 @@ public sealed class FieldEntities
     {
         foreach (var list in _updateOrder)
             list.UpdateAll(gameTime, playField);
+    }
+
+    /// <summary>Gets the lists of the enemies that must be cleared to finish the wave (<see cref="AreEnemiesGone" />).</summary>
+    private IEntityList[] GetEnemyLists()
+    {
+        return [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
     }
 
     /// <summary>Draws some lists in order.</summary>

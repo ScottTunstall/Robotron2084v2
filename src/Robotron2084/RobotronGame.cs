@@ -339,7 +339,7 @@ public sealed class RobotronGame : Game
 
     /// <summary>
     ///     TEMPORARY: the Caps Lock key switches the player's invincibility on and off, and the window's title says when it is
-    ///     on. It will be removed when the author says so.
+    ///     on.
     /// </summary>
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleTemporaryInvincibilityKey(KeyboardState keyboardState)

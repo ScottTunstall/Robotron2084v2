@@ -9,32 +9,44 @@ namespace Robotron2084.Level;
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
-///         <item>Port only: the arcade's playfield has no doors.</item>
+///         <item>Port only: the arcade's playfield has no doors (notes §151, §157).</item>
 ///         <item>
-///             It slides open, stays open, and slides shut (<see cref="WallDoorTuning" />), counting
-///             <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.
+///             It starts shut. It opens when told (<see cref="Open" />) and announces when it is wide open
+///             (<see cref="IWallDoorEvents" />), and it shuts when told (<see cref="Close" />). It can be opened and shut as
+///             often as it is told; when, and what comes through, is the playfield's business.
 ///         </item>
-///         <item>All the sums are whole numbers.</item>
+///         <item>
+///             It slides open in <see cref="WallDoorTuning.OpenTicks" /> and shut in <see cref="WallDoorTuning.CloseTicks" />
+///             <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>, from wherever it is when told. All the
+///             sums are whole numbers.
+///         </item>
 ///     </list>
 /// </remarks>
 public sealed class WallDoor
 {
-    private const int TotalTicks = WallDoorTuning.OpenTicks + WallDoorTuning.HoldTicks + WallDoorTuning.CloseTicks;
+    /// <summary>How far open the door is at its widest, in the units <see cref="_openness" /> counts in.</summary>
+    private const int WideOpen = WallDoorTuning.OpenTicks * WallDoorTuning.CloseTicks;
 
-    private int _ticksSinceStart;
+    private readonly IWallDoorEvents _doorEvents;
+    private bool _isOpening;
 
-    /// <summary>Makes a door that has just started to open.</summary>
+    /// <summary>How far open the door is: 0 when shut, <see cref="WideOpen" /> when wide open.</summary>
+    private int _openness;
+
+    /// <summary>Makes a door that is shut.</summary>
     /// <param name="side">Which wall the door is in.</param>
     /// <param name="centre">
     ///     Where the middle of the opening is along the wall, in port pixels: across from the left edge of the screen for
     ///     the top and bottom walls, down from the top for the walls at the sides.
     /// </param>
     /// <param name="gapLength">How long the opening is along the wall, in port pixels.</param>
-    public WallDoor(WallDoorSide side, int centre, int gapLength)
+    /// <param name="doorEvents">Where the door announces that it has opened.</param>
+    public WallDoor(WallDoorSide side, int centre, int gapLength, IWallDoorEvents doorEvents)
     {
         Side = side;
         Centre = centre;
         GapLength = gapLength;
+        _doorEvents = doorEvents;
     }
 
     /// <summary>Where the middle of the opening is along the wall, in port pixels.</summary>
@@ -46,23 +58,39 @@ public sealed class WallDoor
     /// <summary>Which wall the door is in.</summary>
     public WallDoorSide Side { get; }
 
-    /// <summary>Where the opening ends along the wall, in port pixels.</summary>
-    public int GetEnd()
+    /// <summary>Moves the door on by one tick. On the tick it comes wide open, it announces that it has opened.</summary>
+    public void Tick()
     {
-        return GetStart() + GapLength;
+        if (!_isOpening)
+        {
+            _openness = Math.Max(0, _openness - WallDoorTuning.OpenTicks);
+            return;
+        }
+
+        if (_openness == WideOpen)
+            return;
+
+        _openness = Math.Min(WideOpen, _openness + WallDoorTuning.CloseTicks);
+        if (_openness == WideOpen)
+            _doorEvents.RaiseDoorOpened(this);
+    }
+
+    /// <summary>Starts the door sliding open, from wherever it is.</summary>
+    public void Open()
+    {
+        _isOpening = true;
+    }
+
+    /// <summary>Starts the door sliding shut, from wherever it is.</summary>
+    public void Close()
+    {
+        _isOpening = false;
     }
 
     /// <summary>Gets how long the opening is now, in port pixels: 0 when the door is shut, the whole gap when it is wide open.</summary>
     public int GetOpenLength()
     {
-        if (_ticksSinceStart < WallDoorTuning.OpenTicks)
-            return GapLength * _ticksSinceStart / WallDoorTuning.OpenTicks;
-
-        if (_ticksSinceStart < WallDoorTuning.OpenTicks + WallDoorTuning.HoldTicks)
-            return GapLength;
-
-        var ticksLeft = Math.Max(0, TotalTicks - _ticksSinceStart);
-        return GapLength * ticksLeft / WallDoorTuning.CloseTicks;
+        return GapLength * _openness / WideOpen;
     }
 
     /// <summary>Where the opening starts along the wall, in port pixels.</summary>
@@ -71,22 +99,21 @@ public sealed class WallDoor
         return Centre - (GapLength / 2);
     }
 
-    /// <summary>Gets whether the door has slid shut again, and is no longer needed.</summary>
-    public bool IsFinished()
+    /// <summary>Where the opening ends along the wall, in port pixels.</summary>
+    public int GetEnd()
     {
-        return _ticksSinceStart >= TotalTicks;
+        return GetStart() + GapLength;
     }
 
-    /// <summary>Gets whether the door is wide open: the panels are all the way apart.</summary>
+    /// <summary>Says whether the door is shut and staying shut: the panels have met in the middle, and it has not been told to open.</summary>
+    public bool IsShut()
+    {
+        return _openness == 0 && !_isOpening;
+    }
+
+    /// <summary>Says whether the door is wide open: the panels are all the way apart.</summary>
     public bool IsWideOpen()
     {
-        return _ticksSinceStart >= WallDoorTuning.OpenTicks &&
-               _ticksSinceStart < WallDoorTuning.OpenTicks + WallDoorTuning.HoldTicks;
-    }
-
-    /// <summary>Moves the door on by one tick.</summary>
-    public void Tick()
-    {
-        _ticksSinceStart++;
+        return _openness == WideOpen;
     }
 }

@@ -105,7 +105,7 @@ public sealed class TextureFactory
     }
 
     // ---- ROM laser sprites (player laser sprites; R5 $35BE-$35DC = old source
-    //      RRG23 LLPC/ULPC/DLLPC/ULLPC, author ROM-verified 2026-09-13) ----
+    //      RRG23 LLPC/ULPC/DLLPC/ULLPC, checked against the ROM) ----
     // 4 bits per pixel, high nibble = left pixel. Authored at arcade-pixel
     // dimensions (1 arcade pixel = 1 texture pixel); BlitterDraw.DrawSprite scales
     // them by PortPixelsPerArcadePixel at draw time.

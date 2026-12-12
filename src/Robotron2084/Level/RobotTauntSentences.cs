@@ -17,7 +17,7 @@ namespace Robotron2084.Level;
 ///             Each list holds every whole sentence once, so a sentence picked from a list at random is as likely as any
 ///             other in it.
 ///         </item>
-///         <item>The sentences are the author's. The Berzerk game had some of them, but not these lists.</item>
+///         <item>The sentences are the port's own. The Berzerk game had some of them, but not these lists.</item>
 ///     </list>
 /// </remarks>
 public static class RobotTauntSentences

@@ -59,11 +59,14 @@ namespace Robotron2084.Level;
 ///         is the entity's own business, and is described on the entity (CMT-16).
 ///     </para>
 /// </remarks>
-public sealed class PlayField : IRobotFreeze
+public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 {
     private readonly CollisionResponder _collisionResponder;
 
     /// <summary>How many family members were on the field when it was set up.</summary>
+    /// <summary>What comes through a door in the wall once it has opened (notes §157).</summary>
+    private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
+
     private readonly int _familyMembersAtStart;
 
     private readonly List<GorfReturn> _gorfReturns = [];
@@ -77,6 +80,12 @@ public sealed class PlayField : IRobotFreeze
 
     /// <summary>True when a fizzled shell stays on the wave's shell count, as in the arcade.</summary>
     private readonly bool _tankShellBugEnabled;
+
+    /// <summary>The doors in the walls (notes §157).</summary>
+    private readonly WallDoors _wallDoors;
+
+    /// <summary>When the robots held back are let in through the doors, and through which walls (notes §157).</summary>
+    private readonly DoorwayReleaseSchedule _doorwayReleaseSchedule;
 
     private readonly WaveMaterialisation _waveMaterialisation;
     private readonly WaveStartSequence _waveStartSequence;
@@ -154,11 +163,14 @@ public sealed class PlayField : IRobotFreeze
         _waveMaterialisation = new WaveMaterialisation(random, waveParams.BrainCount > 0);
         GamePalette = gamePalette;
         _midWaveSpawner = new MidWaveSpawner(this, FieldEntities, random);
+        _doorwaySpawnStrategy = new ReserveDoorwaySpawnStrategy(this, waveParams, random, this);
         _collisionResponder = new CollisionResponder(this);
         PlayfieldWall = new PlayfieldWall(innerBounds, wallColourCycle);
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
+        _wallDoors = new WallDoors(innerBounds, random, this);
+        _doorwayReleaseSchedule = new DoorwayReleaseSchedule(innerBounds, random, waveParams.Openings);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, FieldEntities, new SpawnPlacement(random, innerBounds), random,
@@ -317,7 +329,7 @@ public sealed class PlayField : IRobotFreeze
     public void DrawWall(SpriteBatch spriteBatch)
     {
         PlayfieldWall.Draw(spriteBatch, TextureSet.WallPixelTexture,
-            GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)));
+            GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)), _wallDoors.Doors);
     }
 
     /// <summary>Lists every player's lasers that are in flight.</summary>
@@ -393,7 +405,8 @@ public sealed class PlayField : IRobotFreeze
     ///         counts it: a thing that has begun to die is already off the count, and a family member in a brain's hold
     ///         has already gone. Enforcers do not carry over; they turn back into spheroids. The speed floor goes back to
     ///         the wave's own, and the grunts keep the speed limit they had reached, raised to that floor if it is lower
-    ///         (notes §134).
+    ///         (notes §134). The robots still waiting to come through the doors, even those a door had taken, are held back
+    ///         again (notes §157).
     ///     </para>
     /// </remarks>
     public WaveParams GetWaveParamsForNextLife()
@@ -413,6 +426,12 @@ public sealed class PlayField : IRobotFreeze
             SpheroidCount = FieldEntities.Spheroids.CountForNextLife(FieldEntities.Enforcers.CountAlive(), WaveParams.SpheroidCount),
             QuarkCount = FieldEntities.Quarks.CountAlive(),
             TankCount = FieldEntities.Tanks.CountAlive(),
+            GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Grunt),
+            BrainReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Brain),
+            SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Spheroid),
+            QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Quark),
+            TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Tank),
+            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.BerzerkRobot),
             GruntMoveDelay = Math.Max(gruntMoveInterval, WaveParams.GruntSpeedFloor)
         };
     }
@@ -453,12 +472,13 @@ public sealed class PlayField : IRobotFreeze
 
     /// <summary>
     ///     Says whether the wave is won: every enemy that can be killed is gone. Hulks and electrodes do not count. A wave
-    ///     with doors in its walls is not won until they have let all their grunts in and shut.
+    ///     with doors in its walls is not won until every robot it held back has come in and every door has shut (notes §157).
     /// </summary>
     public bool IsWaveCleared()
     {
         var isNoGorfToReturn = _gorfReturns.Count == 0;
-        return FieldEntities.AreEnemiesGone() && isNoGorfToReturn;
+        var areDoorsDone = _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.Count == 0;
+        return FieldEntities.AreEnemiesGone() && isNoGorfToReturn && areDoorsDone;
     }
 
     /// <summary>Kills player 1.</summary>
@@ -505,13 +525,6 @@ public sealed class PlayField : IRobotFreeze
     public void SpawnCruiseMissile(IntVector2 origin)
     {
         _midWaveSpawner.SpawnCruiseMissile(origin);
-    }
-
-    /// <summary>A grunt comes through a door in the wall (port only, notes §151).</summary>
-    /// <param name="position">Where the grunt's top-left corner is.</param>
-    public void SpawnDoorwayGrunt(IntVector2 position)
-    {
-        _midWaveSpawner.SpawnDoorwayGrunt(position);
     }
 
     /// <summary>A spheroid drops an enforcer.</summary>
@@ -592,7 +605,12 @@ public sealed class PlayField : IRobotFreeze
 
         PlayfieldWall.Update(gameTime);
         if (!RobotsFrozen())
+        {
             LetGorfsReturn();
+            _wallDoors.Update();
+            _doorwaySpawnStrategy.Update();
+            ReleaseHeldBackRobotsWhenDue();
+        }
 
         foreach (var playerState in _playerStates)
         {
@@ -1063,6 +1081,25 @@ public sealed class PlayField : IRobotFreeze
     }
 
     /// <summary>
+    ///     Opens doors in the walls the schedule picks, when it says the robots held back are due to come in (notes §157).
+    ///     Each door, once open, lets a batch of them through.
+    /// </summary>
+    private void ReleaseHeldBackRobotsWhenDue()
+    {
+        if (!_doorwayReleaseSchedule.IsReleaseDue(FieldEntities.CountEnemiesAlive(), _doorwaySpawnStrategy.CountRobotsWaiting(), _wallDoors.Doors.Count))
+            return;
+
+        var sides = _doorwayReleaseSchedule.GetSidesToOpen(_players);
+        if (sides.Count == 0)
+            return;
+
+        foreach (var side in sides)
+            _wallDoors.Open(side);
+
+        _doorwayReleaseSchedule.RecordRelease();
+    }
+
+    /// <summary>
     ///     Plays the sounds that things make just by moving: a bounce for each tank shell that bounced, and one step for
     ///     all the grunts together if any of them moved.
     /// </summary>
@@ -1185,5 +1222,19 @@ public sealed class PlayField : IRobotFreeze
     {
         foreach (var robot in GetRobotsInAppearOrder().OfType<IWaveStartRobot>())
             robot.BeginPlay(this);
+    }
+
+    /// <summary>A door in the wall has opened: the doorway spawn strategy decides what comes through it (notes §157).</summary>
+    /// <param name="door">The door.</param>
+    void IWallDoorEvents.RaiseDoorOpened(WallDoor door)
+    {
+        _doorwaySpawnStrategy.Admit(door);
+    }
+
+    /// <summary>Everything that was coming through a door has come through: the wall is told to shut it (notes §157).</summary>
+    /// <param name="door">The door.</param>
+    void IDoorwayEvents.RaiseDoorwayFinished(WallDoor door)
+    {
+        _wallDoors.Close(door.Side);
     }
 }

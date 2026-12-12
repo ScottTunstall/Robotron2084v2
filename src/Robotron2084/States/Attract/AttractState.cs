@@ -119,7 +119,7 @@ public sealed class AttractState : IGameState, IAttractState
         var slot = _gameSession.GetCurrent();
         // The demo is the same game, so a death keeps the survivors here too (notes §134). It is the arcade's demo, so it
         // plays the arcade's waves whatever the game style.
-        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveParamsGenerator.Generate(slot.Wave, GameStyle.Classic),
+        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveParamsGenerator.Generate(slot.Wave, GameStyle.Classic, GameMode.OnePlayer),
             slot.GetSpareLives());
         WallColourCycle wallColourCycle = new();
         return new PlayField(_textureSet, waveParams, _demoPlayerInputSource, PlayfieldLayout.GetInnerBounds(), wallColourCycle, _random,

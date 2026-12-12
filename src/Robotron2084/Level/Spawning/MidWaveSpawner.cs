@@ -44,30 +44,6 @@ internal sealed class MidWaveSpawner
         _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
     }
 
-    /// <summary>A grunt comes through a door in the wall: it appears just inside the wall, in the opening.</summary>
-    /// <param name="position">Where the grunt's top-left corner is.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Port only: the arcade has no doors (notes §151).</item>
-    ///         <item>The grunt is kept inside the playfield.</item>
-    ///         <item>The wave's limit on grunts does not hold it back, since the wave's flag asked for it.</item>
-    ///         <item>
-    ///             It starts at its slowest: the longest wait between steps the wave gives its grunts at the start
-    ///             (<see cref="WaveParams.GruntMoveDelay" />), whatever the grunts already on the field have since been
-    ///             speeded up to.
-    ///         </item>
-    ///     </list>
-    /// </remarks>
-    public void SpawnDoorwayGrunt(IntVector2 position)
-    {
-        var bounds = _playField.GetPlayfieldBounds();
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height);
-        var x = Math.Clamp(position.X, bounds.X, bounds.Right - width);
-        var y = Math.Clamp(position.Y, bounds.Y, bounds.Bottom - height);
-        _fieldEntities.Grunts.Add(new Grunt(_playField.EntityParams, new IntVector2(x, y), _playField.WaveParams.GruntMoveDelay));
-    }
-
     /// <summary>A spheroid drops an enforcer.</summary>
     /// <param name="position">Where the enforcer grows.</param>
     /// <remarks>Original source: <c>RRC11.ASM</c>, which asks for <c>ENDSND</c>.</remarks>

@@ -775,8 +775,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="step">The step to take (see <see cref="GetStepTowardTarget" />).</param>
     /// <remarks>
     ///     The ROM undoes both steps if either would leave the playfield, which pins a brain against a wall for good.
-    ///     This game checks each step by itself on purpose, so a brain against a wall slides along it. That is the
-    ///     author's choice.
+    ///     This game checks each step by itself on purpose, so a brain against a wall slides along it: a deliberate
+    ///     departure (notes §132).
     /// </remarks>
     private void TakeStep(PlayField playField, IntVector2 step)
     {

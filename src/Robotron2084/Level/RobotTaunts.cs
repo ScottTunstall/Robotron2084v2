@@ -44,8 +44,8 @@ namespace Robotron2084.Level;
 public sealed class RobotTaunts
 {
     /// <summary>
-    ///     How rarely a chicken is called a chicken: one taunt in this many, on average. Port only: the author asked for a
-    ///     chicken to be called one regularly.
+    ///     How rarely a chicken is called a chicken: one taunt in this many, on average. Port only: a chicken is called one
+    ///     regularly.
     /// </summary>
     public const int ChickenCallRandomRange = 2;
 

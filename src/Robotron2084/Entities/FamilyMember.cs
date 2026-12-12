@@ -365,7 +365,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable
     ///     </para>
     ///     <para>
     ///         TODO: a player who is close to a family member that the other player rescued should be marked "DENIED" (denied
-    ///         the points). Not built yet; the user wants to add it later, so remind them each session until it is done.
+    ///         the points). Not built yet.
     ///     </para>
     /// </remarks>
     internal PlayerRescuedFamilyMemberResult? GetRescue(PlayerList players)

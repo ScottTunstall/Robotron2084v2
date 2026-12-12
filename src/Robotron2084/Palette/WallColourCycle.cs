@@ -9,7 +9,7 @@ namespace Robotron2084.Palette;
 /// </summary>
 /// <remarks>
 ///     The colours go from light to bright but never fully dark, so the list never includes black. The caller can give
-///     the list (spec: "the colours in the colour cycling should be definable"), and by default it is the wall colours in
+///     the list, and by default it is the wall colours in
 ///     <see cref="WavePaletteTables" />.
 /// </remarks>
 public sealed class WallColourCycle

@@ -15,6 +15,15 @@ namespace Robotron2084.Level.Models;
 /// <param name="BrainCount">How many brains the wave starts with.</param>
 /// <param name="SpheroidCount">How many spheroids the wave starts with.</param>
 /// <param name="QuarkCount">How many quarks the wave starts with.</param>
+/// <param name="BerzerkRobotCount">How many of the author's own Berzerk robots the wave starts with (port only).</param>
+/// <param name="GruntReserveCount">How many grunts the wave holds back to come in through the doors (port only, notes §157).</param>
+/// <param name="BrainReserveCount">How many brains the wave holds back to come in through the doors (port only).</param>
+/// <param name="SpheroidReserveCount">How many spheroids the wave holds back to come in through the doors (port only).</param>
+/// <param name="QuarkReserveCount">How many quarks the wave holds back to come in through the doors (port only).</param>
+/// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back to come in through the doors (port only).</param>
+/// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
+/// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
+/// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
 /// <param name="MaxDropsX2">
 ///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops
 ///     half of it, rounded up.
@@ -50,6 +59,15 @@ public sealed record WaveTableRow(
     int BrainCount,
     int SpheroidCount,
     int QuarkCount,
+    int BerzerkRobotCount,
+    int GruntReserveCount,
+    int BrainReserveCount,
+    int SpheroidReserveCount,
+    int QuarkReserveCount,
+    int BerzerkRobotReserveCount,
+    int Openings,
+    bool BerzerkSpeak,
+    bool GorfSpeak,
     int MaxDropsX2,
     int GruntMoveDelay,
     int GruntSpeedFloor,

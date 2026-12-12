@@ -103,6 +103,13 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
         return _items.Where(entity => entity.IsAlive()).MinBy(entity => entity.Position.GetManhattanDistance(from));
     }
 
+    /// <summary>Says whether a living entity touches a box.</summary>
+    /// <param name="bounds">The box to test, in port pixels.</param>
+    public bool HasAliveTouching(Rectangle bounds)
+    {
+        return _items.Any(entity => entity.IsAlive() && entity.GetBounds().Intersects(bounds));
+    }
+
     /// <summary>Lists the entities that are alive, in list order.</summary>
     public IReadOnlyList<T> GetAlive()
     {

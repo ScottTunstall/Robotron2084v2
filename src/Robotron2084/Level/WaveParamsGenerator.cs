@@ -1,4 +1,5 @@
 using Robotron2084.Level.Models;
+using Robotron2084.Level.Waves;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Level;
@@ -16,19 +17,16 @@ namespace Robotron2084.Level;
 ///         </item>
 ///     </list>
 ///     <para>
-///         By default it uses the arcade's own wave tables (
-///         <see
-///             cref="WaveTable" />
-///         , notes §11), where the waves after the fortieth repeat the second half of the
-///         table. If a <c>CustomWaveTable.csv</c> file is found, either at a path it is given or in the game's
-///         <c>Content</c> folder, its rows are used instead and start again from the top after the last row.
-///         A missing or damaged file is ignored. Port only: the arcade has no custom table, so a custom table
-///         silently replaces the CLASSIC waves.
+///         Each game style and game mode has its own wave table (<see cref="WaveTables" />, notes §11, §157), where the
+///         waves after the fortieth repeat the second half of the table. If a <c>CustomWaveTable.csv</c> file is found,
+///         either at a path it is given or in the game's <c>Content</c> folder, its rows are used instead of the one-player
+///         CLASSIC table and start again from the top after the last row. A missing or damaged file is ignored. Port only:
+///         the arcade has no custom table, so a custom table silently replaces the CLASSIC waves.
 ///     </para>
 /// </remarks>
 public sealed class WaveParamsGenerator
 {
-    /// <summary>The rows of the table that replaces the arcade's wave tables, or null to use the arcade's.</summary>
+    /// <summary>The rows of the table that replaces the one-player CLASSIC wave table, or null to use that table.</summary>
     private readonly CustomWaveTableRow[]? _customWaveTable;
 
     /// <summary>Makes a generator that looks for a <c>CustomWaveTable.csv</c> in the game's <c>Content</c> folder.</summary>
@@ -37,7 +35,7 @@ public sealed class WaveParamsGenerator
     {
     }
 
-    /// <summary>Makes a generator that looks for a table that replaces the arcade's wave tables.</summary>
+    /// <summary>Makes a generator that looks for a table that replaces the one-player CLASSIC wave table.</summary>
     /// <param name="customWaveTablePath">
     ///     The path of a CSV file whose header reads Wave, GruntCount, HulkCount, SpheroidCount,
     ///     QuarkCount, ElectrodeCount, MaxEnforcersPerSpheroid, MaxTanksPerQuark. When it is null, the game's <c>Content</c>
@@ -48,36 +46,43 @@ public sealed class WaveParamsGenerator
         _customWaveTable = LoadTable(customWaveTablePath);
     }
 
-    /// <summary>Works out what a wave contains, in a game style.</summary>
+    /// <summary>Works out what a wave contains, from the wave table for its game style and game mode (<see cref="WaveTables" />).</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
-    /// <param name="gameStyle">
-    ///     The game style. A <see cref="GameStyle.Classic" /> wave is the arcade's wave, with every
-    ///     <see cref="GameStyle.Extended" /> setting off. An <see cref="GameStyle.Extended" /> wave is the same wave with the
-    ///     author's own settings worked out on top (see <see cref="CreateExtended" />).
-    /// </param>
+    /// <param name="gameStyle">The game style.</param>
+    /// <param name="gameMode">The game mode.</param>
     /// <returns>The wave's parameters.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameStyle" /> is not a game style.</exception>
-    public WaveParams Generate(int waveNumber, GameStyle gameStyle)
+    public WaveParams Generate(int waveNumber, GameStyle gameStyle, GameMode gameMode)
     {
-        var classicWaveParams = GenerateClassic(waveNumber);
-        return gameStyle switch
-        {
-            GameStyle.Classic => classicWaveParams,
-            GameStyle.Extended => CreateExtended(classicWaveParams),
-            _ => throw new ArgumentOutOfRangeException(nameof(gameStyle), gameStyle, "Not a game style.")
-        };
+        return GetTableRow(WaveTables.Get(gameStyle, gameMode), waveNumber);
     }
 
-    /// <summary>Makes the <see cref="GameStyle.Extended" /> wave from the arcade's wave.</summary>
-    /// <param name="classicWaveParams">The arcade's wave, which is left as it is.</param>
-    /// <returns>
-    ///     The same wave, with the Berzerk robot's speech on when the wave has grunts and neither brains nor quarks (a
-    ///     brain wave or a tank wave), and Gorf's speech off.
-    /// </returns>
-    private static WaveParams CreateExtended(WaveParams classicWaveParams)
+    /// <summary>Gets a wave from a table: its row, or the replacement table's row when the table is the one-player CLASSIC one.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="waveNumber">The wave number, starting at 1.</param>
+    private WaveParams GetTableRow(WaveTable table, int waveNumber)
     {
-        var isBerzerkSpeakWave = classicWaveParams is { GruntCount: > 0, BrainCount: 0, QuarkCount: 0 };
-        return classicWaveParams with { EnableBerzerkSpeak = isBerzerkSpeakWave, EnableGorfSpeak = false };
+        if (_customWaveTable is { Length: > 0 } customTable && ReferenceEquals(table, ClassicWaveTable.Table))
+            return CreateFromCustomRow(customTable[(waveNumber - 1) % customTable.Length], waveNumber);
+
+        return WaveParams.CreateFromWave(waveNumber, table.GetParameters(waveNumber));
+    }
+
+    /// <summary>Makes a wave from a row of the replacement table.</summary>
+    /// <param name="customWaveTableRow">The row.</param>
+    /// <param name="waveNumber">The wave number, starting at 1.</param>
+    private static WaveParams CreateFromCustomRow(CustomWaveTableRow customWaveTableRow, int waveNumber)
+    {
+        return new WaveParams(
+            waveNumber,
+            customWaveTableRow.GruntCount,
+            HulkCount: customWaveTableRow.HulkCount,
+            SpheroidCount: customWaveTableRow.SpheroidCount,
+            QuarkCount: customWaveTableRow.QuarkCount,
+            ElectrodeCount: customWaveTableRow.ElectrodeCount,
+            MaxEnforcersPerSpheroid: customWaveTableRow.MaxEnforcersPerSpheroid,
+            MaxTanksPerQuark: customWaveTableRow.MaxTanksPerQuark,
+            EnemySpeedBonus: Math.Min(waveNumber - 1, SpawnTuning.EnemySpeedBonusMaxPerWave));
     }
 
     /// <summary>Reads the replacement table.</summary>
@@ -148,28 +153,5 @@ public sealed class WaveParamsGenerator
         var areCountsValid = counts.Take(CountsBeforeTheDropLimits).All(count => count >= 0);
         var areDropLimitsValid = counts.Skip(CountsBeforeTheDropLimits).All(limit => limit >= 1);
         return areCountsValid && areDropLimitsValid;
-    }
-
-    /// <summary>Works out what a wave contains in the arcade's game.</summary>
-    /// <param name="waveNumber">The wave number, starting at 1.</param>
-    /// <returns>The arcade's wave, or the replacement table's row for it.</returns>
-    private WaveParams GenerateClassic(int waveNumber)
-    {
-        if (_customWaveTable is { Length: > 0 } table)
-        {
-            var customWaveTableRow = table[(waveNumber - 1) % table.Length];
-            return new WaveParams(
-                waveNumber,
-                customWaveTableRow.GruntCount,
-                HulkCount: customWaveTableRow.HulkCount,
-                SpheroidCount: customWaveTableRow.SpheroidCount,
-                QuarkCount: customWaveTableRow.QuarkCount,
-                ElectrodeCount: customWaveTableRow.ElectrodeCount,
-                MaxEnforcersPerSpheroid: customWaveTableRow.MaxEnforcersPerSpheroid,
-                MaxTanksPerQuark: customWaveTableRow.MaxTanksPerQuark,
-                EnemySpeedBonus: Math.Min(waveNumber - 1, SpawnTuning.EnemySpeedBonusMaxPerWave));
-        }
-
-        return WaveParams.CreateFromWave(waveNumber, WaveTable.GetParameters(waveNumber));
     }
 }

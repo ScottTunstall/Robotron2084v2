@@ -37,7 +37,7 @@ public static class SparkTuning
     /// <summary>The most sparks that may be on the screen at once, in CLASSIC and in EXTENDED.</summary>
     /// <remarks>
     ///     The arcade's limit is 20: <c>RRC11.ASM</c> <c>ENFSHT</c>, disassembly <c>CREATE_SPARK</c> (<c>$1404</c>),
-    ///     <c>CMPA #$14</c> at <c>$1412</c>. The author lowered it to 10 because the game was too hard, in both game styles.
+    ///     <c>CMPA #$14</c> at <c>$1412</c>. The port's limit is 10 in both game styles, a deliberate departure (notes §156).
     /// </remarks>
     public const int MaxActiveSparks = 10;
 

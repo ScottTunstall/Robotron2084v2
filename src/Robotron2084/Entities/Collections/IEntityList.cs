@@ -18,6 +18,10 @@ public interface IEntityList
     /// <returns>True when none is alive or still dying.</returns>
     bool AreAllDead();
 
+    /// <summary>Counts the entities in the list that are still alive.</summary>
+    /// <returns>How many are alive. One that has begun to die is not counted.</returns>
+    int CountAlive();
+
     /// <summary>Lists the entities that are alive and match a test, in list order.</summary>
     /// <param name="isMatch">The test, such as touching a player.</param>
     IReadOnlyList<IEntity> GetAlive(Func<IEntity, bool> isMatch);

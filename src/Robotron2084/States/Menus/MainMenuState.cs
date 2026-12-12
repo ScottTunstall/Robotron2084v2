@@ -68,7 +68,7 @@ public sealed class MainMenuState : IClosableGameState
     private const int LineStep = 26;
 
     /// <summary>How long the page waits with no key or button pressed before the Berzerk robot speaks, in seconds, in EXTENDED.</summary>
-    /// <remarks>Port only: the author's choice.</remarks>
+    /// <remarks>Port only.</remarks>
     private const int NoCoinsIdleSeconds = 10;
 
     private const string SelectLine = "UP DOWN - SELECT   LEFT RIGHT - CHANGE";
@@ -79,7 +79,7 @@ public sealed class MainMenuState : IClosableGameState
     ///     The sound board's number for the sound played whenever an option on the page is selected: ED12 (see
     ///     <see cref="BoardSounds" />).
     /// </summary>
-    /// <remarks>Port only: the author's choice.</remarks>
+    /// <remarks>Port only.</remarks>
     private const int SelectSoundNumber = 0x0C;
 
     /// <summary>How dark the box behind the words is: 0 lets all of the picture show through, 1 hides it.</summary>
@@ -126,7 +126,7 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>The words the Berzerk robot says when the page is left alone: "NO COINS DETECTED IN POCKET".</summary>
     /// <remarks>
     ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c> <c>COINS_DETECTED_IN_POCKET</c>
-    ///     (<c>$1AD6</c>), which has no NO at the start; the author asked for it.
+    ///     (<c>$1AD6</c>), which has no NO at the start; the NO is the port's own.
     /// </remarks>
     private static readonly BerzerkWord[] NoCoinsSpeech =
         [BerzerkWord.No, BerzerkWord.Coins, BerzerkWord.Detected, BerzerkWord.In, BerzerkWord.Pocket];
