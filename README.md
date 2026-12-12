@@ -5,25 +5,24 @@
 ## About this project
 
 Next to GORF, Robotron: 2084 is my favourite arcade game of all time.
-I reverse engineered Robotron: 2084 back in 2014. Or most of it anyway. That work
-gave me a detailed understanding of how the game runs internally. 
 
-**I know secrets.**
+Thanks to the advent of AI coding, I thought I'd create something I always dreamt of: my own version. 
 
-Anyhow, thanks to the advent of AI coding, I thought I'd create something I always dreamt of: my own version. 
+I wanted to extend the original game but add new gameplay elements and surprises. 
+
+**I have an advantage most other developers don't** - I know how the original game works internally, at a very low level. I reverse engineered the Robotron: 2084 Blue Label Arcade ROM back in 2014.
+
+**I know secrets**. 
 
 I hope you enjoy.
 
 Oh yes: in case you think this is AI slop, you might want to check my [coding standards](docs/coding-standards.md) and my [code review documents](docs/code-review/). I keep hands on in the code and review it myself. I **aggressively refactor** the code I deem unacceptable.
-
-Anybody who knows me IRL knows I don't tolerate substandard code. So worry not.
 
 
 ## Quick start
 
 1. If you haven't already, install the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 2. Open the solution with VS Code or Visual Studio 2026, then run.  **I will be creating an installer for this game soon, when I feel its ready to release.**
-
 3. On the [main menu](docs/main-menu.md), press `F1` or `Enter` to start a one player game, or `F2` for two players taking turns. F3 for simultaneous two player mode doesn't work yet.
 4. Play:
    - `WASD` moves.
