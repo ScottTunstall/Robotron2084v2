@@ -169,7 +169,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
         AddPlayerStates(playerStart, new PlayerStateParams(playerInputSource, livesCounter, scoreBoard), secondPlayer, playerInvincibleForTesting);
-        _wallDoors = new WallDoors(innerBounds, random, this);
+        _wallDoors = new WallDoors(innerBounds, this);
         _doorwayReleaseSchedule = new DoorwayReleaseSchedule(innerBounds, random, waveParams.Openings);
 
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).

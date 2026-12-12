@@ -10,8 +10,8 @@ namespace Robotron2084.Level;
 ///     <list type="bullet">
 ///         <item>Port only: the arcade's playfield has no doors (notes §151, §157).</item>
 ///         <item>
-///             A wall's door is put at a random place along it, out of the corners
-///             (<see cref="WallDoorTuning.CornerMarginArcadePixels" />), the first time the wall is opened, and stays there.
+///             A wall's door is put dead centre of its wall: an east or west door at the middle of the playfield's height, a
+///             north or south door at the middle of its width.
 ///         </item>
 ///         <item>
 ///             It decides nothing: the playfield says when a wall opens and when it shuts, as often as it likes. Each door
@@ -24,16 +24,13 @@ public sealed class WallDoors
     private readonly IWallDoorEvents _doorEvents;
     private readonly Dictionary<WallDoorSide, WallDoor> _doors = new();
     private readonly Rectangle _playfieldBounds;
-    private readonly Random _random;
 
     /// <summary>Makes the walls' doors, all shut.</summary>
     /// <param name="playfieldBounds">The play area inside the wall, in port pixels.</param>
-    /// <param name="random">Where the random numbers come from. They pick where along its wall each door goes.</param>
     /// <param name="doorEvents">Where each door announces that it has opened.</param>
-    public WallDoors(Rectangle playfieldBounds, Random random, IWallDoorEvents doorEvents)
+    public WallDoors(Rectangle playfieldBounds, IWallDoorEvents doorEvents)
     {
         _playfieldBounds = playfieldBounds;
-        _random = random;
         _doorEvents = doorEvents;
     }
 
@@ -54,7 +51,7 @@ public sealed class WallDoors
         if (!_doors.TryGetValue(side, out var door))
         {
             var gapLength = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.GapArcadePixels);
-            door = new WallDoor(side, GetRandomCentre(side, gapLength), gapLength, _doorEvents);
+            door = new WallDoor(side, GetCentre(side), gapLength, _doorEvents);
             _doors.Add(side, door);
         }
 
@@ -69,23 +66,13 @@ public sealed class WallDoors
             door.Close();
     }
 
-    /// <summary>Gets a random place for the middle of an opening along a wall, keeping the whole opening out of the corners.</summary>
+    /// <summary>Gets the middle of a wall, where its door's opening is centred.</summary>
     /// <param name="side">The wall.</param>
-    /// <param name="gapLength">How long the opening is, in port pixels.</param>
-    private int GetRandomCentre(WallDoorSide side, int gapLength)
+    private int GetCentre(WallDoorSide side)
     {
-        var margin = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.CornerMarginArcadePixels);
-        var isInTopOrBottomWall = side is WallDoorSide.North or WallDoorSide.South;
-        var wallStart = _playfieldBounds.Y;
-        var wallLength = _playfieldBounds.Height;
-        if (isInTopOrBottomWall)
-        {
-            wallStart = _playfieldBounds.X;
-            wallLength = _playfieldBounds.Width;
-        }
+        if (side is WallDoorSide.North or WallDoorSide.South)
+            return _playfieldBounds.Center.X;
 
-        var firstCentre = wallStart + margin + (gapLength / 2);
-        var centreRange = wallLength - (2 * margin) - gapLength + 1;
-        return firstCentre + _random.Next(centreRange);
+        return _playfieldBounds.Center.Y;
     }
 }
