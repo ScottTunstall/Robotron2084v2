@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Robotron2084.Audio.Synthesis.Models;
 
 using static Robotron2084.Audio.Synthesis.InstructionCycles;
@@ -117,6 +118,10 @@ internal sealed class SingSound
     private static readonly byte[] PerkDollars = [0x48, 0x03, 0x01, 0x0C, 0xFF, 0x00];
     private static readonly byte[] SirenHigh = [0x50, 0x03, 0x01, 0x20, 0xFF, 0x00];
     private static readonly byte[] SirenLow = [0x20, 0x03, 0xFF, 0x50, 0xFF, 0x00];
+
+    /// <summary>The siren's two settings, low then high, which each round of the siren plays in turn.</summary>
+    private static readonly ImmutableArray<byte[]> SirenSettingsInTurn = [SirenLow, SirenHigh];
+
     private static readonly byte[] Squirt = [0x50, 0xFF, 0x00, 0x00, 0x60, 0x80];
 
     private readonly BoardMemory _boardMemory;
@@ -259,7 +264,7 @@ internal sealed class SingSound
         _loudness = FullLoudness;
         for (var round = 0; round < SirenRounds; round++)
         {
-            foreach (var singSettings in new[] { SirenLow, SirenHigh })
+            foreach (var singSettings in SirenSettingsInTurn)
             {
                 _boardOutput.Wait(WordImmediate + CallShort + CallExtended);
                 Move(singSettings);
