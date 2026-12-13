@@ -38,7 +38,7 @@ public sealed class SpheroidEscapeTests
         for (var seed = 1; seed <= 40; seed++)
         {
             var playField = CreateField(seed);
-            var spheroid = playField.FieldEntities.Spheroids[0];
+            var spheroid = playField.PlayfieldEntities.Spheroids[0];
 
             if (!StartEscape(playField, spheroid) || FollowRightwardEscape(playField, spheroid) is not { } escape)
                 continue;

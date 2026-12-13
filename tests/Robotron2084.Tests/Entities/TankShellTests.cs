@@ -154,11 +154,11 @@ public sealed class TankShellTests
         Assert.Equal(SpawnTuning.MaxShellCount + 1, fired);
 
         // A shell that fizzles out does not give its place back (SHELL never does DEC SHLCNT).
-        for (var tick = 0; tick < 1000 && playField.FieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
-            foreach (var tankShell in playField.FieldEntities.TankShells.ToList())
+        for (var tick = 0; tick < 1000 && playField.PlayfieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
+            foreach (var tankShell in playField.PlayfieldEntities.TankShells.ToList())
                 tankShell.Update(new GameTime(), playField);
 
-        Assert.DoesNotContain(playField.FieldEntities.TankShells, tankShell => tankShell.IsAlive());
+        Assert.DoesNotContain(playField.PlayfieldEntities.TankShells, tankShell => tankShell.IsAlive());
         Assert.False(playField.CanFireShell());
 
         // A laser kill does (SHLKIL, R5 $4FD9).
@@ -183,8 +183,8 @@ public sealed class TankShellTests
         // The limit on how many are out at once is still the ROM's.
         Assert.Equal(SpawnTuning.MaxShellCount + 1, fired);
 
-        for (var tick = 0; tick < 1000 && playField.FieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
-            foreach (var tankShell in playField.FieldEntities.TankShells.ToList())
+        for (var tick = 0; tick < 1000 && playField.PlayfieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
+            foreach (var tankShell in playField.PlayfieldEntities.TankShells.ToList())
                 tankShell.Update(new GameTime(), playField);
 
         Assert.True(playField.CanFireShell());

@@ -62,7 +62,7 @@ public sealed class SparkTests
         // delta ∈ [-(300+64), -(300-60)] → about -15 to -23 px.
         IntVector2 origin = new(inner.X + 300, inner.Y + 100);
         playField.SpawnSpark(origin, new IntVector2(inner.X, inner.Y + 100));
-        var spark = playField.FieldEntities.Sparks[^1];
+        var spark = playField.PlayfieldEntities.Sparks[^1];
         var start = spark.Position;
 
         for (var tick = 0; tick < 4; tick++)
@@ -82,7 +82,7 @@ public sealed class SparkTests
         IntVector2 enforcer = new(inner.X + 100, inner.Y + 100);
 
         playField.SpawnSpark(enforcer, new IntVector2(inner.X + 200, inner.Y + 100));
-        var box = Assert.Single(playField.FieldEntities.Sparks).GetBounds();
+        var box = Assert.Single(playField.PlayfieldEntities.Sparks).GetBounds();
 
         var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SparkSpriteSize.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SparkSpriteSize.Height);
@@ -99,7 +99,7 @@ public sealed class SparkTests
         // (vx ≈ -265/53 + jitter = -4..-6 px/tick).
         IntVector2 origin = new(inner.X + 280, inner.Y + 50);
         playField.SpawnSpark(origin, new IntVector2(inner.X + 15, inner.Y + 50));
-        var spark = Assert.Single(playField.FieldEntities.Sparks);
+        var spark = Assert.Single(playField.PlayfieldEntities.Sparks);
 
         for (var tick = 1; tick <= 250; tick++)
         {
@@ -131,7 +131,7 @@ public sealed class SparkTests
         var enforcerHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EnforcerCollisionSize.Height);
         IntVector2 enforcer = new(corner.X - cornerX * enforcerWidth, corner.Y - cornerY * enforcerHeight);
         playField.SpawnSpark(enforcer, corner);
-        var spark = Assert.Single(playField.FieldEntities.Sparks);
+        var spark = Assert.Single(playField.PlayfieldEntities.Sparks);
         var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SparkSpriteSize.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SparkSpriteSize.Height);
 
@@ -153,7 +153,7 @@ public sealed class SparkTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 centre = new(inner.X + inner.Width / 2, inner.Y + inner.Height / 2);
         playField.SpawnSpark(centre, new IntVector2(centre.X + 1, centre.Y));
-        var spark = playField.FieldEntities.Sparks[^1];
+        var spark = playField.PlayfieldEntities.Sparks[^1];
 
         // 4 fiftieths of a second = 4.8 ticks, so the frame boundary lands on tick 5 of each
         // period on the clock-unit clock (notes §52, §65).
@@ -185,7 +185,7 @@ public sealed class SparkTests
         for (var seed = 1; seed <= 16; seed++)
         {
             playField.SpawnSpark(centre, new IntVector2(centre.X + 1, centre.Y)); // +1 keeps vx non-zero
-            var spark = playField.FieldEntities.Sparks[^1];
+            var spark = playField.PlayfieldEntities.Sparks[^1];
 
             var diedAt = -1;
             for (var tick = 1; tick <= 400; tick++)
@@ -222,7 +222,7 @@ public sealed class SparkTests
         // far enough that the aim dominates the jitter.
         IntVector2 origin = new(inner.X + 320, inner.Y + 200);
         playField.SpawnSpark(origin, new IntVector2(inner.X + 40, inner.Y + 120));
-        var spark = playField.FieldEntities.Sparks[^1];
+        var spark = playField.PlayfieldEntities.Sparks[^1];
 
         var beatInterval = ArcadeClock.ToPortTicksRoundedUp(SparkTuning.BeatIntervalArcadeFrames);
         var changes = new List<IntVector2>();

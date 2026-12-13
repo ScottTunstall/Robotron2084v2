@@ -83,7 +83,7 @@ public sealed class BerzerkRobotTests
     {
         var playField = CreateField(new WaveParams(1, BerzerkRobotCount: 3));
 
-        Assert.Equal(3, playField.FieldEntities.BerzerkRobots.Count);
+        Assert.Equal(3, playField.PlayfieldEntities.BerzerkRobots.Count);
         Assert.Equal(ScoreValues.Grunt, RobotKinds.GetInfo(RobotKind.BerzerkRobot).Score);
         Assert.True(RobotKinds.GetInfo(RobotKind.BerzerkRobot).KillsPlayerOnContact);
     }
@@ -148,11 +148,11 @@ public sealed class BerzerkRobotTests
         var playField = CreateField(new WaveParams(1, BerzerkRobotCount: 3));
         Assert.False(playField.IsWaveCleared());
 
-        playField.FieldEntities.BerzerkRobots[0].Kill();
+        playField.PlayfieldEntities.BerzerkRobots[0].Kill();
 
         Assert.Equal(2, playField.GetWaveParamsForNextLife().BerzerkRobotCount);
 
-        foreach (var berzerkRobot in playField.FieldEntities.BerzerkRobots)
+        foreach (var berzerkRobot in playField.PlayfieldEntities.BerzerkRobots)
             berzerkRobot.Kill();
 
         Assert.True(playField.IsWaveCleared());
@@ -166,8 +166,8 @@ public sealed class BerzerkRobotTests
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance,
             new IntVector2(playField.Player.Position.X + 200, playField.Player.Position.Y + 100));
         var berzerkRobot = new BerzerkRobot(TestEntityParams.Create(new Random(1)), electrode.Position);
-        playField.FieldEntities.Electrodes.Add(electrode);
-        playField.FieldEntities.BerzerkRobots.Add(berzerkRobot);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.BerzerkRobots.Add(berzerkRobot);
 
         playField.Update(new GameTime());
 

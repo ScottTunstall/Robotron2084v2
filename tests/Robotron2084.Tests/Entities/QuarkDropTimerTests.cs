@@ -32,16 +32,16 @@ public sealed class QuarkDropTimerTests
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
 
         var quark = new Quark(TestEntityParams.Create(new Random(4)), new IntVector2(bounds.X + 100, bounds.Y + 60), new QuarkWaveParams(10, 1));
-        playField.FieldEntities.Quarks.Add(quark);
+        playField.PlayfieldEntities.Quarks.Add(quark);
 
         var tick = 0;
-        for (; tick < 800 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+        for (; tick < 800 && playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
             playField.Update(OneTick());
 
         var beatTicks = (int)Math.Ceiling(QuarkTuning.BeatIntervalArcadeFrames * 1.2); // 6/5 a frame
         var oneCycle = (QuarkTuning.TravelAnimationFrames + 1) * beatTicks;
 
-        Assert.True(playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) > 0, "the quark must eventually drop a tank");
+        Assert.True(playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) > 0, "the quark must eventually drop a tank");
         Assert.True(tick > oneCycle,
             $"the first tank came {tick} ticks after spawn; one idle cycle is {oneCycle}");
     }
@@ -57,12 +57,12 @@ public sealed class QuarkDropTimerTests
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
 
         var quark = new Quark(TestEntityParams.Create(new Random(11)), new IntVector2(bounds.X + 100, bounds.Y + 60), new QuarkWaveParams(10, 16));
-        playField.FieldEntities.Quarks.Add(quark);
+        playField.PlayfieldEntities.Quarks.Add(quark);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(QuarkTuning.BeatIntervalArcadeFrames) + 2; tick++)
             playField.Update(OneTick());
 
-        Assert.Equal(0, playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()));
+        Assert.Equal(0, playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()));
         Assert.Equal(EntityLifeState.Alive, quark.LifeState);
     }
 

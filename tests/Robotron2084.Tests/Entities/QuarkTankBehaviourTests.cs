@@ -36,7 +36,7 @@ public sealed class QuarkTankBehaviourTests
             var playField = CreateField(seed);
             var bounds = playField.PlayfieldWall.PlayfieldBounds;
             var quark = new Quark(TestEntityParams.Create(new Random(seed)), new IntVector2(bounds.X + 15, bounds.Y + 200), new QuarkWaveParams(10, 60));
-            playField.FieldEntities.Quarks.Add(quark);
+            playField.PlayfieldEntities.Quarks.Add(quark);
             var startX = quark.Position.X;
 
             for (var tick = 0; tick < 12; tick++)
@@ -54,7 +54,7 @@ public sealed class QuarkTankBehaviourTests
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
 
         var quark = new Quark(TestEntityParams.Create(new Random(4)), new IntVector2(bounds.X + 20, bounds.Y + 8), new QuarkWaveParams(10, 60));
-        playField.FieldEntities.Quarks.Add(quark);
+        playField.PlayfieldEntities.Quarks.Add(quark);
 
         var prev = quark.Position;
         var maxAxisSeen = 0;
@@ -113,14 +113,14 @@ public sealed class QuarkTankBehaviourTests
 
         // Random(10): first Next(2) == 1 → exactly one tank to drop.
         var quark = new Quark(TestEntityParams.Create(new Random(10)), new IntVector2(300, 200), new QuarkWaveParams(1, 1));
-        playField.FieldEntities.Quarks.Add(quark);
+        playField.PlayfieldEntities.Quarks.Add(quark);
 
         // Robots are frozen until the game goes live at the start of the wave; the
         // first drop is due within 2 ticks after it ends.
-        for (var tick = 0; tick < 200 && playField.FieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+        for (var tick = 0; tick < 200 && playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
             playField.Update(OneTick());
 
-        var tank = Assert.Single(playField.FieldEntities.Tanks);
+        var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
         // The drop happens after the quark's own move in the same Update, so at
         // loop exit quark.Position IS the position at the moment of the drop.
         // The dropped tank is then BORN in place (MTANK) and does not move while
@@ -142,7 +142,7 @@ public sealed class QuarkTankBehaviourTests
 
         playField.SpawnTank(new IntVector2(bounds.Right + 100, bounds.Bottom + 100));
 
-        var tank = Assert.Single(playField.FieldEntities.Tanks);
+        var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
         Assert.True(tank.GetBounds().X >= bounds.X && tank.GetBounds().Right <= bounds.Right,
             "tank not inside horizontally");
         Assert.True(tank.GetBounds().Y >= bounds.Y && tank.GetBounds().Bottom <= bounds.Bottom,
@@ -160,7 +160,7 @@ public sealed class QuarkTankBehaviourTests
             playField.Update(OneTick());
 
         playField.SpawnTank(new IntVector2(400, 200)); // 80 px right of the player start
-        var tank = Assert.Single(playField.FieldEntities.Tanks);
+        var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
         var start = tank.Position;
 
         // ROM MTANK ("MINI TANK GROW"): a dropped tank plays four mini-tank
@@ -208,7 +208,7 @@ public sealed class QuarkTankBehaviourTests
         // Spawned before the game is live, so the tank is frozen: no robot
         // can beat while frozen, so the tread cannot move.
         playField.SpawnTank(new IntVector2(400, 200));
-        var tank = Assert.Single(playField.FieldEntities.Tanks);
+        var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
 
         var treadAtSpawn = tank.TreadFrameIndex;
         for (var tick = 0; tick < 20; tick++)

@@ -49,15 +49,15 @@ public sealed class ScoreBurstTests
         playField.SkipWaveStart();
         Settle(playField);
 
-        var quark = playField.FieldEntities.Quarks[0];
+        var quark = playField.PlayfieldEntities.Quarks[0];
         IntVector2 aim = new(quark.GetBounds().Center.X, quark.GetBounds().Y - 6);
         var laser = playField.PlayerLaserSlots.FireAndGet(aim, Direction8.Down);
         Assert.NotNull(laser);
         playField.Update(Tick16GameTime);
 
         Assert.Equal(EntityLifeState.Dead, quark.LifeState);
-        Assert.Single(playField.FieldEntities.ScoreBursts);
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Single(playField.PlayfieldEntities.ScoreBursts);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
     }
 
     [Fact]
@@ -67,15 +67,15 @@ public sealed class ScoreBurstTests
         playField.SkipWaveStart();
         Settle(playField);
 
-        var spheroid = playField.FieldEntities.Spheroids[0];
+        var spheroid = playField.PlayfieldEntities.Spheroids[0];
         IntVector2 aim = new(spheroid.GetBounds().Center.X, spheroid.GetBounds().Y - 6);
         var laser = playField.PlayerLaserSlots.FireAndGet(aim, Direction8.Down);
         Assert.NotNull(laser);
         playField.Update(Tick16GameTime);
 
         Assert.Equal(EntityLifeState.Dead, spheroid.LifeState);
-        Assert.Single(playField.FieldEntities.ScoreBursts);
-        Assert.Empty(playField.FieldEntities.Explosions); // CIRKP, not EXST
+        Assert.Single(playField.PlayfieldEntities.ScoreBursts);
+        Assert.Empty(playField.PlayfieldEntities.Explosions); // CIRKP, not EXST
         Assert.Equal(ScoreValues.Spheroid, playField.ScoreBoard.Score); // both burst paths score $0210 = 1000
     }
 
@@ -199,6 +199,6 @@ public sealed class ScoreBurstTests
         for (var i = 0; i < 30; i++)
             playField.Update(Tick16GameTime);
 
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
     }
 }

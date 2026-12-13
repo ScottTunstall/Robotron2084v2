@@ -48,7 +48,7 @@ public sealed class ElectrodeSizeTests
             .Build();
         var bounds = playField.GetPlayfieldBounds();
 
-        Assert.All(playField.FieldEntities.Electrodes, electrode =>
+        Assert.All(playField.PlayfieldEntities.Electrodes, electrode =>
         {
             var electrodeBounds = electrode.GetBounds();
             Assert.True(electrodeBounds.X >= bounds.X && electrodeBounds.Right <= bounds.Right, $"electrode at x {electrodeBounds.X} to {electrodeBounds.Right}");

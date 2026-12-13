@@ -209,7 +209,7 @@ public sealed class EntityGameEventTests
         var recording = new RecordingGameEvents();
         var playField = new PlayFieldBuilder().WithGameEvents(recording).WithPlayerInvincible(false).Build();
         playField.SpawnProg(Spot, FamilyMemberKind.Mikey);
-        var prog = playField.FieldEntities.Progs.FieldEntities.OfType<Prog>().Single();
+        var prog = playField.PlayfieldEntities.Progs.PlayfieldEntities.OfType<Prog>().Single();
 
         prog.Kill();
         playField.KillPlayer();

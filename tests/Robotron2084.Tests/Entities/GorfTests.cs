@@ -26,8 +26,8 @@ public sealed class GorfTests
         var (small, _) = RunAGorfAcross(new WaveParams(1, 30), 4, 0, 0, 3, 3, 3);
         var (big, _) = RunAGorfAcross(new WaveParams(1, 30), 12, 0, 0, 11, 11, 11);
 
-        Assert.Equal(6, small.FieldEntities.Grunts.Count(entity => !entity.IsDead()));
-        Assert.Equal(18, big.FieldEntities.Grunts.Count(entity => !entity.IsDead()));
+        Assert.Equal(6, small.PlayfieldEntities.Grunts.Count(entity => !entity.IsDead()));
+        Assert.Equal(18, big.PlayfieldEntities.Grunts.Count(entity => !entity.IsDead()));
     }
 
     [Fact]
@@ -35,12 +35,12 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay();
         var gorf = new Gorf(TestEntityParams.Create(new ScriptedRandom(0, 0, 0, 0, 0)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(10));
-        playField.FieldEntities.Gorfs.Add(gorf);
+        playField.PlayfieldEntities.Gorfs.Add(gorf);
 
-        for (var tick = 0; tick < 3000 && playField.FieldEntities.Grunts.Count == 0; tick++)
+        for (var tick = 0; tick < 3000 && playField.PlayfieldEntities.Grunts.Count == 0; tick++)
             playField.Update(OneTickGameTime);
 
-        var dropped = playField.FieldEntities.Grunts[0];
+        var dropped = playField.PlayfieldEntities.Grunts[0];
         Assert.True(dropped.IsFalling());
         Assert.False(playField.IsMaterialising(dropped));
         Assert.Equal(0, playField.GetPendingAppearCount());
@@ -76,7 +76,7 @@ public sealed class GorfTests
         var lines = new List<GorfLine>();
         playField.SetGorfLineSayer(lines.Add);
         var gorf = new Gorf(TestEntityParams.Create(new Random(3)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(10, 0, 0), GorfLine.GorfianDoom);
-        playField.FieldEntities.Gorfs.Add(gorf);
+        playField.PlayfieldEntities.Gorfs.Add(gorf);
         Assert.Empty(lines); // not before it appears
 
         for (var tick = 0; tick < 200; tick++)
@@ -91,7 +91,7 @@ public sealed class GorfTests
         var playField = CreateFieldInPlay();
         var lines = new List<GorfLine>();
         playField.SetGorfLineSayer(lines.Add);
-        playField.FieldEntities.Gorfs.Add(CreateRandomGorf(playField, 4));
+        playField.PlayfieldEntities.Gorfs.Add(CreateRandomGorf(playField, 4));
 
         for (var tick = 0; tick < 200; tick++)
             playField.Update(OneTickGameTime);
@@ -104,7 +104,7 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay(new WaveParams(1, 0));
         var gorf = new Gorf(TestEntityParams.Create(new Random(3)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(4, 15));
-        playField.FieldEntities.Gorfs.Add(gorf);
+        playField.PlayfieldEntities.Gorfs.Add(gorf);
         var bodyHeight = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GorfCollisionSize.Height);
         var gruntWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width);
         var bounds = playField.GetPlayfieldBounds();
@@ -116,14 +116,14 @@ public sealed class GorfTests
         {
             var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(x, groundTop + bodyHeight / 2));
             electrodes.Add(electrode);
-            playField.FieldEntities.Electrodes.Add(electrode);
+            playField.PlayfieldEntities.Electrodes.Add(electrode);
         }
 
         var known = new HashSet<Grunt>();
-        for (var tick = 0; tick < 6000 && (gorf.IsAlive() || playField.FieldEntities.Gorfs.Any(other => other.IsAlive())); tick++)
+        for (var tick = 0; tick < 6000 && (gorf.IsAlive() || playField.PlayfieldEntities.Gorfs.Any(other => other.IsAlive())); tick++)
         {
             playField.Update(OneTickGameTime);
-            foreach (var grunt in playField.FieldEntities.Grunts.Where(grunt => known.Add(grunt)))
+            foreach (var grunt in playField.PlayfieldEntities.Grunts.Where(grunt => known.Add(grunt)))
             {
                 var column = new Rectangle(grunt.Position.X, grunt.Position.Y, gruntWidth, groundTop + bodyHeight - grunt.Position.Y);
                 Assert.DoesNotContain(electrodes, electrode => electrode.GetBounds().Intersects(column));
@@ -159,7 +159,7 @@ public sealed class GorfTests
         // The wave's grunt count is 2, but a wave always holds at least six: three stops of six drop one burst and no more.
         var (playField, _) = RunAGorfAcross(new WaveParams(1, 2), 12, 0, 0, 11, 11, 11);
 
-        Assert.Equal(GorfTuning.MinGruntCount, playField.FieldEntities.Grunts.Count(entity => !entity.IsDead()));
+        Assert.Equal(GorfTuning.MinGruntCount, playField.PlayfieldEntities.Grunts.Count(entity => !entity.IsDead()));
     }
 
     [Theory]
@@ -173,7 +173,7 @@ public sealed class GorfTests
         // The field has no grunts of its own and a maximum of 30, so nothing holds the drops back.
         var (playField, _) = RunAGorfAcross(new WaveParams(1, 30), 12, 0, 0, randomNumber, randomNumber, randomNumber);
 
-        Assert.Equal(3 * expected, playField.FieldEntities.Grunts.Count(entity => !entity.IsDead()));
+        Assert.Equal(3 * expected, playField.PlayfieldEntities.Grunts.Count(entity => !entity.IsDead()));
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay();
         var gorf = CreateRandomGorf(playField, 3);
-        playField.FieldEntities.Gorfs.Add(gorf);
+        playField.PlayfieldEntities.Gorfs.Add(gorf);
         var scoreBefore = playField.ScoreBoard.Score;
 
         var ticks = RunUntilGone(playField, gorf);
@@ -359,12 +359,12 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay(waveParams);
         foreach (var grunt in
-                 playField.FieldEntities.Grunts
+                 playField.PlayfieldEntities.Grunts
                      .ToList())
             grunt.Kill(); // the wave's own grunts: only the ones Gorf drops are counted
 
         var gorf = new Gorf(TestEntityParams.Create(new ScriptedRandom(randomNumbers)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(maxDropsX2, gruntDropCount));
-        playField.FieldEntities.Gorfs.Add(gorf);
+        playField.PlayfieldEntities.Gorfs.Add(gorf);
         RunUntilGone(playField, gorf);
         return (playField, gorf);
     }

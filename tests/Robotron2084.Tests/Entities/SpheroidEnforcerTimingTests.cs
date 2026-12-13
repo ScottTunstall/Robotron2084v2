@@ -49,7 +49,7 @@ public sealed class SpheroidEnforcerTimingTests
         for (var tick = 1; tick <= 3000 && fireTicks.Count < 10; tick++)
         {
             enforcer.Update(OneTick(), playField);
-            foreach (var spark in playField.FieldEntities.Sparks)
+            foreach (var spark in playField.PlayfieldEntities.Sparks)
                 if (seen.Add(spark) && spark.IsAlive() && fireTicks.Count < 10)
                     fireTicks.Add(tick);
         }
@@ -113,7 +113,7 @@ public sealed class SpheroidEnforcerTimingTests
         {
             enforcer.Update(OneTick(), playField);
             Assert.True(enforcer.Position == start, $"moved during grow-up at tick {tick}");
-            Assert.True(playField.FieldEntities.Sparks.CountAlive() == 0, $"fired during grow-up at tick {tick}");
+            Assert.True(playField.PlayfieldEntities.Sparks.CountAlive() == 0, $"fired during grow-up at tick {tick}");
         }
 
         for (var tick = 1; tick <= 160 && enforcer.Position == start; tick++)
@@ -157,7 +157,7 @@ public sealed class SpheroidEnforcerTimingTests
         for (var seed = 1; seed <= 16; seed++)
         {
             var playField = CreateField(seed, 1);
-            var spheroid = playField.FieldEntities.Spheroids[0];
+            var spheroid = playField.PlayfieldEntities.Spheroids[0];
 
             // Run through the start of the wave, then drive the spheroid standalone:
             // its drops land in the field (field.EnforcerCount) but the
@@ -170,7 +170,7 @@ public sealed class SpheroidEnforcerTimingTests
                 spheroid.Update(OneTick(), playField);
 
             Assert.Equal(EntityLifeState.Dead, spheroid.LifeState);
-            var dropped = playField.FieldEntities.Enforcers.Count(entity => !entity.IsDead());
+            var dropped = playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead());
             Assert.InRange(dropped, 1, 5);
             observed.Add(dropped);
         }
@@ -194,7 +194,7 @@ public sealed class SpheroidEnforcerTimingTests
             for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField) + 17; tick++)
             {
                 playField.Update(OneTick());
-                Assert.True(playField.FieldEntities.Enforcers.Count(entity => !entity.IsDead()) == 0, $"seed {seed}: drop at tick {tick}");
+                Assert.True(playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead()) == 0, $"seed {seed}: drop at tick {tick}");
             }
         }
     }

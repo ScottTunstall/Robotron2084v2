@@ -45,14 +45,14 @@ public sealed class LaserSlotsTests
         LaserSlots laserSlots = new(TestEntityParams.Create(new Random(1)));
         IntVector2 spot = new(200, 200);
         var laser = laserSlots.FireAndGet(spot, Direction8.Up);
-        var fieldEntities = new FieldEntities();
+        var playfieldEntities = new PlayfieldEntities();
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
-        fieldEntities.Grunts.Add(grunt);
+        playfieldEntities.Grunts.Add(grunt);
 
-        var hit = Assert.Single(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Grunt), fieldEntities));
+        var hit = Assert.Single(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Grunt), playfieldEntities));
         Assert.Same(laser, hit.PlayerLaser);
         Assert.Same(grunt, hit.TargetEntity);
 
-        Assert.Empty(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Hulk), fieldEntities));
+        Assert.Empty(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Hulk), playfieldEntities));
     }
 }

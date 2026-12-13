@@ -31,7 +31,7 @@ public sealed class HulkKnockbackTests
         // Top-left corner, pushed outward (up-left): the hulk may sit on the
         // wall but never leave the field.
         var hulk = new Hulk(TestEntityParams.Create(new Random(7)), new IntVector2(b.X, b.Y), 2, () => new IntVector2(b.X, b.Y));
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
         playField.SkipWaveStart();
         playField.Update(new GameTime());
 
@@ -54,7 +54,7 @@ public sealed class HulkKnockbackTests
         foreach (var direction in Enum.GetValues<Direction8>())
         {
             var hulk = new Hulk(TestEntityParams.Create(new Random(1000 + (int)direction)), spot, 2, () => spot);
-            playField.FieldEntities.Hulks.Add(hulk);
+            playField.PlayfieldEntities.Hulks.Add(hulk);
             playField.SkipWaveStart();
             playField.Update(new GameTime()); // caches the playfield bounds
 

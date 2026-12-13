@@ -30,7 +30,7 @@ public sealed class HulkAnimationTests
         IntVector2 centre = new(bounds.X + bounds.Width / 2 - 16, bounds.Y + bounds.Height / 2 - 16);
         IntVector2 spot = new(bounds.X + 120, bounds.Y + 120);
         var hulk = new Hulk(TestEntityParams.Create(new Random(19)), spot, 2, () => centre);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
 
         playField.SkipWaveStart();
         playField.Update(new GameTime()); // the first live update = the spawn aim

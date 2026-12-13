@@ -48,7 +48,7 @@ public sealed class GruntSpeedProgressTests
     {
         var playField = CreateField(7);
         Grunt trackedGrunt = new(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 15);
-        playField.FieldEntities.Grunts.Add(trackedGrunt);
+        playField.PlayfieldEntities.Grunts.Add(trackedGrunt);
 
         // The score must come after GEXEC has started, because GEXEC opens by clearing the flag.
         var executiveStartTick = TickOfRomFrameAfterLive(playField, ExecutiveStartArcadeFrames);
@@ -72,7 +72,7 @@ public sealed class GruntSpeedProgressTests
     {
         var playField = CreateField(7);
         Grunt trackedGrunt = new(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 15);
-        playField.FieldEntities.Grunts.Add(trackedGrunt);
+        playField.PlayfieldEntities.Grunts.Add(trackedGrunt);
 
         // GEXEC opens with CLR SCRFLG (R5 $2A8B), 22 arcade frames after the game goes live, so this score does not count.
         var scoreTick = WaveStartTicks.UntilLive(playField) + 1;
@@ -100,7 +100,7 @@ public sealed class GruntSpeedProgressTests
             if (i == 0)
                 trackedGrunt = grunt;
 
-            playField.FieldEntities.Grunts.Add(grunt);
+            playField.PlayfieldEntities.Grunts.Add(grunt);
         }
 
         Assert.Equal(15, trackedGrunt!.MoveIntervalMaxBeats);
@@ -136,7 +136,7 @@ public sealed class GruntSpeedProgressTests
     {
         var playField = CreateField();
         for (var i = 0; i < 30; i++)
-            playField.FieldEntities.Grunts.Add(CreateGruntAt(playField, 20 + i % 10 * 24, 20 + i / 10 * 24, i));
+            playField.PlayfieldEntities.Grunts.Add(CreateGruntAt(playField, 20 + i % 10 * 24, 20 + i / 10 * 24, i));
 
         // The start of the wave and two full checks with 30 grunts on screen: the $2ACA gate (cur_grunts >= 30, BCC) skips the update.
         Tick(playField, TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames + CheckIntervalArcadeFrames));

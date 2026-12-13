@@ -81,7 +81,7 @@ public sealed class StripEffectTests
 
         playField.SpawnExplosion(new FakeDead(Sprite), Direction8.DownLeft);
 
-        Assert.Equal(StripEffectTuning.HorizontalPoolSize + 1, playField.FieldEntities.Explosions.Count);
+        Assert.Equal(StripEffectTuning.HorizontalPoolSize + 1, playField.PlayfieldEntities.Explosions.Count);
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class StripEffectTests
         for (var i = 0; i < records + 4; i++)
             playField.SpawnExplosion(new FakeDead(Sprite), shot);
 
-        Assert.Equal(records, playField.FieldEntities.Explosions.Count);
+        Assert.Equal(records, playField.PlayfieldEntities.Explosions.Count);
     }
 
     [Fact]
@@ -339,14 +339,14 @@ public sealed class StripEffectTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, spot);
-        playField.FieldEntities.Electrodes.Add(electrode);
-        playField.FieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), spot, 15)); // standing on the electrode
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), spot, 15)); // standing on the electrode
 
         playField.Update(new GameTime());
 
-        Assert.Single(playField.FieldEntities.Explosions); // the grunt only
-        Assert.Equal(StripFanAxis.Rows, playField.FieldEntities.Explosions[0].Axis);
-        Assert.Equal(0, playField.FieldEntities.Explosions[0].Slope); // non-directional shatter (notes §35)
+        Assert.Single(playField.PlayfieldEntities.Explosions); // the grunt only
+        Assert.Equal(StripFanAxis.Rows, playField.PlayfieldEntities.Explosions[0].Axis);
+        Assert.Equal(0, playField.PlayfieldEntities.Explosions[0].Slope); // non-directional shatter (notes §35)
         Assert.Equal(EntityLifeState.Dying, electrode.LifeState);
     }
 
@@ -360,13 +360,13 @@ public sealed class StripEffectTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, spot);
-        playField.FieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);
         playField.PlayerLaserSlots.Fire(laserOrigin, Direction8.Down);
         playField.Update(new GameTime());
 
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
         Assert.Equal(EntityLifeState.Dying, electrode.LifeState); // the shrivel is running
     }
 
@@ -380,15 +380,15 @@ public sealed class StripEffectTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
         playField.SpawnEnforcer(spot);
-        var enforcer = playField.FieldEntities.Enforcers[0];
+        var enforcer = playField.PlayfieldEntities.Enforcers[0];
 
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);
         playField.PlayerLaserSlots.Fire(laserOrigin, Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, enforcer.LifeState); // no Dying state at all
-        Assert.Single(playField.FieldEntities.Explosions);
-        Assert.Equal(0, playField.FieldEntities.Enforcers.Count(entity => !entity.IsDead()));
+        Assert.Single(playField.PlayfieldEntities.Explosions);
+        Assert.Equal(0, playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead()));
     }
 
     [Fact]
@@ -503,7 +503,7 @@ public sealed class StripEffectTests
         for (var i = 0; i < 20; i++)
             playField.SpawnExplosion(new FakeDead(Sprite), Direction8.Left);
 
-        Assert.Equal(20, playField.FieldEntities.Explosions.Count);
+        Assert.Equal(20, playField.PlayfieldEntities.Explosions.Count);
     }
 
     private static PlayField CreateEmptyField()

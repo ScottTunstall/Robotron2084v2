@@ -46,7 +46,7 @@ public sealed class SparkLimitTests
         for (var tick = 0; tick < 6000; tick++)
         {
             playField.Update(new GameTime(TimeSpan.Zero, OneTickSpan));
-            mostSparks = Math.Max(mostSparks, playField.FieldEntities.Sparks.CountAlive());
+            mostSparks = Math.Max(mostSparks, playField.PlayfieldEntities.Sparks.CountAlive());
         }
 
         return mostSparks;

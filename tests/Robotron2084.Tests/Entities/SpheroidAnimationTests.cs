@@ -37,7 +37,7 @@ public sealed class SpheroidAnimationTests
         // first animation frame on screen is the medium ring, not the dot.
         var playField = CreateField(11);
 
-        Assert.Equal(4, playField.FieldEntities.Spheroids[0].AnimationFrameIndex);
+        Assert.Equal(4, playField.PlayfieldEntities.Spheroids[0].AnimationFrameIndex);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class SpheroidAnimationTests
         // limited to CIRP0..CIRP4, and CIRP5 is the first animation frame only the drop phase
         // (CIRC2L) can show — which is also how this test tells the phases apart.
         var playField = CreateField(3);
-        var spheroid = playField.FieldEntities.Spheroids[0];
+        var spheroid = playField.PlayfieldEntities.Spheroids[0];
 
         var spinAnimationFrames = new HashSet<int>();
         var dropAnimationFrames = new HashSet<int>();
@@ -150,7 +150,7 @@ public sealed class SpheroidAnimationTests
     private static (PlayField PlayField, Spheroid Spheroid) DriveToEscape(int seed)
     {
         var playField = CreateField(seed);
-        var spheroid = playField.FieldEntities.Spheroids[0];
+        var spheroid = playField.PlayfieldEntities.Spheroids[0];
 
         for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
