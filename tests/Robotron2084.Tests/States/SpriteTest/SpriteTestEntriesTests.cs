@@ -181,7 +181,7 @@ public sealed class SpriteTestEntriesTests
     [Theory]
     [InlineData("PLAYER 1 DEAD")]
     [InlineData("PLAYER 2 DEAD")]
-    public void ADeadPlayerLiesStill_WhicheverWayIsHeld(string name)
+    public void ADeadPlayersFliesGoRoundThroughFourFrames_WhicheverWayIsHeld(string name)
     {
         var deadPlayer = GetEntry(name);
         var cycle = deadPlayer.GetCycle(null)!;
@@ -189,7 +189,9 @@ public sealed class SpriteTestEntriesTests
         Assert.False(deadPlayer.IsSteerable);
         Assert.Null(deadPlayer.WalkOn);
         Assert.Same(cycle, deadPlayer.GetCycle(Direction8.Left));
-        Assert.Single(cycle.Frames);
+        Assert.Equal(4, cycle.Frames.Count);
+        Assert.All(cycle.Frames,
+            frame => Assert.Equal(ArcadeClock.ToClockUnits(DeadPlayerTuning.FliesStepIntervalArcadeFrames), frame.HoldClockUnits));
     }
 
     [Theory]
