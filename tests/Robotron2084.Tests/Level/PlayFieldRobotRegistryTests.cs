@@ -138,7 +138,7 @@ public sealed class PlayFieldRobotRegistryTests
     public void EveryKindsListIsWalkedOnceAndDrawnOnce()
     {
         var playField = CreateField();
-        IEntityList[] robotLists = [.. Enum.GetValues<RobotKind>().Select(playField.PlayfieldEntities.GetList)];
+        IEntityList<IEntity>[] robotLists = [.. Enum.GetValues<RobotKind>().Select(playField.PlayfieldEntities.GetList)];
 
         // One list per kind: no two kinds share a list, and none is missing.
         Assert.Equal(Enum.GetValues<RobotKind>().Length, robotLists.Distinct().Count());
@@ -150,7 +150,7 @@ public sealed class PlayFieldRobotRegistryTests
             Assert.Contains(list, playField.PlayfieldEntities.UpdateOrder);
 
         // The two draw passes hold every walked list exactly once between them, so nothing is invisible.
-        IEntityList[] drawn = [.. playField.PlayfieldEntities.DrawOrderBehindShots, .. playField.PlayfieldEntities.DrawOrderInFrontOfShots];
+        IEntityList<IEntity>[] drawn = [.. playField.PlayfieldEntities.DrawOrderBehindShots, .. playField.PlayfieldEntities.DrawOrderInFrontOfShots];
         Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Count, drawn.Length);
         Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Count, drawn.Distinct().Count());
         foreach (var list in playField.PlayfieldEntities.UpdateOrder)

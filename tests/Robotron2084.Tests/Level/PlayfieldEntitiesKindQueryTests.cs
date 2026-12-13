@@ -2,6 +2,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level;
+using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 using Xunit;
 
@@ -11,37 +12,38 @@ namespace Robotron2084.Tests.Level;
 public sealed class PlayfieldEntitiesKindQueryTests
 {
     [Fact]
-    public void FindFirstAlive_LooksOnlyInTheListOfTheKindGiven_AndSkipsTheDead()
+    public void GetFirstAliveTouching_LooksOnlyInTheListOfTheKindGiven_AndSkipsTheDead()
     {
         var playfieldEntities = new PlayfieldEntities();
         var firstGrunt = CreateGrunt(new IntVector2(100, 100));
-        var secondGrunt = CreateGrunt(new IntVector2(300, 100));
+        var secondGrunt = CreateGrunt(new IntVector2(100, 100));
         playfieldEntities.Grunts.Add(firstGrunt);
         playfieldEntities.Grunts.Add(secondGrunt);
+        var toucher = CreateGrunt(new IntVector2(100, 100));
 
-        Assert.Same(firstGrunt, playfieldEntities.FindFirstAlive(RobotKind.Grunt, _ => true));
-        Assert.Null(playfieldEntities.FindFirstAlive(RobotKind.Hulk, _ => true));
+        Assert.Same(firstGrunt, playfieldEntities.GetFirstAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Null(playfieldEntities.GetFirstAliveTouching(RobotKind.Hulk, toucher, new BoxContactTest()));
 
         firstGrunt.Kill();
 
-        Assert.Same(secondGrunt, playfieldEntities.FindFirstAlive(RobotKind.Grunt, _ => true));
+        Assert.Same(secondGrunt, playfieldEntities.GetFirstAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
     }
 
     [Fact]
-    public void GetAlive_ListsTheLivingOfTheKindGivenThatMatch()
+    public void GetAliveTouching_ListsTheLivingOfTheKindGivenThatTouch()
     {
         var playfieldEntities = new PlayfieldEntities();
-        var leftGrunt = CreateGrunt(new IntVector2(100, 100));
-        var middleGrunt = CreateGrunt(new IntVector2(300, 100));
-        var rightGrunt = CreateGrunt(new IntVector2(500, 100));
-        playfieldEntities.Grunts.Add(leftGrunt);
-        playfieldEntities.Grunts.Add(middleGrunt);
-        playfieldEntities.Grunts.Add(rightGrunt);
+        var deadGrunt = CreateGrunt(new IntVector2(300, 100));
+        var touchingGrunt = CreateGrunt(new IntVector2(300, 100));
+        playfieldEntities.Grunts.Add(deadGrunt);
+        playfieldEntities.Grunts.Add(touchingGrunt);
+        playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(500, 100)));
+        var toucher = CreateGrunt(new IntVector2(300, 100));
 
-        leftGrunt.Kill();
+        deadGrunt.Kill();
 
-        Assert.Equal([middleGrunt], playfieldEntities.GetAlive(RobotKind.Grunt, entity => entity.Position.X < 400));
-        Assert.Empty(playfieldEntities.GetAlive(RobotKind.Hulk, _ => true));
+        Assert.Equal([touchingGrunt], playfieldEntities.GetAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Empty(playfieldEntities.GetAliveTouching(RobotKind.Hulk, toucher, new BoxContactTest()));
     }
 
     [Fact]
