@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 
 namespace Robotron2084.Level;
@@ -17,9 +18,9 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class PlayfieldEntities
 {
-    private readonly IEntityList[] _drawOrderBehindShots;
-    private readonly IEntityList[] _drawOrderInFrontOfShots;
-    private readonly IEntityList[] _updateOrder;
+    private readonly IEntityList<IEntity>[] _drawOrderBehindShots;
+    private readonly IEntityList<IEntity>[] _drawOrderInFrontOfShots;
+    private readonly IEntityList<IEntity>[] _updateOrder;
 
     /// <summary>Makes the empty lists and sets the orders they are walked in.</summary>
     public PlayfieldEntities()
@@ -53,10 +54,10 @@ public sealed class PlayfieldEntities
     ///     The lists drawn behind the player's lasers, in order: the electrodes, the family and their markers, then the
     ///     robots.
     /// </summary>
-    public IReadOnlyList<IEntityList> DrawOrderBehindShots => _drawOrderBehindShots;
+    public IReadOnlyList<IEntityList<IEntity>> DrawOrderBehindShots => _drawOrderBehindShots;
 
     /// <summary>The lists drawn in front of the player's lasers, in order: the enemy shots, the explosions, then the bursts.</summary>
-    public IReadOnlyList<IEntityList> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
+    public IReadOnlyList<IEntityList<IEntity>> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
 
     /// <summary>The electrodes.</summary>
     public ElectrodeList Electrodes { get; } = [];
@@ -111,7 +112,7 @@ public sealed class PlayfieldEntities
     public TankShellList TankShells { get; } = [];
 
     /// <summary>Every list the field moves on and clears of the dead, in the order the arcade does them.</summary>
-    public IReadOnlyList<IEntityList> UpdateOrder => _updateOrder;
+    public IReadOnlyList<IEntityList<IEntity>> UpdateOrder => _updateOrder;
 
     /// <summary>Says whether every enemy that must be cleared to finish the wave is gone.</summary>
     /// <remarks>
@@ -155,21 +156,23 @@ public sealed class PlayfieldEntities
         DrawAll(_drawOrderInFrontOfShots, spriteBatch, playField);
     }
 
-    /// <summary>Finds the first entity of a kind that is alive and matches a test.</summary>
+    /// <summary>Finds the first entity of a kind that is alive and touches another one.</summary>
     /// <param name="kind">The kind of robot or shot to look at.</param>
-    /// <param name="isMatch">The test, such as touching a player.</param>
-    /// <returns>The entity, or null when none that is alive matches.</returns>
-    public IEntity? FindFirstAlive(RobotKind kind, Func<IEntity, bool> isMatch)
+    /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
+    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
+    public IEntity? GetFirstAliveTouching(RobotKind kind, IEntity toucher, IContactTest contactTest)
     {
-        return GetList(kind).FindFirstAlive(isMatch);
+        return GetList(kind).GetFirstAliveTouching(toucher, contactTest);
     }
 
-    /// <summary>Lists the entities of a kind that are alive and match a test, in list order.</summary>
+    /// <summary>Lists the entities of a kind that are alive and touch another one, in list order.</summary>
     /// <param name="kind">The kind of robot or shot to look at.</param>
-    /// <param name="isMatch">The test, such as touching a player.</param>
-    public IReadOnlyList<IEntity> GetAlive(RobotKind kind, Func<IEntity, bool> isMatch)
+    /// <param name="toucher">The entity doing the touching, such as a player.</param>
+    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    public IReadOnlyList<IEntity> GetAliveTouching(RobotKind kind, IEntity toucher, IContactTest contactTest)
     {
-        return GetList(kind).GetAlive(isMatch);
+        return GetList(kind).GetAliveTouching(toucher, contactTest);
     }
 
     /// <summary>Lists the entities of a kind from the last one added to the first.</summary>
@@ -182,7 +185,7 @@ public sealed class PlayfieldEntities
     /// <summary>Finds the list a kind of robot lives in. This is the one link from the kinds to the lists.</summary>
     /// <param name="kind">The kind to look up.</param>
     /// <exception cref="ArgumentOutOfRangeException">The kind has no list. A new kind needs one here.</exception>
-    public IEntityList GetList(RobotKind kind)
+    public IEntityList<IEntity> GetList(RobotKind kind)
     {
         return kind switch
         {
@@ -243,7 +246,7 @@ public sealed class PlayfieldEntities
     }
 
     /// <summary>Gets the lists of the enemies that must be cleared to finish the wave (<see cref="AreEnemiesGone" />).</summary>
-    private IEntityList[] GetEnemyLists()
+    private IEntityList<IEntity>[] GetEnemyLists()
     {
         return [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
     }
@@ -252,7 +255,7 @@ public sealed class PlayfieldEntities
     /// <param name="lists">The lists to draw.</param>
     /// <param name="spriteBatch">The batch to draw into.</param>
     /// <param name="playField">The field, which decides what may be drawn yet.</param>
-    private static void DrawAll(IEntityList[] lists, SpriteBatch spriteBatch, PlayField playField)
+    private static void DrawAll(IEntityList<IEntity>[] lists, SpriteBatch spriteBatch, PlayField playField)
     {
         foreach (var list in lists)
             list.DrawAll(spriteBatch, playField);
