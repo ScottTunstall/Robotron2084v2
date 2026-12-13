@@ -64,29 +64,8 @@ public sealed class PlayfieldEntities
         _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, FamilyList];
     }
 
-    /// <summary>The BerzerkRobots.</summary>
-    public BerzerkRobotList BerzerkRobots { get; } = [];
-
-    /// <summary>The brains.</summary>
-    public BrainList Brains { get; } = [];
-
-    /// <summary>The cruise missiles the brains have fired.</summary>
-    public CruiseMissileList CruiseMissiles { get; } = [];
-
     /// <summary>The electrodes.</summary>
     public ElectrodeList Electrodes { get; } = [];
-
-    /// <summary>The enforcers the spheroids have dropped.</summary>
-    public EnforcerList Enforcers { get; } = [];
-
-    /// <summary>The strip explosions and the wave-start appear effects, which share one pool in the arcade.</summary>
-    public StripEffectList Explosions { get; } = [];
-
-    /// <summary>The family: who is on the field and the places the brains and hulks pick them by.</summary>
-    public FamilyList FamilyList { get; } = [];
-
-    /// <summary>The Gorfs.</summary>
-    public GorfList Gorfs { get; } = [];
 
     /// <summary>The grunts.</summary>
     public GruntList Grunts { get; } = [];
@@ -94,14 +73,50 @@ public sealed class PlayfieldEntities
     /// <summary>The hulks.</summary>
     public HulkList Hulks { get; } = [];
 
-    /// <summary>The progs: family members the brains have reprogrammed.</summary>
-    public ProgList Progs { get; } = [];
+    /// <summary>The spheroids.</summary>
+    public SpheroidList Spheroids { get; } = [];
+
+    /// <summary>The enforcers the spheroids have dropped.</summary>
+    public EnforcerList Enforcers { get; } = [];
 
     /// <summary>The quarks.</summary>
     public QuarkList Quarks { get; } = [];
 
+    /// <summary>The tanks the quarks have dropped.</summary>
+    public TankList Tanks { get; } = [];
+
+    /// <summary>The brains.</summary>
+    public BrainList Brains { get; } = [];
+
+    /// <summary>The progs: family members the brains have reprogrammed.</summary>
+    public ProgList Progs { get; } = [];
+
+    /// <summary>The BerzerkRobots.</summary>
+    public BerzerkRobotList BerzerkRobots { get; } = [];
+
+    /// <summary>The Gorfs.</summary>
+    public GorfList Gorfs { get; } = [];
+
+    /// <summary>The sparks the enforcers have fired.</summary>
+    public SparkList Sparks { get; } = [];
+
+    /// <summary>The shells the tanks have fired.</summary>
+    public TankShellList TankShells { get; } = [];
+
+    /// <summary>The cruise missiles the brains have fired.</summary>
+    public CruiseMissileList CruiseMissiles { get; } = [];
+
+    /// <summary>The family: who is on the field and the places the brains and hulks pick them by.</summary>
+    public FamilyList FamilyList { get; } = [];
+
+    /// <summary>The skulls left where family members were killed.</summary>
+    public SkullMarkerList Skulls { get; } = [];
+
     /// <summary>The bonus scores shown where family members were rescued.</summary>
     public RescueBonusMarkerList RescueBonusMarkers { get; } = [];
+
+    /// <summary>The strip explosions and the wave-start appear effects, which share one pool in the arcade.</summary>
+    public StripEffectList Explosions { get; } = [];
 
     /// <summary>The bursts a spheroid or a quark leaves when it dies, in place of a strip explosion.</summary>
     /// <remarks>
@@ -109,21 +124,6 @@ public sealed class PlayfieldEntities
     ///     records, so there is no limit on them (notes §64).
     /// </remarks>
     public ScoreBurstList ScoreBursts { get; } = [];
-
-    /// <summary>The skulls left where family members were killed.</summary>
-    public SkullMarkerList Skulls { get; } = [];
-
-    /// <summary>The sparks the enforcers have fired.</summary>
-    public SparkList Sparks { get; } = [];
-
-    /// <summary>The spheroids.</summary>
-    public SpheroidList Spheroids { get; } = [];
-
-    /// <summary>The tanks the quarks have dropped.</summary>
-    public TankList Tanks { get; } = [];
-
-    /// <summary>The shells the tanks have fired.</summary>
-    public TankShellList TankShells { get; } = [];
 
     /// <summary>Every list the field moves on and clears of the dead, in the order the arcade does them.</summary>
     public ImmutableArray<IEntityList<IEntity>> UpdateOrder => _updateOrder;
