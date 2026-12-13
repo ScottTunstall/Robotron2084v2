@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Extensions;
@@ -48,7 +49,7 @@ public sealed class LastLifeLostSequenceTests
     }
 
     [Fact]
-    public void TheDeadPlayerLiesStillForASecondBeforeTheRunnersAreSentOff()
+    public void TheRunnersStandStillForTwoSecondsBeforeTheyAreSentOff()
     {
         var playField = RunOffTests.CreateFieldWithEveryRunner();
         var sequence = new LastLifeLostSequence(playField, TestTextures.SharedTextureSet);
@@ -62,8 +63,25 @@ public sealed class LastLifeLostSequenceTests
 
         sequence.Update(new GameTime());
 
-        Assert.Equal(LastLifeLostTuning.WaitBeforeRunningOffTicks, ArcadeClock.PortTicksPerSecond);
+        Assert.Equal(2 * ArcadeClock.PortTicksPerSecond, LastLifeLostTuning.WaitBeforeRunningOffTicks);
         Assert.Equal(LastLifeLostPhase.RunningOff, sequence.Phase);
+    }
+
+    [Fact]
+    public void TheRunnersTurnToLookAtTheDeadPlayerAtOnce()
+    {
+        var playField = RunOffTests.CreateFieldWithEveryRunner();
+        var hulk = playField.PlayfieldEntities.Hulks[0];
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
+
+        var sequence = new LastLifeLostSequence(playField, TestTextures.SharedTextureSet);
+        var body = sequence.DeadPlayer.GetBounds().Center;
+
+        var hulkWay = LookWay.Get(hulk.GetBounds().Center, body);
+        var familyWay = LookWay.Get(familyMember.GetBounds().Center, body);
+        Assert.Equal(Hulk.GetFrames(hulk.Direction)[0], hulk.AnimationFrameIndex);
+        Assert.Equal(Math.Sign(hulkWay.ToIntVector().X), Math.Sign(hulk.Direction.ToIntVector().X));
+        Assert.Equal(FamilyMember.GetWalkAnimationFrameIndex(FamilyMember.GetDirectionBlock(familyWay), 0), familyMember.AnimationFrameIndex);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Models;
@@ -62,6 +63,77 @@ public sealed class RunOffTests
             runner.UpdateRunningOff();
             Assert.Equal(before + step + step, runner.Position);
         }
+    }
+
+    [Fact]
+    public void FacingAWayMovesNoRunner()
+    {
+        var playField = CreateFieldWithEveryRunner();
+
+        foreach (var runner in playField.PlayfieldEntities.GetAliveRunners())
+        {
+            var before = runner.Position;
+            runner.Face(Direction8.DownLeft);
+            runner.UpdateRunningOff();
+            Assert.Equal(before, runner.Position);
+        }
+    }
+
+    [Theory]
+    [InlineData(Direction8.UpLeft, Direction8.Left)]
+    [InlineData(Direction8.Right, Direction8.Right)]
+    [InlineData(Direction8.DownRight, Direction8.Right)]
+    [InlineData(Direction8.Up, Direction8.Up)]
+    public void AHulkFacesTheWay_SideOnForASlant(Direction8 way, Direction8 expected)
+    {
+        var hulk = CreateFieldWithEveryRunner().PlayfieldEntities.Hulks[0];
+
+        hulk.Face(way);
+
+        Assert.Equal(expected, hulk.Direction);
+        Assert.Equal(Hulk.GetFrames(expected)[0], hulk.AnimationFrameIndex);
+    }
+
+    [Theory]
+    [InlineData(Direction8.Left)]
+    [InlineData(Direction8.Up)]
+    [InlineData(Direction8.DownRight)]
+    public void AFamilyMemberFacesTheWay(Direction8 way)
+    {
+        var familyMember = CreateFieldWithEveryRunner().PlayfieldEntities.FamilyList[0];
+
+        familyMember.Face(way);
+
+        Assert.Equal(FamilyMember.GetWalkAnimationFrameIndex(FamilyMember.GetDirectionBlock(way), 0), familyMember.AnimationFrameIndex);
+    }
+
+    [Theory]
+    [InlineData(Direction8.Left, WalkSequence.Left)]
+    [InlineData(Direction8.DownRight, WalkSequence.Right)]
+    [InlineData(Direction8.Up, WalkSequence.Up)]
+    public void ABrainAndAProgFaceTheWay(Direction8 way, WalkSequence expected)
+    {
+        var playField = CreateFieldWithEveryRunner();
+        var brain = playField.PlayfieldEntities.Brains[0];
+        var prog = playField.PlayfieldEntities.Progs[0];
+
+        brain.Face(way);
+        prog.Face(way);
+
+        Assert.Equal(Brain.GetWalkAnimationFrameIndex(expected, 0), brain.GetWalkAnimationFrameIndex());
+        Assert.Equal(Prog.GetWalkAnimationFrameIndex(expected, 0), prog.GetWalkAnimationFrameIndex());
+    }
+
+    [Theory]
+    [InlineData(Direction8.Left)]
+    [InlineData(Direction8.Down)]
+    public void ABerzerkRobotFacesTheWay(Direction8 way)
+    {
+        var berzerkRobot = CreateFieldWithEveryRunner().PlayfieldEntities.BerzerkRobots[0];
+
+        berzerkRobot.Face(way);
+
+        Assert.Equal(BerzerkRobot.GetWalkSequenceTowards(IntVector2.Zero, way.ToIntVector()), berzerkRobot.WalkSequence);
     }
 
     [Fact]
