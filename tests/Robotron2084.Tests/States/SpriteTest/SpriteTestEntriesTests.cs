@@ -168,6 +168,35 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
+    public void TheStretchersComeStraightAfterThePlayers_PlayerOnesFirst_OnBeforeOff()
+    {
+        var names = Entries.Select(entry => entry.Name).ToList();
+
+        Assert.Equal([
+            "PLAYER 1", "PLAYER 2", "PLAYER 1 STRETCHER (ON)", "PLAYER 1 STRETCHER (OFF)", "PLAYER 2 STRETCHER (ON)",
+            "PLAYER 2 STRETCHER (OFF)"
+        ], names.Take(6));
+    }
+
+    [Theory]
+    [InlineData("PLAYER 1 STRETCHER (ON)")]
+    [InlineData("PLAYER 1 STRETCHER (OFF)")]
+    [InlineData("PLAYER 2 STRETCHER (ON)")]
+    [InlineData("PLAYER 2 STRETCHER (OFF)")]
+    public void AStretcherWalksOnTheSpotThroughItsTwoFrames_WhicheverWayIsHeld(string name)
+    {
+        var stretcher = GetEntry(name);
+        var cycle = stretcher.GetCycle(null)!;
+
+        Assert.False(stretcher.IsSteerable);
+        Assert.Null(stretcher.WalkOn);
+        Assert.Same(cycle, stretcher.GetCycle(Direction8.Right));
+        Assert.Equal(2, cycle.Frames.Count);
+        Assert.All(cycle.Frames,
+            frame => Assert.Equal(ArcadeClock.ToClockUnits(StretcherTuning.AnimationIntervalArcadeFrames), frame.HoldClockUnits));
+    }
+
+    [Fact]
     public void TheTanksTreadsRunBackwardsWhileItGoesLeft_AndForwardsOtherwise()
     {
         var tank = GetEntry("TANK");
