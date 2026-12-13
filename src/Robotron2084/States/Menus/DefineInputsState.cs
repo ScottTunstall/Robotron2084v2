@@ -166,7 +166,7 @@ public sealed class DefineInputsState : IClosableGameState
     /// <summary>The armed half of the page: the next input pressed becomes the binding.</summary>
     private void CaptureInput(InputSnapshot now)
     {
-        if (WasKeyboardPressed(now, Keys.Back) || WasPadPressed(now, Buttons.B))
+        if (WasKeyPressed(now, Keys.Back) || WasPadPressed(now, Buttons.B))
         {
             _defineInputsMenu.CancelArm();
             return;
@@ -293,19 +293,19 @@ public sealed class DefineInputsState : IClosableGameState
     {
         ScrollOrArm(now);
 
-        if (WasKeyboardPressed(now, Keys.Delete) || WasPadPressed(now, Buttons.X))
+        if (WasKeyPressed(now, Keys.Delete) || WasPadPressed(now, Buttons.X))
         {
             _defineInputsMenu.ClearHighlighted(_controlSettings);
             _controlSettingsStore.Save(_controlSettings);
         }
 
-        if (WasKeyboardPressed(now, Keys.R))
+        if (WasKeyPressed(now, Keys.R))
         {
             _defineInputsMenu.ResetAll(_controlSettings);
             _controlSettingsStore.Save(_controlSettings);
         }
 
-        if (WasKeyboardPressed(now, Keys.F10))
+        if (WasKeyPressed(now, Keys.F10))
         {
             _controlSettingsStore.Save(_controlSettings);
             gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, _controlSettingsStore));
@@ -329,17 +329,17 @@ public sealed class DefineInputsState : IClosableGameState
     /// <summary>Moves the highlight up or down, or arms the highlighted row for a new binding.</summary>
     private void ScrollOrArm(InputSnapshot now)
     {
-        if (WasKeyboardPressed(now, Keys.Up) || WasPadPressed(now, Buttons.DPadUp))
+        if (WasKeyPressed(now, Keys.Up) || WasPadPressed(now, Buttons.DPadUp))
             _defineInputsMenu.MoveUp();
 
-        if (WasKeyboardPressed(now, Keys.Down) || WasPadPressed(now, Buttons.DPadDown))
+        if (WasKeyPressed(now, Keys.Down) || WasPadPressed(now, Buttons.DPadDown))
             _defineInputsMenu.MoveDown();
 
-        if (WasKeyboardPressed(now, Keys.Enter) || WasPadPressed(now, Buttons.A))
+        if (WasKeyPressed(now, Keys.Enter) || WasPadPressed(now, Buttons.A))
             _defineInputsMenu.Arm();
     }
 
-    private bool WasKeyboardPressed(InputSnapshot now, Keys key)
+    private bool WasKeyPressed(InputSnapshot now, Keys key)
     {
         return now.KeyboardState.IsKeyDown(key) && !_previousSnapshot.KeyboardState.IsKeyDown(key);
     }

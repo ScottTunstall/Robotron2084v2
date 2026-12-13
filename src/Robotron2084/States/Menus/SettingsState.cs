@@ -143,7 +143,7 @@ public sealed class SettingsState : IClosableGameState
         if (WasPressed(now, Keys.Enter, Buttons.A) && !isAltHeld)
             Edit(gameStateManager);
 
-        if (WasKeyboardPressed(now, Keys.F10))
+        if (WasKeyPressed(now, Keys.F10))
             Close(gameStateManager);
 
         _previousSnapshot = now;
@@ -320,7 +320,7 @@ public sealed class SettingsState : IClosableGameState
             palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
     }
 
-    private bool WasKeyboardPressed(InputSnapshot now, Keys key)
+    private bool WasKeyPressed(InputSnapshot now, Keys key)
     {
         return now.KeyboardState.IsKeyDown(key) && !_previousSnapshot.KeyboardState.IsKeyDown(key);
     }
@@ -334,6 +334,6 @@ public sealed class SettingsState : IClosableGameState
     /// <summary>True on the tick the key or the pad button (either pad) goes down.</summary>
     private bool WasPressed(InputSnapshot now, Keys key, Buttons button)
     {
-        return WasKeyboardPressed(now, key) || WasPadPressed(now, button);
+        return WasKeyPressed(now, key) || WasPadPressed(now, button);
     }
 }
