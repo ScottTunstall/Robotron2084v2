@@ -25,10 +25,10 @@ public enum GameEventKind
     FamilyMemberReprogrammed = 5,
 
     /// <summary>
-    ///     A robot, an electrode or an enemy shot has been killed. <see cref="GameEvent.Robot" /> says which kind. Gorf is not
-    ///     a robot kind: see <see cref="GorfKilled" />.
+    ///     An enemy has been killed: a robot, an electrode or an enemy shot. <see cref="GameEvent.Enemy" /> says which kind.
+    ///     Gorf has no <see cref="Level.Models.EnemyKind" />: see <see cref="GorfKilled" />.
     /// </summary>
-    RobotKilled = 6,
+    EnemyKilled = 6,
 
     /// <summary>A wave has begun: the field has had its first tick.</summary>
     WaveStarted = 7,
