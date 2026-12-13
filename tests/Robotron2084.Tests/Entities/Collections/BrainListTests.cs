@@ -67,7 +67,7 @@ public sealed class BrainListTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = CreateFamilyMember(familyMemberSpot);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
         var nearBrain = CreateBrain(familyMemberSpot, familyMember.FamilySlot);
         var farBrain = CreateBrain(familyMemberSpot + new IntVector2(300, 0), familyMember.FamilySlot);
         BrainList brains = [nearBrain, farBrain];

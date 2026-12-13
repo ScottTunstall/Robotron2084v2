@@ -15,14 +15,14 @@ public sealed class PlayerListTests
     private static readonly GameTime OneTickGameTime = new(TimeSpan.Zero, TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
 
     [Fact]
-    public void GetLivingPlayers_LeavesOutTheDyingAndTheDead()
+    public void GetAlivePlayers_LeavesOutTheDyingAndTheDead()
     {
         var alivePlayer = CreatePlayer(new IntVector2(100, 100));
         var dyingPlayer = CreateDyingPlayer(new IntVector2(200, 100));
         var deadPlayer = CreateDeadPlayer(new IntVector2(300, 100));
         PlayerList players = [alivePlayer, dyingPlayer, deadPlayer];
 
-        Assert.Equal([alivePlayer], players.GetLivingPlayers());
+        Assert.Equal([alivePlayer], players.GetAlivePlayers());
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class PlayerListTests
     }
 
     [Fact]
-    public void AProtectedPlayer_IsProtected_AndCannotBeHurt()
+    public void AInvinciblePlayer_IsInvincible_AndCannotBeHurt()
     {
         var alivePlayer = CreatePlayer(new IntVector2(100, 100));
         var protectedPlayer = CreatePlayer(new IntVector2(200, 100));
@@ -46,18 +46,18 @@ public sealed class PlayerListTests
         PlayerList players = [alivePlayer, protectedPlayer, dyingPlayer];
 
         Assert.Equal([alivePlayer], players.GetPlayersThatCanBeHurt());
-        Assert.Equal([protectedPlayer], players.GetProtectedPlayers());
+        Assert.Equal([protectedPlayer], players.GetInvinciblePlayers());
     }
 
     [Fact]
-    public void GetPlayersWithoutLives_ListsThoseWithNoLivesLeft_AliveOrNot()
+    public void GetPlayersWithNoLivesRemaining_ListsThoseWithNoLivesLeft_AliveOrNot()
     {
         var playerWithLives = CreatePlayer(new IntVector2(100, 100), 3);
         var alivePlayerWithoutLives = CreatePlayer(new IntVector2(200, 100), 0);
         var dyingPlayerWithoutLives = CreateDyingPlayer(new IntVector2(300, 100), 1);
         PlayerList players = [playerWithLives, alivePlayerWithoutLives, dyingPlayerWithoutLives];
 
-        Assert.Equal([alivePlayerWithoutLives, dyingPlayerWithoutLives], players.GetPlayersWithoutLives());
+        Assert.Equal([alivePlayerWithoutLives, dyingPlayerWithoutLives], players.GetPlayersWithNoLivesRemaining());
     }
 
     [Fact]
@@ -125,19 +125,19 @@ public sealed class PlayerListTests
     }
 
     [Fact]
-    public void GetRobotsTouchingProtectedPlayers_GivesTheRobotsThatDie_ButNotTheHulk()
+    public void GetRobotsTouchingInvinciblePlayers_GivesTheRobotsThatDie_ButNotTheHulk()
     {
         var protectedPlayer = CreatePlayer(new IntVector2(100, 100));
         protectedPlayer.ProtectAfterDeath();
         var unprotectedPlayer = CreatePlayer(new IntVector2(400, 100));
-        var fieldEntities = new FieldEntities();
+        var playfieldEntities = new PlayfieldEntities();
         var grunt = CreateGrunt(new IntVector2(100, 100));
-        fieldEntities.Grunts.Add(grunt);
-        fieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
-        fieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 2, () => IntVector2.Zero));
+        playfieldEntities.Grunts.Add(grunt);
+        playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
+        playfieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 2, () => IntVector2.Zero));
         PlayerList players = [protectedPlayer, unprotectedPlayer];
 
-        var touch = Assert.Single(players.GetRobotsTouchingProtectedPlayers(fieldEntities));
+        var touch = Assert.Single(players.GetRobotsTouchingInvinciblePlayers(playfieldEntities));
 
         Assert.Same(grunt, touch.Robot);
         Assert.Equal(RobotKind.Grunt, touch.RobotKindRow.Kind);
@@ -150,13 +150,13 @@ public sealed class PlayerListTests
         var player = CreatePlayer(new IntVector2(100, 100));
         var protectedPlayer = CreatePlayer(new IntVector2(400, 100));
         protectedPlayer.ProtectAfterDeath();
-        var fieldEntities = new FieldEntities();
+        var playfieldEntities = new PlayfieldEntities();
         var grunt = CreateGrunt(new IntVector2(100, 100));
-        fieldEntities.Grunts.Add(grunt);
-        fieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
+        playfieldEntities.Grunts.Add(grunt);
+        playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
         PlayerList players = [player, protectedPlayer];
 
-        var touch = Assert.Single(players.GetDeadlyTouches(fieldEntities));
+        var touch = Assert.Single(players.GetDeadlyTouches(playfieldEntities));
 
         Assert.Same(grunt, touch.DeadEntity);
         Assert.Same(player, touch.Player);

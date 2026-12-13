@@ -16,7 +16,7 @@ public sealed class EntityListTests
 
         electrodes[0].Kill(); // an electrode shrivels: dying, not yet dead
 
-        Assert.Equal(2, electrodes.CountOnField());
+        Assert.Equal(2, electrodes.CountOnPlayfield());
         Assert.Equal(1, electrodes.CountAlive());
     }
 
