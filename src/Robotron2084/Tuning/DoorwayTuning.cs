@@ -6,11 +6,11 @@ namespace Robotron2084.Tuning;
 /// </summary>
 public static class DoorwayTuning
 {
-    /// <summary>The most enemies left alive at which robots held back are let in. Each time, the number is picked at random from the fewest to the most.</summary>
-    public const int MostEnemiesLeftForRelease = 10;
+    /// <summary>The most enemies who must die left alive at which robots held back are let in. Each time, the number is picked at random from the fewest to the most.</summary>
+    public const int MostEnemiesWhoMustDieLeftForRelease = 10;
 
-    /// <summary>The fewest enemies left alive at which robots held back are let in (<see cref="MostEnemiesLeftForRelease" />).</summary>
-    public const int FewestEnemiesLeftForRelease = 5;
+    /// <summary>The fewest enemies who must die left alive at which robots held back are let in (<see cref="MostEnemiesWhoMustDieLeftForRelease" />).</summary>
+    public const int FewestEnemiesWhoMustDieLeftForRelease = 5;
 
     /// <summary>
     ///     The robots that come through one door each time it opens, a row after another, at the recommended difficulty.
