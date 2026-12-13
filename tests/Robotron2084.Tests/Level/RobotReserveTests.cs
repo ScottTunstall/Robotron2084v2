@@ -11,7 +11,7 @@ public sealed class RobotReserveTests
     public void AReserveOfNothing_IsEmpty()
     {
         Assert.True(new RobotReserve(null).IsEmpty());
-        Assert.True(new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 0 }).IsEmpty());
+        Assert.True(new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 0 }).IsEmpty());
         Assert.Equal(0, new RobotReserve(null).GetTotal());
         Assert.Empty(new RobotReserve(null).GetCounts());
     }
@@ -19,9 +19,9 @@ public sealed class RobotReserveTests
     [Fact]
     public void GetCounts_AndGetTotal_GiveWhatIsHeldBack_LeavingOutKindsWithNone()
     {
-        var reserve = new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 4, [RobotKind.Brain] = 2, [RobotKind.Quark] = 0 });
+        var reserve = new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 4, [EnemyKind.Brain] = 2, [EnemyKind.Quark] = 0 });
 
-        Assert.Equal(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 4, [RobotKind.Brain] = 2 }, reserve.GetCounts());
+        Assert.Equal(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 4, [EnemyKind.Brain] = 2 }, reserve.GetCounts());
         Assert.Equal(6, reserve.GetTotal());
         Assert.False(reserve.IsEmpty());
     }
@@ -29,7 +29,7 @@ public sealed class RobotReserveTests
     [Fact]
     public void GetRandomBatch_GivesNoMoreThanAsked_NorMoreOfAKindThanIsHeld_AndTakesNothingOut()
     {
-        var counts = new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 10, [RobotKind.Brain] = 2, [RobotKind.Spheroid] = 1 };
+        var counts = new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 10, [EnemyKind.Brain] = 2, [EnemyKind.Spheroid] = 1 };
         for (var seed = 1; seed <= 20; seed++)
         {
             var reserve = new RobotReserve(counts);
@@ -45,18 +45,18 @@ public sealed class RobotReserveTests
     [Fact]
     public void GetRandomBatch_GivesEverythingWhenLessIsHeldThanAsked()
     {
-        var reserve = new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 2, [RobotKind.Tank] = 1 });
+        var reserve = new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 2, [EnemyKind.Tank] = 1 });
 
         var batch = reserve.GetRandomBatch(12, new Random(1));
 
-        Assert.Equal([RobotKind.Grunt, RobotKind.Grunt, RobotKind.Tank], batch.Order());
+        Assert.Equal([EnemyKind.Grunt, EnemyKind.Grunt, EnemyKind.Tank], batch.Order());
     }
 
     [Fact]
     public void GetRandomBatch_MixesTheKinds()
     {
-        var reserve = new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 20, [RobotKind.Brain] = 20 });
-        var kindsSeen = new HashSet<RobotKind>();
+        var reserve = new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 20, [EnemyKind.Brain] = 20 });
+        var kindsSeen = new HashSet<EnemyKind>();
 
         for (var seed = 1; seed <= 10; seed++)
             kindsSeen.UnionWith(reserve.GetRandomBatch(4, new Random(seed)));
@@ -67,20 +67,20 @@ public sealed class RobotReserveTests
     [Fact]
     public void Remove_TakesTheRobotsOut_UntilNoneIsLeft()
     {
-        var reserve = new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 2, [RobotKind.Brain] = 1 });
+        var reserve = new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 2, [EnemyKind.Brain] = 1 });
 
-        reserve.Remove([RobotKind.Grunt, RobotKind.Brain]);
-        Assert.Equal(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 1 }, reserve.GetCounts());
+        reserve.Remove([EnemyKind.Grunt, EnemyKind.Brain]);
+        Assert.Equal(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 1 }, reserve.GetCounts());
 
-        reserve.Remove([RobotKind.Grunt]);
+        reserve.Remove([EnemyKind.Grunt]);
         Assert.True(reserve.IsEmpty());
     }
 
     [Fact]
     public void Remove_RefusesAKindItDoesNotHold()
     {
-        var reserve = new RobotReserve(new Dictionary<RobotKind, int> { [RobotKind.Grunt] = 1 });
+        var reserve = new RobotReserve(new Dictionary<EnemyKind, int> { [EnemyKind.Grunt] = 1 });
 
-        Assert.Throws<InvalidOperationException>(() => reserve.Remove([RobotKind.Brain]));
+        Assert.Throws<InvalidOperationException>(() => reserve.Remove([EnemyKind.Brain]));
     }
 }

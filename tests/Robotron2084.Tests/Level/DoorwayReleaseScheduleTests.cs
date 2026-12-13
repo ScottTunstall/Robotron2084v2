@@ -15,20 +15,20 @@ public sealed class DoorwayReleaseScheduleTests
     private static readonly Rectangle Playfield = new(40, 40, 600, 320);
 
     [Fact]
-    public void AReleaseIsDueOnlyOnceTheEnemiesAreDownToANumberPickedFromTheFewestToTheMost()
+    public void AReleaseIsDueOnlyOnceTheEnemiesWhoMustDieAreDownToANumberPickedFromTheFewestToTheMost()
     {
         var mostDueAt = new List<int>();
         for (var seed = 1; seed <= 40; seed++)
         {
             var schedule = new DoorwayReleaseSchedule(Playfield, new Random(seed), 1);
 
-            Assert.True(schedule.IsReleaseDue(DoorwayTuning.FewestEnemiesLeftForRelease, 10, 0));
-            Assert.False(schedule.IsReleaseDue(DoorwayTuning.MostEnemiesLeftForRelease + 1, 10, 0));
+            Assert.True(schedule.IsReleaseDue(DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease, 10, 0));
+            Assert.False(schedule.IsReleaseDue(DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease + 1, 10, 0));
             mostDueAt.Add(Enumerable.Range(0, 20).Last(enemies => schedule.IsReleaseDue(enemies, 10, 0)));
         }
 
-        Assert.Equal(DoorwayTuning.FewestEnemiesLeftForRelease, mostDueAt.Min());
-        Assert.Equal(DoorwayTuning.MostEnemiesLeftForRelease, mostDueAt.Max());
+        Assert.Equal(DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease, mostDueAt.Min());
+        Assert.Equal(DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease, mostDueAt.Max());
     }
 
     [Fact]
@@ -42,14 +42,14 @@ public sealed class DoorwayReleaseScheduleTests
     }
 
     [Fact]
-    public void RecordRelease_PicksANewNumberOfEnemies()
+    public void RecordRelease_PicksANewNumberOfEnemiesWhoMustDie()
     {
         var schedule = new DoorwayReleaseSchedule(Playfield, new ScriptedRandom(0, 5), 1);
-        Assert.False(schedule.IsReleaseDue(DoorwayTuning.FewestEnemiesLeftForRelease + 1, 10, 0));
+        Assert.False(schedule.IsReleaseDue(DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + 1, 10, 0));
 
         schedule.RecordRelease();
 
-        Assert.True(schedule.IsReleaseDue(DoorwayTuning.MostEnemiesLeftForRelease, 10, 0));
+        Assert.True(schedule.IsReleaseDue(DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease, 10, 0));
     }
 
     [Theory]

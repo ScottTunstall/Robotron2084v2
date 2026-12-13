@@ -10,7 +10,7 @@ namespace Robotron2084.Tests.Level;
 /// <summary>
 ///     (notes §94) The nearest-living-robot accessor the attract demo's
 ///     phony player steers by. Manhattan distance, same rule as the ROM's GETHTG
-///     (notes §90/§94.3); every robot kind counts; the dead are ignored.
+///     (notes §90/§94.3); every kind the demo player chases counts; the dead are ignored.
 /// </summary>
 public sealed class PlayFieldNearestRobotTests
 {

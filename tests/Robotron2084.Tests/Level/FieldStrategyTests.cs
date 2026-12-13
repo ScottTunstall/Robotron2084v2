@@ -43,10 +43,10 @@ public sealed class FieldStrategyTests
     [Fact]
     public void EveryKindTheWaveBrings_HasItsOwnSpawner_AndEveryOtherKindHasNone()
     {
-        foreach (var robot in RobotKinds.All)
-            Assert.Equal(robot.WaveCount is not null, robot.Spawn is not null);
+        foreach (var enemyKindRow in EnemyKinds.All)
+            Assert.Equal(enemyKindRow.WaveCount is not null, enemyKindRow.Spawn is not null);
 
-        var spawners = RobotKinds.All.Where(robot => robot.Spawn is not null).Select(robot => robot.Spawn!.GetType())
+        var spawners = EnemyKinds.All.Where(enemyKindRow => enemyKindRow.Spawn is not null).Select(enemyKindRow => enemyKindRow.Spawn!.GetType())
             .ToArray();
         Assert.Equal(spawners.Length, spawners.Distinct().Count());
     }
@@ -108,7 +108,7 @@ public sealed class FieldStrategyTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), new IntVector2(90, 90), 15);
         playField.PlayfieldEntities.Grunts.Add(grunt);
 
-        Assert.Contains(grunt, playField.PlayfieldEntities.GetList(RobotKind.Grunt));
+        Assert.Contains(grunt, playField.PlayfieldEntities.GetEntities(EnemyKind.Grunt));
         Assert.Equal(playField.Player.Position, playField.GetPlayerPosition());
         Assert.Equal(playField.PlayfieldWall.PlayfieldBounds, playField.GetPlayfieldBounds());
         Assert.True(playField.HitsWall(new Rectangle(playField.PlayfieldWall.GetOuterBounds().X, playField.PlayfieldWall.GetOuterBounds().Y, 4, 4)));
@@ -122,16 +122,16 @@ public sealed class FieldStrategyTests
     public void ThePlayfieldsEntities_HaveAListForEveryKind_AndIgnoreHulksAndElectrodesWhenTheWaveIsWon()
     {
         var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
-        foreach (var kind in Enum.GetValues<RobotKind>())
-            Assert.NotNull(playfieldEntities.GetList(kind));
+        foreach (var kind in Enum.GetValues<EnemyKind>())
+            Assert.NotNull(playfieldEntities.GetEntities(kind));
 
         playfieldEntities.Electrodes.Add(new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(10, 10)));
         playfieldEntities.Hulks.Add(
             new Hulk(TestEntityParams.Create(new Random(1)), new IntVector2(50, 50), 8, () => IntVector2.Zero));
-        Assert.True(playfieldEntities.AreEnemiesGone());
+        Assert.True(playfieldEntities.AreEnemiesWhoMustDieGone());
 
         playfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), new IntVector2(90, 90), 15));
-        Assert.False(playfieldEntities.AreEnemiesGone());
+        Assert.False(playfieldEntities.AreEnemiesWhoMustDieGone());
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class FieldStrategyTests
         var collisionResponder = new CollisionResponder(playField);
 
         var hits = 0;
-        foreach (var result in playField.PlayerLaserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Grunt), playField.PlayfieldEntities))
+        foreach (var result in playField.PlayerLaserSlots.GetHits(EnemyKinds.GetInfo(EnemyKind.Grunt), playField.PlayfieldEntities))
         {
             hits++;
             collisionResponder.Respond(result);

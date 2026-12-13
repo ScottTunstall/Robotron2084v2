@@ -38,9 +38,9 @@ public sealed class PlayFieldDoorwayTests
     }
 
     [Fact]
-    public void NoRobotComesIn_WhileMoreEnemiesAreLeftThanTheMost_ButTheyComeOnceTheEnemiesAreFew()
+    public void NoRobotComesIn_WhileMoreEnemiesWhoMustDieAreLeftThanTheMost_ButTheyComeOnceTheyAreFew()
     {
-        const int gruntCount = DoorwayTuning.MostEnemiesLeftForRelease + 1;
+        const int gruntCount = DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease + 1;
         var waveParams = new WaveParams(2, GruntCount: gruntCount, Openings: 4, GruntReserveCount: gruntCount);
         var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(7).Build();
 
@@ -50,13 +50,13 @@ public sealed class PlayFieldDoorwayTests
         Assert.Equal(gruntCount, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(gruntCount, playField.GetWaveParamsForNextLife().GruntReserveCount);
 
-        foreach (var grunt in playField.PlayfieldEntities.Grunts.GetAlive().Skip(DoorwayTuning.FewestEnemiesLeftForRelease))
+        foreach (var grunt in playField.PlayfieldEntities.Grunts.GetAlive().Skip(DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease))
             grunt.Kill();
 
         for (var tick = 0; tick < 2_000; tick++)
             playField.Update(OneTick);
 
-        Assert.Equal(DoorwayTuning.FewestEnemiesLeftForRelease + gruntCount, playField.PlayfieldEntities.Grunts.CountAlive());
+        Assert.Equal(DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + gruntCount, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(0, playField.GetWaveParamsForNextLife().GruntReserveCount);
     }
 

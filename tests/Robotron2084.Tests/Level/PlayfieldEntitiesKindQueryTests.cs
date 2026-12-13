@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.Level;
 
-/// <summary>The questions the field's lists answer about one kind of robot, picked by its <see cref="RobotKind" />.</summary>
+/// <summary>The questions the field's lists answer about one kind of enemy, picked by its <see cref="EnemyKind" />.</summary>
 public sealed class PlayfieldEntitiesKindQueryTests
 {
     [Fact]
@@ -21,12 +21,12 @@ public sealed class PlayfieldEntitiesKindQueryTests
         playfieldEntities.Grunts.Add(secondGrunt);
         var toucher = CreateGrunt(new IntVector2(100, 100));
 
-        Assert.Same(firstGrunt, playfieldEntities.GetFirstAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
-        Assert.Null(playfieldEntities.GetFirstAliveTouching(RobotKind.Hulk, toucher, new BoxContactTest()));
+        Assert.Same(firstGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Null(playfieldEntities.GetFirstAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTest()));
 
         firstGrunt.Kill();
 
-        Assert.Same(secondGrunt, playfieldEntities.GetFirstAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Same(secondGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public sealed class PlayfieldEntitiesKindQueryTests
 
         deadGrunt.Kill();
 
-        Assert.Equal([touchingGrunt], playfieldEntities.GetAliveTouching(RobotKind.Grunt, toucher, new BoxContactTest()));
-        Assert.Empty(playfieldEntities.GetAliveTouching(RobotKind.Hulk, toucher, new BoxContactTest()));
+        Assert.Equal([touchingGrunt], playfieldEntities.GetAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Empty(playfieldEntities.GetAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTest()));
     }
 
     [Fact]
@@ -55,11 +55,11 @@ public sealed class PlayfieldEntitiesKindQueryTests
         playfieldEntities.Grunts.Add(firstGrunt);
         playfieldEntities.Grunts.Add(secondGrunt);
 
-        Assert.Equal([secondGrunt, firstGrunt], playfieldEntities.GetEntitiesLastFirst(RobotKind.Grunt));
+        Assert.Equal([secondGrunt, firstGrunt], playfieldEntities.GetEntitiesLastFirst(EnemyKind.Grunt));
     }
 
     [Fact]
-    public void CountEnemiesAlive_CountsTheLivingEnemiesThatMustBeCleared_ButNotHulks()
+    public void CountAliveEnemiesWhoMustDie_CountsTheLivingEnemiesWhoMustDie_ButNotHulks()
     {
         var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var deadGrunt = CreateGrunt(new IntVector2(300, 100));
@@ -69,7 +69,7 @@ public sealed class PlayfieldEntitiesKindQueryTests
         playfieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(3)), new IntVector2(200, 200), 8, () => IntVector2.Zero));
         deadGrunt.Kill();
 
-        Assert.Equal(2, playfieldEntities.CountEnemiesAlive());
+        Assert.Equal(2, playfieldEntities.CountAliveEnemiesWhoMustDie());
     }
 
     private static Grunt CreateGrunt(IntVector2 position)

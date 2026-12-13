@@ -125,10 +125,10 @@ public sealed class InvinciblePlayerTests
     [Fact]
     public void EveryKindButTheHulkAndTheShots_DiesTouchingAInvinciblePlayer()
     {
-        RobotKind[] spared = [RobotKind.Hulk, RobotKind.Spark, RobotKind.TankShell, RobotKind.CruiseMissile];
+        EnemyKind[] spared = [EnemyKind.Hulk, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile];
 
-        foreach (var robot in RobotKinds.All)
-            Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingInvinciblePlayer);
+        foreach (var enemyKindRow in EnemyKinds.All)
+            Assert.Equal(!spared.Contains(enemyKindRow.Kind), enemyKindRow.DiesTouchingInvinciblePlayer);
     }
 
     [Fact]
