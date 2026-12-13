@@ -15,14 +15,14 @@ namespace Robotron2084.Level;
 ///     The arcade keeps a separate linked list for each kind of object and walks them in a fixed order. A new kind joins
 ///     the field's passes by having a list here and a place in the three orders.
 /// </remarks>
-public sealed class FieldEntities
+public sealed class PlayfieldEntities
 {
     private readonly IEntityList[] _drawOrderBehindShots;
     private readonly IEntityList[] _drawOrderInFrontOfShots;
     private readonly IEntityList[] _updateOrder;
 
     /// <summary>Makes the empty lists and sets the orders they are walked in.</summary>
-    public FieldEntities()
+    public PlayfieldEntities()
     {
         _updateOrder =
         [

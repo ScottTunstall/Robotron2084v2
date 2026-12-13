@@ -194,7 +194,7 @@ public sealed class WaveMaterialisation
     ///     Moves the sequence on by one tick. On each fiftieth of a second the loop makes a pass: it starts the appear
     ///     effect of the robot whose turn it is, and it draws whole the robot whose appear effect has had time to finish.
     /// </summary>
-    /// <param name="fieldEntities">
+    /// <param name="playfieldEntities">
     ///     Everything on the field. The appear effects join its strip effects, and it says whether a strip
     ///     routine has a record free.
     /// </param>
@@ -205,7 +205,7 @@ public sealed class WaveMaterialisation
     ///         <item>Disassembly: <c>$290D</c> to <c>$294E</c>.</item>
     ///     </list>
     /// </remarks>
-    public void Advance(FieldEntities fieldEntities, Rectangle playfieldBounds)
+    public void Advance(PlayfieldEntities playfieldEntities, Rectangle playfieldBounds)
     {
         if (_robotTransporter is not null)
             AdvanceTransport(_robotTransporter);
@@ -222,7 +222,7 @@ public sealed class WaveMaterialisation
             return;
 
         _appearClockUnits -= ArcadeClock.UnitsPerArcadeFrame;
-        MakePass(fieldEntities, playfieldBounds);
+        MakePass(playfieldEntities, playfieldBounds);
     }
 
     /// <summary>Draws the robots being beamed in, when this is a brain wave and the beaming is under way.</summary>
@@ -375,13 +375,13 @@ public sealed class WaveMaterialisation
     }
 
     /// <summary>Makes one pass of the loop.</summary>
-    /// <param name="fieldEntities">Everything on the field.</param>
+    /// <param name="playfieldEntities">Everything on the field.</param>
     /// <param name="playfieldBounds">The inside of the wall, in port pixels.</param>
-    private void MakePass(FieldEntities fieldEntities, Rectangle playfieldBounds)
+    private void MakePass(PlayfieldEntities playfieldEntities, Rectangle playfieldBounds)
     {
         _passes++;
         if (_robotsByAppearNumber.TryGetValue(_passes, out var appearingRobot))
-            StartAppear(appearingRobot, fieldEntities, playfieldBounds);
+            StartAppear(appearingRobot, playfieldEntities, playfieldBounds);
 
         // The arcade's loop now draws this robot whole on every pass (ROM: APREF), so it stops being held back.
         if (_robotsByAppearNumber.Remove(_passes - PassesBeforeRobotIsDrawnWhole, out var wholeRobot))
@@ -393,7 +393,7 @@ public sealed class WaveMaterialisation
     ///     the robot gets no effect, and the loop moves on to the next robot all the same.
     /// </summary>
     /// <param name="robotEntity">The robot whose turn it is.</param>
-    /// <param name="fieldEntities">Everything on the field.</param>
+    /// <param name="playfieldEntities">Everything on the field.</param>
     /// <param name="playfieldBounds">The inside of the wall, in port pixels.</param>
     /// <remarks>
     ///     <list type="bullet">
@@ -416,7 +416,7 @@ public sealed class WaveMaterialisation
     ///         its vertical routine has none, so the lean is nothing.
     ///     </para>
     /// </remarks>
-    private void StartAppear(IEntity robotEntity, FieldEntities fieldEntities, Rectangle playfieldBounds)
+    private void StartAppear(IEntity robotEntity, PlayfieldEntities playfieldEntities, Rectangle playfieldBounds)
     {
         if (robotEntity is not IAnimationFrameSource animationFrameSource)
             return;
@@ -426,7 +426,7 @@ public sealed class WaveMaterialisation
         if (fansInByColumns)
             stripEngine = StripEngine.Horizontal;
 
-        if (!fieldEntities.Explosions.HasRoomFor(stripEngine))
+        if (!playfieldEntities.Explosions.HasRoomFor(stripEngine))
             return;
 
         var robotBounds = robotEntity.GetBounds();
@@ -441,7 +441,7 @@ public sealed class WaveMaterialisation
             centreFinder = GetCentreColumnFinder(robotBounds, playfieldBounds);
         }
 
-        fieldEntities.Explosions.Add(StripEffect.CreateAppear(
+        playfieldEntities.Explosions.Add(StripEffect.CreateAppear(
             animationFrameSource,
             robotBounds,
             fanAxis,

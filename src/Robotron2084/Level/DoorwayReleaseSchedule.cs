@@ -58,7 +58,7 @@ public sealed class DoorwayReleaseSchedule
     }
 
     /// <summary>Says whether robots held back are to be let in now.</summary>
-    /// <param name="enemiesAlive">The enemies alive on the field (<see cref="FieldEntities.CountEnemiesAlive" />).</param>
+    /// <param name="enemiesAlive">The enemies alive on the field (<see cref="PlayfieldEntities.CountEnemiesAlive" />).</param>
     /// <param name="robotsHeldBack">How many robots are still held back.</param>
     /// <param name="doorsNotShut">How many doors are not shut (<see cref="WallDoors.Doors" />).</param>
     public bool IsReleaseDue(int enemiesAlive, int robotsHeldBack, int doorsNotShut)

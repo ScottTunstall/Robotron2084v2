@@ -10,14 +10,26 @@ namespace Robotron2084.Level;
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
-///             An order is one of GET, CHARGE, ATTACK, DESTROY, SHOOT and KILL: Berzerk's own first words
+///             There are two kinds of sentence. An order sentence is an order word followed by a target, such as GET THE
+///             INTRUDER. A must-not-escape sentence says who must not get away, such as THE HUMANOID MUST NOT ESCAPE.
+///         </item>
+///         <item>
+///             The order words are GET, CHARGE, ATTACK, DESTROY, SHOOT and KILL: Berzerk's own first words
 ///             (<c>berzerk.asm</c> <c>ROBOT_FIRST_WORD_SPEECH_TABLE</c>, <c>$2C2C</c>).
+///         </item>
+///         <item>
+///             Each list is made by putting every order word in front of every target that list allows, then adding one
+///             must-not-escape sentence for each of the people who list says must not get away. With 6 order words and
+///             3 targets, that is 18 order sentences, plus the must-not-escape sentences.
+///         </item>
+///         <item>
+///             The targets, and who must not get away, depend on who is on the playfield: one player or two, whether
+///             a player is a chicken, or family members with a hulk or a brain around (these are the only robots that can harm the family)
 ///         </item>
 ///         <item>
 ///             Each list holds every whole sentence once, so a sentence picked from a list at random is as likely as any
 ///             other in it.
 ///         </item>
-///         <item>The sentences are the port's own. The Berzerk game had some of them, but not these lists.</item>
 ///     </list>
 /// </remarks>
 public static class RobotTauntSentences
@@ -29,51 +41,82 @@ public static class RobotTauntSentences
     ///     Family members on the field with a hulk or a brain, in any game: an order then IT, THE INTRUDERS, THE FAMILY or
     ///     THE HUMANS; or THE HUMANS or THE FAMILY MUST NOT ESCAPE.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> FamilyWithHulksOrBrains { get; } =
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> FamilyWithHulksOrBrainsSentences { get; } =
         CreateSentences([[It], [The, Intruders], [The, Family], [The, Humans]], [Humans, Family]);
 
     /// <summary>
     ///     One player on the field, in a one-player game or a two-player game where the players take turns, who is not a
     ///     chicken: an order then IT, THE INTRUDER or THE HUMANOID; or THE INTRUDER or THE HUMANOID MUST NOT ESCAPE.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> OnePlayer { get; } =
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> OnePlayerSentences { get; } =
         CreateSentences([[It], [The, Intruder], [The, Humanoid]], [Intruder, Humanoid]);
 
     /// <summary>
-    ///     One player on the field, as in <see cref="OnePlayer" />, who is a chicken: an order then IT, THE INTRUDER,
+    ///     One player on the field, as in <see cref="OnePlayerSentences" />, who is a chicken: an order then IT, THE INTRUDER,
     ///     THE HUMANOID or THE CHICKEN; or THE INTRUDER, THE HUMANOID or THE CHICKEN MUST NOT ESCAPE.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> OnePlayerChicken { get; } =
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> OnePlayerChickenSentences { get; } =
         CreateSentences([[It], [The, Intruder], [The, Humanoid], [The, Chicken]], [Intruder, Humanoid, Chicken]);
 
     /// <summary>
     ///     Two players on the field at once, neither of them a chicken: KILL IT; an order then THE INTRUDERS or
     ///     THE HUMANOIDS; or THE HUMANOIDS MUST NOT ESCAPE.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> TwoPlayers { get; } =
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> TwoPlayersSentences { get; } =
         [[Kill, It], .. CreateSentences([[The, Intruders], [The, Humanoids]], [Humanoids])];
 
     /// <summary>
     ///     Two players on the field at once, either of them a chicken: an order then IT, THE INTRUDERS, THE CHICKENS or
     ///     THE HUMANOIDS; or THE HUMANOIDS MUST NOT ESCAPE.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> TwoPlayersChicken { get; } =
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> TwoPlayersChickenSentences { get; } =
         CreateSentences([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids]);
 
     /// <summary>
-    ///     Makes every order sentence for some targets, followed by a MUST NOT ESCAPE sentence for each of some escapers.
+    ///     Makes every order sentence for some targets, followed by a must-not-escape sentence for each person who must
+    ///     not get away.
     /// </summary>
     /// <param name="targetWords">What can follow an order, such as THE INTRUDER.</param>
-    /// <param name="escaperWords">Who must not escape, each after THE, such as INTRUDER.</param>
-    /// <returns>Each order with each target, then THE, each escaper, MUST NOT ESCAPE.</returns>
-    private static IReadOnlyList<IReadOnlyList<BerzerkWord>> CreateSentences(BerzerkWord[][] targetWords,
-        BerzerkWord[] escaperWords)
+    /// <param name="mustNotEscapeWords">Who must not get away, each after THE, such as INTRUDER.</param>
+    /// <returns>Each order with each target, then THE, each of them, MUST NOT ESCAPE.</returns>
+    private static IReadOnlyList<IReadOnlyList<BerzerkWord>> CreateSentences(BerzerkWord[][] targetWords, BerzerkWord[] mustNotEscapeWords)
     {
-        var orderSentences =
-            OrderWords.SelectMany(orderWord =>
-                targetWords.Select(target => (IReadOnlyList<BerzerkWord>)[orderWord, .. target]));
-        var escapeSentences =
-            escaperWords.Select(escaperWord => (IReadOnlyList<BerzerkWord>)[The, escaperWord, Must, Not, Escape]);
-        return [.. orderSentences, .. escapeSentences];
+        var orderSentences = CreateOrderSentences(targetWords);
+        var mustNotEscapeSentences = CreateMustNotEscapeSentences(mustNotEscapeWords);
+        return [.. orderSentences, .. mustNotEscapeSentences];
+    }
+
+    /// <summary>Puts every order word in front of every target.</summary>
+    /// <param name="targetWords">What can follow an order, such as THE INTRUDER.</param>
+    /// <returns>One sentence for each order word with each target, order word by order word.</returns>
+    private static List<IReadOnlyList<BerzerkWord>> CreateOrderSentences(BerzerkWord[][] targetWords)
+    {
+        var orderSentences = new List<IReadOnlyList<BerzerkWord>>();
+        foreach (var orderWord in OrderWords)
+        {
+            foreach (var target in targetWords)
+            {
+                var orderSentence = new List<BerzerkWord> { orderWord };
+                orderSentence.AddRange(target);
+                orderSentences.Add(orderSentence);
+            }
+        }
+
+        return orderSentences;
+    }
+
+    /// <summary>Says of each person that they must not get away.</summary>
+    /// <param name="mustNotEscapeWords">Who must not get away, each after THE, such as INTRUDER.</param>
+    /// <returns>One sentence for each person: THE, the person, MUST NOT ESCAPE.</returns>
+    private static List<IReadOnlyList<BerzerkWord>> CreateMustNotEscapeSentences(BerzerkWord[] mustNotEscapeWords)
+    {
+        var mustNotEscapeSentences = new List<IReadOnlyList<BerzerkWord>>();
+        foreach (var mustNotEscapeWord in mustNotEscapeWords)
+        {
+            var mustNotEscapeSentence = new List<BerzerkWord> { The, mustNotEscapeWord, Must, Not, Escape };
+            mustNotEscapeSentences.Add(mustNotEscapeSentence);
+        }
+
+        return mustNotEscapeSentences;
     }
 }

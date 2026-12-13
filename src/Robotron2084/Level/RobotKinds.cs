@@ -17,7 +17,7 @@ namespace Robotron2084.Level;
 ///     <para>
 ///         To add a kind of robot: write its class, add its animation frames, add a <see cref="RobotKind" /> value and a
 ///         row here, add a list for it and a
-///         <c>GetList</c> case in <see cref="FieldEntities" />, add that list to the field's update and draw orders, and add
+///         <c>GetList</c> case in <see cref="PlayfieldEntities" />, add that list to the field's update and draw orders, and add
 ///         it to <c>GetNearestLivingRobotPosition</c>.
 ///         A test fails until the enum, this list, the field's list orders and its own tables all agree. Nothing more is
 ///         needed, unless the kind does something
@@ -42,7 +42,7 @@ public static class RobotKinds
             SoundTables.PostKill,
             Spawn: new ElectrodeWaveSpawner(),
             IsChasedByDemoPlayer: false,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         new(RobotKind.Grunt,
             static parameters => parameters.GruntCount,
@@ -57,7 +57,7 @@ public static class RobotKinds
             true,
             new GruntWaveSpawner(),
             RobotListSetUpOrder: 4,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         // A hulk is never killed and never scored: the laser only knocks it back (RRH11 HULKIL). Walking into a
         // protected player does not kill it either; every other kind but the shots dies.
@@ -78,14 +78,14 @@ public static class RobotKinds
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
             Spawn: new SpheroidWaveSpawner(),
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         new(RobotKind.Enforcer,
             null,
             ScoreValues.Enforcer,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
             SoundTables.EnforcerKill,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         new(RobotKind.Quark,
             static parameters => parameters.QuarkCount,
@@ -94,7 +94,7 @@ public static class RobotKinds
                 playField.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
             Spawn: new QuarkWaveSpawner(),
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         // The wave table brings no tanks, but a death keeps the ones that were alive (notes §134).
         new(RobotKind.Tank,
@@ -104,7 +104,7 @@ public static class RobotKinds
             SoundTables.TankKill,
             Spawn: new TankWaveSpawner(),
             RobotListSetUpOrder: 3,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         // A brain killed MID-reprogram releases its victim — the field's own family member phase does that (notes §90).
         new(RobotKind.Brain,
@@ -115,7 +115,7 @@ public static class RobotKinds
             true,
             new BrainWaveSpawner(),
             RobotListSetUpOrder: 2,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         new(RobotKind.Prog,
             null,
@@ -129,7 +129,7 @@ public static class RobotKinds
             },
             SoundTables.ProgKill,
             true,
-            DiesTouchingProtectedPlayer: true),
+            DiesTouchingInvinciblePlayer: true),
 
         // The shots are removed at once: no explosion and no death of their own, but each has its own sound.
         new(RobotKind.Spark,
@@ -169,13 +169,13 @@ public static class RobotKinds
             true,
             new BerzerkRobotWaveSpawner(),
             RobotListSetUpOrder: 5,
-            DiesTouchingProtectedPlayer: true)
+            DiesTouchingInvinciblePlayer: true)
     ];
 
     /// <summary>Lists the kinds a player who is protected after a death kills by touching, in the arcade's order.</summary>
-    public static IEnumerable<RobotKindRow> GetKindsThatDieTouchingProtectedPlayer()
+    public static IEnumerable<RobotKindRow> GetKindsThatDieTouchingInvinciblePlayer()
     {
-        return All.Where(kind => kind.DiesTouchingProtectedPlayer);
+        return All.Where(kind => kind.DiesTouchingInvinciblePlayer);
     }
 
     /// <summary>Lists the kinds that kill a player who touches them, in the arcade's order.</summary>

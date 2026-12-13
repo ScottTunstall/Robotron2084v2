@@ -26,6 +26,13 @@ internal sealed class PlayerState(
     /// <summary>The player's lasers in flight.</summary>
     public LaserSlots LaserSlots { get; } = laserSlots;
 
+    /// <summary>Says whether a laser in flight is one of this player's.</summary>
+    /// <param name="laser">The laser.</param>
+    public bool OwnsLaser(PlayerLaser laser)
+    {
+        return LaserSlots.Slots.Contains(laser);
+    }
+
     /// <summary>The player.</summary>
     public Player Player { get; } = player;
 

@@ -336,7 +336,7 @@ public sealed class GruntSpeedProgression
         _checkClockUnits -= ArcadeClock.ToClockUnits(_checkWaitArcadeFrames);
         _checkWaitArcadeFrames = CheckIntervalArcadeFrames;
 
-        if (grunts.CountOnField() >= GruntCountThatHoldsTheFloor)
+        if (grunts.CountOnPlayfield() >= GruntCountThatHoldsTheFloor)
             return;
 
         var floorStep = LargeFloorStep;

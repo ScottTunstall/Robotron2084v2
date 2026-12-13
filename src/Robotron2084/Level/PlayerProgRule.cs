@@ -70,8 +70,8 @@ internal sealed class PlayerProgRule(PlayerProgChance chance, Random random)
         if (chance == PlayerProgChance.Never || players.Count < 2)
             return false;
 
-        var isOtherPlayerOnField = players.Any(other => other != player && other.IsAlive());
+        var isOtherPlayerOnPlayfield = players.Any(other => other != player && other.IsAlive());
         var canPlayerBeKilled = player.IsAlive() && !player.InvincibleForTesting;
-        return isOtherPlayerOnField && canPlayerBeKilled && brain.IsAlive() && !brain.IsReprogramming();
+        return isOtherPlayerOnPlayfield && canPlayerBeKilled && brain.IsAlive() && !brain.IsReprogramming();
     }
 }

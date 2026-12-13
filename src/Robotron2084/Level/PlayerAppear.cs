@@ -57,21 +57,21 @@ public sealed class PlayerAppear
     /// <summary>Starts each part of the appear on the tick its time comes.</summary>
     /// <param name="waveStartSequence">The timekeeper for the start of the wave, which says when each part starts.</param>
     /// <param name="player">The player.</param>
-    /// <param name="fieldEntities">Everything on the field. The appear effects join its strip effects.</param>
+    /// <param name="playfieldEntities">Everything on the field. The appear effects join its strip effects.</param>
     /// <param name="clip">The edges the strips are cut off at.</param>
-    public void Update(WaveStartSequence waveStartSequence, Player player, FieldEntities fieldEntities, StripClip clip)
+    public void Update(WaveStartSequence waveStartSequence, Player player, PlayfieldEntities playfieldEntities, StripClip clip)
     {
         if (!_hasStraightPartStarted && waveStartSequence.HasPlayerAppeared())
         {
             _hasStraightPartStarted = true;
-            StartStraightStrips(player, fieldEntities, clip,
+            StartStraightStrips(player, playfieldEntities, clip,
                 waveStartSequence.GetClockUnitsSincePlayerAppeared() - ArcadeClock.UnitsPerPortTick);
         }
 
         if (!_hasLeaningPartStarted && waveStartSequence.HasPlayerDiagonalAppearStarted())
         {
             _hasLeaningPartStarted = true;
-            StartLeaningStrips(player, fieldEntities, clip,
+            StartLeaningStrips(player, playfieldEntities, clip,
                 waveStartSequence.GetClockUnitsSincePlayerDiagonalAppearStarted() - ArcadeClock.UnitsPerPortTick);
         }
     }
@@ -105,7 +105,7 @@ public sealed class PlayerAppear
     ///     sprite.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <param name="fieldEntities">Everything on the field.</param>
+    /// <param name="playfieldEntities">Everything on the field.</param>
     /// <param name="clip">The edges the strips are cut off at.</param>
     /// <param name="startClockUnits">How far into a fiftieth of a second the effects start, in clock units.</param>
     /// <remarks>
@@ -119,7 +119,7 @@ public sealed class PlayerAppear
     ///         </item>
     ///     </list>
     /// </remarks>
-    private static void StartLeaningStrips(Player player, FieldEntities fieldEntities, StripClip clip, int startClockUnits)
+    private static void StartLeaningStrips(Player player, PlayfieldEntities playfieldEntities, StripClip clip, int startClockUnits)
     {
         for (var rowsLeft = GetSpriteRows(player); rowsLeft >= 0; rowsLeft -= LeaningStripRowStep)
         {
@@ -129,8 +129,8 @@ public sealed class PlayerAppear
                 row = rowsLeft - 1;
 
             foreach (var slope in LeaningStripSlopes)
-                if (fieldEntities.Explosions.HasRoomFor(StripEngine.Diagonal))
-                    fieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, slope, clip, row,
+                if (playfieldEntities.Explosions.HasRoomFor(StripEngine.Diagonal))
+                    playfieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, slope, clip, row,
                         startClockUnits));
         }
     }
@@ -140,7 +140,7 @@ public sealed class PlayerAppear
     ///     for every one of the arcade's columns of it.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <param name="fieldEntities">Everything on the field.</param>
+    /// <param name="playfieldEntities">Everything on the field.</param>
     /// <param name="clip">The edges the strips are cut off at.</param>
     /// <param name="startClockUnits">How far into a fiftieth of a second the effects start, in clock units.</param>
     /// <remarks>
@@ -155,14 +155,14 @@ public sealed class PlayerAppear
     ///         </item>
     ///     </list>
     /// </remarks>
-    private static void StartStraightStrips(Player player, FieldEntities fieldEntities, StripClip clip, int startClockUnits)
+    private static void StartStraightStrips(Player player, PlayfieldEntities playfieldEntities, StripClip clip, int startClockUnits)
     {
         for (var row = GetSpriteRows(player) - 1; row >= 0; row--)
-            fieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, 0, clip, row, startClockUnits));
+            playfieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, 0, clip, row, startClockUnits));
 
         for (var column = GetSpriteColumns(player) - 1; column >= 0; column--)
-            if (fieldEntities.Explosions.HasRoomFor(StripEngine.Horizontal))
-                fieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Columns, 0, clip,
+            if (playfieldEntities.Explosions.HasRoomFor(StripEngine.Horizontal))
+                playfieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Columns, 0, clip,
                     column * ScreenSize.ArcadePixelsPerByte, startClockUnits));
     }
 }

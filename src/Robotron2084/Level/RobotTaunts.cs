@@ -181,8 +181,7 @@ public sealed class RobotTaunts
     /// </remarks>
     public IReadOnlyList<BerzerkWord> GetRandomSentence(GameSession gameSession, PlayField playField)
     {
-        IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences =
-            IsFamilyWithHulksOrBrains(playField) ? RobotTauntSentences.FamilyWithHulksOrBrains : [];
+        IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences = IsFamilyWithHulksOrBrains(playField) ? RobotTauntSentences.FamilyWithHulksOrBrainsSentences : [];
         IReadOnlyList<IReadOnlyList<BerzerkWord>> sentences = [.. GetPlayerSentences(gameSession), .. familySentences];
         if (IsChickenTaunted(gameSession))
         {
@@ -295,10 +294,10 @@ public sealed class RobotTaunts
     private static IReadOnlyList<IReadOnlyList<BerzerkWord>> GetPlayerSentences(GameSession gameSession)
     {
         var isChickenTaunted = IsChickenTaunted(gameSession);
-        if (IsTwoPlayersOnField(gameSession))
-            return isChickenTaunted ? RobotTauntSentences.TwoPlayersChicken : RobotTauntSentences.TwoPlayers;
+        if (IsTwoPlayersOnPlayfield(gameSession))
+            return isChickenTaunted ? RobotTauntSentences.TwoPlayersChickenSentences : RobotTauntSentences.TwoPlayersSentences;
 
-        return isChickenTaunted ? RobotTauntSentences.OnePlayerChicken : RobotTauntSentences.OnePlayer;
+        return isChickenTaunted ? RobotTauntSentences.OnePlayerChickenSentences : RobotTauntSentences.OnePlayerSentences;
     }
 
     /// <summary>
@@ -308,7 +307,7 @@ public sealed class RobotTaunts
     /// <param name="gameSession">The game.</param>
     private static bool IsChickenTaunted(GameSession gameSession)
     {
-        if (IsTwoPlayersOnField(gameSession))
+        if (IsTwoPlayersOnPlayfield(gameSession))
             return gameSession.PlayerSlots.Any(playerSlot => playerSlot.IsChicken);
 
         return gameSession.GetCurrent().IsChicken;
@@ -318,9 +317,9 @@ public sealed class RobotTaunts
     /// <param name="playField">The field being played.</param>
     private static bool IsFamilyWithHulksOrBrains(PlayField playField)
     {
-        var fieldEntities = playField.FieldEntities;
-        return fieldEntities.FamilyList.AnyAlive() &&
-               (fieldEntities.Hulks.AnyAlive() || fieldEntities.Brains.AnyAlive());
+        var playfieldEntities = playField.PlayfieldEntities;
+        return playfieldEntities.FamilyList.AnyAlive() &&
+               (playfieldEntities.Hulks.AnyAlive() || playfieldEntities.Brains.AnyAlive());
     }
 
     /// <summary>
@@ -328,7 +327,7 @@ public sealed class RobotTaunts
     ///     have lives. When only one is left, the robots taunt that one player alone.
     /// </summary>
     /// <param name="gameSession">The game.</param>
-    private static bool IsTwoPlayersOnField(GameSession gameSession)
+    private static bool IsTwoPlayersOnPlayfield(GameSession gameSession)
     {
         return gameSession.GameMode == GameMode.TwoPlayerSimultaneous &&
                gameSession.PlayerSlots.All(playerSlot => playerSlot.HasLives());
