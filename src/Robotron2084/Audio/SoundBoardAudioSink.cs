@@ -34,6 +34,16 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     /// <summary>Queued ticks of sound below which another tick is made at once, so the speakers never run dry.</summary>
     private const int MinimumQueuedTicks = 2;
 
+    /// <summary>
+    ///     How many byte buffers are handed to the speakers in turn: one for each tick that can be queued, and one spare to
+    ///     fill.
+    /// </summary>
+    /// <remarks>
+    ///     Some MonoGame back ends keep reading a submitted buffer until it has played, so a buffer is not filled again
+    ///     until every tick that could still be queued has been sent after it.
+    /// </remarks>
+    private const int PcmBufferCount = MaximumQueuedTicks + 1;
+
     /// <summary>Samples a second sent to the speakers.</summary>
     private const int SampleRate = 44_100;
 
@@ -49,6 +59,14 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     private readonly Func<float> _getVolumeShare;
     private readonly Func<bool> _isSpeechTalking;
     private readonly float[] _monoSamples = new float[SamplesPerPortTick];
+
+    /// <summary>
+    ///     The byte buffers the speakers are given, used in turn and never made again, so the sound makes no garbage on
+    ///     each tick.
+    /// </summary>
+    private readonly byte[][] _pcmBuffers = CreatePcmBuffers();
+
+    private int _nextPcmBufferIndex;
     private readonly ISoundBoard _soundBoard;
     private readonly SoundBoardRenderer _soundBoardRenderer;
     private readonly StereoPanner _stereoPanner = new();
@@ -129,7 +147,19 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
         if (_dynamicSoundEffectInstance.PendingBufferCount >= MaximumQueuedTicks)
             return;
 
-        var pcmBytes = MemoryMarshal.AsBytes(_stereoSamples.AsSpan()).ToArray();
-        _dynamicSoundEffectInstance.SubmitBuffer(pcmBytes);
+        var pcmBuffer = _pcmBuffers[_nextPcmBufferIndex];
+        _nextPcmBufferIndex = (_nextPcmBufferIndex + 1) % PcmBufferCount;
+        MemoryMarshal.AsBytes(_stereoSamples.AsSpan()).CopyTo(pcmBuffer);
+        _dynamicSoundEffectInstance.SubmitBuffer(pcmBuffer);
+    }
+
+    /// <summary>Makes the byte buffers the speakers are given in turn, each big enough for one tick of stereo sound.</summary>
+    private static byte[][] CreatePcmBuffers()
+    {
+        var pcmBuffers = new byte[PcmBufferCount][];
+        for (var i = 0; i < PcmBufferCount; i++)
+            pcmBuffers[i] = new byte[SamplesPerPortTick * ChannelsPerFrame * sizeof(short)];
+
+        return pcmBuffers;
     }
 }
