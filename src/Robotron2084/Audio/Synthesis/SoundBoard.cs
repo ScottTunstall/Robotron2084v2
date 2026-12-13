@@ -6,7 +6,8 @@ namespace Robotron2084.Audio.Synthesis;
 
 /// <summary>
 ///     The arcade's sound board, rebuilt from its program's source: it waits for a sound number, then plays
-///     that sound by changing its output level at the same moments the real board does.
+///     that sound by changing its output level at the same moments the real board does. The jump tables name each
+///     sound by its number, and the ROM label in the comment at the end of its line is what says which sound it is.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">

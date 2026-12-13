@@ -484,6 +484,8 @@ internal sealed class WaveTableSound
         }
     }
 
+    /// <summary>Plays the background sound again and again, a pitch step higher each time, until no wave can be played.</summary>
+    /// <returns>The output changes.</returns>
     private IEnumerable<OutputChange> PlayBackgroundLoop()
     {
         while (FindPlayableRange())
@@ -501,6 +503,8 @@ internal sealed class WaveTableSound
     private IEnumerable<OutputChange> PlayEchoes()
     {
         _boardOutput.Wait(StartEchoesCycles);
+        // The ROM counts down with DEC GECNT / BNE, so an echo count of 0 wraps and plays 256 passes. The counter is a byte
+        // on purpose: an int would never reach 0 from -1 and the sound board would hang.
         var echoesLeft = _echoes;
         do
         {
