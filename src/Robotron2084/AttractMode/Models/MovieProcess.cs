@@ -14,6 +14,21 @@ namespace Robotron2084.AttractMode.Models;
 /// </remarks>
 internal sealed record MovieProcess
 {
+    /// <summary>How many arcade frames the MONO action waits between its steps.</summary>
+    private const int MonoWaitArcadeFrames = 3;
+
+    /// <summary>How many times the RPROG action shakes the row up and down.</summary>
+    private const int ReprogramShakeCount = 0x40;
+
+    /// <summary>How many bytes one step takes in a walk table: the image, the x step and the y step.</summary>
+    private const int WalkTableStepBytes = 3;
+
+    /// <summary>How many bytes one walk takes in a walk table: four steps and the terminator that ends them.</summary>
+    private const int WalkTableStride = 4 * WalkTableStepBytes + 1;
+
+    /// <summary>The byte that ends a walk's steps in a walk table.</summary>
+    private const byte WalkTableTerminator = 0xFF;
+
     /// <summary>The character this program moves and draws.</summary>
     public required MovieObject MovieObject { get; init; }
 
@@ -315,14 +330,14 @@ internal sealed record MovieProcess
                     var isBrainVisible = attractObjectMachine.Read(this) != 0;
                     AttractObjectMachine.BeginMono(MovieObject, boxPaletteIndex, silhouettePaletteIndex, isBrainVisible);
                     Action = MovieAction.Mono;
-                    WaitArcadeFrames = 3;
+                    WaitArcadeFrames = MonoWaitArcadeFrames;
                     return false;
                 }
 
             case 26: // RPROG — the 64-step vertical shake.
                 // PSHAKE ($868C) is a ONE-BYTE script: RPROG owns the process
                 // until it ends, so return false (stop reading).
-                ReprogramShakesLeft = 0x40;
+                ReprogramShakesLeft = ReprogramShakeCount;
                 IsShakingUp = false;
                 Action = MovieAction.ReprogramShake;
                 WaitArcadeFrames = 0;
@@ -351,6 +366,8 @@ internal sealed record MovieProcess
         return false;
     }
 
+    /// <summary>Starts a walk of <paramref name="steps" /> steps in the direction of <paramref name="walkSequence" />.</summary>
+    /// <returns>True when there is nothing to walk, so the script goes on reading; false when the walk has begun.</returns>
     private bool BeginWalk(int steps, WalkSequence walkSequence)
     {
         if (MovieObject.Descriptor is not { } descriptor || steps <= 0)
@@ -366,13 +383,14 @@ internal sealed record MovieProcess
         }
         else
         {
-            WalkIndex = (int)walkSequence * 13;
+            WalkIndex = (int)walkSequence * WalkTableStride;
             WaitArcadeFrames = AttractObjectMachine.WalkStepArcadeFrames;
         }
 
         return false;
     }
 
+    /// <summary>Does one step of the action the program is part way through.</summary>
     private void RunAction(AttractObjectMachine attractObjectMachine)
     {
         switch (Action)
@@ -466,7 +484,7 @@ internal sealed record MovieProcess
             return;
         }
 
-        WaitArcadeFrames = 3;
+        WaitArcadeFrames = MonoWaitArcadeFrames;
     }
 
     /// <summary>RPROGP: bounce the row by ±(random 0..7) a frame apart, 64 times, then die.</summary>
@@ -508,9 +526,9 @@ internal sealed record MovieProcess
         SetImage(table[WalkIndex] >> 2);
         ApplyStep((sbyte)table[WalkIndex + 1], (sbyte)table[WalkIndex + 2]);
 
-        WalkIndex += 3;
-        if (table[WalkIndex] == 0xFF)
-            WalkIndex -= 12;
+        WalkIndex += WalkTableStepBytes;
+        if (table[WalkIndex] == WalkTableTerminator)
+            WalkIndex -= WalkTableStride - 1;
     }
 
     /// <summary>BR* — the descriptor's own step size, cycling the 4-entry ANATAB.</summary>
@@ -548,6 +566,7 @@ internal sealed record MovieProcess
         MovieObject.YSubpixels += dy << 8;
     }
 
+    /// <summary>Shows the next image of the character's animation, wrapping at the last.</summary>
     private void AdvanceImage()
     {
         var count = MovieObject.Descriptor?.AnimationFrameCount ?? 1;
@@ -555,11 +574,13 @@ internal sealed record MovieProcess
             SetImage((MovieObject.AnimationFrameIndex + 1) % count);
     }
 
+    /// <summary>Shows the image at <paramref name="index" /> of the character's animation.</summary>
     private void SetImage(int index)
     {
         MovieObject.AnimationFrameIndex = index;
     }
 
+    /// <summary>Ends the character and this program with it.</summary>
     private void KillObject()
     {
         MovieObject.IsDead = true;
