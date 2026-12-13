@@ -368,16 +368,16 @@ public sealed class GameSettings
     public void ToggleGameStyle()
     {
         var isClassic = GameStyle == Level.Models.GameStyle.Classic;
-        GameStyle = Level.Models.GameStyle.Classic;
-        if (isClassic)
-            GameStyle = Level.Models.GameStyle.Extended;
+        GameStyle = isClassic ? Level.Models.GameStyle.Extended : Level.Models.GameStyle.Classic;
     }
 
+    /// <summary>Moves a volume one stop in a direction, stopping at the quietest and the loudest.</summary>
     private static int GetSteppedVolume(int volume, int direction)
     {
         return Math.Clamp(volume + direction, MinimumVolume, MaxVolume);
     }
 
+    /// <summary>Turns a volume stop into the share of full volume it stands for, from 0 to 1.</summary>
     private static float GetVolumeShare(int volume)
     {
         return (float)volume / MaxVolume;
