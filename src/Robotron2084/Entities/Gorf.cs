@@ -252,7 +252,7 @@ public sealed class Gorf : IExplodable, IRemovable
                 _pendingDropCount = GetDropCount();
 
             // A drop never lands on an electrode: it waits until Gorf has moved on to somewhere clear.
-            if (!playField.FieldEntities.Electrodes.IsClearOf(GetDropColumn(_pendingDropCount)))
+            if (!playField.PlayfieldEntities.Electrodes.IsClearOf(GetDropColumn(_pendingDropCount)))
                 break;
 
             _dropSteps.Dequeue();

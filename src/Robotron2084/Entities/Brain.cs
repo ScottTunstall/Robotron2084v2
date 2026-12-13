@@ -726,7 +726,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// <param name="playField">The playfield, which keeps the family list.</param>
     private FamilyMember? GetTarget(PlayField playField)
     {
-        return playField.FieldEntities.FamilyList.GetMemberInSlot(_targetSlot);
+        return playField.PlayfieldEntities.FamilyList.GetMemberInSlot(_targetSlot);
     }
 
     /// <summary>
@@ -812,12 +812,12 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     /// </remarks>
     private void UpdateTargetSlot(PlayField playField)
     {
-        if (playField.FieldEntities.FamilyList.GetMemberInSlot(_targetSlot) is not null)
+        if (playField.PlayfieldEntities.FamilyList.GetMemberInSlot(_targetSlot) is not null)
             return;
 
-        if (!playField.FieldEntities.FamilyList.AnyAvailable())
+        if (!playField.PlayfieldEntities.FamilyList.AnyAvailable())
             return;
 
-        _targetSlot = playField.FieldEntities.FamilyList.GetNearestSlot(_position);
+        _targetSlot = playField.PlayfieldEntities.FamilyList.GetNearestSlot(_position);
     }
 }

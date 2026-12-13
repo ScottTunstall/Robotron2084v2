@@ -254,7 +254,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
 
         if (_isFleeing)
         {
-            LeaveWhenClearOfTheField(playField);
+            LeaveWhenClearOfThePlayfield(playField);
             return;
         }
 
@@ -396,7 +396,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_QUARK</c> (<c>$4BFB</c>).</item>
     ///     </list>
     /// </remarks>
-    private void LeaveWhenClearOfTheField(PlayField playField)
+    private void LeaveWhenClearOfThePlayfield(PlayField playField)
     {
         var topExitY = playField.GetPlayfieldBounds().Y +
                        ScreenSize.ToPortPixelsFromArcadePixels(QuarkTuning.FleeExitLowRows);

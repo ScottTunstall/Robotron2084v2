@@ -365,7 +365,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     ///     </para>
     ///     <para>
     ///         TODO: a player who is close to a family member that the other player rescued should be marked "DENIED" (denied
-    ///         the points). Not built yet.
+    ///         the points). Not built yet; tracked in notes §159.
     ///     </para>
     /// </remarks>
     internal PlayerRescuedFamilyMemberResult? GetRescue(PlayerList players)
@@ -373,7 +373,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         if (!IsGraspable())
             return null;
 
-        PlayerList touchingPlayers = [.. players.GetLivingPlayers().Where(player => _contactTest.Touches(player, this))];
+        PlayerList touchingPlayers = [.. players.GetAlive(player => _contactTest.Touches(player, this))];
         if (touchingPlayers.Count == 0)
             return null;
 
@@ -435,7 +435,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     /// <param name="playField">The playfield, which holds the electrodes.</param>
     private static bool IsOverlappingLivingElectrode(Rectangle next, PlayField playField)
     {
-        return playField.FieldEntities.Electrodes.HasAliveTouching(next);
+        return playField.PlayfieldEntities.Electrodes.HasAliveTouching(next);
     }
 
     /// <summary>Picks one of the nearest players, by chance when more than one is as near as the others.</summary>

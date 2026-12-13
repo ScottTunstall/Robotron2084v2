@@ -109,15 +109,15 @@ public sealed class LaserSlots
 
     /// <summary>Finds what each laser in flight hits among the living robots of one kind, laser by laser in slot order.</summary>
     /// <param name="robot">The kind of robot to look for.</param>
-    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
     /// <returns>
     ///     One hit for each laser that touches a robot of that kind, found one at a time. Each is responded to before the
     ///     next is looked for, so a laser spent on one robot is not tried again.
     /// </returns>
-    internal IEnumerable<LaserHitResult> GetHits(RobotKindRow robot, FieldEntities fieldEntities)
+    internal IEnumerable<LaserHitResult> GetHits(RobotKindRow robot, PlayfieldEntities playfieldEntities)
     {
         foreach (var laser in GetActiveLasers())
-            if (laser.GetHit(robot, fieldEntities) is { } hit)
+            if (laser.GetHit(robot, playfieldEntities) is { } hit)
                 yield return hit;
     }
 }

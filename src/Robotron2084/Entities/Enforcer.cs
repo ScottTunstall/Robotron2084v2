@@ -249,7 +249,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
         if (--_fireBeatsRemaining <= 0)
         {
             _fireBeatsRemaining = GetRandomFireBeats(_random);
-            if (playField.FieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks)
+            if (playField.PlayfieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks)
                 // The spark is aimed at the place where the Player is now.
                 playField.SpawnSpark(_position, playField.GetNearestPlayerPosition(_position));
         }
