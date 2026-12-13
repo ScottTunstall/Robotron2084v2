@@ -138,10 +138,10 @@ not be part of the public surface. `PlayField.LaserWallFlare` is the counter-exa
 the review.
 
 **STR-5. Member order in a class:** constants → static fields → instance fields → constructor(s) → public
-properties → public methods (`Update` before `Draw`) → internal properties → internal methods → private helpers in
-the order the public methods call them → `CurrentAnimationFrame`. Order by visibility first: never put a private or
-internal method between public ones. One exception: the internal properties may instead sit straight after the public
-properties, above the public methods. Test hooks go last and together within their visibility.
+properties → internal properties → public methods (`Update` before `Draw`) → internal methods → private helpers in
+the order the public methods call them → `CurrentAnimationFrame`. Properties come before methods. Within each, order by
+visibility first: never put a private or internal method between public ones. Test hooks go last and together within
+their visibility.
 
 **STR-5a. Keep related members together.** Inside each visibility group, members that are conceptually related sit
 side by side: the frame loop (`Update`, `Draw`), the questions about the wave, the questions about the player, the
