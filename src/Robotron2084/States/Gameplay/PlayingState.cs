@@ -133,6 +133,7 @@ public sealed class PlayingState : IGameState
             GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
     }
 
+    /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
         // While the arcade shows whose turn it is, the wave has not been set up: only the wall and the scores are on the screen.
@@ -179,6 +180,7 @@ public sealed class PlayingState : IGameState
         }
     }
 
+    /// <inheritdoc />
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
         // The port's PAUSE (notes §101) — port-only, the arcade has none. The field is
@@ -193,8 +195,7 @@ public sealed class PlayingState : IGameState
             return;
 
         WaveStartSpeech.Say(_gameSession, _playField.WaveParams);
-        foreach (var player in _playField.Players)
-            player.InvincibleForTesting = DeveloperKeys.PlayerInvincible;
+        _playField.ApplyDeveloperInvincibility(DeveloperKeys.PlayerInvincible);
         _playField.Update(gameTime);
         _gameSession.RobotTaunts.Tick(_gameSession, _playField);
 
@@ -204,7 +205,7 @@ public sealed class PlayingState : IGameState
         var playerInputState = _gameSession.GetCurrent().PlayerInputSource.Poll();
 
         var isAltHeld = snapshot.KeyboardState.IsKeyDown(Keys.LeftAlt) || snapshot.KeyboardState.IsKeyDown(Keys.RightAlt);
-        var isSkipWavePressed = _skipWaveDetector.Advance(playerInputState.SkipWaveHeld, isAltHeld);
+        var isSkipWavePressed = _skipWaveDetector.WasSkipWavePressed(playerInputState.SkipWaveHeld, isAltHeld);
 
         // Wave clear — checked before the death check. The port's skip-wave test keys
         // (N or Enter) take the same path.
@@ -318,7 +319,7 @@ public sealed class PlayingState : IGameState
                 playerProgChance: _gameSettings.PlayerProgChance),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
 
-        foreach (var player in playField.Players.GetPlayersWithoutLives())
+        foreach (var player in playField.Players.GetPlayersWithNoLivesRemaining())
             player.TakeOutOfPlay();
 
         // Port only: a life that carries on a wave the player died on starts protected. A simultaneous game's field
@@ -481,7 +482,7 @@ public sealed class PlayingState : IGameState
     /// </remarks>
     private void NoteFamilySlotsLeftOver()
     {
-        _gameSession.FamilySlotsLeftOver = _playField.FieldEntities.FamilyList.GetOccupiedSlots();
+        _gameSession.FamilySlotsLeftOver = _playField.PlayfieldEntities.FamilyList.GetOccupiedSlots();
     }
 
     /// <summary>
@@ -492,7 +493,7 @@ public sealed class PlayingState : IGameState
     private void RecordWaveCleared(PlayerSlot playerSlot)
     {
         var familyMembersLost = playerSlot.FamilyMembersLostThisWave + _playField.GetFamilyMembersLost();
-        var hasRescuedWholeFamily = familyMembersLost == 0 && !_playField.FieldEntities.FamilyList.AnyAlive();
+        var hasRescuedWholeFamily = familyMembersLost == 0 && !_playField.PlayfieldEntities.FamilyList.AnyAlive();
         playerSlot.RecordWaveCleared(hasRescuedWholeFamily);
     }
 }
