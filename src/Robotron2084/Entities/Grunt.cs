@@ -32,7 +32,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Grunt" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
+public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>How long one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> lasts.</summary>
     internal const int BeatIntervalArcadeFrames = 4;
@@ -77,6 +77,9 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
     private int _moveBeatsRemaining;
 
     private IntVector2 _position;
+
+    /// <summary>How the grunt runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     private int
         _walkAnimationFrameNumber =
@@ -193,6 +196,12 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Grunt));
     }
 
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+    }
+
     /// <summary>
     ///     Speeds this grunt up when any grunt is killed. The most <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> it waits between steps is cut to seven eighths
     ///     of what it was.
@@ -244,6 +253,18 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
 
         if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Each step of its walk shows the next walk animation frame, as a step does in the game.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _walkAnimationFrameNumber = (_walkAnimationFrameNumber % WalkAnimationFrameCount) + 1;
     }
 
     /// <summary>Works out which of the grunt's animation frames to draw, from the arcade's walk number.</summary>

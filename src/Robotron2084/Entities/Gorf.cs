@@ -39,7 +39,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.GorfKilled" /> to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when it reaches the end of its path.
 ///     </para>
 /// </remarks>
-public sealed class Gorf : IExplodable, IRemovable
+public sealed class Gorf : IExplodable, IRemovable, IRunsOff
 {
     /// <summary>How far Gorf goes sideways on each step, in port pixels.</summary>
     private const int StepPixels = GorfTuning.StepPixels;
@@ -216,6 +216,18 @@ public sealed class Gorf : IExplodable, IRemovable
             ShowNextAnimationFrame();
         if (_beatArcadeFrameTimer.Tick(GorfTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>A stub: Gorf is not part of the game yet.</remarks>
+    public void RunOff(Direction8 way)
+    {
+    }
+
+    /// <inheritdoc />
+    /// <remarks>A stub: Gorf is not part of the game yet.</remarks>
+    public void UpdateRunningOff()
+    {
     }
 
     /// <summary>

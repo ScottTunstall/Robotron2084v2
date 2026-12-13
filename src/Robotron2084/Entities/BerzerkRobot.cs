@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
@@ -36,7 +37,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.BerzerkRobot" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, IStripDrawer
+public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, IStripDrawer, IRunsOff
 {
     /// <summary>
     ///     The robot's colour when it is not given one: blue, the arcade's colour byte <c>$C0</c> (0, 0, 240).
@@ -103,6 +104,9 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     private bool _hasMoved;
 
     private IntVector2 _position;
+
+    /// <summary>How the robot runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     /// <summary><see cref="Robotron2084.Core.ArcadeFrameTimer">Beats</see> left before the robot takes its next step.</summary>
     private int _stepBeatsRemaining = StepIntervalBeats;
@@ -222,6 +226,27 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
 
         if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        _hasMoved = true;
+        WalkSequence = GetWalkSequenceTowards(IntVector2.Zero, way.ToIntVector());
+        _animationStep = 0;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It faces the way it runs, and each step of its walk shows the next frame of the walk that way.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _animationStep++;
     }
 
     /// <summary>

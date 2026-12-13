@@ -128,6 +128,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     /// <summary>What comes through a door in the wall once it has opened (notes §157).</summary>
     private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
 
+    /// <summary>True once the wall has been taken away (<see cref="RemoveWall" />), so it is no longer drawn.</summary>
+    private bool _isWallRemoved;
+
     /// <summary>Makes the field for one wave and puts everything on it.</summary>
     /// <param name="entityParams">What every entity on the playfield shares: the sprites, where events are announced, the random source and how touching is tested.</param>
     /// <param name="waveStart">The wave's numbers, which arcade bugs it keeps, and what the last wave left.</param>
@@ -300,8 +303,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         // 1. Wall.
         DrawWall(spriteBatch);
 
-        // 1b. Laser-vs-wall flares (RRG23 LASDIE): painted OVER the wall, exactly as the ROM writes those pixels.
-        _laserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
+        // 1b. Laser-vs-wall flares (RRG23 LASDIE): painted OVER the wall, exactly as the ROM writes those pixels. They go with the wall.
+        if (!_isWallRemoved)
+            _laserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
 
         // 2-4. The electrodes, the family and their markers, then the robots — one loop over the field's draw order.
         PlayfieldEntities.DrawBehindShots(spriteBatch);
@@ -339,9 +343,13 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     ///             used when there is no live palette, which is in a test.
     ///         </item>
     ///     </list>
+    ///     Nothing is drawn once the wall has been taken away (<see cref="RemoveWall" />).
     /// </remarks>
     public void DrawWall(SpriteBatch spriteBatch)
     {
+        if (_isWallRemoved)
+            return;
+
         PlayfieldWall.Draw(spriteBatch, TextureSet.WallPixelTexture,
             GamePalette?.GetColour(WavePaletteTables.GetWallPaletteIndex(WaveParams.WaveNumber)), _wallDoors.Doors);
     }
@@ -357,6 +365,57 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     public void KillPlayer(Player player)
     {
         player.Kill();
+    }
+
+    /// <summary>
+    ///     Starts the end of a one-player EXTENDED game whose last life has just been lost (port only). The player is taken
+    ///     off the field, with no death animation, and every laser, enemy shot, skull and rescue bonus marker goes. Whoever
+    ///     runs the end draws the dead player in the player's place.
+    /// </summary>
+    public void BeginLastLifeLost()
+    {
+        Player.TakeOutOfPlay();
+        foreach (var playerState in _playerStates)
+            foreach (var laser in playerState.LaserSlots.GetActiveLasers().ToList())
+                laser.Kill();
+
+        PlayfieldEntities.RemoveShotsAndMarkers();
+    }
+
+    /// <summary>Tells every robot and family member on the field to run off the screen, each the way <see cref="RunOffWay" /> picks for it.</summary>
+    public void SendRunnersOff()
+    {
+        foreach (var runner in PlayfieldEntities.GetAliveRunners())
+            runner.RunOff(RunOffWay.Get(runner.GetBounds(), PlayfieldWall.PlayfieldBounds));
+    }
+
+    /// <summary>
+    ///     Moves the field on by one tick after the last life is lost (<see cref="BeginLastLifeLost" />): the runners run, once
+    ///     they have been told to, and the explosions and score bursts that are going finish. Nothing else moves, and
+    ///     nothing can be hit.
+    /// </summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    public void UpdateAfterLastLifeLost(GameTime gameTime)
+    {
+        foreach (var runner in PlayfieldEntities.GetAliveRunners())
+            runner.UpdateRunningOff();
+
+        PlayfieldEntities.UpdateExplosionsAndBursts(gameTime);
+        PlayfieldEntities.PruneDead();
+    }
+
+    /// <summary>Says whether every robot and family member has run right off the screen.</summary>
+    public bool AreRunnersOffScreen()
+    {
+        var screen = new Rectangle(0, 0, ScreenSize.Width, ScreenSize.Height);
+        return PlayfieldEntities.GetAliveRunners().All(runner => !runner.GetBounds().Intersects(screen));
+    }
+
+    /// <summary>Takes the wall away, and the electrodes with it. The wall is not drawn after this.</summary>
+    public void RemoveWall()
+    {
+        _isWallRemoved = true;
+        PlayfieldEntities.Electrodes.Clear();
     }
 
     /// <summary>Says whether the player is alive, and so can move, shoot and be hit.</summary>

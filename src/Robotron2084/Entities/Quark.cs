@@ -30,7 +30,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Quark" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
+public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
 {
     /// <summary>
     ///     The range of the random number behind each either-or choice a quark makes: which way to drift, and which way to
@@ -97,6 +97,9 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
     private int _newDirectionBeatsRemaining;
 
     private IntVector2 _position;
+
+    /// <summary>How the quark runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     /// <summary>The fraction of a pixel left over from the last move, in 256ths of a pixel.</summary>
     private IntVector2 _remainderSubpixels;
@@ -215,6 +218,24 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable
 
         if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It spins as it goes, as it does when it travels.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _animationFrameIndex = (_animationFrameIndex + 1) % QuarkTuning.TravelAnimationFrames;
     }
 
     /// <summary>Picks where a quark starts a wave: anywhere along the top wall or the bottom wall.</summary>

@@ -36,7 +36,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Enforcer" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Enforcer : IEntity, IExplodable, IRemovable
+public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
 {
     /// <summary>
     ///     How much slower the enforcer goes than the gap to the spot it is heading for. The bigger this is, the slower it
@@ -86,6 +86,9 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
 
     private int _newDestinationBeatsRemaining;
     private IntVector2 _position;
+
+    /// <summary>How the enforcer runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
     private IntVector2 _remainderSubpixels;
 
     /// <summary>
@@ -213,6 +216,22 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
             MoveOnce(playField);
         if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It has no walk, so it only moves.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
     }
 
     /// <summary>Which of the growing animation frames is showing, counting from 0, or -1 once the enforcer has grown.</summary>

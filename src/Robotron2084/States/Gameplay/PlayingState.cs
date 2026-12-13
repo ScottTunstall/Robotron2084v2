@@ -6,6 +6,7 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
@@ -215,6 +216,12 @@ public sealed class PlayingState : IGameState
             return;
         }
 
+        if (IsLastLifeJustLostWithAStretcher())
+        {
+            gameStateManager.TransitionTo(new LastLifeLostState(CreateGameOverParams(), _gameSession, _playField));
+            return;
+        }
+
         if (IsSimultaneous())
         {
             HandleSimultaneousDeaths(gameStateManager);
@@ -366,7 +373,7 @@ public sealed class PlayingState : IGameState
             // game offers both scores to the high-score table (RRTESTC checks
             // ZP1SCR and ZP2SCR), so the session hands over all of them.
             gameStateManager.TransitionTo(GameOverState.CreateFromSession(
-                GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource, _random), _gameSession));
+                CreateGameOverParams(), _gameSession));
             return;
         }
 
@@ -395,7 +402,7 @@ public sealed class PlayingState : IGameState
         if (_playField.Players.AreAllDead() && !_gameSession.AnyPlayerSlotHasLives())
         {
             gameStateManager.TransitionTo(GameOverState.CreateFromSession(
-                GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource, _random), _gameSession));
+                CreateGameOverParams(), _gameSession));
             return;
         }
 
@@ -459,6 +466,30 @@ public sealed class PlayingState : IGameState
     {
         var playerNumbers = _playerOutTicks.Keys.Where(IsShowingGameOverInScore).ToHashSet();
         return playerNumbers.Count == 0 ? null : playerNumbers;
+    }
+
+    /// <summary>
+    ///     Makes what the game over screens need: the screens that follow take the controls of whoever is playing now.
+    /// </summary>
+    private GameStateParams CreateGameOverParams()
+    {
+        return GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource,
+            _random);
+    }
+
+    /// <summary>
+    ///     Says whether the last life of a one-player EXTENDED game has just been lost, so a stretcher comes for the player
+    ///     (port only, <see cref="LastLifeLostState" />). It is the tick the player is hit. A player a brain has taken is not
+    ///     carried off: they become a prog.
+    /// </summary>
+    private bool IsLastLifeJustLostWithAStretcher()
+    {
+        var player = _playField.Player;
+        return _gameSession.GameMode == GameMode.OnePlayer
+               && _gameSettings.GameStyle == GameStyle.Extended
+               && player.IsDying()
+               && !player.IsBeingReprogrammed
+               && !_gameSession.AnyPlayerSlotHasLives();
     }
 
     /// <summary>Says whether both players are on the field at once: a two-player simultaneous game.</summary>

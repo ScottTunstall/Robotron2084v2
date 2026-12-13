@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Audio;
 using Robotron2084.Core;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
@@ -45,7 +46,7 @@ namespace Robotron2084.Entities;
 ///     reprogramming, to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
+public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>How far the brain moves sideways on each <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, in port pixels.</summary>
     /// <remarks>
@@ -226,6 +227,9 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
     private int _fireBeatsRemaining;
 
     private IntVector2 _position;
+
+    /// <summary>How the brain runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     /// <summary>Says when it is time for the next reprogramming step.</summary>
     private ArcadeFrameTimer _reprogramArcadeFrameTimer = new();
@@ -447,6 +451,26 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
 
         if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        _walkSequence = GetWalkSequence(way.ToIntVector());
+        _walkCycleIndex = 0;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It faces the way it runs, and each step of its walk shows the next frame of the walk that way.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
     }
 
     /// <summary>Works out the time from one of a brain's beats to the next.</summary>

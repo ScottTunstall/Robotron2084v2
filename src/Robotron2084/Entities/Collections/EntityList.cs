@@ -55,6 +55,12 @@ public abstract class EntityList<T> : IEntityList<T>
         _items.Add(entity);
     }
 
+    /// <summary>Takes every entity off the list at once. Nothing is left behind, and nothing is announced.</summary>
+    public void Clear()
+    {
+        _items.Clear();
+    }
+
     /// <inheritdoc />
     public void PruneDead()
     {

@@ -32,7 +32,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Spheroid" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
+public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
 {
     /// <summary>The last animation frame the spheroid shows while it spins or escapes, counting from 0.</summary>
     /// <remarks>
@@ -179,6 +179,9 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
     private bool _isEscaping;
 
     private IntVector2 _position;
+
+    /// <summary>How the spheroid runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
     private int _remainderXSubpixels;
     private int _remainderYSubpixels;
 
@@ -335,6 +338,24 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable
 
         if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It spins as it goes.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _animationFrameIndex = (_animationFrameIndex + 1) % (SpinLastAnimationFrame + 1);
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
@@ -37,7 +38,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.HulkKnockedBack" /> to the <see cref="IGameEvents" /> it is given. A hulk cannot be killed, so it never announces a kill.
 ///     </para>
 /// </remarks>
-public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
+public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRunsOff
 {
     /// <summary>
     ///     How far past the right wall, in columns, the spot a hulk heads for can be before it wraps round to the left wall.
@@ -258,6 +259,9 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
 
     private IntVector2 _position;
 
+    /// <summary>How the hulk runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
+
     /// <summary>Which step of the walk pattern comes next.</summary>
     private int _walkCycleIndex;
 
@@ -412,6 +416,30 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
 
         if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        Direction = way;
+        _walkCycleIndex = 0;
+        _animationFrameIndex = GetFrames(Direction)[0];
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It faces the way it runs, and each step of its walk shows the next frame of the walk that way.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (!_runOff.IsNextFrameDue())
+            return;
+
+        _animationFrameIndex = GetFrames(Direction)[_walkCycleIndex];
+        _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
     }
 
     /// <summary>Gets the walk animation frames for a direction, in the order they are shown.</summary>

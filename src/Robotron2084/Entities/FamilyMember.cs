@@ -32,7 +32,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.FamilyMemberRescued" />, <see cref="GameEventKind.FamilyMemberKilled" /> and <see cref="GameEventKind.FamilyMemberReprogrammingBegan" /> to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, IBrainVictim
+public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, IBrainVictim, IRunsOff
 {
     /// <summary>
     ///     How long a family member waits between steps. This number is different from the arcade's on purpose. Do not
@@ -127,6 +127,9 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     private int _newDirectionStepsRemaining;
 
     private IntVector2 _position;
+
+    /// <summary>How the family member runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     /// <summary>Which step of the direction block comes next.</summary>
     private int _subStep;
@@ -294,6 +297,30 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         }
 
         ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        _directionBlock = GetDirectionBlock(way);
+        _subStep = 0;
+        _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>It faces the way it runs, and each step of its walk shows the next frame of the walk that way.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (!_runOff.IsNextFrameDue())
+            return;
+
+        _subStep = (_subStep + 1) % SubStepsPerDirection;
+        _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
     }
 
     /// <summary>Works out which block of the walk table is the walk in a direction.</summary>

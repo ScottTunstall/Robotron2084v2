@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
@@ -33,7 +34,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Prog" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Prog : IExplodable, IRemovable
+public sealed class Prog : IExplodable, IRemovable, IRunsOff
 {
     /// <summary>How long one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> lasts.</summary>
     /// <remarks>
@@ -208,6 +209,9 @@ public sealed class Prog : IExplodable, IRemovable
     private Rectangle? _playfieldBounds;
 
     private IntVector2 _position;
+
+    /// <summary>How the prog runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     // Which place in WalkCycle the prog has reached.
     private int _walkCycleIndex;
@@ -425,6 +429,38 @@ public sealed class Prog : IExplodable, IRemovable
 
         if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        // A prog's walk goes left, right, up or down, so a slanting run shows the walk to the side.
+        var unit = way.ToIntVector();
+        _direction = unit.X switch
+        {
+            < 0 => Direction8.Left,
+            > 0 => Direction8.Right,
+            _ => way
+        };
+        _walkCycleIndex = 0;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Each step of its walk shows the next frame and leaves a ghost, as a step does in the game.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (!_runOff.IsNextFrameDue())
+            return;
+
+        _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
+        _ghosts.Insert(0, new ProgGhost(_position, GetWalkAnimationFrameIndex()));
+        if (_ghosts.Count > ProgTuning.GhostCount)
+            _ghosts.RemoveAt(_ghosts.Count - 1);
     }
 
     /// <summary>

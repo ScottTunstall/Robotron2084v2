@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
@@ -31,7 +32,7 @@ namespace Robotron2084.Entities;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Tank" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
+public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>The range of the random number behind where a tank goes: from 0 up to one less than this.</summary>
     /// <remarks>
@@ -138,6 +139,9 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
 
     private int _newDestinationBeatsRemaining;
     private IntVector2 _position;
+
+    /// <summary>How the tank runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
+    private RunOffMotion? _runOff;
 
     private IntVector2
         _stepDirection; // Which way the tank steps on each beat: left or right (or neither), and up or down (or neither).
@@ -342,6 +346,25 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
 
         if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        _runOff = new RunOffMotion(way);
+        _stepDirection = way.ToIntVector();
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Its treads run as it goes, backwards when it goes left.</remarks>
+    public void UpdateRunningOff()
+    {
+        if (_runOff is null || !this.IsAlive())
+            return;
+
+        _position += _runOff.Step;
+        if (_runOff.IsNextFrameDue())
+            _treadAnimationFrameCounter++;
     }
 
     /// <summary>Moves a spot so that a tank standing on it is wholly inside the playfield.</summary>

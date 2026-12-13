@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 
@@ -24,6 +25,12 @@ public sealed class PlayfieldEntities
 
     /// <summary>The lists of the enemies who must die to clear the wave (<see cref="AreEnemiesWhoMustDieGone" />).</summary>
     private readonly ImmutableArray<IEntityList<IEntity>> _listsOfEnemiesWhoMustDie;
+
+    /// <summary>
+    ///     The lists of the robots and the family, who run off the screen when the last life of a one-player EXTENDED game
+    ///     is lost (<see cref="GetAliveRunners" />).
+    /// </summary>
+    private readonly ImmutableArray<IEntityList<IRunsOff>> _listsOfRunners;
 
     private readonly IEntityUpdateAndDraw _entityUpdateAndDraw;
     private readonly ImmutableArray<IEntityList<IEntity>> _updateOrder;
@@ -51,6 +58,7 @@ public sealed class PlayfieldEntities
             Sparks, TankShells, CruiseMissiles, Explosions, ScoreBursts
         ];
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
+        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, FamilyList];
     }
 
     /// <summary>The BerzerkRobots.</summary>
@@ -153,6 +161,39 @@ public sealed class PlayfieldEntities
     public void DrawInFrontOfShots(SpriteBatch spriteBatch)
     {
         DrawAll(_drawOrderInFrontOfShots, spriteBatch);
+    }
+
+    /// <summary>Gets every robot and family member that is alive: the ones that run off the screen when the last life is lost.</summary>
+    public IReadOnlyList<IRunsOff> GetAliveRunners()
+    {
+        List<IRunsOff> runners = [];
+        foreach (var list in _listsOfRunners)
+            for (var i = 0; i < list.Count; i++)
+                if (list[i].IsAlive())
+                    runners.Add(list[i]);
+
+        return runners;
+    }
+
+    /// <summary>Takes every enemy shot, skull and rescue bonus marker off the field at once.</summary>
+    public void RemoveShotsAndMarkers()
+    {
+        Sparks.Clear();
+        TankShells.Clear();
+        CruiseMissiles.Clear();
+        Skulls.Clear();
+        RescueBonusMarkers.Clear();
+    }
+
+    /// <summary>Moves on the explosions and the score bursts only, so that the ones going finish while nothing else moves.</summary>
+    /// <param name="gameTime">The time for this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
+    public void UpdateExplosionsAndBursts(GameTime gameTime)
+    {
+        for (var i = 0; i < Explosions.Count; i++)
+            _entityUpdateAndDraw.UpdateEntity(Explosions[i], gameTime);
+
+        for (var i = 0; i < ScoreBursts.Count; i++)
+            _entityUpdateAndDraw.UpdateEntity(ScoreBursts[i], gameTime);
     }
 
     /// <summary>Takes the dead out of every list.</summary>
