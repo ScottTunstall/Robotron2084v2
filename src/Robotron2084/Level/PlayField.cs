@@ -1096,11 +1096,18 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         }
     }
 
-    /// <summary>Brings a dead player back on the field at their start point, protected for a while.</summary>
+    /// <summary>
+    ///     Brings a dead player back on the field at their start point. They are protected for a while, and blink, only if
+    ///     the other player is on the field.
+    /// </summary>
     /// <param name="playerState">The player's state.</param>
     private void Rejoin(PlayerState playerState)
     {
-        playerState.Player.Rejoin(playerState.StartPosition);
+        var player = playerState.Player;
+        player.Rejoin(playerState.StartPosition);
+        if (_players.GetAlivePlayersExcept(player).Count > 0)
+            player.ProtectAfterDeath();
+
         playerState.RescuesThisLife = 0;
         playerState.RejoinTicksRemaining = null;
     }

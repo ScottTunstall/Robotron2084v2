@@ -11341,3 +11341,10 @@ This is the port's own: the arcade has no two-player simultaneous game, and its 
 ## §159 — "DENIED" FOR A PLAYER BEATEN TO A RESCUE IS NOT BUILT YET (author, 2026-12-12)
 
 In the two-player simultaneous game, when both players touch the same family member, the nearer one is credited with the rescue (a tie is settled at random), and the other gets nothing and no sign of why. The author wants a player who was close to a family member that the other player rescued to be marked "DENIED" (denied the points). It is not built. `FamilyMember.GetRescue` points here.
+
+## §160 — ONLY A TWO-PLAYER SIMULTANEOUS GAME PROTECTS A PLAYER AFTER A DEATH (author, 2026-12-13)
+
+The port protected a player, blinking, for three seconds (`PlayerTuning.PlayerInvincibilityTicks`) whenever a life followed a death: in a one-player game and a two-player game taken in turns when the life carried on the wave the player died on, and in the two-player simultaneous game when a player came back. The author wants the blink only in the two-player simultaneous game, and only when the other player is on the field. Since a player blinks for exactly as long as they are protected, the protection goes with it:
+
+- **One player, and two players taken in turns** (CLASSIC and EXTENDED): a life that carries on the wave starts unprotected, as in the arcade.
+- **Two players at once**: a player who comes back (after the wait, or after a brain took them, §158) is protected only if the other player is alive on the field at that moment (`PlayField.Rejoin`). If the other player is dying, waiting to come back or out, the player comes back unprotected.

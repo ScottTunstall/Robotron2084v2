@@ -291,7 +291,7 @@ public sealed class PlayingState : IGameState
     /// <summary>
     ///     Builds the playfield for whoever's turn it is, from their own state. In a simultaneous game both players are
     ///     put on it, player 1 first, and a player who is already out of lives is taken out of play at once. A player
-    ///     coming back to a wave they died on starts protected for a few seconds.
+    ///     coming back to a wave they died on is not protected, as in the arcade.
     /// </summary>
     private PlayField BuildField()
     {
@@ -321,11 +321,6 @@ public sealed class PlayingState : IGameState
 
         foreach (var player in playField.Players.GetPlayersWithNoLivesRemaining())
             player.TakeOutOfPlay();
-
-        // Port only: a life that carries on a wave the player died on starts protected. A simultaneous game's field
-        // protects a player itself as they come back, so its players never have a saved wave.
-        if (playerSlot.SavedWaveParams is not null)
-            playField.Player.ProtectAfterDeath();
 
         return playField;
     }

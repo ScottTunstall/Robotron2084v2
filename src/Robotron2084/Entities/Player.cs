@@ -467,10 +467,10 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
-    ///     Protects the player for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink, as a life
-    ///     that follows a death starts. The ticks only count down once the player can move.
+    ///     Protects the player for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink, as they
+    ///     come back after a death. The ticks only count down once the player can move.
     /// </summary>
-    /// <remarks>Port only.</remarks>
+    /// <remarks>Port only: only a two-player simultaneous game protects a player, and only while the other is on the field.</remarks>
     internal void ProtectAfterDeath()
     {
         _invincibilityTicksRemaining = PlayerTuning.PlayerInvincibilityTicks;
@@ -478,9 +478,9 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
-    ///     Brings a player who has died back on the field at <paramref name="position" />, facing down and standing still,
-    ///     and protected for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink. It does nothing
-    ///     unless the player is dead.
+    ///     Brings a player who has died back on the field at <paramref name="position" />, facing down and standing still.
+    ///     It does nothing unless the player is dead. Whoever brings them back says whether they are protected
+    ///     (<see cref="ProtectAfterDeath" />).
     /// </summary>
     /// <param name="position">Where to put the player's top-left corner.</param>
     /// <remarks>Port only: a two-player simultaneous game brings a player back while the other plays on.</remarks>
@@ -498,7 +498,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         _walkAnimationArcadeFrameTimer.Restart();
         _wasFiring = false;
         FiredLaserThisUpdate = false;
-        ProtectAfterDeath();
     }
 
     /// <summary>Starts the death animation, even when <see cref="InvincibleForTesting" /> is on.</summary>
