@@ -15,7 +15,7 @@ public sealed class SkipWaveDetector
     ///     Whether Alt is held. A press made with Alt down never skips, even if Alt is let go before the key is.
     /// </param>
     /// <returns>True when a skip-wave key has just gone down without Alt.</returns>
-    public bool Advance(bool isSkipWaveHeld, bool isAltHeld)
+    public bool WasSkipWavePressed(bool isSkipWaveHeld, bool isAltHeld)
     {
         var isPressed = isSkipWaveHeld && !_wasHeld && !isAltHeld;
         _wasHeld = isSkipWaveHeld;

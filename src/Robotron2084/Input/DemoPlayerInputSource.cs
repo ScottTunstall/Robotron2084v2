@@ -65,7 +65,7 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
             return new PlayerInputState(IntVector2.Zero, false);
 
         var position = playField.Player.Position;
-        var nearest = playField.FieldEntities.GetNearestLivingRobotPosition(position);
+        var nearest = playField.PlayfieldEntities.GetNearestLivingRobotPosition(position);
         var move = HoldDirection(ChooseDirection(playField, position, nearest));
 
         if (move != IntVector2.Zero && _random.Next(AttractTuning.DemoStutterChanceDenominator) == 0)
