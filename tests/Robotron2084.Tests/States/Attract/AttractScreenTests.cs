@@ -47,6 +47,7 @@ public sealed class AttractScreenTests
     [
         typeof(PlayingState),
         typeof(WaveClearState),
+        typeof(LastLifeLostState),
         typeof(EnhancedInterludeState),
         typeof(GameOverState),
         typeof(InitialsEntryState),
