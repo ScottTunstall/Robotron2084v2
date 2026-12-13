@@ -289,7 +289,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         BringBackDeadPlayers();
 
         PlayfieldEntities.UpdateAll(gameTime);
-        PlayShellAndGruntMovementSounds();
+        PlayShellReboundSounds();
+        PlayGruntMovementSound();
         ResolveCollisions();
 
         // Prune: remove Dead entries from every list (pruning = count decrement, spec).
@@ -621,18 +622,12 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         return PlayfieldWall.Intersects(bounds);
     }
 
-    /// <summary>Says whether a brain may fire another cruise missile.</summary>
-    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, <c>BCMCNT</c>.</remarks>
-    public bool CanFireCruiseMissile()
+    /// <summary>Gorf drops a grunt, which falls to the ground.</summary>
+    /// <param name="from">Where the grunt starts.</param>
+    /// <param name="landing">Where it ends up standing.</param>
+    public void SpawnGrunt(IntVector2 from, IntVector2 landing)
     {
-        return PlayfieldEntities.CruiseMissiles.CountOnPlayfield() < CruiseMissileTuning.Max;
-    }
-
-    /// <summary>A brain fires a cruise missile at the player.</summary>
-    /// <param name="origin">Where the missile starts.</param>
-    public void SpawnCruiseMissile(IntVector2 origin)
-    {
-        _midWaveSpawner.SpawnCruiseMissile(origin);
+        _midWaveSpawner.SpawnGrunt(from, landing);
     }
 
     /// <summary>Says whether a spheroid may drop another enforcer: there may be eight at most.</summary>
@@ -647,22 +642,6 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     public void SpawnEnforcer(IntVector2 position)
     {
         _midWaveSpawner.SpawnEnforcer(position);
-    }
-
-    /// <summary>Gorf drops a grunt, which falls to the ground.</summary>
-    /// <param name="from">Where the grunt starts.</param>
-    /// <param name="landing">Where it ends up standing.</param>
-    public void SpawnGrunt(IntVector2 from, IntVector2 landing)
-    {
-        _midWaveSpawner.SpawnGrunt(from, landing);
-    }
-
-    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
-    /// <param name="position">Where the family member stood.</param>
-    /// <param name="kind">Which family member it was.</param>
-    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
-    {
-        _midWaveSpawner.SpawnProg(position, kind);
     }
 
     /// <summary>An enforcer fires a spark at the player.</summary>
@@ -709,6 +688,28 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     public void SpawnTankShell(IntVector2 origin)
     {
         _midWaveSpawner.SpawnTankShell(origin);
+    }
+
+    /// <summary>Says whether a brain may fire another cruise missile.</summary>
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, <c>BCMCNT</c>.</remarks>
+    public bool CanFireCruiseMissile()
+    {
+        return PlayfieldEntities.CruiseMissiles.CountOnPlayfield() < CruiseMissileTuning.Max;
+    }
+
+    /// <summary>A brain fires a cruise missile at the player.</summary>
+    /// <param name="origin">Where the missile starts.</param>
+    public void SpawnCruiseMissile(IntVector2 origin)
+    {
+        _midWaveSpawner.SpawnCruiseMissile(origin);
+    }
+
+    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
+    /// <param name="position">Where the family member stood.</param>
+    /// <param name="kind">Which family member it was.</param>
+    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
+    {
+        _midWaveSpawner.SpawnProg(position, kind);
     }
 
     /// <summary>Has one of Gorf's lines said, on the speech voice that nothing on the sound board can cut off (port only, notes §153).</summary>
@@ -916,6 +917,12 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         PlayfieldEntities.Explosions.Add(explosion);
     }
 
+    /// <summary>Speeds up every grunt that is still alive, as each grunt's death does (notes §67).</summary>
+    internal void SpeedUpGrunts()
+    {
+        _gruntSpeedProgression.SpeedUp(PlayfieldEntities.Grunts);
+    }
+
     /// <summary>
     ///     A brain has finished reprogramming a family member or, in a two-player simultaneous game, a player (notes §158):
     ///     the prog they turn into appears where they stand.
@@ -936,20 +943,6 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         _gorfReturns.Add(new GorfReturn(gruntsOwed, dropIntervalSteps, GorfTuning.ReturnDelayTicks));
     }
 
-    /// <summary>Speeds up every grunt that is still alive, as each grunt's death does (notes §67).</summary>
-    internal void SpeedUpGrunts()
-    {
-        _gruntSpeedProgression.SpeedUp(PlayfieldEntities.Grunts);
-    }
-
-    /// <summary>Starts a flash of colour where a laser ran into the wall (notes §63).</summary>
-    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
-    /// <param name="direction">The way the laser was going.</param>
-    internal void SpawnLaserWallFlare(Rectangle laserBounds, Direction8 direction)
-    {
-        _laserWallFlares.Spawn(laserBounds, direction, PlayfieldWall);
-    }
-
     /// <summary>The wave's shell count, which only a LASER kill decrements (the fizzle bug, notes §53).</summary>
     internal void CountShellDestroyed()
     {
@@ -960,6 +953,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     internal void CountShellFired()
     {
         _shellsFiredThisWave++;
+    }
+
+    /// <summary>Starts a flash of colour where a laser ran into the wall (notes §63).</summary>
+    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
+    /// <param name="direction">The way the laser was going.</param>
+    internal void SpawnLaserWallFlare(Rectangle laserBounds, Direction8 direction)
+    {
+        _laserWallFlares.Spawn(laserBounds, direction, PlayfieldWall);
     }
 
     /// <summary>Leaves a skull where a family member has been killed.</summary>
@@ -1231,18 +1232,6 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         return EnemyKinds.KindsOnRobotListInAppearOrder.SelectMany(kind => PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
     }
 
-    /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
-    private void LetGorfsReturn()
-    {
-        foreach (var gorfReturn in _gorfReturns)
-            gorfReturn.Tick();
-
-        var due = _gorfReturns.Where(gorfReturn => gorfReturn.IsDue()).ToList();
-        _gorfReturns.RemoveAll(gorfReturn => gorfReturn.IsDue());
-        foreach (var gorfReturn in due)
-            _midWaveSpawner.SpawnReturningGorf(gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps);
-    }
-
     /// <summary>
     ///     Opens doors in the walls the schedule picks, when it says the robots held back are due to come in (notes §157).
     ///     Each door, once open, lets a batch of them through.
@@ -1262,26 +1251,32 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         _doorwayReleaseSchedule.RecordRelease();
     }
 
-    /// <summary>
-    ///     Plays the sounds that things make just by moving: a bounce for each tank shell that bounced, and one step for
-    ///     all the grunts together if any of them moved.
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRTK4.ASM</c> for the shell's bounce (<c>SRBSND</c>) and <c>RRP8.ASM</c>
-    ///             <c>ROBX</c> for the grunts' step (<c>RMVSND</c>)
-    ///         </item>
-    ///         <item>Disassembly: <c>$4FCD</c> for the bounce</item>
-    ///     </list>
-    /// </remarks>
-    private void PlayShellAndGruntMovementSounds()
+    /// <summary>Plays one step for all the grunts together, if any of them moved.</summary>
+    /// <remarks>Original source: <c>RRP8.ASM</c> <c>ROBX</c> for the grunts' step (<c>RMVSND</c>).</remarks>
+    private void PlayGruntMovementSound()
+    {
+        if (PlayfieldEntities.Grunts.HasAnyStepped())
+            Sound.Play(SoundTables.RobotMove);
+    }
+
+    /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
+    private void LetGorfsReturn()
+    {
+        foreach (var gorfReturn in _gorfReturns)
+            gorfReturn.Tick();
+
+        var due = _gorfReturns.Where(gorfReturn => gorfReturn.IsDue()).ToList();
+        _gorfReturns.RemoveAll(gorfReturn => gorfReturn.IsDue());
+        foreach (var gorfReturn in due)
+            _midWaveSpawner.SpawnReturningGorf(gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps);
+    }
+
+    /// <summary>Plays a bounce for each tank shell that bounced.</summary>
+    /// <remarks>Original source: <c>RRTK4.ASM</c> for the shell's bounce (<c>SRBSND</c>). Disassembly: <c>$4FCD</c>.</remarks>
+    private void PlayShellReboundSounds()
     {
         foreach (var shell in PlayfieldEntities.TankShells.GetBouncedThisUpdate())
             PlaySoundFrom(SoundTables.ShellRebound, shell.GetBounds());
-
-        if (PlayfieldEntities.Grunts.HasAnyStepped())
-            Sound.Play(SoundTables.RobotMove);
     }
 
     /// <summary>

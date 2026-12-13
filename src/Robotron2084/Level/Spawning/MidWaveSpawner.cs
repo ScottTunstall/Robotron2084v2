@@ -33,26 +33,6 @@ internal sealed class MidWaveSpawner
         _random = random;
     }
 
-    /// <summary>A brain fires a cruise missile at the player.</summary>
-    /// <param name="origin">Where the missile starts.</param>
-    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, which asks for <c>BSHSND</c>.</remarks>
-    public void SpawnCruiseMissile(IntVector2 origin)
-    {
-        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetNearestPlayerPosition(origin));
-        _playfieldEntities.CruiseMissiles.Add(cruiseMissile);
-        _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
-    }
-
-    /// <summary>A spheroid drops an enforcer.</summary>
-    /// <param name="position">Where the enforcer grows.</param>
-    /// <remarks>Original source: <c>RRC11.ASM</c>, which asks for <c>ENDSND</c>.</remarks>
-    public void SpawnEnforcer(IntVector2 position)
-    {
-        var enforcer = new Enforcer(_playField.EntityParams, position, _playField.WaveParams.EnforcerFireDelay);
-        _playfieldEntities.Enforcers.Add(enforcer);
-        _playField.PlaySoundFrom(SoundTables.EnforcerDropOff, enforcer.GetBounds());
-    }
-
     /// <summary>
     ///     Gorf drops a grunt: it starts where Gorf is and falls to the ground, with no appear effect. A wave holds only
     ///     so many.
@@ -84,25 +64,14 @@ internal sealed class MidWaveSpawner
         _playfieldEntities.Grunts.Add(grunt);
     }
 
-    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
-    /// <param name="position">Where the family member stood.</param>
-    /// <param name="kind">Which family member it was, since the prog keeps their look.</param>
-    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BMUT</c> and <c>PROGST</c>.</remarks>
-    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
+    /// <summary>A spheroid drops an enforcer.</summary>
+    /// <param name="position">Where the enforcer grows.</param>
+    /// <remarks>Original source: <c>RRC11.ASM</c>, which asks for <c>ENDSND</c>.</remarks>
+    public void SpawnEnforcer(IntVector2 position)
     {
-        _playfieldEntities.Progs.Add(new Prog(_playField.EntityParams, position, kind));
-    }
-
-    /// <summary>A Gorf comes on to drop the grunts a Gorf that was shot did not drop.</summary>
-    /// <param name="gruntsOwed">How many grunts it drops.</param>
-    /// <param name="dropIntervalSteps">How many steps there are between its drops.</param>
-    /// <remarks>
-    ///     Port only (notes §152).
-    /// </remarks>
-    public void SpawnReturningGorf(int gruntsOwed, int dropIntervalSteps)
-    {
-        _playfieldEntities.Gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
-            new GorfDropParams(_playField.WaveParams.MaxDropsX2, gruntsOwed, dropIntervalSteps)));
+        var enforcer = new Enforcer(_playField.EntityParams, position, _playField.WaveParams.EnforcerFireDelay);
+        _playfieldEntities.Enforcers.Add(enforcer);
+        _playField.PlaySoundFrom(SoundTables.EnforcerDropOff, enforcer.GetBounds());
     }
 
     /// <summary>An enforcer fires a spark at the player.</summary>
@@ -146,6 +115,37 @@ internal sealed class MidWaveSpawner
             new TankShellAimParams(_playField.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
         _playfieldEntities.TankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
+    }
+
+    /// <summary>A brain fires a cruise missile at the player.</summary>
+    /// <param name="origin">Where the missile starts.</param>
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, which asks for <c>BSHSND</c>.</remarks>
+    public void SpawnCruiseMissile(IntVector2 origin)
+    {
+        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetNearestPlayerPosition(origin));
+        _playfieldEntities.CruiseMissiles.Add(cruiseMissile);
+        _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
+    }
+
+    /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
+    /// <param name="position">Where the family member stood.</param>
+    /// <param name="kind">Which family member it was, since the prog keeps their look.</param>
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BMUT</c> and <c>PROGST</c>.</remarks>
+    public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
+    {
+        _playfieldEntities.Progs.Add(new Prog(_playField.EntityParams, position, kind));
+    }
+
+    /// <summary>A Gorf comes on to drop the grunts a Gorf that was shot did not drop.</summary>
+    /// <param name="gruntsOwed">How many grunts it drops.</param>
+    /// <param name="dropIntervalSteps">How many steps there are between its drops.</param>
+    /// <remarks>
+    ///     Port only (notes §152).
+    /// </remarks>
+    public void SpawnReturningGorf(int gruntsOwed, int dropIntervalSteps)
+    {
+        _playfieldEntities.Gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
+            new GorfDropParams(_playField.WaveParams.MaxDropsX2, gruntsOwed, dropIntervalSteps)));
     }
 
     /// <summary>
