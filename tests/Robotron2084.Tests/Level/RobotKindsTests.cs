@@ -15,7 +15,7 @@ public sealed class RobotKindsTests
                 RobotKind.Electrode, RobotKind.Grunt, RobotKind.Spheroid, RobotKind.Enforcer, RobotKind.Quark, RobotKind.Tank,
                 RobotKind.Brain, RobotKind.Prog, RobotKind.BerzerkRobot
             ],
-            RobotKinds.GetKindsThatDieTouchingInvinciblePlayer().Select(kind => kind.Kind));
+            RobotKinds.KindsThatDieTouchingInvinciblePlayer.Select(kind => kind.Kind));
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class RobotKindsTests
                 RobotKind.Grunt, RobotKind.Hulk, RobotKind.Brain, RobotKind.Prog, RobotKind.Spark, RobotKind.TankShell,
                 RobotKind.CruiseMissile, RobotKind.BerzerkRobot
             ],
-            RobotKinds.GetKindsThatKillPlayerOnContact().Select(kind => kind.Kind));
+            RobotKinds.KindsThatKillPlayerOnContact.Select(kind => kind.Kind));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class RobotKindsTests
                 RobotKind.Grunt, RobotKind.Hulk, RobotKind.Spheroid, RobotKind.Enforcer, RobotKind.Quark, RobotKind.Tank,
                 RobotKind.Brain, RobotKind.Prog, RobotKind.CruiseMissile, RobotKind.BerzerkRobot
             ],
-            RobotKinds.GetKindsChasedByDemoPlayer().Select(kind => kind.Kind));
+            RobotKinds.KindsChasedByDemoPlayer.Select(kind => kind.Kind));
     }
 
     [Fact]
@@ -45,6 +45,6 @@ public sealed class RobotKindsTests
     {
         Assert.Equal(
             [RobotKind.BerzerkRobot, RobotKind.Grunt, RobotKind.Tank, RobotKind.Brain, RobotKind.Hulk],
-            RobotKinds.GetKindsOnRobotListInAppearOrder().Select(kind => kind.Kind));
+            RobotKinds.KindsOnRobotListInAppearOrder.Select(kind => kind.Kind));
     }
 }

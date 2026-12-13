@@ -187,7 +187,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
                 strategy.Update();
 
             var bounds = playField.GetPlayfieldBounds();
-            Rectangle[] robots = [.. RobotKinds.All.SelectMany(kind => playField.PlayfieldEntities.GetList(kind.Kind).PlayfieldEntities).Select(robot => robot.GetBounds())];
+            Rectangle[] robots = [.. RobotKinds.All.SelectMany(kind => playField.PlayfieldEntities.GetList(kind.Kind)).Select(robot => robot.GetBounds())];
             Assert.Equal(DoorwayTuning.RobotsPerDoor, robots.Length);
             Assert.All(robots, robot => Assert.True(bounds.Contains(robot), $"{robot} is outside {bounds}"));
             Assert.All(robots, robot => Assert.True(IsInOpening(robot, door), $"{robot} is not in the opening"));

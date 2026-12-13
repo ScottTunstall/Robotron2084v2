@@ -108,7 +108,7 @@ public sealed class FieldStrategyTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), new IntVector2(90, 90), 15);
         playField.PlayfieldEntities.Grunts.Add(grunt);
 
-        Assert.Contains(grunt, playField.PlayfieldEntities.GetList(RobotKind.Grunt).PlayfieldEntities);
+        Assert.Contains(grunt, playField.PlayfieldEntities.GetList(RobotKind.Grunt));
         Assert.Equal(playField.Player.Position, playField.GetPlayerPosition());
         Assert.Equal(playField.PlayfieldWall.PlayfieldBounds, playField.GetPlayfieldBounds());
         Assert.True(playField.HitsWall(new Rectangle(playField.PlayfieldWall.GetOuterBounds().X, playField.PlayfieldWall.GetOuterBounds().Y, 4, 4)));
@@ -121,7 +121,7 @@ public sealed class FieldStrategyTests
     [Fact]
     public void ThePlayfieldsEntities_HaveAListForEveryKind_AndIgnoreHulksAndElectrodesWhenTheWaveIsWon()
     {
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         foreach (var kind in Enum.GetValues<RobotKind>())
             Assert.NotNull(playfieldEntities.GetList(kind));
 

@@ -14,7 +14,7 @@ public sealed class PlayfieldEntitiesKindQueryTests
     [Fact]
     public void GetFirstAliveTouching_LooksOnlyInTheListOfTheKindGiven_AndSkipsTheDead()
     {
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var firstGrunt = CreateGrunt(new IntVector2(100, 100));
         var secondGrunt = CreateGrunt(new IntVector2(100, 100));
         playfieldEntities.Grunts.Add(firstGrunt);
@@ -32,7 +32,7 @@ public sealed class PlayfieldEntitiesKindQueryTests
     [Fact]
     public void GetAliveTouching_ListsTheLivingOfTheKindGivenThatTouch()
     {
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var deadGrunt = CreateGrunt(new IntVector2(300, 100));
         var touchingGrunt = CreateGrunt(new IntVector2(300, 100));
         playfieldEntities.Grunts.Add(deadGrunt);
@@ -49,7 +49,7 @@ public sealed class PlayfieldEntitiesKindQueryTests
     [Fact]
     public void GetEntitiesLastFirst_ListsTheKindGivenFromTheLastAddedToTheFirst()
     {
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var firstGrunt = CreateGrunt(new IntVector2(100, 100));
         var secondGrunt = CreateGrunt(new IntVector2(300, 100));
         playfieldEntities.Grunts.Add(firstGrunt);
@@ -61,7 +61,7 @@ public sealed class PlayfieldEntitiesKindQueryTests
     [Fact]
     public void CountEnemiesAlive_CountsTheLivingEnemiesThatMustBeCleared_ButNotHulks()
     {
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var deadGrunt = CreateGrunt(new IntVector2(300, 100));
         playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(100, 100)));
         playfieldEntities.Grunts.Add(deadGrunt);

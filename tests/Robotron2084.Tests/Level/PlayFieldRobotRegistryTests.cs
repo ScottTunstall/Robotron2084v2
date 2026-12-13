@@ -144,15 +144,15 @@ public sealed class PlayFieldRobotRegistryTests
         Assert.Equal(Enum.GetValues<RobotKind>().Length, robotLists.Distinct().Count());
 
         // The update pass holds every kind's list, plus the lists no kind owns, and no list twice.
-        Assert.Equal(robotLists.Length + NonRobotLists, playField.PlayfieldEntities.UpdateOrder.Count);
-        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Count, playField.PlayfieldEntities.UpdateOrder.Distinct().Count());
+        Assert.Equal(robotLists.Length + NonRobotLists, playField.PlayfieldEntities.UpdateOrder.Length);
+        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Length, playField.PlayfieldEntities.UpdateOrder.Distinct().Count());
         foreach (var list in robotLists)
             Assert.Contains(list, playField.PlayfieldEntities.UpdateOrder);
 
         // The two draw passes hold every walked list exactly once between them, so nothing is invisible.
         IEntityList<IEntity>[] drawn = [.. playField.PlayfieldEntities.DrawOrderBehindShots, .. playField.PlayfieldEntities.DrawOrderInFrontOfShots];
-        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Count, drawn.Length);
-        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Count, drawn.Distinct().Count());
+        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Length, drawn.Length);
+        Assert.Equal(playField.PlayfieldEntities.UpdateOrder.Length, drawn.Distinct().Count());
         foreach (var list in playField.PlayfieldEntities.UpdateOrder)
             Assert.Contains(list, drawn);
     }
