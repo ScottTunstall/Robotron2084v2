@@ -45,7 +45,7 @@ public sealed class PlayfieldEntities
         _entityUpdateAndDraw = entityUpdateAndDraw;
         _updateOrder =
         [
-            Electrodes, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs,
+            Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs,
             Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
         ];
         _drawOrderBehindShots =
