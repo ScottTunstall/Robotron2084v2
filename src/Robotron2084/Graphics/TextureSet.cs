@@ -118,6 +118,8 @@ public sealed class TextureSet
     {
         PlayerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1", PlayerAnimationFrameCount));
         Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
+        PlayerDeadTexture = textureSource.Load("Sprites/Player_1_Dead");
+        Player2DeadTexture = textureSource.Load("Sprites/Player_2_Dead");
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
         StretcherPlayer1OnAnimationFrameTextures =
             textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_On", StretcherAnimationFrameCount));
@@ -324,6 +326,18 @@ public sealed class TextureSet
     ///     sprite test shows them.
     /// </summary>
     public Texture2D[] Player2AnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 1 lying dead on their back, head to the right, as on a stretcher. Port only, drawn by the author; so far
+    ///     only the sprite test shows it.
+    /// </summary>
+    public Texture2D PlayerDeadTexture { get; }
+
+    /// <summary>
+    ///     Player 2 lying dead: <see cref="PlayerDeadTexture" /> in player 2's colours. Port only; so far only the sprite
+    ///     test shows it.
+    /// </summary>
+    public Texture2D Player2DeadTexture { get; }
 
     public Texture2D ProgBurstTexture { get; }
 

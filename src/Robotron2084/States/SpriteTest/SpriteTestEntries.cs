@@ -51,6 +51,8 @@ public static class SpriteTestEntries
         [
             CreatePlayer("PLAYER 1", textureSet.PlayerAnimationFrameTextures),
             CreatePlayer("PLAYER 2", textureSet.Player2AnimationFrameTextures),
+            SpriteTestEntry.CreateUnsteerable("PLAYER 1 DEAD", SpriteTestCycle.CreateStill(textureSet.PlayerDeadTexture)),
+            SpriteTestEntry.CreateUnsteerable("PLAYER 2 DEAD", SpriteTestCycle.CreateStill(textureSet.Player2DeadTexture)),
             CreateStretcher("PLAYER 1 STRETCHER (ON)", textureSet.StretcherPlayer1OnAnimationFrameTextures),
             CreateStretcher("PLAYER 1 STRETCHER (OFF)", textureSet.StretcherPlayer1OffAnimationFrameTextures),
             CreateStretcher("PLAYER 2 STRETCHER (ON)", textureSet.StretcherPlayer2OnAnimationFrameTextures),
