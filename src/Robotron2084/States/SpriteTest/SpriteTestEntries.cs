@@ -51,6 +51,10 @@ public static class SpriteTestEntries
         [
             CreatePlayer("PLAYER 1", textureSet.PlayerAnimationFrameTextures),
             CreatePlayer("PLAYER 2", textureSet.Player2AnimationFrameTextures),
+            CreateStretcher("PLAYER 1 STRETCHER (ON)", textureSet.StretcherPlayer1OnAnimationFrameTextures),
+            CreateStretcher("PLAYER 1 STRETCHER (OFF)", textureSet.StretcherPlayer1OffAnimationFrameTextures),
+            CreateStretcher("PLAYER 2 STRETCHER (ON)", textureSet.StretcherPlayer2OnAnimationFrameTextures),
+            CreateStretcher("PLAYER 2 STRETCHER (OFF)", textureSet.StretcherPlayer2OffAnimationFrameTextures),
             CreateFamilyMember("MOMMY", textureSet.MommyAnimationFrameTextures),
             CreateFamilyMember("DADDY", textureSet.DaddyAnimationFrameTextures),
             CreateFamilyMember("MIKEY", textureSet.MikeyAnimationFrameTextures),
@@ -268,6 +272,18 @@ public static class SpriteTestEntries
         }
 
         return new SpriteTestEntry(name, direction => direction is { } held ? cyclesByDirection[held] : cycleWhenNoneHeld, true);
+    }
+
+    /// <summary>
+    ///     Makes a dead player's stretcher, with the player on it or not yet: its carriers walk on the spot, whichever way is held. It has no walk on, as the
+    ///     page walks sprites on to the left and the carriers face right.
+    /// </summary>
+    /// <param name="name">The name shown in the list.</param>
+    /// <param name="animationFrameTextures">The stretcher's two walk frames.</param>
+    private static SpriteTestEntry CreateStretcher(string name, Texture2D[] animationFrameTextures)
+    {
+        return SpriteTestEntry.CreateUnsteerable(name,
+            SpriteTestCycle.CreateFromArcadeFrames(animationFrameTextures, StretcherTuning.AnimationIntervalArcadeFrames));
     }
 
     /// <summary>Makes the tank: its treads run backwards while it goes left, and forwards otherwise, even when no way is held.</summary>

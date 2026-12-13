@@ -66,6 +66,13 @@ public sealed class TextureSet
     private const int SmallFontGlyphCount = 38;
 
     /// <summary>
+    ///     Animation frames in the stretcher's walk: the carriers' legs, one way and then the other. It is the number of
+    ///     animation frames loaded into each of the four stretcher properties, such as
+    ///     <see cref="StretcherPlayer1OnAnimationFrameTextures" />.
+    /// </summary>
+    private const int StretcherAnimationFrameCount = 2;
+
+    /// <summary>
     ///     Animation frames in the spheroid's spin/drop cycle. It is the number of animation frames loaded into
     ///     <see cref="SpheroidAnimationFrameTextures" />.
     /// </summary>
@@ -112,6 +119,14 @@ public sealed class TextureSet
         PlayerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1", PlayerAnimationFrameCount));
         Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
+        StretcherPlayer1OnAnimationFrameTextures =
+            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_On", StretcherAnimationFrameCount));
+        StretcherPlayer1OffAnimationFrameTextures =
+            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_Off", StretcherAnimationFrameCount));
+        StretcherPlayer2OnAnimationFrameTextures =
+            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player2_On", StretcherAnimationFrameCount));
+        StretcherPlayer2OffAnimationFrameTextures =
+            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player2_Off", StretcherAnimationFrameCount));
         GorfAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Gorf", 2));
         BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_Idle", 6));
         BerzerkRobotWalkRightAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkRight", 2));
@@ -336,6 +351,30 @@ public sealed class TextureSet
 
     public Texture2D[] SparkAnimationFrameTextures { get; }
     public Texture2D[] SpheroidAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 1's stretcher with no one on it yet, carried to the right by two player 2s: two walk frames. Port only,
+    ///     drawn by the author; so far only the sprite test shows them.
+    /// </summary>
+    public Texture2D[] StretcherPlayer1OffAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 1 dead on a stretcher, carried off to the right by two player 2s: two walk frames. Port only, drawn by the
+    ///     author; so far only the sprite test shows them.
+    /// </summary>
+    public Texture2D[] StretcherPlayer1OnAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 2's stretcher with no one on it yet, carried to the right by two player 1s: two walk frames. Port only,
+    ///     drawn by the author; so far only the sprite test shows them.
+    /// </summary>
+    public Texture2D[] StretcherPlayer2OffAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 2 dead on a stretcher, carried off to the right by two player 1s: two walk frames. Port only, drawn by the
+    ///     author; so far only the sprite test shows them.
+    /// </summary>
+    public Texture2D[] StretcherPlayer2OnAnimationFrameTextures { get; }
 
     public Texture2D[] TankAnimationFrameTextures { get; }
 
