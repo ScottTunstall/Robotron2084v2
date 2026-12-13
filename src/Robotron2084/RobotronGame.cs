@@ -36,6 +36,7 @@ namespace Robotron2084;
 /// <seealso cref="ScreenSize" />
 public sealed class RobotronGame : Game
 {
+    /// <summary>How the canvas is scaled to fill the window.</summary>
     private const ScaleMode CanvasScaleMode = ScaleMode.Integer;
 
     /// <summary>The title of the game's window.</summary>
@@ -57,17 +58,24 @@ public sealed class RobotronGame : Game
     private Rectangle _canvasBounds = new(0, 0, ScreenSize.Width, ScreenSize.Height);
     private ControlSettings _controlSettings = null!;
     private ControlSettingsStore _controlSettingsStore = null!;
+    /// <summary>The font the game draws its text with.</summary>
     private SpriteFont _font = null!;
     private GameSettings _gameSettings = null!;
     private GameSettingsStore _gameSettingsStore = null!;
     private GameStateManager _gameStateManager = null!;
     private GameStateParams _gameStateParams = null!;
     private HighScoreStore _highScoreStore = null!;
+    /// <summary>True while the game fills the whole desktop.</summary>
     private bool _isFullScreen;
     private PaletteAnimator _paletteAnimator = null!;
     private IPlayerInputSource _playerInputSource = null!;
+    /// <summary>The keyboard as it stood on the previous tick, to tell a press from a hold.</summary>
     private KeyboardState _previousKeyboardState;
+
+    /// <summary>The first controller as it stood on the previous tick, to tell a press from a hold.</summary>
     private GamePadState _previousPadOneState;
+
+    /// <summary>The second controller as it stood on the previous tick, to tell a press from a hold.</summary>
     private GamePadState _previousPadTwoState;
     private RenderTarget2D _renderTarget2D = null!;
     private SpriteBatch _spriteBatch = null!;
@@ -277,13 +285,13 @@ public sealed class RobotronGame : Game
         if (!onAttractScreen)
             return;
 
-        if (WasPressed(keyboardState, Keys.End))
+        if (WasKeyPressed(keyboardState, Keys.End))
             _gameStateManager.TransitionTo(new StorylineState(_gameStateParams));
-        else if (WasPressed(keyboardState, Keys.Home))
+        else if (WasKeyPressed(keyboardState, Keys.Home))
             _gameStateManager.TransitionTo(new AttractState(_gameStateParams));
-        else if (WasPressed(keyboardState, Keys.Insert))
+        else if (WasKeyPressed(keyboardState, Keys.Insert))
             _gameStateManager.TransitionTo(new HighScoreTableState(_gameStateParams));
-        else if (WasPressed(keyboardState, Keys.Delete))
+        else if (WasKeyPressed(keyboardState, Keys.Delete))
             StartEndOfGameFlow();
     }
 
@@ -300,9 +308,9 @@ public sealed class RobotronGame : Game
             return;
 
         var direction = 0;
-        if (WasPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight))
+        if (WasKeyPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight))
             direction = 1;
-        else if (WasPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft))
+        else if (WasKeyPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft))
             direction = -1;
         if (direction == 0)
             return;
@@ -321,7 +329,7 @@ public sealed class RobotronGame : Game
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleDeveloperToolsKey(KeyboardState keyboardState)
     {
-        if (!WasPressed(keyboardState, Keys.F10))
+        if (!WasKeyPressed(keyboardState, Keys.F10))
             return;
 
         // The page's own F10 closes it, and the service pages handle their own way out.
@@ -344,7 +352,7 @@ public sealed class RobotronGame : Game
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleTemporaryInvincibilityKey(KeyboardState keyboardState)
     {
-        if (!WasPressed(keyboardState, Keys.CapsLock))
+        if (!WasKeyPressed(keyboardState, Keys.CapsLock))
             return;
 
         DeveloperKeys.PlayerInvincible = !DeveloperKeys.PlayerInvincible;
@@ -356,7 +364,7 @@ public sealed class RobotronGame : Game
     private void HandlePresentationKeys(KeyboardState keyboardState)
     {
         var altHeld = keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt);
-        if (altHeld && WasPressed(keyboardState, Keys.Enter))
+        if (altHeld && WasKeyPressed(keyboardState, Keys.Enter))
             ToggleFullScreen();
     }
 
@@ -378,15 +386,15 @@ public sealed class RobotronGame : Game
         if (_gameStateManager.CurrentGameState is not IAttractState)
             return;
 
-        if (WasPressed(keyboardState, Keys.D5))
+        if (WasKeyPressed(keyboardState, Keys.D5))
         {
-            Sound.PlayCoin(Random.Shared);
+            Sound.PlayCoin(_random);
             return;
         }
 
         foreach (var (key, gameMode) in StartGameKeys)
         {
-            if (!WasPressed(keyboardState, key))
+            if (!WasKeyPressed(keyboardState, key))
                 continue;
 
             _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode, _textureSet,
@@ -395,7 +403,7 @@ public sealed class RobotronGame : Game
         }
 
         var isAltHeld = keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt);
-        if (WasPressed(keyboardState, Keys.Enter) && !isAltHeld)
+        if (WasKeyPressed(keyboardState, Keys.Enter) && !isAltHeld)
             _gameStateManager.TransitionTo(new MainMenuState(_gameStateParams, _gameSettingsStore));
     }
 
@@ -439,7 +447,6 @@ public sealed class RobotronGame : Game
         ApplyBackBuffer(desktopSize.X, desktopSize.Y, true);
     }
 
-    /// <summary>True on the tick <paramref name="key" /> goes down (press, not hold).</summary>
     /// <summary>True on the tick a button goes down on either controller.</summary>
     private bool WasPadPressed(Buttons button)
     {
@@ -448,7 +455,8 @@ public sealed class RobotronGame : Game
         return isPadOnePressed || isPadTwoPressed;
     }
 
-    private bool WasPressed(KeyboardState keyboardState, Keys key)
+    /// <summary>True on the tick <paramref name="key" /> goes down (press, not hold).</summary>
+    private bool WasKeyPressed(KeyboardState keyboardState, Keys key)
     {
         return !_previousKeyboardState.IsKeyDown(key) && keyboardState.IsKeyDown(key);
     }
