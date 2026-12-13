@@ -11,29 +11,29 @@ public sealed class SkipWaveDetectorTests
     {
         var skipWaveDetector = new SkipWaveDetector();
 
-        Assert.False(skipWaveDetector.Advance(true, false));
-        Assert.False(skipWaveDetector.Advance(true, false));
-        Assert.False(skipWaveDetector.Advance(false, false));
-        Assert.True(skipWaveDetector.Advance(true, false));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(true, false));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(true, false));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(false, false));
+        Assert.True(skipWaveDetector.WasSkipWavePressed(true, false));
     }
 
     [Fact]
     public void AHeldKey_SkipsOnlyOnce()
     {
         var skipWaveDetector = new SkipWaveDetector();
-        skipWaveDetector.Advance(false, false);
+        skipWaveDetector.WasSkipWavePressed(false, false);
 
-        Assert.True(skipWaveDetector.Advance(true, false));
-        Assert.False(skipWaveDetector.Advance(true, false));
+        Assert.True(skipWaveDetector.WasSkipWavePressed(true, false));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(true, false));
     }
 
     [Fact]
     public void AltEnter_DoesNotSkip_EvenWhenAltIsLetGoFirst()
     {
         var skipWaveDetector = new SkipWaveDetector();
-        skipWaveDetector.Advance(false, true);
+        skipWaveDetector.WasSkipWavePressed(false, true);
 
-        Assert.False(skipWaveDetector.Advance(true, true));
-        Assert.False(skipWaveDetector.Advance(true, false));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(true, true));
+        Assert.False(skipWaveDetector.WasSkipWavePressed(true, false));
     }
 }
