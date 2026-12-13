@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Robotron2084.AttractMode.Models;
 
 namespace Robotron2084.AttractMode;
@@ -22,12 +23,18 @@ namespace Robotron2084.AttractMode;
 /// </remarks>
 public static class AttractSequenceDoneRules
 {
-    private static readonly MovieAnimation[] Family = [MovieAnimation.Mommy, MovieAnimation.Daddy, MovieAnimation.Mikey];
+    /// <summary>The hero, whose blowing up ends the electrodes' part.</summary>
+    private static readonly ImmutableArray<MovieAnimation> ElectrodePageHero = [MovieAnimation.Player];
 
-    private static readonly MovieAnimation[] FamilyAndSkull =
+    private static readonly ImmutableArray<MovieAnimation> Family = [MovieAnimation.Mommy, MovieAnimation.Daddy, MovieAnimation.Mikey];
+
+    private static readonly ImmutableArray<MovieAnimation> FamilyAndSkull =
         [MovieAnimation.Mommy, MovieAnimation.Daddy, MovieAnimation.Mikey, MovieAnimation.Skull];
 
-    private static readonly MovieAnimation[] SpheroidPageRobots =
+    /// <summary>The robots that must all be gone to end the grunts' part.</summary>
+    private static readonly ImmutableArray<MovieAnimation> GruntPageRobots = [MovieAnimation.Grunt];
+
+    private static readonly ImmutableArray<MovieAnimation> SpheroidPageRobots =
     [
         MovieAnimation.Spheroid, MovieAnimation.Quark, MovieAnimation.TankGrow, MovieAnimation.Tank,
         MovieAnimation.Enforcer
@@ -45,14 +52,14 @@ public static class AttractSequenceDoneRules
     }
 
     /// <summary>Gets the animations no live object may have for a part to be done.</summary>
-    private static MovieAnimation[] GetAnimationsThatMustBeGone(AttractSequence attractSequence)
+    private static ImmutableArray<MovieAnimation> GetAnimationsThatMustBeGone(AttractSequence attractSequence)
     {
         return attractSequence switch
         {
-            AttractSequence.Grunts => [MovieAnimation.Grunt],
+            AttractSequence.Grunts => GruntPageRobots,
             AttractSequence.Hulk => FamilyAndSkull,
             AttractSequence.SpheroidsAndQuarks => SpheroidPageRobots,
-            AttractSequence.Electrodes => [MovieAnimation.Player],
+            AttractSequence.Electrodes => ElectrodePageHero,
             _ => []
         };
     }
