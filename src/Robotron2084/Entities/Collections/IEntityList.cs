@@ -12,7 +12,7 @@ namespace Robotron2084.Entities.Collections;
 public interface IEntityList
 {
     /// <summary>Every entity in the list, whatever kind it is.</summary>
-    IEnumerable<IEntity> FieldEntities { get; }
+    IEnumerable<IEntity> PlayfieldEntities { get; }
 
     /// <summary>Says whether every entity in the list is dead. An empty list counts as all dead.</summary>
     /// <returns>True when none is alive or still dying.</returns>

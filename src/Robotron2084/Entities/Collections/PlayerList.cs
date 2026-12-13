@@ -13,9 +13,23 @@ namespace Robotron2084.Entities.Collections;
 public sealed class PlayerList : EntityList<Player>
 {
     /// <summary>Lists the players who are alive, and so can move, shoot, rescue and be hit.</summary>
-    public PlayerList GetLivingPlayers()
+    public PlayerList GetAlivePlayers()
     {
         return [.. this.Where(player => player.IsAlive())];
+    }
+
+    /// <summary>Lists the players who are alive, leaving one out.</summary>
+    /// <param name="playerLeftOut">The player not to list.</param>
+    public PlayerList GetAlivePlayersExcept(Player playerLeftOut)
+    {
+        return [.. GetAlive(player => player != playerLeftOut)];
+    }
+
+    /// <summary>Lists the players, alive or not, leaving one out.</summary>
+    /// <param name="playerLeftOut">The player not to list.</param>
+    public PlayerList GetPlayersExcept(Player playerLeftOut)
+    {
+        return [.. this.Where(player => player != playerLeftOut)];
     }
 
     /// <summary>Lists the players who can be killed just now: alive, and not invincible.</summary>
@@ -25,7 +39,7 @@ public sealed class PlayerList : EntityList<Player>
     }
 
     /// <summary>Lists the players who are alive and protected after a death.</summary>
-    public PlayerList GetProtectedPlayers()
+    public PlayerList GetInvinciblePlayers()
     {
         return [.. this.Where(player => player.IsAlive() && player.IsInvincible())];
     }
@@ -50,7 +64,7 @@ public sealed class PlayerList : EntityList<Player>
     }
 
     /// <summary>Lists the players who have no lives left.</summary>
-    public PlayerList GetPlayersWithoutLives()
+    public PlayerList GetPlayersWithNoLivesRemaining()
     {
         return [.. this.Where(player => player.Lives <= 0)];
     }
@@ -84,22 +98,22 @@ public sealed class PlayerList : EntityList<Player>
     }
 
     /// <summary>Finds the robots touching the players who are protected after a death, player by player.</summary>
-    /// <param name="fieldEntities">The lists of robots, one for each kind.</param>
+    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
     /// <returns>One result for each robot touching a protected player, found one at a time.</returns>
-    internal IEnumerable<RobotTouchedProtectedPlayerResult> GetRobotsTouchingProtectedPlayers(FieldEntities fieldEntities)
+    internal IEnumerable<RobotTouchedInvinciblePlayerResult> GetRobotsTouchingInvinciblePlayers(PlayfieldEntities playfieldEntities)
     {
-        foreach (var player in GetProtectedPlayers())
-            foreach (var touch in player.GetRobotsTouchingWhileProtected(fieldEntities))
+        foreach (var player in GetInvinciblePlayers())
+            foreach (var touch in player.GetRobotsTouchingWhileInvincible(playfieldEntities))
                 yield return touch;
     }
 
     /// <summary>Finds the deadly thing touching each player who can be hurt, player by player.</summary>
-    /// <param name="fieldEntities">The lists of robots and shots, one for each kind.</param>
+    /// <param name="playfieldEntities">The lists of robots and shots, one for each kind.</param>
     /// <returns>One result for each player touching something deadly, found one at a time.</returns>
-    internal IEnumerable<PlayerTouchedDeadThingResult> GetDeadlyTouches(FieldEntities fieldEntities)
+    internal IEnumerable<PlayerTouchedDeadThingResult> GetDeadlyTouches(PlayfieldEntities playfieldEntities)
     {
         foreach (var player in GetPlayersThatCanBeHurt())
-            if (player.GetDeadlyTouch(fieldEntities) is { } touch)
+            if (player.GetDeadlyTouch(playfieldEntities) is { } touch)
                 yield return touch;
     }
 }

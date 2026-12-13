@@ -37,7 +37,7 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
     public int Count => _items.Count;
 
     /// <summary>Every entity in the list, whatever kind it is.</summary>
-    public IEnumerable<IEntity> FieldEntities => _items;
+    public IEnumerable<IEntity> PlayfieldEntities => _items;
 
     /// <summary>The entity at <paramref name="index" />.</summary>
     /// <param name="index">Its place in the list, counting from 0.</param>
@@ -75,7 +75,7 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
 
     /// <summary>Counts the entities still on the field: alive, or still playing their death.</summary>
     /// <returns>How many are not yet dead.</returns>
-    public int CountOnField()
+    public int CountOnPlayfield()
     {
         return _items.Count(entity => !entity.IsDead());
     }
@@ -116,6 +116,13 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
         return [.. _items.Where(entity => entity.IsAlive())];
     }
 
+    /// <summary>Lists the entities that are alive and match a test, in list order.</summary>
+    /// <param name="isMatch">The test, such as touching a player.</param>
+    public IReadOnlyList<T> GetAlive(Func<T, bool> isMatch)
+    {
+        return [.. _items.Where(entity => entity.IsAlive() && isMatch(entity))];
+    }
+
     /// <inheritdoc />
     public IEnumerable<IEntity> GetEntitiesLastFirst()
     {
@@ -140,7 +147,7 @@ public abstract class EntityList<T> : IEntityList, IReadOnlyList<T>
 
     IReadOnlyList<IEntity> IEntityList.GetAlive(Func<IEntity, bool> isMatch)
     {
-        return [.. _items.Where(entity => entity.IsAlive() && isMatch(entity))];
+        return GetAlive(isMatch);
     }
 
     IEntity? IEntityList.FindNearestAlive(IntVector2 from)
