@@ -28,12 +28,12 @@ public sealed class FamilyMemberSpawnTests
         {
             playField.Update(OneTick());
 
-            foreach (var familyMember in playField.FieldEntities.FamilyList)
+            foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
             {
                 if (!familyMember.IsAlive() || familyMember.IsBeingReprogrammed)
                     continue;
 
-                foreach (var electrode in playField.FieldEntities.Electrodes)
+                foreach (var electrode in playField.PlayfieldEntities.Electrodes)
                 {
                     if (!electrode.IsAlive())
                         continue;
@@ -57,8 +57,8 @@ public sealed class FamilyMemberSpawnTests
             {
                 var playField = CreateField(seed, wave);
 
-                foreach (var familyMember in playField.FieldEntities.FamilyList)
-                    foreach (var electrode in playField.FieldEntities.Electrodes)
+                foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
+                    foreach (var electrode in playField.PlayfieldEntities.Electrodes)
                         Assert.False(
                             electrode.GetBounds().Intersects(familyMember.GetBounds()),
                             $"wave {wave} seed {seed}: {familyMember.Kind} at {familyMember.GetBounds()} spawns on an "
@@ -75,7 +75,7 @@ public sealed class FamilyMemberSpawnTests
         // half a second the family must be moving even though the robots are not.
         var playField = CreateField(3, 7);
 
-        var familyMembers = playField.FieldEntities.FamilyList.ToList();
+        var familyMembers = playField.PlayfieldEntities.FamilyList.ToList();
         Assert.NotEmpty(familyMembers);
         var start = familyMembers.ToDictionary(h => h, h => h.Position);
 

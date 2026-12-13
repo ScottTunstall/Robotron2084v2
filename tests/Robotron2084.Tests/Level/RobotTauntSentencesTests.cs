@@ -16,7 +16,7 @@ public sealed class RobotTauntSentencesTests
     {
         var expected = GetExpectedTexts([[It], [The, Intruders], [The, Family], [The, Humans]], [Humans, Family]);
 
-        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.FamilyWithHulksOrBrains));
+        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.FamilyWithHulksOrBrainsSentences));
     }
 
     [Fact]
@@ -24,9 +24,9 @@ public sealed class RobotTauntSentencesTests
     {
         var expected = GetExpectedTexts([[It], [The, Intruder], [The, Humanoid]], [Intruder, Humanoid]);
 
-        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.OnePlayer));
-        Assert.Equal(20, RobotTauntSentences.OnePlayer.Count);
-        Assert.Contains(RobotTauntSentences.OnePlayer, sentence => sentence.SequenceEqual([Get, The, Humanoid]));
+        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.OnePlayerSentences));
+        Assert.Equal(20, RobotTauntSentences.OnePlayerSentences.Count);
+        Assert.Contains(RobotTauntSentences.OnePlayerSentences, sentence => sentence.SequenceEqual([Get, The, Humanoid]));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class RobotTauntSentencesTests
         var expected = GetExpectedTexts([[It], [The, Intruder], [The, Humanoid], [The, Chicken]],
             [Intruder, Humanoid, Chicken]);
 
-        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.OnePlayerChicken));
+        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.OnePlayerChickenSentences));
     }
 
     [Fact]
@@ -43,8 +43,8 @@ public sealed class RobotTauntSentencesTests
     {
         IReadOnlyList<BerzerkWord>[] notChickenSentences =
         [
-            .. RobotTauntSentences.OnePlayer, .. RobotTauntSentences.TwoPlayers,
-            .. RobotTauntSentences.FamilyWithHulksOrBrains
+            .. RobotTauntSentences.OnePlayerSentences, .. RobotTauntSentences.TwoPlayersSentences,
+            .. RobotTauntSentences.FamilyWithHulksOrBrainsSentences
         ];
 
         Assert.DoesNotContain(notChickenSentences,
@@ -56,7 +56,7 @@ public sealed class RobotTauntSentencesTests
     {
         var expected = GetExpectedTexts([[The, Intruders], [The, Humanoids]], [Humanoids], [Kill, It]);
 
-        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.TwoPlayers));
+        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.TwoPlayersSentences));
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class RobotTauntSentencesTests
     {
         var expected = GetExpectedTexts([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids]);
 
-        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.TwoPlayersChicken));
+        Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.TwoPlayersChickenSentences));
     }
 
     /// <summary>Makes the expected sentences: each order with each target, then each escaper's MUST NOT ESCAPE.</summary>

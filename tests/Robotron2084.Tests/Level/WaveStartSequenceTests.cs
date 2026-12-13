@@ -49,7 +49,7 @@ public sealed class WaveStartSequenceTests
         // The collision process is made at PLS2 (`MAKP COLCHK`, $2895), so a family member that walks into
         // the player before then is not rescued.
         var playField = CreateField(new WaveParams(1, MikeyCount: 1));
-        var mikey = playField.FieldEntities.FamilyList[0];
+        var mikey = playField.PlayfieldEntities.FamilyList[0];
 
         for (var tick = 1; tick < WaveStartTicks.UntilLive(playField); tick++)
         {
@@ -83,7 +83,7 @@ public sealed class WaveStartSequenceTests
     public void ARobotOnThePlayer_DoesNotKill_UntilTheGameIsLive()
     {
         var playField = CreateField(new WaveParams(1), playerInvincible: false);
-        playField.FieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15));
+        playField.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15));
 
         Tick(playField, WaveStartTicks.UntilLive(playField) - 1);
         Assert.Equal(EntityLifeState.Alive, playField.Player.LifeState);
@@ -140,12 +140,12 @@ public sealed class WaveStartSequenceTests
     public void TheRobots_StandStill_UntilTheGameIsLive()
     {
         var playField = CreateField(new WaveParams(1, 15));
-        IntVector2[] starts = [.. playField.FieldEntities.Grunts.Select(grunt => grunt.Position)];
+        IntVector2[] starts = [.. playField.PlayfieldEntities.Grunts.Select(grunt => grunt.Position)];
 
         Tick(playField, WaveStartTicks.UntilLive(playField) - 1);
 
         Assert.True(playField.RobotsFrozen());
-        Assert.Equal(starts, playField.FieldEntities.Grunts.Select(grunt => grunt.Position));
+        Assert.Equal(starts, playField.PlayfieldEntities.Grunts.Select(grunt => grunt.Position));
 
         Tick(playField, 1);
 

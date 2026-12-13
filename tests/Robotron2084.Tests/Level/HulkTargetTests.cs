@@ -39,17 +39,17 @@ public sealed class HulkTargetTests
     {
         var playField = CreateField(1, 1, 1, 1);
         var player = playField.GetPlayerPosition();
-        var mommy = playField.FieldEntities.FamilyList.GetMemberInSlot(1)!;
+        var mommy = playField.PlayfieldEntities.FamilyList.GetMemberInSlot(1)!;
         Assert.Equal(FamilyMemberKind.Mommy, mommy.Kind);
 
-        var stalkers = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == mommy.Position);
-        var hunters = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == player);
+        var stalkers = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == mommy.Position);
+        var hunters = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == player);
         Assert.Equal(ManyHulks, stalkers + hunters);
         Assert.InRange(stalkers, 130, 170);
 
         // Once she is gone her place is empty, and every hulk hunts the player. None picks another family member.
         mommy.Kill();
-        Assert.All(playField.FieldEntities.Hulks, hulk => Assert.Equal(player, hulk.GetTargetPosition()));
+        Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.Equal(player, hulk.GetTargetPosition()));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class HulkTargetTests
         var bounds = playField.GetPlayfieldBounds();
         var phantom = Hulk.GetPhantomTargetPosition(bounds);
         var hulk = new Hulk(TestEntityParams.Create(new Random(5)), new IntVector2(bounds.X + 40, bounds.Bottom - 80), 2, () => phantom);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
         playField.Player.MoveTo(new IntVector2(bounds.X + 4, bounds.Bottom - 40));
 
         long sumX = 0;
@@ -88,7 +88,7 @@ public sealed class HulkTargetTests
         var playField = CreateField(1, 1, 1, 5);
         var player = playField.GetPlayerPosition();
 
-        Assert.All(playField.FieldEntities.Hulks, hulk => Assert.Equal(player, hulk.GetTargetPosition()));
+        Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.Equal(player, hulk.GetTargetPosition()));
     }
 
     [Fact]
@@ -97,23 +97,23 @@ public sealed class HulkTargetTests
         var playField = new PlayFieldBuilder()
             .WithParameters(new WaveParams(1, MikeyCount: 1, MommyCount: 1, DaddyCount: 1))
             .Build();
-        Assert.Equal([0, 1, 2], playField.FieldEntities.FamilyList.GetOccupiedSlots());
+        Assert.Equal([0, 1, 2], playField.PlayfieldEntities.FamilyList.GetOccupiedSlots());
 
-        playField.FieldEntities.FamilyList.GetMemberInSlot(0)!.Rescue();
-        playField.FieldEntities.FamilyList.GetMemberInSlot(2)!.BeginReprogramming();
+        playField.PlayfieldEntities.FamilyList.GetMemberInSlot(0)!.Rescue();
+        playField.PlayfieldEntities.FamilyList.GetMemberInSlot(2)!.BeginReprogramming();
 
-        Assert.Equal([1], playField.FieldEntities.FamilyList.GetOccupiedSlots());
+        Assert.Equal([1], playField.PlayfieldEntities.FamilyList.GetOccupiedSlots());
     }
 
     [Fact]
     public void TheHulksTakeTheLeftOverPlacesInTurn()
     {
         var playField = CreateField(1, 1, 1, 0, 2);
-        var mikey = playField.FieldEntities.FamilyList.GetMemberInSlot(0)!.Position;
-        var daddy = playField.FieldEntities.FamilyList.GetMemberInSlot(2)!.Position;
+        var mikey = playField.PlayfieldEntities.FamilyList.GetMemberInSlot(0)!.Position;
+        var daddy = playField.PlayfieldEntities.FamilyList.GetMemberInSlot(2)!.Position;
 
-        var mikeyStalkers = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == mikey);
-        var daddyStalkers = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == daddy);
+        var mikeyStalkers = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == mikey);
+        var daddyStalkers = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == daddy);
 
         // The search goes round the list, so the two places are handed out alternately.
         Assert.InRange(mikeyStalkers - daddyStalkers, 0, 1);
@@ -139,8 +139,8 @@ public sealed class HulkTargetTests
         var phantom = Hulk.GetPhantomTargetPosition(playField.GetPlayfieldBounds());
         var player = playField.GetPlayerPosition();
 
-        var phantoms = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == phantom);
-        var hunters = playField.FieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == player);
+        var phantoms = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == phantom);
+        var hunters = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == player);
 
         // Nobody stalks a family member, even though there is a family on the field.
         Assert.Equal(ManyHulks, phantoms + hunters);
@@ -164,7 +164,7 @@ public sealed class HulkTargetTests
         {
             var hulk = new Hulk(TestEntityParams.Create(new Random(seed)), spot, 8, () => target);
             hulks.Add(hulk);
-            playField.FieldEntities.Hulks.Add(hulk);
+            playField.PlayfieldEntities.Hulks.Add(hulk);
         }
 
         // The first update after the game goes live is the hulk's first aim, which is always left or right.

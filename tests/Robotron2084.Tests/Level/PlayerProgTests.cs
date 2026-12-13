@@ -74,7 +74,7 @@ public sealed class PlayerProgTests
         var playField = new PlayFieldBuilder().WithPlayerInvincible(false).WithPlayerProgChance(PlayerProgChance.Always).Build();
         playField.SkipWaveStart();
         var brain = CreateBrain(playField.Player.Position);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         playField.Update(TickGameTime);
 
@@ -95,11 +95,11 @@ public sealed class PlayerProgTests
         Assert.True(playerTwo.IsDead());
         Assert.False(playerTwo.IsBeingReprogrammed);
         Assert.False(brain.IsReprogramming());
-        var prog = Assert.Single(playField.FieldEntities.Progs);
+        var prog = Assert.Single(playField.PlayfieldEntities.Progs);
         Assert.Same(playerTwo, prog.FormerPlayer);
         Assert.Null(prog.Kind);
         Assert.Equal(playerTwo.GetBounds().Size, prog.GetBounds().Size);
-        Assert.Empty(playField.FieldEntities.Skulls);
+        Assert.Empty(playField.PlayfieldEntities.Skulls);
 
         // Player 1 must stay on the field, or player 2 would come back anyway.
         playField.Players[0].InvincibleForTesting = true;
@@ -124,7 +124,7 @@ public sealed class PlayerProgTests
         MovePlayerOneFarAway(playField);
         RunTicks(playField, ReprogrammingTicks);
         brain.Kill();
-        Assert.Single(playField.FieldEntities.Progs, prog => prog.IsAlive());
+        Assert.Single(playField.PlayfieldEntities.Progs, prog => prog.IsAlive());
 
         playField.Players[0].TakeOutOfPlay();
         playField.Update(TickGameTime);
@@ -147,8 +147,8 @@ public sealed class PlayerProgTests
         Assert.False(playerTwo.IsBeingReprogrammed);
         Assert.False(brain.IsReprogramming());
         Assert.True(brain.IsAlive());
-        Assert.Single(playField.FieldEntities.Skulls);
-        Assert.Empty(playField.FieldEntities.Progs);
+        Assert.Single(playField.PlayfieldEntities.Skulls);
+        Assert.Empty(playField.PlayfieldEntities.Progs);
         Assert.Equal(ScoreValues.HeldPlayer, playField.ScoreBoard.Score);
 
         playField.Update(TickGameTime);
@@ -167,8 +167,8 @@ public sealed class PlayerProgTests
         playField.Update(TickGameTime);
 
         Assert.True(playerTwo.IsDead());
-        Assert.Single(playField.FieldEntities.Skulls);
-        Assert.Empty(playField.FieldEntities.Progs);
+        Assert.Single(playField.PlayfieldEntities.Skulls);
+        Assert.Empty(playField.PlayfieldEntities.Progs);
 
         playField.Update(TickGameTime);
 
@@ -192,13 +192,13 @@ public sealed class PlayerProgTests
         var (playField, _) = CreateField();
         var bounds = playField.GetPlayfieldBounds();
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 100);
-        playField.FieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, playField.Players[1]));
+        playField.PlayfieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, playField.Players[1]));
 
         Assert.True(playField.TryFirePlayerLaser(playField.Players[0], spot, Direction8.Down));
         playField.Update(TickGameTime);
 
-        Assert.DoesNotContain(playField.FieldEntities.Progs, prog => prog.IsAlive());
-        Assert.Single(playField.FieldEntities.Skulls);
+        Assert.DoesNotContain(playField.PlayfieldEntities.Progs, prog => prog.IsAlive());
+        Assert.Single(playField.PlayfieldEntities.Skulls);
     }
 
     [Fact]
@@ -207,12 +207,12 @@ public sealed class PlayerProgTests
         var (playField, _) = CreateField();
         var bounds = playField.GetPlayfieldBounds();
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 100);
-        playField.FieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, FamilyMemberKind.Daddy));
+        playField.PlayfieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, FamilyMemberKind.Daddy));
 
         Assert.True(playField.TryFirePlayerLaser(playField.Players[0], spot, Direction8.Down));
         playField.Update(TickGameTime);
 
-        Assert.Empty(playField.FieldEntities.Skulls);
+        Assert.Empty(playField.PlayfieldEntities.Skulls);
     }
 
     private static (PlayField PlayField, LivesCounter SecondLives) CreateField(PlayerProgChance playerProgChance = PlayerProgChance.Always)
@@ -236,7 +236,7 @@ public sealed class PlayerProgTests
     {
         var playerTwo = playField.Players[1];
         var brain = CreateBrain(playerTwo.Position);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
         return (playerTwo, brain);
     }
 

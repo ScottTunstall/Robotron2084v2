@@ -27,7 +27,7 @@ public class MaterialisationTests
         // The ROM holds the robots OFF (ROBOFF) through the appear sequence, so a
         // robot that has not finished assembling must not move or fire.
         var playField = CreateField(1);
-        var grunt = playField.FieldEntities.Grunts[0];
+        var grunt = playField.PlayfieldEntities.Grunts[0];
         var start = grunt.Position;
 
         Advance(playField, 3);
@@ -43,13 +43,13 @@ public class MaterialisationTests
         // robot itself from pass 33, which is fiftieth of a second 32. Draw-time behaviour cannot be tested (there is no graphics
         // device), so this pins the flag that the field's DrawEntity reads.
         var playField = CreateField(1);
-        var grunt = playField.FieldEntities.Grunts[0];
+        var grunt = playField.PlayfieldEntities.Grunts[0];
 
         Advance(playField, ArcadeClock.ToPortTicksRoundedUp(29) - 1);
-        Assert.Single(playField.FieldEntities.Explosions);
+        Assert.Single(playField.PlayfieldEntities.Explosions);
 
         Advance(playField, 1);
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
         Assert.True(playField.IsMaterialising(grunt));
 
         Advance(playField, ArcadeClock.ToPortTicksRoundedUp(32) - ArcadeClock.ToPortTicksRoundedUp(29) - 1);
@@ -70,15 +70,15 @@ public class MaterialisationTests
         Advance(playField, ArcadeClock.ToPortTicksRoundedUp(11)); // pass 12, on fiftieth of a second 11
 
         Assert.Equal(1, playField.GetPendingAppearCount());
-        Assert.Equal(11, playField.FieldEntities.Explosions.Count);
+        Assert.Equal(11, playField.PlayfieldEntities.Explosions.Count);
         Assert.Equal(StripEffectTuning.HorizontalPoolSize,
-            playField.FieldEntities.Explosions.Count(effect => effect.Axis == StripFanAxis.Columns));
+            playField.PlayfieldEntities.Explosions.Count(effect => effect.Axis == StripFanAxis.Columns));
 
         Advance(playField, 1); // tick 15 reaches fiftieth of a second 12: pass 13
 
         Assert.Equal(0, playField.GetPendingAppearCount());
-        Assert.Equal(12, playField.FieldEntities.Explosions.Count);
-        Assert.Equal(StripFanAxis.Rows, playField.FieldEntities.Explosions[^1].Axis);
+        Assert.Equal(12, playField.PlayfieldEntities.Explosions.Count);
+        Assert.Equal(StripFanAxis.Rows, playField.PlayfieldEntities.Explosions[^1].Axis);
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public class MaterialisationTests
         while (axes.Count < 8)
         {
             Advance(playField, 1);
-            if (playField.FieldEntities.Explosions.Count > axes.Count)
-                axes.Add(playField.FieldEntities.Explosions[^1].Axis);
+            if (playField.PlayfieldEntities.Explosions.Count > axes.Count)
+                axes.Add(playField.PlayfieldEntities.Explosions[^1].Axis);
         }
 
         Assert.Equal(StripFanAxis.Rows, axes[0]);
@@ -112,8 +112,8 @@ public class MaterialisationTests
 
         Advance(playField, 1);
         Assert.Equal(7, playField.GetPendingAppearCount()); // fiftieth of a second 0, on the first tick
-        Assert.Single(playField.FieldEntities.Explosions);
-        Assert.Equal(StripEffectKind.Appear, playField.FieldEntities.Explosions[0].Kind);
+        Assert.Single(playField.PlayfieldEntities.Explosions);
+        Assert.Equal(StripEffectKind.Appear, playField.PlayfieldEntities.Explosions[0].Kind);
 
         Advance(playField, 5);
         Assert.Equal(2, playField.GetPendingAppearCount()); // ticks 2 to 6 start robots 2 to 6
@@ -133,10 +133,10 @@ public class MaterialisationTests
         var playField = CreateField(3, 2, 1, 1);
 
         Assert.Equal(5, playField.GetPendingAppearCount());
-        Assert.All(playField.FieldEntities.Grunts, grunt => Assert.True(playField.IsMaterialising(grunt)));
-        Assert.All(playField.FieldEntities.Hulks, hulk => Assert.True(playField.IsMaterialising(hulk)));
-        Assert.False(playField.IsMaterialising(playField.FieldEntities.Spheroids[0]));
-        Assert.False(playField.IsMaterialising(playField.FieldEntities.Quarks[0]));
+        Assert.All(playField.PlayfieldEntities.Grunts, grunt => Assert.True(playField.IsMaterialising(grunt)));
+        Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.True(playField.IsMaterialising(hulk)));
+        Assert.False(playField.IsMaterialising(playField.PlayfieldEntities.Spheroids[0]));
+        Assert.False(playField.IsMaterialising(playField.PlayfieldEntities.Quarks[0]));
     }
 
     [Fact]
@@ -145,25 +145,25 @@ public class MaterialisationTests
         // With STATUS bit 3 set the arcade does not add a motion object's velocity (RRS22 OPRC80, `BITA #8 / BNE O80`),
         // and each of their routines holds its drop timer (`TST STATUS`, RRC11 CIRCLE and RRTK4 SQUARE).
         var playField = CreateField(0, spheroids: 2, quarks: 2);
-        IntVector2[] spheroidStarts = [.. playField.FieldEntities.Spheroids.Select(spheroid => spheroid.Position)];
-        IntVector2[] quarkStarts = [.. playField.FieldEntities.Quarks.Select(quark => quark.Position)];
+        IntVector2[] spheroidStarts = [.. playField.PlayfieldEntities.Spheroids.Select(spheroid => spheroid.Position)];
+        IntVector2[] quarkStarts = [.. playField.PlayfieldEntities.Quarks.Select(quark => quark.Position)];
 
         Advance(playField, WaveStartTicks.UntilLive(playField) - 1);
 
-        Assert.Equal(spheroidStarts, playField.FieldEntities.Spheroids.Select(spheroid => spheroid.Position));
-        Assert.Equal(quarkStarts, playField.FieldEntities.Quarks.Select(quark => quark.Position));
-        Assert.Empty(playField.FieldEntities.Enforcers);
+        Assert.Equal(spheroidStarts, playField.PlayfieldEntities.Spheroids.Select(spheroid => spheroid.Position));
+        Assert.Equal(quarkStarts, playField.PlayfieldEntities.Quarks.Select(quark => quark.Position));
+        Assert.Empty(playField.PlayfieldEntities.Enforcers);
     }
 
     [Fact]
     public void TheAppearEffect_IsLaidOutInTheRobotsOwnBox()
     {
         var playField = CreateField(1);
-        var grunt = playField.FieldEntities.Grunts[0];
+        var grunt = playField.PlayfieldEntities.Grunts[0];
 
         Advance(playField, 1);
 
-        var appear = playField.FieldEntities.Explosions[0];
+        var appear = playField.PlayfieldEntities.Explosions[0];
         Assert.Equal(grunt.GetBounds(), appear.GetBounds());
     }
 
@@ -178,16 +178,16 @@ public class MaterialisationTests
         while (appearBounds.Count < 4)
         {
             Advance(playField, 1);
-            if (playField.FieldEntities.Explosions.Count > appearBounds.Count)
-                appearBounds.Add(playField.FieldEntities.Explosions[^1].GetBounds());
+            if (playField.PlayfieldEntities.Explosions.Count > appearBounds.Count)
+                appearBounds.Add(playField.PlayfieldEntities.Explosions[^1].GetBounds());
         }
 
         Rectangle[] expected =
         [
-            playField.FieldEntities.Grunts[1].GetBounds(),
-            playField.FieldEntities.Grunts[0].GetBounds(),
-            playField.FieldEntities.Tanks[0].GetBounds(),
-            playField.FieldEntities.Hulks[0].GetBounds()
+            playField.PlayfieldEntities.Grunts[1].GetBounds(),
+            playField.PlayfieldEntities.Grunts[0].GetBounds(),
+            playField.PlayfieldEntities.Tanks[0].GetBounds(),
+            playField.PlayfieldEntities.Hulks[0].GetBounds()
         ];
         Assert.Equal(expected, appearBounds);
     }

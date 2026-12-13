@@ -26,7 +26,7 @@ public sealed class PlayFieldDoorwayTests
         for (var tick = 0; tick < TicksLimit && !playField.IsWaveCleared(); tick++)
         {
             playField.Update(OneTick);
-            foreach (var grunt in playField.FieldEntities.Grunts.GetAlive())
+            foreach (var grunt in playField.PlayfieldEntities.Grunts.GetAlive())
             {
                 grunt.Kill();
                 gruntsKilled++;
@@ -47,16 +47,16 @@ public sealed class PlayFieldDoorwayTests
         for (var tick = 0; tick < 2_000; tick++)
             playField.Update(OneTick);
 
-        Assert.Equal(gruntCount, playField.FieldEntities.Grunts.CountAlive());
+        Assert.Equal(gruntCount, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(gruntCount, playField.GetWaveParamsForNextLife().GruntReserveCount);
 
-        foreach (var grunt in playField.FieldEntities.Grunts.GetAlive().Skip(DoorwayTuning.FewestEnemiesLeftForRelease))
+        foreach (var grunt in playField.PlayfieldEntities.Grunts.GetAlive().Skip(DoorwayTuning.FewestEnemiesLeftForRelease))
             grunt.Kill();
 
         for (var tick = 0; tick < 2_000; tick++)
             playField.Update(OneTick);
 
-        Assert.Equal(DoorwayTuning.FewestEnemiesLeftForRelease + gruntCount, playField.FieldEntities.Grunts.CountAlive());
+        Assert.Equal(DoorwayTuning.FewestEnemiesLeftForRelease + gruntCount, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(0, playField.GetWaveParamsForNextLife().GruntReserveCount);
     }
 
@@ -69,7 +69,7 @@ public sealed class PlayFieldDoorwayTests
         for (var tick = 0; tick < TicksLimit && !playField.IsWaveCleared(); tick++)
         {
             playField.Update(OneTick);
-            foreach (var grunt in playField.FieldEntities.Grunts.GetAlive())
+            foreach (var grunt in playField.PlayfieldEntities.Grunts.GetAlive())
             {
                 grunt.Kill();
                 gruntsKilled++;

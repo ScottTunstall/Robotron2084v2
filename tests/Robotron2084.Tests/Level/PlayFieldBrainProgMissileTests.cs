@@ -38,11 +38,11 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(4)), familyMemberSpot, FamilyMemberKind.Mommy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         // Corners coincident — well inside the ROM's ±3px catch reach.
         var brain = new Brain(TestEntityParams.Create(new Random(5)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
 
@@ -50,9 +50,9 @@ public sealed class PlayFieldBrainProgMissileTests
         // — the family member is not a prog yet, and is off the family member list.
         Assert.True(brain.IsReprogramming());
         Assert.True(familyMember.IsBeingReprogrammed);
-        Assert.Equal(0, playField.FieldEntities.Progs.Count(entity => !entity.IsDead()));
-        Assert.Empty(playField.FieldEntities.Skulls); // ROM BRNFLG — never a skull on conversion
-        Assert.Null(playField.FieldEntities.FamilyList.GetMemberInSlot(familyMember.FamilySlot)); // off the family list now
+        Assert.Equal(0, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead()));
+        Assert.Empty(playField.PlayfieldEntities.Skulls); // ROM BRNFLG — never a skull on conversion
+        Assert.Null(playField.PlayfieldEntities.FamilyList.GetMemberInSlot(familyMember.FamilySlot)); // off the family list now
 
         // ROM BMUT's placement: just left of the brain (a gap of 1 column), 2 rows below it.
         Assert.Equal(brain.Position.X - familyMember.GetBounds().Width - ScreenSize.ToPortPixelsFromColumns(1),
@@ -74,7 +74,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         Assert.True(brain.IsReprogramming());
         Assert.Equal(brainSpot, brain.Position);
-        Assert.Equal(0, playField.FieldEntities.Progs.Count(entity => !entity.IsDead()));
+        Assert.Equal(0, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead()));
 
         for (var tick = 0; tick < 25; tick++)
             playField.Update(OneTick());
@@ -83,9 +83,9 @@ public sealed class PlayFieldBrainProgMissileTests
         // its animation frames and box, and the brain is free to move again.
         Assert.False(brain.IsReprogramming());
         Assert.NotEqual(EntityLifeState.Alive, familyMember.LifeState);
-        Assert.Equal(1, playField.FieldEntities.Progs.Count(entity => !entity.IsDead()));
-        Assert.Equal(FamilyMemberKind.Mommy, playField.FieldEntities.Progs[0].Kind);
-        Assert.Empty(playField.FieldEntities.Skulls);
+        Assert.Equal(1, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead()));
+        Assert.Equal(FamilyMemberKind.Mommy, playField.PlayfieldEntities.Progs[0].Kind);
+        Assert.Empty(playField.PlayfieldEntities.Skulls);
     }
 
     [Fact]
@@ -98,13 +98,13 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(14)), familyMemberSpot, FamilyMemberKind.Mommy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         // Boxes overlap (the family member is well inside the brain's frame) but the
         // corners are 20px apart → the ROM's reach does not cover it.
         IntVector2 offset = new(ScreenSize.ToPortPixelsFromArcadePixels(20), 0);
         var brain = new Brain(TestEntityParams.Create(new Random(15)), familyMemberSpot - offset, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
 
@@ -123,11 +123,11 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(41)), familyMemberSpot, FamilyMemberKind.Mommy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         IntVector2 offset = new(ScreenSize.ToPortPixelsFromArcadePixels(4), 0);
         var brain = new Brain(TestEntityParams.Create(new Random(42)), familyMemberSpot - offset, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
 
@@ -155,7 +155,7 @@ public sealed class PlayFieldBrainProgMissileTests
             new(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Width),
                 inner.Y + ScreenSize.ToPortPixelsFromArcadePixels(80));
         var brain = new Brain(TestEntityParams.Create(new Random(22)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++)
             playField.Update(OneTick());
@@ -176,9 +176,9 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(31)), familyMemberSpot, FamilyMemberKind.Daddy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
         var brain = new Brain(TestEntityParams.Create(new Random(32)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
         Assert.True(brain.IsReprogramming());
@@ -188,8 +188,8 @@ public sealed class PlayFieldBrainProgMissileTests
 
         Assert.False(familyMember.IsBeingReprogrammed);
         Assert.Equal(EntityLifeState.Dead, familyMember.LifeState);
-        Assert.Equal(0, playField.FieldEntities.Progs.Count(entity => !entity.IsDead())); // the conversion never completed
-        Assert.Single(playField.FieldEntities.Skulls);
+        Assert.Equal(0, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead())); // the conversion never completed
+        Assert.Single(playField.PlayfieldEntities.Skulls);
         Assert.False(brain.IsReprogramming());
     }
 
@@ -205,10 +205,10 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 familyMemberSpot = new(inner.X + 2, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(7)), familyMemberSpot, FamilyMemberKind.Daddy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         var brain = new Brain(TestEntityParams.Create(new Random(8)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
 
@@ -225,15 +225,15 @@ public sealed class PlayFieldBrainProgMissileTests
         var playField = CreateField(new WaveParams(1));
         var inner = playField.PlayfieldWall.PlayfieldBounds;
 
-        playField.FieldEntities.FamilyList.Add(new FamilyMember(TestEntityParams.Create(new Random(1)), new IntVector2(inner.X + 300, inner.Y + 150), FamilyMemberKind.Mommy));
+        playField.PlayfieldEntities.FamilyList.Add(new FamilyMember(TestEntityParams.Create(new Random(1)), new IntVector2(inner.X + 300, inner.Y + 150), FamilyMemberKind.Mommy));
         WarmUp(playField); // run through the start of the wave (RobotsFrozen())
 
         // 30 arcade px left of (where the family member is now) → steps right/up.
-        var familyMemberSpot = playField.FieldEntities.FamilyList[0].Position;
+        var familyMemberSpot = playField.PlayfieldEntities.FamilyList[0].Position;
         IntVector2 brainSpot = new(familyMemberSpot.X - ScreenSize.ToPortPixelsFromArcadePixels(30),
             familyMemberSpot.Y - ScreenSize.ToPortPixelsFromArcadePixels(20));
         var brain = new Brain(TestEntityParams.Create(new Random(2)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         // Beat period = PortTicks(1 + BRNSPD) = PortTicks(9) = 11 ticks
         // (notes 26: SLEEP(BRNSPD) + one beat-execution arcade frame). In the
@@ -261,7 +261,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // hover; the port used to hold the row perfectly still.
         IntVector2 brainSpot = new(playerSpot.X + ScreenSize.ToPortPixelsFromArcadePixels(30), playerSpot.Y);
         var brain = new Brain(TestEntityParams.Create(new Random(3)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         // One beat in the 19-tick window (period PortTicks(9) = 10, notes 26).
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++)
@@ -285,7 +285,7 @@ public sealed class PlayFieldBrainProgMissileTests
         IntVector2 brainSpot = new(playerSpot.X + ScreenSize.ToPortPixelsFromArcadePixels(1),
             playerSpot.Y - ScreenSize.ToPortPixelsFromArcadePixels(50));
         var brain = new Brain(TestEntityParams.Create(new Random(21)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++)
             playField.Update(OneTick());
@@ -309,10 +309,10 @@ public sealed class PlayFieldBrainProgMissileTests
         WarmUp(playField);
 
         var inner = playField.PlayfieldWall.PlayfieldBounds;
-        var first = playField.FieldEntities.Brains[0];
+        var first = playField.PlayfieldEntities.Brains[0];
         var firstStart = first.Position;
-        var mikey = playField.FieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
-        var daddy = playField.FieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Daddy);
+        var mikey = playField.PlayfieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
+        var daddy = playField.PlayfieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Daddy);
 
         // Mikey far to the right of the field; the daddy right beside the first brain, on its left.
         mikey.MoveTo(new IntVector2(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(20),
@@ -327,7 +327,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         // The nearest-member rule would send the first brain left at the daddy; the ROM's slot rule sends
         // every brain at Mikey.
-        Assert.All(playField.FieldEntities.Brains, brain => Assert.Equal(mikey, brain.TargetFamilyMember));
+        Assert.All(playField.PlayfieldEntities.Brains, brain => Assert.Equal(mikey, brain.TargetFamilyMember));
         Assert.True(Math.Abs(first.Position.X - mikey.Position.X) < Math.Abs(firstStart.X - mikey.Position.X));
     }
 
@@ -341,14 +341,14 @@ public sealed class PlayFieldBrainProgMissileTests
         WaveParams waveParams = new(1, BrainCount: 6, MommyCount: 2, DaddyCount: 2, MikeyCount: 2);
 
         var arcadePlayField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(99).Build();
-        Assert.All(arcadePlayField.FieldEntities.Brains, brain => Assert.Equal(FamilyList.FirstSlot, brain.TargetFamilySlot));
+        Assert.All(arcadePlayField.PlayfieldEntities.Brains, brain => Assert.Equal(FamilyList.FirstSlot, brain.TargetFamilySlot));
 
         var withoutBugPlayField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(99).WithBrainsChaseMikeyBug(false)
             .Build();
         Assert.All(
-            withoutBugPlayField.FieldEntities.Brains,
-            brain => Assert.Equal(withoutBugPlayField.FieldEntities.FamilyList.GetNearestSlot(brain.Position), brain.TargetFamilySlot));
-        Assert.Contains(withoutBugPlayField.FieldEntities.Brains, brain => brain.TargetFamilySlot != FamilyList.FirstSlot);
+            withoutBugPlayField.PlayfieldEntities.Brains,
+            brain => Assert.Equal(withoutBugPlayField.PlayfieldEntities.FamilyList.GetNearestSlot(brain.Position), brain.TargetFamilySlot));
+        Assert.Contains(withoutBugPlayField.PlayfieldEntities.Brains, brain => brain.TargetFamilySlot != FamilyList.FirstSlot);
     }
 
     /// <summary>
@@ -364,9 +364,9 @@ public sealed class PlayFieldBrainProgMissileTests
         WarmUp(playField);
 
         var inner = playField.PlayfieldWall.PlayfieldBounds;
-        var brain = playField.FieldEntities.Brains[0];
-        var mikey = playField.FieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
-        var daddy = playField.FieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Daddy);
+        var brain = playField.PlayfieldEntities.Brains[0];
+        var mikey = playField.PlayfieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
+        var daddy = playField.PlayfieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Daddy);
 
         mikey.MoveTo(new IntVector2(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(20), brain.Position.Y));
         daddy.MoveTo(new IntVector2(brain.Position.X - ScreenSize.ToPortPixelsFromArcadePixels(60),
@@ -385,7 +385,7 @@ public sealed class PlayFieldBrainProgMissileTests
     public void Constructor_SpawnsTheWaveBrainCount()
     {
         var playField = CreateField(BrainWave(3));
-        Assert.Equal(3, playField.FieldEntities.Brains.Count(entity => !entity.IsDead()));
+        Assert.Equal(3, playField.PlayfieldEntities.Brains.Count(entity => !entity.IsDead()));
     }
 
     [Fact]
@@ -403,7 +403,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 spot = new(inner.X + 200, inner.Y + 150);
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(7)), spot, playField.Player.Position);
-        playField.FieldEntities.CruiseMissiles.Add(cruiseMissile);
+        playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
         // Two beats = 4 CMMOVs = 4 marks (the missile flies on while the
         // start of the wave holds the robots). Beats land on ticks 4 and 8.
@@ -442,7 +442,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         IntVector2 spot = new(inner.X + 200, inner.Y + 150);
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(7)), spot, playField.Player.Position);
-        playField.FieldEntities.CruiseMissiles.Add(cruiseMissile);
+        playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
         // The first beat (2 x 1px CMMOV) lands on tick 4 (3 fiftieths of a second = 3.6),
         // and the re-aim timer cannot fire that early (RND(1..7) >= 1 decrement
@@ -495,7 +495,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // Off the player's centre spot so the simulation stays live.
         IntVector2 spot = new(inner.X + 100, inner.Y + 300);
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(7)), spot, playField.Player.Position);
-        playField.FieldEntities.CruiseMissiles.Add(cruiseMissile);
+        playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
         for (var tick = 0; tick < 1200; tick++)
         {
@@ -513,11 +513,11 @@ public sealed class PlayFieldBrainProgMissileTests
         Assert.True(playField.IsWaveCleared()); // empty wave
 
         var brain = new Brain(TestEntityParams.Create(new Random(11)), new IntVector2(inner.X + 100, inner.Y + 100), new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
         var prog = new Prog(TestEntityParams.Create(new Random(12)), new IntVector2(inner.X + 200, inner.Y + 100), FamilyMemberKind.Daddy);
-        playField.FieldEntities.Progs.Add(prog);
+        playField.PlayfieldEntities.Progs.Add(prog);
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(13)), new IntVector2(inner.X + 300, inner.Y + 100), playField.Player.Position);
-        playField.FieldEntities.CruiseMissiles.Add(cruiseMissile);
+        playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
         Assert.False(playField.IsWaveCleared()); // the brain is still there
 
         // ROM WVCHEK counts only grunts, spheroids, enforcers, brains, tanks and quarks:
@@ -540,7 +540,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         IntVector2 brainSpot = new(inner.X + 150, inner.Y + 120);
         var brain = new Brain(TestEntityParams.Create(new Random(9)), brainSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
-        playField.FieldEntities.Brains.Add(brain);
+        playField.PlayfieldEntities.Brains.Add(brain);
         playField.PlayerLaserSlots.Fire(new IntVector2(brainSpot.X + 7, brainSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
         Assert.Equal(EntityLifeState.Dead, brain.LifeState); // BRNKIL: explode, then off — no blink
@@ -548,7 +548,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         IntVector2 progSpot = new(inner.X + 300, inner.Y + 120);
         var prog = new Prog(TestEntityParams.Create(new Random(10)), progSpot, FamilyMemberKind.Daddy);
-        playField.FieldEntities.Progs.Add(prog);
+        playField.PlayfieldEntities.Progs.Add(prog);
         playField.PlayerLaserSlots.Fire(new IntVector2(progSpot.X + 5, progSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
@@ -557,8 +557,8 @@ public sealed class PlayFieldBrainProgMissileTests
         // 12x16 PGXPIC card it swapped in (notes §90).
         Assert.Equal(EntityLifeState.Dead, prog.LifeState);
         Assert.Equal(600, playField.ScoreBoard.Score); // +100
-        Assert.Equal(2, playField.FieldEntities.Explosions.Count); // the brain's and the prog's
-        var card = playField.FieldEntities.Explosions[1];
+        Assert.Equal(2, playField.PlayfieldEntities.Explosions.Count); // the brain's and the prog's
+        var card = playField.PlayfieldEntities.Explosions[1];
         Assert.Equal(progSpot.X, card.Position.X);
         Assert.Equal(progSpot.Y, card.Position.Y); // UL = OBJX/OBJY, unchanged by PRGKIL
         Assert.Equal(ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.ProgBurstSize.Width),
@@ -576,7 +576,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 spot = new(inner.X + 250, inner.Y + 120);
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(8)), spot, playField.Player.Position);
-        playField.FieldEntities.CruiseMissiles.Add(cruiseMissile);
+        playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
         playField.PlayerLaserSlots.Fire(new IntVector2(spot.X, spot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
@@ -630,7 +630,7 @@ public sealed class PlayFieldBrainProgMissileTests
         {
             IntVector2 spot = new(inner.X + 60, inner.Y + 60);
             var prog = new Prog(TestEntityParams.Create(new Random(seed)), spot, FamilyMemberKind.Daddy);
-            playField.FieldEntities.Progs.Add(prog);
+            playField.PlayfieldEntities.Progs.Add(prog);
 
             for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++)
                 playField.Update(OneTick());
@@ -668,7 +668,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         IntVector2 spot = new(inner.X + 200, inner.Y + 100);
         var prog = new Prog(TestEntityParams.Create(new Random(6)), spot, FamilyMemberKind.Daddy);
-        playField.FieldEntities.Progs.Add(prog);
+        playField.PlayfieldEntities.Progs.Add(prog);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 3; tick++)
             playField.Update(OneTick());
@@ -699,7 +699,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // kills the player (RobotsFrozen() would stop the simulation).
         IntVector2 spot = new(inner.X + 100, inner.Y + 100);
         var prog = new Prog(TestEntityParams.Create(new Random(6)), spot, FamilyMemberKind.Daddy);
-        playField.FieldEntities.Progs.Add(prog);
+        playField.PlayfieldEntities.Progs.Add(prog);
         WarmUp(playField); // run through the start of the wave (RobotsFrozen())
 
         // The prog re-aims on small odds (3%/9% per beat) and when blocked,
@@ -734,15 +734,15 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.SkipWaveStart();
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         var prog = new Prog(TestEntityParams.Create(new Random(21)), new IntVector2(inner.X + 120, inner.Y + 120), FamilyMemberKind.Mommy);
-        playField.FieldEntities.Progs.Add(prog);
+        playField.PlayfieldEntities.Progs.Add(prog);
         var spot = prog.Position;
 
         playField.PlayerLaserSlots.Fire(new IntVector2(spot.X + 3, spot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, prog.LifeState); // instant off, no pop
-        Assert.Equal(0, playField.FieldEntities.Progs.Count(entity => !entity.IsDead()));
-        var explosion = Assert.Single(playField.FieldEntities.Explosions);
+        Assert.Equal(0, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead()));
+        var explosion = Assert.Single(playField.PlayfieldEntities.Explosions);
         // UL = OBJX/OBJY with the sprite's W/H: the 12x16 card's rect at the prog's
         // corner, NOT the smaller family member box it was walking in.
         Assert.Equal(spot.X, explosion.Position.X);
@@ -777,9 +777,9 @@ public sealed class PlayFieldBrainProgMissileTests
 
         var playField = CreateField(waveParams);
 
-        var mikey = playField.FieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
+        var mikey = playField.PlayfieldEntities.FamilyList.Single(familyMember => familyMember.Kind == FamilyMemberKind.Mikey);
         Assert.Equal(FamilyList.FirstSlot, mikey.FamilySlot);
-        Assert.All(playField.FieldEntities.Brains, brain => Assert.Equal(FamilyList.FirstSlot, brain.TargetFamilySlot));
+        Assert.All(playField.PlayfieldEntities.Brains, brain => Assert.Equal(FamilyList.FirstSlot, brain.TargetFamilySlot));
     }
 
     private static WaveParams BrainWave(int brains, int mommies = 0, int daddies = 0, int Mikeys = 0)

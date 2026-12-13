@@ -23,13 +23,13 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var playField = CreateField(FamilyMemberWave(2, 1, 3));
 
-        Assert.Equal(2, playField.FieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Mommy));
-        Assert.Equal(1, playField.FieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Daddy));
-        Assert.Equal(3, playField.FieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Mikey));
+        Assert.Equal(2, playField.PlayfieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Mommy));
+        Assert.Equal(1, playField.PlayfieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Daddy));
+        Assert.Equal(3, playField.PlayfieldEntities.FamilyList.Count(h => h.Kind == FamilyMemberKind.Mikey));
         // ROM HUMSTV spawn order: Mikeys, then mommies, then daddies — the list order
         // matters (the hulk "last slot" target is the last-spawned member).
-        Assert.Equal(FamilyMemberKind.Mikey, playField.FieldEntities.FamilyList[0].Kind);
-        Assert.Equal(FamilyMemberKind.Daddy, playField.FieldEntities.FamilyList[^1].Kind);
+        Assert.Equal(FamilyMemberKind.Mikey, playField.PlayfieldEntities.FamilyList[0].Kind);
+        Assert.Equal(FamilyMemberKind.Daddy, playField.PlayfieldEntities.FamilyList[^1].Kind);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var first = CreateField(FamilyMemberWave(0, 0, 1));
         first.SkipWaveStart();
-        first.FieldEntities.FamilyList[0].MoveTo(first.Player.Position);
+        first.PlayfieldEntities.FamilyList[0].MoveTo(first.Player.Position);
         first.Update(new GameTime());
         Assert.Equal(1, first.RescuesThisLife);
 
@@ -45,7 +45,7 @@ public sealed class PlayFieldFamilyMemberTests
         var next = CreateField(FamilyMemberWave(0, 0, 1));
         next.SkipWaveStart();
         Assert.Equal(0, next.RescuesThisLife);
-        next.FieldEntities.FamilyList[0].MoveTo(next.Player.Position);
+        next.PlayfieldEntities.FamilyList[0].MoveTo(next.Player.Position);
         next.Update(new GameTime());
 
         Assert.Equal(1, next.RescuesThisLife);
@@ -90,7 +90,7 @@ public sealed class PlayFieldFamilyMemberTests
     public void FamilyMembers_MoveOverTime()
     {
         var playField = CreateField(FamilyMemberWave(0, 0, 4));
-        var first = playField.FieldEntities.FamilyList[0];
+        var first = playField.PlayfieldEntities.FamilyList[0];
         var firstPosition = first.Position;
         var anyMoved = false;
 
@@ -112,7 +112,7 @@ public sealed class PlayFieldFamilyMemberTests
         for (var tick = 0; tick < 600; tick++)
         {
             playField.Update(OneTick());
-            foreach (var familyMember in playField.FieldEntities.FamilyList)
+            foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
             {
                 Assert.InRange(familyMember.GetBounds().X, inner.X, inner.Right - familyMember.GetBounds().Width);
                 Assert.InRange(familyMember.GetBounds().Y, inner.Y, inner.Bottom - familyMember.GetBounds().Height);
@@ -134,16 +134,16 @@ public sealed class PlayFieldFamilyMemberTests
         for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
 
-        var familyMember = playField.FieldEntities.FamilyList[0];
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
         var scoreBefore = playField.ScoreBoard.Score;
-        familyMember.MoveTo(playField.FieldEntities.Hulks[0].Position);
+        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
 
         playField.Update(OneTick());
 
         Assert.Equal(EntityLifeState.Dead, familyMember.LifeState);
-        Assert.Empty(playField.FieldEntities.FamilyList); // pruned after the update
-        Assert.Single(playField.FieldEntities.Skulls);
-        Assert.Equal(familyMember.Position, playField.FieldEntities.Skulls[0].Position); // skull at the death spot
+        Assert.Empty(playField.PlayfieldEntities.FamilyList); // pruned after the update
+        Assert.Single(playField.PlayfieldEntities.Skulls);
+        Assert.Equal(familyMember.Position, playField.PlayfieldEntities.Skulls[0].Position); // skull at the death spot
         Assert.Equal(0, playField.RescuesThisLife);
         Assert.Equal(scoreBefore, playField.ScoreBoard.Score); // robot kills pay nothing
     }
@@ -153,7 +153,7 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var playField = CreateField(FamilyMemberWave(0, 0, 1));
         playField.SkipWaveStart();
-        var familyMember = playField.FieldEntities.FamilyList[0];
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
         var scoreBefore = playField.ScoreBoard.Score;
         familyMember.MoveTo(playField.Player.Position);
 
@@ -162,7 +162,7 @@ public sealed class PlayFieldFamilyMemberTests
         Assert.Equal(EntityLifeState.Dead, familyMember.LifeState);
         Assert.Equal(1, playField.RescuesThisLife);
         Assert.Equal(scoreBefore + ScoreValues.RescueBonus(1), playField.ScoreBoard.Score);
-        Assert.Empty(playField.FieldEntities.Skulls); // a rescue leaves no skull (ROM: PCFLG path)
+        Assert.Empty(playField.PlayfieldEntities.Skulls); // a rescue leaves no skull (ROM: PCFLG path)
     }
 
     [Fact]
@@ -170,21 +170,21 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var playField = CreateField(FamilyMemberWave(0, 0, 1));
         playField.SkipWaveStart();
-        var familyMember = playField.FieldEntities.FamilyList[0];
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
         familyMember.MoveTo(playField.Player.Position);
 
         playField.Update(new GameTime());
 
-        Assert.Single(playField.FieldEntities.RescueBonusMarkers);
-        Assert.Equal(familyMember.Position, playField.FieldEntities.RescueBonusMarkers[0].Position);
+        Assert.Single(playField.PlayfieldEntities.RescueBonusMarkers);
+        Assert.Equal(familyMember.Position, playField.PlayfieldEntities.RescueBonusMarkers[0].Position);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(60) - 1; tick++)
             playField.Update(new GameTime());
 
-        Assert.Single(playField.FieldEntities.RescueBonusMarkers); // still up just before the linger ends
+        Assert.Single(playField.PlayfieldEntities.RescueBonusMarkers); // still up just before the linger ends
 
         playField.Update(new GameTime());
-        Assert.Empty(playField.FieldEntities.RescueBonusMarkers); // pruned once expired
+        Assert.Empty(playField.PlayfieldEntities.RescueBonusMarkers); // pruned once expired
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class PlayFieldFamilyMemberTests
     {
         var playField = CreateField(FamilyMemberWave(0, 0, 9));
         playField.SkipWaveStart();
-        foreach (var familyMember in playField.FieldEntities.FamilyList)
+        foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
             familyMember.MoveTo(playField.Player.Position);
 
         var scoreBefore = playField.ScoreBoard.Score;
@@ -215,18 +215,18 @@ public sealed class PlayFieldFamilyMemberTests
              tick++)
             playField.Update(OneTick()); // the hulk cannot act until the game is live (notes §88)
 
-        var familyMember = playField.FieldEntities.FamilyList[0];
-        familyMember.MoveTo(playField.FieldEntities.Hulks[0].Position);
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
+        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
         playField.Update(OneTick());
-        Assert.Single(playField.FieldEntities.Skulls);
+        Assert.Single(playField.PlayfieldEntities.Skulls);
 
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(90) - 1; tick++)
             playField.Update(OneTick());
 
-        Assert.Single(playField.FieldEntities.Skulls); // still up just before the linger ends
+        Assert.Single(playField.PlayfieldEntities.Skulls); // still up just before the linger ends
 
         playField.Update(OneTick());
-        Assert.Empty(playField.FieldEntities.Skulls); // pruned once expired
+        Assert.Empty(playField.PlayfieldEntities.Skulls); // pruned once expired
     }
 
     [Fact]
@@ -244,7 +244,7 @@ public sealed class PlayFieldFamilyMemberTests
         Assert.Equal(0, playerSlot.Score);
         Assert.Equal(3, playerSlot.Lives);
 
-        var familyMember = playField.FieldEntities.FamilyList[0];
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
         familyMember.MoveTo(playField.Player.Position);
         playField.Update(new GameTime());
         Assert.Equal(ScoreValues.RescueBonus(1), playerSlot.Score);

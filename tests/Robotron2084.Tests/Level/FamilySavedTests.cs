@@ -26,7 +26,7 @@ public sealed class FamilySavedTests
     {
         var playField = CreateFieldWithFamily();
 
-        playField.FieldEntities.FamilyList.First().Kill();
+        playField.PlayfieldEntities.FamilyList.First().Kill();
 
         Assert.Equal(1, playField.GetFamilyMembersLost());
     }
@@ -35,7 +35,7 @@ public sealed class FamilySavedTests
     public void AFamilyMemberRescuedIsNotLost()
     {
         var playField = CreateFieldWithFamily();
-        var familyMember = playField.FieldEntities.FamilyList.First();
+        var familyMember = playField.PlayfieldEntities.FamilyList.First();
 
         familyMember.Rescue();
         playField.CountRescuedFamilyMembers();
@@ -49,7 +49,7 @@ public sealed class FamilySavedTests
         var playField = CreateFieldWithFamily();
 
         Assert.Equal(0, playField.GetFamilyMembersLost());
-        Assert.True(playField.FieldEntities.FamilyList.AnyAlive());
+        Assert.True(playField.PlayfieldEntities.FamilyList.AnyAlive());
     }
 
     [Fact]
@@ -78,13 +78,13 @@ public sealed class FamilySavedTests
     {
         var playField = CreateFieldWithFamily();
 
-        foreach (var familyMember in playField.FieldEntities.FamilyList.ToList())
+        foreach (var familyMember in playField.PlayfieldEntities.FamilyList.ToList())
         {
             familyMember.Rescue();
             playField.CountRescuedFamilyMembers();
         }
 
-        Assert.False(playField.FieldEntities.FamilyList.AnyAlive());
+        Assert.False(playField.PlayfieldEntities.FamilyList.AnyAlive());
         Assert.Equal(0, playField.GetFamilyMembersLost());
     }
 

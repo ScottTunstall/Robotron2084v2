@@ -40,7 +40,7 @@ public sealed class PlayerAppearTests
 
         playField.Update(OneTick());
 
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
         Assert.True(playField.IsPlayerVisible());
     }
 
@@ -56,16 +56,16 @@ public sealed class PlayerAppearTests
 
         for (var tick = 0; tick < 12; tick++)
         {
-            var spacingBefore = playField.FieldEntities.Explosions.ToDictionary(effect => effect, effect => effect.GetSpacing());
+            var spacingBefore = playField.PlayfieldEntities.Explosions.ToDictionary(effect => effect, effect => effect.GetSpacing());
             playField.Update(OneTick());
 
-            foreach (var effect in playField.FieldEntities.Explosions.Where(effect =>
+            foreach (var effect in playField.PlayfieldEntities.Explosions.Where(effect =>
                          effect.GetSpacing() != spacingBefore[effect]))
                 Assert.Equal(playField.Player.GetBounds(), effect.GetBounds());
         }
 
         Assert.NotEqual(start, playField.Player.GetBounds());
-        Assert.All(playField.FieldEntities.Explosions, effect => Assert.NotEqual(start, effect.GetBounds()));
+        Assert.All(playField.PlayfieldEntities.Explosions, effect => Assert.NotEqual(start, effect.GetBounds()));
     }
 
     [Fact]
@@ -82,8 +82,8 @@ public sealed class PlayerAppearTests
         // The count runs 12, 9, 6, 3, 0 (`SUBA #3 / BPL DPAPP1`), and each one makes two fans (`CLRA`, then `COMA`):
         // ten, which is every record the diagonal routine has.
         Assert.Equal(StripEffectTuning.DiagonalPoolSize, Count(playField, StripEngine.Diagonal));
-        Assert.Equal(5, playField.FieldEntities.Explosions.Count(effect => effect.Slope == 1));
-        Assert.Equal(5, playField.FieldEntities.Explosions.Count(effect => effect.Slope == -1));
+        Assert.Equal(5, playField.PlayfieldEntities.Explosions.Count(effect => effect.Slope == 1));
+        Assert.Equal(5, playField.PlayfieldEntities.Explosions.Count(effect => effect.Slope == -1));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class PlayerAppearTests
         Assert.Equal(StripEffectTuning.HorizontalPoolSize, Count(playField, StripEngine.Horizontal));
 
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 31);
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class PlayerAppearTests
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 10); // PLS2: CLR STATUS
         Assert.True(playField.IsLive());
         Assert.True(playField.IsPlayerVisible());
-        Assert.NotEmpty(playField.FieldEntities.Explosions); // the appear is still running
+        Assert.NotEmpty(playField.PlayfieldEntities.Explosions); // the appear is still running
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class PlayerAppearTests
         var ticks = 0;
 
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame - 1);
-        Assert.Empty(playField.FieldEntities.Explosions);
+        Assert.Empty(playField.PlayfieldEntities.Explosions);
 
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame);
 
@@ -136,13 +136,13 @@ public sealed class PlayerAppearTests
         Assert.Equal(PlayerSpriteRows, Count(playField, StripEngine.Vertical));
         Assert.Equal(StripEffectTuning.HorizontalPoolSize, Count(playField, StripEngine.Horizontal));
         Assert.Equal(0, Count(playField, StripEngine.Diagonal));
-        Assert.All(playField.FieldEntities.Explosions, effect => Assert.Equal(StripEffectKind.Appear, effect.Kind));
-        Assert.All(playField.FieldEntities.Explosions, effect => Assert.Equal(playField.Player.GetBounds(), effect.GetBounds()));
+        Assert.All(playField.PlayfieldEntities.Explosions, effect => Assert.Equal(StripEffectKind.Appear, effect.Kind));
+        Assert.All(playField.PlayfieldEntities.Explosions, effect => Assert.Equal(playField.Player.GetBounds(), effect.GetBounds()));
     }
 
     private static int Count(PlayField playField, StripEngine engine)
     {
-        return playField.FieldEntities.Explosions.Count(effect => effect.GetEngine() == engine);
+        return playField.PlayfieldEntities.Explosions.Count(effect => effect.GetEngine() == engine);
     }
 
     private static PlayField CreateEmptyField(IPlayerInputSource? playerInputSource = null)

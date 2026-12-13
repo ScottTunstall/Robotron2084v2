@@ -18,17 +18,17 @@ namespace Robotron2084.Tests.Level;
 ///     A player coming back from a death is protected for three seconds (port only). A robot or an electrode that touches them dies,
 ///     apart from a hulk.
 /// </summary>
-public sealed class ProtectedPlayerTests
+public sealed class InvinciblePlayerTests
 {
     private static readonly GameTime TickGameTime = new(TimeSpan.FromMilliseconds(16), TimeSpan.FromMilliseconds(16));
 
     [Fact]
-    public void AGruntWalkingIntoAProtectedPlayer_Dies_AndIsScoredToThatPlayer()
+    public void AGruntWalkingIntoAInvinciblePlayer_Dies_AndIsScoredToThatPlayer()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15);
-        playField.FieldEntities.Grunts.Add(grunt);
+        playField.PlayfieldEntities.Grunts.Add(grunt);
 
         playField.Update(TickGameTime);
 
@@ -38,12 +38,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void ABerzerkRobotWalkingIntoAProtectedPlayer_Dies()
+    public void ABerzerkRobotWalkingIntoAInvinciblePlayer_Dies()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var berzerkRobot = new BerzerkRobot(TestEntityParams.Create(new Random(1)), playField.Player.Position);
-        playField.FieldEntities.BerzerkRobots.Add(berzerkRobot);
+        playField.PlayfieldEntities.BerzerkRobots.Add(berzerkRobot);
 
         playField.Update(TickGameTime);
 
@@ -52,12 +52,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void AnEnforcerTouchingAProtectedPlayer_Dies_AndIsScoredToThatPlayer()
+    public void AnEnforcerTouchingAInvinciblePlayer_Dies_AndIsScoredToThatPlayer()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var enforcer = new Enforcer(TestEntityParams.Create(new Random(1)), playField.Player.Position, 24);
-        playField.FieldEntities.Enforcers.Add(enforcer);
+        playField.PlayfieldEntities.Enforcers.Add(enforcer);
 
         playField.Update(TickGameTime);
 
@@ -67,12 +67,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void AnElectrodeTouchingAProtectedPlayer_Dies_AndThePlayerLives()
+    public void AnElectrodeTouchingAInvinciblePlayer_Dies_AndThePlayerLives()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, playField.Player.Position);
-        playField.FieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         playField.Update(TickGameTime);
 
@@ -81,12 +81,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void ASpheroidTouchingAProtectedPlayer_Dies()
+    public void ASpheroidTouchingAInvinciblePlayer_Dies()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var spheroid = new Spheroid(TestEntityParams.Create(new Random(1)), playField.Player.Position, 10, 24);
-        playField.FieldEntities.Spheroids.Add(spheroid);
+        playField.PlayfieldEntities.Spheroids.Add(spheroid);
 
         playField.Update(TickGameTime);
 
@@ -95,12 +95,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void AQuarkTouchingAProtectedPlayer_Dies()
+    public void AQuarkTouchingAInvinciblePlayer_Dies()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var quark = new Quark(TestEntityParams.Create(new Random(4)), playField.Player.Position, new QuarkWaveParams(10, 1));
-        playField.FieldEntities.Quarks.Add(quark);
+        playField.PlayfieldEntities.Quarks.Add(quark);
 
         playField.Update(TickGameTime);
 
@@ -109,12 +109,12 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void ATankTouchingAProtectedPlayer_Dies()
+    public void ATankTouchingAInvinciblePlayer_Dies()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var tank = new Tank(TestEntityParams.Create(new Random(1)), playField.Player.Position, 10, true);
-        playField.FieldEntities.Tanks.Add(tank);
+        playField.PlayfieldEntities.Tanks.Add(tank);
 
         playField.Update(TickGameTime);
 
@@ -123,21 +123,21 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void EveryKindButTheHulkAndTheShots_DiesTouchingAProtectedPlayer()
+    public void EveryKindButTheHulkAndTheShots_DiesTouchingAInvinciblePlayer()
     {
         RobotKind[] spared = [RobotKind.Hulk, RobotKind.Spark, RobotKind.TankShell, RobotKind.CruiseMissile];
 
         foreach (var robot in RobotKinds.All)
-            Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingProtectedPlayer);
+            Assert.Equal(!spared.Contains(robot.Kind), robot.DiesTouchingInvinciblePlayer);
     }
 
     [Fact]
-    public void AHulkWalkingIntoAProtectedPlayer_IsNotHarmed_AndNeitherIsThePlayer()
+    public void AHulkWalkingIntoAInvinciblePlayer_IsNotHarmed_AndNeitherIsThePlayer()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
         var hulk = new Hulk(TestEntityParams.Create(new Random(7)), playField.Player.Position, 8, static () => IntVector2.Zero);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
 
         playField.Update(TickGameTime);
 
@@ -159,7 +159,7 @@ public sealed class ProtectedPlayerTests
         Assert.False(playField.Player.IsInvincible());
 
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), playField.Player.Position, 15);
-        playField.FieldEntities.Grunts.Add(grunt);
+        playField.PlayfieldEntities.Grunts.Add(grunt);
         playField.Update(TickGameTime);
 
         Assert.True(playField.Player.IsDying());
@@ -167,7 +167,7 @@ public sealed class ProtectedPlayerTests
     }
 
     [Fact]
-    public void AProtectedPlayer_Blinks_ShownThenHidden_FifteenTimesASecond()
+    public void AInvinciblePlayer_Blinks_ShownThenHidden_FifteenTimesASecond()
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();

@@ -31,7 +31,7 @@ public sealed class PlayFieldNearestRobotTests
         var tank = playField.SpawnTank(near);
         tank.Kill();
 
-        Assert.Equal(far, playField.FieldEntities.GetNearestLivingRobotPosition(player));
+        Assert.Equal(far, playField.PlayfieldEntities.GetNearestLivingRobotPosition(player));
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class PlayFieldNearestRobotTests
         playField.SpawnEnforcer(far);
         var nearTank = playField.SpawnTank(near);
 
-        Assert.Equal(nearTank.Position, playField.FieldEntities.GetNearestLivingRobotPosition(player));
+        Assert.Equal(nearTank.Position, playField.PlayfieldEntities.GetNearestLivingRobotPosition(player));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class PlayFieldNearestRobotTests
     {
         var playField = EmptyField();
 
-        Assert.Null(playField.FieldEntities.GetNearestLivingRobotPosition(playField.Player.Position));
+        Assert.Null(playField.PlayfieldEntities.GetNearestLivingRobotPosition(playField.Player.Position));
     }
 
     private static PlayField EmptyField()

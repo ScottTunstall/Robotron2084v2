@@ -23,7 +23,7 @@ public sealed class PlayFieldMovementTests
         // Right up against the left wall, hunting a point that keeps it aimed left.
         IntVector2 spot = new(bounds.X + 4, bounds.Y + bounds.Height / 2 - 16);
         var hulk = new Hulk(TestEntityParams.Create(new Random(11)), spot, 5, () => spot);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
 
         playField.SkipWaveStart();
         playField.Update(new GameTime());
@@ -50,7 +50,7 @@ public sealed class PlayFieldMovementTests
         IntVector2 centre = new(bounds.X + bounds.Width / 2 - 16, bounds.Y + bounds.Height / 2 - 16);
         IntVector2 spot = new(bounds.X + 100, bounds.Y + 100);
         var hulk = new Hulk(TestEntityParams.Create(new Random(7)), spot, 8, () => centre);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
 
         // The game is live (the robots are held until then); this update is the spawn aim.
         playField.Update(new GameTime());

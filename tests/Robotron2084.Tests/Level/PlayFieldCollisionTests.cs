@@ -62,7 +62,7 @@ public sealed class PlayFieldCollisionTests
         var playField = CreateEmptyField();
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance,
             new IntVector2(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100));
-        playField.FieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         electrode.Kill();
         Assert.Equal(EntityLifeState.Dying, electrode.LifeState);
@@ -135,7 +135,7 @@ public sealed class PlayFieldCollisionTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, spot);
-        playField.FieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         // The laser moves 12 px on its first Update before collisions resolve;
         // from just above the electrode's top-left, moving Down, it still
@@ -160,7 +160,7 @@ public sealed class PlayFieldCollisionTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 200, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
-        playField.FieldEntities.Grunts.Add(grunt);
+        playField.PlayfieldEntities.Grunts.Add(grunt);
 
         var laser = playField.PlayerLaserSlots.FireAndGet(spot, Direction8.Down);
         playField.Update(new GameTime());
@@ -172,7 +172,7 @@ public sealed class PlayFieldCollisionTests
         Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
         Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
         Assert.Equal(100, playField.ScoreBoard.Score); // ScoreValues.Grunt
-        Assert.Single(playField.FieldEntities.Explosions); // the grunt's death visual
+        Assert.Single(playField.PlayfieldEntities.Explosions); // the grunt's death visual
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class PlayFieldCollisionTests
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 200, playField.PlayfieldWall.PlayfieldBounds.Y + 200);
         var hulk = new Hulk(TestEntityParams.Create(new Random(7)), spot, 8, static () => IntVector2.Zero);
-        playField.FieldEntities.Hulks.Add(hulk);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
         var positionBefore = hulk.Position;
 
         // Laser moving Left knocks the hulk left. Spawn it to the RIGHT of the hulk so the
@@ -236,13 +236,13 @@ public sealed class PlayFieldCollisionTests
         // it (`AttractState`), so contact kills there and only there (notes §97.5).
         var aided = CreateEmptyField();
         aided.SkipWaveStart();
-        aided.FieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), aided.Player.Position, 15));
+        aided.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), aided.Player.Position, 15));
         aided.Update(new GameTime());
         Assert.Equal(EntityLifeState.Alive, aided.Player.LifeState);
 
         var demoPlayField = CreateEmptyField(false);
         demoPlayField.SkipWaveStart();
-        demoPlayField.FieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), demoPlayField.Player.Position, 15));
+        demoPlayField.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), demoPlayField.Player.Position, 15));
         demoPlayField.Update(new GameTime());
         Assert.Equal(EntityLifeState.Dying, demoPlayField.Player.LifeState);
     }
@@ -257,7 +257,7 @@ public sealed class PlayFieldCollisionTests
         var playField = CreateEmptyField(false);
         playField.SkipWaveStart();
         var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, playField.Player.Position); // directly on the player
-        playField.FieldEntities.Electrodes.Add(electrode);
+        playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         var livesBefore = playField.Player.Lives;
         playField.Update(new GameTime());

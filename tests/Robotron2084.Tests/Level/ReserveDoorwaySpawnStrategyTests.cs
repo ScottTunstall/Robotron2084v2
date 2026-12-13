@@ -40,13 +40,13 @@ public sealed class ReserveDoorwaySpawnStrategyTests
             strategy.Update();
 
         Assert.Equal(0, strategy.CountRobotsWaiting());
-        Assert.Equal(4, playField.FieldEntities.Grunts.CountAlive());
-        Assert.Equal(0, playField.FieldEntities.Brains.CountAlive());
-        Assert.Equal(1, playField.FieldEntities.Spheroids.CountAlive());
-        Assert.Equal(2, playField.FieldEntities.Quarks.CountAlive());
-        Assert.Equal(1, playField.FieldEntities.Tanks.CountAlive());
-        Assert.Equal(3, playField.FieldEntities.BerzerkRobots.CountAlive());
-        Assert.Equal(0, playField.FieldEntities.Hulks.CountAlive());
+        Assert.Equal(4, playField.PlayfieldEntities.Grunts.CountAlive());
+        Assert.Equal(0, playField.PlayfieldEntities.Brains.CountAlive());
+        Assert.Equal(1, playField.PlayfieldEntities.Spheroids.CountAlive());
+        Assert.Equal(2, playField.PlayfieldEntities.Quarks.CountAlive());
+        Assert.Equal(1, playField.PlayfieldEntities.Tanks.CountAlive());
+        Assert.Equal(3, playField.PlayfieldEntities.BerzerkRobots.CountAlive());
+        Assert.Equal(0, playField.PlayfieldEntities.Hulks.CountAlive());
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         for (var tick = 0; tick < TicksLimit && doorwayEvents.FinishedDoors.Count == 0; tick++)
         {
             strategy.Update();
-            Assert.Equal(20, strategy.CountRobotsWaiting() + playField.FieldEntities.Grunts.Count);
+            Assert.Equal(20, strategy.CountRobotsWaiting() + playField.PlayfieldEntities.Grunts.Count);
         }
 
         Assert.Equal(20 - DoorwayTuning.RobotsPerDoor, strategy.CountRobotsWaiting());
@@ -90,7 +90,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         for (var tick = 0; tick < TicksLimit && doorwayEvents.FinishedDoors.Count == 0; tick++)
             strategy.Update();
 
-        Assert.Equal(5, playField.FieldEntities.Grunts.Count);
+        Assert.Equal(5, playField.PlayfieldEntities.Grunts.Count);
         Assert.Equal(15, strategy.CountRobotsWaiting());
     }
 
@@ -111,9 +111,9 @@ public sealed class ReserveDoorwaySpawnStrategyTests
             strategy.Update();
 
         Assert.Equal([door], doorwayEvents.FinishedDoors);
-        Assert.Equal(DoorwayTuning.RobotsPerDoor, playField.FieldEntities.CountEnemiesAlive());
-        Assert.True(playField.FieldEntities.Grunts.CountAlive() <= MixedWave.GruntReserveCount);
-        Assert.True(playField.FieldEntities.Spheroids.CountAlive() <= MixedWave.SpheroidReserveCount);
+        Assert.Equal(DoorwayTuning.RobotsPerDoor, playField.PlayfieldEntities.CountEnemiesAlive());
+        Assert.True(playField.PlayfieldEntities.Grunts.CountAlive() <= MixedWave.GruntReserveCount);
+        Assert.True(playField.PlayfieldEntities.Spheroids.CountAlive() <= MixedWave.SpheroidReserveCount);
 
         for (var tick = 0; tick < TicksLimit; tick++)
             strategy.Update();
@@ -133,7 +133,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         strategy.Update();
 
         Assert.Equal([door], doorwayEvents.FinishedDoors);
-        Assert.Equal(0, playField.FieldEntities.CountEnemiesAlive());
+        Assert.Equal(0, playField.PlayfieldEntities.CountEnemiesAlive());
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         for (var tick = 0; tick < TicksLimit; tick++)
             strategy.Update();
 
-        Assert.Equal(0, playField.FieldEntities.CountEnemiesAlive());
+        Assert.Equal(0, playField.PlayfieldEntities.CountEnemiesAlive());
     }
 
     [Fact]
@@ -158,9 +158,9 @@ public sealed class ReserveDoorwaySpawnStrategyTests
 
         for (var tick = 1; tick <= TicksLimit; tick++)
         {
-            var countBefore = playField.FieldEntities.Grunts.Count;
+            var countBefore = playField.PlayfieldEntities.Grunts.Count;
             strategy.Update();
-            if (playField.FieldEntities.Grunts.Count > countBefore)
+            if (playField.PlayfieldEntities.Grunts.Count > countBefore)
                 rowTicks.Add(tick);
         }
 
@@ -187,7 +187,7 @@ public sealed class ReserveDoorwaySpawnStrategyTests
                 strategy.Update();
 
             var bounds = playField.GetPlayfieldBounds();
-            Rectangle[] robots = [.. RobotKinds.All.SelectMany(kind => playField.FieldEntities.GetList(kind.Kind).FieldEntities).Select(robot => robot.GetBounds())];
+            Rectangle[] robots = [.. RobotKinds.All.SelectMany(kind => playField.PlayfieldEntities.GetList(kind.Kind).PlayfieldEntities).Select(robot => robot.GetBounds())];
             Assert.Equal(DoorwayTuning.RobotsPerDoor, robots.Length);
             Assert.All(robots, robot => Assert.True(bounds.Contains(robot), $"{robot} is outside {bounds}"));
             Assert.All(robots, robot => Assert.True(IsInOpening(robot, door), $"{robot} is not in the opening"));
@@ -204,8 +204,8 @@ public sealed class ReserveDoorwaySpawnStrategyTests
         for (var tick = 0; tick < TicksLimit; tick++)
             strategy.Update();
 
-        Assert.Equal(6, playField.FieldEntities.Grunts.Count);
-        Assert.All(playField.FieldEntities.Grunts, grunt => Assert.Equal(GruntMoveDelay, grunt.MoveIntervalMaxBeats));
+        Assert.Equal(6, playField.PlayfieldEntities.Grunts.Count);
+        Assert.All(playField.PlayfieldEntities.Grunts, grunt => Assert.Equal(GruntMoveDelay, grunt.MoveIntervalMaxBeats));
     }
 
     private static bool IsInOpening(Rectangle robot, WallDoor door)

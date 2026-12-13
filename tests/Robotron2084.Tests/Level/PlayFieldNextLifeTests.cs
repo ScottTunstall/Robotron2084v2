@@ -15,9 +15,9 @@ public sealed class PlayFieldNextLifeTests
     public void ALifeThatHasBegunToEndIsAlreadyOffTheCount()
     {
         var playField = CreateField(new WaveParams(1, 2));
-        playField.FieldEntities.Grunts[0].Kill(); // dying, not yet gone: the ROM has already counted it off
+        playField.PlayfieldEntities.Grunts[0].Kill(); // dying, not yet gone: the ROM has already counted it off
 
-        Assert.True(playField.FieldEntities.Grunts[0].IsDying() || playField.FieldEntities.Grunts[0].IsDead());
+        Assert.True(playField.PlayfieldEntities.Grunts[0].IsDying() || playField.PlayfieldEntities.Grunts[0].IsDead());
         Assert.Equal(1, playField.GetWaveParamsForNextLife().GruntCount);
     }
 
@@ -26,10 +26,10 @@ public sealed class PlayFieldNextLifeTests
     {
         var playField = CreateField(new WaveParams(1, TankCount: 3));
 
-        Assert.Equal(3, playField.FieldEntities.Tanks.Count);
-        Assert.All(playField.FieldEntities.Tanks, tank => Assert.False(tank.IsGrowing()));
+        Assert.Equal(3, playField.PlayfieldEntities.Tanks.Count);
+        Assert.All(playField.PlayfieldEntities.Tanks, tank => Assert.False(tank.IsGrowing()));
 
-        playField.FieldEntities.Tanks[0].Kill();
+        playField.PlayfieldEntities.Tanks[0].Kill();
         Assert.Equal(2, playField.GetWaveParamsForNextLife().TankCount);
     }
 
@@ -44,10 +44,10 @@ public sealed class PlayFieldNextLifeTests
     {
         var playField = CreateField(new WaveParams(1, SpheroidCount: startedWith));
         for (var i = 0; i < startedWith - spheroidsLeft; i++)
-            playField.FieldEntities.Spheroids[i].Kill();
+            playField.PlayfieldEntities.Spheroids[i].Kill();
 
         for (var i = 0; i < enforcers; i++)
-            playField.FieldEntities.Enforcers.Add(CreateEnforcer());
+            playField.PlayfieldEntities.Enforcers.Add(CreateEnforcer());
 
         Assert.Equal(expected, playField.GetWaveParamsForNextLife().SpheroidCount);
     }
@@ -56,13 +56,13 @@ public sealed class PlayFieldNextLifeTests
     public void TheGruntLimit_IsRaisedToTheFloor_WhenTheWaveHasPushedItBelowIt()
     {
         var playField = CreateField(new WaveParams(1, 2, GruntMoveDelay: 20, GruntSpeedFloor: 15));
-        foreach (var grunt in playField.FieldEntities.Grunts)
+        foreach (var grunt in playField.PlayfieldEntities.Grunts)
         {
             grunt.SpeedUpAsWaveGoesOn(1);
             grunt.SpeedUpAsWaveGoesOn(1);
         }
 
-        Assert.True(playField.FieldEntities.Grunts[0].MoveIntervalMaxBeats < 15);
+        Assert.True(playField.PlayfieldEntities.Grunts[0].MoveIntervalMaxBeats < 15);
         Assert.Equal(15, playField.GetWaveParamsForNextLife().GruntMoveDelay); // ROM PLEND2: ROBSPD raised to RMXSPD
     }
 
@@ -70,7 +70,7 @@ public sealed class PlayFieldNextLifeTests
     public void TheGrunts_KeepTheSpeedLimitTheyReached_ButNeverSlowerThanTheWavesFloorAllows()
     {
         var playField = CreateField(new WaveParams(1, 3, GruntMoveDelay: 20, GruntSpeedFloor: 9));
-        foreach (var grunt in playField.FieldEntities.Grunts)
+        foreach (var grunt in playField.PlayfieldEntities.Grunts)
             grunt.SpeedUp(1);
 
         Assert.Equal(17, playField.GetWaveParamsForNextLife().GruntMoveDelay); // 20 x 7/8, truncated: kept
@@ -81,13 +81,13 @@ public sealed class PlayFieldNextLifeTests
     public void TheNextLifeIsMadeFromWhatWasLeft()
     {
         var first = CreateField(new WaveParams(1, 5, MikeyCount: 2));
-        first.FieldEntities.Grunts[0].Kill();
-        first.FieldEntities.Grunts[1].Kill();
+        first.PlayfieldEntities.Grunts[0].Kill();
+        first.PlayfieldEntities.Grunts[1].Kill();
 
         var next = CreateField(first.GetWaveParamsForNextLife());
 
-        Assert.Equal(3, next.FieldEntities.Grunts.Count);
-        Assert.Equal(2, next.FieldEntities.FamilyList.Count);
+        Assert.Equal(3, next.PlayfieldEntities.Grunts.Count);
+        Assert.Equal(2, next.PlayfieldEntities.FamilyList.Count);
     }
 
     [Fact]
@@ -96,11 +96,11 @@ public sealed class PlayFieldNextLifeTests
         var playField = CreateField(new WaveParams(
             5, 4, 3, 2, 1, 2,
             2, 1, 3, 2));
-        playField.FieldEntities.Grunts[0].Kill();
-        playField.FieldEntities.Electrodes[0].Kill();
-        playField.FieldEntities.FamilyList.First(familyMember => familyMember.Kind == FamilyMemberKind.Mommy).Kill();
-        playField.FieldEntities.FamilyList.First(familyMember => familyMember.Kind == FamilyMemberKind.Mikey).Kill();
-        playField.FieldEntities.Spheroids[0].Kill();
+        playField.PlayfieldEntities.Grunts[0].Kill();
+        playField.PlayfieldEntities.Electrodes[0].Kill();
+        playField.PlayfieldEntities.FamilyList.First(familyMember => familyMember.Kind == FamilyMemberKind.Mommy).Kill();
+        playField.PlayfieldEntities.FamilyList.First(familyMember => familyMember.Kind == FamilyMemberKind.Mikey).Kill();
+        playField.PlayfieldEntities.Spheroids[0].Kill();
 
         var left = playField.GetWaveParamsForNextLife();
 

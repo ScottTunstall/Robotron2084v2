@@ -8,14 +8,14 @@ namespace Robotron2084.Tests.Level;
 public sealed class RobotKindsTests
 {
     [Fact]
-    public void TheKindsThatDieTouchingAProtectedPlayer_AreEveryKindButTheHulkAndTheShots_InTheArcadesOrder()
+    public void TheKindsThatDieTouchingAInvinciblePlayer_AreEveryKindButTheHulkAndTheShots_InTheArcadesOrder()
     {
         Assert.Equal(
             [
                 RobotKind.Electrode, RobotKind.Grunt, RobotKind.Spheroid, RobotKind.Enforcer, RobotKind.Quark, RobotKind.Tank,
                 RobotKind.Brain, RobotKind.Prog, RobotKind.BerzerkRobot
             ],
-            RobotKinds.GetKindsThatDieTouchingProtectedPlayer().Select(kind => kind.Kind));
+            RobotKinds.GetKindsThatDieTouchingInvinciblePlayer().Select(kind => kind.Kind));
     }
 
     [Fact]

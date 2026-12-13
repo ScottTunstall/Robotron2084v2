@@ -103,7 +103,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var bounds = playField.GetPlayfieldBounds();
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 100);
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
-        playField.FieldEntities.Grunts.Add(grunt);
+        playField.PlayfieldEntities.Grunts.Add(grunt);
 
         Assert.True(playField.TryFirePlayerLaser(playField.Players[1], spot, Direction8.Down));
         playField.Update(TickGameTime);
@@ -119,7 +119,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var (playField, secondScoreBoard) = CreateField();
         playField.SkipWaveStart();
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(1)), playField.Players[1].Position, FamilyMemberKind.Mommy);
-        playField.FieldEntities.FamilyList.Add(familyMember);
+        playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         playField.Update(TickGameTime);
 
@@ -180,7 +180,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         playField.SkipWaveStart();
         var playerOne = playField.Players[0];
         var playerTwo = playField.Players[1];
-        playField.FieldEntities.Electrodes.Add(new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, playerTwo.Position));
+        playField.PlayfieldEntities.Electrodes.Add(new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, playerTwo.Position));
 
         playField.Update(TickGameTime);
         Assert.True(playerTwo.IsDying());
