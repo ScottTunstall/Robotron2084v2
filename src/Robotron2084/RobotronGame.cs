@@ -339,20 +339,20 @@ public sealed class RobotronGame : Game
         _gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, _controlSettingsStore, _gameSettingsStore));
     }
 
-    /// <summary>Gets the title of the window: the game's name, and a note while the player cannot be killed (TEMPORARY, with the Caps Lock key).</summary>
+    /// <summary>Gets the title of the window: the game's name, and a note while the player cannot be killed (TEMPORARY, with the Tab key).</summary>
     private static string GetWindowTitle()
     {
         return DeveloperKeys.PlayerInvincible ? WindowTitle + " - INVINCIBLE" : WindowTitle;
     }
 
     /// <summary>
-    ///     TEMPORARY: the Caps Lock key switches the player's invincibility on and off, and the window's title says when it is
+    ///     TEMPORARY: the Tab key switches the player's invincibility on and off, and the window's title says when it is
     ///     on.
     /// </summary>
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandleTemporaryInvincibilityKey(KeyboardState keyboardState)
     {
-        if (!WasKeyPressed(keyboardState, Keys.CapsLock))
+        if (!WasKeyPressed(keyboardState, Keys.Tab))
             return;
 
         DeveloperKeys.PlayerInvincible = !DeveloperKeys.PlayerInvincible;
