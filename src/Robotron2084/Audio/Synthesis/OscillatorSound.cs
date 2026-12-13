@@ -261,9 +261,16 @@ internal sealed class OscillatorSound
     /// <summary>Turns the source's <c>FDB</c> words into the bytes they put in the ROM.</summary>
     /// <param name="words">The words.</param>
     /// <returns>The bytes, high byte first.</returns>
-    private static byte[] FromWords(params ushort[] words)
+    private static byte[] FromWords(params ReadOnlySpan<ushort> words)
     {
-        return [.. words.SelectMany(word => new[] { (byte)(word >> 8), (byte)word })];
+        var bytes = new byte[words.Length * 2];
+        for (var i = 0; i < words.Length; i++)
+        {
+            bytes[2 * i] = (byte)(words[i] >> 8);
+            bytes[(2 * i) + 1] = (byte)words[i];
+        }
+
+        return bytes;
     }
 
     private static IEnumerable<OutputChange> Start(BoardMemory boardMemory, BoardOutput boardOutput, byte[] vector,
