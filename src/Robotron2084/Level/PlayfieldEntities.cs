@@ -48,15 +48,18 @@ public sealed class PlayfieldEntities
             Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs,
             Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
         ];
+
         _drawOrderBehindShots =
         [
             Electrodes, Skulls, RescueBonusMarkers, FamilyList, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers,
             Quarks, Tanks, Brains, Progs
         ];
+
         _drawOrderInFrontOfShots =
         [
             Sparks, TankShells, CruiseMissiles, Explosions, ScoreBursts
         ];
+        
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
         _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, FamilyList];
     }
