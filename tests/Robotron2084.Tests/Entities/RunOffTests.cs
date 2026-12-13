@@ -137,11 +137,11 @@ public sealed class RunOffTests
     }
 
     [Fact]
-    public void TheRunOffStepIsFiveTimesThePlayersSpeedEachWay()
+    public void TheRunOffStepIsTenTimesThePlayersSpeedEachWay()
     {
         var step = new RunOffMotion(Direction8.DownLeft).Step;
 
-        Assert.Equal(new IntVector2(-PlayerTuning.PlayerSpeedX * 5, PlayerTuning.PlayerSpeedY * 5), step);
+        Assert.Equal(new IntVector2(-PlayerTuning.PlayerSpeedX * 10, PlayerTuning.PlayerSpeedY * 10), step);
     }
 
     [Fact]
