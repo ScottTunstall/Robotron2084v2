@@ -23,6 +23,8 @@ using Robotron2084.Tuning;
 
 namespace Robotron2084.Level;
 
+// TODO: This class is a God class. It needs split up.
+
 /// <summary>
 ///     The playfield is where one wave of the game is played. It holds the player, the robots and the family, and it is in
 ///     charge of them.
@@ -54,11 +56,11 @@ namespace Robotron2084.Level;
 ///         (<see cref="States.Gameplay.PlayingState" /> or <see cref="States.Attract.AttractState" />),
 ///         which calls <see cref="Update" />.
 ///         The field then calls each entity's <see cref="IEntity.Update" />,
-///         through <see cref="PlayfieldEntities.UpdateAll" /> and <see cref="UpdateEntity" />. What an entity does with a tick
+///         through <see cref="PlayfieldEntities.UpdateAll" /> and <see cref="IEntityUpdateAndDraw.UpdateEntity" />. What an entity does with a tick
 ///         is the entity's own business, and is described on the entity (CMT-16).
 ///     </para>
 /// </remarks>
-public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
+public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEvents, IDoorwayEvents 
 {
     /// <summary>The start of the wave: the robots and the players appearing, then the moment the game goes live.</summary>
     private readonly WaveStartSequence _waveStartSequence;
@@ -137,7 +139,9 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         ArgumentNullException.ThrowIfNull(waveStart);
         ArgumentNullException.ThrowIfNull(players);
         ArgumentNullException.ThrowIfNull(display);
-        
+
+        PlayfieldEntities = new PlayfieldEntities(this);
+
         var waveParams = waveStart.WaveParams;
         var random = entityParams.Random;
         var innerBounds = display.InnerBounds;
@@ -217,7 +221,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     public WaveParams WaveParams { get; }
 
     /// <summary>Everything on the field apart from the player, kind by kind.</summary>
-    internal PlayfieldEntities PlayfieldEntities { get; } = new();
+    internal PlayfieldEntities PlayfieldEntities { get; }
 
     /// <summary>What every entity this field builds shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
     internal EntityParams EntityParams { get; }
@@ -281,7 +285,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
 
         BringBackDeadPlayers();
 
-        PlayfieldEntities.UpdateAll(gameTime, this);
+        PlayfieldEntities.UpdateAll(gameTime);
         PlayShellAndGruntMovementSounds();
         ResolveCollisions();
 
@@ -300,7 +304,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
         _laserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
 
         // 2-4. The electrodes, the family and their markers, then the robots — one loop over the field's draw order.
-        PlayfieldEntities.DrawBehindShots(spriteBatch, this);
+        PlayfieldEntities.DrawBehindShots(spriteBatch);
         _waveMaterialisation.DrawTransport(spriteBatch, TextureSet);
 
         // 5. Player lasers.
@@ -308,7 +312,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
             playerState.LaserSlots.Draw(spriteBatch);
 
         // 6-7b. The enemy shots, then the explosions and the bursts — over the shots, under the player.
-        PlayfieldEntities.DrawInFrontOfShots(spriteBatch, this);
+        PlayfieldEntities.DrawInFrontOfShots(spriteBatch);
 
         // 8. Player — ALWAYS last (spec states this explicitly twice). Its own sprite is not drawn until the game is live;
         //    before that only the strips of its appear effect are (ROM: STATUS bit 4, "PLAYER OUTPUT", held until PLS2; RRS22.ASM PLA0).
@@ -899,27 +903,6 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     }
 
     /// <summary>
-    ///     Moves one entity on by a tick, unless it is still appearing. The arcade keeps the robots still until the whole
-    ///     appear sequence is done (notes §62).
-    /// </summary>
-    /// <param name="entity">The entity to move on.</param>
-    /// <param name="gameTime">The time for this tick.</param>
-    internal void UpdateEntity(IEntity entity, GameTime gameTime)
-    {
-        if (!entity.IsDead() && !IsMaterialising(entity))
-            entity.Update(gameTime, this);
-    }
-
-    /// <summary>Draws an entity unless it is still materialising.</summary>
-    /// <param name="entity">The entity to draw.</param>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    internal void DrawEntity(IEntity entity, SpriteBatch spriteBatch)
-    {
-        if (!IsMaterialising(entity))
-            entity.Draw(spriteBatch);
-    }
-
-    /// <summary>
     ///     Says whether an entity is still assembling at a wave start. It does not act and is not drawn; its appear
     ///     effect is.
     /// </summary>
@@ -1171,7 +1154,7 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     /// </remarks>
     private IEnumerable<IEntity> GetRobotsInAppearOrder()
     {
-        return RobotKinds.GetKindsOnRobotListInAppearOrder().SelectMany(kind => PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
+        return RobotKinds.KindsOnRobotListInAppearOrder.SelectMany(kind => PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
     }
 
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
@@ -1339,5 +1322,26 @@ public sealed class PlayField : IRobotFreeze, IWallDoorEvents, IDoorwayEvents
     void IDoorwayEvents.RaiseDoorwayFinished(WallDoor door)
     {
         _wallDoors.Close(door.Side);
+    }
+
+    /// <summary>
+    ///     Moves one entity on by a tick, unless it is dead or still appearing. The arcade keeps the robots still until the
+    ///     whole appear sequence is done (notes §62).
+    /// </summary>
+    /// <param name="entity">The entity to move on.</param>
+    /// <param name="gameTime">The time for this tick.</param>
+    void IEntityUpdateAndDraw.UpdateEntity(IEntity entity, GameTime gameTime)
+    {
+        if (!entity.IsDead() && !IsMaterialising(entity))
+            entity.Update(gameTime, this);
+    }
+
+    /// <summary>Draws an entity unless it is still materialising.</summary>
+    /// <param name="entity">The entity to draw.</param>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    void IEntityUpdateAndDraw.DrawEntity(IEntity entity, SpriteBatch spriteBatch)
+    {
+        if (!IsMaterialising(entity))
+            entity.Draw(spriteBatch);
     }
 }

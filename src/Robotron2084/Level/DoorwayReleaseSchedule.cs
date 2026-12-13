@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Entities.Collections;
@@ -30,6 +31,9 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class DoorwayReleaseSchedule
 {
+    /// <summary>The four walls a door can open in.</summary>
+    private static readonly ImmutableArray<WallDoorSide> AllWallDoorSides = [.. Enum.GetValues<WallDoorSide>()];
+
     private readonly int _doorsPerRelease;
     private readonly Rectangle _playfieldBounds;
     private readonly Random _random;
@@ -73,7 +77,7 @@ public sealed class DoorwayReleaseSchedule
     /// <param name="players">The players.</param>
     public IReadOnlyList<WallDoorSide> GetSidesToOpen(PlayerList players)
     {
-        var clearWalls = Enum.GetValues<WallDoorSide>()
+        var clearWalls = AllWallDoorSides
             .Where(side => !players.HasAliveTouching(GetPlayerClearanceStrip(side)))
             .ToList();
         var sides = new List<WallDoorSide>();

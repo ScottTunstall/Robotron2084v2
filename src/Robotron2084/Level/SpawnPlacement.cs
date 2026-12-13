@@ -21,6 +21,9 @@ public sealed class SpawnPlacement
     /// <summary>How big a spot to look for when the thing being put down does not say, in port pixels.</summary>
     private static readonly int EntitySize = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EntitySizeArcadePixels);
 
+    /// <summary>How many edges the playfield has to pick from.</summary>
+    private static readonly int PlayfieldEdgeCount = Enum.GetValues<PlayfieldEdge>().Length;
+
     /// <summary>The play area inside the wall, in port pixels.</summary>
     private readonly Rectangle _playfieldBounds;
 
@@ -141,7 +144,7 @@ public sealed class SpawnPlacement
         var inner = _playfieldBounds;
         var x = NextInRange(inner.X, inner.Right - EntitySize);
         var y = NextInRange(inner.Y, inner.Bottom - EntitySize);
-        switch ((PlayfieldEdge)_random.Next(Enum.GetValues<PlayfieldEdge>().Length))
+        switch ((PlayfieldEdge)_random.Next(PlayfieldEdgeCount))
         {
             case PlayfieldEdge.Top:
                 y = _random.Next(inner.Y, inner.Y + bias);

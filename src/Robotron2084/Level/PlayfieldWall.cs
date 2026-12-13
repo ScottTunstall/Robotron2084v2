@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -26,6 +27,9 @@ public sealed class PlayfieldWall
 
     /// <summary>How much lighter than the wall a door's panels are, from 0 (the wall's own colour) to 1 (white).</summary>
     private const float PanelBrightening = 0.35f;
+
+    /// <summary>The four walls, each of which can have doors in it.</summary>
+    private static readonly ImmutableArray<WallDoorSide> AllWallDoorSides = [.. Enum.GetValues<WallDoorSide>()];
 
     private readonly Rectangle _playfieldBounds;
     private readonly WallColourCycle _wallColourCycle;
@@ -106,7 +110,7 @@ public sealed class PlayfieldWall
     public IReadOnlyList<Rectangle> GetWallPieces(IReadOnlyList<WallDoor> doors)
     {
         var pieces = new List<Rectangle>();
-        foreach (var side in Enum.GetValues<WallDoorSide>())
+        foreach (var side in AllWallDoorSides)
         {
             var strip = GetStrip(side);
             var isAlongX = IsAlongX(side);

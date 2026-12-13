@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
@@ -18,13 +19,23 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class PlayfieldEntities
 {
-    private readonly IEntityList<IEntity>[] _drawOrderBehindShots;
-    private readonly IEntityList<IEntity>[] _drawOrderInFrontOfShots;
-    private readonly IEntityList<IEntity>[] _updateOrder;
+    private readonly ImmutableArray<IEntityList<IEntity>> _drawOrderBehindShots;
+    private readonly ImmutableArray<IEntityList<IEntity>> _drawOrderInFrontOfShots;
+
+    /// <summary>The lists of the enemies that must be cleared to finish the wave (<see cref="AreEnemiesGone" />).</summary>
+    private readonly ImmutableArray<IEntityList<IEntity>> _enemyLists;
+
+    private readonly IEntityUpdateAndDraw _entityUpdateAndDraw;
+    private readonly ImmutableArray<IEntityList<IEntity>> _updateOrder;
 
     /// <summary>Makes the empty lists and sets the orders they are walked in.</summary>
-    public PlayfieldEntities()
+    /// <param name="entityUpdateAndDraw">What moves on and draws each entity, or holds back one that may not move or be seen yet.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="entityUpdateAndDraw" /> is null.</exception>
+    public PlayfieldEntities(IEntityUpdateAndDraw entityUpdateAndDraw)
     {
+        ArgumentNullException.ThrowIfNull(entityUpdateAndDraw);
+
+        _entityUpdateAndDraw = entityUpdateAndDraw;
         _updateOrder =
         [
             Electrodes, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs,
@@ -39,6 +50,7 @@ public sealed class PlayfieldEntities
         [
             Sparks, TankShells, CruiseMissiles, Explosions, ScoreBursts
         ];
+        _enemyLists = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
     }
 
     /// <summary>The BerzerkRobots.</summary>
@@ -49,15 +61,6 @@ public sealed class PlayfieldEntities
 
     /// <summary>The cruise missiles the brains have fired.</summary>
     public CruiseMissileList CruiseMissiles { get; } = [];
-
-    /// <summary>
-    ///     The lists drawn behind the player's lasers, in order: the electrodes, the family and their markers, then the
-    ///     robots.
-    /// </summary>
-    public IReadOnlyList<IEntityList<IEntity>> DrawOrderBehindShots => _drawOrderBehindShots;
-
-    /// <summary>The lists drawn in front of the player's lasers, in order: the enemy shots, the explosions, then the bursts.</summary>
-    public IReadOnlyList<IEntityList<IEntity>> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
 
     /// <summary>The electrodes.</summary>
     public ElectrodeList Electrodes { get; } = [];
@@ -112,7 +115,48 @@ public sealed class PlayfieldEntities
     public TankShellList TankShells { get; } = [];
 
     /// <summary>Every list the field moves on and clears of the dead, in the order the arcade does them.</summary>
-    public IReadOnlyList<IEntityList<IEntity>> UpdateOrder => _updateOrder;
+    public ImmutableArray<IEntityList<IEntity>> UpdateOrder => _updateOrder;
+
+    /// <summary>
+    ///     The lists drawn behind the player's lasers, in order: the electrodes, the family and their markers, then the
+    ///     robots.
+    /// </summary>
+    public ImmutableArray<IEntityList<IEntity>> DrawOrderBehindShots => _drawOrderBehindShots;
+
+    /// <summary>The lists drawn in front of the player's lasers, in order: the enemy shots, the explosions, then the bursts.</summary>
+    public ImmutableArray<IEntityList<IEntity>> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
+
+    /// <summary>Moves every list on by one tick, in the order the arcade does them.</summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    public void UpdateAll(GameTime gameTime)
+    {
+        // By index, not foreach: the lists are held as interfaces, so a foreach would box each list's enumerator on every
+        // tick.
+        foreach (var list in _updateOrder)
+            for (var i = 0; i < list.Count; i++)
+                _entityUpdateAndDraw.UpdateEntity(list[i], gameTime);
+    }
+
+    /// <summary>Draws the lists that go behind the player's lasers.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    public void DrawBehindShots(SpriteBatch spriteBatch)
+    {
+        DrawAll(_drawOrderBehindShots, spriteBatch);
+    }
+
+    /// <summary>Draws the lists that go in front of the player's lasers.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    public void DrawInFrontOfShots(SpriteBatch spriteBatch)
+    {
+        DrawAll(_drawOrderInFrontOfShots, spriteBatch);
+    }
+
+    /// <summary>Takes the dead out of every list.</summary>
+    public void PruneDead()
+    {
+        foreach (var list in _updateOrder)
+            list.PruneDead();
+    }
 
     /// <summary>Says whether every enemy that must be cleared to finish the wave is gone.</summary>
     /// <remarks>
@@ -120,7 +164,7 @@ public sealed class PlayfieldEntities
     ///         <item>
     ///             Hulks cannot be killed and electrodes are obstacles, so neither counts. Nor do progs and
     ///             cruise missiles: the arcade only counts the grunts, spheroids, enforcers, brains, tanks and
-    ///             quarks, and clears away anything else when the wave ends. The list below also counts the port-only BerzerkRobots and Gorfs. Original source: <c>RRG23.ASM</c>
+    ///             quarks, and clears away anything else when the wave ends. The enemy lists also hold the port-only BerzerkRobots and Gorfs. Original source: <c>RRG23.ASM</c>
     ///             <c>WVCHEK</c>.
     ///         </item>
     ///         <item>Disassembly: <c>COUNT_ENEMIES_ON_SCREEN</c> (<c>$2A73</c>).</item>
@@ -128,7 +172,7 @@ public sealed class PlayfieldEntities
     /// </remarks>
     public bool AreEnemiesGone()
     {
-        return GetEnemyLists().All(list => list.AreAllDead());
+        return _enemyLists.All(list => list.AreAllDead());
     }
 
     /// <summary>
@@ -137,23 +181,13 @@ public sealed class PlayfieldEntities
     /// </summary>
     public int CountEnemiesAlive()
     {
-        return GetEnemyLists().Sum(list => list.CountAlive());
-    }
+        // A loop, not LINQ: Sum would box the immutable array and make an enumerator on every call, and this is asked on
+        // every tick.
+        var enemiesAlive = 0;
+        foreach (var list in _enemyLists)
+            enemiesAlive += list.CountAlive();
 
-    /// <summary>Draws the lists that go behind the player's lasers.</summary>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    /// <param name="playField">The field, which decides what may be drawn yet.</param>
-    public void DrawBehindShots(SpriteBatch spriteBatch, PlayField playField)
-    {
-        DrawAll(_drawOrderBehindShots, spriteBatch, playField);
-    }
-
-    /// <summary>Draws the lists that go in front of the player's lasers.</summary>
-    /// <param name="spriteBatch">The batch to draw into.</param>
-    /// <param name="playField">The field, which decides what may be drawn yet.</param>
-    public void DrawInFrontOfShots(SpriteBatch spriteBatch, PlayField playField)
-    {
-        DrawAll(_drawOrderInFrontOfShots, spriteBatch, playField);
+        return enemiesAlive;
     }
 
     /// <summary>Finds the first entity of a kind that is alive and touches another one.</summary>
@@ -182,6 +216,30 @@ public sealed class PlayfieldEntities
         return GetList(kind).GetEntitiesLastFirst();
     }
 
+    /// <summary>Finds where the nearest living robot to a point is, for the attract demo's player to steer by.</summary>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The robot's position, or null when there is none.</returns>
+    /// <remarks>
+    ///     Only the kinds the demo's player chases are looked at (<see cref="RobotKindRow.IsChasedByDemoPlayer" />).
+    ///     The distance is <see cref="IntVector2.GetManhattanDistance" /> (notes §94).
+    /// </remarks>
+    public IntVector2? GetNearestLivingRobotPosition(IntVector2 from)
+    {
+        IEntity? nearest = null;
+        // A loop, not LINQ: Select's lambda calls GetList on this object, so a new delegate would be made on every call.
+        foreach (var kind in RobotKinds.KindsChasedByDemoPlayer)
+        {
+            var entity = GetList(kind.Kind).FindNearestAlive(from);
+            if (entity is null)
+                continue;
+
+            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from))
+                nearest = entity;
+        }
+
+        return nearest?.Position;
+    }
+
     /// <summary>Finds the list a kind of robot lives in. This is the one link from the kinds to the lists.</summary>
     /// <param name="kind">The kind to look up.</param>
     /// <exception cref="ArgumentOutOfRangeException">The kind has no list. A new kind needs one here.</exception>
@@ -206,58 +264,15 @@ public sealed class PlayfieldEntities
         };
     }
 
-    /// <summary>Finds where the nearest living robot to a point is, for the attract demo's player to steer by.</summary>
-    /// <param name="from">The point to measure from.</param>
-    /// <returns>The robot's position, or null when there is none.</returns>
-    /// <remarks>
-    ///     Only the kinds the demo's player chases are looked at (<see cref="RobotKindRow.IsChasedByDemoPlayer" />).
-    ///     The distance is <see cref="IntVector2.GetManhattanDistance" /> (notes §94).
-    /// </remarks>
-    public IntVector2? GetNearestLivingRobotPosition(IntVector2 from)
-    {
-        IEntity? nearest = null;
-        foreach (var list in RobotKinds.GetKindsChasedByDemoPlayer().Select(kind => GetList(kind.Kind)))
-        {
-            var entity = list.FindNearestAlive(from);
-            if (entity is null)
-                continue;
-
-            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from))
-                nearest = entity;
-        }
-
-        return nearest?.Position;
-    }
-
-    /// <summary>Takes the dead out of every list.</summary>
-    public void PruneDead()
-    {
-        foreach (var list in _updateOrder)
-            list.PruneDead();
-    }
-
-    /// <summary>Moves every list on by one tick, in the order the arcade does them.</summary>
-    /// <param name="gameTime">The time for this tick.</param>
-    /// <param name="playField">The field the entities are on.</param>
-    public void UpdateAll(GameTime gameTime, PlayField playField)
-    {
-        foreach (var list in _updateOrder)
-            list.UpdateAll(gameTime, playField);
-    }
-
-    /// <summary>Gets the lists of the enemies that must be cleared to finish the wave (<see cref="AreEnemiesGone" />).</summary>
-    private IEntityList<IEntity>[] GetEnemyLists()
-    {
-        return [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
-    }
-
     /// <summary>Draws some lists in order.</summary>
     /// <param name="lists">The lists to draw.</param>
     /// <param name="spriteBatch">The batch to draw into.</param>
-    /// <param name="playField">The field, which decides what may be drawn yet.</param>
-    private static void DrawAll(IEntityList<IEntity>[] lists, SpriteBatch spriteBatch, PlayField playField)
+    private void DrawAll(ImmutableArray<IEntityList<IEntity>> lists, SpriteBatch spriteBatch)
     {
+        // By index, not foreach: the lists are held as interfaces, so a foreach would box each list's enumerator on every
+        // frame.
         foreach (var list in lists)
-            list.DrawAll(spriteBatch, playField);
+            for (var i = 0; i < list.Count; i++)
+                _entityUpdateAndDraw.DrawEntity(list[i], spriteBatch);
     }
 }
