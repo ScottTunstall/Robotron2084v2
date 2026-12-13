@@ -44,7 +44,7 @@ namespace Robotron2084.Level.Models;
 ///     <see cref="WaveMaterialisation" />). The number of robots on the list sets when the player appears and the game
 ///     goes live (<see cref="WaveStartSequence" />).
 /// </param>
-/// <param name="DiesTouchingProtectedPlayer">
+/// <param name="DiesTouchingInvinciblePlayer">
 ///     True when one of them dies, as if a laser had hit it, on touching a player who is protected after a death.
 ///     Port only: it is every kind apart from the hulk and the enemy shots.
 /// </param>
@@ -58,7 +58,7 @@ public sealed record RobotKindRow(
     IWaveSpawner? Spawn = null,
     bool IsChasedByDemoPlayer = true,
     int? RobotListSetUpOrder = null,
-    bool DiesTouchingProtectedPlayer = false)
+    bool DiesTouchingInvinciblePlayer = false)
 {
     /// <summary>
     ///     Says whether the arcade keeps this kind on its robot list, which is the list its appear loop walks at the
