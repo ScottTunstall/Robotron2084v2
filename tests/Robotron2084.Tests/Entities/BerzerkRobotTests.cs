@@ -84,8 +84,8 @@ public sealed class BerzerkRobotTests
         var playField = CreateField(new WaveParams(1, BerzerkRobotCount: 3));
 
         Assert.Equal(3, playField.PlayfieldEntities.BerzerkRobots.Count);
-        Assert.Equal(ScoreValues.Grunt, RobotKinds.GetInfo(RobotKind.BerzerkRobot).Score);
-        Assert.True(RobotKinds.GetInfo(RobotKind.BerzerkRobot).KillsPlayerOnContact);
+        Assert.Equal(ScoreValues.Grunt, EnemyKinds.GetInfo(EnemyKind.BerzerkRobot).Score);
+        Assert.True(EnemyKinds.GetInfo(EnemyKind.BerzerkRobot).KillsPlayerOnContact);
     }
 
     [Fact]

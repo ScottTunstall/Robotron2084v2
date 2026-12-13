@@ -125,7 +125,7 @@ public sealed class PlayerListTests
     }
 
     [Fact]
-    public void GetRobotsTouchingInvinciblePlayers_GivesTheRobotsThatDie_ButNotTheHulk()
+    public void GetEnemiesTouchingInvinciblePlayers_GivesTheEnemiesThatDie_ButNotTheHulk()
     {
         var protectedPlayer = CreatePlayer(new IntVector2(100, 100));
         protectedPlayer.ProtectAfterDeath();
@@ -137,10 +137,10 @@ public sealed class PlayerListTests
         playfieldEntities.Hulks.Add(new Hulk(TestEntityParams.Create(new Random(1)), new IntVector2(100, 100), 2, () => IntVector2.Zero));
         PlayerList players = [protectedPlayer, unprotectedPlayer];
 
-        var touch = Assert.Single(players.GetRobotsTouchingInvinciblePlayers(playfieldEntities));
+        var touch = Assert.Single(players.GetEnemiesTouchingInvinciblePlayers(playfieldEntities));
 
-        Assert.Same(grunt, touch.Robot);
-        Assert.Equal(RobotKind.Grunt, touch.RobotKindRow.Kind);
+        Assert.Same(grunt, touch.Enemy);
+        Assert.Equal(EnemyKind.Grunt, touch.EnemyKindRow.Kind);
         Assert.Same(protectedPlayer, touch.Player);
     }
 

@@ -49,10 +49,10 @@ public sealed class LaserSlotsTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
         playfieldEntities.Grunts.Add(grunt);
 
-        var hit = Assert.Single(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Grunt), playfieldEntities));
+        var hit = Assert.Single(laserSlots.GetHits(EnemyKinds.GetInfo(EnemyKind.Grunt), playfieldEntities));
         Assert.Same(laser, hit.PlayerLaser);
         Assert.Same(grunt, hit.TargetEntity);
 
-        Assert.Empty(laserSlots.GetHits(RobotKinds.GetInfo(RobotKind.Hulk), playfieldEntities));
+        Assert.Empty(laserSlots.GetHits(EnemyKinds.GetInfo(EnemyKind.Hulk), playfieldEntities));
     }
 }

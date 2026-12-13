@@ -58,7 +58,7 @@ public sealed class EntityGameEventTests
 
         cruiseMissile.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, Spot, RobotKind.CruiseMissile)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.CruiseMissile)], recording.Events);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class EntityGameEventTests
         electrode.Kill();
         electrode.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, Spot, RobotKind.Electrode)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.Electrode)], recording.Events);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class EntityGameEventTests
         grunt.Kill();
         grunt.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, Spot, RobotKind.Grunt)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.Grunt)], recording.Events);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class EntityGameEventTests
         prog.Kill();
         prog.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, Spot, RobotKind.Prog)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.Prog)], recording.Events);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class EntityGameEventTests
 
         spark.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, spark.Position, RobotKind.Spark)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, spark.Position, EnemyKind.Spark)], recording.Events);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class EntityGameEventTests
 
         tankShell.Kill();
 
-        Assert.Equal([new GameEvent(GameEventKind.RobotKilled, tankShell.Position, RobotKind.TankShell)], recording.Events);
+        Assert.Equal([new GameEvent(GameEventKind.EnemyKilled, tankShell.Position, EnemyKind.TankShell)], recording.Events);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class EntityGameEventTests
         playField.KillPlayer();
 
         Assert.Equal(
-            [new GameEvent(GameEventKind.RobotKilled, Spot, RobotKind.Prog), new GameEvent(GameEventKind.PlayerKilled, playField.Player.Position)],
+            [new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.Prog), new GameEvent(GameEventKind.PlayerKilled, playField.Player.Position)],
             recording.Events);
     }
 
