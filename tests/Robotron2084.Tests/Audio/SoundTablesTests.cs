@@ -9,23 +9,23 @@ namespace Robotron2084.Tests.Audio;
 public class SoundTablesTests
 {
     [Theory]
-    [InlineData(RobotKind.Electrode, "PostKill")]
-    [InlineData(RobotKind.Grunt, "RobotHit")]
-    [InlineData(RobotKind.Hulk, "HulkHit")]
-    [InlineData(RobotKind.Spheroid, "CircleKill")]
-    [InlineData(RobotKind.Enforcer, "EnforcerKill")]
-    [InlineData(RobotKind.Quark, "SquareKill")]
-    [InlineData(RobotKind.Tank, "TankKill")]
-    [InlineData(RobotKind.Brain, "BrainKill")]
-    [InlineData(RobotKind.Prog, "ProgKill")]
-    [InlineData(RobotKind.Spark, "SparkKill")]
-    [InlineData(RobotKind.TankShell, "ShellKill")]
-    [InlineData(RobotKind.CruiseMissile, "CruiseMissileKill")]
-    public void EachKind_PlaysItsOwnKillSound(RobotKind kind, string table)
+    [InlineData(EnemyKind.Electrode, "PostKill")]
+    [InlineData(EnemyKind.Grunt, "RobotHit")]
+    [InlineData(EnemyKind.Hulk, "HulkHit")]
+    [InlineData(EnemyKind.Spheroid, "CircleKill")]
+    [InlineData(EnemyKind.Enforcer, "EnforcerKill")]
+    [InlineData(EnemyKind.Quark, "SquareKill")]
+    [InlineData(EnemyKind.Tank, "TankKill")]
+    [InlineData(EnemyKind.Brain, "BrainKill")]
+    [InlineData(EnemyKind.Prog, "ProgKill")]
+    [InlineData(EnemyKind.Spark, "SparkKill")]
+    [InlineData(EnemyKind.TankShell, "ShellKill")]
+    [InlineData(EnemyKind.CruiseMissile, "CruiseMissileKill")]
+    public void EachKind_PlaysItsOwnKillSound(EnemyKind kind, string table)
     {
         var expected = typeof(SoundTables).GetField(table)!.GetValue(null);
 
-        Assert.Same(expected, RobotKinds.GetInfo(kind).LaserHitSound);
+        Assert.Same(expected, EnemyKinds.GetInfo(kind).LaserHitSound);
     }
 
     [Fact]
