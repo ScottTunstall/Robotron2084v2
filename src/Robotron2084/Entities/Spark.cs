@@ -26,7 +26,7 @@ namespace Robotron2084.Entities;
 ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>$1404</c> (<c>CREATE_SPARK</c>)</item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Spark" />) to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when its time runs out.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Spark" />) to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when its time runs out.
 ///     </para>
 /// </remarks>
 public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
@@ -162,7 +162,7 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Spark));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Spark));
     }
 
     /// <summary>

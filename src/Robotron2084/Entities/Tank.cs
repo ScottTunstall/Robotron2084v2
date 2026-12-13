@@ -28,7 +28,7 @@ namespace Robotron2084.Entities;
 ///         </item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Tank" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Tank" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
@@ -316,7 +316,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Tank));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Tank));
     }
 
     /// <summary>

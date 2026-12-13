@@ -29,7 +29,7 @@ namespace Robotron2084.Entities;
 ///         </item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Grunt" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Grunt" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
@@ -190,7 +190,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Grunt));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Grunt));
     }
 
     /// <summary>

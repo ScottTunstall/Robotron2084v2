@@ -152,15 +152,15 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
         return new LaserHitHeldPlayerResult(this, heldPlayer);
     }
 
-    /// <summary>Finds the first living robot of one kind that this laser touches.</summary>
-    /// <param name="robot">The kind of robot to look for.</param>
-    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
-    /// <returns>The hit, or null when the laser touches no living robot of that kind.</returns>
-    internal LaserHitResult? GetHit(RobotKindRow robot, PlayfieldEntities playfieldEntities)
+    /// <summary>Finds the first living enemy of one kind that this laser touches.</summary>
+    /// <param name="enemyKindRow">The kind to look for.</param>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
+    /// <returns>The hit, or null when the laser touches no living enemy of that kind.</returns>
+    internal LaserHitResult? GetHit(EnemyKindRow enemyKindRow, PlayfieldEntities playfieldEntities)
     {
-        if (playfieldEntities.GetFirstAliveTouching(robot.Kind, this, _contactTest) is not { } targetEntity)
+        if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTest) is not { } targetEntity)
             return null;
 
-        return new LaserHitResult(this, targetEntity, robot);
+        return new LaserHitResult(this, targetEntity, enemyKindRow);
     }
 }

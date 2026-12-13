@@ -112,20 +112,20 @@ public sealed class LaserSlots
                 yield return hit;
     }
 
-    /// <summary>Finds what each laser in flight hits among the living robots of one kind, laser by laser in slot order.</summary>
-    /// <param name="robot">The kind of robot to look for.</param>
-    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
+    /// <summary>Finds what each laser in flight hits among the living enemies of one kind, laser by laser in slot order.</summary>
+    /// <param name="enemyKindRow">The kind to look for.</param>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
     /// <returns>
-    ///     One hit for each laser that touches a robot of that kind, found one at a time. Each is responded to before the
-    ///     next is looked for, so a laser spent on one robot is not tried again.
+    ///     One hit for each laser that touches an enemy of that kind, found one at a time. Each is responded to before the
+    ///     next is looked for, so a laser spent on one enemy is not tried again.
     /// </returns>
-    internal IEnumerable<LaserHitResult> GetHits(RobotKindRow robot, PlayfieldEntities playfieldEntities)
+    internal IEnumerable<LaserHitResult> GetHits(EnemyKindRow enemyKindRow, PlayfieldEntities playfieldEntities)
     {
-        // The slots directly, not GetActiveLasers: this is asked once for each kind of robot on every tick, and going
+        // The slots directly, not GetActiveLasers: this is asked once for each kind of enemy on every tick, and going
         // through GetActiveLasers would make a second iterator each time. A laser is checked for life as it is reached,
         // so one spent on an earlier hit is skipped.
         foreach (var laser in _slots)
-            if (laser is not null && laser.IsAlive() && laser.GetHit(robot, playfieldEntities) is { } hit)
+            if (laser is not null && laser.IsAlive() && laser.GetHit(enemyKindRow, playfieldEntities) is { } hit)
                 yield return hit;
     }
 }

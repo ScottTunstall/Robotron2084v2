@@ -34,7 +34,7 @@ namespace Robotron2084.Entities;
 ///     across the field. A shell's speed grows with the gap to its target and with the wave's shell setting.
 ///     Sideways distances are in columns and up-and-down distances in rows, as in the ROM.
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.TankShell" />) to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when it fizzles out.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.TankShell" />) to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when it fizzles out.
 ///     </para>
 /// </remarks>
 public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
@@ -149,7 +149,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.TankShell));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.TankShell));
     }
 
     /// <summary>

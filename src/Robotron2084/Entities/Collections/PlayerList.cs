@@ -97,18 +97,18 @@ public sealed class PlayerList : EntityList<Player>
                 yield return hit;
     }
 
-    /// <summary>Finds the robots touching the players who are protected after a death, player by player.</summary>
-    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
-    /// <returns>One result for each robot touching a protected player, found one at a time.</returns>
-    internal IEnumerable<RobotTouchedInvinciblePlayerResult> GetRobotsTouchingInvinciblePlayers(PlayfieldEntities playfieldEntities)
+    /// <summary>Finds the enemies touching the players who are protected after a death, player by player.</summary>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
+    /// <returns>One result for each enemy touching a protected player, found one at a time.</returns>
+    internal IEnumerable<EnemyTouchedInvinciblePlayerResult> GetEnemiesTouchingInvinciblePlayers(PlayfieldEntities playfieldEntities)
     {
         foreach (var player in GetInvinciblePlayers())
-            foreach (var touch in player.GetRobotsTouchingWhileInvincible(playfieldEntities))
+            foreach (var touch in player.GetEnemiesTouchingWhileInvincible(playfieldEntities))
                 yield return touch;
     }
 
     /// <summary>Finds the deadly thing touching each player who can be hurt, player by player.</summary>
-    /// <param name="playfieldEntities">The lists of robots and shots, one for each kind.</param>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
     /// <returns>One result for each player touching something deadly, found one at a time.</returns>
     internal IEnumerable<PlayerTouchedDeadThingResult> GetDeadlyTouches(PlayfieldEntities playfieldEntities)
     {

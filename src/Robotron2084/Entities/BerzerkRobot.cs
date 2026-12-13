@@ -33,7 +33,7 @@ namespace Robotron2084.Entities;
 ///     plays its standing animation. After that it shows the walk for the way it is facing
 ///     (<see cref="GetWalkSequenceTowards" />). It cannot shoot yet. Shooting is planned.
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.BerzerkRobot" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.BerzerkRobot" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, IStripDrawer
@@ -208,7 +208,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.BerzerkRobot));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.BerzerkRobot));
     }
 
     /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. Every <see cref="StepIntervalBeats" /> beats the robot takes a step towards the player.</summary>

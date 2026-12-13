@@ -387,33 +387,33 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     ///     Finds the first deadly thing this player is touching: a walking robot or an enemy shot, looked for kind by kind
     ///     in the arcade's order. Only the player dies; the thing touched is not removed.
     /// </summary>
-    /// <param name="playfieldEntities">The lists of robots and shots, one for each kind.</param>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
     /// <returns>The touch, or null when nothing deadly touches the player.</returns>
-    /// <remarks>Which kinds are deadly comes from <see cref="RobotKindRow.KillsPlayerOnContact" />.</remarks>
+    /// <remarks>Which kinds are deadly comes from <see cref="EnemyKindRow.KillsPlayerOnContact" />.</remarks>
     internal PlayerTouchedDeadThingResult? GetDeadlyTouch(PlayfieldEntities playfieldEntities)
     {
-        foreach (var robot in RobotKinds.KindsThatKillPlayerOnContact)
-            if (playfieldEntities.GetFirstAliveTouching(robot.Kind, this, _contactTest) is { } deadEntity)
+        foreach (var enemyKindRow in EnemyKinds.KindsThatKillPlayerOnContact)
+            if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTest) is { } deadEntity)
                 return new PlayerTouchedDeadThingResult(deadEntity, this);
 
         return null;
     }
 
     /// <summary>
-    ///     Finds every living robot or electrode touching this player while they are protected after a death. Each one dies;
+    ///     Finds every living enemy touching this player while they are protected after a death. Each one dies;
     ///     the player is not harmed.
     /// </summary>
-    /// <param name="playfieldEntities">The lists of robots, one for each kind.</param>
-    /// <returns>One result for each robot touching, kind by kind in the arcade's order.</returns>
+    /// <param name="playfieldEntities">The lists of enemies, one for each kind.</param>
+    /// <returns>One result for each enemy touching, kind by kind in the arcade's order.</returns>
     /// <remarks>
-    ///     Port only. Which kinds die comes from <see cref="RobotKindRow.DiesTouchingInvinciblePlayer" />: every kind apart
+    ///     Port only. Which kinds die comes from <see cref="EnemyKindRow.DiesTouchingInvinciblePlayer" />: every kind apart
     ///     from the hulk and the enemy shots, which pass through a protected player harmlessly.
     /// </remarks>
-    internal IEnumerable<RobotTouchedInvinciblePlayerResult> GetRobotsTouchingWhileInvincible(PlayfieldEntities playfieldEntities)
+    internal IEnumerable<EnemyTouchedInvinciblePlayerResult> GetEnemiesTouchingWhileInvincible(PlayfieldEntities playfieldEntities)
     {
-        foreach (var robot in RobotKinds.KindsThatDieTouchingInvinciblePlayer)
-            foreach (var touched in playfieldEntities.GetAliveTouching(robot.Kind, this, _contactTest))
-                yield return new RobotTouchedInvinciblePlayerResult(touched, robot, this);
+        foreach (var enemyKindRow in EnemyKinds.KindsThatDieTouchingInvinciblePlayer)
+            foreach (var touched in playfieldEntities.GetAliveTouching(enemyKindRow.Kind, this, _contactTest))
+                yield return new EnemyTouchedInvinciblePlayerResult(touched, enemyKindRow, this);
     }
 
     /// <summary>The palette index that the dying player is filled with.</summary>

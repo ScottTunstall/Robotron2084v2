@@ -30,7 +30,7 @@ namespace Robotron2084.Entities;
 ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>$1EAB</c> (<c>ANIMATE_PROG</c>)</item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Prog" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Prog" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class Prog : IExplodable, IRemovable
@@ -405,7 +405,7 @@ public sealed class Prog : IExplodable, IRemovable
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Prog));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Prog));
     }
 
     /// <summary>

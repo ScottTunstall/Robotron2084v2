@@ -33,7 +33,7 @@ namespace Robotron2084.Entities;
 ///         </item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Enforcer" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Enforcer" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class Enforcer : IEntity, IExplodable, IRemovable
@@ -186,7 +186,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Enforcer));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Enforcer));
     }
 
     /// <summary>

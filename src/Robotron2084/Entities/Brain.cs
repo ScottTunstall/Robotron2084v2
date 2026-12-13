@@ -41,7 +41,7 @@ namespace Robotron2084.Entities;
 ///     (two arcade pixels each) and up-and-down distances in rows (one arcade pixel each), as in the ROM; see
 ///     docs/glossary.md.
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Brain" />), <see cref="GameEventKind.FamilyMemberReprogrammed" /> when it finishes reprogramming a family member, and <see cref="GameEventKind.FamilyMemberKilled" /> when it lets go of one it was
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Brain" />), <see cref="GameEventKind.FamilyMemberReprogrammed" /> when it finishes reprogramming a family member, and <see cref="GameEventKind.FamilyMemberKilled" /> when it lets go of one it was
 ///     reprogramming, to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
@@ -415,7 +415,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot
             return;
 
         LifeState = EntityLifeState.Dead;
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Brain));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Brain));
     }
 
     /// <summary>

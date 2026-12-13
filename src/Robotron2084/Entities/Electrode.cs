@@ -25,7 +25,7 @@ namespace Robotron2084.Entities;
 ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>$3AE0</c> (<c>ELECTRODE_DEATH</c>)</item>
 ///     </list>
 ///     <para>
-///         Announces <see cref="GameEventKind.RobotKilled" /> (for a <see cref="RobotKind.Electrode" />) to the <see cref="IGameEvents" /> it is given.
+///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Electrode" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
 public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
@@ -102,7 +102,7 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
         LifeState = EntityLifeState.Dying;
         _shrivelStep = 0;
         _shrivelArcadeFrameTimer.Restart(); // The first shrivel animation frame is shown for its full time (notes §52).
-        _gameEvents.Raise(new GameEvent(GameEventKind.RobotKilled, Position, RobotKind.Electrode));
+        _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Electrode));
     }
 
     /// <summary>

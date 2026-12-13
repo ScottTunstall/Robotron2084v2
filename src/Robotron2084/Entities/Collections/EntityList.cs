@@ -145,7 +145,7 @@ public abstract class EntityList<T> : IEntityList<T>
     public T? GetFirstAliveTouching(IEntity toucher, IContactTest contactTest)
     {
         // A loop, not LINQ: a lambda would use toucher and contactTest, so a new delegate would be made on every call,
-        // and this is asked for each laser and each player against each kind of robot on every tick.
+        // and this is asked for each laser and each player against each kind of enemy on every tick.
         foreach (var entity in _items)
             if (entity.IsAlive() && contactTest.Touches(toucher, entity))
                 return entity;
