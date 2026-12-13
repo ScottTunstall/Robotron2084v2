@@ -37,8 +37,8 @@ internal sealed class CollisionResponder
             [typeof(BrainCaughtFamilyMemberResult)] = collisionResult => RespondToBrainCatchingFamilyMember((BrainCaughtFamilyMemberResult)collisionResult),
             [typeof(HulkKilledFamilyMemberResult)] = collisionResult => RespondToHulkKillingFamilyMember((HulkKilledFamilyMemberResult)collisionResult),
             [typeof(PlayerRescuedFamilyMemberResult)] = collisionResult => RespondToPlayerRescuingFamilyMember((PlayerRescuedFamilyMemberResult)collisionResult),
-            [typeof(RobotTouchedProtectedPlayerResult)] = collisionResult =>
-                RespondToRobotTouchingProtectedPlayer((RobotTouchedProtectedPlayerResult)collisionResult)
+            [typeof(RobotTouchedInvinciblePlayerResult)] = collisionResult =>
+                RespondToRobotTouchingInvinciblePlayer((RobotTouchedInvinciblePlayerResult)collisionResult)
         };
     }
 
@@ -210,13 +210,13 @@ internal sealed class CollisionResponder
     ///     The robot or electrode dies as if the protected player had lasered it, blown away from the player, and the kill
     ///     is scored to that player.
     /// </summary>
-    /// <param name="robotTouchedProtectedPlayerResult">The contact.</param>
+    /// <param name="robotTouchedInvinciblePlayerResult">The contact.</param>
     /// <remarks>Port only.</remarks>
-    private void RespondToRobotTouchingProtectedPlayer(RobotTouchedProtectedPlayerResult robotTouchedProtectedPlayerResult)
+    private void RespondToRobotTouchingInvinciblePlayer(RobotTouchedInvinciblePlayerResult robotTouchedInvinciblePlayerResult)
     {
-        var robot = robotTouchedProtectedPlayerResult.Robot;
-        var player = robotTouchedProtectedPlayerResult.Player;
-        var robotKindRow = robotTouchedProtectedPlayerResult.RobotKindRow;
+        var robot = robotTouchedInvinciblePlayerResult.Robot;
+        var player = robotTouchedInvinciblePlayerResult.Player;
+        var robotKindRow = robotTouchedInvinciblePlayerResult.RobotKindRow;
         var robotBounds = robot.GetBounds();
 
         robotKindRow.LaserHit(_playField, robot, GetDirectionAwayFrom(player, robot));
