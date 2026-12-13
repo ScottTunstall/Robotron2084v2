@@ -30,6 +30,13 @@ public sealed class TextureSet
     private const int ElectrodeAnimationFrameCount = 27;
 
     /// <summary>
+    ///     Animation frames of a dead player's flies going round: three flies a third of the way round a twelve-step
+    ///     ring from each other, so the picture repeats after four steps. It is the number of animation frames loaded into
+    ///     <see cref="PlayerDeadAnimationFrameTextures" /> and <see cref="Player2DeadAnimationFrameTextures" />.
+    /// </summary>
+    private const int DeadPlayerAnimationFrameCount = 4;
+
+    /// <summary>
     ///     Animation frames in the enforcer's walk cycle. It is the number of animation frames loaded into
     ///     <see cref="EnforcerAnimationFrameTextures" />.
     /// </summary>
@@ -118,8 +125,8 @@ public sealed class TextureSet
     {
         PlayerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1", PlayerAnimationFrameCount));
         Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
-        PlayerDeadTexture = textureSource.Load("Sprites/Player_1_Dead");
-        Player2DeadTexture = textureSource.Load("Sprites/Player_2_Dead");
+        PlayerDeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Dead", DeadPlayerAnimationFrameCount));
+        Player2DeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Dead", DeadPlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
         StretcherPlayer1OnAnimationFrameTextures =
             textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_On", StretcherAnimationFrameCount));
@@ -328,16 +335,17 @@ public sealed class TextureSet
     public Texture2D[] Player2AnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 1 lying dead on their back, head to the right, as on a stretcher. Port only, drawn by the author; so far
-    ///     only the sprite test shows it.
+    ///     Player 1 lying dead on their back, head to the right, as on a stretcher, with three flies circling over the head:
+    ///     four frames, the flies a step further round in each. Port only, drawn by the author; so far only the sprite
+    ///     test shows them.
     /// </summary>
-    public Texture2D PlayerDeadTexture { get; }
+    public Texture2D[] PlayerDeadAnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 2 lying dead: <see cref="PlayerDeadTexture" /> in player 2's colours. Port only; so far only the sprite
-    ///     test shows it.
+    ///     Player 2 lying dead: <see cref="PlayerDeadAnimationFrameTextures" /> in player 2's colours, with the same white
+    ///     flies. Port only; so far only the sprite test shows them.
     /// </summary>
-    public Texture2D Player2DeadTexture { get; }
+    public Texture2D[] Player2DeadAnimationFrameTextures { get; }
 
     public Texture2D ProgBurstTexture { get; }
 
