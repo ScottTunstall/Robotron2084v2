@@ -158,6 +158,28 @@ public sealed class SimultaneousTwoPlayerFieldTests
     }
 
     [Fact]
+    public void ADeadPlayer_ComesBackUnprotected_WhenTheOtherPlayerIsNotOnTheField()
+    {
+        var (playField, _) = CreateField(isMortal: true);
+        playField.SkipWaveStart();
+        var playerOne = playField.Players[0];
+        var playerTwo = playField.Players[1];
+
+        playField.KillPlayer(playerTwo);
+        for (var tick = 0; tick < 1000 && !playerTwo.IsDead(); tick++)
+            playField.Update(TickGameTime);
+        playField.KillPlayer(playerOne);
+
+        for (var tick = 0; tick < 1000 && !playerTwo.IsAlive(); tick++)
+            playField.Update(TickGameTime);
+
+        Assert.True(playerTwo.IsAlive());
+        Assert.False(playerOne.IsAlive());
+        Assert.False(playerTwo.IsInvincible());
+        Assert.False(playerTwo.IsHiddenByBlink());
+    }
+
+    [Fact]
     public void APlayerWithNoLivesLeft_StaysOut_WhileTheOtherPlaysOn()
     {
         var (playField, _) = CreateField(isMortal: true, secondLives: 1);

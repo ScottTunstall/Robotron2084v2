@@ -7,6 +7,7 @@ using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Persistence;
 using Robotron2084.Score;
 using Robotron2084.States.Gameplay;
 using Robotron2084.Tuning;
@@ -237,16 +238,23 @@ public sealed class InvinciblePlayerTests
         Assert.False(playingState.GetPlayField().Player.IsInvincible());
     }
 
-    [Fact]
-    public void ALifeThatCarriesOnTheWaveThePlayerDiedOn_StartsProtected()
+    [Theory]
+    [InlineData(GameMode.OnePlayer, GameStyle.Classic)]
+    [InlineData(GameMode.OnePlayer, GameStyle.Extended)]
+    [InlineData(GameMode.TwoPlayerAlternate, GameStyle.Classic)]
+    [InlineData(GameMode.TwoPlayerAlternate, GameStyle.Extended)]
+    public void ALifeThatCarriesOnTheWaveThePlayerDiedOn_StartsUnprotected_AndDoesNotBlink(GameMode gameMode, GameStyle gameStyle)
     {
         // A death leaves what was left of the wave on the player's slot, for their next life to carry on.
-        var gameSession = GameSession.CreateNewGame(new FakeInputSource(), 1);
+        var gameSettings = GameSettings.CreateFactoryDefaults();
+        gameSettings.GameStyle = gameStyle;
+        var gameSession = GameSession.CreateNewGame(gameMode, new FakeInputSource(), new FakeInputSource(), gameSettings: gameSettings);
         gameSession.GetCurrent().SavedWaveParams = new WaveParams(1, GruntCount: 3);
 
         var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
 
-        Assert.True(playingState.GetPlayField().Player.IsInvincible());
+        Assert.False(playingState.GetPlayField().Player.IsInvincible());
+        Assert.False(playingState.GetPlayField().Player.IsHiddenByBlink());
     }
 
     private static PlayField CreateLiveField()
