@@ -54,6 +54,7 @@ public sealed class SettingsMenu
     /// <summary>The action rows that read YES.</summary>
     private readonly HashSet<SettingsRow> _armedRows = [];
 
+    /// <summary>The rows of the page, top to bottom.</summary>
     private readonly SettingsRow[] _rows;
 
     /// <summary>Makes a page's menu with the cursor on its first row.</summary>
@@ -178,8 +179,42 @@ public sealed class SettingsMenu
                 break;
 
             default:
-                ChangeSwitch(gameSettings, row, direction);
-                ChangeVolume(gameSettings, row, direction);
+                ChangeValueRow(gameSettings, row, direction);
+                break;
+        }
+    }
+
+    /// <summary>Steps an ON/OFF row or a volume row. Any other row is left as it is.</summary>
+    private static void ChangeValueRow(GameSettings gameSettings, SettingsRow row, int direction)
+    {
+        switch (row)
+        {
+            case SettingsRow.AttractSound:
+                gameSettings.BumpAttractModeSound(direction);
+                break;
+
+            case SettingsRow.TankShellBug:
+                gameSettings.BumpTankShellBug(direction);
+                break;
+
+            case SettingsRow.BrainsChaseMikeyBug:
+                gameSettings.BumpBrainsChaseMikeyBug(direction);
+                break;
+
+            case SettingsRow.BozoMode:
+                gameSettings.BumpBozoModeEnabled(direction);
+                break;
+
+            case SettingsRow.EffectsVolume:
+                gameSettings.BumpEffectsVolume(direction);
+                break;
+
+            case SettingsRow.BerzerkSpeechVolume:
+                gameSettings.BumpBerzerkSpeechVolume(direction);
+                break;
+
+            case SettingsRow.GorfSpeechVolume:
+                gameSettings.BumpGorfSpeechVolume(direction);
                 break;
         }
     }
@@ -342,48 +377,7 @@ public sealed class SettingsMenu
         return SettingsAction.SettingChanged;
     }
 
-    /// <summary>Turns an ON/OFF row on or off. Any other row is left as it is.</summary>
-    private static void ChangeSwitch(GameSettings gameSettings, SettingsRow row, int direction)
-    {
-        switch (row)
-        {
-            case SettingsRow.AttractSound:
-                gameSettings.BumpAttractModeSound(direction);
-                break;
-
-            case SettingsRow.TankShellBug:
-                gameSettings.BumpTankShellBug(direction);
-                break;
-
-            case SettingsRow.BrainsChaseMikeyBug:
-                gameSettings.BumpBrainsChaseMikeyBug(direction);
-                break;
-
-            case SettingsRow.BozoMode:
-                gameSettings.BumpBozoModeEnabled(direction);
-                break;
-        }
-    }
-
-    /// <summary>Steps a volume row. Any other row is left as it is.</summary>
-    private static void ChangeVolume(GameSettings gameSettings, SettingsRow row, int direction)
-    {
-        switch (row)
-        {
-            case SettingsRow.EffectsVolume:
-                gameSettings.BumpEffectsVolume(direction);
-                break;
-
-            case SettingsRow.BerzerkSpeechVolume:
-                gameSettings.BumpBerzerkSpeechVolume(direction);
-                break;
-
-            case SettingsRow.GorfSpeechVolume:
-                gameSettings.BumpGorfSpeechVolume(direction);
-                break;
-        }
-    }
-
+    /// <summary>Arms or disarms an action row, so it reads YES or NO.</summary>
     private void SetArmed(SettingsRow row, bool isArmed)
     {
         if (isArmed)

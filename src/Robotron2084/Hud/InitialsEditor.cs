@@ -164,6 +164,7 @@ public sealed class InitialsEditor
         return IsComplete;
     }
 
+    /// <summary>True when the stick is held in <paramref name="direction" />, up or down.</summary>
     private static bool IsHeld(PlayerInputState input, int direction)
     {
         return direction == UpDirection ? input.MoveDirection.Y < 0 : input.MoveDirection.Y > 0;
@@ -254,6 +255,7 @@ public sealed class InitialsEditor
         _clockUnits = 0;
     }
 
+    /// <summary>The letter before <paramref name="current" /> in the cycle: blank, the rub marker where allowed, then Z back to A.</summary>
     private char GetPreviousLetter(char current)
     {
         return current switch
@@ -266,6 +268,7 @@ public sealed class InitialsEditor
         };
     }
 
+    /// <summary>The letter after <paramref name="current" /> in the cycle: A to Z, then the rub marker where allowed, then blank.</summary>
     private char NextLetter(char current)
     {
         return current switch
