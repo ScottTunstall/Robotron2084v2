@@ -7,7 +7,7 @@ public sealed record WaveSpawnParams
 {
     /// <summary>Makes what a spawner is given.</summary>
     /// <param name="playField">The field being filled.</param>
-    /// <param name="fieldEntities">What is on the field, which the spawner adds to.</param>
+    /// <param name="playfieldEntities">What is on the field, which the spawner adds to.</param>
     /// <param name="spawnPlacement">Chooses spots on the field.</param>
     /// <param name="random">The field's random source.</param>
     /// <param name="playerStart">Where the player starts, which most kinds must keep away from.</param>
@@ -18,20 +18,20 @@ public sealed record WaveSpawnParams
     /// <exception cref="ArgumentNullException">Any of the objects is null.</exception>
     public WaveSpawnParams(
         PlayField playField,
-        FieldEntities fieldEntities,
+        PlayfieldEntities playfieldEntities,
         SpawnPlacement spawnPlacement,
         Random random,
         IntVector2 playerStart,
         IReadOnlyList<int> familySlotsLeftOver)
     {
         ArgumentNullException.ThrowIfNull(playField);
-        ArgumentNullException.ThrowIfNull(fieldEntities);
+        ArgumentNullException.ThrowIfNull(playfieldEntities);
         ArgumentNullException.ThrowIfNull(spawnPlacement);
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(familySlotsLeftOver);
 
         PlayField = playField;
-        FieldEntities = fieldEntities;
+        PlayfieldEntities = playfieldEntities;
         SpawnPlacement = spawnPlacement;
         Random = random;
         PlayerStart = playerStart;
@@ -42,7 +42,7 @@ public sealed record WaveSpawnParams
     public PlayField PlayField { get; }
 
     /// <summary>What is on the field, which the spawner adds to.</summary>
-    public FieldEntities FieldEntities { get; }
+    public PlayfieldEntities PlayfieldEntities { get; }
 
     /// <summary>Chooses spots on the field.</summary>
     public SpawnPlacement SpawnPlacement { get; }

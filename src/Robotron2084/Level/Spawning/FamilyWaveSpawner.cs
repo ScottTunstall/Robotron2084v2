@@ -33,12 +33,12 @@ public sealed class FamilyWaveSpawner : IWaveSpawner
     private static void SpawnKind(WaveSpawnParams waveSpawnParams, FamilyMemberKind kind, int count)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         var placement = waveSpawnParams.SpawnPlacement;
         for (var i = 0; i < count; i++)
         {
-            var position = placement.FindSpawnPoint(playField.FieldEntities.Electrodes.IsClearOf, FamilyMember.GetSpawnSquarePortPixels(kind));
-            fieldEntities.FamilyList.Add(new FamilyMember(playField.EntityParams, position, kind));
+            var position = placement.FindSpawnPoint(playField.PlayfieldEntities.Electrodes.IsClearOf, FamilyMember.GetSpawnSquarePortPixels(kind));
+            playfieldEntities.FamilyList.Add(new FamilyMember(playField.EntityParams, position, kind));
         }
     }
 }

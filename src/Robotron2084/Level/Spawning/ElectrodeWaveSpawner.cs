@@ -13,7 +13,7 @@ public sealed class ElectrodeWaveSpawner : IWaveSpawner
     public void Spawn(WaveSpawnParams waveSpawnParams)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         var placement = waveSpawnParams.SpawnPlacement;
         var wave = playField.WaveParams.WaveNumber;
 
@@ -24,10 +24,10 @@ public sealed class ElectrodeWaveSpawner : IWaveSpawner
         {
             var position = placement.FindSpawnPointAwayFrom(
                 waveSpawnParams.PlayerStart, SpawnTuning.ElectrodeMinDistanceFromPlayer,
-                candidateBounds => playField.FieldEntities.Electrodes.IsClearOf(
+                candidateBounds => playField.PlayfieldEntities.Electrodes.IsClearOf(
                     new Rectangle(Math.Min(candidateBounds.X, furthestRight), candidateBounds.Y, electrodeWidth, electrodeHeight)));
             position = position with { X = Math.Min(position.X, furthestRight) };
-            fieldEntities.Electrodes.Add(new Electrode(playField.TextureSet, playField.GameEvents, position, wave));
+            playfieldEntities.Electrodes.Add(new Electrode(playField.TextureSet, playField.GameEvents, position, wave));
         }
     }
 }

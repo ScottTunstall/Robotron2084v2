@@ -26,7 +26,7 @@ public sealed class BrainWaveSpawner : IWaveSpawner
     public void Spawn(WaveSpawnParams waveSpawnParams)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         var placement = waveSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.BrainCount; i++)
         {
@@ -35,8 +35,8 @@ public sealed class BrainWaveSpawner : IWaveSpawner
                 playField.EntityParams,
                 position,
                 new BrainWaveParams(playField.WaveParams.BrainBeatWaitArcadeFrames, playField.WaveParams.BrainFireDelay),
-                fieldEntities.FamilyList.GetNearestSlot(position));
-            fieldEntities.Brains.Add(brain);
+                playfieldEntities.FamilyList.GetNearestSlot(position));
+            playfieldEntities.Brains.Add(brain);
         }
 
         if (playField.WaveParams.BrainCount > 0)

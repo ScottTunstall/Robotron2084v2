@@ -18,18 +18,18 @@ namespace Robotron2084.Level.Spawning;
 /// </remarks>
 internal sealed class MidWaveSpawner
 {
-    private readonly FieldEntities _fieldEntities;
+    private readonly PlayfieldEntities _playfieldEntities;
     private readonly PlayField _playField;
     private readonly Random _random;
 
     /// <summary>Makes a spawner for one field.</summary>
     /// <param name="playField">The field the things are made on, which also plays their sounds.</param>
-    /// <param name="fieldEntities">What is on the field, which the things are added to.</param>
+    /// <param name="playfieldEntities">What is on the field, which the things are added to.</param>
     /// <param name="random">The field's random source.</param>
-    public MidWaveSpawner(PlayField playField, FieldEntities fieldEntities, Random random)
+    public MidWaveSpawner(PlayField playField, PlayfieldEntities playfieldEntities, Random random)
     {
         _playField = playField;
-        _fieldEntities = fieldEntities;
+        _playfieldEntities = playfieldEntities;
         _random = random;
     }
 
@@ -39,7 +39,7 @@ internal sealed class MidWaveSpawner
     public void SpawnCruiseMissile(IntVector2 origin)
     {
         var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetNearestPlayerPosition(origin));
-        _fieldEntities.CruiseMissiles.Add(cruiseMissile);
+        _playfieldEntities.CruiseMissiles.Add(cruiseMissile);
         _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
     }
 
@@ -49,7 +49,7 @@ internal sealed class MidWaveSpawner
     public void SpawnEnforcer(IntVector2 position)
     {
         var enforcer = new Enforcer(_playField.EntityParams, position, _playField.WaveParams.EnforcerFireDelay);
-        _fieldEntities.Enforcers.Add(enforcer);
+        _playfieldEntities.Enforcers.Add(enforcer);
         _playField.PlaySoundFrom(SoundTables.EnforcerDropOff, enforcer.GetBounds());
     }
 
@@ -69,7 +69,7 @@ internal sealed class MidWaveSpawner
     {
         var waveParams = _playField.WaveParams;
         var gruntLimit = Math.Max(waveParams.GruntCount, GorfTuning.MinGruntCount);
-        var isWaveFull = _fieldEntities.Grunts.CountOnField() >= gruntLimit;
+        var isWaveFull = _playfieldEntities.Grunts.CountOnPlayfield() >= gruntLimit;
         if (isWaveFull)
             return;
 
@@ -81,7 +81,7 @@ internal sealed class MidWaveSpawner
         var landingY = Math.Clamp(landing.Y, startY, bounds.Bottom - height);
         var grunt = new Grunt(_playField.EntityParams, new IntVector2(x, startY), _playField.WaveParams.GruntMoveDelay);
         grunt.BeginFall(landingY);
-        _fieldEntities.Grunts.Add(grunt);
+        _playfieldEntities.Grunts.Add(grunt);
     }
 
     /// <summary>A brain's touch turns a family member into a prog where they stand.</summary>
@@ -90,7 +90,7 @@ internal sealed class MidWaveSpawner
     /// <remarks>Original source: <c>RRB10.ASM</c> <c>BMUT</c> and <c>PROGST</c>.</remarks>
     public void SpawnProg(IntVector2 position, FamilyMemberKind kind)
     {
-        _fieldEntities.Progs.Add(new Prog(_playField.EntityParams, position, kind));
+        _playfieldEntities.Progs.Add(new Prog(_playField.EntityParams, position, kind));
     }
 
     /// <summary>A Gorf comes on to drop the grunts a Gorf that was shot did not drop.</summary>
@@ -101,7 +101,7 @@ internal sealed class MidWaveSpawner
     /// </remarks>
     public void SpawnReturningGorf(int gruntsOwed, int dropIntervalSteps)
     {
-        _fieldEntities.Gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
+        _playfieldEntities.Gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
             new GorfDropParams(_playField.WaveParams.MaxDropsX2, gruntsOwed, dropIntervalSteps)));
     }
 
@@ -116,7 +116,7 @@ internal sealed class MidWaveSpawner
     public void SpawnSpark(IntVector2 origin, IntVector2 playerPosition)
     {
         var spark = new Spark(_playField.EntityParams, origin, playerPosition, _playField.GetPlayfieldBounds());
-        _fieldEntities.Sparks.Add(spark);
+        _playfieldEntities.Sparks.Add(spark);
         _playField.PlaySoundFrom(SoundTables.EnforcerShoot, spark.GetBounds());
     }
 
@@ -128,7 +128,7 @@ internal sealed class MidWaveSpawner
     {
         Tank tank = new(_playField.EntityParams, Tank.GetPositionInside(_playField.GetPlayfieldBounds(), position),
             _playField.WaveParams.TankFireDelay, false);
-        _fieldEntities.Tanks.Add(tank);
+        _playfieldEntities.Tanks.Add(tank);
         _playField.PlaySoundFrom(SoundTables.TankDrop, tank.GetBounds());
         return tank;
     }
@@ -144,7 +144,7 @@ internal sealed class MidWaveSpawner
         _playField.CountShellFired();
         var tankShell = new TankShell(_playField.EntityParams, origin,
             new TankShellAimParams(_playField.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
-        _fieldEntities.TankShells.Add(tankShell);
+        _playfieldEntities.TankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
     }
 
@@ -155,6 +155,6 @@ internal sealed class MidWaveSpawner
     /// <param name="victim">The family member or player.</param>
     internal void SpawnProg(IBrainVictim victim)
     {
-        _fieldEntities.Progs.Add(victim.CreateProg(_playField.EntityParams));
+        _playfieldEntities.Progs.Add(victim.CreateProg(_playField.EntityParams));
     }
 }

@@ -16,13 +16,13 @@ public sealed class QuarkWaveSpawner : IWaveSpawner
     public void Spawn(WaveSpawnParams waveSpawnParams)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         for (var i = 0; i < playField.WaveParams.QuarkCount; i++)
         {
             var position = Quark.GetStartPosition(playField.GetPlayfieldBounds(), waveSpawnParams.Random);
             var quark = new Quark(playField.EntityParams, position,
                 new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay, playField.WaveParams.QuarkMaxSpeed));
-            fieldEntities.Quarks.Add(quark);
+            playfieldEntities.Quarks.Add(quark);
         }
     }
 }

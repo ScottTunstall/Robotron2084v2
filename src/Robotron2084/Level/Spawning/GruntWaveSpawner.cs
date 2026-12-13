@@ -15,14 +15,14 @@ public sealed class GruntWaveSpawner : IWaveSpawner
     public void Spawn(WaveSpawnParams waveSpawnParams)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         var placement = waveSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.GruntCount; i++)
         {
             var position = placement.FindSpawnPointAwayFrom(
-                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.FieldEntities.Electrodes.IsClearOf);
+                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
             var grunt = new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay);
-            fieldEntities.Grunts.Add(grunt);
+            playfieldEntities.Grunts.Add(grunt);
         }
     }
 }

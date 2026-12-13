@@ -15,7 +15,7 @@ public sealed class SpheroidWaveSpawner : IWaveSpawner
     public void Spawn(WaveSpawnParams waveSpawnParams)
     {
         var playField = waveSpawnParams.PlayField;
-        var fieldEntities = waveSpawnParams.FieldEntities;
+        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
         var placement = waveSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.SpheroidCount; i++)
         {
@@ -23,7 +23,7 @@ public sealed class SpheroidWaveSpawner : IWaveSpawner
                 placement.FindSpheroidSpawnPointAwayFrom(waveSpawnParams.PlayerStart, SpheroidTuning.MinDistanceFromPlayer);
             var spheroid = new Spheroid(playField.EntityParams, position, playField.WaveParams.MaxDropsX2,
                 playField.WaveParams.SpheroidDropDelay);
-            fieldEntities.Spheroids.Add(spheroid);
+            playfieldEntities.Spheroids.Add(spheroid);
         }
     }
 }

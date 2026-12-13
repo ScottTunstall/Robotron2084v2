@@ -42,20 +42,20 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     [
         new(RobotKind.Grunt, static parameters => parameters.GruntReserveCount, CollisionSizes.GruntCollisionSize,
             static (playField, position) =>
-                playField.FieldEntities.Grunts.Add(new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay))),
+                playField.PlayfieldEntities.Grunts.Add(new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay))),
         new(RobotKind.Spheroid, static parameters => parameters.SpheroidReserveCount, CollisionSizes.SpheroidCollisionSize,
-            static (playField, position) => playField.FieldEntities.Spheroids.Add(new Spheroid(playField.EntityParams, position,
+            static (playField, position) => playField.PlayfieldEntities.Spheroids.Add(new Spheroid(playField.EntityParams, position,
                 playField.WaveParams.MaxDropsX2, playField.WaveParams.SpheroidDropDelay))),
         new(RobotKind.Quark, static parameters => parameters.QuarkReserveCount, CollisionSizes.QuarkCollisionSize,
-            static (playField, position) => playField.FieldEntities.Quarks.Add(new Quark(playField.EntityParams, position,
+            static (playField, position) => playField.PlayfieldEntities.Quarks.Add(new Quark(playField.EntityParams, position,
                 new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay,
                     playField.WaveParams.QuarkMaxSpeed)))),
         new(RobotKind.Tank, static parameters => parameters.TankReserveCount, CollisionSizes.TankCollisionSize,
             static (playField, position) =>
-                playField.FieldEntities.Tanks.Add(new Tank(playField.EntityParams, position, playField.WaveParams.TankFireDelay, true))),
+                playField.PlayfieldEntities.Tanks.Add(new Tank(playField.EntityParams, position, playField.WaveParams.TankFireDelay, true))),
         new(RobotKind.BerzerkRobot, static parameters => parameters.BerzerkRobotReserveCount, CollisionSizes.BerzerkRobotCollisionSize,
             static (playField, position) =>
-                playField.FieldEntities.BerzerkRobots.Add(new BerzerkRobot(playField.EntityParams, position)))
+                playField.PlayfieldEntities.BerzerkRobots.Add(new BerzerkRobot(playField.EntityParams, position)))
     ];
 
     private readonly List<DoorwayBatch> _doorways = [];

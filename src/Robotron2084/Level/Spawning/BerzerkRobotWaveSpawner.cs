@@ -20,9 +20,9 @@ public sealed class BerzerkRobotWaveSpawner : IWaveSpawner
         for (var i = 0; i < playField.WaveParams.BerzerkRobotCount; i++)
         {
             var position = waveSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(
-                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.FieldEntities.Electrodes.IsClearOf);
+                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
             var berzerkRobot = new BerzerkRobot(playField.EntityParams, position);
-            waveSpawnParams.FieldEntities.BerzerkRobots.Add(berzerkRobot);
+            waveSpawnParams.PlayfieldEntities.BerzerkRobots.Add(berzerkRobot);
         }
     }
 }
