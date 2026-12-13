@@ -168,14 +168,28 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
-    public void TheStretchersComeStraightAfterThePlayers_PlayerOnesFirst_OnBeforeOff()
+    public void TheDeadPlayersAndTheStretchersComeStraightAfterThePlayers_PlayerOnesFirst_OnBeforeOff()
     {
         var names = Entries.Select(entry => entry.Name).ToList();
 
         Assert.Equal([
-            "PLAYER 1", "PLAYER 2", "PLAYER 1 STRETCHER (ON)", "PLAYER 1 STRETCHER (OFF)", "PLAYER 2 STRETCHER (ON)",
-            "PLAYER 2 STRETCHER (OFF)"
-        ], names.Take(6));
+            "PLAYER 1", "PLAYER 2", "PLAYER 1 DEAD", "PLAYER 2 DEAD", "PLAYER 1 STRETCHER (ON)", "PLAYER 1 STRETCHER (OFF)",
+            "PLAYER 2 STRETCHER (ON)", "PLAYER 2 STRETCHER (OFF)"
+        ], names.Take(8));
+    }
+
+    [Theory]
+    [InlineData("PLAYER 1 DEAD")]
+    [InlineData("PLAYER 2 DEAD")]
+    public void ADeadPlayerLiesStill_WhicheverWayIsHeld(string name)
+    {
+        var deadPlayer = GetEntry(name);
+        var cycle = deadPlayer.GetCycle(null)!;
+
+        Assert.False(deadPlayer.IsSteerable);
+        Assert.Null(deadPlayer.WalkOn);
+        Assert.Same(cycle, deadPlayer.GetCycle(Direction8.Left));
+        Assert.Single(cycle.Frames);
     }
 
     [Theory]
