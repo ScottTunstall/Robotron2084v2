@@ -82,6 +82,7 @@ Words that used to be used here and must not come back. Do not use them in a nam
 | men, man, ships, mini man, `SpareMen`, `HasMen`, `ExtraMan…`, `shipsPerGame` | lives, spare lives, extra life, `SpareLives`, `HasLives`, `ExtraLife…`, `startingLives` | One word for what a player may lose. The arcade's on-screen text and the keys the game saves keep theirs. |
 | cap, limit, maximum, minimum (in our own names): `EnforcerCap`, `ShellCountLimit`, `MaximumDifficulty` | `Max…` and `Min…`: `MaxEnforcers`, `MaxShellCount`, `MaxDifficulty` | One word for the biggest and one for the smallest. A position that is a limit on a line (`rightLimit`) is not a count and is left. |
 | slot, `...Slot`, `GetSlotColour`, `FontSlots`, `DefaultSlotValues` (for a colour) | palette index, `...PaletteIndex`, `GetPaletteIndexColour`, `FontPaletteIndices`, `DefaultPaletteValues` | "Slot" meant five things, and the laser's colour (`LaserSlot`) sat beside the store of lasers (`LaserSlots`). Palette index is plain and says what the number is. |
+| field, `FieldEntities`, `CountOnField`, `IsTwoPlayersOnField` (for the playfield) | playfield, `PlayfieldEntities`, `CountOnPlayfield`, `IsTwoPlayersOnPlayfield` | The class is `PlayField`; a playfield is not a "field" in one place and a "playfield" in another (VOC-1). Decided by the author, 2026-12-13. |
 | X and Y, axis (in a comment) | left or right, up or down, sideways | Plain words, not maths words. |
 
 A comment is for a reader of about ten who has never seen the arcade game. If a word needs explaining, explain it in

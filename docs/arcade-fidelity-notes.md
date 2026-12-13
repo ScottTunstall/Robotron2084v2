@@ -11337,3 +11337,7 @@ This is the port's own: the arcade has no two-player simultaneous game, and its 
   - A prog that was a player leaves a skull when it is shot, besides its explosion.
 - **Coming back.** A player a brain took comes back at their start point with no wait, protected as after any death, as soon as nothing keeps them out (`PlayerState.WasTakenByBrain`). Only their own prog, while it is loose and the other player is on the field to shoot it, keeps them out. If the other player is not on the field (dying, waiting to come back, held or out of lives), the player comes back at once, so two players can never both be stuck waiting.
 - **The wave** does not wait for a prog that was a player: progs never have to be killed to clear a wave (`FieldEntities.AreEnemiesGone`). A player out when the wave ends is on the next wave as usual.
+
+## §159 — "DENIED" FOR A PLAYER BEATEN TO A RESCUE IS NOT BUILT YET (author, 2026-12-12)
+
+In the two-player simultaneous game, when both players touch the same family member, the nearer one is credited with the rescue (a tie is settled at random), and the other gets nothing and no sign of why. The author wants a player who was close to a family member that the other player rescued to be marked "DENIED" (denied the points). It is not built. `FamilyMember.GetRescue` points here.

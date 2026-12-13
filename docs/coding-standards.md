@@ -217,8 +217,8 @@ collaborator in as a parameter. A short-lived local that only renames a paramete
 - **Exempt:** reading plain data (`point.X`, `box.Bounds.Width`, `waveParameters.GruntCount`), one fluent chain on a single
   object (LINQ, builders), and static, namespace and enum paths (`ScreenSize.ToPortPixelsFromArcadePixels`, `EntityLifeState.Alive`).
 - **Exempt: an object's own collections.** A list or collection an object exposes is called directly:
-  `fieldEntities.Grunts.Add(grunt)`, `fieldEntities.FamilyList.AnyAvailable()`. Do not write a method on the owner that
-  only forwards to it (`FieldEntities.Add(Grunt)`, `FieldEntities.AnyFamilyMemberAvailable()`): a pass-through that adds
+  `playfieldEntities.Grunts.Add(grunt)`, `playfieldEntities.FamilyList.AnyAvailable()`. Do not write a method on the owner that
+  only forwards to it (`PlayfieldEntities.Add(Grunt)`, `PlayfieldEntities.AnyFamilyMemberAvailable()`): a pass-through that adds
   nothing is a layer of indirection, not encapsulation, and the reader has to open it to find it does nothing.
 - **The price:** a delegating method on the near object, when it does a whole job the caller would otherwise piece
   together from the object's insides (`field.HitsWall(box)`). It keeps callers from knowing the structure behind it, so
@@ -312,14 +312,14 @@ beside them belongs in its own class (`InputActions.All`). A test helper that ex
 **STR-18. Every kind of entity has its own collection type, and a scan of a collection is a method of that collection.**
 This is encapsulation applied to lists (STR-8): the list owns its members, so the questions about them live in the list.
 - **One list type per kind of entity**, named `<Entity>List` (`GruntList`, `GorfList`, `ElectrodeList`, `FamilyList`), built on the
-  abstract `EntityList<T>` and kept in `Entities/Collections`. `FieldEntities` holds one of each.
+  abstract `EntityList<T>` and kept in `Entities/Collections`. `PlayfieldEntities` holds one of each.
 - **A scan of one list is a method of that list.** Code that walks a list to count, find, test or change its members moves into the
   list type: `GruntList.HasAnyStepped()`, `GruntList.SpeedUpAlive(floor)`, `ElectrodeList.IsClearOf(box)`,
   `SpheroidList.CountForNextLife(enforcersLeft, startedWith)`, `StripEffectList.HasRoomFor(engine)`. A question every list can answer
-  goes in `EntityList<T>`: `CountAlive()`, `CountOnField()`, `AreAllDead()`. Code outside asks the list; it never loops over it to work
+  goes in `EntityList<T>`: `CountAlive()`, `CountOnPlayfield()`, `AreAllDead()`. Code outside asks the list; it never loops over it to work
   the answer out itself (`grunts.Count(grunt => !grunt.IsDead())` is the smell).
 - **A method or property that returns several players returns a `PlayerList`**, never `IEnumerable<Player>`, `IReadOnlyList<Player>`,
-  `List<Player>` or `Player[]` (`PlayField.Players`, `GetLivingPlayers()`, `PlayerList.GetPlayersThatCanBeHurt()`). Build one
+  `List<Player>` or `Player[]` (`PlayField.Players`, `GetAlivePlayers()`, `PlayerList.GetPlayersThatCanBeHurt()`). Build one
   with a collection expression: `return [.. players.Where(IsAlive)];`. The same holds for any other kind that has its own list type.
 - **A parameter that only reads a collection of players takes `IEnumerable<Player>`** (Postel's law: be liberal in what you accept,
   strict in what you return). Take `PlayerList` only when the method needs something a `PlayerList` has and an `IEnumerable<Player>`
@@ -514,7 +514,7 @@ name; the method name only needs to supply it where the class name does not (`Pl
 `AttractPageMachine.ClearTextCells`).
 - **A collection class is exempt**, because the class name already says what it holds: `EntityList.UpdateAll()`,
   `FamilyList.AnyAvailable()`, `LaserSlots.GetActiveLasers()`, `HighScoreTable.CountInitials()`. A class that is only
-  a bundle of collections (`FieldEntities`) counts as one.
+  a bundle of collections (`PlayfieldEntities`) counts as one.
 - **A method that loops over its own private numbers, such as a sample buffer or a pixel array, is not covered.** The
   rule is for collections of domain things: entities, family members, players, robots, results.
 - **The name uses the glossary's word for the thing** (NAM-9): a family member is a family member, never a human
@@ -1194,7 +1194,7 @@ grep -rnwE --include=*.cs 'settings' src | grep -v '///'
 
 # A shortened name for an object (NAM-26): each should print nothing. The list is the usual offenders; the rule is the
 # test, so also read the parameter list of every method you add.
-grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|FieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTest test)\b' src tests tools
+grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|PlayfieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTest test)\b' src tests tools
 # ...and a parameter called field, which is a keyword inside a property accessor since C# 14
 grep -rnE --include=*.cs '\b[A-Z]\w*(<[^>]+>)? field\b[,)]' src tests tools | grep -v '///'
 
