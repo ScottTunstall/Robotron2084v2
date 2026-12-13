@@ -392,7 +392,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <remarks>Which kinds are deadly comes from <see cref="RobotKindRow.KillsPlayerOnContact" />.</remarks>
     internal PlayerTouchedDeadThingResult? GetDeadlyTouch(PlayfieldEntities playfieldEntities)
     {
-        foreach (var robot in RobotKinds.GetKindsThatKillPlayerOnContact())
+        foreach (var robot in RobotKinds.KindsThatKillPlayerOnContact)
             if (playfieldEntities.GetFirstAliveTouching(robot.Kind, this, _contactTest) is { } deadEntity)
                 return new PlayerTouchedDeadThingResult(deadEntity, this);
 
@@ -411,7 +411,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// </remarks>
     internal IEnumerable<RobotTouchedInvinciblePlayerResult> GetRobotsTouchingWhileInvincible(PlayfieldEntities playfieldEntities)
     {
-        foreach (var robot in RobotKinds.GetKindsThatDieTouchingInvinciblePlayer())
+        foreach (var robot in RobotKinds.KindsThatDieTouchingInvinciblePlayer)
             foreach (var touched in playfieldEntities.GetAliveTouching(robot.Kind, this, _contactTest))
                 yield return new RobotTouchedInvinciblePlayerResult(touched, robot, this);
     }
