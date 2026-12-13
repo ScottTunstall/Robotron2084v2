@@ -45,7 +45,7 @@ public sealed class LaserSlotsTests
         LaserSlots laserSlots = new(TestEntityParams.Create(new Random(1)));
         IntVector2 spot = new(200, 200);
         var laser = laserSlots.FireAndGet(spot, Direction8.Up);
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
         playfieldEntities.Grunts.Add(grunt);
 

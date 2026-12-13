@@ -130,7 +130,7 @@ public sealed class PlayerListTests
         var protectedPlayer = CreatePlayer(new IntVector2(100, 100));
         protectedPlayer.ProtectAfterDeath();
         var unprotectedPlayer = CreatePlayer(new IntVector2(400, 100));
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var grunt = CreateGrunt(new IntVector2(100, 100));
         playfieldEntities.Grunts.Add(grunt);
         playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
@@ -150,7 +150,7 @@ public sealed class PlayerListTests
         var player = CreatePlayer(new IntVector2(100, 100));
         var protectedPlayer = CreatePlayer(new IntVector2(400, 100));
         protectedPlayer.ProtectAfterDeath();
-        var playfieldEntities = new PlayfieldEntities();
+        var playfieldEntities = new PlayfieldEntities(new NoEntityUpdateAndDraw());
         var grunt = CreateGrunt(new IntVector2(100, 100));
         playfieldEntities.Grunts.Add(grunt);
         playfieldEntities.Grunts.Add(CreateGrunt(new IntVector2(400, 100)));
