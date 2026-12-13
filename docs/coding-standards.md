@@ -165,6 +165,19 @@ followed, not necessarily immediately, by the methods it calls. Never put a meth
 - **When you add a method,** put it below every method that calls it, beside its relatives. When you add a call to an existing
   method, check that the method is still below the new caller, and move it if it is not.
 
+**STR-5c. A class that handles several kinds of entity orders that code by `_updateOrder`.** The order the entities are updated in is
+`PlayfieldEntities._updateOrder`: Electrodes first, then Grunts, and so on down that list. Where one class has code for several kinds
+(`PlayField`, `MidWaveSpawner`, a spawn strategy, a test helper), the members for each kind sit in that order.
+- **It works inside each visibility group (STR-5).** Order the public members by entity, then the internal ones, then the private ones.
+  Never move a member out of its group to sit beside another kind's.
+- **Related kinds stay together (STR-5a).** A spheroid's enforcer and the enforcer's spark are one group, a quark's tank and the tank's
+  shell are another. A group takes the place of the first kind in it, so the spheroid, enforcer and spark members sit where Spheroids
+  fall in the list.
+- **Code that is not about one kind of entity** (the wall, the players, the doorways, collisions) keeps its place by STR-5a and STR-5b.
+- **A method that handles two kinds that are apart in the list** is split into one method for each, so that each takes its place
+  (`PlayGruntMovementSound` and `PlayShellReboundSounds`, not one method for both).
+- **When `_updateOrder` changes,** the members that follow it are reordered to match.
+
 **STR-6. A registry must be the only place.** If a type claims "add a row here and nothing else"
 (`EnemyKinds`), then nothing else may list the kinds by hand. A hand-written list elsewhere is a bug waiting to
 happen, even when it is right today.
@@ -658,6 +671,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **`Human` is renamed to `FamilyMember`**, with `FamilyMemberKind`, the `…FamilyMemberResult` records and the file names. "Human" in a comment is changed only where it means the family member; where it means a person (the player, a reader), it stays. | "Human should be renamed to FamilyMember." The author chose the recommended scope: "Follow recommended and rename file names". The author gave no reason. | Refactoring ledger, 2026-10-31 |
 | **No magic numbers, including `-1` and `1` as a direction's sign.** A sign is `DirectionSigns.Left`, `Right`, `Up` or `Down`. | "I don't like code like `_escapeDirectionSignX = -1`. It uses magic numbers. I want you to create a class with constants called DirectionSigns, where Left = -1, Right = 1, Up = -1, Down = 1. Also record in coding standards not to use magic numbers." The author gave no further reason. | NUM-1 |
 | **A variable is declared as close to its first use as possible** (STR-14). | "Make it a coding rule that variables should always be declared as close to first use as possible." The author gave no reason. | STR-14 |
+| **Code for several kinds of entity in one class follows `_updateOrder`**: Electrodes first, then Grunts, and so on. | "If a class is handling multiple entities, the code handling them should be ordered by _updateOrder - that means code for Electrodes should be first, Grunts next, and so on." The author gave no reason. | STR-5c |
 | **A method that only sets a position is `MoveTo`, not `TeleportTo`.** | "I do not like the name TeleportTo if all it does it set the position. Change it to MoveTo throughout codebase". The author gave no further reason. (`FamilyMember` already used `MoveTo`.) | Refactoring ledger, 2026-10-31 |
 | **In the palette code, a change to the next colour is a "cycle", not a "step".** | "I think Cycle is the commonly used term in the system so use that if possible". The author gave no further reason. | Refactoring ledger, 2026-11-01 |
 | **The presentation page's white colour run is the "white flash", not the "chase", and the reason for the name is written in the code.** | "Call it white flash. Make sure its documented why its named so". The author gave no further reason. | Refactoring ledger, 2026-11-01 |
