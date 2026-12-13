@@ -2,6 +2,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Events;
+using Robotron2084.Level.Collisions;
 using Xunit;
 
 namespace Robotron2084.Tests.Entities.Collections;
@@ -61,21 +62,25 @@ public sealed class EntityListTests
     }
 
     [Fact]
-    public void FindFirstAlive_ThroughTheInterface_GivesTheSameEntity()
+    public void GetFirstAliveTouching_GivesTheLivingEntityThatTouches_AndNullWhenItIsDying()
     {
         var electrodes = CreateTwoElectrodes();
-        IEntityList entityList = electrodes;
+        var toucher = CreateElectrodeAt(electrodes[1].Position);
+        IEntityList<IEntity> entityList = electrodes;
 
-        electrodes[0].Kill();
+        Assert.Same(electrodes[1], electrodes.GetFirstAliveTouching(toucher, new BoxContactTest()));
+        Assert.Same(electrodes[1], entityList.GetFirstAliveTouching(toucher, new BoxContactTest()));
 
-        Assert.Same(electrodes[1], entityList.FindFirstAlive(_ => true));
+        electrodes[1].Kill();
+
+        Assert.Null(electrodes.GetFirstAliveTouching(toucher, new BoxContactTest()));
     }
 
     [Fact]
     public void FindNearestAlive_MeasuresSidewaysPlusUpAndDown_AndSkipsTheDying()
     {
         var electrodes = CreateTwoElectrodes();
-        IEntityList entityList = electrodes;
+        IEntityList<IEntity> entityList = electrodes;
 
         Assert.Same(electrodes[0], electrodes.FindNearestAlive(new IntVector2(20, 10)));
         Assert.Same(electrodes[1], electrodes.FindNearestAlive(new IntVector2(45, 30)));
@@ -114,12 +119,24 @@ public sealed class EntityListTests
     public void GetAlive_WithATest_ListsOnlyTheLivingThatMatch()
     {
         var electrodes = CreateThreeElectrodes();
-        IEntityList entityList = electrodes;
 
         electrodes[0].Kill();
 
-        Assert.Equal([electrodes[1]], entityList.GetAlive(entity => entity.Position.X < 90));
-        Assert.Empty(entityList.GetAlive(entity => entity.Position.X == 10));
+        Assert.Equal([electrodes[1]], electrodes.GetAlive(electrode => electrode.Position.X < 90));
+        Assert.Empty(electrodes.GetAlive(electrode => electrode.Position.X == 10));
+    }
+
+    [Fact]
+    public void GetAliveTouching_ListsOnlyTheLivingThatTouch()
+    {
+        var electrodes = CreateThreeElectrodes();
+        IEntityList<IEntity> entityList = electrodes;
+
+        Assert.Equal([electrodes[1]], entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTest()));
+
+        electrodes[1].Kill();
+
+        Assert.Empty(entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTest()));
     }
 
     [Fact]
@@ -131,6 +148,11 @@ public sealed class EntityListTests
 
         Assert.Equal([electrodes[2], electrodes[1], electrodes[0]], electrodes.GetEntitiesLastFirst());
         Assert.Equal(inListOrder, electrodes);
+    }
+
+    private static Electrode CreateElectrodeAt(IntVector2 position)
+    {
+        return new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, position);
     }
 
     private static ElectrodeList CreateThreeElectrodes()
