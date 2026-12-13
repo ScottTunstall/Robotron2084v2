@@ -166,7 +166,7 @@ followed, not necessarily immediately, by the methods it calls. Never put a meth
   method, check that the method is still below the new caller, and move it if it is not.
 
 **STR-6. A registry must be the only place.** If a type claims "add a row here and nothing else"
-(`RobotKinds`), then nothing else may list the kinds by hand. A hand-written list elsewhere is a bug waiting to
+(`EnemyKinds`), then nothing else may list the kinds by hand. A hand-written list elsewhere is a bug waiting to
 happen, even when it is right today.
 
 **STR-7. One level of abstraction per method (SLAP).** Every statement in a method's body should read at the
@@ -298,7 +298,7 @@ as a required constructor parameter (STR-15), inside the `EntityParams` that eve
 random source, contact test), or on its own when the entity has no random numbers (`Electrode`), and raises a `GameEvent` from its own state changes
 (`Kill`, `Rescue`, a knock-back), only when the change really happens. It never decides what the game does about the event
 (sound, speech, score): listeners do that. A new kind of entity adds a `GameEventKind` for what is worth announcing
-about it, or uses `RobotKilled` with its `RobotKind`. The entity's xmldoc says which kinds it announces, and nothing about who listens.
+about it, or uses `EnemyKilled` with its `EnemyKind`. The entity's xmldoc says which kinds it announces, and nothing about who listens.
 The purely visual effects (explosions, score bursts, skulls, markers, ghosts) are not game entities and do not take one.
 
 **STR-17. Extension methods live in an `Extensions` folder.** A static class whose methods use `this` on their first parameter goes in an
@@ -334,11 +334,11 @@ method or constructor builds the same list each time it runs (a fixed set of val
 changes, `Enum.GetValues<T>()`), the list moves into a `readonly` field, `static` when it does not depend on the instance, and
 the method uses the field. Building it again makes new garbage on every call for an answer that never changes.
 - **Readonly is not immutable.** `readonly` only stops the field being pointed at another list; the list itself can still be
-  changed. A list nothing should change is held as an `ImmutableArray<T>` (`RobotKinds.KindsThatKillPlayerOnContact`,
+  changed. A list nothing should change is held as an `ImmutableArray<T>` (`EnemyKinds.KindsThatKillPlayerOnContact`,
   `PlayfieldEntities.UpdateOrder`). A `T[]` handed out as `IReadOnlyList<T>` is not enough: the caller can cast it back to the
   array and change it. A `foreach` over an `ImmutableArray<T>` makes nothing, as over an array.
-- **Once it is stored, it is a property** (NAM-10): `RobotKinds.GetKindsChasedByDemoPlayer()` became
-  `RobotKinds.KindsChasedByDemoPlayer`.
+- **Once it is stored, it is a property** (NAM-10): `EnemyKinds.GetKindsChasedByDemoPlayer()` became
+  `EnemyKinds.KindsChasedByDemoPlayer`.
 - **Not covered:** a list that depends on the arguments or on state that changes (`PlayerList.GetAlivePlayers()`), and a list
   made once as a step in building something bigger.
 
@@ -474,7 +474,7 @@ beat, that value is a **wait** (`beatWaitArcadeFrames`), and the interval is the
 **NAM-17. A class is named for what it holds.** A class that holds rules is `...Rules`, and one rule is
 `...Rule`, never "phases", "passes" or "steps". In the
 same way a list of strategies is `...Strategies`, a table of values is `...Tables`, a set of tuning numbers is
-`...Tuning`, and a registry of rows is named for the rows (`RobotKinds`). When a class is renamed because its
+`...Tuning`, and a registry of rows is named for the rows (`EnemyKinds`). When a class is renamed because its
 contents are not what its name says, rename its interface, its members, its test classes and its file too (NAM-8).
 
 **NAM-18. A method name says what the method does, and does not repeat the class name.** The class already says
@@ -663,6 +663,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **The presentation page's white colour run is the "white flash", not the "chase", and the reason for the name is written in the code.** | "Call it white flash. Make sure its documented why its named so". The author gave no further reason. | Refactoring ledger, 2026-11-01 |
 | **Source references lead with the original `.ASM` file and routine label; the disassembly address or label comes second. Never a URL or a bare address.** | "the rules are that you add a xmldoc referencing the FILE NAME and FUNCTION NAME in the original source code", and "any comments should primarily reference the original asm code's label, and the equivalent memory address or label in my disassembly. This isn't usable ... because its not referencing the original source code". | CMT-11 |
 | **xmldocs are plain English in proper XML, with no markdown tables, backticks or asterisks.** | "I do not like the xmldocs here. They look gibberish." The author gave no further reason. | CMT-10, CMT-11 |
+| **`RobotKind` is `EnemyKind`** (with `EnemyKinds` and `EnemyKindRow`): "enemy" is everything a laser can hit or the player can run into, apart from the family. **The ones that must be killed to clear the wave are the "enemies who must die"** (`AreEnemiesWhoMustDieGone`, `CountAliveEnemiesWhoMustDie`). | "I think RobotKind should be EnemyKind, as Electrodes aren't robots." On the set that clears the wave, which "enemies" had meant until then: "call them Enemies Who Must Die". | Glossary |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -685,10 +686,10 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
 |---|---|---|
 | A parameter object: values grouped to be passed to a constructor or method (STR-15) | `Params` | `EntityParams`, `GorfDropParams`, `TankShellAimParams`, `QuarkWaveParams`, `WaveParams`, `WaveSpawnParams`, `GameStateParams`, `FilteredNoiseParams` |
 | What a check or an operation found or did | `Result` | `LaserHitResult`, `HulkKilledFamilyMemberResult`, `SubmitResult` |
-| One row of a fixed table of data (the arcade's or the port's) | `Row` | `WaveTableRow`, `BozoModeRow`, `RobotKindRow`, `SoundTableRow`, `SquareWaveSoundRow`, `WaveTableSoundRow` |
+| One row of a fixed table of data (the arcade's or the port's) | `Row` | `WaveTableRow`, `BozoModeRow`, `EnemyKindRow`, `SoundTableRow`, `SquareWaveSoundRow`, `WaveTableSoundRow` |
 | One item in a list, a queue or a page that changes as the game runs | `Entry` | `HighScoreEntry`, `SpeechChannelEntry`, `SoundTestEntry`, `SpriteTestEntry` |
 | An enum of the steps something goes through, in order | `Phase` | `PlayerDeathPhase`, `HighScorePrintPhase`, `InitialsEntryPhase` |
-| An enum of the sorts of a thing | `Kind` | `RobotKind`, `FamilyMemberKind`, `GameEventKind`, `InputBindingKind` |
+| An enum of the sorts of a thing | `Kind` | `EnemyKind`, `FamilyMemberKind`, `GameEventKind`, `InputBindingKind` |
 | An enum of where something is in its life, which can go back as well as forward | `State` | `EntityLifeState` |
 
 - **A class with behaviour is not a model and is not named like one.** The logic behind a screen is named for what it does: a menu
