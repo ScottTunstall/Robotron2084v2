@@ -9,7 +9,7 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Level;
 
 /// <summary>
-///     What happens on the field when the last life of a one-player EXTENDED game is lost (port only), from the moment
+///     What happens on the field when the last life of an EXTENDED game played one player at a time is lost (port only), from the moment
 ///     the player is hit until the screen is clear for GAME OVER. Each step is in <see cref="LastLifeLostPhase" />.
 /// </summary>
 /// <remarks>

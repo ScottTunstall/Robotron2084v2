@@ -8,7 +8,7 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Entities;
 
 /// <summary>
-///     The stretcher that comes for a dead player when the last life of a one-player EXTENDED game is lost (port only):
+///     The stretcher that comes for a dead player when the last life of an EXTENDED game played one player at a time is lost (port only):
 ///     two players, in the other player's colours, carry it on from the left, empty, pick the dead player up and carry
 ///     them off to the right.
 /// </summary>

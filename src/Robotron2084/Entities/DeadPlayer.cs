@@ -8,8 +8,8 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Entities;
 
 /// <summary>
-///     A player lying dead where they fell, with three flies going round over their head, when the last life of a
-///     one-player EXTENDED game is lost (port only). The stretcher picks them up (<see cref="Stretcher" />).
+///     A player lying dead where they fell, with three flies going round over their head, when the last life of an
+///     EXTENDED game played one player at a time is lost (port only). The stretcher picks them up (<see cref="Stretcher" />).
 /// </summary>
 public sealed class DeadPlayer
 {

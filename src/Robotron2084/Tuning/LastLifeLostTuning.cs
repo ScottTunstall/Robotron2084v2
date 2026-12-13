@@ -1,7 +1,7 @@
 namespace Robotron2084.Tuning;
 
 /// <summary>
-///     What happens when the last life of a one-player EXTENDED game is lost: how long the dead player lies there before
+///     What happens when the last life of an EXTENDED game played one player at a time is lost: how long the dead player lies there before
 ///     the field clears, and how fast the robots and the family run off the screen. Port only, so none of this comes from
 ///     the arcade.
 /// </summary>

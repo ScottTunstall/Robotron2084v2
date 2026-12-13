@@ -5,8 +5,8 @@ using Robotron2084.Core.Models;
 namespace Robotron2084.Level;
 
 /// <summary>
-///     Picks which way a robot or a family member looks to see the dead player when the last life of a one-player EXTENDED
-///     game is lost (port only): the nearest of the eight ways to the line from it to the body.
+///     Picks which way a robot or a family member looks to see the dead player when the last life of an EXTENDED game
+///     played one player at a time is lost (port only): the nearest of the eight ways to the line from it to the body.
 /// </summary>
 public static class LookWay
 {

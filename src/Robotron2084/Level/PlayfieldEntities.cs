@@ -27,7 +27,7 @@ public sealed class PlayfieldEntities
     private readonly ImmutableArray<IEntityList<IEntity>> _listsOfEnemiesWhoMustDie;
 
     /// <summary>
-    ///     The lists of the robots and the family, who run off the screen when the last life of a one-player EXTENDED game
+    ///     The lists of the robots and the family, who run off the screen when the last life of an EXTENDED game played one player at a time
     ///     is lost (<see cref="GetAliveRunners" />).
     /// </summary>
     private readonly ImmutableArray<IEntityList<IRunsOff>> _listsOfRunners;

@@ -5,7 +5,7 @@ using Robotron2084.Core.Models;
 namespace Robotron2084.Level;
 
 /// <summary>
-///     Picks which way a robot or a family member runs off the screen when the last life of a one-player EXTENDED game is
+///     Picks which way a robot or a family member runs off the screen when the last life of an EXTENDED game played one player at a time is
 ///     lost (port only).
 /// </summary>
 /// <remarks>

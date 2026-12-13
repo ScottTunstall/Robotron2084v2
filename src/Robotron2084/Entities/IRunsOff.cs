@@ -3,8 +3,8 @@ using Robotron2084.Core.Models;
 namespace Robotron2084.Entities;
 
 /// <summary>
-///     A robot or a family member that can be told to run off the screen, as everything does when the last life of a
-///     one-player EXTENDED game is lost (port only).
+///     A robot or a family member that can be told to run off the screen, as everything does when the last life of an
+///     EXTENDED game played one player at a time is lost (port only).
 /// </summary>
 public interface IRunsOff : IEntity
 {

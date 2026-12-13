@@ -218,7 +218,7 @@ public sealed class PlayingState : IGameState
 
         if (IsLastLifeJustLostWithAStretcher())
         {
-            gameStateManager.TransitionTo(new LastLifeLostState(CreateGameOverParams(), _gameSession, _playField));
+            gameStateManager.TransitionTo(new LastLifeLostState(_textureSet, _gameSession, _playField, EndLastLifeLost));
             return;
         }
 
@@ -245,6 +245,9 @@ public sealed class PlayingState : IGameState
     {
         return _playerOutTicks.TryGetValue(playerNumber, out var outTick) && ArcadeHud.IsGameOverShownInScore(_ticks - outTick);
     }
+
+    /// <summary>The number of the player shown as "PLAYER n GAME OVER" just now, or null when it is not shown (test hook).</summary>
+    internal int? ShowingPlayerOutNumber => _playerOutMessageTicks > 0 ? _playerOutNumber : null;
 
     /// <summary>The field being played (test hook).</summary>
     internal PlayField GetPlayField()
@@ -478,18 +481,30 @@ public sealed class PlayingState : IGameState
     }
 
     /// <summary>
-    ///     Says whether the last life of a one-player EXTENDED game has just been lost, so a stretcher comes for the player
-    ///     (port only, <see cref="LastLifeLostState" />). It is the tick the player is hit. A player a brain has taken is not
-    ///     carried off: they become a prog.
+    ///     Says whether a player of an EXTENDED game, one player or two taken in turns, has just lost their last life, so a
+    ///     stretcher comes for them (port only, <see cref="LastLifeLostState" />). It is the tick the player is hit. A
+    ///     player a brain has taken is not carried off: they become a prog.
     /// </summary>
     private bool IsLastLifeJustLostWithAStretcher()
     {
         var player = _playField.Player;
-        return _gameSession.GameMode == GameMode.OnePlayer
+        return !IsSimultaneous()
                && _gameSettings.GameStyle == GameStyle.Extended
                && player.IsDying()
                && !player.IsBeingReprogrammed
-               && !_gameSession.AnyPlayerSlotHasLives();
+               && !_gameSession.GetCurrent().HasLives();
+    }
+
+    /// <summary>
+    ///     The stretcher has carried off a player who lost their last life (<see cref="LastLifeLostState" />). Play comes
+    ///     back here and the game goes on as after any player's last life: it is over if no one has a life left, and
+    ///     otherwise the other player takes their turn.
+    /// </summary>
+    /// <param name="gameStateManager">Moves the game on.</param>
+    private void EndLastLifeLost(GameStateManager gameStateManager)
+    {
+        gameStateManager.TransitionTo(this);
+        HandlePlayerDeath(gameStateManager);
     }
 
     /// <summary>Says whether both players are on the field at once: a two-player simultaneous game.</summary>

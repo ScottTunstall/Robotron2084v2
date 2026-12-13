@@ -368,7 +368,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     }
 
     /// <summary>
-    ///     Starts the end of a one-player EXTENDED game whose last life has just been lost (port only). The player is taken
+    ///     Starts the end of an EXTENDED game played one player at a time whose last life has just been lost (port only). The player is taken
     ///     off the field, with no death animation, and every laser, enemy shot, skull and rescue bonus marker goes. Whoever
     ///     runs the end draws the dead player in the player's place.
     /// </summary>
