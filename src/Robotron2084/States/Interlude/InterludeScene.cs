@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -13,6 +14,10 @@ internal sealed class InterludeScene
 {
     private const int BrainCount = 3;
     private const int EntryStepPixels = 1;
+
+    /// <summary>The family members who flee, in the order they are made.</summary>
+    private static readonly ImmutableArray<FamilyMemberKind> FleeingFamilyMemberKinds =
+        [FamilyMemberKind.Mikey, FamilyMemberKind.Mommy, FamilyMemberKind.Daddy];
 
     private readonly InterludeSprite[] _brains;
     private readonly InterludeSprite[] _family;
@@ -30,7 +35,7 @@ internal sealed class InterludeScene
         Func<int, int, IInterludePacer> createPacer)
     {
         _spriteFactory = spriteFactory;
-        _family = new[] { FamilyMemberKind.Mikey, FamilyMemberKind.Mommy, FamilyMemberKind.Daddy }
+        _family = FleeingFamilyMemberKinds
             .Select(spriteFactory.CreateFamilyMember)
             .ToArray();
         _brains = Enumerable.Range(0, BrainCount)

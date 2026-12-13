@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
@@ -38,6 +39,9 @@ public static class SpriteTestEntries
     ///     one second. The game has no such wait; it is there so that the change can be seen again and again.
     /// </summary>
     private const int EndHoldArcadeFrames = ArcadeClock.ArcadeFramesPerSecond;
+
+    /// <summary>The eight ways a steerable sprite can be walked.</summary>
+    private static readonly ImmutableArray<Direction8> AllDirections = [.. Enum.GetValues<Direction8>()];
 
     /// <summary>Makes the list, in the order the page shows it.</summary>
     /// <param name="textureSet">The textures the sprites are drawn from.</param>
@@ -251,7 +255,7 @@ public static class SpriteTestEntries
     {
         Dictionary<TWalk, SpriteTestCycle> cyclesByWalk = [];
         Dictionary<Direction8, SpriteTestCycle> cyclesByDirection = [];
-        foreach (var direction in Enum.GetValues<Direction8>())
+        foreach (var direction in AllDirections)
         {
             var walk = getWalk(direction);
             if (!cyclesByWalk.TryGetValue(walk, out var cycle))
