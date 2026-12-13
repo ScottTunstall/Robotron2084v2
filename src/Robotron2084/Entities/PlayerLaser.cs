@@ -158,7 +158,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <returns>The hit, or null when the laser touches no living robot of that kind.</returns>
     internal LaserHitResult? GetHit(RobotKindRow robot, PlayfieldEntities playfieldEntities)
     {
-        if (playfieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is not { } targetEntity)
+        if (playfieldEntities.GetFirstAliveTouching(robot.Kind, this, _contactTest) is not { } targetEntity)
             return null;
 
         return new LaserHitResult(this, targetEntity, robot);

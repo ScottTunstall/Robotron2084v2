@@ -469,7 +469,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot
     /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
     internal HulkHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
             return null;
 
         return new HulkHitElectrodeResult(this, electrode);

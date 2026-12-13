@@ -272,7 +272,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot
         if (!this.IsAlive())
             return null;
 
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
             return null;
 
         return new GruntHitElectrodeResult(this, electrode);

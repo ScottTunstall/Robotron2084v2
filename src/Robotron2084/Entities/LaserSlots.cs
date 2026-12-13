@@ -71,7 +71,11 @@ public sealed class LaserSlots
     /// <summary>The lasers that are in flight now. There are never more than <see cref="Capacity" />.</summary>
     public IEnumerable<PlayerLaser> GetActiveLasers()
     {
-        return _slots.OfType<PlayerLaser>().Where(laser => laser.IsAlive());
+        // A loop over the slots, not OfType and Where: those make two iterators and a boxed enumerator for the array on
+        // every call.
+        foreach (var laser in _slots)
+            if (laser is not null && laser.IsAlive())
+                yield return laser;
     }
 
     /// <summary>Says whether a slot is free, so that <see cref="Fire" /> can put a laser into it.</summary>
@@ -102,8 +106,9 @@ public sealed class LaserSlots
     /// <returns>One hit for each laser that touches a held player, found one at a time.</returns>
     internal IEnumerable<LaserHitHeldPlayerResult> GetHeldPlayerHits(PlayerList players)
     {
-        foreach (var laser in GetActiveLasers())
-            if (laser.GetHeldPlayerHit(players) is { } hit)
+        // The slots directly, not GetActiveLasers: that would make a second iterator on every call.
+        foreach (var laser in _slots)
+            if (laser is not null && laser.IsAlive() && laser.GetHeldPlayerHit(players) is { } hit)
                 yield return hit;
     }
 
@@ -116,8 +121,11 @@ public sealed class LaserSlots
     /// </returns>
     internal IEnumerable<LaserHitResult> GetHits(RobotKindRow robot, PlayfieldEntities playfieldEntities)
     {
-        foreach (var laser in GetActiveLasers())
-            if (laser.GetHit(robot, playfieldEntities) is { } hit)
+        // The slots directly, not GetActiveLasers: this is asked once for each kind of robot on every tick, and going
+        // through GetActiveLasers would make a second iterator each time. A laser is checked for life as it is reached,
+        // so one spent on an earlier hit is skipped.
+        foreach (var laser in _slots)
+            if (laser is not null && laser.IsAlive() && laser.GetHit(robot, playfieldEntities) is { } hit)
                 yield return hit;
     }
 }

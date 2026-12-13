@@ -377,7 +377,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <returns>The meeting, or null when the player touches none.</returns>
     internal PlayerHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.FindFirstAlive(electrode => _contactTest.Touches(this, electrode)) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
             return null;
 
         return new PlayerHitElectrodeResult(electrode, this);
@@ -393,7 +393,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     internal PlayerTouchedDeadThingResult? GetDeadlyTouch(PlayfieldEntities playfieldEntities)
     {
         foreach (var robot in RobotKinds.GetKindsThatKillPlayerOnContact())
-            if (playfieldEntities.FindFirstAlive(robot.Kind, entity => _contactTest.Touches(this, entity)) is { } deadEntity)
+            if (playfieldEntities.GetFirstAliveTouching(robot.Kind, this, _contactTest) is { } deadEntity)
                 return new PlayerTouchedDeadThingResult(deadEntity, this);
 
         return null;
@@ -412,7 +412,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     internal IEnumerable<RobotTouchedInvinciblePlayerResult> GetRobotsTouchingWhileInvincible(PlayfieldEntities playfieldEntities)
     {
         foreach (var robot in RobotKinds.GetKindsThatDieTouchingInvinciblePlayer())
-            foreach (var touched in playfieldEntities.GetAlive(robot.Kind, entity => _contactTest.Touches(this, entity)))
+            foreach (var touched in playfieldEntities.GetAliveTouching(robot.Kind, this, _contactTest))
                 yield return new RobotTouchedInvinciblePlayerResult(touched, robot, this);
     }
 

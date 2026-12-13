@@ -373,11 +373,14 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         if (!IsGraspable())
             return null;
 
-        PlayerList touchingPlayers = [.. players.GetAlive(player => _contactTest.Touches(player, this))];
+        // Nothing is made unless a player touches: this is asked of every family member on every tick, and nearly every
+        // time the answer is nobody.
+        var touchingPlayers = players.GetAliveTouching(this, _contactTest);
         if (touchingPlayers.Count == 0)
             return null;
 
-        return new PlayerRescuedFamilyMemberResult(this, PickRescuer(touchingPlayers.GetNearestPlayers(Position)));
+        PlayerList touchingPlayerList = [.. touchingPlayers];
+        return new PlayerRescuedFamilyMemberResult(this, PickRescuer(touchingPlayerList.GetNearestPlayers(Position)));
     }
 
     /// <summary>Starts the reprogramming. The family member stops walking and starts flashing.</summary>
