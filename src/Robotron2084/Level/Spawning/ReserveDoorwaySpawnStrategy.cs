@@ -40,20 +40,20 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     /// <summary>The kinds that can come through a door, with how many the wave holds back, their size and how each is made.</summary>
     private static readonly IReadOnlyList<DoorwayEntry> Entries =
     [
-        new(RobotKind.Grunt, static parameters => parameters.GruntReserveCount, CollisionSizes.GruntCollisionSize,
+        new(EnemyKind.Grunt, static parameters => parameters.GruntReserveCount, CollisionSizes.GruntCollisionSize,
             static (playField, position) =>
                 playField.PlayfieldEntities.Grunts.Add(new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay))),
-        new(RobotKind.Spheroid, static parameters => parameters.SpheroidReserveCount, CollisionSizes.SpheroidCollisionSize,
+        new(EnemyKind.Spheroid, static parameters => parameters.SpheroidReserveCount, CollisionSizes.SpheroidCollisionSize,
             static (playField, position) => playField.PlayfieldEntities.Spheroids.Add(new Spheroid(playField.EntityParams, position,
                 playField.WaveParams.MaxDropsX2, playField.WaveParams.SpheroidDropDelay))),
-        new(RobotKind.Quark, static parameters => parameters.QuarkReserveCount, CollisionSizes.QuarkCollisionSize,
+        new(EnemyKind.Quark, static parameters => parameters.QuarkReserveCount, CollisionSizes.QuarkCollisionSize,
             static (playField, position) => playField.PlayfieldEntities.Quarks.Add(new Quark(playField.EntityParams, position,
                 new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay,
                     playField.WaveParams.QuarkMaxSpeed)))),
-        new(RobotKind.Tank, static parameters => parameters.TankReserveCount, CollisionSizes.TankCollisionSize,
+        new(EnemyKind.Tank, static parameters => parameters.TankReserveCount, CollisionSizes.TankCollisionSize,
             static (playField, position) =>
                 playField.PlayfieldEntities.Tanks.Add(new Tank(playField.EntityParams, position, playField.WaveParams.TankFireDelay, true))),
-        new(RobotKind.BerzerkRobot, static parameters => parameters.BerzerkRobotReserveCount, CollisionSizes.BerzerkRobotCollisionSize,
+        new(EnemyKind.BerzerkRobot, static parameters => parameters.BerzerkRobotReserveCount, CollisionSizes.BerzerkRobotCollisionSize,
             static (playField, position) =>
                 playField.PlayfieldEntities.BerzerkRobots.Add(new BerzerkRobot(playField.EntityParams, position)))
     ];
@@ -94,7 +94,7 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     }
 
     /// <inheritdoc />
-    public int CountRobotsWaiting(RobotKind kind)
+    public int CountRobotsWaiting(EnemyKind kind)
     {
         return _reserve.GetCounts().GetValueOrDefault(kind) + _doorways.Sum(doorway => doorway.CountRobotsToCome(kind));
     }
@@ -116,14 +116,14 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
 
     /// <summary>Makes the counts of the robots held back: the wave's reserve count of each kind in the list.</summary>
     /// <param name="waveParams">The wave.</param>
-    private static Dictionary<RobotKind, int> CreateCounts(WaveParams waveParams)
+    private static Dictionary<EnemyKind, int> CreateCounts(WaveParams waveParams)
     {
         return Entries.ToDictionary(entry => entry.Kind, entry => entry.ReserveCount(waveParams));
     }
 
     /// <summary>Finds a kind's entry in the list.</summary>
     /// <param name="kind">The kind. It must be in the list.</param>
-    private static DoorwayEntry GetEntry(RobotKind kind)
+    private static DoorwayEntry GetEntry(EnemyKind kind)
     {
         return Entries.Single(entry => entry.Kind == kind);
     }
@@ -150,7 +150,7 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     /// <param name="kind">The robot's kind, whose size keeps it inside the wall.</param>
     /// <param name="lane">Which place across the opening, counted from 0.</param>
     /// <param name="lanes">How many robots are in the row, spread evenly across the opening.</param>
-    private IntVector2 GetPlace(WallDoor door, RobotKind kind, int lane, int lanes)
+    private IntVector2 GetPlace(WallDoor door, EnemyKind kind, int lane, int lanes)
     {
         var (arcadeWidth, arcadeHeight) = GetEntry(kind).ArcadeSize;
         var width = ScreenSize.ToPortPixelsFromArcadePixels(arcadeWidth);

@@ -21,7 +21,7 @@ public interface IDoorwaySpawnStrategy
 
     /// <summary>Counts the robots of one kind still waiting to come through a door, as <see cref="CountRobotsWaiting()" /> does.</summary>
     /// <param name="kind">The kind.</param>
-    int CountRobotsWaiting(RobotKind kind);
+    int CountRobotsWaiting(EnemyKind kind);
 
     /// <summary>Moves on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, letting through what is due.</summary>
     void Update();

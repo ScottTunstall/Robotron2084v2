@@ -7,7 +7,7 @@ using Robotron2084.Score;
 namespace Robotron2084.Level.Models;
 
 /// <summary>
-///     Everything the playfield needs to know about one kind of robot: how many a wave has, what it is worth, how it
+///     Everything the playfield needs to know about one kind of enemy: how many a wave has, what it is worth, how it
 ///     is put on the field, what a laser does to it and whether touching it kills the player.
 /// </summary>
 /// <remarks>
@@ -48,8 +48,8 @@ namespace Robotron2084.Level.Models;
 ///     True when one of them dies, as if a laser had hit it, on touching a player who is protected after a death.
 ///     Port only: it is every kind apart from the hulk and the enemy shots.
 /// </param>
-public sealed record RobotKindRow(
-    RobotKind Kind,
+public sealed record EnemyKindRow(
+    EnemyKind Kind,
     Func<WaveParams, int>? WaveCount,
     int Score,
     Action<PlayField, IEntity, Direction8> LaserHit,

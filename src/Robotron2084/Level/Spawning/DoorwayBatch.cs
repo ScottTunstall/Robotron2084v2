@@ -6,9 +6,9 @@ namespace Robotron2084.Level.Spawning;
 /// <param name="door">The door.</param>
 /// <param name="robots">The robots that come through it, by kind, in the order they come.</param>
 /// <param name="ticksBetweenRows">The ticks between one row and the next, and before the first.</param>
-internal sealed class DoorwayBatch(WallDoor door, IReadOnlyList<RobotKind> robots, int ticksBetweenRows)
+internal sealed class DoorwayBatch(WallDoor door, IReadOnlyList<EnemyKind> robots, int ticksBetweenRows)
 {
-    private readonly Queue<RobotKind> _robots = new(robots);
+    private readonly Queue<EnemyKind> _robots = new(robots);
     private readonly int _ticksBetweenRows = ticksBetweenRows;
     private int _ticksUntilNextRow = ticksBetweenRows;
 
@@ -23,7 +23,7 @@ internal sealed class DoorwayBatch(WallDoor door, IReadOnlyList<RobotKind> robot
 
     /// <summary>Counts the robots of one kind still to come through the door.</summary>
     /// <param name="kind">The kind.</param>
-    public int CountRobotsToCome(RobotKind kind)
+    public int CountRobotsToCome(EnemyKind kind)
     {
         return _robots.Count(robot => robot == kind);
     }
@@ -47,7 +47,7 @@ internal sealed class DoorwayBatch(WallDoor door, IReadOnlyList<RobotKind> robot
 
     /// <summary>Gets the robots in the next row, by kind: the next ones to come.</summary>
     /// <param name="mostInRow">The most robots in a row.</param>
-    public IReadOnlyList<RobotKind> GetNextRow(int mostInRow)
+    public IReadOnlyList<EnemyKind> GetNextRow(int mostInRow)
     {
         return [.. _robots.Take(mostInRow)];
     }

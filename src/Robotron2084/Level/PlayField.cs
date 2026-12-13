@@ -168,8 +168,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, PlayfieldEntities, new SpawnPlacement(random, innerBounds), random,
             playerStart, waveStart.FamilySlotsLeftOver ?? []);
-        foreach (var robot in RobotKinds.All)
-            robot.Spawn?.Spawn(waveSpawnParams);
+        foreach (var enemyKindRow in EnemyKinds.All)
+            enemyKindRow.Spawn?.Spawn(waveSpawnParams);
 
         // The family is put on last, after every robot (ROM HUMSTV).
         new FamilyWaveSpawner().Spawn(waveSpawnParams);
@@ -477,14 +477,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     }
 
     /// <summary>
-    ///     Says whether the wave is won: every enemy that can be killed is gone. Hulks and electrodes do not count. A wave
+    ///     Says whether the wave is won: every enemy who must die is gone (<see cref="PlayfieldEntities.AreEnemiesWhoMustDieGone" />). A wave
     ///     with doors in its walls is not won until every robot it held back has come in and every door has shut (notes §157).
     /// </summary>
     public bool IsWaveCleared()
     {
         var isNoGorfToReturn = _gorfReturns.Count == 0;
         var areDoorsDone = _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.Count == 0;
-        return PlayfieldEntities.AreEnemiesGone() && isNoGorfToReturn && areDoorsDone;
+        return PlayfieldEntities.AreEnemiesWhoMustDieGone() && isNoGorfToReturn && areDoorsDone;
     }
 
     /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the field.</summary>
@@ -522,11 +522,11 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
             SpheroidCount = PlayfieldEntities.Spheroids.CountForNextLife(PlayfieldEntities.Enforcers.CountAlive(), WaveParams.SpheroidCount),
             QuarkCount = PlayfieldEntities.Quarks.CountAlive(),
             TankCount = PlayfieldEntities.Tanks.CountAlive(),
-            GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Grunt),
-            SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Spheroid),
-            QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Quark),
-            TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.Tank),
-            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(RobotKind.BerzerkRobot),
+            GruntReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Grunt),
+            SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Spheroid),
+            QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Quark),
+            TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Tank),
+            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.BerzerkRobot),
             GruntMoveDelay = Math.Max(gruntMoveInterval, WaveParams.GruntSpeedFloor)
         };
     }
@@ -1154,7 +1154,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     /// </remarks>
     private IEnumerable<IEntity> GetRobotsInAppearOrder()
     {
-        return RobotKinds.KindsOnRobotListInAppearOrder.SelectMany(kind => PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
+        return EnemyKinds.KindsOnRobotListInAppearOrder.SelectMany(kind => PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
     }
 
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the field when its time is up.</summary>
@@ -1175,7 +1175,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     /// </summary>
     private void ReleaseHeldBackRobotsWhenDue()
     {
-        if (!_doorwayReleaseSchedule.IsReleaseDue(PlayfieldEntities.CountEnemiesAlive(), _doorwaySpawnStrategy.CountRobotsWaiting(), _wallDoors.Doors.Count))
+        if (!_doorwayReleaseSchedule.IsReleaseDue(PlayfieldEntities.CountAliveEnemiesWhoMustDie(), _doorwaySpawnStrategy.CountRobotsWaiting(), _wallDoors.Doors.Count))
             return;
 
         var sides = _doorwayReleaseSchedule.GetSidesToOpen(_players);
@@ -1273,7 +1273,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
             PlayfieldEntities.BerzerkRobots.GetElectrodeHits(electrodes),
             PlayfieldEntities.Hulks.GetElectrodeHits(electrodes),
             _players.GetElectrodeHits(electrodes),
-            _players.GetRobotsTouchingInvinciblePlayers(PlayfieldEntities),
+            _players.GetEnemiesTouchingInvinciblePlayers(PlayfieldEntities),
             _players.GetDeadlyTouches(PlayfieldEntities),
             PlayfieldEntities.Brains.GetVictimsLost(),
             PlayfieldEntities.Brains.GetCatches(this),
@@ -1284,14 +1284,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         return resultsInArcadeOrder.SelectMany(results => results);
     }
 
-    /// <summary>Finds what the players' lasers hit, kind by kind in <see cref="RobotKinds.All" />'s order.</summary>
+    /// <summary>Finds what the players' lasers hit, kind by kind in <see cref="EnemyKinds.All" />'s order.</summary>
     /// <returns>The hits, found one at a time. A laser cannot hit two things in one tick.</returns>
     /// <remarks>What a hit does to a robot, the sound it makes and its score all come from the kind's own row.</remarks>
     private IEnumerable<LaserHitResult> GetLaserHits()
     {
-        foreach (var robot in RobotKinds.All)
+        foreach (var enemyKindRow in EnemyKinds.All)
             foreach (var playerState in _playerStates)
-                foreach (var hit in playerState.LaserSlots.GetHits(robot, PlayfieldEntities))
+                foreach (var hit in playerState.LaserSlots.GetHits(enemyKindRow, PlayfieldEntities))
                     yield return hit;
     }
 

@@ -8,7 +8,7 @@ using Robotron2084.Score;
 
 namespace Robotron2084.Level;
 
-/// <summary>The list of robot kinds, with a row for each. It is the one place that a kind is declared (notes §119).</summary>
+/// <summary>The list of enemy kinds, with a row for each. It is the one place that a kind is declared (notes §119).</summary>
 /// <remarks>
 ///     <para>
 ///         The order of <see cref="All" /> matters. It is the order the arcade's own collision code deals with lasers in,
@@ -16,7 +16,7 @@ namespace Robotron2084.Level;
 ///         meets, so it cannot hit two things in one tick. The electrode's row is first for that reason (notes §61).
 ///     </para>
 ///     <para>
-///         To add a kind of robot: write its class, add its animation frames, add a <see cref="RobotKind" /> value and a
+///         To add a kind of enemy: write its class, add its animation frames, add a <see cref="EnemyKind" /> value and a
 ///         row here, add a list for it and a
 ///         <c>GetList</c> case in <see cref="PlayfieldEntities" />, add that list to the field's update and draw orders, and add
 ///         it to <c>GetNearestLivingRobotPosition</c>.
@@ -27,16 +27,16 @@ namespace Robotron2084.Level;
 ///         player that the player's rules do not already cover.
 ///     </para>
 /// </remarks>
-public static class RobotKinds
+public static class EnemyKinds
 {
     // RobotListSetUpOrder below is the order the arcade sets the kinds up in at the start of a wave: the hulks, the brains,
     // the tanks and then the grunts (ROM: RRG23.ASM PLS0A, JSR HULKST / BRNST / TANKST ... RINIT; disassembly $2831 onwards).
     // The author's own BerzerkRobot is put after the grunts, since it is a grunt in all but looks.
     /// <summary>Every kind, in the order the arcade's collision code deals with them.</summary>
-    public static readonly IReadOnlyList<RobotKindRow> All =
+    public static readonly IReadOnlyList<EnemyKindRow> All =
     [
         // The electrodes come first, and a laser that reaches one is spent on it.
-        new(RobotKind.Electrode,
+        new(EnemyKind.Electrode,
             static parameters => parameters.ElectrodeCount,
             ScoreValues.Electrode,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
@@ -45,7 +45,7 @@ public static class RobotKinds
             IsChasedByDemoPlayer: false,
             DiesTouchingInvinciblePlayer: true),
 
-        new(RobotKind.Grunt,
+        new(EnemyKind.Grunt,
             static parameters => parameters.GruntCount,
             ScoreValues.Grunt,
             static (playField, targetEntity, direction) =>
@@ -62,7 +62,7 @@ public static class RobotKinds
 
         // A hulk is never killed and never scored: the laser only knocks it back (RRH11 HULKIL). Walking into a
         // protected player does not kill it either; every other kind but the shots dies.
-        new(RobotKind.Hulk,
+        new(EnemyKind.Hulk,
             static parameters => parameters.HulkCount,
             0,
             static (playField, targetEntity, direction) => targetEntity.GetAs<Hulk>().ApplyKnockback(direction),
@@ -72,7 +72,7 @@ public static class RobotKinds
             RobotListSetUpOrder: 1),
 
         // A spheroid and a quark play their OWN burst instead of the strip explosion (CIRKP/SQKIL, notes §64).
-        new(RobotKind.Spheroid,
+        new(EnemyKind.Spheroid,
             static parameters => parameters.SpheroidCount,
             ScoreValues.Spheroid,
             static (playField, targetEntity, direction) => playField.KillWithScoreBurst(targetEntity,
@@ -81,14 +81,14 @@ public static class RobotKinds
             Spawn: new SpheroidWaveSpawner(),
             DiesTouchingInvinciblePlayer: true),
 
-        new(RobotKind.Enforcer,
+        new(EnemyKind.Enforcer,
             null,
             ScoreValues.Enforcer,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
             SoundTables.EnforcerKill,
             DiesTouchingInvinciblePlayer: true),
 
-        new(RobotKind.Quark,
+        new(EnemyKind.Quark,
             static parameters => parameters.QuarkCount,
             ScoreValues.Quark,
             static (playField, targetEntity, direction) =>
@@ -98,7 +98,7 @@ public static class RobotKinds
             DiesTouchingInvinciblePlayer: true),
 
         // The wave table brings no tanks, but a death keeps the ones that were alive (notes §134).
-        new(RobotKind.Tank,
+        new(EnemyKind.Tank,
             static parameters => parameters.TankCount,
             ScoreValues.Tank,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
@@ -108,7 +108,7 @@ public static class RobotKinds
             DiesTouchingInvinciblePlayer: true),
 
         // A brain killed MID-reprogram releases its victim — the field's own family member phase does that (notes §90).
-        new(RobotKind.Brain,
+        new(EnemyKind.Brain,
             static parameters => parameters.BrainCount,
             ScoreValues.Brain,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
@@ -118,7 +118,7 @@ public static class RobotKinds
             RobotListSetUpOrder: 2,
             DiesTouchingInvinciblePlayer: true),
 
-        new(RobotKind.Prog,
+        new(EnemyKind.Prog,
             null,
             ScoreValues.Prog,
             static (playField, targetEntity, direction) =>
@@ -133,7 +133,7 @@ public static class RobotKinds
             DiesTouchingInvinciblePlayer: true),
 
         // The shots are removed at once: no explosion and no death of their own, but each has its own sound.
-        new(RobotKind.Spark,
+        new(EnemyKind.Spark,
             null,
             ScoreValues.Spark,
             static (playField, targetEntity, direction) => targetEntity.GetAs<IRemovable>().Kill(),
@@ -141,7 +141,7 @@ public static class RobotKinds
             true,
             IsChasedByDemoPlayer: false),
 
-        new(RobotKind.TankShell,
+        new(EnemyKind.TankShell,
             null,
             ScoreValues.TankShell,
             static (playField, targetEntity, direction) =>
@@ -154,7 +154,7 @@ public static class RobotKinds
             true,
             IsChasedByDemoPlayer: false),
 
-        new(RobotKind.CruiseMissile,
+        new(EnemyKind.CruiseMissile,
             null,
             ScoreValues.CruiseMissile,
             static (playField, targetEntity, direction) => targetEntity.GetAs<IRemovable>().Kill(),
@@ -162,7 +162,7 @@ public static class RobotKinds
             true),
 
         // The author's own robot (notes §138): it dies to a laser as a grunt does, without the grunts' speed-up.
-        new(RobotKind.BerzerkRobot,
+        new(EnemyKind.BerzerkRobot,
             static parameters => parameters.BerzerkRobotCount,
             ScoreValues.BerzerkRobot,
             static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
@@ -174,24 +174,24 @@ public static class RobotKinds
     ];
 
     /// <summary>The kinds a player who is protected after a death kills by touching, in the arcade's order.</summary>
-    public static ImmutableArray<RobotKindRow> KindsThatDieTouchingInvinciblePlayer { get; } =
+    public static ImmutableArray<EnemyKindRow> KindsThatDieTouchingInvinciblePlayer { get; } =
         [.. All.Where(kind => kind.DiesTouchingInvinciblePlayer)];
 
     /// <summary>The kinds that kill a player who touches them, in the arcade's order.</summary>
-    public static ImmutableArray<RobotKindRow> KindsThatKillPlayerOnContact { get; } = [.. All.Where(kind => kind.KillsPlayerOnContact)];
+    public static ImmutableArray<EnemyKindRow> KindsThatKillPlayerOnContact { get; } = [.. All.Where(kind => kind.KillsPlayerOnContact)];
 
     /// <summary>The kinds the attract demo's player chases.</summary>
-    public static ImmutableArray<RobotKindRow> KindsChasedByDemoPlayer { get; } = [.. All.Where(kind => kind.IsChasedByDemoPlayer)];
+    public static ImmutableArray<EnemyKindRow> KindsChasedByDemoPlayer { get; } = [.. All.Where(kind => kind.IsChasedByDemoPlayer)];
 
     /// <summary>
     ///     The kinds on the arcade's robot list, in the order its appear loop meets them: the kind set up last comes first.
     /// </summary>
-    public static ImmutableArray<RobotKindRow> KindsOnRobotListInAppearOrder { get; } =
+    public static ImmutableArray<EnemyKindRow> KindsOnRobotListInAppearOrder { get; } =
         [.. All.Where(kind => kind.IsOnRobotList()).OrderByDescending(kind => kind.RobotListSetUpOrder)];
 
     /// <summary>Finds the row for a kind.</summary>
     /// <param name="kind">The kind to look up.</param>
-    public static RobotKindRow GetInfo(RobotKind kind)
+    public static EnemyKindRow GetInfo(EnemyKind kind)
     {
         return All[(int)kind];
     }

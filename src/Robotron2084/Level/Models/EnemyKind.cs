@@ -1,7 +1,10 @@
 namespace Robotron2084.Level.Models;
 
-/// <summary>The kinds of robot and enemy shot that a laser can hit, or that the player can run into.</summary>
-public enum RobotKind
+/// <summary>
+///     The kinds of enemy: everything on the playfield, apart from the family, that a laser can hit or the player can run
+///     into. That is the robots, the electrodes and the enemy shots.
+/// </summary>
+public enum EnemyKind
 {
     /// <summary>A fixed obstacle that kills whatever walks into it, except a hulk.</summary>
     /// <remarks>Original source: the <c>POSTS</c> list, kept by <c>RRP8.ASM</c>.</remarks>

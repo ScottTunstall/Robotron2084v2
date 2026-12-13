@@ -8,13 +8,13 @@ namespace Robotron2084.Level;
 /// </summary>
 public sealed class RobotReserve
 {
-    private readonly Dictionary<RobotKind, int> _counts;
+    private readonly Dictionary<EnemyKind, int> _counts;
 
     /// <summary>Makes the reserve.</summary>
     /// <param name="counts">How many of each kind are held back, or null for none.</param>
-    public RobotReserve(IReadOnlyDictionary<RobotKind, int>? counts)
+    public RobotReserve(IReadOnlyDictionary<EnemyKind, int>? counts)
     {
-        _counts = (counts ?? new Dictionary<RobotKind, int>())
+        _counts = (counts ?? new Dictionary<EnemyKind, int>())
             .Where(pair => pair.Value > 0)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
     }
@@ -22,7 +22,7 @@ public sealed class RobotReserve
     /// <summary>Takes robots out of the reserve, one of each kind listed as many times as it is listed.</summary>
     /// <param name="robots">The robots, by kind.</param>
     /// <exception cref="InvalidOperationException">A kind is listed more times than the reserve holds.</exception>
-    public void Remove(IEnumerable<RobotKind> robots)
+    public void Remove(IEnumerable<EnemyKind> robots)
     {
         foreach (var kind in robots)
         {
@@ -37,9 +37,9 @@ public sealed class RobotReserve
     }
 
     /// <summary>Gets how many of each kind are still held back. Kinds with none left are left out.</summary>
-    public IReadOnlyDictionary<RobotKind, int> GetCounts()
+    public IReadOnlyDictionary<EnemyKind, int> GetCounts()
     {
-        return new Dictionary<RobotKind, int>(_counts);
+        return new Dictionary<EnemyKind, int>(_counts);
     }
 
     /// <summary>
@@ -48,10 +48,10 @@ public sealed class RobotReserve
     /// </summary>
     /// <param name="most">The most robots in the batch. There are fewer when the reserve holds fewer.</param>
     /// <param name="random">Where the random numbers come from.</param>
-    public IReadOnlyList<RobotKind> GetRandomBatch(int most, Random random)
+    public IReadOnlyList<EnemyKind> GetRandomBatch(int most, Random random)
     {
-        var left = new Dictionary<RobotKind, int>(_counts);
-        var batch = new List<RobotKind>();
+        var left = new Dictionary<EnemyKind, int>(_counts);
+        var batch = new List<EnemyKind>();
         while (batch.Count < most && left.Count > 0)
         {
             var kind = GetRandomKind(left, random);
@@ -79,7 +79,7 @@ public sealed class RobotReserve
     /// <summary>Gets a kind picked at random, each as likely as its count, going through the kinds in their own order.</summary>
     /// <param name="counts">How many of each kind there are. None is 0.</param>
     /// <param name="random">Where the random numbers come from.</param>
-    private static RobotKind GetRandomKind(Dictionary<RobotKind, int> counts, Random random)
+    private static EnemyKind GetRandomKind(Dictionary<EnemyKind, int> counts, Random random)
     {
         var roll = random.Next(counts.Values.Sum());
         foreach (var (kind, count) in counts.OrderBy(pair => pair.Key))

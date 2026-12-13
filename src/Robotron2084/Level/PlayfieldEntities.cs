@@ -22,8 +22,8 @@ public sealed class PlayfieldEntities
     private readonly ImmutableArray<IEntityList<IEntity>> _drawOrderBehindShots;
     private readonly ImmutableArray<IEntityList<IEntity>> _drawOrderInFrontOfShots;
 
-    /// <summary>The lists of the enemies that must be cleared to finish the wave (<see cref="AreEnemiesGone" />).</summary>
-    private readonly ImmutableArray<IEntityList<IEntity>> _enemyLists;
+    /// <summary>The lists of the enemies who must die to clear the wave (<see cref="AreEnemiesWhoMustDieGone" />).</summary>
+    private readonly ImmutableArray<IEntityList<IEntity>> _listsOfEnemiesWhoMustDie;
 
     private readonly IEntityUpdateAndDraw _entityUpdateAndDraw;
     private readonly ImmutableArray<IEntityList<IEntity>> _updateOrder;
@@ -50,7 +50,7 @@ public sealed class PlayfieldEntities
         [
             Sparks, TankShells, CruiseMissiles, Explosions, ScoreBursts
         ];
-        _enemyLists = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
+        _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
     }
 
     /// <summary>The BerzerkRobots.</summary>
@@ -133,8 +133,12 @@ public sealed class PlayfieldEntities
         // By index, not foreach: the lists are held as interfaces, so a foreach would box each list's enumerator on every
         // tick.
         foreach (var list in _updateOrder)
+        {
             for (var i = 0; i < list.Count; i++)
+            {
                 _entityUpdateAndDraw.UpdateEntity(list[i], gameTime);
+            }
+        }
     }
 
     /// <summary>Draws the lists that go behind the player's lasers.</summary>
@@ -158,78 +162,78 @@ public sealed class PlayfieldEntities
             list.PruneDead();
     }
 
-    /// <summary>Says whether every enemy that must be cleared to finish the wave is gone.</summary>
+    /// <summary>Says whether every enemy who must die to clear the wave is gone.</summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
-    ///             Hulks cannot be killed and electrodes are obstacles, so neither counts. Nor do progs and
-    ///             cruise missiles: the arcade only counts the grunts, spheroids, enforcers, brains, tanks and
-    ///             quarks, and clears away anything else when the wave ends. The enemy lists also hold the port-only BerzerkRobots and Gorfs. Original source: <c>RRG23.ASM</c>
-    ///             <c>WVCHEK</c>.
+    ///             Hulks cannot be killed and electrodes are obstacles, so neither counts. Nor do progs and the enemy
+    ///             shots: the arcade only counts the grunts, spheroids, enforcers, brains, tanks and quarks, and clears
+    ///             away anything else when the wave ends. The port-only Berzerk robots and Gorfs count too. Original
+    ///             source: <c>RRG23.ASM</c> <c>WVCHEK</c>.
     ///         </item>
     ///         <item>Disassembly: <c>COUNT_ENEMIES_ON_SCREEN</c> (<c>$2A73</c>).</item>
     ///     </list>
     /// </remarks>
-    public bool AreEnemiesGone()
+    public bool AreEnemiesWhoMustDieGone()
     {
-        return _enemyLists.All(list => list.AreAllDead());
+        return _listsOfEnemiesWhoMustDie.All(list => list.AreAllDead());
     }
 
     /// <summary>
-    ///     Counts the enemies still alive that must be cleared to finish the wave: the same kinds as
-    ///     <see cref="AreEnemiesGone" />, so no hulks or electrodes. One that has begun to die is not counted.
+    ///     Counts the enemies who must die to clear the wave that are still alive: the same kinds as
+    ///     <see cref="AreEnemiesWhoMustDieGone" />, so no hulks or electrodes. One that has begun to die is not counted.
     /// </summary>
-    public int CountEnemiesAlive()
+    public int CountAliveEnemiesWhoMustDie()
     {
         // A loop, not LINQ: Sum would box the immutable array and make an enumerator on every call, and this is asked on
         // every tick.
-        var enemiesAlive = 0;
-        foreach (var list in _enemyLists)
-            enemiesAlive += list.CountAlive();
+        var aliveEnemiesWhoMustDie = 0;
+        foreach (var list in _listsOfEnemiesWhoMustDie)
+            aliveEnemiesWhoMustDie += list.CountAlive();
 
-        return enemiesAlive;
+        return aliveEnemiesWhoMustDie;
     }
 
     /// <summary>Finds the first entity of a kind that is alive and touches another one.</summary>
-    /// <param name="kind">The kind of robot or shot to look at.</param>
+    /// <param name="kind">The kind of enemy to look at.</param>
     /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
     /// <param name="contactTest">How to tell whether two entities touch.</param>
     /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
-    public IEntity? GetFirstAliveTouching(RobotKind kind, IEntity toucher, IContactTest contactTest)
+    public IEntity? GetFirstAliveTouching(EnemyKind kind, IEntity toucher, IContactTest contactTest)
     {
-        return GetList(kind).GetFirstAliveTouching(toucher, contactTest);
+        return GetEntities(kind).GetFirstAliveTouching(toucher, contactTest);
     }
 
     /// <summary>Lists the entities of a kind that are alive and touch another one, in list order.</summary>
-    /// <param name="kind">The kind of robot or shot to look at.</param>
+    /// <param name="kind">The kind of enemy to look at.</param>
     /// <param name="toucher">The entity doing the touching, such as a player.</param>
     /// <param name="contactTest">How to tell whether two entities touch.</param>
-    public IReadOnlyList<IEntity> GetAliveTouching(RobotKind kind, IEntity toucher, IContactTest contactTest)
+    public IReadOnlyList<IEntity> GetAliveTouching(EnemyKind kind, IEntity toucher, IContactTest contactTest)
     {
-        return GetList(kind).GetAliveTouching(toucher, contactTest);
+        return GetEntities(kind).GetAliveTouching(toucher, contactTest);
     }
 
     /// <summary>Lists the entities of a kind from the last one added to the first.</summary>
-    /// <param name="kind">The kind of robot or shot.</param>
-    public IEnumerable<IEntity> GetEntitiesLastFirst(RobotKind kind)
+    /// <param name="kind">The kind of enemy.</param>
+    public IEnumerable<IEntity> GetEntitiesLastFirst(EnemyKind kind)
     {
-        return GetList(kind).GetEntitiesLastFirst();
+        return GetEntities(kind).GetEntitiesLastFirst();
     }
 
     /// <summary>Finds where the nearest living robot to a point is, for the attract demo's player to steer by.</summary>
     /// <param name="from">The point to measure from.</param>
     /// <returns>The robot's position, or null when there is none.</returns>
     /// <remarks>
-    ///     Only the kinds the demo's player chases are looked at (<see cref="RobotKindRow.IsChasedByDemoPlayer" />).
+    ///     Only the kinds the demo's player chases are looked at (<see cref="EnemyKindRow.IsChasedByDemoPlayer" />).
     ///     The distance is <see cref="IntVector2.GetManhattanDistance" /> (notes §94).
     /// </remarks>
     public IntVector2? GetNearestLivingRobotPosition(IntVector2 from)
     {
         IEntity? nearest = null;
         // A loop, not LINQ: Select's lambda calls GetList on this object, so a new delegate would be made on every call.
-        foreach (var kind in RobotKinds.KindsChasedByDemoPlayer)
+        foreach (var kind in EnemyKinds.KindsChasedByDemoPlayer)
         {
-            var entity = GetList(kind.Kind).FindNearestAlive(from);
+            var entity = GetEntities(kind.Kind).FindNearestAlive(from);
             if (entity is null)
                 continue;
 
@@ -240,27 +244,27 @@ public sealed class PlayfieldEntities
         return nearest?.Position;
     }
 
-    /// <summary>Finds the list a kind of robot lives in. This is the one link from the kinds to the lists.</summary>
+    /// <summary>Finds the list a kind of enemy lives in. This is the one link from the kinds to the lists.</summary>
     /// <param name="kind">The kind to look up.</param>
     /// <exception cref="ArgumentOutOfRangeException">The kind has no list. A new kind needs one here.</exception>
-    public IEntityList<IEntity> GetList(RobotKind kind)
+    public IEntityList<IEntity> GetEntities(EnemyKind kind)
     {
         return kind switch
         {
-            RobotKind.Electrode => Electrodes,
-            RobotKind.Grunt => Grunts,
-            RobotKind.BerzerkRobot => BerzerkRobots,
-            RobotKind.Hulk => Hulks,
-            RobotKind.Spheroid => Spheroids,
-            RobotKind.Enforcer => Enforcers,
-            RobotKind.Quark => Quarks,
-            RobotKind.Tank => Tanks,
-            RobotKind.Brain => Brains,
-            RobotKind.Prog => Progs,
-            RobotKind.Spark => Sparks,
-            RobotKind.TankShell => TankShells,
-            RobotKind.CruiseMissile => CruiseMissiles,
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No list holds this robot kind.")
+            EnemyKind.Electrode => Electrodes,
+            EnemyKind.Grunt => Grunts,
+            EnemyKind.BerzerkRobot => BerzerkRobots,
+            EnemyKind.Hulk => Hulks,
+            EnemyKind.Spheroid => Spheroids,
+            EnemyKind.Enforcer => Enforcers,
+            EnemyKind.Quark => Quarks,
+            EnemyKind.Tank => Tanks,
+            EnemyKind.Brain => Brains,
+            EnemyKind.Prog => Progs,
+            EnemyKind.Spark => Sparks,
+            EnemyKind.TankShell => TankShells,
+            EnemyKind.CruiseMissile => CruiseMissiles,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No list holds this enemy kind.")
         };
     }
 

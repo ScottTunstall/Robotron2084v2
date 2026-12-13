@@ -12,7 +12,7 @@ namespace Robotron2084.Level.Spawning.Models;
 /// <param name="ArcadeSize">Its collision size in arcade pixels, so that it comes in inside the wall.</param>
 /// <param name="Spawn">Puts one on the field, given the field and the place for its top-left corner.</param>
 public sealed record DoorwayEntry(
-    RobotKind Kind,
+    EnemyKind Kind,
     Func<WaveParams, int> ReserveCount,
     (int Width, int Height) ArcadeSize,
     Action<PlayField, IntVector2> Spawn);

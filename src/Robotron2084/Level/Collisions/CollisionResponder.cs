@@ -37,8 +37,8 @@ internal sealed class CollisionResponder
             [typeof(BrainCaughtFamilyMemberResult)] = collisionResult => RespondToBrainCatchingFamilyMember((BrainCaughtFamilyMemberResult)collisionResult),
             [typeof(HulkKilledFamilyMemberResult)] = collisionResult => RespondToHulkKillingFamilyMember((HulkKilledFamilyMemberResult)collisionResult),
             [typeof(PlayerRescuedFamilyMemberResult)] = collisionResult => RespondToPlayerRescuingFamilyMember((PlayerRescuedFamilyMemberResult)collisionResult),
-            [typeof(RobotTouchedInvinciblePlayerResult)] = collisionResult =>
-                RespondToRobotTouchingInvinciblePlayer((RobotTouchedInvinciblePlayerResult)collisionResult)
+            [typeof(EnemyTouchedInvinciblePlayerResult)] = collisionResult =>
+                RespondToEnemyTouchingInvinciblePlayer((EnemyTouchedInvinciblePlayerResult)collisionResult)
         };
     }
 
@@ -139,9 +139,9 @@ internal sealed class CollisionResponder
     {
         var hitBounds = laserHitResult.TargetEntity.GetBounds();
         var shooter = _playField.GetLaserOwner(laserHitResult.PlayerLaser);
-        laserHitResult.RobotKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
-        _playField.PlaySoundFrom(laserHitResult.RobotKindRow.LaserHitSound, hitBounds);
-        _playField.AwardScore(shooter, laserHitResult.RobotKindRow.Score);
+        laserHitResult.EnemyKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
+        _playField.PlaySoundFrom(laserHitResult.EnemyKindRow.LaserHitSound, hitBounds);
+        _playField.AwardScore(shooter, laserHitResult.EnemyKindRow.Score);
         laserHitResult.PlayerLaser.Kill();
     }
 
@@ -207,20 +207,20 @@ internal sealed class CollisionResponder
     }
 
     /// <summary>
-    ///     The robot or electrode dies as if the protected player had lasered it, blown away from the player, and the kill
+    ///     The enemy dies as if the protected player had lasered it, blown away from the player, and the kill
     ///     is scored to that player.
     /// </summary>
-    /// <param name="robotTouchedInvinciblePlayerResult">The contact.</param>
+    /// <param name="enemyTouchedInvinciblePlayerResult">The contact.</param>
     /// <remarks>Port only.</remarks>
-    private void RespondToRobotTouchingInvinciblePlayer(RobotTouchedInvinciblePlayerResult robotTouchedInvinciblePlayerResult)
+    private void RespondToEnemyTouchingInvinciblePlayer(EnemyTouchedInvinciblePlayerResult enemyTouchedInvinciblePlayerResult)
     {
-        var robot = robotTouchedInvinciblePlayerResult.Robot;
-        var player = robotTouchedInvinciblePlayerResult.Player;
-        var robotKindRow = robotTouchedInvinciblePlayerResult.RobotKindRow;
-        var robotBounds = robot.GetBounds();
+        var enemy = enemyTouchedInvinciblePlayerResult.Enemy;
+        var player = enemyTouchedInvinciblePlayerResult.Player;
+        var enemyKindRow = enemyTouchedInvinciblePlayerResult.EnemyKindRow;
+        var enemyBounds = enemy.GetBounds();
 
-        robotKindRow.LaserHit(_playField, robot, GetDirectionAwayFrom(player, robot));
-        _playField.PlaySoundFrom(robotKindRow.LaserHitSound, robotBounds);
-        _playField.AwardScore(player, robotKindRow.Score);
+        enemyKindRow.LaserHit(_playField, enemy, GetDirectionAwayFrom(player, enemy));
+        _playField.PlaySoundFrom(enemyKindRow.LaserHitSound, enemyBounds);
+        _playField.AwardScore(player, enemyKindRow.Score);
     }
 }

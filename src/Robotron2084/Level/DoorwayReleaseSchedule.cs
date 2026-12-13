@@ -16,9 +16,9 @@ namespace Robotron2084.Level;
 ///             (<see cref="WaveParams.Openings" />, notes §157).
 ///         </item>
 ///         <item>
-///             A release is due when robots are still held back, every door is shut, and the enemies left alive (hulks and
-///             electrodes do not count) are down to a number picked at random from
-///             <see cref="DoorwayTuning.FewestEnemiesLeftForRelease" /> to <see cref="DoorwayTuning.MostEnemiesLeftForRelease" />.
+///             A release is due when robots are still held back, every door is shut, and the enemies who must die left alive
+///             (<see cref="PlayfieldEntities.CountAliveEnemiesWhoMustDie" />) are down to a number picked at random from
+///             <see cref="DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease" /> to <see cref="DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease" />.
 ///             A new number is picked after each release.
 ///         </item>
 ///         <item>
@@ -37,12 +37,12 @@ public sealed class DoorwayReleaseSchedule
     private readonly int _doorsPerRelease;
     private readonly Rectangle _playfieldBounds;
     private readonly Random _random;
-    private int _enemiesLeftForRelease;
+    private int _enemiesWhoMustDieLeftForRelease;
 
     /// <summary>Makes the schedule for a wave.</summary>
     /// <param name="playfieldBounds">The play area inside the wall, in port pixels.</param>
     /// <param name="random">
-    ///     Where the random numbers come from. They pick the numbers of enemies and the walls. A wave with no doors takes
+    ///     Where the random numbers come from. They pick the numbers of enemies who must die and the walls. A wave with no doors takes
     ///     none, so it leaves the field's random numbers as they were.
     /// </param>
     /// <param name="doorsPerRelease">How many doors open each time (<see cref="WaveParams.Openings" />).</param>
@@ -52,22 +52,22 @@ public sealed class DoorwayReleaseSchedule
         _random = random;
         _doorsPerRelease = doorsPerRelease;
         if (doorsPerRelease > 0)
-            _enemiesLeftForRelease = GetRandomEnemiesLeftForRelease();
+            _enemiesWhoMustDieLeftForRelease = GetRandomEnemiesWhoMustDieLeftForRelease();
     }
 
-    /// <summary>Records that robots have been released, and picks the number of enemies left for the next release.</summary>
+    /// <summary>Records that robots have been released, and picks the number of enemies who must die left for the next release.</summary>
     public void RecordRelease()
     {
-        _enemiesLeftForRelease = GetRandomEnemiesLeftForRelease();
+        _enemiesWhoMustDieLeftForRelease = GetRandomEnemiesWhoMustDieLeftForRelease();
     }
 
     /// <summary>Says whether robots held back are to be let in now.</summary>
-    /// <param name="enemiesAlive">The enemies alive on the field (<see cref="PlayfieldEntities.CountEnemiesAlive" />).</param>
+    /// <param name="aliveEnemiesWhoMustDie">The enemies who must die that are alive on the field (<see cref="PlayfieldEntities.CountAliveEnemiesWhoMustDie" />).</param>
     /// <param name="robotsHeldBack">How many robots are still held back.</param>
     /// <param name="doorsNotShut">How many doors are not shut (<see cref="WallDoors.Doors" />).</param>
-    public bool IsReleaseDue(int enemiesAlive, int robotsHeldBack, int doorsNotShut)
+    public bool IsReleaseDue(int aliveEnemiesWhoMustDie, int robotsHeldBack, int doorsNotShut)
     {
-        return _doorsPerRelease > 0 && robotsHeldBack > 0 && doorsNotShut == 0 && enemiesAlive <= _enemiesLeftForRelease;
+        return _doorsPerRelease > 0 && robotsHeldBack > 0 && doorsNotShut == 0 && aliveEnemiesWhoMustDie <= _enemiesWhoMustDieLeftForRelease;
     }
 
     /// <summary>
@@ -106,10 +106,10 @@ public sealed class DoorwayReleaseSchedule
         };
     }
 
-    /// <summary>Gets a number of enemies left, picked at random, at which the next release is due.</summary>
-    private int GetRandomEnemiesLeftForRelease()
+    /// <summary>Gets a number of enemies who must die left, picked at random, at which the next release is due.</summary>
+    private int GetRandomEnemiesWhoMustDieLeftForRelease()
     {
-        var range = DoorwayTuning.MostEnemiesLeftForRelease - DoorwayTuning.FewestEnemiesLeftForRelease + 1;
-        return DoorwayTuning.FewestEnemiesLeftForRelease + _random.Next(range);
+        var range = DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease - DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + 1;
+        return DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + _random.Next(range);
     }
 }
