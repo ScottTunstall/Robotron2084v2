@@ -341,6 +341,12 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
     }
 
     /// <inheritdoc />
+    /// <remarks>A spheroid has no way to face, so it only stands still.</remarks>
+    public void Face(Direction8 way)
+    {
+    }
+
+    /// <inheritdoc />
     public void RunOff(Direction8 way)
     {
         _runOff = new RunOffMotion(way);

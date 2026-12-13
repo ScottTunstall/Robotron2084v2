@@ -22,7 +22,10 @@ public sealed class LastLifeLostSequence
     private readonly TextureSet _textureSet;
     private int _ticksLyingStill;
 
-    /// <summary>Starts the sequence: the player is taken off the field and lies there dead, and every shot goes.</summary>
+    /// <summary>
+    ///     Starts the sequence: the player is taken off the field and lies there dead, every shot goes, and the robots and
+    ///     the family turn to look at the body.
+    /// </summary>
     /// <param name="playField">The field the player has just died on.</param>
     /// <param name="textureSet">The sprites.</param>
     public LastLifeLostSequence(PlayField playField, TextureSet textureSet)
@@ -33,6 +36,7 @@ public sealed class LastLifeLostSequence
         _deadPlayerNumber = player.Number;
         DeadPlayer = new DeadPlayer(textureSet, _deadPlayerNumber, player.GetBounds());
         playField.BeginLastLifeLost();
+        playField.TurnRunnersToFace(DeadPlayer.GetBounds().Center);
     }
 
     /// <summary>The dead player, lying where they fell until the stretcher picks them up.</summary>
@@ -99,7 +103,7 @@ public sealed class LastLifeLostSequence
         return stretcher.Position.X >= ScreenSize.Width ? LastLifeLostPhase.Over : LastLifeLostPhase.StretcherGoing;
     }
 
-    /// <summary>The dead player lies there for a while, then the robots and the family are sent running off.</summary>
+    /// <summary>The robots and the family stand looking at the dead player for a while, then they are sent running off.</summary>
     /// <returns>The step to go on with.</returns>
     private LastLifeLostPhase LieStill()
     {

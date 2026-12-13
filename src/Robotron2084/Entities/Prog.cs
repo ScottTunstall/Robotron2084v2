@@ -432,18 +432,23 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     }
 
     /// <inheritdoc />
-    public void RunOff(Direction8 way)
+    /// <remarks>A prog's walk goes left, right, up or down, so a slanting way shows the walk to the side.</remarks>
+    public void Face(Direction8 way)
     {
-        _runOff = new RunOffMotion(way);
-        // A prog's walk goes left, right, up or down, so a slanting run shows the walk to the side.
-        var unit = way.ToIntVector();
-        _direction = unit.X switch
+        _direction = way.ToIntVector().X switch
         {
             < 0 => Direction8.Left,
             > 0 => Direction8.Right,
             _ => way
         };
         _walkCycleIndex = 0;
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        Face(way);
+        _runOff = new RunOffMotion(way);
     }
 
     /// <inheritdoc />

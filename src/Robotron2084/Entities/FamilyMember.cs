@@ -189,6 +189,9 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     /// </remarks>
     public IntVector2 Position => _position;
 
+    /// <summary>Which animation frame is showing, as a place in the family member's own walk frames (test hook).</summary>
+    internal int AnimationFrameIndex => _animationFrameIndex;
+
     /// <summary>This family member's place in the family list.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -300,12 +303,18 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     }
 
     /// <inheritdoc />
-    public void RunOff(Direction8 way)
+    public void Face(Direction8 way)
     {
-        _runOff = new RunOffMotion(way);
         _directionBlock = GetDirectionBlock(way);
         _subStep = 0;
         _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        Face(way);
+        _runOff = new RunOffMotion(way);
     }
 
     /// <inheritdoc />

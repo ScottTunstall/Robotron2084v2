@@ -220,6 +220,12 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
 
     /// <inheritdoc />
     /// <remarks>A stub: Gorf is not part of the game yet.</remarks>
+    public void Face(Direction8 way)
+    {
+    }
+
+    /// <inheritdoc />
+    /// <remarks>A stub: Gorf is not part of the game yet.</remarks>
     public void RunOff(Direction8 way)
     {
     }

@@ -229,12 +229,18 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     }
 
     /// <inheritdoc />
-    public void RunOff(Direction8 way)
+    public void Face(Direction8 way)
     {
-        _runOff = new RunOffMotion(way);
         _hasMoved = true;
         WalkSequence = GetWalkSequenceTowards(IntVector2.Zero, way.ToIntVector());
         _animationStep = 0;
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        Face(way);
+        _runOff = new RunOffMotion(way);
     }
 
     /// <inheritdoc />

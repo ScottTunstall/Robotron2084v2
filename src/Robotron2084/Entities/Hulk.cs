@@ -419,12 +419,24 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     }
 
     /// <inheritdoc />
-    public void RunOff(Direction8 way)
+    /// <remarks>A slanting way shows the hulk side on, as his walk up and down faces the screen.</remarks>
+    public void Face(Direction8 way)
     {
-        _runOff = new RunOffMotion(way);
-        Direction = way;
+        Direction = way.ToIntVector().X switch
+        {
+            < 0 => Direction8.Left,
+            > 0 => Direction8.Right,
+            _ => way
+        };
         _walkCycleIndex = 0;
         _animationFrameIndex = GetFrames(Direction)[0];
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        Face(way);
+        _runOff = new RunOffMotion(way);
     }
 
     /// <inheritdoc />

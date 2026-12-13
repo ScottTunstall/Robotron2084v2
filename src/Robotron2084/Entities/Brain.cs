@@ -454,11 +454,17 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     }
 
     /// <inheritdoc />
-    public void RunOff(Direction8 way)
+    public void Face(Direction8 way)
     {
-        _runOff = new RunOffMotion(way);
         _walkSequence = GetWalkSequence(way.ToIntVector());
         _walkCycleIndex = 0;
+    }
+
+    /// <inheritdoc />
+    public void RunOff(Direction8 way)
+    {
+        Face(way);
+        _runOff = new RunOffMotion(way);
     }
 
     /// <inheritdoc />

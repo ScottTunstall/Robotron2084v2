@@ -20,8 +20,8 @@ public static class LastLifeLostTuning
     public const int RunOffStepYPixels = PlayerTuning.PlayerSpeedY * 3;
 
     /// <summary>
-    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the dead player lies there,
-    ///     with everything else still, before the robots and the family run off: one second.
+    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the robots and the family
+    ///     stand still, looking at the dead player, before they run off: two seconds.
     /// </summary>
-    public const int WaitBeforeRunningOffTicks = Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+    public const int WaitBeforeRunningOffTicks = 2 * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
 }

@@ -9,6 +9,13 @@ namespace Robotron2084.Entities;
 public interface IRunsOff : IEntity
 {
     /// <summary>
+    ///     Turns it to look the way given, standing still, as it looks at the dead player before running off. One that has
+    ///     no way to face, such as a grunt, only stands still.
+    /// </summary>
+    /// <param name="way">The way to look.</param>
+    void Face(Direction8 way);
+
+    /// <summary>
     ///     Tells it to run off the screen the way given. It turns that way at once. From now on it only runs, and only
     ///     when <see cref="UpdateRunningOff" /> is called.
     /// </summary>

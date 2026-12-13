@@ -382,6 +382,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         PlayfieldEntities.RemoveShotsAndMarkers();
     }
 
+    /// <summary>Turns every robot and family member on the field to look at a point, each the way <see cref="LookWay" /> picks for it.</summary>
+    /// <param name="point">What they look at: the dead player.</param>
+    public void TurnRunnersToFace(Point point)
+    {
+        foreach (var runner in PlayfieldEntities.GetAliveRunners())
+            runner.Face(LookWay.Get(runner.GetBounds().Center, point));
+    }
+
     /// <summary>Tells every robot and family member on the field to run off the screen, each the way <see cref="RunOffWay" /> picks for it.</summary>
     public void SendRunnersOff()
     {

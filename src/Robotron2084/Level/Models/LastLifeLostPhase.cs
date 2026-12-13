@@ -3,7 +3,7 @@ namespace Robotron2084.Level.Models;
 /// <summary>The steps of <see cref="LastLifeLostSequence" />, in the order they come.</summary>
 public enum LastLifeLostPhase
 {
-    /// <summary>The dead player lies where they fell, and nothing else moves.</summary>
+    /// <summary>The dead player lies where they fell, and the robots and the family stand still, looking at them.</summary>
     LyingStill,
 
     /// <summary>The robots and the family run off the screen.</summary>
