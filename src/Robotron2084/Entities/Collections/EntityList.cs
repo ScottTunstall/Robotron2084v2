@@ -1,17 +1,15 @@
 using System.Collections;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Level;
 using Robotron2084.Level.Collisions;
 
 namespace Robotron2084.Entities.Collections;
 
 /// <summary>
-///     Holds every enemy or object of one kind that is on the field, and does the jobs they all share: updating them,
-///     clearing out the dead ones, drawing them and counting them. Each kind has its own list type built on this one,
-///     which holds the questions that are only about that kind.
+///     Holds every enemy or object of one kind that is on the field, and does the jobs they all share: clearing out the
+///     dead ones, counting them and finding them. Each kind has its own list type built on this one, which holds the
+///     questions that are only about that kind.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
@@ -35,7 +33,7 @@ namespace Robotron2084.Entities.Collections;
 ///     </para>
 /// </remarks>
 /// <typeparam name="T">The kind of entity the list holds.</typeparam>
-public abstract class EntityList<T> : IEntityList<T>, IReadOnlyList<T>
+public abstract class EntityList<T> : IEntityList<T>
     where T : class, IEntity
 {
     private readonly List<T> _items = [];
@@ -46,23 +44,6 @@ public abstract class EntityList<T> : IEntityList<T>, IReadOnlyList<T>
     /// <summary>The entity at <paramref name="index" />.</summary>
     /// <param name="index">Its place in the list, counting from 0.</param>
     public T this[int index] => _items[index];
-
-    /// <summary>Every entity in the list, whatever kind it is.</summary>
-    public IEnumerable<IEntity> PlayfieldEntities => _items;
-
-    /// <inheritdoc />
-    public void UpdateAll(GameTime gameTime, PlayField playField)
-    {
-        foreach (var entity in _items)
-            playField.UpdateEntity(entity, gameTime);
-    }
-
-    /// <inheritdoc />
-    public void DrawAll(SpriteBatch spriteBatch, PlayField playField)
-    {
-        foreach (var entity in _items)
-            playField.DrawEntity(entity, spriteBatch);
-    }
 
     /// <summary>Adds an entity to the list.</summary>
     /// <param name="entity">The entity to add.</param>

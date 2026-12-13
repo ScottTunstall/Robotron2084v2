@@ -1,39 +1,20 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
-using Robotron2084.Level;
 using Robotron2084.Level.Collisions;
 
 namespace Robotron2084.Entities.Collections;
 
 /// <summary>
-///     A list of entities that can update them, draw them and clear out the dead ones, whatever kind of entity it
-///     holds.
+///     A list of entities that can be gone through in order, asked about the ones that are alive, and cleared of the dead,
+///     whatever kind of entity it holds.
 /// </summary>
 /// <remarks>
 ///     A list of one kind can be used as a list of any entity (an <c>IEntityList&lt;Grunt&gt;</c> is an
 ///     <c>IEntityList&lt;IEntity&gt;</c>), so lists of different kinds can be held and walked together.
 /// </remarks>
 /// <typeparam name="T">The kind of entity the list holds.</typeparam>
-public interface IEntityList<out T>
+public interface IEntityList<out T> : IReadOnlyList<T>
     where T : class, IEntity
 {
-    /// <summary>Every entity in the list, whatever kind it is.</summary>
-    IEnumerable<IEntity> PlayfieldEntities { get; }
-
-    /// <summary>
-    ///     Moves every entity in the list on by one
-    ///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.
-    /// </summary>
-    /// <param name="gameTime">The game's own clock for this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
-    /// <param name="playField">The playfield the entities are on.</param>
-    void UpdateAll(GameTime gameTime, PlayField playField);
-
-    /// <summary>Draws the entities, in the order they are in the list.</summary>
-    /// <param name="spriteBatch">What the entities are drawn with.</param>
-    /// <param name="playField">The playfield the entities are on.</param>
-    void DrawAll(SpriteBatch spriteBatch, PlayField playField);
-
     /// <summary>Takes the dead entities out of the list.</summary>
     void PruneDead();
 
