@@ -83,7 +83,7 @@ public sealed class SoundWiringTests : IDisposable
         playField.SkipWaveStart();
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 spot = new(inner.X + 250, inner.Y + 120);
-        playField.FieldEntities.CruiseMissiles.Add(new CruiseMissile(TestEntityParams.Create(new Random(8)), spot, playField.Player.Position));
+        playField.PlayfieldEntities.CruiseMissiles.Add(new CruiseMissile(TestEntityParams.Create(new Random(8)), spot, playField.Player.Position));
 
         playField.PlayerLaserSlots.Fire(new IntVector2(spot.X, spot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
