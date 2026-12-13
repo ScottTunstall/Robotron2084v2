@@ -329,6 +329,19 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
 - **A collision check is a method of the list of the things that do the touching** (STR-12): `GruntList.GetElectrodeHits(electrodes)`,
   `FamilyList.GetRescues(players)`. It walks its own members and asks each one; each member does its own hit test.
 
+**STR-19. A list that comes out the same on every call is built once, and a list nothing should change is immutable.** If a
+method or constructor builds the same list each time it runs (a fixed set of values, the same filter over a table that never
+changes, `Enum.GetValues<T>()`), the list moves into a `readonly` field, `static` when it does not depend on the instance, and
+the method uses the field. Building it again makes new garbage on every call for an answer that never changes.
+- **Readonly is not immutable.** `readonly` only stops the field being pointed at another list; the list itself can still be
+  changed. A list nothing should change is held as an `ImmutableArray<T>` (`RobotKinds.KindsThatKillPlayerOnContact`,
+  `PlayfieldEntities.UpdateOrder`). A `T[]` handed out as `IReadOnlyList<T>` is not enough: the caller can cast it back to the
+  array and change it. A `foreach` over an `ImmutableArray<T>` makes nothing, as over an array.
+- **Once it is stored, it is a property** (NAM-10): `RobotKinds.GetKindsChasedByDemoPlayer()` became
+  `RobotKinds.KindsChasedByDemoPlayer`.
+- **Not covered:** a list that depends on the arguments or on state that changes (`PlayerList.GetAlivePlayers()`), and a list
+  made once as a step in building something bigger.
+
 ## 3. Naming (§114)
 
 **NAM-1. Methods are verb phrases in the domain's own words**: `SetRandomOffsets`, `GetRandomDirection`,
@@ -512,7 +525,7 @@ is right, and `SpeedUpGrunts` says "grunt" twice. `RobotTransporter.Begin(robots
 are right for the same reason (NAM-18: a method name does not repeat its class name). The reader gets the type from the class
 name; the method name only needs to supply it where the class name does not (`PlayField.CountRescuedFamilyMembers`,
 `AttractPageMachine.ClearTextCells`).
-- **A collection class is exempt**, because the class name already says what it holds: `EntityList.UpdateAll()`,
+- **A collection class is exempt**, because the class name already says what it holds: `EntityList.PruneDead()`,
   `FamilyList.AnyAvailable()`, `LaserSlots.GetActiveLasers()`, `HighScoreTable.CountInitials()`. A class that is only
   a bundle of collections (`PlayfieldEntities`) counts as one.
 - **A method that loops over its own private numbers, such as a sample buffer or a pixel array, is not covered.** The
@@ -936,11 +949,20 @@ as "Unused (kept for the uniform shape)" are not allowed. Delete them.
 - **Clients see only what they use.** An interface that bundles unrelated questions, so that each client uses only some of
   them, is split into one small interface per role (`IContactTest`, `IRobotFreeze`). A class may
   implement several of them. Give each client only the roles it calls, or the list it reads, usually through its constructor.
+- **Depend on the narrowest thing that works.** A class takes the smallest thing that does its job: the one role it calls,
+  not the whole object that plays it; the one value it reads, not the object that holds it. A class that is handed a big
+  object and calls one or two of its members is a sign that a role interface is missing.
 
-**SOLID-D. Depend on the narrowest thing that works.** Do not add new static mutable state or service
-locators (`Sound`, `DeveloperKeys.AttractFastForward` are the existing ones to shrink, not grow). Pass
-collaborators in through the constructor. Read hardware input only through `IPlayerInputSource` or an
-injected snapshot, not `Keyboard.GetState()` inside a state.
+**SOLID-D. Depend on abstractions, not concrete classes (dependency inversion).** A class that works with a collaborator
+it does not own depends on an interface for it (`IContactTest`, `IPlayerInputSource`, `IGameEvents`, `IAudioSink`), not on
+the class that does the work. The interface belongs to the side that uses it and says what that side needs; the concrete
+class implements it. Then either side can change, or be replaced in a test, without the other being touched.
+- **Not abstracted:** plain data and models (`IntVector2`, `Rectangle`, `WaveParams`, the result records), the lists and
+  parts a class owns and builds itself, and MonoGame's own types (`SpriteBatch`, `GameTime`).
+- **Handed in, not reached for.** The abstraction is passed in, through the constructor, so the dependency shows in the
+  class's signature. A dependency the reader cannot see cannot be inverted, so do not add new static mutable state or service
+  locators (`Sound`, `DeveloperKeys.AttractFastForward` are the existing ones to shrink, not grow). Read hardware input
+  only through `IPlayerInputSource` or an injected snapshot, not `Keyboard.GetState()` inside a state.
 
 ## 8. Test seams and dead code
 
@@ -1229,6 +1251,9 @@ grep -rnE '#pragma warning disable|SuppressMessage|NoWarn' src tests --include=*
 # Hidden randomness and static state (TIME-3, SOLID-D)
 grep -rnE 'new Random\(\)|\?\? new Random' src --include=*.cs
 grep -rnE 'public static \w+ \w+ \{ get; set; \}' src --include=*.cs
+
+# Lists built afresh on every call (STR-19): check each hit; a list that is the same every time belongs in a readonly field
+grep -rnE 'Enum\.GetValues|new\[\] ?\{|return \[[A-Z]|=> \[[A-Z]' src --include=*.cs
 
 # Broad catches (ERR-1)
 grep -rnE 'catch \(Exception\)|catch\s*$' src --include=*.cs
