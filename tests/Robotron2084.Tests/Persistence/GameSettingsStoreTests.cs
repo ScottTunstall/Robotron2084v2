@@ -35,6 +35,57 @@ public sealed class GameSettingsStoreTests
     }
 
     [Fact]
+    public void AFileWithSettingsNoneOfWhichAreKnown_ThrowsNamingTheFile()
+    {
+        var path = TempFile();
+        File.WriteAllText(path, "[setting]\ndifficulty=7\nturnsperplayer=5\n");
+        try
+        {
+            var exception = Assert.Throws<PersistenceException>(() => GameSettingsStore.Load(path));
+
+            Assert.Contains(path, exception.Message);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void AFileWithOnlyCommentsAndASection_YieldsTheFactorySettings()
+    {
+        var path = TempFile();
+        File.WriteAllText(path, "; nothing set yet\n[game]\n");
+        try
+        {
+            var loaded = GameSettingsStore.Load(path);
+
+            Assert.Equal(5, loaded.Difficulty);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void AFileWithOneKnownSettingAmongUnknownOnes_Loads()
+    {
+        var path = TempFile();
+        File.WriteAllText(path, "[game]\nnotasetting=3\ndifficulty=7\n");
+        try
+        {
+            var loaded = GameSettingsStore.Load(path);
+
+            Assert.Equal(7, loaded.Difficulty);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void EverythingSurvivesARoundTrip()
     {
         var path = TempFile();

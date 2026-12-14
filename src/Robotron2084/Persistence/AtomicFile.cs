@@ -33,6 +33,29 @@ public static class AtomicFile
         {
             throw new PersistenceException($"The file {path} could not be opened for saving: {exception.Message}", exception);
         }
+        finally
+        {
+            DeleteLeftoverFile(temporaryPath);
+        }
+    }
+
+    /// <summary>
+    ///     Deletes the file written beside the real one, if a failed save left it there. If it cannot be deleted it is left,
+    ///     as the next save writes over it.
+    /// </summary>
+    /// <param name="temporaryPath">The file written beside the real one.</param>
+    private static void DeleteLeftoverFile(string temporaryPath)
+    {
+        try
+        {
+            File.Delete(temporaryPath);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 
     /// <summary>Writes the text to a file and has the system put it on the disk before returning.</summary>

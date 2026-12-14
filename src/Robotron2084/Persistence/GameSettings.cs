@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Robotron2084.Persistence;
 
 /// <summary>
@@ -163,7 +165,7 @@ public sealed class GameSettings
     public const int RecommendedDifficulty = 5;
 
     /// <summary>The EXTRA MAN EVERY stops the ROM allows (its <c>$71DB</c> list), in thousands of points.</summary>
-    public static readonly int[] ExtraLifeEveryValues = [0, 20, 25, 30, 50];
+    public static readonly ImmutableArray<int> ExtraLifeEveryValues = [0, 20, 25, 30, 50];
 
     /// <summary>
     ///     Whether the attract sequence plays its sounds (port-only; the arcade has no such row). Off
@@ -237,7 +239,7 @@ public sealed class GameSettings
     /// <summary>True for one of the five EXTRA MAN EVERY stops (ROM <c>$71DB</c>).</summary>
     public static bool IsExtraLifeEveryValue(int value)
     {
-        return Array.IndexOf(ExtraLifeEveryValues, value) >= 0;
+        return ExtraLifeEveryValues.Contains(value);
     }
 
     /// <summary>Turns ATTRACT MODE SOUND on (right) or off (left).</summary>
@@ -282,9 +284,9 @@ public sealed class GameSettings
     /// </summary>
     public void BumpExtraLifeEvery(int direction)
     {
-        var index = Array.IndexOf(ExtraLifeEveryValues, ExtraLifeEvery);
+        var index = ExtraLifeEveryValues.IndexOf(ExtraLifeEvery);
         if (index < 0)
-            index = Array.IndexOf(ExtraLifeEveryValues, FactoryExtraLifeEveryThousands);
+            index = ExtraLifeEveryValues.IndexOf(FactoryExtraLifeEveryThousands);
 
         ExtraLifeEvery = ExtraLifeEveryValues[Math.Clamp(index + direction, 0, ExtraLifeEveryValues.Length - 1)];
     }

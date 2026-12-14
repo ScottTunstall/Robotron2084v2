@@ -117,6 +117,19 @@ public sealed class HighScoreTableTests
         Assert.True(highScoreTable.Submit(20000, "ABC").EnteredAllTime);
     }
 
+    [Theory]
+    [InlineData("ABCDE", "ABC")]
+    [InlineData("A", "A  ")]
+    public void Submit_InitialsOfTheWrongLength_AreEnteredAsThreeCharacters(string offered, string entered)
+    {
+        var highScoreTable = HighScoreTable.CreateWithFactoryScores();
+
+        highScoreTable.Submit(30000, offered);
+
+        Assert.Contains(highScoreTable.Today, highScoreEntry => highScoreEntry.Score == 30000 && highScoreEntry.Initials == entered);
+        Assert.Contains(highScoreTable.AllTime, highScoreEntry => highScoreEntry.Score == 30000 && highScoreEntry.Initials == entered);
+    }
+
     [Fact]
     public void Submit_AScoreThatBeatsNothing_ChangesNothing()
     {

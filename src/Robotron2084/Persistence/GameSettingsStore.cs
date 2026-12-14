@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Robotron2084.Persistence;
@@ -25,8 +26,9 @@ namespace Robotron2084.Persistence;
 ///     defaults" rule the other stores follow. A value outside the arcade's own range (or, for
 ///     EXTRA MAN EVERY, off its five-stop list) is ignored, so a hand edit cannot put the game
 ///     into a state the cabinet could not reach. A file that EXISTS but cannot be opened (locked,
-///     access denied) throws a <see cref="PersistenceException" /> naming it (ERR-1): silently
-///     falling back would let the next save overwrite the user's settings.
+///     access denied), or that has settings in it of which not one is a setting the store knows (a
+///     damaged file, or one with the wrong section name), throws a <see cref="PersistenceException" />
+///     naming it (ERR-1): silently falling back would let the next save overwrite the user's settings.
 /// </summary>
 public sealed class GameSettingsStore
 {
@@ -34,7 +36,17 @@ public sealed class GameSettingsStore
 
     private static readonly string FilePath = AppDataPaths.GetFilePath("gameSettings.ini");
 
+    /// <summary>The names of the settings the file holds, as <see cref="Write" /> writes them.</summary>
+    private static readonly FrozenSet<string> KnownSettingNames = FrozenSet.ToFrozenSet(
+    [
+        "extramanevery", "turnsperplayer", "difficulty", "attractsound", "tankshellbug", "brainschasemikeybug", "bozomode",
+        "effectsvolume", "berzerkvolume", "gorfvolume", "gamestyle", "playerprogchance"
+    ]);
+
     /// <summary>Loads from a given file — the seam the tests use.</summary>
+    /// <exception cref="PersistenceException">
+    ///     The file exists but cannot be read, or it has settings in it and not one of them is a setting this store knows.
+    /// </exception>
     public static GameSettings Load(string path)
     {
         if (!File.Exists(path))
@@ -42,7 +54,13 @@ public sealed class GameSettingsStore
 
         try
         {
-            return Parse(File.ReadAllLines(path));
+            var lines = File.ReadAllLines(path);
+            var entries = ReadEntries(lines);
+            var hasNoKnownSetting = entries.Count > 0 && !entries.Any(IsKnownSetting);
+            if (hasNoKnownSetting)
+                throw new PersistenceException($"The game settings file {path} has no setting the game knows. Correct it or delete it.");
+
+            return Parse(lines);
         }
         catch (FileNotFoundException)
         {
@@ -64,26 +82,9 @@ public sealed class GameSettingsStore
     public static GameSettings Parse(IEnumerable<string> lines)
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
-        var section = string.Empty;
-
-        foreach (var raw in lines)
+        foreach (var (section, name, text) in ReadEntries(lines))
         {
-            var line = raw.Trim();
-            if (line.Length == 0 || line[0] is ';' or '#')
-                continue;
-
-            if (line[0] == '[' && line[^1] == ']')
-            {
-                section = line[1..^1].Trim().ToLowerInvariant();
-                continue;
-            }
-
-            var separator = line.IndexOf('=');
-            if (separator <= 0 || section != Section)
-                continue;
-
-            var name = line[..separator].Trim().ToLowerInvariant();
-            if (!int.TryParse(line[(separator + 1)..].Trim(), out var value))
+            if (section != Section || !int.TryParse(text, out var value))
                 continue;
 
             Apply(gameSettings, name, value);
@@ -102,7 +103,7 @@ public sealed class GameSettingsStore
     public static string Write(GameSettings gameSettings)
     {
         var text = new StringBuilder();
-        text.AppendLine("; Robotron 2084 (port) game gameSettings - see notes section 131.");
+        text.AppendLine("; Robotron 2084 (port) game settings - see notes section 131.");
         text.AppendLine("; Edit by hand, or choose SETTINGS on the menu page and use the GAME ADJUSTMENT pages.");
         text.AppendLine("; Difficulty 0-10 (5 recommended), turns per player 1-20 (3 recommended), and");
         text.AppendLine("; extramanevery in thousands of points: 0, 20, 25, 30 or 50. attractsound is 1 or 0.");
@@ -138,6 +139,49 @@ public sealed class GameSettingsStore
     public void Save(GameSettings gameSettings)
     {
         Save(FilePath, gameSettings);
+    }
+
+    /// <summary>Gets every <c>name=value</c> line of the file, with the section it is in. Blank lines and comments are left out.</summary>
+    /// <param name="lines">The file's lines.</param>
+    /// <returns>Each entry's section and name in lower case, and its value as written, trimmed.</returns>
+    private static List<(string Section, string Name, string Value)> ReadEntries(IEnumerable<string> lines)
+    {
+        var entries = new List<(string Section, string Name, string Value)>();
+        var section = string.Empty;
+        foreach (var raw in lines)
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] is ';' or '#')
+                continue;
+
+            if (line[0] == '[' && line[^1] == ']')
+            {
+                section = line[1..^1].Trim().ToLowerInvariant();
+                continue;
+            }
+
+            var separator = line.IndexOf('=');
+            if (separator <= 0)
+                continue;
+
+            var name = line[..separator].Trim().ToLowerInvariant();
+            var value = line[(separator + 1)..].Trim();
+            entries.Add((section, name, value));
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    ///     Says whether an entry is a setting this store knows: one of its names, in its section, with a whole number for a
+    ///     value. The value need not be in range.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    private static bool IsKnownSetting((string Section, string Name, string Value) entry)
+    {
+        var isKnownName = KnownSettingNames.Contains(entry.Name);
+        var isWholeNumber = int.TryParse(entry.Value, out _);
+        return entry.Section == Section && isKnownName && isWholeNumber;
     }
 
     /// <summary>Applies one key when the value is one the cabinet could hold, ignoring it otherwise.</summary>

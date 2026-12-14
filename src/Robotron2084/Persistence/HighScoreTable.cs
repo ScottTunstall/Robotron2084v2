@@ -178,10 +178,15 @@ public sealed class HighScoreTable
     /// <param name="score">The score to offer.</param>
     /// <param name="initials">
     ///     The name to enter it under — <see cref="InitialsLength" /> characters, as the CONG screen's
-    ///     entry produces.
+    ///     entry produces. Longer initials are cut to that length and shorter ones padded with spaces, as
+    ///     the entries read from the saved file are.
     /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="initials" /> is null.</exception>
     public SubmitResult Submit(int score, string initials)
     {
+        ArgumentNullException.ThrowIfNull(initials);
+
+        initials = GetInitialsOf(initials);
         score = Math.Min(score, MaxScore);
         if (score > TopScoreEntry.Score)
         {
