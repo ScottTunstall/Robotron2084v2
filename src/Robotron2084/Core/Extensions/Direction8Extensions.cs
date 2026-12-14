@@ -24,12 +24,12 @@ public static class Direction8Extensions
         return (dx, dy) switch
         {
             (0, DirectionSigns.Up) => Direction8.Up,
-            (1, DirectionSigns.Up) => Direction8.UpRight,
-            (1, 0) => Direction8.Right,
-            (1, 1) => Direction8.DownRight,
+            (DirectionSigns.Right, DirectionSigns.Up) => Direction8.UpRight,
+            (DirectionSigns.Right, 0) => Direction8.Right,
+            (DirectionSigns.Right, DirectionSigns.Down) => Direction8.DownRight,
             (0, DirectionSigns.Down) => Direction8.Down,
             (DirectionSigns.Left, DirectionSigns.Down) => Direction8.DownLeft,
-            (-1, 0) => Direction8.Left,
+            (DirectionSigns.Left, 0) => Direction8.Left,
             (DirectionSigns.Left, DirectionSigns.Up) => Direction8.UpLeft,
             _ => null
         };
@@ -58,7 +58,7 @@ public static class Direction8Extensions
             Direction8.DownLeft => new IntVector2(DirectionSigns.Left, DirectionSigns.Down),
             Direction8.Left => new IntVector2(DirectionSigns.Left, 0),
             Direction8.UpLeft => new IntVector2(DirectionSigns.Left, DirectionSigns.Up),
-            _ => IntVector2.Zero // defensive: unknown (out-of-range) enum values never occur in gameplay
+            _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "Not one of the eight directions.")
         };
     }
 }
