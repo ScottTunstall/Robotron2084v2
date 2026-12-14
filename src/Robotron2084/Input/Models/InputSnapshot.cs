@@ -12,8 +12,11 @@ public readonly record struct InputSnapshot(KeyboardState KeyboardState, GamePad
     /// <summary>Gets the state of one gamepad.</summary>
     /// <param name="padIndex">0 for the first gamepad, 1 for the second.</param>
     /// <returns>The state of that gamepad.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="padIndex" /> is not 0 or 1.</exception>
     public GamePadState GetPad(int padIndex)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(padIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(padIndex, 1);
         if (padIndex == 1)
             return PlayerTwoGamePadState;
 

@@ -32,7 +32,7 @@ public sealed class ControlSettings
     /// <inheritdoc cref="SkipWaveKey" />
     private const Keys SkipWaveEnterKey = Keys.Enter;
 
-    /// <inheritdoc cref="StartOneKey" />
+    /// <summary>The first pad's button that starts player 1's game, like <see cref="StartOneKey" />.</summary>
     private const Buttons StartOneButton = Buttons.Start;
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class ControlSettings
     /// <inheritdoc cref="StartOneKey" />
     private const Keys StartOneNumPadKey = Keys.NumPad1;
 
-    /// <inheritdoc cref="StartTwoKey" />
+    /// <summary>The first pad's button that starts a two-player game, like <see cref="StartTwoKey" />.</summary>
     private const Buttons StartTwoButton = Buttons.Back;
 
     /// <summary>The keyboard keys that start a two-player game. Fixed, like <see cref="StartOneKey" />.</summary>
@@ -98,13 +98,10 @@ public sealed class ControlSettings
                    || ownPad.IsButtonDown(FireAliasButton)
                    || ownPad.Triggers.Right > FireTriggerThreshold;
 
-        return new PlayerInputState(
-            move,
-            shoot,
-            fire,
-            keyboardState.IsKeyDown(SkipWaveKey) || keyboardState.IsKeyDown(SkipWaveEnterKey),
-            keyboardState.IsKeyDown(StartOneKey) || keyboardState.IsKeyDown(StartOneNumPadKey) || playerOneGamePadState.IsButtonDown(StartOneButton),
-            keyboardState.IsKeyDown(StartTwoKey) || keyboardState.IsKeyDown(StartTwoNumPadKey) || playerOneGamePadState.IsButtonDown(StartTwoButton));
+        var isSkipWaveHeld = keyboardState.IsKeyDown(SkipWaveKey) || keyboardState.IsKeyDown(SkipWaveEnterKey);
+        var isStartOneHeld = IsStartOneHeld(keyboardState, playerOneGamePadState);
+        var isStartTwoHeld = IsStartTwoHeld(keyboardState, playerOneGamePadState);
+        return new PlayerInputState(move, shoot, fire, isSkipWaveHeld, isStartOneHeld, isStartTwoHeld);
     }
 
     /// <summary>The page's <c>R</c>: every line back to the factory scheme.</summary>
@@ -114,5 +111,25 @@ public sealed class ControlSettings
             _players[playerIndex] = PlayerControls.CreateDefaults(playerIndex);
 
         Pause = InputBinding.CreateKey(Keys.P);
+    }
+
+    /// <summary>
+    ///     True while START 1 is held: its key, its number-pad key, or the first pad's Start button. The cabinet has one
+    ///     START panel, so only the first pad's button counts, whichever player is being read.
+    /// </summary>
+    private static bool IsStartOneHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState)
+    {
+        var isKeyHeld = keyboardState.IsKeyDown(StartOneKey) || keyboardState.IsKeyDown(StartOneNumPadKey);
+        return isKeyHeld || playerOneGamePadState.IsButtonDown(StartOneButton);
+    }
+
+    /// <summary>
+    ///     True while START 2 is held: its key, its number-pad key, or the first pad's Back button. The cabinet has one
+    ///     START panel, so only the first pad's button counts, whichever player is being read.
+    /// </summary>
+    private static bool IsStartTwoHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState)
+    {
+        var isKeyHeld = keyboardState.IsKeyDown(StartTwoKey) || keyboardState.IsKeyDown(StartTwoNumPadKey);
+        return isKeyHeld || playerOneGamePadState.IsButtonDown(StartTwoButton);
     }
 }

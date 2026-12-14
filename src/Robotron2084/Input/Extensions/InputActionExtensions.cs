@@ -17,7 +17,8 @@ public static class InputActionExtensions
             InputAction.ShootUp => "SHOOT UP",
             InputAction.ShootDown => "SHOOT DOWN",
             InputAction.ShootLeft => "SHOOT LEFT",
-            _ => "SHOOT RIGHT"
+            InputAction.ShootRight => "SHOOT RIGHT",
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Not an input action.")
         };
     }
 

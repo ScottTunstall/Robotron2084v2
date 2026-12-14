@@ -47,14 +47,14 @@ public static class ControlCapture
         foreach (var key in GetNewlyPressedKeys(previous.KeyboardState, current.KeyboardState))
             return InputBinding.CreateKey(key);
 
-        for (var pad = 0; pad < 2; pad++)
+        for (var pad = 0; pad < ControlSettings.PlayerCount; pad++)
         {
             var stickBinding = GetNewlyPressedStick(pad, previous, current);
             if (stickBinding.Kind != InputBindingKind.None)
                 return stickBinding;
         }
 
-        for (var pad = 0; pad < 2; pad++)
+        for (var pad = 0; pad < ControlSettings.PlayerCount; pad++)
         {
             var button = GetNewlyPressedButton(pad, previous, current);
             if (button.Kind != InputBindingKind.None)

@@ -108,6 +108,7 @@ public sealed class PlayerControls
         return GetShootDirection(keyboardState, playerOneGamePadState, playerTwoGamePadState) != IntVector2.Zero;
     }
 
+    /// <summary>Gets one axis of a stick: 1 while only its positive action is held, -1 while only its negative one is, else 0.</summary>
     private int GetAxis(
         InputAction positive,
         InputAction negative,
@@ -121,6 +122,6 @@ public sealed class PlayerControls
         if (this[negative].IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState))
             value--;
 
-        return Math.Clamp(value, DirectionSigns.Left, DirectionSigns.Right);
+        return value;
     }
 }
