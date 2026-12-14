@@ -86,7 +86,7 @@ public class GameSessionTests
         Assert.False(gameSession.IsTwoPlayer());
         Assert.Single(gameSession.PlayerSlots);
         Assert.Equal(1, gameSession.GetCurrent().Number);
-        Assert.Equal(PlayerTuning.StartingLives, gameSession.GetCurrent().Lives);
+        Assert.Equal(GameSettings.FactoryTurnsPerPlayer, gameSession.GetCurrent().Lives);
         Assert.Equal(PlayerTuning.StartingWaveNumber, gameSession.GetCurrent().Wave);
     }
 

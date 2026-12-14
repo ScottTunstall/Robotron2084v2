@@ -158,9 +158,12 @@ public sealed class SpawnPlacement
                 x = _random.Next(inner.X, inner.X + bias);
                 break;
 
-            default:
+            case PlayfieldEdge.Right:
                 x = _random.Next(inner.Right - bias - EntitySize, inner.Right - EntitySize);
                 break;
+
+            default:
+                throw new InvalidOperationException("A random edge was picked that is not an edge of the playfield.");
         }
 
         return new IntVector2(x, y);

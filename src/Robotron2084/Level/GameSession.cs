@@ -30,7 +30,7 @@ public sealed class GameSession
     /// <param name="playerSlots">The players, with player 1 first.</param>
     private GameSession(PlayerSlot[] playerSlots)
     {
-        PlayerSlots = playerSlots;
+        PlayerSlots = [.. playerSlots];
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public sealed class GameSession
             playerSlots[i] = new PlayerSlot(
                 i + 1,
                 i == 0 ? firstPlayerInputSource : secondPlayerInputSource ?? firstPlayerInputSource,
-                new LivesCounter(gameSettings?.TurnsPerPlayer ?? PlayerTuning.StartingLives),
+                new LivesCounter(gameSettings?.TurnsPerPlayer ?? GameSettings.FactoryTurnsPerPlayer),
                 PlayerTuning.StartingWaveNumber,
                 new ScoreBoard(0, chosenGameSettings.GetExtraLifeEveryPoints()));
 

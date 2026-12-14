@@ -191,6 +191,6 @@ public sealed class RobotTransporter
     {
         var pixels = new Color[animationFrameTexture.Width * animationFrameTexture.Height];
         animationFrameTexture.GetData(pixels);
-        return new TransportImage(pixels, animationFrameTexture.Width, animationFrameTexture.Height, _random.Next(8));
+        return new TransportImage(pixels, animationFrameTexture.Width, animationFrameTexture.Height, _random.Next(TransportImage.SparkleSetPickCount));
     }
 }

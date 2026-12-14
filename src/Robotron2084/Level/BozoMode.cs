@@ -1,4 +1,5 @@
 using Robotron2084.Level.Models;
+using Robotron2084.Persistence;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Level;
@@ -61,7 +62,7 @@ public static class BozoMode
     /// <param name="wave">The wave, starting at 1.</param>
     /// <param name="spareLives">The lives the player has left besides the one in play.</param>
     /// <param name="startingLives">The lives each player starts with: the TURNS PER PLAYER setting (notes §131).</param>
-    public static bool AppliesTo(int wave, int spareLives, int startingLives = PlayerTuning.StartingLives)
+    public static bool AppliesTo(int wave, int spareLives, int startingLives = GameSettings.FactoryTurnsPerPlayer)
     {
         if (wave > LastWave)
             return false;
@@ -77,7 +78,7 @@ public static class BozoMode
     /// <param name="spareLives">The lives the player has left besides the one in play.</param>
     /// <param name="startingLives">The lives each player starts with (see <see cref="AppliesTo" />).</param>
     public static WaveParams Apply(WaveParams waveParams, int spareLives,
-        int startingLives = PlayerTuning.StartingLives)
+        int startingLives = GameSettings.FactoryTurnsPerPlayer)
     {
         if (!AppliesTo(waveParams.WaveNumber, spareLives, startingLives))
             return waveParams;

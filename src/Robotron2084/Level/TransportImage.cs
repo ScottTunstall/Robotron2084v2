@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Robotron2084.Tuning;
 
@@ -38,6 +39,9 @@ public sealed class TransportImage
     /// </summary>
     public const int PixelOwnColour = -2;
 
+    /// <summary>How many sparkle picks there are for an image to choose from.</summary>
+    public const int SparkleSetPickCount = 8;
+
     /// <summary>Whether each pixel of the animation frame has a colour, and so can be turned on.</summary>
     private readonly bool[] _drawnInTemplate;
 
@@ -60,7 +64,7 @@ public sealed class TransportImage
     /// <param name="sparkleSetPick">Which of the eight sparkle picks this image uses, from 0 to 7.</param>
     public TransportImage(Color[] template, int width, int height, int sparkleSetPick)
     {
-        Template = template;
+        Template = [.. template];
         Width = width;
         Height = height;
         _pixelStates = new int[width * height];
@@ -72,8 +76,8 @@ public sealed class TransportImage
     /// <summary>The animation frame's height in rows.</summary>
     public int Height { get; }
 
-    /// <summary>The animation frame's own pixels.</summary>
-    public Color[] Template { get; }
+    /// <summary>The animation frame's own pixels: a copy of those it was made from.</summary>
+    public ImmutableArray<Color> Template { get; }
 
     /// <summary>The animation frame's width in pixels.</summary>
     public int Width { get; }

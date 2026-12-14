@@ -24,8 +24,18 @@ namespace Robotron2084.Level;
 /// </remarks>
 public sealed class WallDoor
 {
-    /// <summary>How far open the door is at its widest, in the units <see cref="_openness" /> counts in.</summary>
+    /// <summary>
+    ///     How far open the door is at its widest, in the units <see cref="_openness" /> counts in. It is a whole multiple of
+    ///     both <see cref="WallDoorTuning.OpenTicks" /> and <see cref="WallDoorTuning.CloseTicks" />, so that both rates are
+    ///     whole numbers.
+    /// </summary>
     private const int WideOpen = WallDoorTuning.OpenTicks * WallDoorTuning.CloseTicks;
+
+    /// <summary>How much further open the door is after each tick of opening, in the units <see cref="_openness" /> counts in.</summary>
+    private const int OpenRatePerTick = WideOpen / WallDoorTuning.OpenTicks;
+
+    /// <summary>How much less open the door is after each tick of shutting, in the units <see cref="_openness" /> counts in.</summary>
+    private const int CloseRatePerTick = WideOpen / WallDoorTuning.CloseTicks;
 
     private readonly IWallDoorEvents _doorEvents;
     private bool _isOpening;
@@ -63,14 +73,14 @@ public sealed class WallDoor
     {
         if (!_isOpening)
         {
-            _openness = Math.Max(0, _openness - WallDoorTuning.OpenTicks);
+            _openness = Math.Max(0, _openness - CloseRatePerTick);
             return;
         }
 
         if (_openness == WideOpen)
             return;
 
-        _openness = Math.Min(WideOpen, _openness + WallDoorTuning.CloseTicks);
+        _openness = Math.Min(WideOpen, _openness + OpenRatePerTick);
         if (_openness == WideOpen)
             _doorEvents.RaiseDoorOpened(this);
     }

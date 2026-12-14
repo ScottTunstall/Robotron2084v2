@@ -102,7 +102,8 @@ public sealed class DoorwayReleaseSchedule
             WallDoorSide.North => new Rectangle(bounds.X, bounds.Y, bounds.Width, depth),
             WallDoorSide.South => new Rectangle(bounds.X, bounds.Bottom - depth, bounds.Width, depth),
             WallDoorSide.West => new Rectangle(bounds.X, bounds.Y, depth, bounds.Height),
-            _ => new Rectangle(bounds.Right - depth, bounds.Y, depth, bounds.Height)
+            WallDoorSide.East => new Rectangle(bounds.Right - depth, bounds.Y, depth, bounds.Height),
+            _ => throw new ArgumentOutOfRangeException(nameof(side), side, "Not a wall.")
         };
     }
 

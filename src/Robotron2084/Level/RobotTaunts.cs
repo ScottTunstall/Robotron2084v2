@@ -177,7 +177,8 @@ public sealed class RobotTaunts
     /// <returns>The sentence's words, in order.</returns>
     /// <remarks>
     ///     When a player is a chicken, one taunt in <see cref="ChickenCallRandomRange" /> on average calls them a chicken,
-    ///     picked from the sentences that do; the rest are picked from the sentences that do not.
+    ///     picked from the sentences that do; the rest are picked from the sentences that do not. If no sentence fits that
+    ///     pick, the sentence is picked from all of them.
     /// </remarks>
     public IReadOnlyList<BerzerkWord> GetRandomSentence(GameSession gameSession, PlayField playField)
     {
@@ -186,7 +187,9 @@ public sealed class RobotTaunts
         if (IsChickenTaunted(gameSession))
         {
             var isChickenCallPicked = _random.Next(ChickenCallRandomRange) == 0;
-            sentences = [.. sentences.Where(sentence => IsChickenCall(sentence) == isChickenCallPicked)];
+            IReadOnlyList<IReadOnlyList<BerzerkWord>> fittingSentences = [.. sentences.Where(sentence => IsChickenCall(sentence) == isChickenCallPicked)];
+            if (fittingSentences.Count > 0)
+                sentences = fittingSentences;
         }
 
         return sentences[_random.Next(sentences.Count)];

@@ -74,7 +74,8 @@ public sealed class LastLifeLostSequence
             LastLifeLostPhase.RunningOff => WaitForRunnersToGo(),
             LastLifeLostPhase.StretcherComing => BringStretcherOn(Stretcher!),
             LastLifeLostPhase.StretcherGoing => CarryDeadPlayerOff(Stretcher!),
-            _ => Phase
+            LastLifeLostPhase.Over => LastLifeLostPhase.Over,
+            _ => throw new InvalidOperationException($"The last-life-lost sequence has no step {Phase}.")
         };
     }
 

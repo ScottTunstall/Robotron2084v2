@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using Robotron2084.Audio;
 using Robotron2084.Entities;
@@ -173,6 +174,9 @@ public static class EnemyKinds
             DiesTouchingInvinciblePlayer: true)
     ];
 
+    /// <summary>Every kind's row, found by its kind. A kind with two rows stops the game as it starts.</summary>
+    private static readonly FrozenDictionary<EnemyKind, EnemyKindRow> RowsByKind = All.ToFrozenDictionary(row => row.Kind);
+
     /// <summary>The kinds a player who is protected after a death kills by touching, in the arcade's order.</summary>
     public static ImmutableArray<EnemyKindRow> KindsThatDieTouchingInvinciblePlayer { get; } =
         [.. All.Where(kind => kind.DiesTouchingInvinciblePlayer)];
@@ -191,8 +195,12 @@ public static class EnemyKinds
 
     /// <summary>Finds the row for a kind.</summary>
     /// <param name="kind">The kind to look up.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The kind has no row.</exception>
     public static EnemyKindRow GetInfo(EnemyKind kind)
     {
-        return All[(int)kind];
+        if (RowsByKind.TryGetValue(kind, out var row))
+            return row;
+
+        throw new ArgumentOutOfRangeException(nameof(kind), kind, "This kind has no row in the table.");
     }
 }

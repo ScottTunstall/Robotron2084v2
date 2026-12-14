@@ -149,7 +149,7 @@ public sealed record WaveParams(
             waveTableRow.ShellSpeed,
             waveTableRow.QuarkDropDelay,
             waveTableRow.QuarkMaxSpeed,
-            0,
+            EnemySpeedBonus: 0,
             BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
             Openings: waveTableRow.Openings,
             GruntReserveCount: waveTableRow.GruntReserveCount,

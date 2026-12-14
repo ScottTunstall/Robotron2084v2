@@ -168,7 +168,8 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
             WallDoorSide.North => new IntVector2(alongTheWall, bounds.Y),
             WallDoorSide.South => new IntVector2(alongTheWall, bounds.Bottom - height),
             WallDoorSide.West => new IntVector2(bounds.X, alongTheWall),
-            _ => new IntVector2(bounds.Right - width, alongTheWall)
+            WallDoorSide.East => new IntVector2(bounds.Right - width, alongTheWall),
+            _ => throw new ArgumentOutOfRangeException(nameof(door), door.Side, "The door is not in a wall.")
         };
     }
 }

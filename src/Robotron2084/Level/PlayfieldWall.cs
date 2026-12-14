@@ -130,16 +130,19 @@ public sealed class PlayfieldWall
 
     /// <summary>Says whether a box overlaps any part of the wall.</summary>
     /// <param name="bounds">The box to test, in port pixels.</param>
+    /// <remarks>
+    ///     The whole of each strip counts, doors included, open or shut: an open door lets robots in, but nothing on the
+    ///     field may walk out through it.
+    /// </remarks>
     public bool Intersects(Rectangle bounds)
     {
-        return bounds.Intersects(new Rectangle(GetOuterBounds().X, GetOuterBounds().Y, GetOuterBounds().Width,
-                   Thickness)) ||
-               bounds.Intersects(new Rectangle(GetOuterBounds().X, GetOuterBounds().Bottom - Thickness,
-                   GetOuterBounds().Width, Thickness)) ||
-               bounds.Intersects(new Rectangle(GetOuterBounds().X, _playfieldBounds.Y, Thickness,
-                   _playfieldBounds.Height)) ||
-               bounds.Intersects(new Rectangle(GetOuterBounds().Right - Thickness, _playfieldBounds.Y, Thickness,
-                   _playfieldBounds.Height));
+        foreach (var side in AllWallDoorSides)
+        {
+            if (bounds.Intersects(GetStrip(side)))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Moves the wall's colour cycle on by one tick.</summary>
@@ -193,7 +196,8 @@ public sealed class PlayfieldWall
             WallDoorSide.North => new Rectangle(outer.X, outer.Y, outer.Width, Thickness),
             WallDoorSide.South => new Rectangle(outer.X, outer.Bottom - Thickness, outer.Width, Thickness),
             WallDoorSide.West => new Rectangle(outer.X, _playfieldBounds.Y, Thickness, _playfieldBounds.Height),
-            _ => new Rectangle(outer.Right - Thickness, _playfieldBounds.Y, Thickness, _playfieldBounds.Height)
+            WallDoorSide.East => new Rectangle(outer.Right - Thickness, _playfieldBounds.Y, Thickness, _playfieldBounds.Height),
+            _ => throw new ArgumentOutOfRangeException(nameof(side), side, "Not a wall.")
         };
     }
 }
