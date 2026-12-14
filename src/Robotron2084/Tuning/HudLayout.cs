@@ -129,14 +129,6 @@ public static class HudLayout
     /// <remarks>A space is the ROM's 1-pixel colon glyph, so it advances 2 pixels.</remarks>
     public const int HudSmallFontSpaceAdvancePixels = 2;
 
-    /// <summary>How tall a spare life icon is, in rows.</summary>
-    /// <remarks>Disassembly: the spare-life sprite metadata at <c>$3592</c>, which gives 8 rows.</remarks>
-    public const int HudSpareLifeHeightPixels = 8;
-
-    /// <summary>How wide a spare life icon is, in arcade pixels.</summary>
-    /// <remarks>Disassembly: the spare-life sprite metadata at <c>$3592</c>, which gives 3 bytes.</remarks>
-    public const int HudSpareLifeWidthPixels = 6;
-
     /// <summary>The gap between the wave number and the word WAVE, in arcade pixels.</summary>
     /// <remarks>Original source: string 104, <c>MOVE_CURSOR_REL +$03</c>, which is 3 bytes.</remarks>
     public const int HudWaveNumberGapPixels = 6;
@@ -175,10 +167,6 @@ public static class HudLayout
     /// <summary>The row of the "PLAYER n" message at a turn start, in arcade pixels.</summary>
     /// <remarks>Original source: string 103, cursor <c>$3F7A</c>.</remarks>
     public const int PlayerTurnMessageRow = 122;
-
-    /// <summary>How far apart the lines of the title's F-key menu are, in arcade pixels.</summary>
-    /// <remarks>Port only: the title's F-key menu has no arcade counterpart.</remarks>
-    public const int TitleOptionRowStepPixels = 12;
 
     /// <summary>
     ///     An arcade COLUMN to the port screen's x — a column is <see cref="ScreenSize.ArcadePixelsPerByte" /> arcade
