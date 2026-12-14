@@ -144,7 +144,7 @@ public sealed class SettingsState : IClosableGameState
             Edit(gameStateManager);
 
         if (WasKeyPressed(now, Keys.F10))
-            Close(gameStateManager);
+            SaveAndLeavePage(gameStateManager);
 
         _previousSnapshot = now;
     }
@@ -181,7 +181,7 @@ public sealed class SettingsState : IClosableGameState
     ///     Saves, then leaves the page: a sub page goes back to GAME ADJUSTMENT, with the cursor on the line that opened
     ///     it, and GAME ADJUSTMENT goes to DEVELOPER TOOLS.
     /// </summary>
-    private void Close(GameStateManager gameStateManager)
+    private void SaveAndLeavePage(GameStateManager gameStateManager)
     {
         _gameSettingsStore.Save(_gameSettings);
         if (_settingsMenu.Page == SettingsPage.GameAdjustment)
@@ -316,8 +316,7 @@ public sealed class SettingsState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices)
-            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        palette.ResetToDefault(OwnedPaletteIndices);
     }
 
     private bool WasKeyPressed(InputSnapshot now, Keys key)

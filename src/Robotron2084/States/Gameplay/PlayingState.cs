@@ -49,7 +49,7 @@ public sealed class PlayingState : IGameState
     ///     and the remainder, plus one, becomes <see cref="PlayerSlot.Wave" />, so the wave number goes back to the start
     ///     after this many.
     /// </summary>
-    private const int WaveCounterWrap = 255;
+    internal const int WaveCounterWrap = 255;
 
     private readonly GameEventHub _gameEventHub = new();
     private readonly GameSession _gameSession;

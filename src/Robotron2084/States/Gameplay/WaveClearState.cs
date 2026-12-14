@@ -5,7 +5,6 @@ using Robotron2084.Graphics;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
-using Robotron2084.Persistence;
 using Robotron2084.States.Attract;
 using Robotron2084.States.Interlude;
 using Robotron2084.States.Models;
@@ -22,12 +21,14 @@ namespace Robotron2084.States.Gameplay;
 /// </summary>
 public sealed class WaveClearState : IClosableGameState
 {
+    /// <summary>The wave the interlude comes before: it plays once the third wave is cleared.</summary>
+    private const int InterludeBeforeWave = 4;
+
     /// <summary>Temporarily off: the Extended-mode interlude (after wave 3) isn't ready to ship yet.</summary>
     internal static readonly bool InterludeEnabled = false;
 
     private readonly GameSession _gameSession;
     private readonly GameStateParams _gameStateParams;
-    private readonly HighScoreStore _highScoreStore;
 
     /// <summary>
     ///     When true the tunnel belongs to the ATTRACT demo
@@ -72,7 +73,6 @@ public sealed class WaveClearState : IClosableGameState
     {
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
-        _highScoreStore = gameStateParams.HighScoreStore;
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _tunnelPalette = new TunnelPalette(_random);
@@ -95,8 +95,7 @@ public sealed class WaveClearState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        for (var paletteIndex = 1; paletteIndex <= 15; paletteIndex++)
-            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        palette.ResetRangeToDefault(1, 15);
 
         for (var paletteIndex = FontPaletteIndices.FirstCyclingPaletteIndex; paletteIndex <= 15; paletteIndex++)
             palette.ResumePaletteIndex(paletteIndex);
@@ -131,21 +130,26 @@ public sealed class WaveClearState : IClosableGameState
         }
 
         if (--_ticksRemaining <= 0 && _tunnelEffect.IsFinished)
+            gameStateManager.TransitionTo(CreateNextGameState());
+    }
+
+    /// <summary>
+    ///     Makes the screen that comes after the tunnel: the demo going on with its next wave, the interlude, or the next
+    ///     wave of the game.
+    /// </summary>
+    private IGameState CreateNextGameState()
+    {
+        if (_isAttractMode)
+            return new AttractState(_gameStateParams, _gameSession);
+
+        if (ShouldPlayInterlude())
         {
-            IGameState nextGameState = new PlayingState(_gameStateParams, _gameSession);
-            if (ShouldPlayInterlude())
-            {
-                var interlude = new EnhancedInterludeState(_gameStateParams, _gameSession);
-                interlude.StartBeforeFirstDraw();
-                nextGameState = interlude;
-            }
-
-            if (_isAttractMode)
-                nextGameState = new AttractState(GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore,
-                    _gameSession.GetCurrent().PlayerInputSource, _random));
-
-            gameStateManager.TransitionTo(nextGameState);
+            var interlude = new EnhancedInterludeState(_gameStateParams, _gameSession);
+            interlude.StartBeforeFirstDraw();
+            return interlude;
         }
+
+        return new PlayingState(_gameStateParams, _gameSession);
     }
 
     private bool ShouldPlayInterlude()
@@ -153,7 +157,7 @@ public sealed class WaveClearState : IClosableGameState
         return InterludeEnabled &&
         !_isAttractMode &&
         _gameSession.GameSettings.GameStyle == GameStyle.Extended &&
-        _gameSession.GetCurrent().Wave == 4;
+        _gameSession.GetCurrent().Wave == InterludeBeforeWave;
     }
 
     /// <summary>One pass of the ROM's palette task: pick the ramp once, then slide its window.</summary>

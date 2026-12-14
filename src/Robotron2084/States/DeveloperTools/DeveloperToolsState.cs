@@ -298,8 +298,7 @@ public sealed class DeveloperToolsState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices)
-            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        palette.ResetToDefault(OwnedPaletteIndices);
     }
 
     private bool WasKeyPressed(InputSnapshot now, Keys key)

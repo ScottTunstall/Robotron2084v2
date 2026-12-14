@@ -398,8 +398,7 @@ public sealed class SpriteTestState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices)
-            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        palette.ResetToDefault(OwnedPaletteIndices);
     }
 
     /// <summary>

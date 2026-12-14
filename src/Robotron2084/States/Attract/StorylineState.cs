@@ -60,9 +60,7 @@ public sealed class StorylineState : IGameState, IAttractState
         _playfieldWall = new PlayfieldWall(PlayfieldLayout.GetInnerBounds(), new WallColourCycle());
         _gameSession = GameSession.CreateNewGame(_humanPlayerInputSource, 1);
         var storylineScript = AttractStoryline.Create(AttractMovieData.Rom.Histo);
-        _attractMovie = new AttractMovie(AttractMovieData.Rom, storylineScript, gameStateParams.Random);
-        if (startPage is { } page)
-            _attractMovie = AttractMovie.CreateAtPage(AttractMovieData.Rom, storylineScript, gameStateParams.Random, page);
+        _attractMovie = CreateAttractMovie(storylineScript, gameStateParams.Random, startPage);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -164,6 +162,18 @@ public sealed class StorylineState : IGameState, IAttractState
     internal int GetPage()
     {
         return Math.Max(1, _attractMovie.AttractPageMachine.PagesStarted);
+    }
+
+    /// <summary>Makes the movie of the story, at its start or at the start of one of its pages.</summary>
+    /// <param name="storylineScript">The story's page script.</param>
+    /// <param name="random">The game's shared source of random numbers.</param>
+    /// <param name="startPage">The page to open at, counted from 1, or null to open at the very start.</param>
+    private static AttractMovie CreateAttractMovie(byte[] storylineScript, Random random, int? startPage)
+    {
+        if (startPage is { } page)
+            return AttractMovie.CreateAtPage(AttractMovieData.Rom, storylineScript, random, page);
+
+        return new AttractMovie(AttractMovieData.Rom, storylineScript, random);
     }
 
     /// <summary>The movie interior, in canvas pixels: a strip that falls outside it is dropped (the ROM's clip).</summary>

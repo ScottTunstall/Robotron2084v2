@@ -42,22 +42,31 @@ public sealed class AttractState : IGameState, IAttractState
     private readonly DemoPlayerInputSource _demoPlayerInputSource;
     private readonly GameSession _gameSession;
     private readonly GameStateParams _gameStateParams;
-    private readonly HighScoreStore _highScoreStore;
     private readonly IPlayerInputSource _humanPlayerInputSource;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
     private readonly WaveParamsGenerator _waveParamsGenerator = new();
     private PlayField _playField;
 
+    /// <summary>Starts a new demo game at its first wave.</summary>
+    /// <param name="gameStateParams">The attract screens' shared things; its player input is the human's, watched for a press.</param>
     public AttractState(GameStateParams gameStateParams)
+        : this(gameStateParams, CreateDemoGame(gameStateParams.Random))
+    {
+    }
+
+    /// <summary>Carries on a demo game, at the wave its player is on: after its tunnel, the demo plays its next wave.</summary>
+    /// <param name="gameStateParams">The attract screens' shared things; its player input is the human's, watched for a press.</param>
+    /// <param name="demoGameSession">The demo game, whose one player is driven by a <see cref="DemoPlayerInputSource" />.</param>
+    /// <exception cref="ArgumentException">The game's player is not driven by a <see cref="DemoPlayerInputSource" />.</exception>
+    public AttractState(GameStateParams gameStateParams, GameSession demoGameSession)
     {
         _gameStateParams = gameStateParams;
         _random = gameStateParams.Random;
-        _demoPlayerInputSource = new DemoPlayerInputSource(_random);
+        _demoPlayerInputSource = GetDemoPlayerInputSource(demoGameSession);
         _textureSet = gameStateParams.TextureSet;
-        _highScoreStore = gameStateParams.HighScoreStore;
         _humanPlayerInputSource = gameStateParams.PlayerInputSource;
-        _gameSession = GameSession.CreateNewGame(_demoPlayerInputSource, 1);
+        _gameSession = demoGameSession;
         _playField = BuildField();
     }
 
@@ -91,7 +100,7 @@ public sealed class AttractState : IGameState, IAttractState
         if (_playField.IsWaveCleared())
         {
             var playerSlot = _gameSession.GetCurrent();
-            playerSlot.Wave = (playerSlot.Wave % 255) + 1; // ROM GEXX: skip 0
+            playerSlot.Wave = (playerSlot.Wave % PlayingState.WaveCounterWrap) + 1; // ROM GEXX: skip 0
             playerSlot.SavedWaveParams = null;
             gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession, true));
             return;
@@ -116,6 +125,24 @@ public sealed class AttractState : IGameState, IAttractState
         }
     }
 
+    /// <summary>Makes a new one-player demo game, driven by a <see cref="DemoPlayerInputSource" />.</summary>
+    /// <param name="random">The game's shared source of random numbers.</param>
+    private static GameSession CreateDemoGame(Random random)
+    {
+        var demoPlayerInputSource = new DemoPlayerInputSource(random);
+        return GameSession.CreateNewGame(demoPlayerInputSource, 1);
+    }
+
+    /// <summary>Gets the input source that drives a demo game's player.</summary>
+    /// <param name="demoGameSession">The demo game.</param>
+    private static DemoPlayerInputSource GetDemoPlayerInputSource(GameSession demoGameSession)
+    {
+        if (demoGameSession.GetCurrent().PlayerInputSource is DemoPlayerInputSource demoPlayerInputSource)
+            return demoPlayerInputSource;
+
+        throw new ArgumentException("A demo game's player must be driven by a demo player input source.", nameof(demoGameSession));
+    }
+
     private PlayField BuildField()
     {
         var slot = _gameSession.GetCurrent();
@@ -129,5 +156,11 @@ public sealed class AttractState : IGameState, IAttractState
             new WaveStartParams(waveParams, new ArcadeBugParams()),
             new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), invincibleForTesting: false),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
+    }
+
+    /// <summary>Gets the wave the demo is playing (test hook).</summary>
+    internal int GetDemoWave()
+    {
+        return _gameSession.GetCurrent().Wave;
     }
 }

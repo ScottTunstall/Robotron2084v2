@@ -138,8 +138,7 @@ public sealed class InitialsEntryState : IGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        palette.SetPaletteIndexValue(InitialsEntryLayout.InkPaletteIndex, GamePalette.DefaultPaletteValues[InitialsEntryLayout.InkPaletteIndex]);
-        palette.SetPaletteIndexValue(InitialsEntryLayout.InstructionPaletteIndex,
-            GamePalette.DefaultPaletteValues[InitialsEntryLayout.InstructionPaletteIndex]);
+        palette.ResetToDefault(InitialsEntryLayout.InkPaletteIndex);
+        palette.ResetToDefault(InitialsEntryLayout.InstructionPaletteIndex);
     }
 }

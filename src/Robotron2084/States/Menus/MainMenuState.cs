@@ -163,7 +163,7 @@ public sealed class MainMenuState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        palette.SetPaletteIndexValue(TextPaletteIndex, GamePalette.DefaultPaletteValues[TextPaletteIndex]);
+        palette.ResetToDefault(TextPaletteIndex);
         _defineInputsHighlight.Start(palette);
     }
 

@@ -322,8 +322,7 @@ public sealed class DefineInputsState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is not { } palette)
             return;
 
-        foreach (var paletteIndex in OwnedPaletteIndices)
-            palette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        palette.ResetToDefault(OwnedPaletteIndices);
     }
 
     /// <summary>Moves the highlight up or down, or arms the highlighted row for a new binding.</summary>

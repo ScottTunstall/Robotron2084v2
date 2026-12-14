@@ -116,7 +116,7 @@ public sealed class SoundTestState : IGameState
         _textureSet = gameStateParams.TextureSet;
         _previousSnapshot = InputSnapshot.Read();
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            palette.SetPaletteIndexValue(TextPaletteIndex, GamePalette.DefaultPaletteValues[TextPaletteIndex]);
+            palette.ResetToDefault(TextPaletteIndex);
 
         StartSound();
     }
