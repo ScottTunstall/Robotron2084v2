@@ -105,6 +105,32 @@ public sealed class GamePalette
         _suspendedPaletteIndices[paletteIndex] = false;
     }
 
+    /// <summary>Puts an entry back to the colour code it starts with (<see cref="DefaultPaletteValues" />).</summary>
+    /// <param name="paletteIndex">Which entry, from 0 to 15.</param>
+    public void ResetToDefault(int paletteIndex)
+    {
+        ThrowIfNotAPaletteIndex(paletteIndex);
+
+        _paletteValues[paletteIndex] = DefaultPaletteValues[paletteIndex];
+    }
+
+    /// <summary>Puts some entries back to the colour codes they start with (<see cref="DefaultPaletteValues" />).</summary>
+    /// <param name="paletteIndices">Which entries, each from 0 to 15.</param>
+    public void ResetToDefault(IEnumerable<int> paletteIndices)
+    {
+        foreach (var paletteIndex in paletteIndices)
+            ResetToDefault(paletteIndex);
+    }
+
+    /// <summary>Puts a run of entries back to the colour codes they start with (<see cref="DefaultPaletteValues" />).</summary>
+    /// <param name="firstPaletteIndex">The first entry of the run.</param>
+    /// <param name="lastPaletteIndex">The last entry of the run, which is put back too.</param>
+    public void ResetRangeToDefault(int firstPaletteIndex, int lastPaletteIndex)
+    {
+        for (var paletteIndex = firstPaletteIndex; paletteIndex <= lastPaletteIndex; paletteIndex++)
+            ResetToDefault(paletteIndex);
+    }
+
     /// <summary>Gives an entry a colour code.</summary>
     /// <param name="paletteIndex">Which entry, from 0 to 15.</param>
     /// <param name="value">The colour code to give it.</param>

@@ -193,8 +193,7 @@ public sealed class PresentationPagePalette
     /// </remarks>
     public void Stop(GamePalette gamePalette)
     {
-        for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++)
-            gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        gamePalette.ResetRangeToDefault(FirstPaletteIndex, LastPaletteIndex);
     }
 
     /// <summary>Moves both timers on by one port tick, and changes the colours when a cycle is due.</summary>

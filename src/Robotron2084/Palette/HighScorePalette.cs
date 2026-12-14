@@ -217,8 +217,7 @@ public sealed class HighScorePalette
     /// </remarks>
     public void Stop(GamePalette gamePalette)
     {
-        for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++)
-            gamePalette.SetPaletteIndexValue(paletteIndex, GamePalette.DefaultPaletteValues[paletteIndex]);
+        gamePalette.ResetRangeToDefault(0, 15);
 
         foreach (var paletteIndex in OwnedPaletteIndices)
             gamePalette.ResumePaletteIndex(paletteIndex);
