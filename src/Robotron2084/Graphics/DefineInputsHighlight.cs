@@ -61,7 +61,7 @@ public sealed class DefineInputsHighlight
     /// <param name="gamePalette">The palette to restore.</param>
     public void Stop(GamePalette gamePalette)
     {
-        gamePalette.SetPaletteIndexValue(PaletteIndex, GamePalette.DefaultPaletteValues[PaletteIndex]);
+        gamePalette.ResetToDefault(PaletteIndex);
     }
 
     /// <summary>Advances the chase by one port tick (call once per Update).</summary>

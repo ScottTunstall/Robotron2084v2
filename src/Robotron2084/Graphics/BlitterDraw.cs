@@ -191,12 +191,7 @@ public sealed class BlitterDraw
     /// </summary>
     public void DrawSpriteSolid(SpriteBatch spriteBatch, Texture2D texture, Rectangle bounds, Color colour)
     {
-        if (ColourCycleEffect is { } effect &&
-            effect.Techniques[SolidRemapTechnique] is { } technique)
-        {
-            effect.Parameters[SolidColourParameter].SetValue(colour.ToVector4());
-            technique.Passes[0].Apply();
-        }
+        ApplySolidRemap(colour);
 
         // Without the effect the draw degrades to a tint (exact for white sprites).
         spriteBatch.Draw(texture, GetDrawnBounds(bounds, texture), null, colour, 0f, Vector2.Zero, SpriteEffects.None, 0f);
@@ -219,13 +214,7 @@ public sealed class BlitterDraw
     public void DrawSpriteSolidPiece(SpriteBatch spriteBatch, Texture2D texture, Rectangle source,
         Rectangle destination, Color colour)
     {
-        if (ColourCycleEffect is { } effect &&
-            effect.Techniques[SolidRemapTechnique] is { } technique)
-        {
-            effect.Parameters[SolidColourParameter].SetValue(colour.ToVector4());
-            technique.Passes[0].Apply();
-        }
-
+        ApplySolidRemap(colour);
         spriteBatch.Draw(texture, destination, source, colour);
         UsePassThrough();
     }
@@ -276,5 +265,16 @@ public sealed class BlitterDraw
             GamePalette?.UpdateEffectColours(effect);
             effect.Techniques[PassThroughTechnique].Passes[0].Apply();
         }
+    }
+
+    /// <summary>Binds the remap that draws a sprite's shape in one colour, when the effect is there to do it.</summary>
+    /// <param name="colour">The colour to draw in.</param>
+    private void ApplySolidRemap(Color colour)
+    {
+        if (ColourCycleEffect is not { } effect || effect.Techniques[SolidRemapTechnique] is not { } technique)
+            return;
+
+        effect.Parameters[SolidColourParameter].SetValue(colour.ToVector4());
+        technique.Passes[0].Apply();
     }
 }
