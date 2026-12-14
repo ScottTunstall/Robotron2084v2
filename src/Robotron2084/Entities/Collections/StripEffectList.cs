@@ -20,7 +20,23 @@ public sealed class StripEffectList : EntityList<StripEffect>
     /// </remarks>
     public bool HasRoomFor(StripEngine engine)
     {
-        return StripEffectTuning.GetPoolSize(engine) is not { } poolSize ||
-               this.Count(stripEffect => stripEffect.GetEngine() == engine) < poolSize;
+        if (StripEffectTuning.GetPoolSize(engine) is not { } poolSize)
+            return true;
+
+        return CountUsing(engine) < poolSize;
+    }
+
+    /// <summary>Counts the strip effects drawn by one engine.</summary>
+    /// <param name="engine">The engine.</param>
+    private int CountUsing(StripEngine engine)
+    {
+        var count = 0;
+        for (var index = 0; index < Count; index++)
+        {
+            if (this[index].GetEngine() == engine)
+                count++;
+        }
+
+        return count;
     }
 }

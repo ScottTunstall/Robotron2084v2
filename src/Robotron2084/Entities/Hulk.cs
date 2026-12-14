@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -223,10 +224,10 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///     uses three of the nine: left uses the 1st, 2nd and 3rd, right uses the 7th, 8th and 9th, and up and down both use
     ///     the 4th, 5th and 6th (ROM: <c>HLKAL</c>/<c>HLKAR</c>/<c>HLKAD</c>/<c>HLKAU</c>, animation frames <c>HLKLP1</c>).
     /// </remarks>
-    private static readonly int[] LeftAnimationFrames = { 0, 1, 0, 2 };
+    private static readonly ImmutableArray<int> LeftAnimationFrames = [0, 1, 0, 2];
 
-    private static readonly int[] RightAnimationFrames = { 6, 7, 6, 8 };
-    private static readonly int[] VerticalAnimationFrames = { 3, 4, 3, 5 };
+    private static readonly ImmutableArray<int> RightAnimationFrames = [6, 7, 6, 8];
+    private static readonly ImmutableArray<int> VerticalAnimationFrames = [3, 4, 3, 5];
 
     /// <summary>The time from one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> to the next.</summary>
     /// <remarks>
@@ -456,7 +457,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
 
     /// <summary>Gets the walk animation frames for a direction, in the order they are shown.</summary>
     /// <param name="direction">The way the hulk is walking.</param>
-    internal static int[] GetFrames(Direction8 direction)
+    internal static ImmutableArray<int> GetFrames(Direction8 direction)
     {
         return direction switch
         {
@@ -537,8 +538,12 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         return _getTargetPosition();
     }
 
-    /// <summary>Puts the hulk at <paramref name="position" />.</summary>
+    /// <summary>Puts the hulk at <paramref name="position" /> (test hook).</summary>
     /// <param name="position">Where to put the hulk's top-left corner.</param>
+    /// <remarks>
+    ///     It does not keep the hulk out of the wall, as a step or a knockback does: the caller chooses a place inside the
+    ///     playfield. No game code calls it.
+    /// </remarks>
     internal void MoveTo(IntVector2 position)
     {
         _position = position;

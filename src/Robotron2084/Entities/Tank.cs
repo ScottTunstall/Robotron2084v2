@@ -240,7 +240,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             return;
 
         // A tank being born is drawn with the arcade's own small tank animation frames, each at its own size (ROM: MTNKP1..4). They are not the full-size tank made smaller.
-        if (_growStep < TankTuning.GrowSteps)
+        if (IsGrowing())
         {
             var (growWidth, growHeight) = TankTuning.GrowSizes[_growStep];
             Rectangle growBounds = new(
@@ -262,7 +262,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </summary>
     public Rectangle GetBounds()
     {
-        if (_growStep < TankTuning.GrowSteps)
+        if (IsGrowing())
         {
             var (w, h) = TankTuning.GrowSizes[_growStep];
             return new Rectangle(_position.X, _position.Y, ScreenSize.ToPortPixelsFromArcadePixels(w),
@@ -287,7 +287,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     public Texture2D GetCurrentAnimationFrameTexture()
     {
-        if (_growStep < TankTuning.GrowSteps)
+        if (IsGrowing())
             return _textureSet.TankGrowAnimationFrameTextures[_growStep];
 
         return _textureSet.TankAnimationFrameTextures[TreadFrameIndex];

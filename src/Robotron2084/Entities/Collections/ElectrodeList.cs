@@ -10,6 +10,12 @@ public sealed class ElectrodeList : EntityList<Electrode>
     /// <returns>True when the box is clear of every electrode.</returns>
     public bool IsClearOf(Rectangle bounds)
     {
-        return this.All(electrode => !electrode.GetBounds().Intersects(bounds));
+        for (var index = 0; index < Count; index++)
+        {
+            if (this[index].GetBounds().Intersects(bounds))
+                return false;
+        }
+
+        return true;
     }
 }

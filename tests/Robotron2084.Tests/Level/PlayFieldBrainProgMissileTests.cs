@@ -410,16 +410,17 @@ public sealed class PlayFieldBrainProgMissileTests
         for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 2; tick++)
             playField.Update(OneTick());
 
-        Assert.Equal(4, cruiseMissile.Trail.Count);
-        Assert.Equal(spot, cruiseMissile.Trail[0]); // the fire position is vacated first
-        for (var i = 1; i < cruiseMissile.Trail.Count; i++)
+        var trail = cruiseMissile.GetTrail();
+        Assert.Equal(4, trail.Count);
+        Assert.Equal(spot, trail[0]); // the fire position is vacated first
+        for (var i = 1; i < trail.Count; i++)
         {
             // Marks are one CMMOV apart: one COLUMN on X (Scaled(2)) or one ROW on
             // Y (Scaled(1)), except across a BEAT boundary, where the re-aim may
             // turn the missile and the offset becomes diagonal (both axes).
             // Nothing may be skipped entirely.
-            var gap = Math.Abs(cruiseMissile.Trail[i].X - cruiseMissile.Trail[i - 1].X)
-                      + Math.Abs(cruiseMissile.Trail[i].Y - cruiseMissile.Trail[i - 1].Y);
+            var gap = Math.Abs(trail[i].X - trail[i - 1].X)
+                      + Math.Abs(trail[i].Y - trail[i - 1].Y);
             Assert.InRange(gap, ScreenSize.ToPortPixelsFromArcadePixels(1), ScreenSize.ToPortPixelsFromArcadePixels(3));
         }
 
@@ -427,10 +428,10 @@ public sealed class PlayFieldBrainProgMissileTests
         for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 40; tick++)
             playField.Update(OneTick());
 
-        Assert.Equal(CruiseMissileTuning.TrailMarks, cruiseMissile.Trail.Count);
+        Assert.Equal(CruiseMissileTuning.TrailMarks, cruiseMissile.GetTrail().Count);
 
         cruiseMissile.Kill(); // CMKIL wipes the remaining marks
-        Assert.Empty(cruiseMissile.Trail);
+        Assert.Empty(cruiseMissile.GetTrail());
     }
 
     [Fact]

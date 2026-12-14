@@ -71,7 +71,15 @@ public sealed class FamilyList : EntityList<FamilyMember>
     /// <returns>How many there are. One in a brain's hold is not counted.</returns>
     internal int CountGraspable(FamilyMemberKind kind)
     {
-        return this.Count(familyMember => familyMember.Kind == kind && familyMember.IsGraspable());
+        var count = 0;
+        for (var index = 0; index < Count; index++)
+        {
+            var familyMember = this[index];
+            if (familyMember.Kind == kind && familyMember.IsGraspable())
+                count++;
+        }
+
+        return count;
     }
 
     /// <summary>Finds the member in a place, if they are still standing and free.</summary>
@@ -79,7 +87,14 @@ public sealed class FamilyList : EntityList<FamilyMember>
     /// <returns>The member, or null when the place reads as empty. That is how a brain loses its target and looks for another.</returns>
     internal FamilyMember? GetMemberInSlot(int slot)
     {
-        return this.FirstOrDefault(familyMember => familyMember.FamilySlot == slot && familyMember.IsGraspable());
+        for (var index = 0; index < Count; index++)
+        {
+            var familyMember = this[index];
+            if (familyMember.FamilySlot == slot && familyMember.IsGraspable())
+                return familyMember;
+        }
+
+        return null;
     }
 
     /// <summary>Finds the place of the member nearest a point. When two are as near as each other, the later place wins.</summary>

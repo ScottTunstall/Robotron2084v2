@@ -39,7 +39,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
     private const int CoinFlipSides = 2;
 
     /// <summary>How many times shorter a quark's wait between tank drops is once it has dropped its first tank.</summary>
-    private const int RepeatDropIntervalDivisor = 2;
+    private const int DropCountdownBeatsDivisor = 2;
 
     /// <summary>
     ///     How big the quark is, in port pixels. It is the size of the quark's sprite.
@@ -372,7 +372,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
         }
 
         // Pick the wait before the next drop. This is done even when no tank could be dropped this time.
-        _dropBeatsRemaining = ArcadeRandom.PickUpTo(_random, (_dropIntervalMaxBeats / RepeatDropIntervalDivisor) + 1);
+        _dropBeatsRemaining = ArcadeRandom.PickUpTo(_random, (_dropIntervalMaxBeats / DropCountdownBeatsDivisor) + 1);
     }
 
     /// <summary>Picks at random how fast the quark drifts, either sideways or up-and-down.</summary>

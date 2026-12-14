@@ -17,7 +17,14 @@ public sealed class BrainList : EntityList<Brain>
     /// <param name="victim">The family member or player.</param>
     internal Brain? FindHolding(IBrainVictim victim)
     {
-        return this.FirstOrDefault(brain => brain.GetVictim() == victim);
+        for (var index = 0; index < Count; index++)
+        {
+            var brain = this[index];
+            if (brain.GetVictim() == victim)
+                return brain;
+        }
+
+        return null;
     }
 
     /// <summary>

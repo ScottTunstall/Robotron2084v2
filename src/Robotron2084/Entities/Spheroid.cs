@@ -131,7 +131,7 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
     ///     </list>
     /// </remarks>
-    private const int RepeatDropIntervalDivisor = 4;
+    private const int DropDelayRotationsDivisor = 4;
 
     /// <summary>
     ///     How big the spheroid is, in port pixels. It is the size of the spheroid's sprite.
@@ -585,7 +585,7 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
     /// <remarks>ROM: <c>CIRC2</c>.</remarks>
     private void SetRandomDropCountdown()
     {
-        _dropRotationsRemaining = ArcadeRandom.PickUpTo(_random, _dropDelayRotations / RepeatDropIntervalDivisor);
+        _dropRotationsRemaining = ArcadeRandom.PickUpTo(_random, _dropDelayRotations / DropDelayRotationsDivisor);
     }
 
     /// <summary>Starts the escape. The spheroid stops going up or down and goes sideways at its top speed.</summary>

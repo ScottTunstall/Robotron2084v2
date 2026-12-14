@@ -279,9 +279,9 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
             stepY = Math.Sign(gapY) * Math.Min(StepPixels, Math.Abs(gapY));
 
         IntVector2 nextPosition = new(position.X + stepX, position.Y + stepY);
-        var isInsideWall = nextPosition.X >= playfieldBounds.X && nextPosition.X + CollisionSize.Width <= playfieldBounds.Right &&
+        var isInsidePlayfield = nextPosition.X >= playfieldBounds.X && nextPosition.X + CollisionSize.Width <= playfieldBounds.Right &&
                            nextPosition.Y >= playfieldBounds.Y && nextPosition.Y + CollisionSize.Height <= playfieldBounds.Bottom;
-        return isInsideWall ? nextPosition : position;
+        return isInsidePlayfield ? nextPosition : position;
     }
 
     /// <summary>Works out which animation frame of a walk to show.</summary>

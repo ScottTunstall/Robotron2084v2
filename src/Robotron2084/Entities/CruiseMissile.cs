@@ -114,8 +114,11 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <summary>Where the missile is. Its box is worked out from this (see <see cref="GetBounds" />).</summary>
     public IntVector2 Position => _position;
 
-    /// <summary>The places the missile has just been, oldest first.</summary>
-    internal IReadOnlyList<IntVector2> Trail => _trail;
+    /// <summary>Gets a copy of the places the missile has just been, oldest first (test hook).</summary>
+    internal IReadOnlyList<IntVector2> GetTrail()
+    {
+        return [.. _trail];
+    }
 
     /// <summary>How many pixels the missile goes left or right, and how many up or down, each time it moves.</summary>
     internal IntVector2 Velocity => _velocity;

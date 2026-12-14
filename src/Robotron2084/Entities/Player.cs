@@ -736,7 +736,16 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private void UpdateFiring(PlayerInputState playerInputState, Direction8? aimDirection, PlayField playField)
     {
         var isFireHeld = playerInputState.FireHeld;
-        if (isFireHeld && (!_wasFiring || --_autoFireTicksRemaining <= 0))
+        var isFireStillHeld = isFireHeld && _wasFiring;
+        var isAutoFireDue = false;
+        if (isFireStillHeld)
+        {
+            _autoFireTicksRemaining--;
+            isAutoFireDue = _autoFireTicksRemaining <= 0;
+        }
+
+        var isFreshPress = isFireHeld && !_wasFiring;
+        if (isFreshPress || isAutoFireDue)
         {
             var fireDirection = aimDirection ?? FacingDirection;
             var muzzle = _position + GetMuzzleOffset(fireDirection);

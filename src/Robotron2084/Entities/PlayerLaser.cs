@@ -146,10 +146,14 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <returns>The hit, or null when the laser touches no player a brain holds.</returns>
     internal LaserHitHeldPlayerResult? GetHeldPlayerHit(PlayerList players)
     {
-        if (players.FirstOrDefault(player => player.IsBeingReprogrammed && _contactTest.Touches(this, player)) is not { } heldPlayer)
-            return null;
+        for (var index = 0; index < players.Count; index++)
+        {
+            var player = players[index];
+            if (player.IsBeingReprogrammed && _contactTest.Touches(this, player))
+                return new LaserHitHeldPlayerResult(this, player);
+        }
 
-        return new LaserHitHeldPlayerResult(this, heldPlayer);
+        return null;
     }
 
     /// <summary>Finds the first living enemy of one kind that this laser touches.</summary>
