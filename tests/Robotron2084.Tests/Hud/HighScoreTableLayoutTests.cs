@@ -92,9 +92,9 @@ public sealed class HighScoreTableLayoutTests
     public void TodayList_MatchesTheRomsCursorAndSpacing()
     {
         Assert.Equal(10, HighScoreTableLayout.TodayRows);
-        Assert.Equal((26, 53), HighScoreTableLayout.TodayPosition(1));
-        Assert.Equal((26, 89), HighScoreTableLayout.TodayPosition(5)); // 4 rows down: +4 x 9
-        Assert.Equal((78, 53), HighScoreTableLayout.TodayPosition(6)); // second column: +52
-        Assert.Equal((78, 89), HighScoreTableLayout.TodayPosition(10));
+        Assert.Equal((26, 53), HighScoreTableLayout.GetTodayPosition(1));
+        Assert.Equal((26, 89), HighScoreTableLayout.GetTodayPosition(5)); // 4 rows down: +4 x 9
+        Assert.Equal((78, 53), HighScoreTableLayout.GetTodayPosition(6)); // second column: +52
+        Assert.Equal((78, 89), HighScoreTableLayout.GetTodayPosition(10));
     }
 }

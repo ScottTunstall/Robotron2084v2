@@ -194,21 +194,34 @@ public sealed class DefineInputsMenu
     /// <summary>Writes one line — the device slot the new binding belongs to, or both for a clear.</summary>
     private static void SetLine(ControlSettings controlSettings, int line, InputBinding binding)
     {
-        var clearing = binding.Kind == InputBindingKind.None;
+        var isClearing = binding.Kind == InputBindingKind.None;
         if (line == PauseLine)
         {
-            controlSettings.Pause = binding;
-            if (clearing)
-                controlSettings.Pause = InputBinding.None;
-
+            SetPauseLine(controlSettings, binding, isClearing);
             return;
         }
 
         var controls = controlSettings[PlayerOf(line)];
         var action = GetAction(line)!.Value;
-        controls[action] = controls[action].With(binding);
-        if (clearing)
+        if (isClearing)
+        {
             controls[action] = ActionBinding.None;
+            return;
+        }
+
+        controls[action] = controls[action].With(binding);
+    }
+
+    /// <summary>Writes the pause line: the new binding, or none for a clear.</summary>
+    private static void SetPauseLine(ControlSettings controlSettings, InputBinding binding, bool isClearing)
+    {
+        if (isClearing)
+        {
+            controlSettings.Pause = InputBinding.None;
+            return;
+        }
+
+        controlSettings.Pause = binding;
     }
 
     /// <summary>Moves the highlight and scrolls the window just enough to keep it visible.</summary>

@@ -196,9 +196,7 @@ public sealed class InitialsEditor
         _cycleDirection = direction;
         Cycle(direction);
         _repeatClockUnits = FirstCycleIntervalClockUnits;
-        _phase = InitialsEntryPhase.Cycling;
-        _periodClockUnits = CyclePollClockUnits;
-        _clockUnits = 0;
+        EnterPhase(InitialsEntryPhase.Cycling, CyclePollClockUnits);
     }
 
     /// <summary>GETLZZ: the screen comes up under a held fire, so the entry first waits for the release.</summary>
@@ -231,9 +229,7 @@ public sealed class InitialsEditor
         // G0SUB seeds the cell the cursor has just reached so a letter left alone is a valid blank.
         SeedCell();
         _typematicCounts = typematicCounts;
-        _phase = InitialsEntryPhase.Typematic;
-        _periodClockUnits = TypematicStepClockUnits;
-        _clockUnits = 0;
+        EnterPhase(InitialsEntryPhase.Typematic, TypematicStepClockUnits);
     }
 
     /// <summary>The alpha-only ring (LUPP1/LDN1): space, A to Z, and the rub marker once a letter has been committed.</summary>
@@ -250,9 +246,7 @@ public sealed class InitialsEditor
     /// <summary>GETLT1: back to reading the switches every two frames.</summary>
     private void EnterMainLoop()
     {
-        _phase = InitialsEntryPhase.AwaitingInput;
-        _periodClockUnits = MainLoopClockUnits;
-        _clockUnits = 0;
+        EnterPhase(InitialsEntryPhase.AwaitingInput, MainLoopClockUnits);
     }
 
     /// <summary>The letter before <paramref name="current" /> in the cycle: blank, the rub marker where allowed, then Z back to A.</summary>
@@ -346,15 +340,23 @@ public sealed class InitialsEditor
         // to: that is why the letter the player rejected is gone and can be typed afresh.
         SeedCell();
         _isRubAllowed = false;
-        _phase = InitialsEntryPhase.AwaitingFireRelease;
-        _periodClockUnits = FireReleaseCheckClockUnits;
-        _clockUnits = 0;
+        EnterPhase(InitialsEntryPhase.AwaitingFireRelease, FireReleaseCheckClockUnits);
     }
 
     /// <summary>G0SUB: puts a blank in the cell the cursor is on, so it is always a valid letter position.</summary>
     private void SeedCell()
     {
         _initials[LetterIndex] = BlankHighScoreEntry;
+    }
+
+    /// <summary>Starts a phase, which runs once each time its period has gone by, counted from now.</summary>
+    /// <param name="phase">The phase to start.</param>
+    /// <param name="periodClockUnits">How long the phase waits between runs, in clock units.</param>
+    private void EnterPhase(InitialsEntryPhase phase, int periodClockUnits)
+    {
+        _phase = phase;
+        _periodClockUnits = periodClockUnits;
+        _clockUnits = 0;
     }
 
     /// <summary>Runs the current phase once its own period has elapsed.</summary>
@@ -379,9 +381,12 @@ public sealed class InitialsEditor
                 RepeatCycle(input);
                 break;
 
-            default:
+            case InitialsEntryPhase.Typematic:
                 RepeatTypematic(input);
                 break;
+
+            default:
+                throw new InvalidOperationException($"The initials entry has no phase {_phase}.");
         }
     }
 }

@@ -144,7 +144,7 @@ public static class HighScoreTableLayout
     }
 
     /// <summary>The (column, row) of the ROM's cursor for today's rank <paramref name="index" /> (1-based).</summary>
-    public static (int Column, int Row) TodayPosition(int index)
+    public static (int Column, int Row) GetTodayPosition(int index)
     {
         var zeroBasedIndex = index - 1;
         return (

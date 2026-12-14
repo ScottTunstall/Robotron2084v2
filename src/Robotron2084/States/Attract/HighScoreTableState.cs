@@ -324,7 +324,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
              rank <= HighScoreTableLayout.TodayRows && rank <= entries.Count && rank <= printedRows;
              rank++)
         {
-            var (column, row) = HighScoreTableLayout.TodayPosition(rank);
+            var (column, row) = HighScoreTableLayout.GetTodayPosition(rank);
             var x = GetColumnX(column);
             var y = GetRowY(row);
             var paletteIndex = GetPaletteIndex(entries[rank - 1], ScreenTuning.HighScoreTodayPaletteIndex,
