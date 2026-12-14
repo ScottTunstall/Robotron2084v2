@@ -20,6 +20,12 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
     /// <summary>How many ticks each line takes to speak.</summary>
     public int TicksPerLine { get; init; } = 3;
 
+    /// <summary>
+    ///     Whether the voice falls silent the moment it is told to stop. When false, a line it is speaking goes on until the
+    ///     voice's next tick, as a real voice's stop may land a little late.
+    /// </summary>
+    public bool StopsAtOnce { get; init; } = true;
+
     /// <summary>How many times the voice was told to stop.</summary>
     public int StopCount { get; private set; }
 
@@ -43,7 +49,13 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
     public void Stop()
     {
         StopCount++;
-        _ticksLeft = 0;
+        if (StopsAtOnce || _ticksLeft == 0)
+        {
+            _ticksLeft = 0;
+            return;
+        }
+
+        _ticksLeft = 1;
     }
 
     /// <summary>Lets one tick of the line pass.</summary>

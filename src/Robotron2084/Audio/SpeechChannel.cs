@@ -118,6 +118,11 @@ public sealed class SpeechChannel
     ///     silence and drops what is waiting. Then remembers how much what is now being said matters.
     /// </summary>
     /// <param name="speechPriority">How much the new line or silence matters.</param>
+    /// <remarks>
+    ///     The new priority is taken as soon as the way is cleared, not when the voice falls silent: a voice may go on for a
+    ///     moment after it is told to stop, and something just as important that is asked for in that moment must wait
+    ///     behind the new line, not cut it off.
+    /// </remarks>
     private void MakeWayFor(SpeechPriority speechPriority)
     {
         if (IsBusy() && speechPriority > _speechPriority)
@@ -125,6 +130,8 @@ public sealed class SpeechChannel
             _waitingEntries.Clear();
             _silenceTicksLeft = 0;
             _speechVoice.Stop();
+            _speechPriority = speechPriority;
+            return;
         }
 
         if (!IsBusy())

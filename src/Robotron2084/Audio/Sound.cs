@@ -221,6 +221,7 @@ public static class Sound
         _familyChaseMusic?.Dispose();
         _familyChaseMusic = null;
         _familyChaseMusicDuration = null;
+        _transporterSound.Stop();
         (_audioSink as IDisposable)?.Dispose();
         _audioSink = null;
         _soundEngine = null;

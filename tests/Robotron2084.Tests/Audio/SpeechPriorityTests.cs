@@ -30,6 +30,26 @@ public sealed class SpeechPriorityTests
     }
 
     [Fact]
+    public void AfterAnImportantLineCutsIn_AnotherImportantLineWaitsBehindIt_EvenIfTheVoiceIsSlowToStop()
+    {
+        var slowToStopVoice = new FakeSpeechVoice { TicksPerLine = 10, StopsAtOnce = false };
+        var speechChannel = new SpeechChannel(slowToStopVoice);
+        speechChannel.Say("KILL");
+        speechChannel.Tick();
+
+        speechChannel.Say("GOT", speechPriority: SpeechPriority.Important);
+        speechChannel.Say("THE", speechPriority: SpeechPriority.Important);
+        for (var tick = 0; tick < 30; tick++)
+        {
+            slowToStopVoice.Tick();
+            speechChannel.Tick();
+        }
+
+        Assert.Equal(1, slowToStopVoice.StopCount);
+        Assert.Equal(["KILL", "GOT", "THE"], slowToStopVoice.SpokenLineNames);
+    }
+
+    [Fact]
     public void AnImportantLine_DoesNotStopAnotherImportantLine()
     {
         _speechChannel.Say("GOT", speechPriority: SpeechPriority.Important);

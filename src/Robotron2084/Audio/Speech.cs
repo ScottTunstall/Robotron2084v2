@@ -154,8 +154,7 @@ public static class Speech
     /// <summary>Puts the speech service back as it is before <see cref="Initialise" />: no voice, and nothing muted (test hook).</summary>
     internal static void ResetForTesting()
     {
-        _speechChannel = null;
-        _speechVoice = null;
+        Shutdown();
         AttractMuted = false;
     }
 }
