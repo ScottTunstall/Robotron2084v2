@@ -25,6 +25,25 @@ public sealed class HighScorePagesTests
     }
 
     [Fact]
+    public void ChangingTheDictionaryAfterwards_ChangesNoPage()
+    {
+        var testPages = TestHighScorePages.Create();
+        var pages = new Dictionary<GameStyle, HighScorePageParams>
+        {
+            [GameStyle.Classic] = testPages.Get(GameStyle.Classic),
+            [GameStyle.Extended] = testPages.Get(GameStyle.Extended)
+        };
+        var highScorePages = new HighScorePages(pages);
+
+        pages.Remove(GameStyle.Extended);
+        pages[GameStyle.Classic] = testPages.Get(GameStyle.Extended);
+
+        Assert.Same(testPages.Get(GameStyle.Classic), highScorePages.Get(GameStyle.Classic));
+        Assert.Same(testPages.Get(GameStyle.Extended), highScorePages.Get(GameStyle.Extended));
+        Assert.Equal([testPages.Get(GameStyle.Classic), testPages.Get(GameStyle.Extended)], highScorePages.All);
+    }
+
+    [Fact]
     public void AnEmptyTitle_IsRefused()
     {
         var highScoreStore = new HighScoreStore(Path.Combine(Path.GetTempPath(), "unused.json"), HighScoreTable.FactoryTopScoreEntry);

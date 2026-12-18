@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
 using Robotron2084.Hud;
@@ -21,20 +22,23 @@ public sealed class HighScorePages
     /// <summary>The top entry the EXTENDED table starts with: the arcade's factory score under the port author's name.</summary>
     private static readonly TopScoreEntry ExtendedFactoryTopScoreEntry = new("SCOTTY T", HighScoreTable.FactoryTopScoreEntry.Score);
 
-    private readonly IReadOnlyDictionary<GameStyle, HighScorePageParams> _pages;
+    private readonly FrozenDictionary<GameStyle, HighScorePageParams> _pages;
 
     /// <summary>Makes the tables from one page for each game style.</summary>
-    /// <param name="pages">The page for each game style.</param>
+    /// <param name="pages">
+    ///     The page for each game style. The tables keep their own copy, so a later change to this dictionary changes nothing.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="pages" /> is null.</exception>
     /// <exception cref="ArgumentException">A game style has no page.</exception>
     public HighScorePages(IReadOnlyDictionary<GameStyle, HighScorePageParams> pages)
     {
         ArgumentNullException.ThrowIfNull(pages);
+        var ownPages = pages.ToFrozenDictionary();
         foreach (var gameStyle in Enum.GetValues<GameStyle>())
-            if (!pages.ContainsKey(gameStyle))
+            if (!ownPages.ContainsKey(gameStyle))
                 throw new ArgumentException($"The game style {gameStyle} has no high score table.", nameof(pages));
 
-        _pages = pages;
+        _pages = ownPages;
     }
 
     /// <summary>The pages in the order the attract cycle shows them: the game styles' own order.</summary>
