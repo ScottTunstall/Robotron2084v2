@@ -18,7 +18,7 @@ using Robotron2084.States.Models;
 namespace Robotron2084.States.Menus;
 
 /// <summary>
-///     The menu page: the cabinet art's robot over the game to start, the CLASSIC or EXTENDED choice, the input
+///     The menu page: the title page's logo over the game to start, the CLASSIC or EXTENDED choice, the input
 ///     definitions, the settings and the developer tools. It works like the GAME ADJUSTMENT page: a row for each choice, with its value beside it.
 /// </summary>
 /// <remarks>
@@ -43,9 +43,11 @@ namespace Robotron2084.States.Menus;
 ///             next time the page is left alone.
 ///         </item>
 ///         <item>
-///             The picture of the robots fills the screen, in its own colours. Each block of words sits on a dark box
-///             the picture shows through, so the words can be read. The row the cursor is on strobes, as on the
-///             DEVELOPER TOOLS page.
+///             The title page's "ROBOTRON: 2084" logo is at the top, on black, with the rows and the instructions
+///             below it. Each time the page opens, the large title letters form up one after another as they do on the
+///             title page, in the title page's first colours, a red body on a yellow rim, which do not cycle here; "2084"
+///             goes up in its own colours once they have settled. The row the cursor is on strobes, as on the DEVELOPER
+///             TOOLS page.
 ///         </item>
 ///     </list>
 /// </remarks>
@@ -64,8 +66,17 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>How long the page waits with no key or button pressed before going back to the title, in seconds.</summary>
     private const int IdleSeconds = 30;
 
+    /// <summary>The top of the large title letters, "ROBOTRON:", in port pixels from the top.</summary>
+    private const int LargeTitleLettersRow = 28;
+
     /// <summary>The gap from one row of the menu to the next, in port pixels.</summary>
     private const int LineStep = 26;
+
+    /// <summary>
+    ///     The top of the "2084" mark, in port pixels from the top: as far below the large title letters as it is on the
+    ///     title page.
+    /// </summary>
+    private const int Logo2084Row = LargeTitleLettersRow + 66;
 
     /// <summary>How long the page waits with no key or button pressed before the Berzerk robot speaks, in seconds, in EXTENDED.</summary>
     /// <remarks>Port only.</remarks>
@@ -82,19 +93,13 @@ public sealed class MainMenuState : IClosableGameState
     /// <remarks>Port only.</remarks>
     private const int SelectSoundNumber = 0x0C;
 
-    /// <summary>How dark the box behind the words is: 0 lets all of the picture show through, 1 hides it.</summary>
-    private const float ShadeOpacity = 0.65f;
-
-    /// <summary>The gap between the words and the edge of the dark box behind them, in port pixels.</summary>
-    private const int ShadePadding = 8;
-
     /// <summary>
     ///     The palette index of the rows, the cursor and the instructions: white. The page puts it back on its usual value
     ///     when it opens, since the screen it came from may have left it holding anything.
     /// </summary>
     private const int TextPaletteIndex = 9;
 
-    /// <summary>The gap between the longest label and the values, in port pixels.</summary>
+    /// <summary>The gap between the longest label of a row that has a value and the values, in port pixels.</summary>
     private const int ValueGap = 24;
 
     /// <summary>The function keys that start a game at once, each with the game it starts.</summary>
@@ -104,6 +109,12 @@ public sealed class MainMenuState : IClosableGameState
         (Keys.F2, GameMode.TwoPlayerAlternate),
         (Keys.F3, GameMode.TwoPlayerSimultaneous)
     ];
+
+    /// <summary>The colour of the large title letters' body: red, the first of the title page's colours.</summary>
+    private static readonly Color LargeTitleLettersCoreColour = RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[0]);
+
+    /// <summary>The colour of the large title letters' rim: yellow, the last of the title page's colours.</summary>
+    private static readonly Color LargeTitleLettersRimColour = RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[^1]);
 
     /// <summary>The games LEFT and RIGHT step through, in order.</summary>
     private static readonly GameMode[] GameModes =
@@ -148,6 +159,10 @@ public sealed class MainMenuState : IClosableGameState
     private bool _hasSpokenThisIdleSpell;
 
     private TimeSpan _idleElapsed;
+
+    /// <summary>The large title letters forming up, or null until the page is first drawn (see <see cref="DrawLogo" />).</summary>
+    private LargeTitleLetterAppear? _largeTitleLetterAppear;
+
     private InputSnapshot _previousSnapshot;
 
     /// <summary>Opens the page with the cursor on its first row.</summary>
@@ -173,18 +188,10 @@ public sealed class MainMenuState : IClosableGameState
     /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
-        _textureSet.BlitterDraw.DrawSprite(spriteBatch, _textureSet.MainMenuRobotTexture,
-            new Rectangle(0, 0, ScreenSize.Width, ScreenSize.Height), Color.White);
+        DrawLogo(spriteBatch);
 
         var labelColumn = GetLabelColumn();
-        var menuLeft = labelColumn - CursorGap;
-        var lastLineRow = FirstLineRow + ((Lines.Length - 1) * LineStep);
-        DrawShade(spriteBatch, menuLeft, ScreenSize.Width - menuLeft, FirstLineRow, lastLineRow);
-
-        var selectLineLeft = GetCentredSmallTextColumn(SelectLine);
-        DrawShade(spriteBatch, selectLineLeft, ScreenSize.Width - selectLineLeft, SelectLineRow, ChooseLineRow);
-
-        var valueColumn = labelColumn + GetWidestLabelWidth() + ValueGap;
+        var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ValueGap;
         for (var index = 0; index < Lines.Length; index++)
         {
             var y = FirstLineRow + (index * LineStep);
@@ -216,6 +223,8 @@ public sealed class MainMenuState : IClosableGameState
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Update(palette);
+
+        _largeTitleLetterAppear?.Update();
 
         var now = InputSnapshot.Read();
         _idleElapsed += gameTime.ElapsedGameTime;
@@ -348,6 +357,22 @@ public sealed class MainMenuState : IClosableGameState
         Line = (Line + step + Lines.Length) % Lines.Length;
     }
 
+    /// <summary>Gets where a logo goes so that it is in the middle of the screen, at the port's sprite scale.</summary>
+    /// <param name="texture">The logo, in arcade pixels.</param>
+    /// <param name="y">The top of the logo, in port pixels from the top.</param>
+    private static Rectangle GetCentredLogoBounds(Texture2D texture, int y)
+    {
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
+        return new Rectangle((ScreenSize.Width - width) / 2, y, width, height);
+    }
+
+    /// <summary>Says whether a row has a value beside it, which LEFT and RIGHT change (see <see cref="GetValue" />).</summary>
+    private static bool HasValue(MainMenuLine line)
+    {
+        return line is MainMenuLine.StartGame or MainMenuLine.GameStyle;
+    }
+
     /// <summary>Plays the sound that tells the player an option has been selected (<see cref="SelectSoundNumber" />).</summary>
     private static void PlaySelectSound()
     {
@@ -367,20 +392,26 @@ public sealed class MainMenuState : IClosableGameState
     }
 
     /// <summary>
-    ///     Draws a see-through dark box behind a block of words in the small font, a little bigger than the words on
-    ///     every side.
+    ///     Draws the title page's logo: the large title letters, "ROBOTRON:", forming up one after another as they do on
+    ///     the title page, as a red body on a yellow rim, and then the "2084" mark below them in its own colours once the
+    ///     last letter has settled.
     /// </summary>
-    /// <param name="spriteBatch">Where the box is drawn.</param>
-    /// <param name="left">Where the words start, in port pixels from the left.</param>
-    /// <param name="right">Where the words end, in port pixels from the left.</param>
-    /// <param name="firstRow">The top of the first line of words, in port pixels from the top.</param>
-    /// <param name="lastRow">The top of the last line of words, in port pixels from the top.</param>
-    private void DrawShade(SpriteBatch spriteBatch, int left, int right, int firstRow, int lastRow)
+    /// <remarks>
+    ///     The letters' appear is made on the first draw, not when the page opens, because it reads the letters from the
+    ///     mask's pixels, and a test opens the page with no textures.
+    /// </remarks>
+    private void DrawLogo(SpriteBatch spriteBatch)
     {
-        var textHeight = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.FontSmallTextures[0].Height);
-        var bounds = new Rectangle(left - ShadePadding, firstRow - ShadePadding, right - left + (2 * ShadePadding),
-            lastRow - firstRow + textHeight + (2 * ShadePadding));
-        _textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, bounds, Color.Black * ShadeOpacity);
+        var blitterDraw = _textureSet.BlitterDraw;
+        _largeTitleLetterAppear ??= LargeTitleLetterAppear.CreateFromMasks(_textureSet.LargeTitleLettersRimTexture,
+            _textureSet.LargeTitleLettersCoreTexture,
+            GetCentredLogoBounds(_textureSet.LargeTitleLettersRimTexture, LargeTitleLettersRow).Location);
+        _largeTitleLetterAppear.Draw(spriteBatch, blitterDraw, LargeTitleLettersRimColour, LargeTitleLettersCoreColour);
+        if (!_largeTitleLetterAppear.IsFinished())
+            return;
+
+        blitterDraw.DrawSprite(spriteBatch, _textureSet.Title2084Texture,
+            GetCentredLogoBounds(_textureSet.Title2084Texture, Logo2084Row), Color.White);
     }
 
     /// <summary>Gets where a line in the small font starts, so that it is in the middle of the screen.</summary>
@@ -392,18 +423,31 @@ public sealed class MainMenuState : IClosableGameState
         return (ScreenSize.Width - width) / 2;
     }
 
-    /// <summary>Gets where the labels start, so that the labels and the longest value together are in the middle of the screen.</summary>
+    /// <summary>
+    ///     Gets where the labels start, so that the menu is in the middle of the screen: from the cursor at its left to
+    ///     whichever reaches furthest right, the longest value or the longest label of a row with no value.
+    /// </summary>
     private int GetLabelColumn()
     {
-        var widestValue = GameModes.Max(gameMode => _textureSet.ArcadeText.MeasureSmallText(GetGameModeName(gameMode)));
-        var width = GetWidestLabelWidth() + ValueGap + ScreenSize.ToPortPixelsFromArcadePixels(widestValue);
-        return (ScreenSize.Width - width) / 2;
+        var widestLabel = ScreenSize.ToPortPixelsFromArcadePixels(Lines.Max(line => _textureSet.ArcadeText.MeasureSmallText(GetLabel(line))));
+        var valueRowsWidth = GetWidestValueRowLabelWidth() + ValueGap + GetWidestValueWidth();
+        var width = CursorGap + Math.Max(widestLabel, valueRowsWidth);
+        return ((ScreenSize.Width - width) / 2) + CursorGap;
     }
 
-    /// <summary>Gets the width of the longest label, in port pixels.</summary>
-    private int GetWidestLabelWidth()
+    /// <summary>Gets the width of the longest label of a row that has a value, in port pixels: the values start after it.</summary>
+    private int GetWidestValueRowLabelWidth()
     {
-        var widest = Lines.Max(line => _textureSet.ArcadeText.MeasureSmallText(GetLabel(line)));
+        var widest = Lines.Where(HasValue).Max(line => _textureSet.ArcadeText.MeasureSmallText(GetLabel(line)));
+        return ScreenSize.ToPortPixelsFromArcadePixels(widest);
+    }
+
+    /// <summary>Gets the width of the longest value any row can show, in port pixels.</summary>
+    private int GetWidestValueWidth()
+    {
+        var gameModeNames = GameModes.Select(GetGameModeName);
+        var gameStyleNames = new[] { GameStyle.Classic, GameStyle.Extended }.Select(GetGameStyleName);
+        var widest = gameModeNames.Concat(gameStyleNames).Max(_textureSet.ArcadeText.MeasureSmallText);
         return ScreenSize.ToPortPixelsFromArcadePixels(widest);
     }
 

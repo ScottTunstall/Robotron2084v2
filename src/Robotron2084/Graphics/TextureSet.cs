@@ -172,7 +172,6 @@ public sealed class TextureSet
         LargeTitleLettersCoreTexture = textureSource.Load("Sprites/Title_LargeTitleLetters_Core");
         LargeTitleLettersRimTexture = textureSource.Load("Sprites/Title_LargeTitleLetters_Rim");
         Title2084Texture = textureSource.Load("Sprites/Title_2084");
-        MainMenuRobotTexture = textureSource.Load("Sprites/MainMenuRobot");
         WilliamsLogoTexture = textureSource.Load("Sprites/WilliamsLogo");
 
         LaserBarTexture = textureSource.Create(6, 1, TextureFactory.BuildLaserBarPattern(Color.White));
@@ -308,13 +307,6 @@ public sealed class TextureSet
     public Texture2D LaserDiagonalAntiTexture { get; }
 
     public Texture2D LaserDiagonalMainTexture { get; }
-
-    /// <summary>
-    ///     The menu page's picture: red robots on a green grid, 320 by 200 arcade pixels, in the arcade's own colours. The
-    ///     front robot's eyes are in the grunt's eye colour, so they flash the same way. Made from a painting
-    ///     by <c>tools/make-main-menu-art.py</c>. Port only.
-    /// </summary>
-    public Texture2D MainMenuRobotTexture { get; }
 
     /// <summary>
     ///     The family members' sprites — 12 frames each (4 directions × 3 walk

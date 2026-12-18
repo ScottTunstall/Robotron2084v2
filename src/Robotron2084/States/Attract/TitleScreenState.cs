@@ -198,8 +198,10 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         // seven COLOURS (§104/§106) — and it starts on the reference screenshot's own pair, a red
         // body on a yellow rim. The "2084" mark keeps its traced colours. Both at the port's 2x
         // sprite scale.
-        _largeTitleLetterAppear.Draw(spriteBatch, _textureSet.BlitterDraw, _presentationPagePalette.GetLargeTitleLettersRimPaletteIndex(),
-            _presentationPagePalette.GetLargeTitleLettersPaletteIndex());
+        var blitterDraw = _textureSet.BlitterDraw;
+        _largeTitleLetterAppear.Draw(spriteBatch, blitterDraw,
+            blitterDraw.GetPaletteIndexColour(_presentationPagePalette.GetLargeTitleLettersRimPaletteIndex()),
+            blitterDraw.GetPaletteIndexColour(_presentationPagePalette.GetLargeTitleLettersPaletteIndex()));
         if (_largeTitleLetterAppear.IsFinished())
             DrawCentredLogo(spriteBatch, _textureSet.Title2084Texture, Logo2084Row);
 

@@ -110,10 +110,10 @@ public sealed class LargeTitleLetterAppear
 
     /// <summary>Draws the letters that have started: the settled ones whole, and the one coming in as its strips.</summary>
     /// <param name="spriteBatch">The batch to draw into.</param>
-    /// <param name="blitterDraw">The blitter that draws a mask in a palette colour.</param>
-    /// <param name="rimPaletteIndex">The palette index the outline is drawn in.</param>
-    /// <param name="corePaletteIndex">The palette index the body is drawn in.</param>
-    public void Draw(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int rimPaletteIndex, int corePaletteIndex)
+    /// <param name="blitterDraw">The blitter that draws a mask in one colour.</param>
+    /// <param name="rimColour">The colour the outline is drawn in, usually a palette entry's (<see cref="BlitterDraw.GetPaletteIndexColour" />).</param>
+    /// <param name="coreColour">The colour the body is drawn in.</param>
+    public void Draw(SpriteBatch spriteBatch, BlitterDraw blitterDraw, Color rimColour, Color coreColour)
     {
         var arcadeFrames = GetArcadeFrames();
         for (var index = 0; index < _effects.Length; index++)
@@ -122,9 +122,9 @@ public sealed class LargeTitleLetterAppear
                 continue;
 
             if (_effects[index].IsAlive())
-                DrawStrips(spriteBatch, blitterDraw, index, rimPaletteIndex, corePaletteIndex);
+                DrawStrips(spriteBatch, blitterDraw, index, rimColour, coreColour);
             else
-                DrawWhole(spriteBatch, blitterDraw, _letterSpans[index], rimPaletteIndex, corePaletteIndex);
+                DrawWhole(spriteBatch, blitterDraw, _letterSpans[index], rimColour, coreColour);
         }
     }
 
@@ -155,7 +155,7 @@ public sealed class LargeTitleLetterAppear
         return index * ArcadeFramesBetweenLetters;
     }
 
-    private void DrawStrips(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int index, int rimPaletteIndex, int corePaletteIndex)
+    private void DrawStrips(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int index, Color rimColour, Color coreColour)
     {
         var letter = _letterSpans[index];
         foreach (var strip in _effects[index].GetStrips(letter.Width, _spriteHeight))
@@ -166,18 +166,17 @@ public sealed class LargeTitleLetterAppear
                 strip.Y * ScreenSize.PortPixelsPerArcadePixel,
                 letter.Width * ScreenSize.PortPixelsPerArcadePixel,
                 ScreenSize.PortPixelsPerArcadePixel);
-            blitterDraw.DrawSpriteSolidPiece(spriteBatch, _rimTexture, source, destination, blitterDraw.GetPaletteIndexColour(rimPaletteIndex));
-            blitterDraw.DrawSpriteSolidPiece(spriteBatch, _coreTexture, source, destination,
-                blitterDraw.GetPaletteIndexColour(corePaletteIndex));
+            blitterDraw.DrawSpriteSolidPiece(spriteBatch, _rimTexture, source, destination, rimColour);
+            blitterDraw.DrawSpriteSolidPiece(spriteBatch, _coreTexture, source, destination, coreColour);
         }
     }
 
-    private void DrawWhole(SpriteBatch spriteBatch, BlitterDraw blitterDraw, LetterSpan letter, int rimPaletteIndex, int corePaletteIndex)
+    private void DrawWhole(SpriteBatch spriteBatch, BlitterDraw blitterDraw, LetterSpan letter, Color rimColour, Color coreColour)
     {
         Rectangle source = new(letter.Start, 0, letter.Width, _spriteHeight);
         var destination = GetLetterBounds(letter);
-        blitterDraw.DrawSpriteSolidPiece(spriteBatch, _rimTexture, source, destination, blitterDraw.GetPaletteIndexColour(rimPaletteIndex));
-        blitterDraw.DrawSpriteSolidPiece(spriteBatch, _coreTexture, source, destination, blitterDraw.GetPaletteIndexColour(corePaletteIndex));
+        blitterDraw.DrawSpriteSolidPiece(spriteBatch, _rimTexture, source, destination, rimColour);
+        blitterDraw.DrawSpriteSolidPiece(spriteBatch, _coreTexture, source, destination, coreColour);
     }
 
     private int GetArcadeFrames()

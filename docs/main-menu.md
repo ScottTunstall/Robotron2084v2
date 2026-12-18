@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-The main menu is the page from which a game is started. It shows the cabinet artwork behind five rows. Each row has a name on the left and, where it has one, a value on the right.
+The main menu is the page from which a game is started. It shows the "ROBOTRON: 2084" logo from the title page, with five rows below it. Each row has a name on the left and, where it has one, a value on the right.
 
 | Row | Value | What it does |
 |---|---|---|
