@@ -18,7 +18,20 @@ namespace Robotron2084.Persistence;
 /// </summary>
 public sealed class HighScoreStore
 {
-    private static readonly string FilePath = AppDataPaths.GetFilePath("highscores.json");
+    private readonly string _filePath;
+
+    /// <summary>Makes a store that keeps one high score table in one file.</summary>
+    /// <param name="filePath">The file the table is kept in.</param>
+    /// <exception cref="ArgumentException"><paramref name="filePath" /> is null or empty.</exception>
+    public HighScoreStore(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(filePath);
+
+        _filePath = filePath;
+    }
+
+    /// <summary>The file the table is kept in (test hook).</summary>
+    internal string FilePath => _filePath;
 
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     public static HighScoreTable Load(string path)
@@ -67,12 +80,12 @@ public sealed class HighScoreStore
     /// <summary>The table: the saved all-time list + top entry, and the ROM's factory today's list.</summary>
     public HighScoreTable Load()
     {
-        return Load(FilePath);
+        return Load(_filePath);
     }
 
     /// <summary>Saves the all-time list and the top entry (the two CMOS things).</summary>
     public void Save(HighScoreTable highScoreTable)
     {
-        Save(FilePath, highScoreTable);
+        Save(_filePath, highScoreTable);
     }
 }

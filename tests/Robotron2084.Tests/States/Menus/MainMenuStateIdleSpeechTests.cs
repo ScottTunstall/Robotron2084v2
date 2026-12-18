@@ -77,7 +77,7 @@ public sealed class MainMenuStateIdleSpeechTests : IDisposable
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
-        var gameStateParams = new GameStateParams(TestTextures.SharedTextureSet, new HighScoreStore(), ControlSettings.CreateDefaults(),
+        var gameStateParams = new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
             new FakeInputSource(), gameSettings, new Random(1));
         return new MainMenuState(gameStateParams);
     }

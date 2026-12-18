@@ -117,7 +117,7 @@ public sealed class AttractState : IGameState, IAttractState
                 // (`JSR SCRCLR / JSR TABORG`), and only then the family page again
                 // (notes §98.1). The demo's own score is NOT posted (notes §98.4,
                 // open question).
-                gameStateManager.TransitionTo(new HighScoreTableState(_gameStateParams));
+                gameStateManager.TransitionTo(AttractNavigation.CreateHighScoreTables(_gameStateParams));
                 return;
             }
 

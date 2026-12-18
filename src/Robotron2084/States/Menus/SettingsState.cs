@@ -1,14 +1,15 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
-using Robotron2084.Hud;
 using Robotron2084.Hud.Models;
+using Robotron2084.Hud;
 using Robotron2084.Input.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
+using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 
@@ -76,7 +77,7 @@ public sealed class SettingsState : IClosableGameState
     private readonly GameSettings _gameSettings;
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
-    private readonly HighScoreStore _highScoreStore;
+    private readonly HighScorePages _highScorePages;
     private readonly SettingsMenu _settingsMenu;
     private readonly TextureSet _textureSet;
     private InputSnapshot _previousSnapshot;
@@ -93,7 +94,7 @@ public sealed class SettingsState : IClosableGameState
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _gameSettings = gameStateParams.GameSettings;
-        _highScoreStore = gameStateParams.HighScoreStore;
+        _highScorePages = gameStateParams.HighScorePages;
         _gameSettingsStore = gameSettingsStore;
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
@@ -172,7 +173,8 @@ public sealed class SettingsState : IClosableGameState
                 break;
 
             case SettingsAction.ResetHighScores:
-                _highScoreStore.Save(HighScoreTable.CreateWithFactoryScores());
+                foreach (var highScorePageParams in _highScorePages.All)
+                    highScorePageParams.HighScoreStore.Save(HighScoreTable.CreateWithFactoryScores());
                 break;
         }
     }

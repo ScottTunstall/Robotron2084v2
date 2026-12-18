@@ -9,6 +9,7 @@ using Robotron2084.Input.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.Persistence.Models;
+using Robotron2084.States.Attract.Models;
 using Robotron2084.States.Models;
 using Robotron2084.Tuning;
 
@@ -48,11 +49,12 @@ namespace Robotron2084.States.Attract;
 ///     <c>ZP2SCR</c>, which is how the player finds their own entry.
 ///     It holds for 600 fiftieths of a second (12 s) and then, exactly as the ROM does, waits
 ///     for any switch/start press — up to another 255 × 4 frames — before handing
-///     back to the title page (<c>FAMPAG</c>).
+///     on to the screen it was given, which in the arcade is always the title page (<c>FAMPAG</c>).
+///     Port only: the page draws the table it is given, and the title it is given above its frame, if any. It knows
+///     nothing of game styles (see <see cref="HighScorePages" />).
 /// </summary>
 public sealed class HighScoreTableState : IClosableGameState, IAttractState
 {
-    private readonly GameStateParams _gameStateParams;
     private readonly HighScoreFrameAnimation _highScoreFrameAnimation = new();
     private readonly HighScorePageHold _highScorePageHold = new();
     private readonly HighScorePalette _highScorePalette = new();
@@ -60,12 +62,16 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     private readonly HighScoreStore _highScoreStore;
     private readonly HighScoreTable _highScoreTable;
     private readonly IPlayerInputSource _playerInputSource;
+    private readonly Func<IGameState> _createNextScreen;
     private readonly int[] _postedScores;
     private readonly TextureSet _textureSet;
+    private readonly string? _title;
     private bool _rampsStarted;
 
     /// <summary>Creates the table screen for the scores this session just offered.</summary>
     /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
+    /// <param name="highScorePageParams">Where the table is kept, and the title over the page's frame.</param>
+    /// <param name="createNextScreen">Makes the screen the page hands on to when it is done.</param>
     /// <param name="postedScores">
     ///     The scores this session just offered to the table (highest first) — the
     ///     ROM's <c>ZP1SCR</c>/<c>ZP2SCR</c> at <c>CLSET</c> time: their rows are
@@ -77,13 +83,18 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     ///     from <c>TODTAB</c> at power-up) and a reload would lose the scores just posted. Null loads it
     ///     from the store, which is what the attract cycle and the Insert dev key want.
     /// </param>
-    public HighScoreTableState(GameStateParams gameStateParams, IReadOnlyList<int>? postedScores = null,
-        HighScoreTable? highScoreTable = null)
+    /// <exception cref="ArgumentNullException"><paramref name="highScorePageParams" /> or <paramref name="createNextScreen" /> is null.</exception>
+    public HighScoreTableState(GameStateParams gameStateParams, HighScorePageParams highScorePageParams,
+        Func<IGameState> createNextScreen, IReadOnlyList<int>? postedScores = null, HighScoreTable? highScoreTable = null)
     {
-        _gameStateParams = gameStateParams;
+        ArgumentNullException.ThrowIfNull(highScorePageParams);
+        ArgumentNullException.ThrowIfNull(createNextScreen);
+
         _playerInputSource = gameStateParams.PlayerInputSource;
         _textureSet = gameStateParams.TextureSet;
-        _highScoreStore = gameStateParams.HighScoreStore;
+        _highScoreStore = highScorePageParams.HighScoreStore;
+        _title = highScorePageParams.Title;
+        _createNextScreen = createNextScreen;
         _postedScores = [.. postedScores ?? []];
         _highScoreTable = highScoreTable ?? _highScoreStore.Load();
 
@@ -96,6 +107,9 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _highScorePalette.Start(palette);
     }
+
+    /// <summary>The title drawn above the page's frame, or null for none (test hook).</summary>
+    internal string? Title => _title;
 
     /// <summary>Puts the palette entries the table's pulsing colours took over back on the game's usual colours.</summary>
     public void Close()
@@ -122,6 +136,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         {
             DrawHeader(spriteBatch, "ROBOTRON HEROES", HighScoreTableLayout.TodayHeaderRow);
             DrawHeader(spriteBatch, "ALL TIME HEROES", HighScoreTableLayout.AllTimeHeaderRow);
+            DrawTitle(spriteBatch);
         }
     }
 
@@ -160,6 +175,12 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
         if (_textureSet.BlitterDraw.GamePalette is { } live)
             _highScorePalette.Update(live);
+    }
+
+    /// <summary>Makes the screen the page hands on to when it is done.</summary>
+    internal IGameState CreateNextScreen()
+    {
+        return _createNextScreen();
     }
 
     /// <summary>
@@ -316,6 +337,20 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         DrawHatchedColumn(spriteBatch, colour, right - 1, top, bottom);
     }
 
+    /// <summary>
+    ///     Draws the page's title, if it was given one, in the large font and the headers' colour, in the middle of the
+    ///     strip above the frame. It goes up with the headers. Port only.
+    /// </summary>
+    private void DrawTitle(SpriteBatch spriteBatch)
+    {
+        if (_title is null)
+            return;
+
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(_title));
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, _title, (ScreenSize.Width - width) / 2,
+            GetRowY(HighScoreTableLayout.TitleRow), ScreenTuning.HighScoreHeaderPaletteIndex);
+    }
+
     private void DrawTodayList(SpriteBatch spriteBatch, int printedRows)
     {
         var entries = _highScoreTable.Today;
@@ -387,7 +422,6 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
     private void Leave(GameStateManager gameStateManager)
     {
-        // The title page is given the very controls and settings this page was given, so the player's own key bindings are kept.
-        gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
+        gameStateManager.TransitionTo(CreateNextScreen());
     }
 }

@@ -73,6 +73,12 @@ public static class HighScoreTableLayout
 
     // Above this many entries the ROM's extra "5 ENTRIES MAXIMUM" rule applies
     // (notes §98.4); the display itself only ever shows the first N.
+    /// <summary>
+    ///     The row the page's title is printed at, when it has one: in the strip above the frame, whose outside edge is at
+    ///     row 13 once its last stroke is drawn. Port only.
+    /// </summary>
+    public const int TitleRow = 4;
+
     public const int TodayColumn = 26;
 
     public const int TodayColumns = 2;

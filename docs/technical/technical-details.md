@@ -18,8 +18,11 @@ The game has two styles, chosen on the [main menu](../main-menu.md) and saved as
 | **Gorf's speech** | Never | Off on every wave, for now |
 | **Game start** | Plays the arcade's start sound | Starts without it, so nothing plays over the Berzerk robot's speech |
 | **Main menu** | Silent | If left alone for a while, the Berzerk robot says "NO COINS DETECTED IN POCKET", once per spell of being left alone |
+| **High score table** | Its own table, kept in `%LocalAppData%\Robotron2084\highscores.json`, on a page titled "CLASSIC MODE" | Its own table, kept in `highscores-extended.json` beside it, on a page titled "EXTENDED MODE" |
 
 The EXTENDED changes are kept separate from the arcade logic: a CLASSIC game never reaches them (`WaveParamsGenerator.Generate` returns the arcade's wave untouched for CLASSIC), so nothing in EXTENDED can disturb the arcade behaviour that the ROM tests pin down.
+
+Each style keeps its own high score table, and a game's scores go only into the table of the style it was played in. After a game, that table's page is shown; the attract cycle shows the CLASSIC table and then the EXTENDED one. In both styles, a score that beats the top score opens the initials page to the sound board's crowd roar, which the arcade only ever plays as a coin sound. The tables' code knows nothing of game styles: `HighScorePages` (`src/Robotron2084/States/Attract/HighScorePages.cs`) is the one place that pairs a style with its file and page title.
 
 Some entities and screens are port-only whatever the style, such as the Berzerk robot and Gorf, the speech voice and the test pages. See [Port-only features](#port-only-features).
 
@@ -94,9 +97,9 @@ The method that works: read the routine, distrust the port, find a second witnes
 
 Port-only keys for inspecting the attract sequence (notes §97/§98):
 
-- `End` jumps into the storyline movie, `Home` into the demo game, `Ins` to the high score table, and `Del` to the end of a game (the GAME OVER page and the initials ceremony).
+- `End` jumps into the storyline movie, `Home` into the demo game, `Ins` to the high score tables, and `Del` to the end of a game (the GAME OVER page and the initials ceremony).
 - `PgUp` (held) fast-forwards the movie 8×, so the hulk's walk arrives in about 7 s instead of about 51 s.
-- `Right` and `Left` step through the whole sequence by hand: the title page on its two text panes, the seven pages of the story, the demo game, the high score table, and round again.
+- `Right` and `Left` step through the whole sequence by hand: the title page on its two text panes, the seven pages of the story, the demo game, the high score tables (CLASSIC, then EXTENDED), and round again.
 
 These work on the attract screens only. In a game, `Ins` skips a wave.
 

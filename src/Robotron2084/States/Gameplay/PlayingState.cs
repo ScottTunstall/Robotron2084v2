@@ -1,24 +1,25 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Robotron2084.Audio;
+using Microsoft.Xna.Framework;
 using Robotron2084.Audio.Models;
-using Robotron2084.Core;
+using Robotron2084.Audio;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
+using Robotron2084.Core;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
-using Robotron2084.Events;
+using Robotron2084.Entities;
 using Robotron2084.Events.Models;
+using Robotron2084.Events;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
-using Robotron2084.Input;
 using Robotron2084.Input.Models;
-using Robotron2084.Level;
+using Robotron2084.Input;
 using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
+using Robotron2084.Level;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
+using Robotron2084.States.Attract;
 using Robotron2084.States.Models;
 using Robotron2084.States.ScoreEntry;
 using Robotron2084.Tuning;
@@ -56,7 +57,7 @@ public sealed class PlayingState : IGameState
     private readonly GameStateParams _gameStateParams;
     private readonly GameSettings _gameSettings;
 
-    private readonly HighScoreStore _highScoreStore;
+    private readonly HighScorePages _highScorePages;
     private readonly PauseToggle _pauseToggle = new();
     private readonly Random _random;
     private readonly SkipWaveDetector _skipWaveDetector = new();
@@ -91,7 +92,7 @@ public sealed class PlayingState : IGameState
     {
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
-        _highScoreStore = gameStateParams.HighScoreStore;
+        _highScorePages = gameStateParams.HighScorePages;
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
@@ -120,17 +121,17 @@ public sealed class PlayingState : IGameState
     /// </param>
     /// <param name="mode">How many people are playing, and whether two of them take turns.</param>
     /// <param name="textureSet">The texture set that everything is drawn with.</param>
-    /// <param name="highScoreStore">The high score table, which is offered the scores when the game ends.</param>
+    /// <param name="highScorePages">The high score tables, one for each game style; the game's scores are offered to its style's table when it ends.</param>
     /// <param name="random">The game's shared source of random numbers.</param>
     public static PlayingState CreateNewGame(ControlSettings controlSettings, GameSettings gameSettings, GameMode mode,
-        TextureSet textureSet, HighScoreStore highScoreStore, Random random)
+        TextureSet textureSet, HighScorePages highScorePages, Random random)
     {
         var playerOneBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 0);
         var playerTwoBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 1);
         if (gameSettings.GameStyle == GameStyle.Classic)
             Sound.Play(StartSoundFor(mode));
         return new PlayingState(
-            new GameStateParams(textureSet, highScoreStore, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random),
+            new GameStateParams(textureSet, highScorePages, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random),
             GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
     }
 
@@ -476,7 +477,7 @@ public sealed class PlayingState : IGameState
     /// </summary>
     private GameStateParams CreateGameOverParams()
     {
-        return GameStateParams.CreateFrom(_gameSession, _textureSet, _highScoreStore, _gameSession.GetCurrent().PlayerInputSource,
+        return GameStateParams.CreateFrom(_gameSession, _textureSet, _highScorePages, _gameSession.GetCurrent().PlayerInputSource,
             _random);
     }
 

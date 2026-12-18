@@ -2,7 +2,7 @@
 
 [Settings](../settings.md)
 
-Clears the high score table.
+Clears both high score tables, CLASSIC and EXTENDED, back to the arcade's factory scores.
 
 | | |
 |---|---|

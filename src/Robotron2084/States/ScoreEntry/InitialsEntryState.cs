@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Audio;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
 using Robotron2084.Input;
@@ -20,9 +21,17 @@ namespace Robotron2084.States.ScoreEntry;
 ///     (64, 16), "YOU ARE A ROBOTRON HERO" at (41, 48), "ENTER YOUR INITIALS:" at (45, 88), then
 ///     <c>TELSUB</c>'s small-font white instructions under the letters' echo region. Cursors, palette indices and
 ///     cell geometry are <see cref="InitialsEntryLayout" />'s.
+///     When the score beats the top score, the page opens to the sound board's crowd roar, in both game styles. Port
+///     only: the arcade plays the crowd roar only as one of its coin sounds.
 /// </remarks>
 public sealed class InitialsEntryState : IGameState
 {
+    /// <summary>
+    ///     The sound board's number for the crowd roar, played when the page opens for a score that beats the top score:
+    ///     <c>CDR</c>, "CROWD ROAR" (see <see cref="BoardSounds" />).
+    /// </summary>
+    private const int CrowdRoarSoundNumber = 0x3A;
+
     private readonly GameStateParams _gameStateParams;
     private readonly InitialsEditor _initialsEditor = new();
     private readonly IPlayerInputSource _playerInputSource;
@@ -30,7 +39,7 @@ public sealed class InitialsEntryState : IGameState
     private readonly ScoreEntryCeremony _scoreEntryCeremony;
     private readonly TextureSet _textureSet;
 
-    /// <summary>Builds the screen for one qualifying score.</summary>
+    /// <summary>Builds the screen for one qualifying score, and plays the crowd roar when the score beats the top score.</summary>
     /// <param name="gameStateParams">The attract screens' bundle: sprites, the store, the controls and player 1's input.</param>
     /// <param name="scoreEntryCeremony">The ceremony this screen belongs to, which the entered score is written back into.</param>
     /// <param name="score">The score being entered, whose player number the page prints.</param>
@@ -42,6 +51,8 @@ public sealed class InitialsEntryState : IGameState
         _textureSet = gameStateParams.TextureSet;
         _playerInputSource = gameStateParams.PlayerInputSource;
         RestorePalette();
+        if (scoreEntryCeremony.BeatsTopScore(score))
+            Sound.SendDirect(CrowdRoarSoundNumber);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)

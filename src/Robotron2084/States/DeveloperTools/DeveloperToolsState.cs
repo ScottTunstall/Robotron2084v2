@@ -208,7 +208,7 @@ public sealed class DeveloperToolsState : IClosableGameState
             () => new TitleScreenState(_gameStateParams, TitleTextPane.Port),
             () => new StorylineState(_gameStateParams),
             () => new AttractState(_gameStateParams),
-            () => new HighScoreTableState(_gameStateParams),
+            () => AttractNavigation.CreateHighScoreTables(_gameStateParams),
             () => new DefineInputsState(_gameStateParams, _controlSettingsStore),
             // The arcade's service-mode settings: the gameplay adjustments (notes §131).
             () => new SettingsState(_gameStateParams, _gameSettingsStore),

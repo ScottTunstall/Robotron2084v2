@@ -33,6 +33,18 @@ public sealed class HighScoreTableTests
     }
 
     [Fact]
+    public void BeatsTopScore_IsTrueOnlyAboveTheTopEntry()
+    {
+        var highScoreTable = HighScoreTable.CreateWithFactoryScores();
+        var topScore = highScoreTable.TopScoreEntry.Score;
+
+        Assert.False(highScoreTable.BeatsTopScore(topScore - 1));
+        Assert.False(highScoreTable.BeatsTopScore(topScore));
+        Assert.True(highScoreTable.BeatsTopScore(topScore + 1));
+        Assert.True(highScoreTable.Submit(topScore + 1, "ABC").BecomesTop);
+    }
+
+    [Fact]
     public void Qualifies_IsTheRomsTodchkAndAllchk()
     {
         var highScoreTable = HighScoreTable.CreateWithFactoryScores();

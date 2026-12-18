@@ -82,7 +82,7 @@ public sealed class MainMenuStateSoundTests : IDisposable
 
     private static MainMenuState CreateMenu()
     {
-        var gameStateParams = new GameStateParams(TestTextures.SharedTextureSet, new HighScoreStore(), ControlSettings.CreateDefaults(),
+        var gameStateParams = new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
             new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1));
         return new MainMenuState(gameStateParams);
     }

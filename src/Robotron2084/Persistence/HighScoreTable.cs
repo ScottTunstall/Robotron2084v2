@@ -151,6 +151,12 @@ public sealed class HighScoreTable
         return new HighScoreTable(FactoryTopScoreEntry, FactoryToday, FactoryAllTime);
     }
 
+    /// <summary>Whether a finished score beats the top entry, so that it would take its place (ROM `GODCHK`).</summary>
+    public bool BeatsTopScore(int score)
+    {
+        return score > TopScoreEntry.Score;
+    }
+
     /// <summary>Whether a finished score earns an initials screen at all (ROM `EGSUB1`: `TODCHK`, then `ALLCHK`).</summary>
     public bool Qualifies(int score)
     {
@@ -160,7 +166,7 @@ public sealed class HighScoreTable
     /// <summary>Whether a finished score beats the top entry or any all-time entry (ROM `GODCHK` and `ALLCHK`).</summary>
     public bool QualifiesForAllTime(int score)
     {
-        return score > TopScoreEntry.Score || Beats(_allTime, score);
+        return BeatsTopScore(score) || Beats(_allTime, score);
     }
 
     /// <summary>Whether a finished score beats any of TODAY's ten entries (ROM `TODCHK`).</summary>
@@ -188,7 +194,7 @@ public sealed class HighScoreTable
 
         initials = GetInitialsOf(initials);
         score = Math.Min(score, MaxScore);
-        if (score > TopScoreEntry.Score)
+        if (BeatsTopScore(score))
         {
             TakeTopEntry(score, initials);
             var topEnteredToday = Insert(_today, new HighScoreEntry(initials, score), TodayCapacity);

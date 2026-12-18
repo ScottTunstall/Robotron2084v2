@@ -13,8 +13,12 @@ namespace Robotron2084.States.Attract;
 ///         <item>Port only: the arcade has no such keys (notes §97, §149).</item>
 ///         <item>
 ///             The steps, in order: the title page on its arcade pane, the title page on the port's pane, the pages of the
-///             story (<see cref="StoryPageCount" /> of them), the demo game, and the high score table. After the last
+///             story (<see cref="StoryPageCount" /> of them), the demo game, and the high score tables. After the last
 ///             step comes the first, and before the first comes the last.
+///         </item>
+///         <item>
+///             The high score tables are one step: one page for each game style, in turn, and then the title page
+///             (<see cref="CreateHighScoreTables" />).
 ///         </item>
 ///         <item>
 ///             A step is a number from 0. This class turns a screen into its step number, and a step number into the
@@ -33,7 +37,7 @@ internal static class AttractNavigation
     /// <summary>The step of the first page of the story.</summary>
     public const int FirstStoryPageStep = 2;
 
-    /// <summary>The step of the high score table.</summary>
+    /// <summary>The step of the high score tables.</summary>
     public const int HighScoresStep = DemoStep + 1;
 
     /// <summary>How many steps the sequence has.</summary>
@@ -64,10 +68,21 @@ internal static class AttractNavigation
         if (step == DemoStep)
             return new AttractState(gameStateParams);
         if (step == HighScoresStep)
-            return new HighScoreTableState(gameStateParams);
+            return CreateHighScoreTables(gameStateParams);
 
         var storyPage = step - FirstStoryPageStep + 1;
         return new StorylineState(gameStateParams, storyPage);
+    }
+
+    /// <summary>
+    ///     Makes the high score tables' pages as the attract cycle shows them: each game style's table in turn, in the order
+    ///     of <see cref="HighScorePages.All" />, and then the title page.
+    /// </summary>
+    /// <param name="gameStateParams">The shared services the screens are made with.</param>
+    /// <returns>The first table's page.</returns>
+    public static IGameState CreateHighScoreTables(GameStateParams gameStateParams)
+    {
+        return CreateHighScoreTable(gameStateParams, 0);
     }
 
     /// <summary>Gets the step after or before a step, wrapping round at either end.</summary>
@@ -91,6 +106,16 @@ internal static class AttractNavigation
             HighScoreTableState => HighScoresStep,
             _ => null
         };
+    }
+
+    /// <summary>Makes one table's page, which hands on to the next table's, or to the title page after the last.</summary>
+    private static IGameState CreateHighScoreTable(GameStateParams gameStateParams, int pageIndex)
+    {
+        var pages = gameStateParams.HighScorePages.All;
+        if (pageIndex == pages.Count)
+            return new TitleScreenState(gameStateParams);
+
+        return new HighScoreTableState(gameStateParams, pages[pageIndex], () => CreateHighScoreTable(gameStateParams, pageIndex + 1));
     }
 
     private static int GetTitleStep(TitleScreenState titleScreenState)

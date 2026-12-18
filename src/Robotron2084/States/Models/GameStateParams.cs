@@ -2,6 +2,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Level;
 using Robotron2084.Persistence;
+using Robotron2084.States.Attract;
 
 namespace Robotron2084.States.Models;
 
@@ -19,7 +20,7 @@ public sealed record GameStateParams
 {
     /// <summary>Makes what the attract screens are given.</summary>
     /// <param name="textureSet">The sprite set.</param>
-    /// <param name="highScoreStore">Where the high score table is kept.</param>
+    /// <param name="highScorePages">The high score tables, one for each game style.</param>
     /// <param name="controlSettings">The port's control definitions.</param>
     /// <param name="playerInputSource">Player 1's input.</param>
     /// <param name="gameSettings">The GAME ADJUSTMENT settings.</param>
@@ -27,21 +28,21 @@ public sealed record GameStateParams
     /// <exception cref="ArgumentNullException">Any of them is null.</exception>
     public GameStateParams(
         TextureSet textureSet,
-        HighScoreStore highScoreStore,
+        HighScorePages highScorePages,
         ControlSettings controlSettings,
         IPlayerInputSource playerInputSource,
         GameSettings gameSettings,
         Random random)
     {
         ArgumentNullException.ThrowIfNull(textureSet);
-        ArgumentNullException.ThrowIfNull(highScoreStore);
+        ArgumentNullException.ThrowIfNull(highScorePages);
         ArgumentNullException.ThrowIfNull(controlSettings);
         ArgumentNullException.ThrowIfNull(playerInputSource);
         ArgumentNullException.ThrowIfNull(gameSettings);
         ArgumentNullException.ThrowIfNull(random);
 
         TextureSet = textureSet;
-        HighScoreStore = highScoreStore;
+        HighScorePages = highScorePages;
         ControlSettings = controlSettings;
         PlayerInputSource = playerInputSource;
         GameSettings = gameSettings;
@@ -51,8 +52,8 @@ public sealed record GameStateParams
     /// <summary>The sprite set.</summary>
     public TextureSet TextureSet { get; }
 
-    /// <summary>Where the high score table is kept.</summary>
-    public HighScoreStore HighScoreStore { get; }
+    /// <summary>The high score tables, one for each game style.</summary>
+    public HighScorePages HighScorePages { get; }
 
     /// <summary>The port's control definitions.</summary>
     public ControlSettings ControlSettings { get; }
@@ -73,14 +74,14 @@ public sealed record GameStateParams
     /// </summary>
     /// <param name="gameSession">The game in progress, which knows the controls and the settings.</param>
     /// <param name="textureSet">The sprite set.</param>
-    /// <param name="highScoreStore">Where the high score table is kept.</param>
+    /// <param name="highScorePages">The high score tables, one for each game style.</param>
     /// <param name="playerInputSource">Player 1's input.</param>
     /// <param name="random">The one source of random numbers the game shares.</param>
     /// <returns>The bundle.</returns>
-    public static GameStateParams CreateFrom(GameSession gameSession, TextureSet textureSet, HighScoreStore highScoreStore,
+    public static GameStateParams CreateFrom(GameSession gameSession, TextureSet textureSet, HighScorePages highScorePages,
         IPlayerInputSource playerInputSource, Random random)
     {
-        return new GameStateParams(textureSet, highScoreStore, gameSession.ControlSettings, playerInputSource, gameSession.GameSettings,
+        return new GameStateParams(textureSet, highScorePages, gameSession.ControlSettings, playerInputSource, gameSession.GameSettings,
             random);
     }
 }

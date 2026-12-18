@@ -14,7 +14,7 @@ internal static class TestGameStateParams
     /// <summary>Makes what a game state is given.</summary>
     public static GameStateParams Create()
     {
-        return new GameStateParams(TestTextures.SharedTextureSet, new HighScoreStore(), ControlSettings.CreateDefaults(),
+        return new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
             new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1));
     }
 }

@@ -64,7 +64,7 @@ public sealed class RobotronGame : Game
     private GameSettingsStore _gameSettingsStore = null!;
     private GameStateManager _gameStateManager = null!;
     private GameStateParams _gameStateParams = null!;
-    private HighScoreStore _highScoreStore = null!;
+    private HighScorePages _highScorePages = null!;
     /// <summary>True while the game fills the whole desktop.</summary>
     private bool _isFullScreen;
     private PaletteAnimator _paletteAnimator = null!;
@@ -165,8 +165,8 @@ public sealed class RobotronGame : Game
         _gameSettingsStore = new GameSettingsStore();
         _gameSettings = _gameSettingsStore.Load();
         _playerInputSource = new BoundPlayerInputSource(_controlSettings, 0);
-        _highScoreStore = new HighScoreStore();
-        _gameStateParams = new GameStateParams(_textureSet, _highScoreStore, _controlSettings, _playerInputSource, _gameSettings,
+        _highScorePages = HighScorePages.CreateDefault();
+        _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource, _gameSettings,
             _random);
         _gameStateManager = new GameStateManager(new TitleScreenState(_gameStateParams));
 
@@ -290,7 +290,7 @@ public sealed class RobotronGame : Game
         else if (WasKeyPressed(keyboardState, Keys.Home))
             _gameStateManager.TransitionTo(new AttractState(_gameStateParams));
         else if (WasKeyPressed(keyboardState, Keys.Insert))
-            _gameStateManager.TransitionTo(new HighScoreTableState(_gameStateParams));
+            _gameStateManager.TransitionTo(AttractNavigation.CreateHighScoreTables(_gameStateParams));
         else if (WasKeyPressed(keyboardState, Keys.Delete))
             StartEndOfGameFlow();
     }
@@ -398,7 +398,7 @@ public sealed class RobotronGame : Game
                 continue;
 
             _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode, _textureSet,
-                _highScoreStore, _random));
+                _highScorePages, _random));
             return;
         }
 
