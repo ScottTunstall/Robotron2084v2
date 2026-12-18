@@ -1,5 +1,9 @@
+using Robotron2084.Graphics;
+using Robotron2084.Graphics.Models;
+using Robotron2084.Hud;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Persistence.Models;
 using Robotron2084.States.Attract.Models;
 
 namespace Robotron2084.States.Attract;
@@ -14,6 +18,9 @@ namespace Robotron2084.States.Attract;
 /// </remarks>
 public sealed class HighScorePages
 {
+    /// <summary>The top entry the EXTENDED table starts with: the arcade's factory score under the port author's name.</summary>
+    private static readonly TopScoreEntry ExtendedFactoryTopScoreEntry = new("SCOTTY T", HighScoreTable.FactoryTopScoreEntry.Score);
+
     private readonly IReadOnlyDictionary<GameStyle, HighScorePageParams> _pages;
 
     /// <summary>Makes the tables from one page for each game style.</summary>
@@ -34,16 +41,29 @@ public sealed class HighScorePages
     public IReadOnlyList<HighScorePageParams> All => [.. Enum.GetValues<GameStyle>().Select(gameStyle => _pages[gameStyle])];
 
     /// <summary>
-    ///     Makes the game's own tables: CLASSIC in <c>highscores.json</c> with the title "CLASSIC MODE", and EXTENDED in
-    ///     <c>highscores-extended.json</c> with the title "EXTENDED MODE".
+    ///     Makes the game's own tables: CLASSIC in <c>highscores.json</c> with the title "CLASSIC MODE", starting from the
+    ///     arcade's factory top entry, and EXTENDED in <c>highscores-extended.json</c> with the title "EXTENDED MODE",
+    ///     starting from <see cref="ExtendedFactoryTopScoreEntry" />, with <see cref="Fireworks" /> behind it when it celebrates a
+    ///     new high score (<see cref="CreateExtendedFireworksParams" />).
     /// </summary>
     public static HighScorePages CreateDefault()
     {
         return new HighScorePages(new Dictionary<GameStyle, HighScorePageParams>
         {
-            [GameStyle.Classic] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores.json")), "CLASSIC MODE"),
-            [GameStyle.Extended] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores-extended.json")), "EXTENDED MODE")
+            [GameStyle.Classic] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores.json"), HighScoreTable.FactoryTopScoreEntry),
+                "CLASSIC MODE"),
+            [GameStyle.Extended] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores-extended.json"), ExtendedFactoryTopScoreEntry),
+                "EXTENDED MODE", random => new Fireworks(random, CreateExtendedFireworksParams()))
         });
+    }
+
+    /// <summary>
+    ///     Where the EXTENDED page's fireworks may go: the shells start one pixel above the bottom edge of the page's hatched
+    ///     frame, and nothing is drawn in the frame's band, so its pixels stay as the page draws them.
+    /// </summary>
+    internal static FireworksParams CreateExtendedFireworksParams()
+    {
+        return new FireworksParams(HighScoreTableLayout.GetFrameInsideBottomRow(), HighScoreTableLayout.GetFrameBandAreas());
     }
 
     /// <summary>Gets the page for the table a game style's scores go into.</summary>

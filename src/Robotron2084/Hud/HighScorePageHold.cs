@@ -23,7 +23,8 @@ namespace Robotron2084.Hud;
 ///        BNE    TAB777
 /// TABLE7 JMP    [PD+18,U]      RETURN
 /// </code>
-///     So the page is played for its full 600 frames (12 s)
+///     So the page is played for its full 600 frames (12 s; the port doubles that, see
+///     <see cref="ScreenTuning.HighScoreHoldArcadeFrames" />)
 ///     <b>
 ///         whatever the player is
 ///         doing
@@ -51,7 +52,10 @@ public sealed class HighScorePageHold
     /// </summary>
     public int ChecksWithSwitchDown { get; private set; }
 
-    /// <summary>True once the 600-frame hold has run out and the switches are being read.</summary>
+    /// <summary>
+    ///     True once the hold (<see cref="ScreenTuning.HighScoreHoldArcadeFrames" />) has run out and the switches are being
+    ///     read.
+    /// </summary>
     public bool HoldIsOver { get; private set; }
 
     /// <summary>

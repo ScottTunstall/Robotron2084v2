@@ -174,7 +174,7 @@ public sealed class SettingsState : IClosableGameState
 
             case SettingsAction.ResetHighScores:
                 foreach (var highScorePageParams in _highScorePages.All)
-                    highScorePageParams.HighScoreStore.Save(HighScoreTable.CreateWithFactoryScores());
+                    highScorePageParams.HighScoreStore.ResetToFactoryScores();
                 break;
         }
     }

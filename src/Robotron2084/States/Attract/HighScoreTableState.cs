@@ -50,11 +50,18 @@ namespace Robotron2084.States.Attract;
 ///     It holds for 600 fiftieths of a second (12 s) and then, exactly as the ROM does, waits
 ///     for any switch/start press — up to another 255 × 4 frames — before handing
 ///     on to the screen it was given, which in the arcade is always the title page (<c>FAMPAG</c>).
-///     Port only: the page draws the table it is given, and the title it is given above its frame, if any. It knows
-///     nothing of game styles (see <see cref="HighScorePages" />).
+///     Port only: the page draws the table it is given, and the title it is given above its frame, if any. When it is
+///     given a background (<see cref="IPageBackground" />), the background moves from the moment the frame is finished,
+///     drawn behind everything, and every line of text sits on a black backing so that nothing behind it can cross a
+///     letter. It knows nothing of game styles (see <see cref="HighScorePages" />).
 /// </summary>
 public sealed class HighScoreTableState : IClosableGameState, IAttractState
 {
+    /// <summary>The gap between a line of text and the edge of the black backing under it, in port pixels.</summary>
+    private const int TextBackingPadding = 2;
+
+    private readonly IPageBackground? _background;
+    private readonly Func<IGameState> _createNextScreen;
     private readonly HighScoreFrameAnimation _highScoreFrameAnimation = new();
     private readonly HighScorePageHold _highScorePageHold = new();
     private readonly HighScorePalette _highScorePalette = new();
@@ -62,7 +69,6 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     private readonly HighScoreStore _highScoreStore;
     private readonly HighScoreTable _highScoreTable;
     private readonly IPlayerInputSource _playerInputSource;
-    private readonly Func<IGameState> _createNextScreen;
     private readonly int[] _postedScores;
     private readonly TextureSet _textureSet;
     private readonly string? _title;
@@ -83,9 +89,14 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     ///     from <c>TODTAB</c> at power-up) and a reload would lose the scores just posted. Null loads it
     ///     from the store, which is what the attract cycle and the Insert dev key want.
     /// </param>
+    /// <param name="isCelebrating">
+    ///     True when the page follows a game that has just put a score into the table: only then does the page's celebration
+    ///     background (<see cref="HighScorePageParams.CreateCelebrationBackground" />) move behind it.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="highScorePageParams" /> or <paramref name="createNextScreen" /> is null.</exception>
     public HighScoreTableState(GameStateParams gameStateParams, HighScorePageParams highScorePageParams,
-        Func<IGameState> createNextScreen, IReadOnlyList<int>? postedScores = null, HighScoreTable? highScoreTable = null)
+        Func<IGameState> createNextScreen, IReadOnlyList<int>? postedScores = null, HighScoreTable? highScoreTable = null,
+        bool isCelebrating = false)
     {
         ArgumentNullException.ThrowIfNull(highScorePageParams);
         ArgumentNullException.ThrowIfNull(createNextScreen);
@@ -94,6 +105,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         _textureSet = gameStateParams.TextureSet;
         _highScoreStore = highScorePageParams.HighScoreStore;
         _title = highScorePageParams.Title;
+        _background = isCelebrating ? highScorePageParams.CreateCelebrationBackground?.Invoke(gameStateParams.Random) : null;
         _createNextScreen = createNextScreen;
         _postedScores = [.. postedScores ?? []];
         _highScoreTable = highScoreTable ?? _highScoreStore.Load();
@@ -108,6 +120,9 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             _highScorePalette.Start(palette);
     }
 
+    /// <summary>What moves behind the page, or null for nothing (test hook).</summary>
+    internal IPageBackground? Background => _background;
+
     /// <summary>The title drawn above the page's frame, or null for none (test hook).</summary>
     internal string? Title => _title;
 
@@ -120,6 +135,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
+        _background?.Draw(spriteBatch, _textureSet.BlitterDraw);
         DrawFrame(spriteBatch);
 
         // Nothing but the wall until the frame's passes have finished, then the page
@@ -147,6 +163,8 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         var playerInputState = _playerInputSource.Poll();
 
         _highScoreFrameAnimation.Tick();
+        if (_highScoreFrameAnimation.IsFinished())
+            _background?.Update();
 
         // RRTABLE's order: FRAMER draws the wall on an EMPTY page (SCRCLR ran before
         // TABORG), and only when it returns does PRJNK print the lists four rows a ROM
@@ -203,6 +221,12 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         return HudLayout.ToPortColumnX(column);
     }
 
+    /// <summary>The rank at the start of a row as the ROM prints it: the number, ')' and a space.</summary>
+    private static string GetRankText(int rank)
+    {
+        return $"{rank}) ";
+    }
+
     private static int GetRowY(int row)
     {
         return HudLayout.ToPortY(row);
@@ -222,6 +246,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             var paletteIndex = GetPaletteIndex(entries[rank - 2], ScreenTuning.HighScoreAllTimePaletteIndex,
                 ScreenTuning.HighScoreAllTimeHighlightPaletteIndex);
 
+            DrawRowBacking(spriteBatch, rank, entries[rank - 2], x, y, HighScoreTableLayout.AllTimeScoreOffsetColumns, false);
             var afterRank = DrawRank(spriteBatch, rank, x, y, paletteIndex, false);
             _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, entries[rank - 2].Initials, afterRank, y, paletteIndex);
 
@@ -292,12 +317,10 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
 
     private void DrawHeader(SpriteBatch spriteBatch, string text, int row)
     {
-        _textureSet.ArcadeText.DrawLargeFontText(
-            spriteBatch,
-            text,
-            GetColumnX(HighScoreTableLayout.HeaderColumn),
-            GetRowY(row),
-            ScreenTuning.HighScoreHeaderPaletteIndex);
+        var x = GetColumnX(HighScoreTableLayout.HeaderColumn);
+        var y = GetRowY(row);
+        DrawTextBacking(spriteBatch, x, x + MeasureText(text, true), y, true);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, ScreenTuning.HighScoreHeaderPaletteIndex);
     }
 
     /// <summary>
@@ -307,11 +330,40 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     /// </summary>
     private int DrawRank(SpriteBatch spriteBatch, int rank, int x, int y, int paletteIndex, bool isLarge)
     {
-        var text = $"{rank}) ";
+        var text = GetRankText(rank);
         if (isLarge)
             return _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, paletteIndex);
 
         return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
+    }
+
+    /// <summary>
+    ///     Draws the black backing under one row of a list, from the start of its rank to the end of its initials or of its
+    ///     score, whichever reaches further.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="rank">The row's rank.</param>
+    /// <param name="highScoreEntry">The row's entry.</param>
+    /// <param name="x">Where the row starts, in port pixels.</param>
+    /// <param name="y">The top of the row, in port pixels.</param>
+    /// <param name="scoreOffsetColumns">How far the score starts after the rank, in the ROM's columns.</param>
+    /// <param name="isLarge">True for the large font, false for the small one.</param>
+    private void DrawRowBacking(SpriteBatch spriteBatch, int rank, HighScoreEntry highScoreEntry, int x, int y, int scoreOffsetColumns,
+        bool isLarge)
+    {
+        if (_background is null)
+            return;
+
+        var afterRank = x + MeasureText(GetRankText(rank), isLarge);
+        var right = afterRank + MeasureText(highScoreEntry.Initials, isLarge);
+        if (highScoreEntry.Score != 0)
+        {
+            var scoreRight = afterRank + ScreenSize.ToPortPixelsFromArcadePixels(scoreOffsetColumns * 2) +
+                             MeasureText(highScoreEntry.Score.ToString(), isLarge);
+            right = Math.Max(right, scoreRight);
+        }
+
+        DrawTextBacking(spriteBatch, x, right, y, isLarge);
     }
 
     /// <summary>
@@ -338,6 +390,27 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     }
 
     /// <summary>
+    ///     Draws a black box under a line of text that is about to be drawn, a little bigger than the text on every side, so
+    ///     that the page's background never crosses a letter. A page with no background draws none.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="left">Where the text starts, in port pixels.</param>
+    /// <param name="right">Where the text ends, in port pixels.</param>
+    /// <param name="top">The top of the text, in port pixels.</param>
+    /// <param name="isLarge">True for the large font, false for the small one.</param>
+    private void DrawTextBacking(SpriteBatch spriteBatch, int left, int right, int top, bool isLarge)
+    {
+        if (_background is null)
+            return;
+
+        var glyphTextures = isLarge ? _textureSet.FontLargeTextures : _textureSet.FontSmallTextures;
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[0].Height);
+        var bounds = new Rectangle(left - TextBackingPadding, top - TextBackingPadding, right - left + (2 * TextBackingPadding),
+            height + (2 * TextBackingPadding));
+        _textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, bounds, Color.Black);
+    }
+
+    /// <summary>
     ///     Draws the page's title, if it was given one, in the large font and the headers' colour, in the middle of the
     ///     strip above the frame. It goes up with the headers. Port only.
     /// </summary>
@@ -346,9 +419,11 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         if (_title is null)
             return;
 
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(_title));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, _title, (ScreenSize.Width - width) / 2,
-            GetRowY(HighScoreTableLayout.TitleRow), ScreenTuning.HighScoreHeaderPaletteIndex);
+        var width = MeasureText(_title, true);
+        var x = (ScreenSize.Width - width) / 2;
+        var y = GetRowY(HighScoreTableLayout.TitleRow);
+        DrawTextBacking(spriteBatch, x, x + width, y, true);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, _title, x, y, ScreenTuning.HighScoreHeaderPaletteIndex);
     }
 
     private void DrawTodayList(SpriteBatch spriteBatch, int printedRows)
@@ -365,6 +440,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             var paletteIndex = GetPaletteIndex(entries[rank - 1], ScreenTuning.HighScoreTodayPaletteIndex,
                 ScreenTuning.HighScoreTodayHighlightPaletteIndex);
 
+            DrawRowBacking(spriteBatch, rank, entries[rank - 1], x, y, HighScoreTableLayout.TodayScoreOffsetColumns, true);
             var afterRank = DrawRank(spriteBatch, rank, x, y, paletteIndex, true);
             _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, entries[rank - 1].Initials, afterRank, y, paletteIndex);
 
@@ -394,8 +470,12 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
             ScreenTuning.HighScoreAllTimeHighlightPaletteIndex);
 
         var x = GetColumnX(HighScoreTableLayout.TopColumn);
+        var name = _highScoreTable.TopScoreEntry.Name;
+        var scoreX = x + MeasureText("(" + name + ")", true) +
+                     ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontBlankAdvancePixels);
+        DrawTextBacking(spriteBatch, x, scoreX + MeasureText(_highScoreTable.TopScoreEntry.Score.ToString(), true), y, true);
         x = _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, "(", x, y, paletteIndex);
-        x = _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, _highScoreTable.TopScoreEntry.Name, x, y, paletteIndex);
+        x = _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, name, x, y, paletteIndex);
         x = _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, ")", x, y, paletteIndex);
         _textureSet.ArcadeText.DrawLargeTableNumber(spriteBatch, _highScoreTable.TopScoreEntry.Score,
             x + ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontBlankAdvancePixels), y, paletteIndex);
@@ -423,5 +503,14 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
     private void Leave(GameStateManager gameStateManager)
     {
         gameStateManager.TransitionTo(CreateNextScreen());
+    }
+
+    /// <summary>Gets how wide a line of text is drawn, in port pixels.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="isLarge">True for the large font, false for the small one.</param>
+    private int MeasureText(string text, bool isLarge)
+    {
+        var arcadePixels = isLarge ? _textureSet.ArcadeText.MeasureLargeText(text) : _textureSet.ArcadeText.MeasureSmallText(text);
+        return ScreenSize.ToPortPixelsFromArcadePixels(arcadePixels);
     }
 }

@@ -54,10 +54,13 @@ public static class ScreenTuning
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see> the high score page
-    ///     is held for.
+    ///     is held for: 1200, 24 seconds.
     /// </summary>
-    /// <remarks>Original source: <c>RRTABLE.ASM</c> <c>TABLE</c>, <c>LDA #200</c> with <c>NAP 3</c>.</remarks>
-    public const int HighScoreHoldArcadeFrames = 200 * 3;
+    /// <remarks>
+    ///     Port change: the ROM holds the page for 600 frames (12 seconds, original source: <c>RRTABLE.ASM</c> <c>TABLE</c>,
+    ///     <c>LDA #200</c> with <c>NAP 3</c>); the port holds it for twice that, so there is time to read it.
+    /// </remarks>
+    public const int HighScoreHoldArcadeFrames = 2 * 200 * 3;
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see> pass between one

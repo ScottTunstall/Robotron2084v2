@@ -131,16 +131,21 @@ public sealed class HighScoreTable
     /// <summary>
     ///     Builds a table from what the store had: TODAY'S always comes from the
     ///     factory table (the ROM reloads it at power-up), the all-time list and the
-    ///     top entry come from the saved data when there is any.
+    ///     top entry come from the saved data when there is any. A missing top entry is the factory one given, or the
+    ///     arcade's (<see cref="FactoryTopScoreEntry" />) when none is given.
     /// </summary>
     /// <remarks>
     ///     The saved file can be edited by hand, so what it holds is made fit to use: an entry that is missing is left out,
     ///     initials are made three characters, a score is kept from 0 to <see cref="MaxScore" />, the top name is cut to
     ///     <see cref="TopNameLength" /> characters, and the all-time list is put in order, highest first.
     /// </remarks>
-    public static HighScoreTable CreateFromSaved(TopScoreEntry? topScoreEntry, IReadOnlyList<HighScoreEntry>? allTime)
+    /// <param name="topScoreEntry">The saved top entry, or null when there is none.</param>
+    /// <param name="allTime">The saved all-time list, or null when there is none.</param>
+    /// <param name="factoryTopScoreEntry">The top entry to use when none was saved; null for the arcade's.</param>
+    public static HighScoreTable CreateFromSaved(TopScoreEntry? topScoreEntry, IReadOnlyList<HighScoreEntry>? allTime,
+        TopScoreEntry? factoryTopScoreEntry = null)
     {
-        var usableTopScoreEntry = topScoreEntry is null ? FactoryTopScoreEntry : MakeUsable(topScoreEntry);
+        var usableTopScoreEntry = topScoreEntry is null ? factoryTopScoreEntry ?? FactoryTopScoreEntry : MakeUsable(topScoreEntry);
         var usableAllTime = allTime?.Where(entry => entry is not null).Select(MakeUsable).OrderByDescending(entry => entry.Score).ToList();
         return new HighScoreTable(usableTopScoreEntry, FactoryToday, PadToCapacity(usableAllTime, AllTimeCapacity, FactoryAllTime));
     }
@@ -148,7 +153,17 @@ public sealed class HighScoreTable
     /// <summary>The ROM's factory table: today's list, the all-time list and the top entry.</summary>
     public static HighScoreTable CreateWithFactoryScores()
     {
-        return new HighScoreTable(FactoryTopScoreEntry, FactoryToday, FactoryAllTime);
+        return CreateWithFactoryScores(FactoryTopScoreEntry);
+    }
+
+    /// <summary>The ROM's factory today's and all-time lists, under a factory top entry of the caller's own.</summary>
+    /// <param name="factoryTopScoreEntry">The top entry the table starts with.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="factoryTopScoreEntry" /> is null.</exception>
+    public static HighScoreTable CreateWithFactoryScores(TopScoreEntry factoryTopScoreEntry)
+    {
+        ArgumentNullException.ThrowIfNull(factoryTopScoreEntry);
+
+        return new HighScoreTable(MakeUsable(factoryTopScoreEntry), FactoryToday, FactoryAllTime);
     }
 
     /// <summary>Whether a finished score beats the top entry, so that it would take its place (ROM `GODCHK`).</summary>

@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+
 namespace Robotron2084.Hud;
 
 /// <summary>
@@ -108,6 +110,42 @@ public static class HighScoreTableLayout
     }
 
     /// <summary>
+    ///     The hatched band the frame leaves once it is finished — the strokes after the erase pass, from
+    ///     <see cref="FrameEraseLastStroke" /> + 1 out to <see cref="FrameLastStroke" /> — as four rectangles in arcade pixels:
+    ///     its top, its bottom, its left side and its right side. Every pixel any of those strokes can light is inside one of
+    ///     them, and nothing inside the band is. Port only: what moves behind the page keeps out of them.
+    /// </summary>
+    public static IReadOnlyList<Rectangle> GetFrameBandAreas()
+    {
+        var (outerLeft, outerTop, outerRight, outerBottom) = GetFrameStroke(FrameLastStroke);
+        var insideLeft = GetFrameInsideLeftColumn();
+        var insideRight = GetFrameInsideRightColumn();
+        var insideTop = GetFrameInsideTopRow();
+        var insideBottom = GetFrameInsideBottomRow();
+
+        // A stroke's top and bottom rows run right out to its rectangle's right column, though its right edge is the two
+        // columns just inside that (see DrawStroke), so the band reaches the outermost rectangle's right column.
+        var bandWidth = outerRight - outerLeft + 1;
+        var sideHeight = insideBottom - insideTop + 1;
+        return
+        [
+            new Rectangle(outerLeft, outerTop, bandWidth, insideTop - outerTop),
+            new Rectangle(outerLeft, insideBottom + 1, bandWidth, outerBottom - insideBottom),
+            new Rectangle(outerLeft, insideTop, insideLeft - outerLeft, sideHeight),
+            new Rectangle(insideRight + 1, insideTop, outerRight - insideRight, sideHeight)
+        ];
+    }
+
+    /// <summary>
+    ///     The lowest row inside the finished frame: one pixel above its bottom edge, whose innermost stroke lights the two
+    ///     rows below this one. Port only.
+    /// </summary>
+    public static int GetFrameInsideBottomRow()
+    {
+        return GetFrameStroke(FrameEraseLastStroke + 1).Bottom - 2;
+    }
+
+    /// <summary>
     ///     Stroke <paramref name="stroke" />'s rectangle in ARCADE PIXELS, inclusive: MARQ's
     ///     corners are (column, row) units and one column is two pixels.
     /// </summary>
@@ -156,5 +194,26 @@ public static class HighScoreTableLayout
         return (
             TodayColumn + (zeroBasedIndex / TodayPerColumn * TodayColumnStep),
             TodayRow + (zeroBasedIndex % TodayPerColumn * TodayRowStep));
+    }
+
+    /// <summary>The leftmost column inside the finished frame, just right of its innermost stroke's two-pixel left edge.</summary>
+    private static int GetFrameInsideLeftColumn()
+    {
+        return GetFrameStroke(FrameEraseLastStroke + 1).Left + 2;
+    }
+
+    /// <summary>
+    ///     The rightmost column inside the finished frame, just left of its innermost stroke's right edge, which lights the
+    ///     columns two and one inside its rectangle's right column.
+    /// </summary>
+    private static int GetFrameInsideRightColumn()
+    {
+        return GetFrameStroke(FrameEraseLastStroke + 1).Right - 3;
+    }
+
+    /// <summary>The top row inside the finished frame, just below its innermost stroke's two-row top edge.</summary>
+    private static int GetFrameInsideTopRow()
+    {
+        return GetFrameStroke(FrameEraseLastStroke + 1).Top + 2;
     }
 }

@@ -15,7 +15,8 @@ namespace Robotron2084.States.ScoreEntry;
 ///     scores highlighted. A score that no longer qualifies by the time its turn comes is passed over,
 ///     which is the ROM's own re-check (<c>GET333</c>).
 ///     Port only: the scores go into the table of the game style the game was played in (<see cref="HighScorePages" />),
-///     and that table alone is shown before the title page.
+///     and that table alone is shown before the title page. When the game put a score into the table, the page celebrates
+///     it (<see cref="HighScorePageParams.CreateCelebrationBackground" />).
 /// </summary>
 public sealed class ScoreEntryCeremony
 {
@@ -25,6 +26,7 @@ public sealed class ScoreEntryCeremony
     private readonly HighScoreTable _highScoreTable;
     private readonly Queue<FinalScore> _pendingScores;
     private readonly int[] _sessionScores;
+    private bool _hasEnteredScore;
 
     /// <summary>Builds the ceremony for a finished game, loading the table the scores are offered to.</summary>
     /// <param name="gameStateParams">
@@ -63,7 +65,7 @@ public sealed class ScoreEntryCeremony
         }
 
         return new HighScoreTableState(_gameStateParams, _highScorePageParams, () => new TitleScreenState(_gameStateParams), _sessionScores,
-            _highScoreTable);
+            _highScoreTable, _hasEnteredScore);
     }
 
     /// <summary>
@@ -77,6 +79,7 @@ public sealed class ScoreEntryCeremony
     {
         var result = _highScoreTable.Submit(score.Score, initials);
         _highScoreStore.Save(_highScoreTable);
+        _hasEnteredScore = true;
         return result;
     }
 }

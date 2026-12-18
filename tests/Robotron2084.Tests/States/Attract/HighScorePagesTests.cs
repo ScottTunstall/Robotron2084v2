@@ -1,6 +1,8 @@
+using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Persistence.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.Attract.Models;
 using Robotron2084.States.Models;
@@ -16,7 +18,7 @@ public sealed class HighScorePagesTests
     {
         var classicOnly = new Dictionary<GameStyle, HighScorePageParams>
         {
-            [GameStyle.Classic] = new(new HighScoreStore(Path.Combine(Path.GetTempPath(), "unused.json")), null)
+            [GameStyle.Classic] = new(new HighScoreStore(Path.Combine(Path.GetTempPath(), "unused.json"), HighScoreTable.FactoryTopScoreEntry), null)
         };
 
         Assert.Throws<ArgumentException>(() => new HighScorePages(classicOnly));
@@ -25,7 +27,7 @@ public sealed class HighScorePagesTests
     [Fact]
     public void AnEmptyTitle_IsRefused()
     {
-        var highScoreStore = new HighScoreStore(Path.Combine(Path.GetTempPath(), "unused.json"));
+        var highScoreStore = new HighScoreStore(Path.Combine(Path.GetTempPath(), "unused.json"), HighScoreTable.FactoryTopScoreEntry);
 
         Assert.Throws<ArgumentException>(() => new HighScorePageParams(highScoreStore, string.Empty));
     }
@@ -52,6 +54,50 @@ public sealed class HighScorePagesTests
         Assert.Equal([highScorePages.Get(GameStyle.Classic), highScorePages.Get(GameStyle.Extended)], highScorePages.All);
         Assert.Equal("highscores.json", Path.GetFileName(highScorePages.Get(GameStyle.Classic).HighScoreStore.FilePath));
         Assert.Equal("highscores-extended.json", Path.GetFileName(highScorePages.Get(GameStyle.Extended).HighScoreStore.FilePath));
+    }
+
+    [Theory]
+    [InlineData(GameStyle.Classic, "WILLY ELKTRIX")]
+    [InlineData(GameStyle.Extended, "SCOTTY T")]
+    public void EachDefaultTable_StartsWithItsOwnTopEntry(GameStyle gameStyle, string topName)
+    {
+        var highScoreStore = HighScorePages.CreateDefault().Get(gameStyle).HighScoreStore;
+
+        Assert.Equal(new TopScoreEntry(topName, HighScoreTable.FactoryTopScoreEntry.Score), highScoreStore.FactoryTopScoreEntry);
+    }
+
+    [Theory]
+    [InlineData(GameStyle.Classic)]
+    [InlineData(GameStyle.Extended)]
+    public void Resetting_PutsEachTableBackOnItsOwnTopEntry(GameStyle gameStyle)
+    {
+        var highScoreStore = TestHighScorePages.Create().Get(gameStyle).HighScoreStore;
+        var highScoreTable = highScoreStore.Load();
+        highScoreTable.Submit(500_000, "ABC");
+        highScoreStore.Save(highScoreTable);
+
+        highScoreStore.ResetToFactoryScores();
+
+        Assert.Equal(TestHighScorePages.GetFactoryTopScoreEntry(gameStyle), highScoreStore.Load().TopScoreEntry);
+    }
+
+    [Fact]
+    public void OnlyTheExtendedPage_CelebratesANewHighScoreWithFireworks()
+    {
+        var highScorePages = HighScorePages.CreateDefault();
+        var gameStateParams = TestGameStateParams.Create();
+        var testPages = TestHighScorePages.Create();
+        var extendedPageParams = new HighScorePageParams(testPages.Get(GameStyle.Extended).HighScoreStore, TestHighScorePages.ExtendedTitle,
+            highScorePages.Get(GameStyle.Extended).CreateCelebrationBackground);
+
+        var celebratingClassicPage = new HighScoreTableState(gameStateParams, testPages.Get(GameStyle.Classic), () => null!, isCelebrating: true);
+        var celebratingExtendedPage = new HighScoreTableState(gameStateParams, extendedPageParams, () => null!, isCelebrating: true);
+        var plainExtendedPage = new HighScoreTableState(gameStateParams, extendedPageParams, () => null!);
+
+        Assert.Null(highScorePages.Get(GameStyle.Classic).CreateCelebrationBackground);
+        Assert.Null(celebratingClassicPage.Background);
+        Assert.IsType<Fireworks>(celebratingExtendedPage.Background);
+        Assert.Null(plainExtendedPage.Background);
     }
 
     [Fact]
