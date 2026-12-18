@@ -32,6 +32,7 @@ The developer tools are a port-only page for jumping to any screen in the game a
 | **DEMO** | The demo game |
 | **HIGH SCORE (CLASSIC)** | The CLASSIC high score table |
 | **HIGH SCORE (EXTENDED)** | The EXTENDED high score table |
+| **HIGH SCORE (FIREWORKS)** | The EXTENDED high score table as it looks after a game that put a score into it, with fireworks behind it |
 | **DEFINE INPUTS** | Where the keys, buttons and sticks are chosen. See [Define inputs](define-inputs.md) |
 | **GAME ADJUSTMENT** | The adjustable settings. See [Settings](settings.md). They are saved to `%LocalAppData%\Robotron2084\gameSettings.ini` |
 | **SPRITE TEST** | Every sprite, animating as it does in the game |

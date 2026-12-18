@@ -27,7 +27,8 @@ namespace Robotron2084.States.DeveloperTools;
 ///     The options jump straight to the MAIN MENU page, then to the screens the attract cycle passes through in the order the cycle
 ///     shows them: the title page on its arcade pane (the ROBOTRON 2084 presentation page as the cabinet
 ///     prints it), the title page on the pane that carries the port's credit, the STORY movie, the
-///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page),
+///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page), the
+///     EXTENDED table as it celebrates a new high score, with its fireworks,
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
 ///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF SPEECH TEST and BERZERK SPEECH TEST pages (notes §149), which have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
@@ -89,6 +90,7 @@ public sealed class DeveloperToolsState : IClosableGameState
         "DEMO",
         "HIGH SCORE (CLASSIC)",
         "HIGH SCORE (EXTENDED)",
+        "HIGH SCORE (FIREWORKS)",
         "DEFINE INPUTS",
         "GAME ADJUSTMENT",
         "SPRITE TEST",
@@ -213,6 +215,8 @@ public sealed class DeveloperToolsState : IClosableGameState
             () => new AttractState(_gameStateParams),
             () => CreateHighScoreTable(GameStyle.Classic),
             () => CreateHighScoreTable(GameStyle.Extended),
+            // Port only: the EXTENDED table as it comes up after a game that put a score into it.
+            () => CreateHighScoreTable(GameStyle.Extended, true),
             () => new DefineInputsState(_gameStateParams, _controlSettingsStore),
             // The arcade's service-mode settings: the gameplay adjustments (notes §131).
             () => new SettingsState(_gameStateParams, _gameSettingsStore),
@@ -242,10 +246,13 @@ public sealed class DeveloperToolsState : IClosableGameState
 
     /// <summary>Makes one game style's high score table page on its own, which hands on to the title page.</summary>
     /// <param name="gameStyle">The game style whose table is shown.</param>
-    private HighScoreTableState CreateHighScoreTable(GameStyle gameStyle)
+    /// <param name="isCelebrating">
+    ///     True to show the page as it celebrates a new high score, with whatever its style shows behind it then.
+    /// </param>
+    private HighScoreTableState CreateHighScoreTable(GameStyle gameStyle, bool isCelebrating = false)
     {
         return new HighScoreTableState(_gameStateParams, _gameStateParams.HighScorePages.Get(gameStyle),
-            () => new TitleScreenState(_gameStateParams));
+            () => new TitleScreenState(_gameStateParams), isCelebrating: isCelebrating);
     }
 
     /// <summary>

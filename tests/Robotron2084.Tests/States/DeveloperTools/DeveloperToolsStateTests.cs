@@ -1,10 +1,17 @@
+using Robotron2084.Graphics;
+using Robotron2084.Graphics.Models;
+using Robotron2084.Level.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
+using Robotron2084.Tests.States.Attract;
 using Xunit;
 
 namespace Robotron2084.Tests.States.DeveloperTools;
 
-/// <summary>The DEVELOPER TOOLS page has an option for each game style's high score table.</summary>
+/// <summary>
+///     The DEVELOPER TOOLS page has an option for each game style's high score table, and one for the EXTENDED table as it
+///     celebrates a new high score.
+/// </summary>
 public sealed class DeveloperToolsStateTests
 {
     /// <summary>The place of HIGH SCORE (CLASSIC) in the page's list of options, counting from 0.</summary>
@@ -13,15 +20,37 @@ public sealed class DeveloperToolsStateTests
     /// <summary>The place of HIGH SCORE (EXTENDED) in the page's list of options, counting from 0.</summary>
     private const int ExtendedHighScoreLine = 6;
 
+    /// <summary>The place of HIGH SCORE (FIREWORKS) in the page's list of options, counting from 0.</summary>
+    private const int FireworksHighScoreLine = 7;
+
     [Theory]
     [InlineData(ClassicHighScoreLine, TestHighScorePages.ClassicTitle)]
     [InlineData(ExtendedHighScoreLine, TestHighScorePages.ExtendedTitle)]
     public void EachHighScoreOption_OpensItsOwnStylesTable(int line, string title)
     {
-        var developerToolsState = new DeveloperToolsState(TestGameStateParams.Create());
+        var developerToolsState = CreateDeveloperToolsState();
 
         var highScoreTableState = Assert.IsType<HighScoreTableState>(developerToolsState.CreateScreen(line));
 
         Assert.Equal(title, highScoreTableState.Title);
+        Assert.Null(highScoreTableState.Background);
+    }
+
+    [Fact]
+    public void TheFireworksOption_OpensTheExtendedTable_CelebratingWithFireworks()
+    {
+        var developerToolsState = CreateDeveloperToolsState();
+
+        var highScoreTableState = Assert.IsType<HighScoreTableState>(developerToolsState.CreateScreen(FireworksHighScoreLine));
+
+        Assert.Equal(TestHighScorePages.ExtendedTitle, highScoreTableState.Title);
+        Assert.IsType<Fireworks>(highScoreTableState.Background);
+    }
+
+    /// <summary>Makes the page over high score tables that celebrate with fireworks, as the EXTENDED page does.</summary>
+    private static DeveloperToolsState CreateDeveloperToolsState()
+    {
+        var highScorePages = TestHighScorePages.Create(random => new Fireworks(random, FireworksParams.WholeScreen));
+        return new DeveloperToolsState(HighScorePagesTests.CreateGameStateParams(highScorePages, GameStyle.Classic));
     }
 }
