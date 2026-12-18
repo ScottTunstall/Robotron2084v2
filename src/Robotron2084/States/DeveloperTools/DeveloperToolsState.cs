@@ -45,13 +45,20 @@ public sealed class DeveloperToolsState : IClosableGameState
 
     private const string DirectLine = "1 TO 9 AND 0 - CHOOSE AN OPTION DIRECTLY";
     private const string ExitLine = "F10 - CLOSE THIS PAGE";
-    private const int ExitRow = 342;
+
+    /// <summary>How far the exit line is below the first instruction line, in port pixels.</summary>
+    private const int ExitLineOffset = 48;
+
     private const int FirstLineRow = 58;
 
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int HeadingPaletteIndex = 9;
 
-    private const int InstructionsRow = 294;
+    /// <summary>
+    ///     How far the first instruction line is below the row an option after the last one would take, in port pixels, so the
+    ///     instructions always start under the list however long it is.
+    /// </summary>
+    private const int InstructionsOffset = 2;
 
     private const int LabelColumn = 75;
 
@@ -64,7 +71,8 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int OptionPaletteIndex = 6;
 
-    private const int SecondInstructionRow = 312;
+    /// <summary>How far the second instruction line is below the first, in port pixels.</summary>
+    private const int SecondInstructionOffset = 18;
 
     private const string Title = "DEVELOPER TOOLS";
     private const int TitleRow = 12;
@@ -149,11 +157,12 @@ public sealed class DeveloperToolsState : IClosableGameState
         DrawHeading(spriteBatch, Title, TitleRow);
 
         for (var line = 0; line < Options.Length; line++)
-            DrawOption(spriteBatch, line, FirstLineRow + (line * LineStep));
+            DrawOption(spriteBatch, line, GetOptionRow(line));
 
-        DrawInstruction(spriteBatch, ChooseLine, InstructionsRow);
-        DrawInstruction(spriteBatch, DirectLine, SecondInstructionRow);
-        DrawInstruction(spriteBatch, ExitLine, ExitRow);
+        var instructionsRow = GetInstructionsRow();
+        DrawInstruction(spriteBatch, ChooseLine, instructionsRow);
+        DrawInstruction(spriteBatch, DirectLine, instructionsRow + SecondInstructionOffset);
+        DrawInstruction(spriteBatch, ExitLine, GetExitRow());
     }
 
     /// <summary>Puts the palette index the highlight used back on the game's usual colour when the page is left.</summary>
@@ -196,6 +205,31 @@ public sealed class DeveloperToolsState : IClosableGameState
             Choose(_line, gameStateManager);
 
         _previousSnapshot = now;
+    }
+
+    /// <summary>Where the exit line is drawn, in port pixels down the screen (test hook).</summary>
+    internal static int GetExitRow()
+    {
+        return GetInstructionsRow() + ExitLineOffset;
+    }
+
+    /// <summary>Where the first instruction line is drawn, in port pixels down the screen: just under the list (test hook).</summary>
+    internal static int GetInstructionsRow()
+    {
+        return GetOptionRow(Options.Length) + InstructionsOffset;
+    }
+
+    /// <summary>How many options the page lists (test hook).</summary>
+    internal static int GetOptionCount()
+    {
+        return Options.Length;
+    }
+
+    /// <summary>Where an option's line is drawn, in port pixels down the screen (test hook).</summary>
+    /// <param name="line">The option's place in the list, counting from 0.</param>
+    internal static int GetOptionRow(int line)
+    {
+        return FirstLineRow + (line * LineStep);
     }
 
     /// <summary>Makes the screen an option opens.</summary>

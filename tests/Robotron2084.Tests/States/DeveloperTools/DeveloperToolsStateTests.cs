@@ -1,3 +1,4 @@
+using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
 using Robotron2084.Level.Models;
@@ -14,6 +15,9 @@ namespace Robotron2084.Tests.States.DeveloperTools;
 /// </summary>
 public sealed class DeveloperToolsStateTests
 {
+    /// <summary>How tall a line of the small font is, in port pixels: five arcade pixels.</summary>
+    private const int SmallTextHeight = 10;
+
     /// <summary>The place of HIGH SCORE (CLASSIC) in the page's list of options, counting from 0.</summary>
     private const int ClassicHighScoreLine = 5;
 
@@ -34,6 +38,15 @@ public sealed class DeveloperToolsStateTests
 
         Assert.Equal(title, highScoreTableState.Title);
         Assert.Null(highScoreTableState.Background);
+    }
+
+    [Fact]
+    public void TheInstructions_StartBelowTheLastOption_AndTheExitLineFitsOnTheScreen()
+    {
+        var lastOptionBottom = DeveloperToolsState.GetOptionRow(DeveloperToolsState.GetOptionCount() - 1) + SmallTextHeight;
+
+        Assert.True(DeveloperToolsState.GetInstructionsRow() > lastOptionBottom, "the instructions overlap the list of options");
+        Assert.True(DeveloperToolsState.GetExitRow() + SmallTextHeight <= ScreenSize.Height, "the exit line runs off the screen");
     }
 
     [Fact]
