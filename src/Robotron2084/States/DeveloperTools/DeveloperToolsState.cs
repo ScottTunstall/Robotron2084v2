@@ -1,14 +1,15 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
+using Robotron2084.Level.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
-using Robotron2084.States.Attract;
 using Robotron2084.States.Attract.Models;
+using Robotron2084.States.Attract;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest;
@@ -26,7 +27,8 @@ namespace Robotron2084.States.DeveloperTools;
 ///     The options jump straight to the MAIN MENU page, then to the screens the attract cycle passes through in the order the cycle
 ///     shows them: the title page on its arcade pane (the ROBOTRON 2084 presentation page as the cabinet
 ///     prints it), the title page on the pane that carries the port's credit, the STORY movie, the
-///     machine playing itself, the HIGH SCORE table, the DEFINE INPUTS page, the GAME ADJUSTMENT
+///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page),
+///     the DEFINE INPUTS page, the GAME ADJUSTMENT
 ///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF SPEECH TEST and BERZERK SPEECH TEST pages (notes §149), which have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
 ///     directly. F10 closes the page — back to the title, the one attract screen this page's options
@@ -85,7 +87,8 @@ public sealed class DeveloperToolsState : IClosableGameState
         "TITLE PAGE 2",
         "STORY",
         "DEMO",
-        "HIGH SCORES",
+        "HIGH SCORE (CLASSIC)",
+        "HIGH SCORE (EXTENDED)",
         "DEFINE INPUTS",
         "GAME ADJUSTMENT",
         "SPRITE TEST",
@@ -208,7 +211,8 @@ public sealed class DeveloperToolsState : IClosableGameState
             () => new TitleScreenState(_gameStateParams, TitleTextPane.Port),
             () => new StorylineState(_gameStateParams),
             () => new AttractState(_gameStateParams),
-            () => AttractNavigation.CreateHighScoreTables(_gameStateParams),
+            () => CreateHighScoreTable(GameStyle.Classic),
+            () => CreateHighScoreTable(GameStyle.Extended),
             () => new DefineInputsState(_gameStateParams, _controlSettingsStore),
             // The arcade's service-mode settings: the gameplay adjustments (notes §131).
             () => new SettingsState(_gameStateParams, _gameSettingsStore),
@@ -234,6 +238,14 @@ public sealed class DeveloperToolsState : IClosableGameState
     private void Choose(int line, GameStateManager gameStateManager)
     {
         gameStateManager.TransitionTo(CreateScreen(line));
+    }
+
+    /// <summary>Makes one game style's high score table page on its own, which hands on to the title page.</summary>
+    /// <param name="gameStyle">The game style whose table is shown.</param>
+    private HighScoreTableState CreateHighScoreTable(GameStyle gameStyle)
+    {
+        return new HighScoreTableState(_gameStateParams, _gameStateParams.HighScorePages.Get(gameStyle),
+            () => new TitleScreenState(_gameStateParams));
     }
 
     /// <summary>
