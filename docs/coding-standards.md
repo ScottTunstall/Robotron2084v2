@@ -678,6 +678,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **Source references lead with the original `.ASM` file and routine label; the disassembly address or label comes second. Never a URL or a bare address.** | "the rules are that you add a xmldoc referencing the FILE NAME and FUNCTION NAME in the original source code", and "any comments should primarily reference the original asm code's label, and the equivalent memory address or label in my disassembly. This isn't usable ... because its not referencing the original source code". | CMT-11 |
 | **xmldocs are plain English in proper XML, with no markdown tables, backticks or asterisks.** | "I do not like the xmldocs here. They look gibberish." The author gave no further reason. | CMT-10, CMT-11 |
 | **`RobotKind` is `EnemyKind`** (with `EnemyKinds` and `EnemyKindRow`): "enemy" is everything a laser can hit or the player can run into, apart from the family. **The ones that must be killed to clear the wave are the "enemies who must die"** (`AreEnemiesWhoMustDieGone`, `CountAliveEnemiesWhoMustDie`). | "I think RobotKind should be EnemyKind, as Electrodes aren't robots." On the set that clears the wave, which "enemies" had meant until then: "call them Enemies Who Must Die". | Glossary |
+| **A sprite that belongs to one player is named `Player_1_{whatever}` or `Player_2_{whatever}`**, so a player's sprites are together in the folder. The stretchers were renamed from `Stretcher_Player1_…` to `Player_1_Stretcher_…`. | "Stretcher_Player1_{n} should be Player1_Stretcher_.{n} Same for player 2. Rule: all the sprites for players should be named player_1_{whatever} or player_2_{whatever} so they are congruous in the folder" | NAM-29 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -721,6 +722,11 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
   - A positional record documents every parameter with a `<param>` tag on the type.
   - An enum documents every member.
   - Every model has a `<summary>`, its `using` lines are sorted with `System` first, and it never names its own namespace in a `using`.
+
+**NAM-29. A sprite that belongs to one player starts with `Player_1_` or `Player_2_`**, followed by what it is: `Player_1_Dead_1`,
+`Player_1_Stretcher_On_1`, `Player_2_Stretcher_Off_2`. Never the player at the end (`Stretcher_Player1_On_1`). Then every sprite of
+one player sits together in `Content/Sprites`, and in `Content.mgcb` and `TexturePaths`, which list them in order. A sprite that is not
+one player's own, such as `PlayerBig`, is not covered.
 
 ## 4. Numbers and units (§112, §113)
 

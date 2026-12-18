@@ -129,13 +129,13 @@ public sealed class TextureSet
         Player2DeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Dead", DeadPlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
         StretcherPlayer1OnAnimationFrameTextures =
-            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_On", StretcherAnimationFrameCount));
+            textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Stretcher_On", StretcherAnimationFrameCount));
         StretcherPlayer1OffAnimationFrameTextures =
-            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player1_Off", StretcherAnimationFrameCount));
+            textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Stretcher_Off", StretcherAnimationFrameCount));
         StretcherPlayer2OnAnimationFrameTextures =
-            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player2_On", StretcherAnimationFrameCount));
+            textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Stretcher_On", StretcherAnimationFrameCount));
         StretcherPlayer2OffAnimationFrameTextures =
-            textureSource.LoadAll(GetFrameNames("Sprites/Stretcher_Player2_Off", StretcherAnimationFrameCount));
+            textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Stretcher_Off", StretcherAnimationFrameCount));
         GorfAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Gorf", 2));
         BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_Idle", 6));
         BerzerkRobotWalkRightAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkRight", 2));
