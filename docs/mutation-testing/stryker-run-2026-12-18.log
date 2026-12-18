@@ -1,0 +1,669 @@
+
+   _____ _              _               _   _ ______ _______ ÿ
+  / ____| |            | |             | \ | |  ____|__   __|ÿ
+ | (___ | |_ _ __ _   _| | _____ _ __  |  \| | |__     | |   ÿ
+  \___ \| __| '__| | | | |/ / _ \ '__| | . ` |  __|    | |   ÿ
+  ____) | |_| |  | |_| |   <  __/ |    | |\  | |____   | |   ÿ
+ |_____/ \__|_|   \__, |_|\_\___|_| (_)|_| \_|______|  |_|   ÿ
+                   __/ |                                     ÿ
+                  |___/                                      ÿ
+
+
+Version: 5.2.0
+
+[23:07:16 INF] Analysis starting.
+[23:07:16 INF] Analyzing 1 test project(s).
+[23:07:17 INF] Picking net10.0 for project C:\Source\Robotron2084v2\src\Robotron2084\Robotron2084.csproj. 
+[23:07:17 INF] Found project C:\Source\Robotron2084v2\src\Robotron2084\Robotron2084.csproj to mutate.
+[23:07:17 INF] Analysis complete.
+[23:07:17 INF] Building test project C:\Source\Robotron2084v2\tests\Robotron2084.Tests\Robotron2084.Tests.csproj (1/1)
+[23:07:18 INF] Building project Robotron2084.Tests.csproj using dotnet build Robotron2084.Tests.csproj -c Debug --property:Platform=AnyCPU (directory C:\Source\Robotron2084v2\tests\Robotron2084.Tests.)
+[23:07:19 WRN] The Microsoft Test Platform testrunner is currently in preview. Results should be verified since this feature is still being tested.
+[23:07:21 INF] Number of tests found: 1495 for project C:\Source\Robotron2084v2\src\Robotron2084\Robotron2084.csproj. Initial test run started.
+[23:07:29 WRN] An unidentified mutation in C:\Source\Robotron2084v2\src\Robotron2084\States\Attract\StorylineState.cs resulted in a compile error (at 247:82) with id: CS0165, message: Use of unassigned local variable 'descriptor' (Source code: descriptor)
+[23:07:29 INF] Safe Mode! Stryker will remove all mutations in DrawObjects and mark them as 'compile error'.
+[23:07:30 WRN] An unidentified mutation in C:\Source\Robotron2084v2\src\Robotron2084\Persistence\GameSettingsStore.cs resulted in a compile error (at 95:38) with id: CS0165, message: Use of unassigned local variable 'value' (Source code: value)
+[23:07:30 INF] Safe Mode! Stryker will remove all mutations in Parse and mark them as 'compile error'.
+[23:07:30 INF] 13042 mutants created
+[23:07:30 INF] Capture mutant coverage using 'CoverageBasedTest' mode.
+[23:07:30 INF] Starting per-test coverage capture for MTP runner
+[23:07:30 INF] Capturing per-test coverage for 1495 tests across 1 assemblies
+[23:07:59 INF] Per-test coverage capture complete: 1495 tests captured
+Hint: by passing "--open-report or -o" the report will open automatically and 
+update the report in real-time.
+[23:08:00 INF] 4     mutants got status CompileError. Reason: Could not be injected in code.
+[23:08:00 INF] 403   mutants got status CompileError. Reason: Mutant caused compile errors
+[23:08:00 INF] 2096  mutants got status NoCoverage.   Reason: Not covered by any test.
+[23:08:00 INF] 1978  mutants got status Ignored.      Reason: Removed by block already covered filter
+[23:08:00 INF] 4481  total mutants are skipped for the above mentioned reasons
+[23:08:00 INF] 8561  total mutants will be tested
+
+Killed:   5274
+Survived: 2863
+Timeout:   424
+Errors:     0
+
+
+All mutants have been tested, and your mutation score has been calculated
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÂÄÄÄÂÄÄÄÄÂÄÄÄÄÄÂÄÄÄÂÄÄ¿
+³ File                                                ³  ³ # ³ #  ³  #  ³ # ³  ³
+³                                                     ³  ³ . ³ t. ³ su. ³ . ³  ³
+³                                                     ³  ³   ³    ³     ³ . ³  ³
+ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÅÄÄÄÅÄÄÄÄÅÄÄÄÄÄÅÄÄÄÅÄÄ´
+³ C:\Source\Robotron2084v2\src                        ³  ³ 5 ³ 42 ³ 734 ³ 2 ³  ³
+³                                                     ³  ³ 2 ³  4 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³ 9 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³ 6 ³  ³
+³ AssemblyInfo.cs                                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\AttractMovie.cs                         ³  ³ 1 ³  2 ³  14 ³ 0 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ AttractMode\AttractObjectMachine.cs                 ³  ³ 3 ³  0 ³  60 ³ 1 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ AttractMode\AttractPageMachine.cs                   ³  ³ 8 ³  0 ³  69 ³ 6 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ AttractMode\AttractSequenceDoneRules.cs             ³  ³ 5 ³  0 ³   3 ³ 0 ³  ³
+³ AttractMode\AttractStoryline.cs                     ³  ³ 6 ³  0 ³   5 ³ 0 ³  ³
+³ AttractMode\Models\AttractSequence.cs               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieAction.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieAnimation.cs                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieDescriptor.cs               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieExplosion.cs                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieMessage.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieObject.cs                   ³  ³ 2 ³  0 ³  10 ³ 5 ³  ³
+³ AttractMode\Models\MovieProcess.cs                  ³  ³ 8 ³  1 ³ 138 ³ 4 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ AttractMode\Models\MovieTextCell.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\Models\MovieWalk.cs                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ AttractMode\MovieAnimationFrames.cs                 ³  ³ 0 ³  0 ³  15 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 3 ³  ³
+³ AttractMode\MovieDescriptors.cs                     ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ AttractMode\PageScriptOpcodes.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\BerzerkVoice.cs                               ³  ³ 1 ³  0 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Audio\BoardSounds.cs                                ³  ³ 6 ³  0 ³  62 ³ 0 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Audio\BoardVolumeDuringSpeech.cs                    ³  ³ 5 ³  0 ³   1 ³ 0 ³  ³
+³ Audio\GorfVoice.cs                                  ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\IAudioSink.cs                                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\ISoundBoard.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\ISpeechVoice.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\BerzerkVoiceSetting.cs                 ³  ³ 3 ³  0 ³   2 ³ 0 ³  ³
+³ Audio\Models\BerzerkWord.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\BoardSound.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\GorfLine.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\PcmSound.cs                            ³  ³ 3 ³  0 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Audio\Models\SoundSequence.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\SoundTableRow.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\SpeechChannelEntry.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Models\SpeechPriority.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Sound.cs                                      ³  ³ 1 ³  0 ³  62 ³ 1 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³ 3 ³  ³
+³ Audio\SoundBoardAudioSink.cs                        ³  ³ 0 ³  0 ³  50 ³ 4 ³  ³
+³                                                     ³  ³   ³    ³     ³ 3 ³  ³
+³ Audio\SoundBoardRenderer.cs                         ³  ³ 1 ³ 13 ³   9 ³ 1 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Audio\SoundEffectSpeechVoice.cs                     ³  ³ 0 ³  0 ³  30 ³ 2 ³  ³
+³                                                     ³  ³   ³    ³     ³ 0 ³  ³
+³ Audio\SoundEngine.cs                                ³  ³ 4 ³  0 ³  19 ³ 1 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Audio\SoundTables.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Speech.cs                                     ³  ³ 1 ³  0 ³  23 ³ 2 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Audio\SpeechChannel.cs                              ³  ³ 3 ³  0 ³  18 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Audio\SpeechFolders.cs                              ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ Audio\SpeechLinePaths.cs                            ³  ³ 3 ³  0 ³   9 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Audio\StereoPanner.cs                               ³  ³ 2 ³  0 ³   6 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Audio\StereoPlacement.cs                            ³  ³ 5 ³  0 ³   1 ³ 0 ³  ³
+³ Audio\Synthesis\BoardMemory.cs                      ³  ³ 5 ³  5 ³   9 ³ 0 ³  ³
+³ Audio\Synthesis\BoardOutput.cs                      ³  ³ 4 ³  2 ³   4 ³ 0 ³  ³
+³ Audio\Synthesis\CountdownLoop.cs                    ³  ³ 4 ³  1 ³   3 ³ 0 ³  ³
+³ Audio\Synthesis\CrowdRoarSound.cs                   ³  ³ 2 ³  0 ³ 107 ³ 2 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Audio\Synthesis\ElectricSound.cs                    ³  ³ 9 ³  0 ³  28 ³ 1 ³  ³
+³ Audio\Synthesis\FilteredNoise.cs                    ³  ³ 1 ³ 58 ³  27 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Audio\Synthesis\HyperSound.cs                       ³  ³ 0 ³ 17 ³   3 ³ 0 ³  ³
+³ Audio\Synthesis\InstructionCycles.cs                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Synthesis\KnockerSound.cs                     ³  ³ 1 ³  0 ³  28 ³ 0 ³  ³
+³ Audio\Synthesis\LightningNoise.cs                   ³  ³ 0 ³ 19 ³   8 ³ 0 ³  ³
+³ Audio\Synthesis\Models\FilteredNoiseParams.cs       ³  ³ 2 ³  1 ³   3 ³ 2 ³  ³
+³ Audio\Synthesis\Models\OutputChange.cs              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Synthesis\Models\SquareWaveSoundRow.cs        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Synthesis\Models\WaveTableSoundRow.cs         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Synthesis\OscillatorSound.cs                  ³  ³ 6 ³  0 ³ 112 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Audio\Synthesis\PlaneSound.cs                       ³  ³ 7 ³  0 ³  10 ³ 0 ³  ³
+³ Audio\Synthesis\RadioSound.cs                       ³  ³ 7 ³  0 ³  16 ³ 1 ³  ³
+³ Audio\Synthesis\RandomStep.cs                       ³  ³ 4 ³  3 ³   1 ³ 0 ³  ³
+³ Audio\Synthesis\ScreamSound.cs                      ³  ³ 9 ³ 33 ³  10 ³ 0 ³  ³
+³ Audio\Synthesis\SingSound.cs                        ³  ³ 1 ³  0 ³ 126 ³ 1 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Audio\Synthesis\SirenSound.cs                       ³  ³ 4 ³  0 ³  51 ³ 1 ³  ³
+³ Audio\Synthesis\SoundBoard.cs                       ³  ³ 4 ³ 40 ³  64 ³ 4 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Audio\Synthesis\SpinnerSound.cs                     ³  ³ 1 ³  4 ³  17 ³ 1 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Audio\Synthesis\SquareWaveSound.cs                  ³  ³ 1 ³ 51 ³  12 ³ 0 ³  ³
+³ Audio\Synthesis\SubroutineCycles.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Audio\Synthesis\WaveTableData.cs                    ³  ³ 3 ³  0 ³   2 ³ 0 ³  ³
+³ Audio\Synthesis\WaveTableSound.cs                   ³  ³ 9 ³ 65 ³  42 ³ 2 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Audio\Synthesis\WhistleSound.cs                     ³  ³ 1 ³  0 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Audio\Synthesis\WhiteNoise.cs                       ³  ³ 9 ³ 17 ³   4 ³ 0 ³  ³
+³ Audio\TransporterSound.cs                           ³  ³ 2 ³  0 ³   7 ³ 0 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Audio\XnbSoundEffectReader.cs                       ³  ³ 3 ³  0 ³  41 ³ 1 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³ 4 ³  ³
+³ Core\ArcadeClock.cs                                 ³  ³ 5 ³  0 ³   3 ³ 0 ³  ³
+³ Core\ArcadeFrameTimer.cs                            ³  ³ 9 ³  0 ³   2 ³ 0 ³  ³
+³ Core\ArcadeRandom.cs                                ³  ³ 6 ³  2 ³   3 ³ 0 ³  ³
+³ Core\DirectionSigns.cs                              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Core\DisplayInfo.cs                                 ³  ³ 0 ³  0 ³  11 ³ 9 ³  ³
+³ Core\Extensions\Direction8Extensions.cs             ³  ³ 3 ³  0 ³   4 ³ 1 ³  ³
+³ Core\Models\Direction8.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Core\Models\IntVector2.cs                           ³  ³ 1 ³  0 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Core\Models\ScaleMode.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Core\Models\Win32Rect.cs                            ³  ³ 0 ³  0 ³   4 ³ 2 ³  ³
+³ Core\ScreenSize.cs                                  ³  ³ 1 ³  0 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Entities\BerzerkRobot.cs                            ³  ³ 5 ³  0 ³  53 ³ 7 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Entities\Brain.cs                                   ³  ³ 8 ³  0 ³  99 ³ 1 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³ 1 ³  ³
+³ Entities\Collections\BerzerkRobotList.cs            ³  ³ 1 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\Collections\BrainList.cs                   ³  ³ 8 ³  0 ³  10 ³ 0 ³  ³
+³ Entities\Collections\CruiseMissileList.cs           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\ElectrodeList.cs               ³  ³ 6 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\Collections\EnforcerList.cs                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\EntityList.cs                  ³  ³ 3 ³  0 ³  19 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Entities\Collections\FamilyList.cs                  ³  ³ 2 ³  0 ³  15 ³ 2 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Entities\Collections\GorfList.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\GruntList.cs                   ³  ³ 5 ³  0 ³   6 ³ 0 ³  ³
+³ Entities\Collections\HulkList.cs                    ³  ³ 4 ³  0 ³   3 ³ 0 ³  ³
+³ Entities\Collections\IEntityList.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\PlayerList.cs                  ³  ³ 2 ³  0 ³  13 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Entities\Collections\ProgList.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\QuarkList.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\RescueBonusMarkerList.cs       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\ScoreBurstList.cs              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\SkullMarkerList.cs             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\SparkList.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\SpheroidList.cs                ³  ³ 8 ³  0 ³   3 ³ 0 ³  ³
+³ Entities\Collections\StripEffectList.cs             ³  ³ 9 ³  0 ³   4 ³ 0 ³  ³
+³ Entities\Collections\TankList.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Collections\TankShellList.cs               ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\CruiseMissile.cs                           ³  ³ 3 ³  1 ³  46 ³ 1 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³ 0 ³  ³
+³ Entities\DeadPlayer.cs                              ³  ³ 6 ³  0 ³  14 ³ 3 ³  ³
+³ Entities\Electrode.cs                               ³  ³ 1 ³  0 ³  12 ³ 6 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Entities\Enforcer.cs                                ³  ³ 5 ³  0 ³  53 ³ 1 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³ 2 ³  ³
+³ Entities\EntityArguments.cs                         ³  ³ 7 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\Extensions\EntityExtensions.cs             ³  ³ 0 ³  0 ³   3 ³ 1 ³  ³
+³ Entities\Extensions\EntityLifeExtensions.cs         ³  ³ 3 ³  0 ³   3 ³ 0 ³  ³
+³ Entities\Extensions\FamilyMemberKindExtensions.cs   ³  ³ 2 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\FamilyMember.cs                            ³  ³ 6 ³  0 ³  74 ³ 7 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Entities\Gorf.cs                                    ³  ³ 8 ³  4 ³ 109 ³ 2 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³ 8 ³  ³
+³ Entities\GorfPath.cs                                ³  ³ 6 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\Grunt.cs                                   ³  ³ 4 ³  0 ³  25 ³ 5 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Entities\GruntChaseStep.cs                          ³  ³ 2 ³  0 ³  14 ³ 0 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Entities\Hulk.cs                                    ³  ³ 6 ³  0 ³  48 ³ 1 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Entities\IAnimationFrameSource.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IBrainVictim.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IEntity.cs                                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IExplodable.cs                             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IRemovable.cs                              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IRunsOff.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IStripDrawer.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\IWaveStartRobot.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\LaserSlots.cs                              ³  ³ 2 ³  0 ³  33 ³ 3 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Entities\Models\BrainWaveParams.cs                  ³  ³ 2 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\EntityLifeState.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\EntityParams.cs                     ³  ³ 4 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\FamilyMemberKind.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\GorfDropParams.cs                   ³  ³ 3 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\GorfPlayfieldParams.cs              ³  ³ 1 ³  0 ³   3 ³ 0 ³  ³
+³ Entities\Models\PlayerDeathPhase.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\ProgGhost.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\QuarkWaveParams.cs                  ³  ³ 3 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\RunOffMotion.cs                     ³  ³ 9 ³  0 ³   2 ³ 0 ³  ³
+³ Entities\Models\ScoreBurstDisplayParams.cs          ³  ³ 4 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\Strip.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\StripClip.cs                        ³  ³ 4 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\StripEffectDrawingParams.cs         ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\StripEffectGeometryParams.cs        ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\StripEffectKind.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\StripEffectMotionParams.cs          ³  ³ 7 ³  0 ³   3 ³ 0 ³  ³
+³ Entities\Models\StripEffectTimingParams.cs          ³  ³ 0 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\StripEngine.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\StripFanAxis.cs                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Models\TankShellAimParams.cs               ³  ³ 2 ³  0 ³   1 ³ 0 ³  ³
+³ Entities\Models\WalkSequence.cs                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Entities\Player.cs                                  ³  ³ 1 ³  0 ³  83 ³ 1 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³ 7 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Entities\PlayerLaser.cs                             ³  ³ 1 ³  0 ³  22 ³ 5 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Entities\Prog.cs                                    ³  ³ 4 ³  0 ³  89 ³ 1 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³ 5 ³  ³
+³ Entities\Quark.cs                                   ³  ³ 4 ³  0 ³ 122 ³ 6 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Entities\RescueBonusMarker.cs                       ³  ³ 1 ³  0 ³   8 ³ 4 ³  ³
+³ Entities\ScoreBurst.cs                              ³  ³ 1 ³  4 ³  17 ³ 1 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³ 1 ³  ³
+³ Entities\SkullMarker.cs                             ³  ³ 2 ³  0 ³   6 ³ 4 ³  ³
+³ Entities\Spark.cs                                   ³  ³ 4 ³  0 ³  46 ³ 5 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Entities\Spheroid.cs                                ³  ³ 6 ³  0 ³  73 ³ 6 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Entities\Stretcher.cs                               ³  ³ 7 ³  0 ³  19 ³ 3 ³  ³
+³ Entities\StripEffect.cs                             ³  ³ 8 ³  1 ³  70 ³ 1 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³ 2 ³  ³
+³ Entities\Tank.cs                                    ³  ³ 3 ³  2 ³  75 ³ 9 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Entities\TankShell.cs                               ³  ³ 8 ³  0 ³  74 ³ 4 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Events\GameEventHub.cs                              ³  ³ 7 ³  0 ³   4 ³ 0 ³  ³
+³ Events\IGameEventListener.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Events\IGameEvents.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Events\Models\GameEvent.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Events\Models\GameEventKind.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Events\NullGameEvents.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\ArcadeText.cs                              ³  ³ 9 ³  0 ³  97 ³ 7 ³  ³
+³                                                     ³  ³   ³    ³     ³ 3 ³  ³
+³ Graphics\BlitterDraw.cs                             ³  ³ 0 ³  0 ³  67 ³ 3 ³  ³
+³                                                     ³  ³   ³    ³     ³ 8 ³  ³
+³ Graphics\ContentTextureSource.cs                    ³  ³ 0 ³  0 ³   8 ³ 7 ³  ³
+³ Graphics\DefineInputsHighlight.cs                   ³  ³ 8 ³  0 ³   7 ³ 1 ³  ³
+³ Graphics\FireworkDirections.cs                      ³  ³ 4 ³  0 ³  16 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Graphics\Fireworks.cs                               ³  ³ 3 ³ 18 ³ 105 ³ 2 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³ 8 ³  ³
+³ Graphics\FireworkShell.cs                           ³  ³ 1 ³  2 ³   3 ³ 0 ³  ³
+³ Graphics\FireworkSpark.cs                           ³  ³ 1 ³  2 ³   5 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Graphics\FontPaletteIndices.cs                      ³  ³ 6 ³  0 ³   1 ³ 0 ³  ³
+³ Graphics\IPageBackground.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\IPixelCollision.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\ITextureSource.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\LargeTitleLetterAppear.cs                  ³  ³ 3 ³  0 ³  56 ³ 2 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³ 7 ³  ³
+³ Graphics\Models\FireworkBurstRow.cs                 ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\Models\FireworksParams.cs                  ³  ³ 0 ³  0 ³   5 ³ 0 ³  ³
+³ Graphics\Models\LargeTitleLetterAppearParams.cs     ³  ³ 5 ³  0 ³   2 ³ 0 ³  ³
+³ Graphics\Models\LetterSpan.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\Models\SpriteShape.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\Models\TunnelRing.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Graphics\Presentation.cs                            ³  ³ 1 ³  0 ³   5 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Graphics\RobotronColour.cs                          ³  ³ 2 ³  0 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Graphics\SpriteCollision.cs                         ³  ³ 0 ³  0 ³   6 ³ 3 ³  ³
+³ Graphics\SpriteMask.cs                              ³  ³ 3 ³  2 ³  23 ³ 6 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Graphics\TextureFactory.cs                          ³  ³ 5 ³  3 ³  94 ³ 1 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³ 9 ³  ³
+³ Graphics\TexturePaths.cs                            ³  ³ 1 ³  0 ³ 162 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Graphics\TextureSet.cs                              ³  ³ 1 ³  0 ³  86 ³ 0 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Graphics\TunnelEffect.cs                            ³  ³ 3 ³  0 ³  98 ³ 7 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³ 3 ³  ³
+³ Graphics\WilliamsLogoBorder.cs                      ³  ³ 4 ³  6 ³  61 ³ 2 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³ 3 ³  ³
+³ Graphics\WilliamsLogoPath.cs                        ³  ³ 5 ³  0 ³  23 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Hud\ArcadeHud.cs                                    ³  ³ 3 ³  0 ³  64 ³ 5 ³  ³
+³                                                     ³  ³   ³    ³     ³ 1 ³  ³
+³ Hud\DefineInputsMenu.cs                             ³  ³ 6 ³  1 ³  28 ³ 1 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Hud\HighScoreFrameAnimation.cs                      ³  ³ 1 ³  9 ³  12 ³ 0 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Hud\HighScorePageHold.cs                            ³  ³ 1 ³  0 ³   3 ³ 0 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Hud\HighScorePrintSequence.cs                       ³  ³ 2 ³  3 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Hud\HighScoreTableLayout.cs                         ³  ³ 4 ³  0 ³  20 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Hud\InitialsEditor.cs                               ³  ³ 9 ³  0 ³  36 ³ 2 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Hud\InitialsEntryLayout.cs                          ³  ³ 0 ³  0 ³  12 ³ 9 ³  ³
+³ Hud\Models\HighScorePrintPhase.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\InitialsEntryPhase.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\ScoreDigit.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\ScoreGlyph.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\SettingsAction.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\SettingsPage.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\Models\SettingsRow.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Hud\PauseToggle.cs                                  ³  ³ 6 ³  0 ³   2 ³ 0 ³  ³
+³ Hud\ScoreFormatter.cs                               ³  ³ 2 ³  0 ³   7 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Hud\SettingsMenu.cs                                 ³  ³ 7 ³  0 ³  71 ³ 2 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³ 9 ³  ³
+³ Input\BoundPlayerInputSource.cs                     ³  ³ 0 ³  0 ³   3 ³ 2 ³  ³
+³ Input\ButtonEdgeDetector.cs                         ³  ³ 0 ³  0 ³   7 ³ 6 ³  ³
+³ Input\ControlCapture.cs                             ³  ³ 1 ³  0 ³  10 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Input\ControlSettings.cs                            ³  ³ 1 ³  0 ³  10 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Input\DemoPlayerInputSource.cs                      ³  ³ 4 ³  0 ³  49 ³ 7 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Input\DeveloperKeys.cs                              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\Extensions\InputActionExtensions.cs           ³  ³ 3 ³  0 ³  12 ³ 9 ³  ³
+³ Input\GamePadSticks.cs                              ³  ³ 4 ³  0 ³   2 ³ 0 ³  ³
+³ Input\InputActions.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\IPlayerInputSource.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\Models\ActionBinding.cs                       ³  ³ 1 ³  0 ³   2 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Input\Models\ButtonPresses.cs                       ³  ³ 0 ³  0 ³   3 ³ 2 ³  ³
+³ Input\Models\InputAction.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\Models\InputBinding.cs                        ³  ³ 9 ³  0 ³  39 ³ 3 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Input\Models\InputBindingKind.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\Models\InputSnapshot.cs                       ³  ³ 1 ³  0 ³   4 ³ 0 ³  ³
+³ Input\Models\PlayerInputState.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Input\PlayerControls.cs                             ³  ³ 1 ³  0 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Input\SkipWaveDetector.cs                           ³  ³ 5 ³  0 ³   1 ³ 0 ³  ³
+³ Level\BozoMode.cs                                   ³  ³ 1 ³  0 ³   2 ³ 0 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Level\Collisions\BoxContactTest.cs                  ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\CollisionResponder.cs              ³  ³ 2 ³  0 ³  36 ³ 4 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Level\Collisions\IContactTest.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\IRobotFreeze.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\BerzerkRobotHitElectrodeRes ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ ult.cs                                              ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\Models\BrainCaughtFamilyMemberResu ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ lt.cs                                               ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\Models\BrainLostVictimResult.cs    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\CollisionResult.cs          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\EnemyTouchedInvinciblePlaye ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ rResult.cs                                          ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\Models\GruntHitElectrodeResult.cs  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\HulkHitElectrodeResult.cs   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\HulkKilledFamilyMemberResul ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ t.cs                                                ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\Models\LaserHitHeldPlayerResult.cs ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\LaserHitResult.cs           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\PlayerHitElectrodeResult.cs ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Collisions\Models\PlayerRescuedFamilyMemberRe ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ sult.cs                                             ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\Models\PlayerTouchedDeadThingResul ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ t.cs                                                ³  ³   ³    ³     ³   ³  ³
+³ Level\Collisions\PixelContactTest.cs                ³  ³ 1 ³  0 ³   5 ³ 0 ³  ³
+³ Level\DifficultyTuning.cs                           ³  ³ 2 ³  0 ³  10 ³ 0 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Level\DoorwayDifficulty.cs                          ³  ³ 5 ³  0 ³   2 ³ 0 ³  ³
+³ Level\DoorwayReleaseSchedule.cs                     ³  ³ 2 ³  0 ³   7 ³ 1 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Level\EnemyKinds.cs                                 ³  ³ 5 ³  0 ³  30 ³ 2 ³  ³
+³ Level\GameSession.cs                                ³  ³ 3 ³  0 ³  11 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Level\GorfReturn.cs                                 ³  ³ 0 ³  0 ³   7 ³ 5 ³  ³
+³ Level\GruntSpeedProgression.cs                      ³  ³ 2 ³  0 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Level\IEntityUpdateAndDraw.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\IWallDoorEvents.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\LaserWallFlares.cs                            ³  ³ 1 ³  0 ³  43 ³ 1 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³ 1 ³  ³
+³ Level\LastLifeLostSequence.cs                       ³  ³ 1 ³  0 ³  16 ³ 4 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Level\LivesCounter.cs                               ³  ³ 9 ³  0 ³   4 ³ 0 ³  ³
+³ Level\LookWay.cs                                    ³  ³ 1 ³  0 ³   3 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Level\Models\ArcadeBugParams.cs                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\BozoModeRow.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\CustomWaveTableRow.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\DifficultyTableHeader.cs               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\EnemyKind.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\EnemyKindRow.cs                        ³  ³ 0 ³  0 ³   2 ³ 0 ³  ³
+³ Level\Models\GameMode.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\GameStyle.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\LaserWallFlare.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\LastLifeLostPhase.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\PlayerProgChance.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\PlayerSlot.cs                          ³  ³ 6 ³  0 ³   4 ³ 0 ³  ³
+³ Level\Models\PlayerStateParams.cs                   ³  ³ 3 ³  0 ³   1 ³ 0 ³  ³
+³ Level\Models\PlayfieldDisplayParams.cs              ³  ³ 3 ³  0 ³   1 ³ 0 ³  ³
+³ Level\Models\PlayfieldEdge.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\PlayfieldPlayersParams.cs              ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ Level\Models\WallDoorSide.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Models\WaveParams.cs                          ³  ³ 0 ³  0 ³   5 ³ 0 ³  ³
+³ Level\Models\WaveStartParams.cs                     ³  ³ 5 ³  0 ³   1 ³ 0 ³  ³
+³ Level\Models\WaveTableRow.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\PlayerAppear.cs                               ³  ³ 2 ³  3 ³  19 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Level\PlayerKilledSpeech.cs                         ³  ³ 3 ³  0 ³   1 ³ 0 ³  ³
+³ Level\PlayerProgRule.cs                             ³  ³ 1 ³  0 ³   9 ³ 4 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Level\PlayerState.cs                                ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Level\PlayField.cs                                  ³  ³ 2 ³  0 ³ 147 ³ 2 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³ 5 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Level\PlayfieldEntities.cs                          ³  ³ 2 ³  0 ³  34 ³ 7 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Level\PlayfieldLayout.cs                            ³  ³ 5 ³  0 ³   1 ³ 0 ³  ³
+³ Level\PlayfieldWall.cs                              ³  ³ 3 ³  0 ³  25 ³ 6 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Level\RobotReserve.cs                               ³  ³ 2 ³  0 ³  15 ³ 2 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Level\RobotTaunts.cs                                ³  ³ 5 ³  0 ³  16 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Level\RobotTauntSentences.cs                        ³  ³ 0 ³  6 ³   5 ³ 0 ³  ³
+³ Level\RobotTransporter.cs                           ³  ³ 1 ³  1 ³  50 ³ 3 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³ 0 ³  ³
+³ Level\RunOffWay.cs                                  ³  ³ 1 ³  0 ³   6 ³ 0 ³  ³
+³                                                     ³  ³ 4 ³    ³     ³   ³  ³
+³ Level\Spawning\BerzerkRobotWaveSpawner.cs           ³  ³ 3 ³  1 ³   2 ³ 0 ³  ³
+³ Level\Spawning\BrainWaveSpawner.cs                  ³  ³ 5 ³  1 ³   4 ³ 0 ³  ³
+³ Level\Spawning\DoorwayBatch.cs                      ³  ³ 1 ³  0 ³   9 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Level\Spawning\ElectrodeWaveSpawner.cs              ³  ³ 5 ³  1 ³   3 ³ 0 ³  ³
+³ Level\Spawning\FamilyWaveSpawner.cs                 ³  ³ 7 ³  0 ³   3 ³ 0 ³  ³
+³ Level\Spawning\GruntWaveSpawner.cs                  ³  ³ 3 ³  1 ³   2 ³ 0 ³  ³
+³ Level\Spawning\HulkWaveSpawner.cs                   ³  ³ 1 ³  1 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Level\Spawning\IDoorwayEvents.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Spawning\IDoorwaySpawnStrategy.cs             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Spawning\IWaveSpawner.cs                      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Spawning\MidWaveSpawner.cs                    ³  ³ 1 ³  0 ³  19 ³ 1 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Level\Spawning\Models\DoorwayEntry.cs               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Level\Spawning\Models\WaveSpawnParams.cs            ³  ³ 0 ³  0 ³   6 ³ 0 ³  ³
+³ Level\Spawning\QuarkWaveSpawner.cs                  ³  ³ 3 ³  1 ³   2 ³ 0 ³  ³
+³ Level\Spawning\ReserveDoorwaySpawnStrategy.cs       ³  ³ 2 ³  1 ³  14 ³ 1 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Level\Spawning\SpheroidWaveSpawner.cs               ³  ³ 3 ³  1 ³   2 ³ 0 ³  ³
+³ Level\Spawning\TankWaveSpawner.cs                   ³  ³ 4 ³  1 ³   2 ³ 0 ³  ³
+³ Level\SpawnPlacement.cs                             ³  ³ 2 ³  1 ³  26 ³ 1 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³ 0 ³  ³
+³ Level\TransportImage.cs                             ³  ³ 4 ³  0 ³  26 ³ 1 ³  ³
+³                                                     ³  ³ 1 ³    ³     ³   ³  ³
+³ Level\WallDoor.cs                                   ³  ³ 2 ³  0 ³   9 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Level\WallDoors.cs                                  ³  ³ 9 ³  0 ³   6 ³ 0 ³  ³
+³ Level\WaveMaterialisation.cs                        ³  ³ 6 ³  0 ³  36 ³ 7 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Level\WaveParamsGenerator.cs                        ³  ³ 2 ³  0 ³  29 ³ 2 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ Level\WaveStartSequence.cs                          ³  ³ 3 ³  0 ³  12 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ Level\WaveStartSpeech.cs                            ³  ³ 6 ³  0 ³   1 ³ 0 ³  ³
+³ Level\Waves\ClassicWaveTable.cs                     ³  ³ 3 ³  0 ³  50 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Level\Waves\ExtendedWaveTable.cs                    ³  ³ 3 ³  0 ³  50 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Level\Waves\TwoPlayerSimultaneousClassicWaveTable.c ³  ³ 3 ³  0 ³  50 ³ 0 ³  ³
+³ s                                                   ³  ³ 0 ³    ³     ³   ³  ³
+³ Level\Waves\TwoPlayerSimultaneousExtendedWaveTable. ³  ³ 3 ³  0 ³  50 ³ 0 ³  ³
+³ cs                                                  ³  ³ 0 ³    ³     ³   ³  ³
+³ Level\Waves\WaveTable.cs                            ³  ³ 1 ³  0 ³   6 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ Level\Waves\WaveTables.cs                           ³  ³ 1 ³  0 ³   2 ³ 0 ³  ³
+³ Palette\GamePalette.cs                              ³  ³ 1 ³  0 ³  26 ³ 9 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Palette\HighScoreColourProcess.cs                   ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Palette\HighScorePalette.cs                         ³  ³ 4 ³  0 ³  15 ³ 0 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Palette\PaletteAnimator.cs                          ³  ³ 2 ³  1 ³   5 ³ 1 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Palette\PaletteColourProcess.cs                     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Palette\PresentationPagePalette.cs                  ³  ³ 2 ³  0 ³   9 ³ 0 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ Palette\TunnelPalette.cs                            ³  ³ 2 ³  2 ³   6 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Palette\WallColourCycle.cs                          ³  ³ 2 ³  3 ³   9 ³ 0 ³  ³
+³ Persistence\AppDataPaths.cs                         ³  ³ 3 ³  1 ³   2 ³ 0 ³  ³
+³ Persistence\AtomicFile.cs                           ³  ³ 5 ³  0 ³  18 ³ 4 ³  ³
+³ Persistence\ControlSettingsStore.cs                 ³  ³ 5 ³  0 ³  51 ³ 7 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Persistence\CrashLog.cs                             ³  ³ 1 ³  0 ³   6 ³ 4 ³  ³
+³ Persistence\GameSettings.cs                         ³  ³ 2 ³  0 ³  21 ³ 4 ³  ³
+³                                                     ³  ³ 5 ³    ³     ³   ³  ³
+³ Persistence\GameSettingsStore.cs                    ³  ³ 8 ³  0 ³  80 ³ 6 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³   ³  ³
+³ Persistence\HighScoreStore.cs                       ³  ³ 8 ³  0 ³  20 ³ 6 ³  ³
+³ Persistence\HighScoreTable.cs                       ³  ³ 7 ³  2 ³  78 ³ 5 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Persistence\Models\HighScoreEntry.cs                ³  ³ 2 ³  0 ³   0 ³ 0 ³  ³
+³ Persistence\Models\SavedTable.cs                    ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Persistence\Models\SubmitResult.cs                  ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Persistence\Models\TopScoreEntry.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Persistence\PersistenceException.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Program.cs                                          ³  ³ 0 ³  0 ³  13 ³ 9 ³  ³
+³ RobotronGame.cs                                     ³  ³ 0 ³  0 ³ 164 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 2 ³  ³
+³                                                     ³  ³   ³    ³     ³ 9 ³  ³
+³ Score\Models\FinalScore.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Score\ScoreBoard.cs                                 ³  ³ 1 ³  0 ³   4 ³ 0 ³  ³
+³                                                     ³  ³ 6 ³    ³     ³   ³  ³
+³ Score\ScoreValues.cs                                ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ States\Attract\AttractNavigation.cs                 ³  ³ 8 ³  0 ³  15 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 0 ³  ³
+³ States\Attract\AttractState.cs                      ³  ³ 2 ³  0 ³  33 ³ 2 ³  ³
+³                                                     ³  ³   ³    ³     ³ 1 ³  ³
+³ States\Attract\HighScorePages.cs                    ³  ³ 9 ³  0 ³   5 ³ 0 ³  ³
+³ States\Attract\HighScoreTableState.cs               ³  ³ 4 ³  0 ³ 216 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 7 ³  ³
+³                                                     ³  ³   ³    ³     ³ 6 ³  ³
+³ States\Attract\Models\HighScorePageParams.cs        ³  ³ 2 ³  0 ³   3 ³ 0 ³  ³
+³ States\Attract\Models\TitleTextPane.cs              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\Attract\MovieExplosionSource.cs              ³  ³ 0 ³  0 ³   5 ³ 5 ³  ³
+³ States\Attract\StorylineState.cs                    ³  ³ 0 ³  0 ³  78 ³ 4 ³  ³
+³                                                     ³  ³   ³    ³     ³ 4 ³  ³
+³ States\Attract\TitleScreenState.cs                  ³  ³ 0 ³  0 ³  87 ³ 6 ³  ³
+³                                                     ³  ³   ³    ³     ³ 5 ³  ³
+³ States\DeveloperTools\DeveloperToolsState.cs        ³  ³ 4 ³  0 ³  91 ³ 5 ³  ³
+³                                                     ³  ³   ³    ³     ³ 2 ³  ³
+³ States\DeveloperTools\Models\SoundTestEntry.cs      ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\DeveloperTools\SoundTestState.cs             ³  ³ 6 ³  0 ³  94 ³ 7 ³  ³
+³                                                     ³  ³   ³    ³     ³ 2 ³  ³
+³ States\DeveloperTools\SpeechTestState.cs            ³  ³ 0 ³  0 ³  78 ³ 6 ³  ³
+³                                                     ³  ³   ³    ³     ³ 3 ³  ³
+³ States\Gameplay\LastLifeLostState.cs                ³  ³ 4 ³  0 ³   5 ³ 3 ³  ³
+³ States\Gameplay\PlayingState.cs                     ³  ³ 6 ³  0 ³ 103 ³ 3 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³ 6 ³  ³
+³ States\Gameplay\WaveClearState.cs                   ³  ³ 8 ³  0 ³  47 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 3 ³  ³
+³ States\GameStateManager.cs                          ³  ³ 3 ³  0 ³   7 ³ 1 ³  ³
+³ States\IAttractState.cs                             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\IClosableGameState.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\IGameState.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\Interlude\EnhancedInterludeState.cs          ³  ³ 1 ³  0 ³  20 ³ 2 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+³ States\Interlude\FixedSpeedPacer.cs                 ³  ³ 2 ³  0 ³   1 ³ 0 ³  ³
+³ States\Interlude\IInterludePacer.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\Interlude\InterludeFormation.cs              ³  ³ 3 ³  0 ³  21 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ States\Interlude\InterludeScene.cs                  ³  ³ 1 ³  0 ³  24 ³ 3 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ States\Interlude\InterludeSprite.cs                 ³  ³ 2 ³  0 ³  12 ³ 0 ³  ³
+³ States\Interlude\InterludeSpriteFactory.cs          ³  ³ 6 ³  0 ³   1 ³ 0 ³  ³
+³ States\Interlude\MusicPacer.cs                      ³  ³ 1 ³  0 ³  11 ³ 0 ³  ³
+³                                                     ³  ³ 2 ³    ³     ³   ³  ³
+³ States\Menus\DefineInputsState.cs                   ³  ³ 0 ³  0 ³ 125 ³ 9 ³  ³
+³                                                     ³  ³   ³    ³     ³ 4 ³  ³
+³ States\Menus\MainMenuState.cs                       ³  ³ 3 ³  0 ³ 138 ³ 6 ³  ³
+³                                                     ³  ³ 9 ³    ³     ³ 3 ³  ³
+³ States\Menus\Models\MainMenuLine.cs                 ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\Menus\SettingsState.cs                       ³  ³ 0 ³  0 ³ 112 ³ 8 ³  ³
+³                                                     ³  ³   ³    ³     ³ 4 ³  ³
+³ States\Models\GameStateParams.cs                    ³  ³ 0 ³  0 ³   8 ³ 0 ³  ³
+³ States\ScoreEntry\EntriesMaximumState.cs            ³  ³ 0 ³  0 ³  15 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 2 ³  ³
+³ States\ScoreEntry\GameOverState.cs                  ³  ³ 1 ³  0 ³  11 ³ 8 ³  ³
+³ States\ScoreEntry\InitialsEntryState.cs             ³  ³ 2 ³  0 ³  50 ³ 3 ³  ³
+³                                                     ³  ³   ³    ³     ³ 4 ³  ³
+³ States\ScoreEntry\ScoreEntryCeremony.cs             ³  ³ 8 ³  0 ³   3 ³ 0 ³  ³
+³ States\SpriteTest\Models\SpriteTestCycle.cs         ³  ³ 3 ³  0 ³   5 ³ 2 ³  ³
+³ States\SpriteTest\Models\SpriteTestDrawStyle.cs     ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\SpriteTest\Models\SpriteTestEntry.cs         ³  ³ 0 ³  0 ³   2 ³ 0 ³  ³
+³ States\SpriteTest\Models\SpriteTestFrame.cs         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ States\SpriteTest\Models\SpriteTestWalkOn.cs        ³  ³ 1 ³  0 ³   1 ³ 0 ³  ³
+³ States\SpriteTest\SpriteTestAnimator.cs             ³  ³ 1 ³  0 ³   8 ³ 2 ³  ³
+³                                                     ³  ³ 8 ³    ³     ³   ³  ³
+³ States\SpriteTest\SpriteTestEntries.cs              ³  ³ 2 ³  0 ³  69 ³ 2 ³  ³
+³                                                     ³  ³ 7 ³    ³     ³   ³  ³
+³ States\SpriteTest\SpriteTestState.cs                ³  ³ 0 ³  0 ³ 189 ³ 1 ³  ³
+³                                                     ³  ³   ³    ³     ³ 5 ³  ³
+³                                                     ³  ³   ³    ³     ³ 1 ³  ³
+³ States\SpriteTest\SpriteTestWalkOnRun.cs            ³  ³ 1 ³  3 ³   8 ³ 0 ³  ³
+³                                                     ³  ³ 0 ³    ³     ³   ³  ³
+³ Tuning\AttractTuning.cs                             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\CollisionSizes.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\CruiseMissileTuning.cs                       ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\DeadPlayerTuning.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\DoorwayTuning.cs                             ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\EnforcerTuning.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\GorfTuning.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\HudLayout.cs                                 ³  ³ 0 ³  0 ³   8 ³ 5 ³  ³
+³ Tuning\LastLifeLostTuning.cs                        ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\PlayerTuning.cs                              ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\ProgTuning.cs                                ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\QuarkTuning.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\ReprogramTuning.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\ScoreBurstTuning.cs                          ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\ScreenTuning.cs                              ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\SoundTuning.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\SparkTuning.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\SpawnTuning.cs                               ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\SpheroidTuning.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\StretcherTuning.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\StripEffectTuning.cs                         ³  ³ 1 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\TankShellTuning.cs                           ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\TankTuning.cs                                ³  ³ 0 ³  0 ³   6 ³ 0 ³  ³
+³ Tuning\TransporterTuning.cs                         ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\WallDoorTuning.cs                            ³  ³ 0 ³  0 ³   0 ³ 0 ³  ³
+³ Tuning\WavePaletteTables.cs                         ³  ³ 1 ³  0 ³   6 ³ 0 ³  ³
+³                                                     ³  ³ 3 ³    ³     ³   ³  ³
+ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÁÄÄÄÁÄÄÄÄÁÄÄÄÄÄÁÄÄÄÁÄÄÙ
+
+Your json report has been generated at:
+file://C:/Source/Robotron2084v2/TestResults/stryker/reports/mutation-report.json
+
+Your html report has been generated at:
+file://C:/Source/Robotron2084v2/TestResults/stryker/reports/mutation-report.html
+You can open it in your browser of choice.
+
+Your Markdown summary has been generated at:
+file://C:/Source/Robotron2084v2/TestResults/stryker/reports/mutation-report.md
+[23:49:29 INF] Time Elapsed 00:42:13.2272756
+[23:49:29 INF] The final mutation score is 53.47 %
