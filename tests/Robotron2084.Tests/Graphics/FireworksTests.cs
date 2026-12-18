@@ -8,7 +8,8 @@ using Xunit;
 namespace Robotron2084.Tests.Graphics;
 
 /// <summary>
-///     The fireworks behind the EXTENDED high score page: integer directions, integer motion, and bursts of every size.
+///     The fireworks behind the EXTENDED high score page: integer directions, integer motion, shells that arc by varying
+///     amounts, and bursts of every size.
 /// </summary>
 public sealed class FireworksTests
 {
@@ -90,7 +91,65 @@ public sealed class FireworksTests
             fireworks.Update();
 
         Assert.Equal(bottomEdgeTopRow - 1, fireworksParams.LaunchRow);
-        Assert.All(fireworks.GetShellRows(), row => Assert.True(row <= fireworksParams.LaunchRow));
+        Assert.All(fireworks.GetShellPositions(), position => Assert.True(position.Y <= fireworksParams.LaunchRow));
+    }
+
+    [Fact]
+    public void OnTheExtendedPage_NoShellEverFliesOverTheFrame()
+    {
+        var fireworks = new Fireworks(new Random(7), HighScorePages.CreateExtendedFireworksParams());
+
+        for (var tick = 0; tick < TicksToRun; tick++)
+        {
+            fireworks.Update();
+            foreach (var position in fireworks.GetShellPositions())
+                Assert.True(fireworks.IsDrawnAt(position.X, position.Y), $"a shell flew over the frame at {position}");
+        }
+    }
+
+    [Fact]
+    public void AShell_FliesOnAnArc_AndBurstsAtTheTop()
+    {
+        var shell = new FireworkShell(1000, 50_000, 100, -36, 12, Fireworks.BurstRows[0], 0);
+
+        shell.Update();
+        Assert.Equal((1100, 49_964, -24), (shell.X, shell.Y, shell.VelocityY));
+        Assert.False(shell.HasReachedBurstPoint());
+
+        shell.Update();
+        shell.Update();
+        Assert.Equal((1300, 49_928, 0), (shell.X, shell.Y, shell.VelocityY));
+        Assert.True(shell.HasReachedBurstPoint());
+    }
+
+    [Fact]
+    public void TheShells_ArcAcrossTheScreen_ByVaryingAmounts()
+    {
+        var fireworks = new Fireworks(new Random(7), FireworksParams.WholeScreen);
+        var speedsAcross = new List<int>();
+
+        for (var tick = 0; tick < TicksToRun; tick++)
+        {
+            var shellCount = fireworks.GetShellCount();
+            fireworks.Update();
+            if (fireworks.GetShellCount() > shellCount)
+                speedsAcross.Add(fireworks.GetShellVelocities()[^1].X);
+        }
+
+        Assert.Contains(speedsAcross, speed => Math.Abs(speed) < FireworkDirections.One / 4);
+        Assert.Contains(speedsAcross, speed => speed > FireworkDirections.One);
+        Assert.Contains(speedsAcross, speed => speed < -FireworkDirections.One);
+        Assert.True(speedsAcross.Distinct().Count() > speedsAcross.Count / 2, "the shells' arcs hardly vary");
+    }
+
+    [Fact]
+    public void ASquareRoot_IsTheWholeNumberRoot_RoundedDown()
+    {
+        foreach (var value in new[] { 0, 1, 2, 3, 4, 15, 16, 17, 99, 100, 245_760, 1_124_352, int.MaxValue })
+        {
+            var root = (long)Fireworks.GetSquareRoot(value);
+            Assert.True(root * root <= value && (root + 1) * (root + 1) > value, $"the square root of {value} came out as {root}");
+        }
     }
 
     [Fact]

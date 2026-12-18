@@ -7,8 +7,8 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Graphics;
 
 /// <summary>
-///     A fireworks display behind a page: shells rise from the bottom of the screen and burst into sparks, in bursts of
-///     three sizes, in the arcade's own colours. Port only.
+///     A fireworks display behind a page: shells are fired from the bottom of the screen, arc across it by varying amounts
+///     and burst into sparks, in bursts of three sizes, in the arcade's own colours. Port only.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
@@ -16,6 +16,12 @@ namespace Robotron2084.Graphics;
 ///             Everything is integer arithmetic. Positions and speeds are whole numbers of 256ths of an arcade pixel, the
 ///             sparks fly out along the directions in <see cref="FireworkDirections" />, which is a table of whole numbers,
 ///             and the air slows a spark by shifting its speed. There is no trigonometry and no floating point.
+///         </item>
+///         <item>
+///             Each shell is given the point it bursts at, up to <see cref="MaximumArcColumns" /> to either side of where it
+///             is fired from, and flies there on an arc: gravity (<see cref="ShellGravity" />) slows its rise, and it bursts at
+///             the top. Its upward speed is the whole-number square root that makes the top of the arc the burst's height
+///             (<see cref="GetSquareRoot" />), and its speed across takes it the rest of the way in the same number of ticks.
 ///         </item>
 ///         <item>
 ///             A burst is a ring and a core. The ring's sparks are evenly spaced round the circle at the burst's speed; the
@@ -34,7 +40,7 @@ namespace Robotron2084.Graphics;
 ///             ticks.
 ///         </item>
 ///         <item>
-///             The page says where the display may go (<see cref="FireworksParams" />): the row its shells start from, and
+///             The page says where the display may go (<see cref="FireworksParams" />): the row its shells are fired from, and
 ///             areas it never draws in, such as a border, whose pixels then stay exactly as the page draws them.
 ///         </item>
 ///         <item>It draws nothing else: whatever the page draws after it is drawn on top.</item>
@@ -63,7 +69,7 @@ public sealed class Fireworks : IPageBackground
     /// <summary>How many of its last ticks a spark flickers for, showing on every other tick.</summary>
     private const int FlickerTicks = 10;
 
-    /// <summary>How far in from either side of the screen a shell rises, at least, in arcade pixels.</summary>
+    /// <summary>How far in from either side of the screen a shell is fired from and bursts, at least, in arcade pixels.</summary>
     private const int LaunchMarginColumns = 40;
 
     /// <summary>The fewest ticks between one shell going up and the next.</summary>
@@ -72,17 +78,23 @@ public sealed class Fireworks : IPageBackground
     /// <summary>The most ticks between one shell going up and the next, plus one.</summary>
     private const int LaunchTicksMaximum = 46;
 
-    /// <summary>The most shells rising at once.</summary>
+    /// <summary>
+    ///     The furthest a shell bursts to the side of where it is fired from, in arcade pixels: each picks a distance up to
+    ///     this, so some go almost straight up and others arc well across the screen.
+    /// </summary>
+    private const int MaximumArcColumns = 96;
+
+    /// <summary>The most shells in flight at once.</summary>
     private const int MaximumShells = 3;
 
     /// <summary>No shell goes up while there are this many sparks or more, so the screen never fills.</summary>
     private const int MaximumSparks = 360;
 
-    /// <summary>The slowest a shell rises, in 256ths of an arcade pixel a tick.</summary>
-    private const int ShellSpeedMinimum = 512;
-
-    /// <summary>The fastest a shell rises, in 256ths of an arcade pixel a tick, plus one.</summary>
-    private const int ShellSpeedMaximum = 769;
+    /// <summary>
+    ///     How much faster a shell falls each tick, in 256ths of an arcade pixel a tick: the highest burst is reached in about
+    ///     a second and a half, the lowest in under a second.
+    /// </summary>
+    private const int ShellGravity = 12;
 
     /// <summary>How much the air slows a spark each tick, as a shift: 5 takes away a 32nd of its speed.</summary>
     private const int SparkDragShift = 5;
@@ -127,10 +139,14 @@ public sealed class Fireworks : IPageBackground
     /// <param name="random">Where the display's random numbers come from: where and when shells go up, and their bursts.</param>
     /// <param name="fireworksParams">Where the display may go: the row its shells start from, and the areas it keeps out of.</param>
     /// <exception cref="ArgumentNullException"><paramref name="random" /> or <paramref name="fireworksParams" /> is null.</exception>
+    /// <exception cref="ArgumentException">The shells would be fired from no lower than the lowest burst.</exception>
     public Fireworks(Random random, FireworksParams fireworksParams)
     {
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(fireworksParams);
+        if (fireworksParams.LaunchRow <= BurstBottomRow)
+            throw new ArgumentException($"The shells must be fired from below row {BurstBottomRow}, the lowest a shell bursts.",
+                nameof(fireworksParams));
 
         _random = random;
         _fireworksParams = fireworksParams;
@@ -167,22 +183,62 @@ public sealed class Fireworks : IPageBackground
         return (spark.ColourIndex + (spark.GetAgeTicks() / ColourCycleTicks)) % ColourCodes.Length;
     }
 
+    /// <summary>
+    ///     Gets the whole-number square root of a number, rounded down, by whole-number arithmetic alone: the root is built a
+    ///     bit at a time from the highest, keeping each bit whose square still fits.
+    /// </summary>
+    /// <param name="value">The number, 0 or more.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value" /> is negative.</exception>
+    internal static int GetSquareRoot(int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(value);
+
+        var remainder = value;
+        var root = 0;
+        var bit = 1 << 30;
+        while (bit > remainder)
+            bit >>= 2;
+
+        while (bit != 0)
+        {
+            if (remainder >= root + bit)
+            {
+                remainder -= root + bit;
+                root = (root >> 1) + bit;
+            }
+            else
+            {
+                root >>= 1;
+            }
+
+            bit >>= 2;
+        }
+
+        return root;
+    }
+
     /// <summary>How many bursts of each size there have been, in the order of <see cref="BurstRows" /> (test hook).</summary>
     internal IReadOnlyList<int> GetBurstCounts()
     {
         return _burstCounts;
     }
 
-    /// <summary>How many shells are rising (test hook).</summary>
+    /// <summary>How many shells are in flight (test hook).</summary>
     internal int GetShellCount()
     {
         return _shells.Count;
     }
 
-    /// <summary>Where each rising shell is, down from the top, in arcade pixels (test hook).</summary>
-    internal IReadOnlyList<int> GetShellRows()
+    /// <summary>Where each shell in flight is, in arcade pixels (test hook).</summary>
+    internal IReadOnlyList<Point> GetShellPositions()
     {
-        return [.. _shells.Select(shell => shell.Y >> FireworkDirections.OneShift)];
+        return [.. _shells.Select(shell => new Point(shell.X >> FireworkDirections.OneShift, shell.Y >> FireworkDirections.OneShift))];
+    }
+
+    /// <summary>How fast each shell in flight is going, in 256ths of an arcade pixel a tick (test hook).</summary>
+    internal IReadOnlyList<IntVector2> GetShellVelocities()
+    {
+        return [.. _shells.Select(shell => new IntVector2(shell.VelocityX, shell.VelocityY))];
     }
 
     /// <summary>Which of the display's colours each spark is on now (test hook).</summary>
@@ -191,16 +247,16 @@ public sealed class Fireworks : IPageBackground
         return [.. _sparks.Select(GetColourIndex)];
     }
 
-    /// <summary>How fast each spark is going, in 256ths of an arcade pixel a tick (test hook).</summary>
-    internal IReadOnlyList<IntVector2> GetSparkVelocities()
-    {
-        return [.. _sparks.Select(spark => new IntVector2(spark.VelocityX, spark.VelocityY))];
-    }
-
     /// <summary>How many sparks are in the sky (test hook).</summary>
     internal int GetSparkCount()
     {
         return _sparks.Count;
+    }
+
+    /// <summary>How fast each spark is going, in 256ths of an arcade pixel a tick (test hook).</summary>
+    internal IReadOnlyList<IntVector2> GetSparkVelocities()
+    {
+        return [.. _sparks.Select(spark => new IntVector2(spark.VelocityX, spark.VelocityY))];
     }
 
     /// <summary>Says whether the display draws at a pixel: on the screen, and outside every area it keeps out of.</summary>
@@ -229,6 +285,19 @@ public sealed class Fireworks : IPageBackground
         var green = ((colourCode >> 3) & 0x07) >> 1;
         var blue = ((colourCode >> 6) & 0x03) >> 1;
         return (byte)((blue << 6) | (green << 3) | red);
+    }
+
+    /// <summary>
+    ///     Gets the column a shell bursts at: an arc's distance to the side of where it is fired from, or the same distance to
+    ///     the other side if that would take it nearer the screen's edge than <see cref="LaunchMarginColumns" />.
+    /// </summary>
+    private static int GetBurstColumn(int launchColumn, int arcColumns)
+    {
+        var burstColumn = launchColumn + arcColumns;
+        if (burstColumn < LaunchMarginColumns || burstColumn >= HudLayout.ArcadeScreenWidth - LaunchMarginColumns)
+            burstColumn = launchColumn - arcColumns;
+
+        return burstColumn;
     }
 
     /// <summary>Says whether a spark shows this tick: always, except on every other tick while it flickers out.</summary>
@@ -310,15 +379,28 @@ public sealed class Fireworks : IPageBackground
     }
 
     /// <summary>Sends a new shell up from the bottom of the screen at a random place, with a random burst and colour.</summary>
+    /// <summary>
+    ///     Fires a shell from the launch row at a burst point up to <see cref="MaximumArcColumns" /> to its side: its upward
+    ///     speed makes the top of its arc the burst's height, and its speed across reaches the burst's column in the same time.
+    /// </summary>
     private void Launch()
     {
-        var column = _random.Next(LaunchMarginColumns, HudLayout.ArcadeScreenWidth - LaunchMarginColumns);
+        var launchColumn = _random.Next(LaunchMarginColumns, HudLayout.ArcadeScreenWidth - LaunchMarginColumns);
+        var burstColumn = GetBurstColumn(launchColumn, _random.Next(-MaximumArcColumns, MaximumArcColumns + 1));
         var burstRow = _random.Next(BurstTopRow, BurstBottomRow + 1);
+
+        // At the top of an arc, speed squared is twice gravity times height: in 256ths, v * v = 2 * g * (h << 8).
+        var riseHeight = (_fireworksParams.LaunchRow - burstRow) << FireworkDirections.OneShift;
+        var riseSpeed = GetSquareRoot(2 * ShellGravity * riseHeight);
+        var riseTicks = (riseSpeed + ShellGravity - 1) / ShellGravity;
+        var velocityX = ((burstColumn - launchColumn) << FireworkDirections.OneShift) / riseTicks;
+
         _shells.Add(new FireworkShell(
-            column << FireworkDirections.OneShift,
+            launchColumn << FireworkDirections.OneShift,
             _fireworksParams.LaunchRow << FireworkDirections.OneShift,
-            _random.Next(ShellSpeedMinimum, ShellSpeedMaximum),
-            burstRow << FireworkDirections.OneShift,
+            velocityX,
+            -riseSpeed,
+            ShellGravity,
             BurstRows[_random.Next(BurstRows.Count)],
             _random.Next(ColourCodes.Length)));
     }
@@ -339,16 +421,16 @@ public sealed class Fireworks : IPageBackground
         _ticksToLaunch = _random.Next(LaunchTicksMinimum, LaunchTicksMaximum);
     }
 
-    /// <summary>Moves the rising shells up, and bursts each one that has reached its height.</summary>
+    /// <summary>Moves the shells along their arcs, and bursts each one that has reached the top of its arc.</summary>
     private void UpdateShells()
     {
         foreach (var shell in _shells)
         {
             shell.Update();
-            if (shell.HasReachedBurstHeight())
+            if (shell.HasReachedBurstPoint())
                 Burst(shell);
         }
 
-        _shells.RemoveAll(shell => shell.HasReachedBurstHeight());
+        _shells.RemoveAll(shell => shell.HasReachedBurstPoint());
     }
 }
