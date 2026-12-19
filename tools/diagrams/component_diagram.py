@@ -70,7 +70,7 @@ g_pf = group(395, 590, 260, 150, "PlayField and its helpers", "level", [
     "PlayField: runs the wave", "PlayfieldEntities: the 19 lists", "PlayfieldPlayers, PlayerState",
     "PlayfieldCollisions, -Effects", "CollisionResponder, TankShellLimit", "GorfReturns, GruntSpeedProgression"])
 spawn = ns(665, 590, 260, 150, "Playfield.Spawning", "spawn", [
-    "IWaveSpawner per kind (wave start)", "MidWaveSpawner (enforcers, progs, …)",
+    "IWaveSpawnStrategy per kind (wave start)", "MidWaveSpawner (enforcers, progs, …)",
     "IDoorwaySpawnStrategy: Reserve-", "DoorwaySpawnStrategy, DoorwayBatch"])
 g_start = ns(395, 752, 260, 138, "Playfield.WaveStart", "level", [
     "WaveStartPhase, WaveStartSequence", "WaveMaterialisation, RobotTransporter:", "robots form or beam in",
@@ -95,7 +95,7 @@ ents = ns(380, 950, 420, 140, "Robotron2084.Entities", "entities", [
     "shots, FamilyMember, effects. Each is an IEntity:",
     "Update(gameTime, PlayField) and Draw(spriteBatch).",
     "Collections: one EntityList<T> per kind",
-    "Collisions: IContactTest, CollisionResult records"])
+    "Collisions: IContactTestStrategy, CollisionResult records"])
 events = ns(840, 950, 380, 140, "Robotron2084.Events", "events", [
     "GameEventHub : IGameEvents (one per game)",
     "GameEvent: PlayerKilled, EnemyKilled,",

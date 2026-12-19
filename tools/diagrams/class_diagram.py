@@ -172,10 +172,10 @@ cres_sub = s.note(850, 905, 250, [
     "HulkKilledFamilyMemberResult",
     "BrainCaughtFamilyMemberResult …"], size=11)
 
-ict = s.cls(1130, 790, "IContactTest", "level", "«interface»", qual="Robotron2084.Entities.Collisions",
+ict = s.cls(1130, 790, "IContactTestStrategy", "level", "«interface»", qual="Robotron2084.Entities.Collisions",
             methods=["+ Touches(IEntity, IEntity): bool"], w=280, italic=True)
-pct = s.cls(1130, 900, "PixelContactTest", "level", qual="Robotron2084.Entities.Collisions", w=140)
-bct = s.cls(1340, 900, "BoxContactTest", "level", qual="Robotron2084.Entities.Collisions", w=130)
+pct = s.cls(1130, 900, "PixelContactTestStrategy", "level", qual="Robotron2084.Entities.Collisions", w=140)
+bct = s.cls(1352, 900, "BoxContactTestStrategy", "level", qual="Robotron2084.Entities.Collisions", w=130)
 
 walls = s.cls(1420, 545, "WallDoorways", "level", qual="…Playfield.Walls", methods=["+ Doors", "+ Update()", "+ AreAllDone(): bool"], w=160)
 wdoor = s.cls(1420, 690, "WallDoor", "level", qual="…Playfield.Walls", methods=["+ Open()", "+ Close()", "+ Tick()"], note="tells WallDoorways", w=160)
@@ -208,12 +208,12 @@ ekinds = s.cls(1240, 1075, "EnemyKinds", "spawn", "«static»", fields=["+ All: 
                note="one registry row per enemy kind")
 ekrow = s.cls(1240, 1185, "EnemyKindRow", "spawn", "«record»", qual="Robotron2084.Playfield.Models", fields=[
     "+ Kind: EnemyKind", "+ Score: int", "+ LaserHit: Action<PlayField, IEntity, …>",
-    "+ Spawn: IWaveSpawner?"], w=360)
+    "+ Spawn: IWaveSpawnStrategy?"], w=360)
 
-iws = s.cls(1245, 1345, "IWaveSpawner", "spawn", "«interface»", qual="…Playfield.Spawning", methods=["+ Spawn(WaveSpawnParams)"],
+iws = s.cls(1245, 1345, "IWaveSpawnStrategy", "spawn", "«interface»", qual="…Playfield.Spawning", methods=["+ Spawn(WaveSpawnParams)"],
             w=180, italic=True)
-spawners = s.note(1445, 1340, 165, ["Also in Spawning:", "Grunt-, Hulk-, Brain-,", "Electrode-, Spheroid-,",
-                                    "Quark-, Tank-, Family-,", "BerzerkRobot-WaveSpawner"], size=10.5)
+spawners = s.note(1445, 1332, 165, ["Also in Spawning:", "Grunt-, Hulk-, Brain-,", "Electrode-, Spheroid-,",
+                                    "Quark-, Tank-, Family-,", "BerzerkRobot-", "WaveSpawnStrategy"], size=10.5)
 
 s.rel([gen.bottom(0.3), (gen.bottom(0.3)[0], wtab.y)], "dep", "reads", lo=(20, 4))
 mx = wparams.r + 25
@@ -323,7 +323,7 @@ ient = s.cls(760, 1525 + E, "IEntity", "entities", "«interface»", fields=[
     "+ LifeState: EntityLifeState", "+ Position: IntVector2"], methods=[
     "+ Update(GameTime, PlayField)", "+ Draw(SpriteBatch)", "+ GetBounds(): Rectangle"], w=280, italic=True)
 eparams = s.cls(50, 1525 + E, "EntityParams", "entities", "«record»", qual="Robotron2084.Entities.Models", fields=[
-    "+ TextureSet: TextureSet", "+ GameEvents: IGameEvents", "+ Random: Random", "+ ContactTest: IContactTest"], w=280)
+    "+ TextureSet: TextureSet", "+ GameEvents: IGameEvents", "+ Random: Random", "+ ContactTestStrategy: IContactTestStrategy"], w=280)
 
 iafs = s.cls(50, 1735 + E, "IAnimationFrameSource", "entities", "«interface»", methods=["+ GetCurrentAnimationFrameTexture()"], w=280, italic=True)
 iexp = s.cls(360, 1735 + E, "IExplodable", "entities", "«interface»", methods=["+ GetExplosionAnimationFrameTexture()", "+ GetExplosionBounds()"], w=290, italic=True)
@@ -354,7 +354,7 @@ concrete = s.note(1350, 1525 + E, 600, [
 
 ielist = s.cls(1990, 1525 + E, "IEntityList<out T>", "entities", "«interface»", qual="Robotron2084.Entities.Collections", methods=[
     "+ CountAlive(): int", "+ AreAllDead(): bool", "+ PruneDead()", "+ FindNearestAlive(from)",
-    "+ GetAliveTouching(IEntity, IContactTest)"], w=380, italic=True)
+    "+ GetAliveTouching(IEntity, IContactTestStrategy)"], w=380, italic=True)
 elist = s.cls(1990, 1720 + E, "EntityList<T>", "entities", "«abstract»", qual="Robotron2084.Entities.Collections",
               methods=["+ Add(T)", "+ GetAlive(): IReadOnlyList<T>"], w=380, italic=True)
 lists = s.cls(1990, 1855 + E, "GruntList, HulkList, BrainList, …", "entities", qual="Robotron2084.Entities.Collections",
