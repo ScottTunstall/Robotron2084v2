@@ -81,10 +81,10 @@ public static class RobotTauntSentences
 
     /// <summary>
     ///     Two players on the field at once, either of them a chicken: an order then IT, THE INTRUDERS, THE CHICKENS or
-    ///     THE HUMANOIDS; or THE HUMANOIDS MUST NOT ESCAPE.
+    ///     THE HUMANOIDS; or THE HUMANOIDS or THE CHICKENS MUST NOT ESCAPE.
     /// </summary>
     public static IReadOnlyList<IReadOnlyList<BerzerkWord>> TwoPlayersChickenSentences { get; } =
-        CreateSentences([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids]);
+        CreateSentences([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids, Chickens]);
 
     /// <summary>
     ///     Makes every order sentence for some targets, followed by a must-not-escape sentence for each person who must
