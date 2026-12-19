@@ -552,7 +552,7 @@ are right for the same reason (NAM-18: a method name does not repeat its class n
 name; the method name only needs to supply it where the class name does not (`PlayerState.CountRescuedFamilyMembers`,
 `AttractPageMachine.ClearTextCells`).
 - **A collection class is exempt**, because the class name already says what it holds: `EntityList.PruneDead()`,
-  `FamilyList.AnyAvailable()`, `LaserSlots.GetActiveLasers()`, `HighScoreTable.CountInitials()`. A class that is only
+  `FamilyList.AnyAvailable()`, `LaserSlots.HasFreeSlot()`, `HighScoreTable.CountInitials()`. A class that is only
   a bundle of collections (`PlayfieldEntities`) counts as one.
 - **A method that loops over its own private numbers, such as a sample buffer or a pixel array, is not covered.** The
   rule is for collections of domain things: entities, family members, players, robots, results.
