@@ -22,6 +22,7 @@ namespace Robotron2084.Entities;
 /// <remarks>
 ///     It acts on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. <see cref="_beatArcadeFrameTimer" /> says when it is time for the next <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
 ///     It also moves steadily, timed by <see cref="_moveArcadeFrameTimer" />, and <see cref="_growArcadeFrameTimer" /> times its growing.
+///     Its shots have a slower <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> of their own, counted by <see cref="_ticksToFireBeat" />.
 ///     <list type="bullet">
 ///         <item>
 ///             Original source: <c>RRC11.ASM</c>, routine <c>ENFR1</c> (with <c>ENFNV</c>, <c>ENFDRP</c>
@@ -70,6 +71,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EnforcerCollisionSize.Height));
 
     private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
+
     private readonly int _fireIntervalBeats;
     private readonly IGameEvents _gameEvents;
     private readonly ArcadeFrameTimer _growArcadeFrameTimer = new();
@@ -85,6 +87,9 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     private int _growStep;
 
     private int _newDestinationBeatsRemaining;
+
+    /// <summary>How many ticks are left until the next of the beats that the wait between sparks is counted in.</summary>
+    private int _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
     private IntVector2 _position;
 
     /// <summary>How the enforcer runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
@@ -103,8 +108,8 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     /// </param>
     /// <param name="position">Where the enforcer's top-left corner is.</param>
     /// <param name="fireIntervalBeats">
-    ///     The most <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> this wave's enforcer waits between shots. Each wait is a random number
-    ///     of <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> from 1 up to this.
+    ///     The most fire beats (<see cref="EnforcerTuning.FireBeatIntervalTicks" />) this wave's enforcer waits between
+    ///     shots. Each wait is a random number of them from 1 up to this.
     /// </param>
     /// <remarks>ROM: <c>ENSTIM</c>.</remarks>
     public Enforcer(
@@ -117,7 +122,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
         _position = position;
         _random = entityParams.Random;
         _fireIntervalBeats = fireIntervalBeats;
-        // The enforcer picks where to go on its first beat. Its first shot comes after a random number of beats.
+        // The enforcer picks where to go on its first beat. Its first shot comes after a random number of fire beats.
         _newDestinationBeatsRemaining = 0;
         _fireBeatsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, _fireIntervalBeats);
     }
@@ -193,7 +198,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     }
 
     /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The enforcer grows, then it moves, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it picks where to head for and fires a spark
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The enforcer grows, then it moves. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it picks where to head for, and on a fire beat it fires a spark,
     ///     if it is time to.
     /// </summary>
     /// <param name="gameTime">Not used. The enforcer counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
@@ -216,6 +221,11 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             MoveOnce(playField);
         if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
+        if (--_ticksToFireBeat <= 0)
+        {
+            _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
+            FireIfDue(playField);
+        }
     }
 
     /// <inheritdoc />
@@ -254,7 +264,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
 
     /// <summary>
     ///     What the enforcer does on its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. It counts down to
-    ///     picking a new spot to head for and to its next shot.
+    ///     picking a new spot to head for.
     /// </summary>
     /// <param name="playField">The playfield.</param>
     /// <remarks>
@@ -270,18 +280,35 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
             SetRandomVelocity(playField);
         }
-
-        if (--_fireBeatsRemaining <= 0)
-        {
-            _fireBeatsRemaining = GetRandomFireBeats(_random);
-            if (playField.PlayfieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks)
-                // The spark is aimed at the place where the Player is now.
-                playField.SpawnSpark(_position, playField.GetNearestPlayerPosition(_position));
-        }
     }
 
     /// <summary>
-    ///     Picks at random how many <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> the enforcer waits before its next shot. The pick is the arcade's own (see
+    ///     Counts down one fire beat towards the next shot. When the count runs out, the enforcer fires a spark, if there is
+    ///     room for another on the screen.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: <c>RRC11.ASM</c>, routines <c>ENFR1A</c> and <c>ENFSHT</c>. The arcade counts down on the
+    ///             enforcer's ordinary beat; the port's slower one is not the arcade's (notes §164).
+    ///         </item>
+    ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>$13A6</c> and <c>CREATE_SPARK</c> (<c>$1404</c>)</item>
+    ///     </list>
+    /// </remarks>
+    private void FireIfDue(PlayField playField)
+    {
+        if (--_fireBeatsRemaining > 0)
+            return;
+
+        _fireBeatsRemaining = GetRandomFireBeats(_random);
+        if (playField.PlayfieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks)
+            // The spark is aimed at the place where the Player is now.
+            playField.SpawnSpark(_position, playField.GetNearestPlayerPosition(_position));
+    }
+
+    /// <summary>
+    ///     Picks at random how many fire beats the enforcer waits before its next shot. The pick is the arcade's own (see
     ///     <see cref="ArcadeRandom" />), which gives longer waits more often than an even spread would.
     /// </summary>
     private int GetRandomFireBeats(Random random)
