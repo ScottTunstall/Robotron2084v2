@@ -93,7 +93,9 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no `with` on a wave's parameters to give it a value its table does not hold;
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
-To change a wave, change its table. The only changes code makes to a wave's parameters are the ones that come from
+To change a wave, change its table. The bonus waves have one too (`BonusWaveTable`, notes §165), with a row for each
+difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsSelector`
+picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
 mode, and what a life leaves for the next
