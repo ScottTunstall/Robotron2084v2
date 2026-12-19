@@ -12,10 +12,9 @@ public sealed class RobotTauntSentencesTests
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
 
     [Fact]
-    public void
-            FamilyWithHulksOrBrains_IsTheOrdersAtItTheIntrudersTheFamilyOrTheHumans_AndTheHumansOrFamilyMustNotEscape()
+    public void FamilyWithHulksOrBrains_IsTheOrdersAtItTheIntrudersOrTheHumans_AndTheHumansMustNotEscape()
     {
-        var expected = GetExpectedTexts([[It], [The, Intruders], [The, Family], [The, Humans]], [Humans, Family]);
+        var expected = GetExpectedTexts([[It], [The, Intruders], [The, Humans]], [Humans]);
 
         Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.FamilyWithHulksOrBrainsSentences));
     }
@@ -50,6 +49,19 @@ public sealed class RobotTauntSentencesTests
 
         Assert.DoesNotContain(notChickenSentences,
             sentence => sentence.Contains(Chicken) || sentence.Contains(Chickens));
+    }
+
+    [Fact]
+    public void NoList_SaysFamily()
+    {
+        IReadOnlyList<BerzerkWord>[] everySentence =
+        [
+            .. RobotTauntSentences.OnePlayerSentences, .. RobotTauntSentences.OnePlayerChickenSentences,
+            .. RobotTauntSentences.TwoPlayersSentences, .. RobotTauntSentences.TwoPlayersChickenSentences,
+            .. RobotTauntSentences.FamilyWithHulksOrBrainsSentences
+        ];
+
+        Assert.DoesNotContain(everySentence, sentence => sentence.Contains(Family));
     }
 
     [Fact]

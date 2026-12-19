@@ -240,7 +240,7 @@ public sealed class RobotTauntsTests
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
 
         Assert.All(sentences, sentence => Assert.Contains(sentence, expectedSentences));
-        Assert.Contains(sentences, sentence => sentence.Contains(Family));
+        Assert.Contains(sentences, sentence => sentence.Contains(Humans));
         Assert.Contains(sentences, sentence => sentence.Contains(Intruder));
     }
 
