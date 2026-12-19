@@ -1,5 +1,6 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Level.Models;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Level.Spawning.Models;
 

@@ -1,5 +1,7 @@
 using Robotron2084.Audio;
 using Robotron2084.Level.Models;
+using Robotron2084.Waves.Models;
+
 using static Robotron2084.Audio.Models.BerzerkWord;
 
 namespace Robotron2084.Level;

@@ -4,6 +4,7 @@ using Robotron2084.Core;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Level;
 

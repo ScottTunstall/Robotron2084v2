@@ -2,6 +2,7 @@ using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Level.Models;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Level;
 

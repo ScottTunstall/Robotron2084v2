@@ -1,3 +1,5 @@
+using Robotron2084.Waves.Models;
+
 namespace Robotron2084.Level.Models;
 
 /// <summary>What a playfield needs to start a wave: the wave's numbers, which of the arcade's bugs it keeps, and what the last wave left.</summary>

@@ -1,6 +1,7 @@
 using Robotron2084.Input;
 using Robotron2084.Score;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Level.Models;
 
