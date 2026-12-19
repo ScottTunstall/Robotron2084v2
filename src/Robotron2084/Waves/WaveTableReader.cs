@@ -4,7 +4,7 @@ using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Waves;
 
-/// <summary>Works out what each wave contains: how many of each robot, and how fast and how often they act.</summary>
+/// <summary>Reads what each wave contains from its wave table: how many of each robot, and how fast and how often they act.</summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
@@ -24,35 +24,35 @@ namespace Robotron2084.Waves;
 ///         the arcade has no custom table, so a custom table silently replaces the CLASSIC waves.
 ///     </para>
 /// </remarks>
-public sealed class WaveParamsGenerator
+public sealed class WaveTableReader
 {
     /// <summary>The rows of the table that replaces the one-player CLASSIC wave table, or null to use that table.</summary>
     private readonly CustomWaveTableRow[]? _customWaveTable;
 
-    /// <summary>Makes a generator that looks for a <c>CustomWaveTable.csv</c> in the game's <c>Content</c> folder.</summary>
-    public WaveParamsGenerator()
+    /// <summary>Makes a reader that looks for a <c>CustomWaveTable.csv</c> in the game's <c>Content</c> folder.</summary>
+    public WaveTableReader()
         : this(null)
     {
     }
 
-    /// <summary>Makes a generator that looks for a table that replaces the one-player CLASSIC wave table.</summary>
+    /// <summary>Makes a reader that looks for a table that replaces the one-player CLASSIC wave table.</summary>
     /// <param name="customWaveTablePath">
     ///     The path of a CSV file whose header reads Wave, GruntCount, HulkCount, SpheroidCount,
     ///     QuarkCount, ElectrodeCount, MaxEnforcersPerSpheroid, MaxTanksPerQuark. When it is null, the game's <c>Content</c>
     ///     folder is looked in.
     /// </param>
-    public WaveParamsGenerator(string? customWaveTablePath)
+    public WaveTableReader(string? customWaveTablePath)
     {
         _customWaveTable = LoadTable(customWaveTablePath);
     }
 
-    /// <summary>Works out what a wave contains, from the wave table for its game style and game mode (<see cref="WaveTables" />).</summary>
+    /// <summary>Reads what a wave contains from the wave table for its game style and game mode (<see cref="WaveTables" />).</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
     /// <param name="gameStyle">The game style.</param>
     /// <param name="gameMode">The game mode.</param>
     /// <returns>The wave's parameters.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameStyle" /> is not a game style.</exception>
-    public WaveParams Generate(int waveNumber, GameStyle gameStyle, GameMode gameMode)
+    public WaveParams ReadWave(int waveNumber, GameStyle gameStyle, GameMode gameMode)
     {
         return GetTableRow(WaveTables.Get(gameStyle, gameMode), waveNumber);
     }

@@ -5,14 +5,14 @@ using Robotron2084.Waves.Models;
 namespace Robotron2084.Waves;
 
 /// <summary>
-///     Chooses what is in the wave a player is about to play, from the game's settings and from how the player is doing
+///     Makes the wave a player is about to play, from the game's settings and from how the player is doing
 ///     (<see cref="PlayerSlot.Statistics" />).
 /// </summary>
 /// <param name="gameSettings">The game adjustment settings: the game style, the difficulty, BOZO MODE and the turns each player starts with.</param>
 /// <param name="gameMode">How many people are playing, and whether two of them take turns.</param>
-public sealed class WaveParamsSelector(GameSettings gameSettings, GameMode gameMode)
+public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMode)
 {
-    private readonly WaveParamsGenerator _waveParamsGenerator = new();
+    private readonly WaveTableReader _waveTableReader = new();
 
     /// <summary>
     ///     Gets the wave a player is about to play: what was left after their last death, a bonus wave if they have earned
@@ -34,7 +34,7 @@ public sealed class WaveParamsSelector(GameSettings gameSettings, GameMode gameM
             return BonusWaveTable.GetWaveParams(playerSlot.Wave, gameSettings.Difficulty);
 
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
-        var waveParams = ApplyBozoMode(_waveParamsGenerator.Generate(playerSlot.Wave, gameSettings.GameStyle, gameMode), playerSlot);
+        var waveParams = ApplyBozoMode(_waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode), playerSlot);
         var adjusted = DifficultyTuning.Apply(waveParams, gameSettings.Difficulty, playerSlot.Lives);
         return DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty);
     }
