@@ -5,6 +5,7 @@ using Robotron2084.Entities;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Players;
+using Robotron2084.Events.Models;
 using Robotron2084.Session;
 
 namespace Robotron2084.Playfield;
@@ -119,13 +120,14 @@ internal sealed class CollisionResponder
         _playField.PlaySoundFrom(SoundTables.PostKill, hulkHitElectrodeResult.Electrode.GetBounds());
     }
 
-    /// <summary>The family member dies at once and leaves a skull.</summary>
+    /// <summary>The family member dies at once and leaves a skull, and the field announces that a hulk killed them.</summary>
     /// <param name="hulkKilledFamilyMemberResult">The kill.</param>
     private void RespondToHulkKillingFamilyMember(HulkKilledFamilyMemberResult hulkKilledFamilyMemberResult)
     {
         hulkKilledFamilyMemberResult.FamilyMember.Kill();
         _playField.PlayfieldEffects.LeaveSkull(hulkKilledFamilyMemberResult.FamilyMember.Position);
         _playField.PlaySoundFrom(SoundTables.KillAHuman, hulkKilledFamilyMemberResult.FamilyMember.GetBounds());
+        _playField.GameEvents.Raise(new GameEvent(GameEventKind.HulkKilledFamilyMember, hulkKilledFamilyMemberResult.FamilyMember.Position));
     }
 
     /// <summary>
