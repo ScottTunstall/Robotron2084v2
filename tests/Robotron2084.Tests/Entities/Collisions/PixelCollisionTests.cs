@@ -99,6 +99,11 @@ public sealed class PixelCollisionTests
             return hasShape ? new SpriteShape(DotSpriteMask, new Rectangle(0, 0, 1, 1)) : null;
         }
 
+        public SpriteShape? GetCollisionMaskShape(IEntity entity)
+        {
+            return GetShape(entity);
+        }
+
         public bool Overlaps(SpriteShape a, SpriteShape b)
         {
             return touching;
