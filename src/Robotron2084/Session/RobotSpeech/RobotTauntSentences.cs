@@ -38,11 +38,11 @@ public static class RobotTauntSentences
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
 
     /// <summary>
-    ///     Family members on the field with a hulk or a brain, in any game: an order then IT, THE INTRUDERS, THE FAMILY or
-    ///     THE HUMANS; or THE HUMANS or THE FAMILY MUST NOT ESCAPE.
+    ///     Family members on the field with a hulk or a brain, in any game: an order then IT, THE INTRUDERS or
+    ///     THE HUMANS; or THE HUMANS MUST NOT ESCAPE.
     /// </summary>
     public static IReadOnlyList<IReadOnlyList<BerzerkWord>> FamilyWithHulksOrBrainsSentences { get; } =
-        CreateSentences([[It], [The, Intruders], [The, Family], [The, Humans]], [Humans, Family]);
+        CreateSentences([[It], [The, Intruders], [The, Humans]], [Humans]);
 
     /// <summary>
     ///     One player on the field, in a one-player game or a two-player game where the players take turns, who is not a
