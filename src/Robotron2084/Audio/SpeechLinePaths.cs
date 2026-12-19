@@ -19,7 +19,6 @@ public static class SpeechLinePaths
         "Speech/Berzerk/destroy",
         "Speech/Berzerk/detected",
         "Speech/Berzerk/escape",
-        "Speech/Berzerk/family",
         "Speech/Berzerk/fight",
         "Speech/Berzerk/get",
         "Speech/Berzerk/got",

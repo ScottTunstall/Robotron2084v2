@@ -8,9 +8,9 @@ namespace Robotron2084.Audio.Models;
 ///             disassembly's speech table). Its sample is the file of the same name in <c>Content/Speech/Berzerk/</c>.
 ///         </item>
 ///         <item>
-///             <see cref="Humanoids" />, <see cref="Humans" />, <see cref="Family" />, <see cref="Intruders" />,
-///             <see cref="Chickens" />, <see cref="Human" /> and <see cref="Pause" /> are not on the chip. They are port
-///             additions: six samples of their own, and a short silence between two words (<see cref="BerzerkVoice.PauseTicks" />).
+///             <see cref="Humanoids" />, <see cref="Humans" />, <see cref="Intruders" />, <see cref="Chickens" />,
+///             <see cref="Human" /> and <see cref="Pause" /> are not on the chip. They are port
+///             additions: five samples of their own, and a short silence between two words (<see cref="BerzerkVoice.PauseTicks" />).
 ///         </item>
 ///         <item>"THERE" is also the robot's "THEIR": the chip has one word for both.</item>
 ///     </list>
@@ -109,9 +109,6 @@ public enum BerzerkWord
 
     /// <summary>"HUMANS". Not on the chip: a port addition, made from the chip's own "HUMAN" and "S".</summary>
     Humans = 0x21,
-
-    /// <summary>"FAMILY". Not on the chip: a port addition, made in the same way as the chip's words. The game never says it.</summary>
-    Family = 0x22,
 
     /// <summary>
     ///     "INTRUDERS". Not on the chip: a port addition, the chip's "INTRUDER" followed by the chip's own "S", held a little
