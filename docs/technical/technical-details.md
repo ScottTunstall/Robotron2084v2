@@ -8,7 +8,7 @@ This page is for readers who want to know how the port is built and how it was v
 
 ## Two game styles
 
-The game has two styles, chosen on the [main menu](../main-menu.md) and saved as soon as the choice changes (`GameStyle`, `src/Robotron2084/Level/Models/GameStyle.cs`).
+The game has two styles, chosen on the [main menu](../main-menu.md) and saved as soon as the choice changes (`GameStyle`, `src/Robotron2084/Session/Models/GameStyle.cs`).
 
 | | CLASSIC (the default) | EXTENDED |
 |---|---|---|
@@ -58,7 +58,7 @@ Not in the arcade game. The first group is in neither style's arcade logic; the 
 
 - **Speech.** The arcade has no speech chip, so a voice separate from the sound board plays the lines in `Content/Speech/` (Berzerk and Gorf, built by the content pipeline). A line is never cut off by a sound effect or by the next line; sound effects still cut each other off, as on the arcade's one-voice board. Speech and effects have their own volume settings.
 - **Two new robots.** The author's own Berzerk robot and Gorf (`Entities/BerzerkRobot.cs`, `Entities/Gorf.cs`; notes §138). Gorf hops across the screen dropping grunts and does not shoot.
-- **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (port only: both players on one field, each with their own lasers and score, through `PlayerState` in `Level/PlayerState.cs`; the robots that chase or shoot at a player pick the nearer living one; from wave 2, each robot kind but the hulk, the brain and the electrode is doubled, and the extra robots are held back and come in through doors in the walls whenever the enemies left drop to between 5 and 10, never through a wall a living player is near, notes §157; with PLAYER PROG CHANCE above NEVER, a brain that touches a player may turn them into a prog that hunts the other player, notes §158). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
+- **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (port only: both players on one field, each with their own lasers and score, through `PlayerState` in `Playfield/PlayerState.cs`; the robots that chase or shoot at a player pick the nearer living one; from wave 2, each robot kind but the hulk, the brain and the electrode is doubled, and the extra robots are held back and come in through doors in the walls whenever the enemies left drop to between 5 and 10, never through a wall a living player is near, notes §157; with PLAYER PROG CHANCE above NEVER, a brain that touches a player may turn them into a prog that hunts the other player, notes §158). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
 - **Menus and test pages.** The [main menu](../main-menu.md), the settings pages, and the [developer tools](../developer-tools.md): sprite test, sound test and the Gorf and Berzerk speech tests.
 - **EXTENDED only:** the Berzerk robot's wave taunts, intruder alert and player-killed lines, and the main menu's idle line.
 
@@ -81,7 +81,7 @@ The method that works: read the routine, distrust the port, find a second witnes
 
 | Path | What it is |
 |---|---|
-| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Entities/`, `Graphics/`, `Hud/`, `Input/`, `Level/`, `Persistence/`, `States/` (in feature folders: `Attract/`, `Gameplay/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`) and `Tuning/` |
+| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Core/`, `Entities/` (with `Collisions/`: what touches what), `Events/`, `Graphics/`, `Hud/`, `Input/`, `Palette/`, `Persistence/`, `Platform/` (asks Windows about the desktop), `Playfield/` (where a wave is played), `Session/` (the game in progress: players, lives, score), `States/` (in feature folders: `Attract/`, `Gameplay/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`), `Tuning/` and `Waves/` (what each wave contains) |
 | `tests/Robotron2084.Tests/` | Around 900 tests: ROM contracts (timings, counts, layouts), not smoke checks |
 | `docs/arcade-fidelity-notes.md` | The master decode log (ROM versus port, with retractions) |
 | `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, an early statement of the project's state (`status.md` dates from September 2026) and the per-checkpoint ledger |

@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2010" height="1480" viewBox="0 0 2010 1480">
+<title>Robotron 2084 - component diagram v2 (2026-12-19)</title>
+<desc>Component diagram of src/Robotron2084, version 2, drawn 2026-12-19 from main at 373e939a.</desc>
+<defs>
+  <marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#444" stroke-width="1.2"/></marker>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#444" stroke-width="1.4"/></marker>
+  <marker id="diamondFilled" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,5 L9,1 L17,5 L9,9 Z" fill="#444" stroke="#444" stroke-width="1"/></marker>
+  <marker id="diamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,5 L9,1 L17,5 L9,9 Z" fill="#fff" stroke="#444" stroke-width="1"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="30" y="95" width="1545" height="1340" rx="10" fill="none" stroke="#333" stroke-width="2"/>
+<text x="48" y="120" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#333">«executable»  Robotron2084.exe   (src/Robotron2084, .NET 10, MonoGame DesktopGL, Windows)</text>
+<text x="1625" y="120" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#555">Outside the executable</text>
+<rect x="1640" y="18" width="340" height="58" rx="4" fill="#fafafa" stroke="#999"/>
+<g class="component"><rect x="560" y="135" width="480" height="130" rx="6" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="560" y="135" width="480" height="40" rx="6" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="560" y="165" width="480" height="10" fill="#dbe8fb"/>
+<line x1="560" y1="175" x2="1040" y2="175" stroke="#3c6db0" stroke-width="1.2"/>
+<text x="572" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«namespace»</text>
+<text x="572" y="167" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084  (the root namespace)</text>
+<text x="572" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Program.cs (top-level code, no namespace) runs the game and shows</text>
+<text x="572" y="207" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">a message box on a crash. RobotronGame : Game loads content,</text>
+<text x="572" y="223" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">settings, audio and input; runs Update/Draw 60 times a second;</text>
+<text x="572" y="239" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">draws a 640×400 canvas scaled to the window; handles global</text>
+<text x="572" y="255" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">keys (start, full screen, dev)</text>
+</g>
+<g class="component"><rect x="60" y="315" width="1480" height="150" rx="6" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="60" y="315" width="1480" height="40" rx="6" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="60" y="345" width="1480" height="10" fill="#dbe8fb"/>
+<line x1="60" y1="355" x2="1540" y2="355" stroke="#3c6db0" stroke-width="1.2"/>
+<text x="72" y="330" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«namespace»</text>
+<text x="72" y="347" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.States</text>
+<text x="72" y="371" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameStateManager holds one IGameState (a screen) and forwards Update and Draw to it. Each screen makes the next one and calls TransitionTo.</text>
+<text x="72" y="387" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">States.Attract:  TitleScreen, Storyline, Attract (a demo game), HighScoreTable          States.Menus:  MainMenu, Settings, DefineInputs</text>
+<text x="72" y="403" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">States.Gameplay:  Playing (one wave at a time), WaveClear          States.ScoreEntry:  GameOver, InitialsEntry, EntriesMaximum</text>
+<text x="72" y="419" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">States.DeveloperTools:  DeveloperTools, SoundTest, SpeechTest          States.SpriteTest:  SpriteTest</text>
+</g>
+<g class="component"><rect x="60" y="520" width="270" height="180" rx="6" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="60" y="520" width="270" height="40" rx="6" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="60" y="550" width="270" height="10" fill="#dbe8fb"/>
+<line x1="60" y1="560" x2="330" y2="560" stroke="#3c6db0" stroke-width="1.2"/>
+<text x="72" y="535" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«namespace»</text>
+<text x="72" y="552" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.AttractMode</text>
+<text x="72" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">The storyline and title pages</text>
+<text x="72" y="592" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">AttractPageMachine runs page</text>
+<text x="72" y="608" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">scripts; AttractObjectMachine</text>
+<text x="72" y="624" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">and AttractMovie animate the</text>
+<text x="72" y="640" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">characters</text>
+</g>
+<g class="component"><rect x="60" y="750" width="270" height="150" rx="6" fill="#fafafa" stroke="#666666" stroke-width="1.5"/>
+<rect x="60" y="750" width="270" height="40" rx="6" fill="#eeeeee" stroke="#666666" stroke-width="1.5"/>
+<rect x="60" y="780" width="270" height="10" fill="#eeeeee"/>
+<line x1="60" y1="790" x2="330" y2="790" stroke="#666666" stroke-width="1.2"/>
+<text x="72" y="765" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#666666">«namespace»</text>
+<text x="72" y="782" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Core</text>
+<text x="72" y="806" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Used by every namespace</text>
+<text x="72" y="822" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ArcadeClock, ArcadeRandom,</text>
+<text x="72" y="838" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">IntVector2, Direction8, ScreenSize,</text>
+<text x="72" y="854" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ArcadeFrameTimer</text>
+</g>
+<g class="component"><rect x="60" y="930" width="270" height="160" rx="6" fill="#fafafa" stroke="#666666" stroke-width="1.5"/>
+<rect x="60" y="930" width="270" height="40" rx="6" fill="#eeeeee" stroke="#666666" stroke-width="1.5"/>
+<rect x="60" y="960" width="270" height="10" fill="#eeeeee"/>
+<line x1="60" y1="970" x2="330" y2="970" stroke="#666666" stroke-width="1.2"/>
+<text x="72" y="945" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#666666">«namespace»</text>
+<text x="72" y="962" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Tuning</text>
+<text x="72" y="986" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Used by every namespace</text>
+<text x="72" y="1002" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">The ROM&#x27;s numbers, one class</text>
+<text x="72" y="1018" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">per kind: speeds, delays,</text>
+<text x="72" y="1034" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">collision sizes, wave palettes,</text>
+<text x="72" y="1050" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">HUD layout</text>
+</g>
+<g class="component"><rect x="380" y="520" width="560" height="380" rx="6" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="380" y="520" width="560" height="40" rx="6" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="380" y="550" width="560" height="10" fill="#d6efdb"/>
+<line x1="380" y1="560" x2="940" y2="560" stroke="#2f7d40" stroke-width="1.2"/>
+<text x="392" y="535" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«namespace»</text>
+<text x="392" y="552" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Playfield</text>
+<text x="392" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Where a wave is played. PlayField is the orchestrator: entities ask it, it decides.</text>
+</g>
+<g class="component"><rect x="395" y="590" width="260" height="150" rx="6" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.5" stroke-dasharray="7 4"/>
+<rect x="395" y="590" width="260" height="40" rx="6" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.5" stroke-dasharray="7 4"/>
+<rect x="395" y="620" width="260" height="10" fill="#d6efdb"/>
+<line x1="395" y1="630" x2="655" y2="630" stroke="#2f7d40" stroke-width="1.2"/>
+<text x="407" y="605" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«group»</text>
+<text x="407" y="622" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">PlayField and its helpers</text>
+<text x="407" y="646" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayField: runs the wave</text>
+<text x="407" y="662" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayfieldEntities: the 19 lists</text>
+<text x="407" y="678" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayerState, GruntSpeedProgression</text>
+<text x="407" y="694" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">EnemyKinds: one row per kind</text>
+<text x="407" y="710" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">CollisionResponder: what to do</text>
+<text x="407" y="726" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">about a CollisionResult</text>
+</g>
+<g class="component"><rect x="665" y="590" width="260" height="150" rx="6" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.5"/>
+<rect x="665" y="590" width="260" height="40" rx="6" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.5"/>
+<rect x="665" y="620" width="260" height="10" fill="#e4f2c9"/>
+<line x1="665" y1="630" x2="925" y2="630" stroke="#5f8a1c" stroke-width="1.2"/>
+<text x="677" y="605" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«namespace»</text>
+<text x="677" y="622" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Playfield.Spawning</text>
+<text x="677" y="646" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">IWaveSpawner per kind (wave start)</text>
+<text x="677" y="662" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">MidWaveSpawner (enforcers, progs, …)</text>
+<text x="677" y="678" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">IDoorwaySpawnStrategy: Reserve-</text>
+<text x="677" y="694" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">DoorwaySpawnStrategy, DoorwayBatch</text>
+</g>
+<g class="component"><rect x="395" y="752" width="260" height="138" rx="6" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="395" y="752" width="260" height="40" rx="6" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="395" y="782" width="260" height="10" fill="#d6efdb"/>
+<line x1="395" y1="792" x2="655" y2="792" stroke="#2f7d40" stroke-width="1.2"/>
+<text x="407" y="767" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«namespace»</text>
+<text x="407" y="784" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Playfield.WaveStart</text>
+<text x="407" y="808" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WaveStartSequence: when it goes live</text>
+<text x="407" y="824" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WaveMaterialisation, RobotTransporter:</text>
+<text x="407" y="840" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">robots form or beam in</text>
+<text x="407" y="856" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayerAppear</text>
+</g>
+<g class="component"><rect x="665" y="752" width="260" height="138" rx="6" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="665" y="752" width="260" height="40" rx="6" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.5"/>
+<rect x="665" y="782" width="260" height="10" fill="#d6efdb"/>
+<line x1="665" y1="792" x2="925" y2="792" stroke="#2f7d40" stroke-width="1.2"/>
+<text x="677" y="767" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«namespace»</text>
+<text x="677" y="784" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13.1" font-weight="700" fill="#1d1d1d">Playfield.Walls, .LastLifeLost</text>
+<text x="677" y="808" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayfieldWall, LaserWallFlares</text>
+<text x="677" y="824" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WallDoors, DoorwayReleaseSchedule</text>
+<text x="677" y="840" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">LastLifeLostSequence: the end of an</text>
+<text x="677" y="856" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">EXTENDED game</text>
+</g>
+<g class="component"><rect x="965" y="520" width="255" height="170" rx="6" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.5"/>
+<rect x="965" y="520" width="255" height="40" rx="6" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.5"/>
+<rect x="965" y="550" width="255" height="10" fill="#e4f2c9"/>
+<line x1="965" y1="560" x2="1220" y2="560" stroke="#5f8a1c" stroke-width="1.2"/>
+<text x="977" y="535" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«namespace»</text>
+<text x="977" y="552" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Waves</text>
+<text x="977" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">What each wave contains</text>
+<text x="977" y="592" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WaveParamsGenerator → WaveParams</text>
+<text x="977" y="608" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WaveTables: one table for each</text>
+<text x="977" y="624" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">game style and mode</text>
+<text x="977" y="640" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">DifficultyTuning, BozoMode</text>
+</g>
+<g class="component"><rect x="965" y="710" width="255" height="190" rx="6" fill="#f8f7ff" stroke="#5b4ba0" stroke-width="1.5"/>
+<rect x="965" y="710" width="255" height="40" rx="6" fill="#e3e0f8" stroke="#5b4ba0" stroke-width="1.5"/>
+<rect x="965" y="740" width="255" height="10" fill="#e3e0f8"/>
+<line x1="965" y1="750" x2="1220" y2="750" stroke="#5b4ba0" stroke-width="1.2"/>
+<text x="977" y="725" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b4ba0">«namespace»</text>
+<text x="977" y="742" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Session</text>
+<text x="977" y="766" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">The game in progress</text>
+<text x="977" y="782" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameSession, PlayerSlot, LivesCounter</text>
+<text x="977" y="798" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ScoreBoard, ScoreValues</text>
+<text x="977" y="814" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameMode, GameStyle</text>
+<text x="977" y="830" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">RobotSpeech: RobotTaunts,</text>
+<text x="977" y="846" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayerKilledSpeech (listener)</text>
+</g>
+<g class="component"><rect x="1270" y="520" width="270" height="180" rx="6" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="1270" y="520" width="270" height="40" rx="6" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="1270" y="550" width="270" height="10" fill="#dbe8fb"/>
+<line x1="1270" y1="560" x2="1540" y2="560" stroke="#3c6db0" stroke-width="1.2"/>
+<text x="1282" y="535" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«namespace»</text>
+<text x="1282" y="552" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Hud</text>
+<text x="1282" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ArcadeHud: scores, spare lives</text>
+<text x="1282" y="592" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ScoreFormatter: how a score is</text>
+<text x="1282" y="608" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">shown</text>
+</g>
+<g class="component"><rect x="1270" y="750" width="270" height="150" rx="6" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="1270" y="750" width="270" height="40" rx="6" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.5"/>
+<rect x="1270" y="780" width="270" height="10" fill="#dbe8fb"/>
+<line x1="1270" y1="790" x2="1540" y2="790" stroke="#3c6db0" stroke-width="1.2"/>
+<text x="1282" y="765" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«namespace»</text>
+<text x="1282" y="782" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Platform</text>
+<text x="1282" y="806" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">DisplayInfo: asks Windows for the</text>
+<text x="1282" y="822" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">size of the desktop</text>
+</g>
+<g class="component"><rect x="380" y="950" width="420" height="140" rx="6" fill="#fffaf1" stroke="#b06a10" stroke-width="1.5"/>
+<rect x="380" y="950" width="420" height="40" rx="6" fill="#fde6c4" stroke="#b06a10" stroke-width="1.5"/>
+<rect x="380" y="980" width="420" height="10" fill="#fde6c4"/>
+<line x1="380" y1="990" x2="800" y2="990" stroke="#b06a10" stroke-width="1.2"/>
+<text x="392" y="965" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«namespace»</text>
+<text x="392" y="982" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Entities</text>
+<text x="392" y="1006" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Player, PlayerLaser, the robots (Grunt, Hulk, Brain, …),</text>
+<text x="392" y="1022" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">shots, FamilyMember, effects. Each is an IEntity:</text>
+<text x="392" y="1038" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Update(gameTime, PlayField) and Draw(spriteBatch).</text>
+<text x="392" y="1054" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Collections: one EntityList&lt;T&gt; per kind</text>
+<text x="392" y="1070" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Collisions: IContactTest, CollisionResult records</text>
+</g>
+<g class="component"><rect x="840" y="950" width="380" height="140" rx="6" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.5"/>
+<rect x="840" y="950" width="380" height="40" rx="6" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.5"/>
+<rect x="840" y="980" width="380" height="10" fill="#f3dcf5"/>
+<line x1="840" y1="990" x2="1220" y2="990" stroke="#8e44ad" stroke-width="1.2"/>
+<text x="852" y="965" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8e44ad">«namespace»</text>
+<text x="852" y="982" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Events</text>
+<text x="852" y="1006" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameEventHub : IGameEvents (one per game)</text>
+<text x="852" y="1022" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameEvent: PlayerKilled, EnemyKilled,</text>
+<text x="852" y="1038" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">FamilyMemberRescued, WaveStarted, …</text>
+<text x="852" y="1054" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">NullGameEvents for the attract demo</text>
+</g>
+<g class="component"><rect x="60" y="1170" width="240" height="190" rx="6" fill="#f2fbfc" stroke="#1c7f89" stroke-width="1.5"/>
+<rect x="60" y="1170" width="240" height="40" rx="6" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.5"/>
+<rect x="60" y="1200" width="240" height="10" fill="#d4f0f2"/>
+<line x1="60" y1="1210" x2="300" y2="1210" stroke="#1c7f89" stroke-width="1.2"/>
+<text x="72" y="1185" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1c7f89">«namespace»</text>
+<text x="72" y="1202" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Input</text>
+<text x="72" y="1226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">IPlayerInputSource.Poll()</text>
+<text x="72" y="1242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">BoundPlayerInputSource: keys</text>
+<text x="72" y="1258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">and pads via ControlSettings</text>
+<text x="72" y="1274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PlayerControls, ControlCapture</text>
+<text x="72" y="1290" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">DeveloperKeys</text>
+</g>
+<g class="component"><rect x="330" y="1170" width="370" height="190" rx="6" fill="#fff7f4" stroke="#c0502b" stroke-width="1.5"/>
+<rect x="330" y="1170" width="370" height="40" rx="6" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.5"/>
+<rect x="330" y="1200" width="370" height="10" fill="#ffe0d6"/>
+<line x1="330" y1="1210" x2="700" y2="1210" stroke="#c0502b" stroke-width="1.2"/>
+<text x="342" y="1185" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«namespace»</text>
+<text x="342" y="1202" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Audio</text>
+<text x="342" y="1226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Sound (static) → SoundEngine → IAudioSink</text>
+<text x="342" y="1242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">SoundBoardAudioSink runs the board in</text>
+<text x="342" y="1258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Audio.Synthesis, a native copy of the arcade</text>
+<text x="342" y="1274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">sound board, and streams PCM at 44.1 kHz</text>
+<text x="342" y="1290" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Speech (static) → SpeechChannel → ISpeechVoice</text>
+<text x="342" y="1306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">SoundEffectSpeechVoice: Berzerk and Gorf lines</text>
+</g>
+<g class="component"><rect x="730" y="1170" width="260" height="190" rx="6" fill="#fff5f8" stroke="#b03060" stroke-width="1.5"/>
+<rect x="730" y="1170" width="260" height="40" rx="6" fill="#fbdbe4" stroke="#b03060" stroke-width="1.5"/>
+<rect x="730" y="1200" width="260" height="10" fill="#fbdbe4"/>
+<line x1="730" y1="1210" x2="990" y2="1210" stroke="#b03060" stroke-width="1.2"/>
+<text x="742" y="1185" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b03060">«namespace»</text>
+<text x="742" y="1202" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Graphics</text>
+<text x="742" y="1226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">TextureSet: every sprite frame</text>
+<text x="742" y="1242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">via ITextureSource</text>
+<text x="742" y="1258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">BlitterDraw: sprites and glyphs</text>
+<text x="742" y="1274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ArcadeText, TunnelEffect, logos</text>
+<text x="742" y="1290" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">SpriteCollision: pixel masks</text>
+<text x="742" y="1306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">used by Entities.Collisions</text>
+</g>
+<g class="component"><rect x="1020" y="1170" width="230" height="190" rx="6" fill="#fff5f8" stroke="#b03060" stroke-width="1.5"/>
+<rect x="1020" y="1170" width="230" height="40" rx="6" fill="#fbdbe4" stroke="#b03060" stroke-width="1.5"/>
+<rect x="1020" y="1200" width="230" height="10" fill="#fbdbe4"/>
+<line x1="1020" y1="1210" x2="1250" y2="1210" stroke="#b03060" stroke-width="1.2"/>
+<text x="1032" y="1185" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b03060">«namespace»</text>
+<text x="1032" y="1202" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Palette</text>
+<text x="1032" y="1226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GamePalette</text>
+<text x="1032" y="1242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">PaletteAnimator</text>
+<text x="1032" y="1258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">WallColourCycle</text>
+<text x="1032" y="1274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">palettes for the high score</text>
+<text x="1032" y="1290" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">and presentation pages</text>
+</g>
+<g class="component"><rect x="1280" y="1170" width="260" height="190" rx="6" fill="#f7f9fa" stroke="#4f6470" stroke-width="1.5"/>
+<rect x="1280" y="1170" width="260" height="40" rx="6" fill="#e6eaed" stroke="#4f6470" stroke-width="1.5"/>
+<rect x="1280" y="1200" width="260" height="10" fill="#e6eaed"/>
+<line x1="1280" y1="1210" x2="1540" y2="1210" stroke="#4f6470" stroke-width="1.2"/>
+<text x="1292" y="1185" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4f6470">«namespace»</text>
+<text x="1292" y="1202" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Robotron2084.Persistence</text>
+<text x="1292" y="1226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">GameSettingsStore</text>
+<text x="1292" y="1242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ControlSettingsStore</text>
+<text x="1292" y="1258" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">HighScoreStore</text>
+<text x="1292" y="1274" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">AtomicFile, AppDataPaths</text>
+<text x="1292" y="1290" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">CrashLog</text>
+</g>
+<g class="component"><rect x="1625" y="135" width="350" height="75" rx="6" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="135" width="350" height="40" rx="6" fill="#f0f0f0" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="165" width="350" height="10" fill="#f0f0f0"/>
+<line x1="1625" y1="175" x2="1975" y2="175" stroke="#777777" stroke-width="1.2"/>
+<text x="1637" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#777777">«system»</text>
+<text x="1637" y="167" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">user32.dll</text>
+<text x="1637" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">MessageBoxW: the one native dialog</text>
+</g>
+<g class="component"><rect x="1625" y="315" width="350" height="165" rx="6" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="315" width="350" height="40" rx="6" fill="#f0f0f0" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="345" width="350" height="10" fill="#f0f0f0"/>
+<line x1="1625" y1="355" x2="1975" y2="355" stroke="#777777" stroke-width="1.2"/>
+<text x="1637" y="330" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#777777">«tools»</text>
+<text x="1637" y="347" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Offline tools (not shipped)</text>
+<text x="1637" y="371" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">tools/SpriteExtractor: sprite PNGs from ROM</text>
+<text x="1637" y="387" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">tools/RobotronSoundPlayer: 6800 emulator</text>
+<text x="1637" y="403" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">   and the sound-fidelity tests</text>
+<text x="1637" y="419" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">tools/*.py: render and font checks</text>
+<text x="1637" y="435" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">They make the sprite PNGs in Content/;</text>
+<text x="1637" y="451" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">the game itself reads no ROM</text>
+</g>
+<g class="component"><rect x="1625" y="930" width="350" height="190" rx="6" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="930" width="350" height="40" rx="6" fill="#f0f0f0" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="960" width="350" height="10" fill="#f0f0f0"/>
+<line x1="1625" y1="970" x2="1975" y2="970" stroke="#777777" stroke-width="1.2"/>
+<text x="1637" y="945" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#777777">«framework»</text>
+<text x="1637" y="962" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">MonoGame DesktopGL 3.8</text>
+<text x="1637" y="986" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Game loop, GraphicsDevice, SpriteBatch,</text>
+<text x="1637" y="1002" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">RenderTarget2D, Effect</text>
+<text x="1637" y="1018" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">Keyboard, GamePad</text>
+<text x="1637" y="1034" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">SoundEffect, DynamicSoundEffectInstance</text>
+<text x="1637" y="1050" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">ContentManager reads Content/*.xnb:</text>
+<text x="1637" y="1066" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">sprites, font, colour-cycle effect, speech</text>
+</g>
+<g class="component"><rect x="1625" y="1230" width="350" height="130" rx="6" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="1230" width="350" height="40" rx="6" fill="#f0f0f0" stroke="#777777" stroke-width="1.5"/>
+<rect x="1625" y="1260" width="350" height="10" fill="#f0f0f0"/>
+<line x1="1625" y1="1270" x2="1975" y2="1270" stroke="#777777" stroke-width="1.2"/>
+<text x="1637" y="1245" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#777777">«file system»</text>
+<text x="1637" y="1262" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">%LOCALAPPDATA% files</text>
+<text x="1637" y="1286" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">game settings</text>
+<text x="1637" y="1302" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">control bindings</text>
+<text x="1637" y="1318" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">high score table</text>
+<text x="1637" y="1334" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2a2a2a" xml:space="preserve">crash log</text>
+</g>
+<rect x="1625" y="540" width="350" height="305" rx="4" fill="#fff" stroke="#bbb"/>
+<g class="component"><rect x="1640" y="605" width="120" height="44" rx="6" fill="#fafafa" stroke="#666666" stroke-width="1.5"/>
+<rect x="1640" y="605" width="120" height="40" rx="6" fill="#eeeeee" stroke="#666666" stroke-width="1.5"/>
+<rect x="1640" y="635" width="120" height="10" fill="#eeeeee"/>
+<line x1="1640" y1="645" x2="1760" y2="645" stroke="#666666" stroke-width="1.2"/>
+<text x="1652" y="620" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#666666">«namespace»</text>
+<text x="1652" y="637" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Name</text>
+</g>
+<g class="component"><rect x="1640" y="670" width="120" height="44" rx="6" fill="#fafafa" stroke="#666666" stroke-width="1.5" stroke-dasharray="7 4"/>
+<rect x="1640" y="670" width="120" height="40" rx="6" fill="#eeeeee" stroke="#666666" stroke-width="1.5" stroke-dasharray="7 4"/>
+<rect x="1640" y="700" width="120" height="10" fill="#eeeeee"/>
+<line x1="1640" y1="710" x2="1760" y2="710" stroke="#666666" stroke-width="1.2"/>
+<text x="1652" y="685" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#666666">«group»</text>
+<text x="1652" y="702" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Name</text>
+</g>
+<g class="component"><rect x="1640" y="735" width="120" height="44" rx="6" fill="#ffffff" stroke="#777777" stroke-width="1.5"/>
+<rect x="1640" y="735" width="120" height="40" rx="6" fill="#f0f0f0" stroke="#777777" stroke-width="1.5"/>
+<rect x="1640" y="765" width="120" height="10" fill="#f0f0f0"/>
+<line x1="1640" y1="775" x2="1760" y2="775" stroke="#777777" stroke-width="1.2"/>
+<text x="1652" y="750" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#777777">«framework»</text>
+<text x="1652" y="767" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700" fill="#1d1d1d">Name</text>
+</g>
+<path d="M1640.0,585.0 L1700.0,585.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1540.0,1300.0 L1625.0,1300.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M860.0,1360.0 L860.0,1410.0" fill="none" stroke="#777" stroke-width="1.3"/>
+<path d="M515.0,1360.0 L515.0,1410.0" fill="none" stroke="#777" stroke-width="1.3"/>
+<path d="M180.0,1360.0 L180.0,1410.0 L1595.0,1410.0 L1595.0,1090.0 L1625.0,1090.0" fill="none" stroke="#777" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1270.0,625.0 L1250.0,625.0 L1250.0,1095.0 L1210.0,1095.0 L1210.0,1170.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M990.0,1265.0 L1020.0,1265.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M760.0,1090.0 L760.0,1108.0 L930.0,1108.0 L930.0,1170.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M620.0,1090.0 L620.0,1170.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M420.0,1090.0 L420.0,1108.0 L270.0,1108.0 L270.0,1170.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1030.0,950.0 L1030.0,900.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M800.0,1020.0 L840.0,1020.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M700.0,950.0 L700.0,900.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M560.0,900.0 L560.0,950.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M940.0,805.0 L965.0,805.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M940.0,605.0 L965.0,605.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1090.0,465.0 L1090.0,520.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1540.0,430.0 L1560.0,430.0 L1560.0,1265.0 L1540.0,1265.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1405.0,465.0 L1405.0,520.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M700.0,465.0 L700.0,520.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M195.0,465.0 L195.0,520.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1410.0,1140.0 L1410.0,1170.0" fill="none" stroke="#3c6db0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1135.0,1140.0 L1135.0,1170.0" fill="none" stroke="#3c6db0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M860.0,1140.0 L860.0,1170.0" fill="none" stroke="#3c6db0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M515.0,1140.0 L515.0,1170.0" fill="none" stroke="#3c6db0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M180.0,1140.0 L180.0,1170.0" fill="none" stroke="#3c6db0" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M560.0,200.0 L45.0,200.0 L45.0,1140.0 L1410.0,1140.0" fill="none" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M1040.0,240.0 L1595.0,240.0 L1595.0,960.0 L1625.0,960.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1040.0,172.0 L1625.0,172.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M800.0,265.0 L800.0,315.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="30" y="44" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1d1d">Robotron 2084 — component diagram</text>
+<text x="30" y="68" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#555">The game ships as one executable. Each box inside it is a C# namespace (and its folder): what it does, and what passes between them. Arrows point from the namespace that uses to the one that is used.</text>
+<text x="1655" y="40" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1d1d1d">Version 2</text>
+<text x="1655" y="60" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#555">Drawn 2026-12-19  ·  main @ 373e939a</text>
+<text x="808.0" y="295.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">GameStateManager.Update / Draw</text>
+<text x="1332.5" y="166.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">error box</text>
+<text x="1300.0" y="234.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">extends Game</text>
+<text x="52" y="1133" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#3c6db0">Started by RobotronGame</text>
+<text x="203.0" y="497.5" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">title and storyline pages</text>
+<text x="708.0" y="497.5" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Playing and Attract make a PlayField per wave</text>
+<text x="1413.0" y="497.5" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">draws scores</text>
+<text x="1555.0" y="1100.0" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">settings, high scores</text>
+<text x="1098.0" y="497.5" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">asks for the next wave</text>
+<text x="552.0" y="930.0" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">owns lists, UpdateAll, Draw</text>
+<text x="708.0" y="930.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Update(…, PlayField): spawn requests</text>
+<text x="820" y="1012" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" font-style="italic" fill="#333">Raise</text>
+<text x="1038.0" y="930.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Handle(GameEvent)</text>
+<text x="335.0" y="1103.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Player polls</text>
+<text x="626" y="1130" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#333">Sound.Play, Speech.Say</text>
+<text x="845.0" y="1103.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">TextureSet, BlitterDraw</text>
+<text x="1258.0" y="1060.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">fonts, palette</text>
+<text x="900" y="1404" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#666">input, sound and drawing go through MonoGame</text>
+<text x="1582.5" y="1294.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">AtomicFile</text>
+<text x="1637" y="562" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#333">Key</text>
+<text x="1710" y="589" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">uses (calls, reads, makes)</text>
+<text x="1773" y="620" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">a C# namespace and its folder;</text>
+<text x="1773" y="635" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">its .Models and .Extensions</text>
+<text x="1773" y="650" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">sub-namespaces are included</text>
+<text x="1773" y="685" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">classes from one namespace,</text>
+<text x="1773" y="700" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">grouped by job here only;</text>
+<text x="1773" y="715" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">not a namespace</text>
+<text x="1773" y="750" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">outside the executable:</text>
+<text x="1773" y="765" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">a library, system DLL, files</text>
+<text x="1773" y="780" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">or tools</text>
+<text x="1637" y="812" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#666">Arrow labels say what one namespace asks</text>
+<text x="1637" y="827" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#666">of the other. Colours match the class diagram.</text>
+</svg>

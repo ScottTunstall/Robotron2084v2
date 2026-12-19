@@ -285,7 +285,7 @@ Group by purpose, and check what is given: a parameter object's constructor thro
 shares), `GorfPlayfieldParams` and `GorfDropParams` (where Gorf is, and what it drops), `TankShellAimParams`, `QuarkWaveParams`,
 `BrainWaveParams`. NAM-28 says how models are named.
 Records, record structs, enums and other plain data holders live in a `Models` folder inside the folder of the code that owns them
-(`Entities/Models`, `Level/Models`, `Level/Collisions/Models`, `Level/Spawning/Models`, `States/Models`, `Audio/Synthesis/Models` and
+(`Entities/Models`, `Waves/Models`, `Entities/Collisions/Models`, `Playfield/Spawning/Models`, `States/Models`, `Audio/Synthesis/Models` and
 so on, in every folder that has such types), with the namespace to match (`Robotron2084.Entities.Models`), so that a developer can see at a glance that they are
 simple types with no behaviour of their own beyond checking what they are given. A new record or enum goes straight into the `Models`
 folder of its area. Classes with behaviour (even when their name ends in `Model`), static tables and interfaces stay where they are.
@@ -1135,7 +1135,7 @@ passes after.
 
 **PROC-4. Atomic commits, one per folder.** A commit holds one logical change. When that change touches several
 folders, commit each folder on its own: one commit for `docs`, one for each folder under `src/Robotron2084`
-(`Entities`, `Level`, `Tuning` and so on), one for each test folder, one for each tool.
+(`Entities`, `Waves`, `Tuning` and so on), one for each test folder, one for each tool.
 - **The message describes that folder's part.** The subject says what changed there, in the imperative
   ("Name beat gaps intervals in Tuning"). The body says why, and names the main types or rules affected. Never
   reuse one generic message across the folders.

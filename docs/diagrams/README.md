@@ -16,14 +16,15 @@ A new version is a new file. Old versions are kept, so you can compare how the d
 | Version | Date | Drawn from | Files |
 |---|---|---|---|
 | 1 | 2026-12-13 | `main` at `7d2bee8` | [component diagram](component-diagram-2026-12-13-v1.svg), [class diagram](class-diagram-2026-12-13-v1.svg) |
+| 2 | 2026-12-19 | `main` at `373e939a` | [component diagram](component-diagram-2026-12-19-v2.svg), [class diagram](class-diagram-2026-12-19-v2.svg) |
 
 ## Making a new version
 
-The diagrams are drawn by the scripts in `tools/diagrams/`. To make version 2, edit the scripts to match the code, then run this from `tools/diagrams/`:
+The diagrams are drawn by the scripts in `tools/diagrams/`. To make version 3, edit the scripts to match the code, then run this from `tools/diagrams/`:
 
 ```
-python component_diagram.py 2 <yyyy-mm-dd> <commit> ../../docs/diagrams/component-diagram-<yyyy-mm-dd>-v2.svg
-python class_diagram.py 2 <yyyy-mm-dd> <commit> ../../docs/diagrams/class-diagram-<yyyy-mm-dd>-v2.svg
+python component_diagram.py 3 <yyyy-mm-dd> <commit> ../../docs/diagrams/component-diagram-<yyyy-mm-dd>-v3.svg
+python class_diagram.py 3 <yyyy-mm-dd> <commit> ../../docs/diagrams/class-diagram-<yyyy-mm-dd>-v3.svg
 ```
 
 Then add a row to the table above.
