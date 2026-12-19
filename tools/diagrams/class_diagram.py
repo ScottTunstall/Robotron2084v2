@@ -107,8 +107,11 @@ s.rel([(hub.r, ilis.y + 30), (ilis.x, ilis.y + 30)], "assoc", "0..*", lo=(0, -5)
 s.rel([hub.bottom(0.9), (hub.x + hub.w * 0.9, igev.y + 30), (igev.x, igev.y + 30)], "realize")
 s.rel([nullev.left(0.5), igev.right(0.5)], "realize")
 
-# =============== Column 2: Level ===============
-s.frame(830, 95, 790, 1625, "Robotron2084.Level", "level", "PlayField orchestrates one wave")
+# =============== Column 2: Playfield, Waves and Session ===============
+s.frame(830, 95, 790, 925, "Robotron2084.Playfield", "level", "PlayField orchestrates one wave")
+s.frame(830, 1030, 400, 410, "Robotron2084.Waves", "spawn", "what each wave contains")
+s.frame(1235, 1030, 385, 410, "Robotron2084.Playfield (more)", "level")
+s.frame(830, 1448, 790, 272, "Robotron2084.Session", "session", "the game in progress")
 
 pf = s.cls(850, 140, "PlayField", "level",
            "«IEntityUpdateAndDraw, IWallDoorEvents, IDoorwayEvents, IRobotFreeze»", fields=[
@@ -154,14 +157,14 @@ pstate = s.cls(850, 545, "PlayerState", "level", fields=[
     "+ LivesCounter: LivesCounter",
     "+ RescuesThisLife: int"], w=250)
 
-wss = s.cls(1130, 545, "WaveStartSequence", "level", methods=[
+wss = s.cls(1130, 545, "WaveStartSequence", "level", qual="Robotron2084.Playfield.WaveStart", methods=[
     "+ Update()", "+ IsLive(): bool", "+ HasJustGoneLive(): bool"], w=200)
-wmat = s.cls(1130, 670, "WaveMaterialisation", "level", methods=[
+wmat = s.cls(1130, 670, "WaveMaterialisation", "level", qual="Robotron2084.Playfield.WaveStart", methods=[
     "+ Queue(robot: IEntity)", "+ Advance(PlayfieldEntities, Rectangle)"], w=280)
 
-resp = s.cls(850, 705, "CollisionResponder", "level", qual="Robotron2084.Level.Collisions",
+resp = s.cls(850, 705, "CollisionResponder", "level",
              methods=["+ Respond(CollisionResult)"], w=250)
-cres = s.cls(850, 815, "CollisionResult", "level", "«abstract record»", qual="Robotron2084.Level.Collisions.Models",
+cres = s.cls(850, 815, "CollisionResult", "level", "«abstract record»", qual="Robotron2084.Entities.Collisions.Models",
              w=250, italic=True)
 cres_sub = s.note(850, 905, 250, [
     "12 result records, same namespace:",
@@ -170,13 +173,13 @@ cres_sub = s.note(850, 905, 250, [
     "HulkKilledFamilyMemberResult",
     "BrainCaughtFamilyMemberResult …"], size=11)
 
-ict = s.cls(1130, 790, "IContactTest", "level", "«interface»", qual="Robotron2084.Level.Collisions",
+ict = s.cls(1130, 790, "IContactTest", "level", "«interface»", qual="Robotron2084.Entities.Collisions",
             methods=["+ Touches(IEntity, IEntity): bool"], w=280, italic=True)
-pct = s.cls(1130, 900, "PixelContactTest", "level", qual="Robotron2084.Level.Collisions", w=140)
-bct = s.cls(1340, 900, "BoxContactTest", "level", qual="Robotron2084.Level.Collisions", w=130)
+pct = s.cls(1130, 900, "PixelContactTest", "level", qual="Robotron2084.Entities.Collisions", w=140)
+bct = s.cls(1340, 900, "BoxContactTest", "level", qual="Robotron2084.Entities.Collisions", w=130)
 
-walls = s.cls(1420, 545, "WallDoors", "level", methods=["+ Open(side)", "+ Close(side)", "+ Update()"], w=160)
-wdoor = s.cls(1420, 690, "WallDoor", "level", methods=["+ Open()", "+ Close()", "+ Tick()"], note="IWallDoorEvents → PlayField", w=160)
+walls = s.cls(1420, 545, "WallDoors", "level", qual="…Playfield.Walls", methods=["+ Open(side)", "+ Close(side)", "+ Update()"], w=160)
+wdoor = s.cls(1420, 690, "WallDoor", "level", qual="…Playfield.Walls", methods=["+ Open()", "+ Close()", "+ Tick()"], note="IWallDoorEvents → PlayField", w=160)
 
 s.rel([pf.right(0.08), (pfe.x, pf.y + pf.h * 0.08)], "compose", "owns 1", lo=(0, -5))
 s.rel([pfe.bottom(0.5), ieud.top(0.5)], "assoc", "calls back per entity", lo=(70, 5))
@@ -192,35 +195,35 @@ s.rel([cres_sub.top(0.5), cres.bottom(0.5)], "inherit")
 s.rel([pct.top(0.5), (pct.top(0.5)[0], ict.b)], "realize")
 s.rel([bct.top(0.25), (bct.top(0.25)[0], ict.b)], "realize")
 
-# waves and spawning (still in Robotron2084.Level, plus its child namespaces)
+# waves, and the parts of the playfield that put a wave on it
 gen = s.cls(850, 1075, "WaveParamsGenerator", "spawn", methods=[
     "+ Generate(wave, GameStyle, GameMode): WaveParams"], w=370)
-wtab = s.cls(850, 1160, "WaveTables", "spawn", "«static»", qual="Robotron2084.Level.Waves", methods=[
+wtab = s.cls(850, 1160, "WaveTables", "spawn", "«static»", methods=[
     "+ Get(GameStyle, GameMode): WaveTable"], w=270, note="Classic, Extended, two-player tables")
-wparams = s.cls(850, 1290, "WaveParams", "spawn", "«record»", qual="Robotron2084.Level.Models", fields=[
+wparams = s.cls(850, 1290, "WaveParams", "spawn", "«record»", qual="Robotron2084.Waves.Models", fields=[
     "+ WaveNumber, GruntCount, HulkCount, …",
     "+ GruntSpeedFloor, EnforcerFireDelay, …",
     "+ Openings, GruntReserveCount, …"], w=300)
 
 ekinds = s.cls(1240, 1075, "EnemyKinds", "spawn", "«static»", fields=["+ All: IReadOnlyList<EnemyKindRow>"], w=360,
                note="one registry row per enemy kind")
-ekrow = s.cls(1240, 1185, "EnemyKindRow", "spawn", "«record»", qual="Robotron2084.Level.Models", fields=[
+ekrow = s.cls(1240, 1185, "EnemyKindRow", "spawn", "«record»", qual="Robotron2084.Playfield.Models", fields=[
     "+ Kind: EnemyKind", "+ Score: int", "+ LaserHit: Action<PlayField, IEntity, …>",
     "+ Spawn: IWaveSpawner?"], w=360)
 
-iws = s.cls(1180, 1345, "IWaveSpawner", "spawn", "«interface»", qual="Robotron2084.Level.Spawning", methods=["+ Spawn(WaveSpawnParams)"],
-            w=200, italic=True)
-spawners = s.note(1400, 1340, 200, ["Also in Level.Spawning:", "Grunt-, Hulk-, Brain-,", "Electrode-, Spheroid-,",
+iws = s.cls(1245, 1345, "IWaveSpawner", "spawn", "«interface»", qual="…Playfield.Spawning", methods=["+ Spawn(WaveSpawnParams)"],
+            w=180, italic=True)
+spawners = s.note(1445, 1340, 165, ["Also in Spawning:", "Grunt-, Hulk-, Brain-,", "Electrode-, Spheroid-,",
                                     "Quark-, Tank-, Family-,", "BerzerkRobot-WaveSpawner"], size=10.5)
 
 s.rel([gen.bottom(0.3), (gen.bottom(0.3)[0], wtab.y)], "dep", "reads", lo=(20, 4))
 mx = wparams.r + 25
 s.rel([(mx, gen.b), (mx, wparams.y + 20), (wparams.r, wparams.y + 20)], "dep", "makes", at=(mx + 6, 1255), anchor="start")
 s.rel([ekinds.bottom(0.5), ekrow.top(0.5)], "compose", "*", lo=(10, 4))
-s.rel([ekrow.bottom(0.15), (ekrow.bottom(0.15)[0], iws.y + 15), (iws.r, iws.y + 15)], "assoc", "0..1", at=(1300, 1335))
+s.rel([ekrow.bottom(0.15), (ekrow.bottom(0.15)[0], iws.y)], "assoc", "0..1", lo=(18, 4))
 s.rel([spawners.left(0.5), iws.right(0.75)], "realize")
 
-# the game session (also Robotron2084.Level)
+# the game session
 session = s.cls(850, 1480, "GameSession", "session", fields=[
     "+ PlayerSlots: IReadOnlyList<PlayerSlot>",
     "+ GameMode: GameMode",
@@ -232,15 +235,15 @@ session = s.cls(850, 1480, "GameSession", "session", fields=[
     "+ GetCurrent(): PlayerSlot",
     "+ SwitchToPlayerWithLives(): bool",
     "+ GetFinalScoresHighestFirst(): FinalScore[]"], w=340)
-slot = s.cls(1240, 1480, "PlayerSlot", "session", "«record»", qual="Robotron2084.Level.Models", fields=[
+slot = s.cls(1240, 1480, "PlayerSlot", "session", "«record»", qual="Robotron2084.Session.Models", fields=[
     "+ Number, Wave: int",
     "+ PlayerInputSource: IPlayerInputSource",
     "+ LivesCounter: LivesCounter",
     "+ ScoreBoard: ScoreBoard"], w=340)
-pks = s.cls(1240, 1630, "PlayerKilledSpeech", "events", "«IGameEventListener»", note="says a line when a player dies", w=340)
+pks = s.cls(1240, 1630, "PlayerKilledSpeech", "events", "«IGameEventListener»", qual="Robotron2084.Session.RobotSpeech", note="says a line when a player dies", w=340)
 s.rel([session.right(0.12), (slot.x, session.y + session.h * 0.12)], "compose", "1..2", lo=(0, -5))
 
-# =============== links from the screens into Level and Events ===============
+# =============== links from the screens into Playfield, Waves, Session and Events ===============
 s.rel([playing.right(0.38), (430, playing.y + playing.h * 0.38), (430, 1085), (815, 1085), (815, pf.y + 40), (pf.x, pf.y + 40)],
       "assoc", "1 per wave", at=(620, 1080))
 s.rel([attract.right(0.5), (815, attract.y + attract.h * 0.5)], "line")
@@ -281,7 +284,7 @@ s.text(2035, 224, "Speech.IsBusy → SoundBoardAudioSink", 10.5, fill="#777", an
 
 s.frame(1650, 645, 750, 210, "Robotron2084.Input", "input")
 ipis = s.cls(1670, 690, "IPlayerInputSource", "input", "«interface»", methods=["+ Poll(): PlayerInputState"], w=240, italic=True)
-dpis = s.cls(1670, 790, "DemoPlayerInputSource", "input", note="attract demo autopilot", w=220)
+dpis = s.cls(1670, 790, "DemoPlayerInputSource", "input", qual="Robotron2084.States.Attract", note="attract demo autopilot", w=220)
 bpis = s.cls(1940, 790, "BoundPlayerInputSource", "input", note="keys / pad from ControlSettings", w=230)
 ctrl = s.cls(2200, 790, "ControlSettings", "input", note="bindings per player", w=180)
 s.rel([(dpis.x + 60, dpis.y), (dpis.x + 60, ipis.b)], "realize")
@@ -377,8 +380,8 @@ for i, (k, t) in enumerate(items):
     x0, y0 = lx + 15 + col * 330, ly + 42 + row * 22
     s.rel([(x0, y0), (x0 + 60, y0)], k)
     s.text(x0 + 72, y0 + 4, t, 11.5)
-s.text(lx + 15, ly + 120, "Each frame is a C# namespace. A grey line above a class name gives the child namespace it is in", 11.5)
-s.text(lx + 15, ly + 136, "(for example Robotron2084.Level.Models); with no grey line, the class is in the frame's namespace.", 11.5)
+s.text(lx + 15, ly + 120, "Each frame is a C# namespace. A grey line above a class name gives the namespace it is in,", 11.5)
+s.text(lx + 15, ly + 136, "for example Robotron2084.Waves.Models. With no grey line, the class is in the frame's namespace.", 11.5)
 s.text(lx + 15, ly + 152, "«IGameState» under a name means the class implements that interface.", 11.5)
 
 open(OUT, "w", encoding="utf-8").write(s.render())

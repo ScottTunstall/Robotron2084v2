@@ -55,7 +55,7 @@ core = ns(60, 750, 270, 150, "Robotron2084.Core", "core", [
     "Used by every namespace",
     "ArcadeClock, ArcadeRandom,",
     "IntVector2, Direction8, ScreenSize,",
-    "DisplayInfo, ArcadeFrameTimer"])
+    "ArcadeFrameTimer"])
 tuning = ns(60, 930, 270, 160, "Robotron2084.Tuning", "core", [
     "Used by every namespace",
     "The ROM's numbers, one class",
@@ -63,41 +63,39 @@ tuning = ns(60, 930, 270, 160, "Robotron2084.Tuning", "core", [
     "collision sizes, wave palettes,",
     "HUD layout"])
 
-# Level: three child namespaces, then the classes directly in Level, grouped by job
-level = ns(380, 520, 840, 380, "Robotron2084.Level", "level", [
-    "One wave on the playfield. PlayField is the orchestrator: entities ask it for things, it decides."])
-waves = ns(400, 590, 250, 130, "Robotron2084.Level.Waves", "spawn", [
-    "WaveTables picks a WaveTable for", "the game style and mode:",
-    "ClassicWaveTable, ExtendedWaveTable,", "two-player simultaneous tables"])
-spawn = ns(670, 590, 260, 130, "Robotron2084.Level.Spawning", "spawn", [
+# the playfield, with its child namespaces inside it, and the waves and the session beside it
+level = ns(380, 520, 560, 380, "Robotron2084.Playfield", "level", [
+    "Where a wave is played. PlayField is the orchestrator: entities ask it, it decides."])
+g_pf = group(395, 590, 260, 150, "PlayField and its helpers", "level", [
+    "PlayField: runs the wave", "PlayfieldEntities: the 19 lists", "PlayerState, GruntSpeedProgression",
+    "EnemyKinds: one row per kind", "CollisionResponder: what to do", "about a CollisionResult"])
+spawn = ns(665, 590, 260, 150, "Playfield.Spawning", "spawn", [
     "IWaveSpawner per kind (wave start)", "MidWaveSpawner (enforcers, progs, …)",
     "IDoorwaySpawnStrategy: Reserve-", "DoorwaySpawnStrategy, DoorwayBatch"])
-coll = ns(950, 590, 250, 130, "Robotron2084.Level.Collisions", "level", [
-    "IContactTest: PixelContactTest", "or BoxContactTest", "CollisionResult records →",
-    "CollisionResponder acts on them"])
-s.text(400, 742, "Classes directly in Robotron2084.Level, grouped by job on this diagram only (a «group» is not a namespace):",
-       11, fill="#2f7d40", italic=True)
-g_pf = group(400, 752, 250, 138, "PlayField and players", "level", [
-    "PlayField: runs the wave", "PlayfieldEntities: the 19 lists",
-    "PlayerState, LivesCounter", "GameSession: players, lives and", "scores across waves"])
-g_start = group(670, 752, 260, 138, "Wave set-up and start", "level", [
-    "WaveParamsGenerator → WaveParams", "EnemyKinds: one row per kind",
-    "WaveStartSequence: when it goes live", "WaveMaterialisation, RobotTransporter:", "robots beam in"])
-g_rules = group(950, 752, 250, 138, "Doors and rules", "level", [
-    "WallDoors, WallDoor,", "DoorwayReleaseSchedule",
-    "PlayerProgRule, BozoMode,", "GruntSpeedProgression, RobotTaunts,", "PlayerKilledSpeech (listener)"])
+g_start = ns(395, 752, 260, 138, "Playfield.WaveStart", "level", [
+    "WaveStartSequence: when it goes live", "WaveMaterialisation, RobotTransporter:", "robots form or beam in",
+    "PlayerAppear"])
+g_walls = ns(665, 752, 260, 138, "Playfield.Walls, .LastLifeLost", "level", [
+    "PlayfieldWall, LaserWallFlares", "WallDoors, DoorwayReleaseSchedule", "LastLifeLostSequence: the end of an",
+    "EXTENDED game"])
+waves = ns(965, 520, 255, 170, "Robotron2084.Waves", "spawn", [
+    "What each wave contains", "WaveParamsGenerator → WaveParams", "WaveTables: one table for each",
+    "game style and mode", "DifficultyTuning, BozoMode"])
+session = ns(965, 710, 255, 190, "Robotron2084.Session", "session", [
+    "The game in progress", "GameSession, PlayerSlot, LivesCounter", "ScoreBoard, ScoreValues", "GameMode, GameStyle",
+    "RobotSpeech: RobotTaunts,", "PlayerKilledSpeech (listener)"])
 
 hud = ns(1270, 520, 270, 180, "Robotron2084.Hud", "host", [
-    "ArcadeHud: scores, lives, wave", "HighScore table pages", "InitialsEditor",
-    "SettingsMenu, DefineInputsMenu", "PauseToggle"])
-score = ns(1270, 750, 270, 150, "Robotron2084.Score", "session", [
-    "ScoreBoard: score and the", "extra life every N points", "ScoreValues: points per kind"])
+    "ArcadeHud: scores, spare lives", "ScoreFormatter: how a score is", "shown"])
+platform = ns(1270, 750, 270, 150, "Robotron2084.Platform", "host", [
+    "DisplayInfo: asks Windows for the", "size of the desktop"])
 
 ents = ns(380, 950, 420, 140, "Robotron2084.Entities", "entities", [
     "Player, PlayerLaser, the robots (Grunt, Hulk, Brain, …),",
     "shots, FamilyMember, effects. Each is an IEntity:",
     "Update(gameTime, PlayField) and Draw(spriteBatch).",
-    "Entities.Collections: one EntityList<T> per kind"])
+    "Collections: one EntityList<T> per kind",
+    "Collisions: IContactTest, CollisionResult records"])
 events = ns(840, 950, 380, 140, "Robotron2084.Events", "events", [
     "GameEventHub : IGameEvents (one per game)",
     "GameEvent: PlayerKilled, EnemyKilled,",
@@ -107,14 +105,14 @@ events = ns(840, 950, 380, 140, "Robotron2084.Events", "events", [
 # service row
 inp = ns(60, 1170, 240, 190, "Robotron2084.Input", "input", [
     "IPlayerInputSource.Poll()", "BoundPlayerInputSource: keys", "and pads via ControlSettings",
-    "DemoPlayerInputSource: the", "attract demo's autopilot", "DeveloperKeys"])
+    "PlayerControls, ControlCapture", "DeveloperKeys"])
 audio = ns(330, 1170, 370, 190, "Robotron2084.Audio", "audio", [
     "Sound (static) → SoundEngine → IAudioSink", "SoundBoardAudioSink runs the board in",
     "Audio.Synthesis, a native copy of the arcade", "sound board, and streams PCM at 44.1 kHz",
     "Speech (static) → SpeechChannel → ISpeechVoice", "SoundEffectSpeechVoice: Berzerk and Gorf lines"])
 gfx = ns(730, 1170, 260, 190, "Robotron2084.Graphics", "graphics", [
     "TextureSet: every sprite frame", "via ITextureSource", "BlitterDraw: sprites and glyphs",
-    "ArcadeText, TunnelEffect, logos", "SpriteCollision: pixel masks", "used by Level.Collisions"])
+    "ArcadeText, TunnelEffect, logos", "SpriteCollision: pixel masks", "used by Entities.Collisions"])
 pal = ns(1020, 1170, 230, 190, "Robotron2084.Palette", "graphics", [
     "GamePalette", "PaletteAnimator", "WallColourCycle", "palettes for the high score", "and presentation pages"])
 pers = ns(1280, 1170, 260, 190, "Robotron2084.Persistence", "persist", [
@@ -151,16 +149,17 @@ for b in services:
 s.text(52, 1133, "Started by RobotronGame", 11, fill="#3c6db0", italic=True)
 
 d([(cx(attract), states.b), (cx(attract), attract.y)], "title and storyline pages", lo=(8, 5), anchor="start")
-d([(800, states.b), (800, level.y)], "Playing and Attract make a PlayField per wave", lo=(8, 5), anchor="start")
-d([(cx(hud), states.b), (cx(hud), hud.y)], "draws scores, menus", lo=(8, 5), anchor="start")
+d([(700, states.b), (700, level.y)], "Playing and Attract make a PlayField per wave", lo=(8, 5), anchor="start")
+d([(cx(hud), states.b), (cx(hud), hud.y)], "draws scores", lo=(8, 5), anchor="start")
 d([(states.r, 430), (1560, 430), (1560, 1265), (pers.r, 1265)], "settings, high scores", at=(1555, 1100), anchor="end")
-d([(cx(hud), hud.b), (cx(hud), score.y)], "formats", lo=(8, 5), anchor="start")
-d([(level.r, 825), (score.x, 825)])
+d([(1090, states.b), (1090, waves.y)], "asks for the next wave", lo=(8, 5), anchor="start")
+d([(level.r, 605), (waves.x, 605)])
+d([(level.r, 805), (session.x, 805)])
 d([(560, level.b), (560, ents.y)], "owns lists, UpdateAll, Draw", lo=(-8, 5), anchor="end")
 d([(700, ents.y), (700, level.b)], "Update(…, PlayField): spawn requests", lo=(8, 5), anchor="start")
 d([(ents.r, 1020), (events.x, 1020)])
 s.text(820, 1012, "Raise", 10.5, anchor="middle", italic=True)
-d([(1030, events.y), (1030, level.b)], "Handle(GameEvent)", lo=(8, 5), anchor="start")
+d([(1030, events.y), (1030, session.b)], "Handle(GameEvent)", lo=(8, 5), anchor="start")
 d([(420, ents.b), (420, 1108), (inp.x + 210, 1108), (inp.x + 210, inp.y)], "Player polls", at=(335, 1103))
 d([(620, ents.b), (620, audio.y)])
 s.text(626, 1130, "Sound.Play, Speech.Say", 11, italic=True)
