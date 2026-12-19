@@ -69,16 +69,16 @@ public sealed class SettingsMenuTests
     }
 
     [Theory]
-    [InlineData(SettingsRow.MasterVolume, SettingsAction.PreviewVolume)]
-    [InlineData(SettingsRow.EffectsVolume, SettingsAction.PreviewVolume)]
-    [InlineData(SettingsRow.BerzerkSpeechVolume, SettingsAction.None)]
-    [InlineData(SettingsRow.GorfSpeechVolume, SettingsAction.None)]
-    public void EnterOnAVolumeAsksOnlyForTheEffectsToBeHeard(SettingsRow row, SettingsAction action)
+    [InlineData(SettingsRow.MasterVolume)]
+    [InlineData(SettingsRow.EffectsVolume)]
+    [InlineData(SettingsRow.BerzerkSpeechVolume)]
+    [InlineData(SettingsRow.GorfSpeechVolume)]
+    public void EnterOnAVolumeAsksForItToBeHeard(SettingsRow row)
     {
         var settingsMenu = new SettingsMenu(SettingsPage.SoundSettings);
         GoTo(settingsMenu, row);
 
-        Assert.Equal(action, settingsMenu.Edit(new GameSettings()));
+        Assert.Equal(SettingsAction.PreviewVolume, settingsMenu.Edit(new GameSettings()));
     }
 
     [Fact]
