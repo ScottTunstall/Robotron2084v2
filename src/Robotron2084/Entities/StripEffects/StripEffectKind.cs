@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>Which of the two strip effects this is: strips flying apart, or strips closing up.</summary>
 /// <remarks>

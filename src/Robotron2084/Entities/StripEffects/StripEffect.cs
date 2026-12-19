@@ -3,11 +3,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>The effect where a sprite is cut into strips. When something is killed, the strips fly apart.</summary>
 /// <remarks>

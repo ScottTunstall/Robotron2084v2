@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Graphics;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.ScoreBursts;
 
 /// <summary>How a <see cref="ScoreBurst" /> looks: the sprites it is drawn from and the palette indices it is drawn in.</summary>
 public sealed record ScoreBurstDisplayParams

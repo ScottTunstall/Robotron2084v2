@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>
 ///     Which of the arcade's three strip routines a <see cref="StripEffect" /> is run by. Each routine has its own

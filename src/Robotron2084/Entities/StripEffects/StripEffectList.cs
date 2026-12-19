@@ -1,7 +1,7 @@
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities.Collections;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>The explosions and appear effects on the field, each cut into strips.</summary>
 public sealed class StripEffectList : EntityList<StripEffect>

@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>Which way a sprite is cut into strips: into rows or into columns.</summary>
 /// <remarks>

@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>The inside of the playfield, in arcade pixels. A strip outside it is not drawn.</summary>
 /// <param name="MinX">

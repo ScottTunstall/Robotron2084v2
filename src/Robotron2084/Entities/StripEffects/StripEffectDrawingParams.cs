@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>How a <see cref="StripEffect" /> is drawn: where it gets the animation frame the strips are cut from, and who draws each strip.</summary>
 public sealed record StripEffectDrawingParams

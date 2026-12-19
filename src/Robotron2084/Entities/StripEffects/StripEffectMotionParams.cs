@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>How a <see cref="StripEffect" /> moves: whether it explodes or appears, which way the sprite is cut, and how the strips lean.</summary>
 public sealed record StripEffectMotionParams

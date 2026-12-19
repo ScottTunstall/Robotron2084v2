@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>Where a <see cref="StripEffect" /> is: the box its sprite is drawn in, where strips may be drawn, which strip the others centre on, and what box it follows.</summary>
 public sealed record StripEffectGeometryParams

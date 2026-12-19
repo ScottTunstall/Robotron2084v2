@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>When a <see cref="StripEffect" /> takes its first step, and how it ends.</summary>
 public sealed record StripEffectTimingParams

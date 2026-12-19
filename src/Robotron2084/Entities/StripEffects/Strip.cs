@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.StripEffects;
 
 /// <summary>One thin slice of a sprite: a single row of its pixels, or a single column, and the place on the screen it goes.</summary>
 /// <remarks>
