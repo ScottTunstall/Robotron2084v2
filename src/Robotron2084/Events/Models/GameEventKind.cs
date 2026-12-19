@@ -43,5 +43,11 @@ public enum GameEventKind
     GorfKilled = 10,
 
     /// <summary>One of the player's lasers has been used up: it hit something or reached the wall.</summary>
-    PlayerLaserDestroyed = 11
+    PlayerLaserDestroyed = 11,
+
+    /// <summary>
+    ///     A hulk has killed a family member. It comes straight after that family member's <see cref="FamilyMemberKilled" />, which is
+    ///     for every killer.
+    /// </summary>
+    HulkKilledFamilyMember = 12
 }
