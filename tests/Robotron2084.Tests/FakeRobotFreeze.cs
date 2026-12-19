@@ -1,4 +1,4 @@
-using Robotron2084.Entities.Collisions;
+using Robotron2084.Entities;
 
 namespace Robotron2084.Tests;
 

@@ -1,6 +1,7 @@
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
+using Robotron2084.Entities.Enemy.BerzerkRobots;
+using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
 using Robotron2084.States.SpriteTest;
 using Robotron2084.States.SpriteTest.Models;

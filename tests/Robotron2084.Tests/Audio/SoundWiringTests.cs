@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
+using Robotron2084.Entities.Missiles.CruiseMissiles;
 using Robotron2084.Input.Models;
 using Robotron2084.Waves.Models;
 using Xunit;

@@ -2,7 +2,7 @@ using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Audio;
+namespace Robotron2084.Tests.Audio.Models;
 
 /// <summary>Reading the Berzerk speech board's control byte, and how loud each volume plays the word samples.</summary>
 public sealed class BerzerkVoiceSettingTests

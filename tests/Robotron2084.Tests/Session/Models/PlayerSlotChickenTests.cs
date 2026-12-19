@@ -2,7 +2,7 @@ using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Session;
+namespace Robotron2084.Tests.Session.Models;
 
 /// <summary>
 ///     The player's flag that says they are a chicken: they left a family member alive at the end of a wave, or rescued none

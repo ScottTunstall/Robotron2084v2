@@ -2,7 +2,7 @@ using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Audio;
+namespace Robotron2084.Tests.Audio.Models;
 
 /// <summary>An important line stops what is being said and is heard at once; anything else waits its turn.</summary>
 public sealed class SpeechPriorityTests
