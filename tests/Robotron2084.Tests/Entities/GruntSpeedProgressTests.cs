@@ -4,7 +4,8 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Entities;
