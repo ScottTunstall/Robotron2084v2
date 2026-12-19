@@ -3,7 +3,7 @@ using Robotron2084.Waves;
 namespace Robotron2084.Session.Models;
 
 /// <summary>
-///     How a player is doing in this game. <see cref="WaveParamsSelector" /> reads it to choose what their next wave has in
+///     How a player is doing in this game. <see cref="WaveParamsFactory" /> reads it to choose what their next wave has in
 ///     it. Port only.
 /// </summary>
 /// <remarks>
