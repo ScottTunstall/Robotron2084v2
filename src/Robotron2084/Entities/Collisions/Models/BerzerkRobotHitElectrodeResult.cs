@@ -1,5 +1,5 @@
-using Robotron2084.Entities.Enemy.BerzerkRobots;
-using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemies.BerzerkRobots;
+using Robotron2084.Entities.Enemies.Electrodes;
 
 namespace Robotron2084.Entities.Collisions.Models;
 

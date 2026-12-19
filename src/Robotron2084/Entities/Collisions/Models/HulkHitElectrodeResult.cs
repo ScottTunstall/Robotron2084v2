@@ -1,5 +1,5 @@
-using Robotron2084.Entities.Enemy.Electrodes;
-using Robotron2084.Entities.Enemy.Hulks;
+using Robotron2084.Entities.Enemies.Electrodes;
+using Robotron2084.Entities.Enemies.Hulks;
 
 namespace Robotron2084.Entities.Collisions.Models;
 

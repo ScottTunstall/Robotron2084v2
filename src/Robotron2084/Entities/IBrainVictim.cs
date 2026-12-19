@@ -1,6 +1,6 @@
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Enemy.Brains;
-using Robotron2084.Entities.Enemy.Progs;
+using Robotron2084.Entities.Enemies.Brains;
+using Robotron2084.Entities.Enemies.Progs;
 
 namespace Robotron2084.Entities;
 

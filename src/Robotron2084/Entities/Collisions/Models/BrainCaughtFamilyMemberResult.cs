@@ -1,4 +1,4 @@
-using Robotron2084.Entities.Enemy.Brains;
+using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.FamilyMembers;
 
 namespace Robotron2084.Entities.Collisions.Models;

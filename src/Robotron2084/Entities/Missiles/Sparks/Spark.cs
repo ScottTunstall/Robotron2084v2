@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Enemy.Enforcers;
+using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
