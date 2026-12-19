@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Graphics.Models;
 
 namespace Robotron2084.Graphics;
@@ -19,14 +20,27 @@ public sealed class SpriteCollision : IPixelCollision
         if (entity is not IAnimationFrameSource animationFrameSource)
             return null;
 
-        var animationFrameTexture = animationFrameSource.GetCurrentAnimationFrameTexture();
-        return new SpriteShape(GetMask(animationFrameTexture), BlitterDraw.GetDrawnBounds(entity.GetBounds(), animationFrameTexture));
+        return CreateShape(entity, animationFrameSource.GetCurrentAnimationFrameTexture());
+    }
+
+    /// <inheritdoc />
+    public SpriteShape? GetCollisionMaskShape(IEntity entity)
+    {
+        if (entity is ICollisionMaskSource collisionMaskSource)
+            return CreateShape(entity, collisionMaskSource.GetCollisionMaskTexture());
+
+        return GetShape(entity);
     }
 
     /// <inheritdoc />
     public bool Overlaps(SpriteShape a, SpriteShape b)
     {
         return SpriteMask.Overlaps(a.SpriteMask, a.DrawnBounds, b.SpriteMask, b.DrawnBounds);
+    }
+
+    private SpriteShape CreateShape(IEntity entity, Texture2D texture)
+    {
+        return new SpriteShape(GetMask(texture), BlitterDraw.GetDrawnBounds(entity.GetBounds(), texture));
     }
 
     private SpriteMask GetMask(Texture2D animationFrameTexture)
