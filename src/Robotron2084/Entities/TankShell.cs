@@ -7,15 +7,14 @@ using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
-using Robotron2084.Level;
-using Robotron2084.Level.Models;
+using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities;
 
 /// <summary>A shell fired by a tank. It is aimed once, then flies straight, bouncing off the walls until it fizzles out.</summary>
 /// <seealso cref="Tank" />
-/// <seealso cref="Level.PlayField" />
+/// <seealso cref="Playfield.PlayField" />
 /// <remarks>
 ///     It moves steadily, and has a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> every few moves. <see cref="_moveArcadeFrameTimer" /> says when it is time for the next move, and <see cref="_beatArcadeFrameTimer" /> when
 ///     it is time for the next <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.

@@ -1,4 +1,4 @@
-using Robotron2084.Level.Collisions;
+using Robotron2084.Playfield;
 
 namespace Robotron2084.Entities.Collisions.Models;
 

@@ -12,8 +12,9 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
-using Robotron2084.Level;
-using Robotron2084.Level.Collisions;
+using Robotron2084.Playfield;
+using Robotron2084.Playfield.Models;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Session;
 using Robotron2084.Tuning;
 
