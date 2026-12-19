@@ -44,7 +44,7 @@ internal static class SpeakerOutput
         {
             soundSource.RenderPortTick(samples);
             playbackLength.Count(samples);
-            outputDynamicSoundEffectInstance.SubmitBuffer(PlayerAudio.ToPcm16(samples, SoundTuning.MasterVolume));
+            outputDynamicSoundEffectInstance.SubmitBuffer(PlayerAudio.ToPcm16(samples, SoundTuning.BoardVolume));
         }
     }
 

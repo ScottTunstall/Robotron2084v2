@@ -36,7 +36,7 @@ internal static class WavFileWriter
         {
             soundSource.RenderPortTick(samples);
             playbackLength.Count(samples);
-            pcm.Write(PlayerAudio.ToPcm16(samples, SoundTuning.MasterVolume));
+            pcm.Write(PlayerAudio.ToPcm16(samples, SoundTuning.BoardVolume));
         }
 
         using var file = new BinaryWriter(File.Create(path));

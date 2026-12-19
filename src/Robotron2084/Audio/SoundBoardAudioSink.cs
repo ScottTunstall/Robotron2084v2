@@ -142,7 +142,7 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     {
         _soundBoardRenderer.Render(_monoSamples);
         _boardVolumeDuringSpeech.Advance(_isSpeechTalking());
-        var volume = SoundTuning.MasterVolume * _getVolumeShare() * _boardVolumeDuringSpeech.Volume;
+        var volume = SoundTuning.BoardVolume * _getVolumeShare() * _boardVolumeDuringSpeech.Volume;
         _stereoPanner.Spread(_monoSamples, volume, _stereoSamples);
         if (_dynamicSoundEffectInstance.PendingBufferCount >= MaximumQueuedTicks)
             return;

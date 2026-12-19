@@ -27,30 +27,30 @@ public static class SoundTuning
     public const float BoardVolumeStepPerTick = 0.15f;
 
     /// <summary>
-    ///     The share of <see cref="MasterVolume" /> the sound board plays at while the speech is talking, from 0 (silent)
+    ///     The share of <see cref="BoardVolume" /> the sound board plays at while the speech is talking, from 0 (silent)
     ///     to 1 (no quieter).
     /// </summary>
     /// <remarks>
     ///     Port only. Measured: the player's laser is about 0.35 loud (the square root of the mean of the squared samples)
-    ///     at <see cref="MasterVolume" />, and the Berzerk words about 0.17 at a <see cref="SpeechVolume" /> of 1. At this
+    ///     at <see cref="BoardVolume" />, and the Berzerk words about 0.17 at a <see cref="SpeechVolume" /> of 1. At this
     ///     share the laser drops to about 0.07, well below the words. It was 0.4, which left the laser at about 0.14,
     ///     close enough to the words that they could hardly be heard over the game.
     /// </remarks>
     public const float BoardVolumeWhileSpeaking = 0.2f;
 
     /// <summary>
-    ///     How loud the sound board plays with GAME EFFECTS VOLUME at full, from 0 (silent) to 1 (as loud as the output
+    ///     How loud the sound board plays with GAME EFFECTS VOLUME and MASTER VOLUME at full, from 0 (silent) to 1 (as loud as the output
     ///     allows).
     /// </summary>
-    public const float MasterVolume = 0.5f;
+    public const float BoardVolume = 0.5f;
 
     /// <summary>
-    ///     How loud the speech plays with its volume setting at full, from 0 (silent) to 1 (as loud as the output allows).
+    ///     How loud the speech plays with its volume setting and MASTER VOLUME at full, from 0 (silent) to 1 (as loud as the output allows).
     ///     It is separate from the sound board's volume.
     /// </summary>
     /// <remarks>
     ///     Port only. As loud as it can be: even so, the speech is quieter than the board's loudest sounds at
-    ///     <see cref="MasterVolume" />.
+    ///     <see cref="BoardVolume" />.
     /// </remarks>
     public const float SpeechVolume = 1f;
 
