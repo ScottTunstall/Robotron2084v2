@@ -10,7 +10,7 @@ namespace RobotronSoundPlayer;
 ///     Original source: <c>RRT2.ASM</c> <c>TRSPRC</c> ("TRANSPORTER SOUND PROCESS"). Disassembly:
 ///     <c>PLAY_BRAIN_WAVE_WARP_IN_SOUNDS</c> (<c>$4607</c>).
 /// </remarks>
-internal sealed class TransporterRequest : ISoundRequest
+internal sealed class TransporterCommand : ISoundCommand
 {
     private readonly TransporterSound _transporterSound = new();
 

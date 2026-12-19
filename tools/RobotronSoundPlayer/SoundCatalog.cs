@@ -18,15 +18,15 @@ internal sealed class SoundCatalog
     /// <summary>Creates the catalog.</summary>
     public SoundCatalog()
     {
-        GameSounds = [.. ReadSoundTables(), new TransporterRequest()];
-        SoundNumbers = [.. Enumerable.Range(0, SoundNumberCount).Select(number => new SoundNumberRequest(number))];
+        GameSounds = [.. ReadSoundTables(), new TransporterCommand()];
+        SoundNumbers = [.. Enumerable.Range(0, SoundNumberCount).Select(number => new SoundNumberCommand(number))];
     }
 
     /// <summary>The sounds the game asks for, by name.</summary>
-    public IReadOnlyList<ISoundRequest> GameSounds { get; }
+    public IReadOnlyList<ISoundCommand> GameSounds { get; }
 
     /// <summary>Every sound number the board can be sent, in order.</summary>
-    public IReadOnlyList<ISoundRequest> SoundNumbers { get; }
+    public IReadOnlyList<ISoundCommand> SoundNumbers { get; }
 
     /// <summary>
     ///     Finds what the user asked for: a game sound's name (any case), a game sound's place in the
@@ -34,7 +34,7 @@ internal sealed class SoundCatalog
     /// </summary>
     /// <param name="choice">What the user typed.</param>
     /// <returns>The sound, or null when nothing matches.</returns>
-    public ISoundRequest? Find(string choice)
+    public ISoundCommand? Find(string choice)
     {
         var trimmed = choice.Trim();
         var byName = GameSounds.FirstOrDefault(sound => sound.Name.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
@@ -75,13 +75,13 @@ internal sealed class SoundCatalog
     }
 
     /// <summary>Reads every table in <see cref="SoundTables" />, in name order, then the eight coin tables (Coin1 to Coin8).</summary>
-    private static IEnumerable<ISoundRequest> ReadSoundTables()
+    private static IEnumerable<ISoundCommand> ReadSoundTables()
     {
         return typeof(SoundTables)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(playField => playField.FieldType == typeof(SoundSequence))
             .OrderBy(playField => playField.Name, StringComparer.Ordinal)
-            .Select(playField => new SoundTableRequest(playField.Name, (SoundSequence)playField.GetValue(null)!))
-            .Concat(SoundTables.Coin.Select((table, index) => new SoundTableRequest($"Coin{index + 1}", table)));
+            .Select(playField => new SoundTableCommand(playField.Name, (SoundSequence)playField.GetValue(null)!))
+            .Concat(SoundTables.Coin.Select((table, index) => new SoundTableCommand($"Coin{index + 1}", table)));
     }
 }

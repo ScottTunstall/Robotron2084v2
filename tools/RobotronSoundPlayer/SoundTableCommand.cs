@@ -9,7 +9,7 @@ namespace RobotronSoundPlayer;
 /// </summary>
 /// <param name="name">The table's name in <see cref="SoundTables" />.</param>
 /// <param name="sequence">The table.</param>
-internal sealed class SoundTableRequest(string name, SoundSequence sequence) : ISoundRequest
+internal sealed class SoundTableCommand(string name, SoundSequence sequence) : ISoundCommand
 {
     /// <summary>The sound numbers the table sends, and its priority.</summary>
     public string Description

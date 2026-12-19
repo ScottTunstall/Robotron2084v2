@@ -2,8 +2,9 @@ using Robotron2084.Audio;
 
 namespace RobotronSoundPlayer;
 
-/// <summary>Something the player can be asked to play: one of the game's sounds, or one of the board's sound numbers.</summary>
-internal interface ISoundRequest
+/// <summary>A command to play something: one of the game's sounds, or one of the board's sound numbers.</summary>
+/// <remarks>The Command pattern: the code that runs one is given it, and does not know which sound it plays or how.</remarks>
+internal interface ISoundCommand
 {
     /// <summary>A short line saying what it is.</summary>
     string Description { get; }
@@ -15,7 +16,7 @@ internal interface ISoundRequest
     /// <param name="soundEngine">The sequencer that sends sound numbers to the board.</param>
     void Start(SoundEngine soundEngine);
 
-    /// <summary>Moves the request on by one port tick, for sounds that keep sending after they start.</summary>
+    /// <summary>Moves the command on by one port tick, for sounds that keep sending after they start.</summary>
     /// <param name="soundEngine">The sequencer that sends sound numbers to the board.</param>
     void Tick(SoundEngine soundEngine);
 }

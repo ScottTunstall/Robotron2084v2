@@ -58,25 +58,25 @@ internal static class Program
 
     /// <summary>Plays one sound, or runs the menu when there is none.</summary>
     /// <param name="soundCatalog">What can be played.</param>
-    /// <param name="soundRequest">The sound to play, or null for the menu.</param>
+    /// <param name="soundCommand">The sound to play, or null for the menu.</param>
     /// <param name="commandLine">The command line, for its options.</param>
     /// <param name="soundPlayback">Plays a sound.</param>
     /// <returns>An exit code.</returns>
-    private static int Play(SoundCatalog soundCatalog, ISoundRequest? soundRequest, CommandLine commandLine,
+    private static int Play(SoundCatalog soundCatalog, ISoundCommand? soundCommand, CommandLine commandLine,
         SoundPlayback soundPlayback)
     {
-        if (soundRequest is not null && commandLine.WavPath is not null)
-            return WriteToFile(soundPlayback, soundRequest, commandLine);
+        if (soundCommand is not null && commandLine.WavPath is not null)
+            return WriteToFile(soundPlayback, soundCommand, commandLine);
 
         try
         {
-            if (soundRequest is null)
+            if (soundCommand is null)
             {
                 InteractiveMenu.Run(soundCatalog, soundPlayback, commandLine.Seconds);
                 return Success;
             }
 
-            soundPlayback.PlayToSpeakers(soundRequest, commandLine.Seconds);
+            soundPlayback.PlayToSpeakers(soundCommand, commandLine.Seconds);
             return Success;
         }
         catch (NoAudioHardwareException)
@@ -89,14 +89,14 @@ internal static class Program
 
     /// <summary>Writes one sound to the WAV file the command line names.</summary>
     /// <param name="soundPlayback">Plays a sound.</param>
-    /// <param name="soundRequest">The sound to write.</param>
+    /// <param name="soundCommand">The sound to write.</param>
     /// <param name="commandLine">The command line, which names the file.</param>
     /// <returns>An exit code.</returns>
-    private static int WriteToFile(SoundPlayback soundPlayback, ISoundRequest soundRequest, CommandLine commandLine)
+    private static int WriteToFile(SoundPlayback soundPlayback, ISoundCommand soundCommand, CommandLine commandLine)
     {
         try
         {
-            soundPlayback.WriteToFile(soundRequest, commandLine.Seconds, commandLine.WavPath!);
+            soundPlayback.WriteToFile(soundCommand, commandLine.Seconds, commandLine.WavPath!);
             return Success;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -115,11 +115,11 @@ internal static class Program
             return Fail("--wav needs a sound to write. Run 'RobotronSoundPlayer play <sound> --wav <file>'.");
 
         var soundCatalog = new SoundCatalog();
-        ISoundRequest? soundRequest = null;
+        ISoundCommand? soundCommand = null;
         if (commandLine.Command == "play")
         {
-            soundRequest = soundCatalog.Find(commandLine.Choice ?? string.Empty);
-            if (soundRequest is null)
+            soundCommand = soundCatalog.Find(commandLine.Choice ?? string.Empty);
+            if (soundCommand is null)
                 return Fail(
                     $"There is no sound called '{commandLine.Choice}'. Run 'RobotronSoundPlayer list' to see them all.");
         }
@@ -150,7 +150,7 @@ internal static class Program
             return CannotPlay;
         }
 
-        return Play(soundCatalog, soundRequest, commandLine, new SoundPlayback(romBytes));
+        return Play(soundCatalog, soundCommand, commandLine, new SoundPlayback(romBytes));
     }
 
     /// <summary>Prints how to use the player.</summary>

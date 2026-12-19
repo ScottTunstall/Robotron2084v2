@@ -4,7 +4,7 @@ namespace RobotronSoundPlayer;
 
 /// <summary>One sound number sent straight to the board, once, without any of the game's tables.</summary>
 /// <param name="soundNumber">The sound number (the original source's <c>SND#</c>).</param>
-internal sealed class SoundNumberRequest(int soundNumber) : ISoundRequest
+internal sealed class SoundNumberCommand(int soundNumber) : ISoundCommand
 {
     /// <summary>Says that it is a bare sound number.</summary>
     public string Description => "the board's sound number on its own";

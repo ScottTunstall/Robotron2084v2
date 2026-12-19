@@ -38,14 +38,14 @@ internal static class InteractiveMenu
             return;
         }
 
-        var request = soundCatalog.Find(answer);
-        if (request is null)
+        var soundCommand = soundCatalog.Find(answer);
+        if (soundCommand is null)
         {
             Console.WriteLine($"There is no sound called '{answer}'. Type 'list' to see them all.");
             return;
         }
 
-        soundPlayback.PlayToSpeakers(request, seconds);
+        soundPlayback.PlayToSpeakers(soundCommand, seconds);
     }
 
     /// <summary>True when the answer asks to quit.</summary>
