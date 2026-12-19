@@ -1,7 +1,5 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Level;
-using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
