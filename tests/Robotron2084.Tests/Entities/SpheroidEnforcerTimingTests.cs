@@ -18,8 +18,9 @@ namespace Robotron2084.Tests.Entities;
 ///     on the last-frame pass) and the randoms are RND(1..A), never 0;
 ///     - spheroids always drop 1..5 enforcers (ENFNUM random number, ceil(v/2));
 ///     - enforcers have a 40-ROM-tick grow-up (immobile), a 3-tick AI pass with
-///     re-aim (RND(1..31)) and fire (RND(1..ENSTIM)) countdowns, and swoop at
-///     ~1.5 arcade pixels/tick toward a 32x32 zone down-right of the player.
+///     a re-aim (RND(1..31)) countdown, and swoop at
+///     ~1.5 arcade pixels/tick toward a 32x32 zone down-right of the player;
+///     - the fire countdown (RND(1..ENSTIM)) is NOT the arcade's speed: it counts a beat of its own (notes §164).
 ///     All tests are seeded — the assertions pin the deterministic ROM contract.
 /// </summary>
 public sealed class SpheroidEnforcerTimingTests
@@ -30,13 +31,41 @@ public sealed class SpheroidEnforcerTimingTests
     private static readonly TimeSpan OneTickSpan = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
 
     [Fact]
-    public void Enforcer_FireGaps_MatchTheArcadeRate()
+    public void Enforcer_FireBeat_IsATwelfthOfASecond_AndNotTheArcades()
     {
-        // Fire countdown = RND(1..ENSTIM) BEATS, a beat being NAP 3 + 1 = 4 ROM
-        // frames (notes §43/§55), so with ENSTIM = 30 every gap sits in
-        // [PortTicks(4), PortTicks(120)] = [4, 144] port ticks (allow a tick of
-        // slack for the 6/5 beat accumulator), and (seeded, deterministic) at least
-        // one gap must exceed the old model's maximum of PortTicks(30) = 36.
+        // Not the arcade (notes §164): its ENFR1 counts the fire timer down every NAP 3, with the re-aim timer.
+        Assert.Equal(ArcadeClock.PortTicksPerSecond, 12 * EnforcerTuning.FireBeatIntervalTicks);
+    }
+
+    [Fact]
+    public void Enforcer_WaitsOneFireBeatForEachCount_AndKeepsTheArcadesPick()
+    {
+        // With ENSTIM = 1 every pick is 1, so every gap is exactly one fire beat.
+        const int sparksToWatch = 8;
+        var playField = CreateField(11);
+        Enforcer enforcer = new(TestEntityParams.Create(new Random(1234)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 1);
+
+        for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
+
+        var fireTicks = new List<int>();
+        for (var tick = 1; tick <= 100 && fireTicks.Count < sparksToWatch; tick++)
+        {
+            var before = playField.PlayfieldEntities.Sparks.Count;
+            enforcer.Update(OneTick(), playField);
+            if (playField.PlayfieldEntities.Sparks.Count > before)
+                fireTicks.Add(tick);
+        }
+
+        Assert.Equal(sparksToWatch, fireTicks.Count);
+        Assert.All(fireTicks.Zip(fireTicks.Skip(1), (first, second) => second - first), gap => Assert.Equal(5, gap));
+    }
+
+    [Fact]
+    public void Enforcer_FireGaps_AreRandomNumbersOfFireBeats()
+    {
+        // Fire countdown = RND(1..ENSTIM) fire beats (notes §164), so with ENSTIM = 30 every gap sits between one beat
+        // and 30 beats, and (seeded, deterministic) at least one gap must exceed the old model's maximum.
         var playField = CreateField(11);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(1234)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);
 
@@ -60,8 +89,8 @@ public sealed class SpheroidEnforcerTimingTests
             var gap = fireTicks[i] - fireTicks[i - 1];
             Assert.InRange(
                 gap,
-                ArcadeClock.ToPortTicks(EnforcerTuning.BeatIntervalArcadeFrames) - 1,
-                ArcadeClock.ToPortTicks(EnforcerTuning.BeatIntervalArcadeFrames * 30) + 1);
+                EnforcerTuning.FireBeatIntervalTicks,
+                EnforcerTuning.FireBeatIntervalTicks * 30);
         }
 
         var maxGap = fireTicks.Zip(fireTicks.Skip(1), (a, b) => b - a).Max();
