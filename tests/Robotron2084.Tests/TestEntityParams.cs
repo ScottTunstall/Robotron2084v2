@@ -15,6 +15,6 @@ internal static class TestEntityParams
     /// <param name="gameEvents">Where the entity announces what happens to it, or null for a place that tells nobody.</param>
     public static EntityParams Create(Random random, IGameEvents? gameEvents = null)
     {
-        return new EntityParams(TestTextures.SharedTextureSet, gameEvents ?? NullGameEvents.Instance, random, new BoxContactTest());
+        return new EntityParams(TestTextures.SharedTextureSet, gameEvents ?? NullGameEvents.Instance, random, new BoxContactTestStrategy());
     }
 }

@@ -50,12 +50,12 @@ internal sealed class PlayFieldBuilder
     /// <summary>Builds the field.</summary>
     public PlayField Build()
     {
-        IContactTest contactTest = new BoxContactTest();
+        IContactTestStrategy contactTestStrategy = new BoxContactTestStrategy();
         if (_pixelCollision is not null)
-            contactTest = new PixelContactTest(_pixelCollision);
+            contactTestStrategy = new PixelContactTestStrategy(_pixelCollision);
 
         return new PlayField(
-            new EntityParams(TestTextures.SharedTextureSet, _gameEvents ?? NullGameEvents.Instance, _random, contactTest),
+            new EntityParams(TestTextures.SharedTextureSet, _gameEvents ?? NullGameEvents.Instance, _random, contactTestStrategy),
             new WaveStartParams(_waveParams, new ArcadeBugParams(_tankShellBugEnabled, _brainsChaseMikeyBug), _familySlotsLeftOver),
             new PlayfieldPlayersParams(
                 new PlayerStateParams(_playerInputSource, _livesCounter ?? new LivesCounter(_lives), _scoreBoard ?? new ScoreBoard(_score)),
