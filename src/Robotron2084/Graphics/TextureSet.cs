@@ -202,7 +202,7 @@ public sealed class TextureSet
     /// <summary>
     ///     The attract movie's CRUISE MISSILE — ROM `CRUSB` ($86BA, the 9x2 sprite
     ///     the movie's own CRUSM descriptor points at; notes §95.6). The playfield's
-    ///     cruise missile draws itself as solid marks, not a sprite (see <see cref="Robotron2084.Entities.CruiseMissile" />).
+    ///     cruise missile draws itself as solid marks, not a sprite (see <see cref="Robotron2084.Entities.Missiles.CruiseMissiles.CruiseMissile" />).
     /// </summary>
     public Texture2D AttractCruiseTexture { get; }
 
