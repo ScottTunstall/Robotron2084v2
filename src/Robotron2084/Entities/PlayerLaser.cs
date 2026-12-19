@@ -65,6 +65,31 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Where the top-left corner of the laser's box is.</summary>
     public IntVector2 Position => _position;
 
+    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The laser flies one step the way it is going, and dies if it reaches the wall.</summary>
+    /// <param name="gameTime">Not used. The laser goes the same distance on every <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
+    /// <param name="playField">The playfield. It tells the laser when it has reached the wall, and makes the flash there.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRG23.ASM</c>, routine <c>LASDIE</c>, where a laser dies at the wall</item>
+    ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>LASER_HIT_WALL</c> (<c>$3389</c>)</item>
+    ///     </list>
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        // The wall is checked along the whole of this move, not just where the laser ends up. Otherwise a laser could jump right over the wall.
+        var boundsBeforeMove = GetBounds();
+        _position += Direction.ToIntVector() * PlayerTuning.LaserSpeed;
+        if (playField.HitsWall(Rectangle.Union(boundsBeforeMove, GetBounds())))
+        {
+            // The laser stops at the wall and leaves a short flash there (ROM: RRG23 LASDIE).
+            playField.SpawnLaserWallFlare(GetBounds(), Direction);
+            Kill();
+        }
+    }
+
     /// <summary>Draws the sprite for the way this laser is flying.</summary>
     /// <param name="spriteBatch">What the laser is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -111,31 +136,6 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.PlayerLaserDestroyed, Position));
-    }
-
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The laser flies one step the way it is going, and dies if it reaches the wall.</summary>
-    /// <param name="gameTime">Not used. The laser goes the same distance on every <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
-    /// <param name="playField">The playfield. It tells the laser when it has reached the wall, and makes the flash there.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRG23.ASM</c>, routine <c>LASDIE</c>, where a laser dies at the wall</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>LASER_HIT_WALL</c> (<c>$3389</c>)</item>
-    ///     </list>
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        // The wall is checked along the whole of this move, not just where the laser ends up. Otherwise a laser could jump right over the wall.
-        var boundsBeforeMove = GetBounds();
-        _position += Direction.ToIntVector() * PlayerTuning.LaserSpeed;
-        if (playField.HitsWall(Rectangle.Union(boundsBeforeMove, GetBounds())))
-        {
-            // The laser stops at the wall and leaves a short flash there (ROM: RRG23 LASDIE).
-            playField.SpawnLaserWallFlare(GetBounds(), Direction);
-            Kill();
-        }
     }
 
     /// <summary>

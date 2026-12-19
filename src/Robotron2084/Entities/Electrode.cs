@@ -65,6 +65,25 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Where the electrode's top-left corner is. An electrode never moves.</summary>
     public IntVector2 Position => _position;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the shrivelling. Each shrivel animation frame is shown for its own length of time, and after
+    ///     the last one the electrode is gone.
+    /// </summary>
+    /// <param name="gameTime">Not used. The electrode counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">Not used.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsDying())
+            return;
+
+        if (!_shrivelArcadeFrameTimer.Tick(ShrivelIntervalArcadeFrames[_shrivelStep]))
+            return;
+
+        _shrivelStep++;
+        if (_shrivelStep >= ShrivelIntervalArcadeFrames.Length)
+            LifeState = EntityLifeState.Dead;
+    }
+
     /// <summary>Draws the electrode's animation frame as a shape filled with one colour, from this wave's palette index.</summary>
     /// <param name="spriteBatch">What the electrode is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -103,25 +122,6 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
         _shrivelStep = 0;
         _shrivelArcadeFrameTimer.Restart(); // The first shrivel animation frame is shown for its full time (notes §52).
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Electrode));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the shrivelling. Each shrivel animation frame is shown for its own length of time, and after
-    ///     the last one the electrode is gone.
-    /// </summary>
-    /// <param name="gameTime">Not used. The electrode counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">Not used.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsDying())
-            return;
-
-        if (!_shrivelArcadeFrameTimer.Tick(ShrivelIntervalArcadeFrames[_shrivelStep]))
-            return;
-
-        _shrivelStep++;
-        if (_shrivelStep >= ShrivelIntervalArcadeFrames.Length)
-            LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Works out how big a wave's electrodes are, in port pixels. Each shape of electrode has its own size.</summary>

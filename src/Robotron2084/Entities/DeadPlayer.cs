@@ -43,6 +43,16 @@ public sealed class DeadPlayer
     /// <summary>Where the dead player's top-left corner is.</summary>
     public IntVector2 Position { get; }
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>: the flies go a step further
+    ///     round every <see cref="DeadPlayerTuning.FliesStepIntervalArcadeFrames" /> arcade frames.
+    /// </summary>
+    public void Update()
+    {
+        if (_fliesArcadeFrameTimer.Tick(DeadPlayerTuning.FliesStepIntervalArcadeFrames))
+            _animationFrameIndex = (_animationFrameIndex + 1) % _animationFrameTextures.Length;
+    }
+
     /// <summary>Draws the dead player and the flies, unless the stretcher has picked them up.</summary>
     /// <param name="spriteBatch">What the dead player is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -64,16 +74,6 @@ public sealed class DeadPlayer
     public void PickUp()
     {
         IsLyingThere = false;
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>: the flies go a step further
-    ///     round every <see cref="DeadPlayerTuning.FliesStepIntervalArcadeFrames" /> arcade frames.
-    /// </summary>
-    public void Update()
-    {
-        if (_fliesArcadeFrameTimer.Tick(DeadPlayerTuning.FliesStepIntervalArcadeFrames))
-            _animationFrameIndex = (_animationFrameIndex + 1) % _animationFrameTextures.Length;
     }
 
     /// <summary>

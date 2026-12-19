@@ -115,6 +115,36 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>How far the shell goes up or down on each move, in 256ths of a row.</summary>
     internal int VelocityY => _velocity.Y;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the shell. It moves
+    ///     steadily, separately from its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
+    /// </summary>
+    /// <param name="gameTime">Not used. The shell counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">Not used.</param>
+    /// <remarks>
+    ///     Every few moves it has a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, when it bounces off a wall
+    ///     or counts down its life.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: <c>RRTK4.ASM</c> <c>SHELL</c>. The moving is done by the routine that moves
+    ///             every moving object, in <c>RRS22.ASM</c> (<c>OPB80</c>)
+    ///         </item>
+    ///         <item>Disassembly: <c>MAKE_TANK_SHELL_BOUNCE_IF_HITS_BORDER_WALL</c> (<c>$4F94</c>)</item>
+    ///     </list>
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        BouncedThisUpdate = false;
+
+        if (!this.IsAlive())
+            return;
+
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce();
+        if (_beatArcadeFrameTimer.Tick(TankShellTuning.BeatIntervalArcadeFrames))
+            ActOnBeat();
+    }
+
     /// <summary>Draws the shell. It is drawn at its own size and never flashes.</summary>
     /// <param name="spriteBatch">What the shell is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -149,36 +179,6 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.TankShell));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the shell. It moves
-    ///     steadily, separately from its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
-    /// </summary>
-    /// <param name="gameTime">Not used. The shell counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">Not used.</param>
-    /// <remarks>
-    ///     Every few moves it has a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, when it bounces off a wall
-    ///     or counts down its life.
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRTK4.ASM</c> <c>SHELL</c>. The moving is done by the routine that moves
-    ///             every moving object, in <c>RRS22.ASM</c> (<c>OPB80</c>)
-    ///         </item>
-    ///         <item>Disassembly: <c>MAKE_TANK_SHELL_BOUNCE_IF_HITS_BORDER_WALL</c> (<c>$4F94</c>)</item>
-    ///     </list>
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        BouncedThisUpdate = false;
-
-        if (!this.IsAlive())
-            return;
-
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce();
-        if (_beatArcadeFrameTimer.Tick(TankShellTuning.BeatIntervalArcadeFrames))
-            ActOnBeat();
     }
 
     /// <summary>

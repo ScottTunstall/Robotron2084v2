@@ -133,6 +133,37 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     /// <remarks>The ROM's OBJX/OBJY.</remarks>
     public IntVector2 Position => _position;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The enforcer grows, then it moves. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it picks where to head for, and on a fire beat it fires a spark,
+    ///     if it is time to.
+    /// </summary>
+    /// <param name="gameTime">Not used. The enforcer counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (playField.RobotsFrozen())
+            return;
+
+        // A growing enforcer cannot move or shoot. It may finish growing on this tick, and then it moves at once.
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep();
+        if (IsGrowing())
+            return;
+
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+        if (--_ticksToFireBeat <= 0)
+        {
+            _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
+            FireIfDue(playField);
+        }
+    }
+
     /// <summary>Draws the enforcer: a growing animation frame while it grows, and the full-size one after that.</summary>
     /// <param name="spriteBatch">What the enforcer is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -194,37 +225,6 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Enforcer));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The enforcer grows, then it moves. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it picks where to head for, and on a fire beat it fires a spark,
-    ///     if it is time to.
-    /// </summary>
-    /// <param name="gameTime">Not used. The enforcer counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (playField.RobotsFrozen())
-            return;
-
-        // A growing enforcer cannot move or shoot. It may finish growing on this tick, and then it moves at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
-            TakeGrowStep();
-        if (IsGrowing())
-            return;
-
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
-        if (--_ticksToFireBeat <= 0)
-        {
-            _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
-            FireIfDue(playField);
-        }
     }
 
     /// <inheritdoc />

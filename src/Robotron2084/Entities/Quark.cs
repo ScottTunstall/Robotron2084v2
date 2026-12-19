@@ -157,6 +157,26 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
     /// </remarks>
     public IntVector2 Position => _position;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The quark moves when it is
+    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it shows its next animation frame,
+    ///     may pick a new way to drift, and may drop a tank.
+    /// </summary>
+    /// <param name="gameTime">Not used. The quark counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        // The quark does not move while the robots are frozen: before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+
+        if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
     /// <summary>Draws the animation frame that is showing.</summary>
     /// <param name="spriteBatch">What the quark is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -197,26 +217,6 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Quark));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The quark moves when it is
-    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> it shows its next animation frame,
-    ///     may pick a new way to drift, and may drop a tank.
-    /// </summary>
-    /// <param name="gameTime">Not used. The quark counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        // The quark does not move while the robots are frozen: before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-
-        if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

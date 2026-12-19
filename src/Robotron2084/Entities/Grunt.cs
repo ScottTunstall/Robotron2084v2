@@ -126,14 +126,26 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <remarks>ROM: the <c>RWDP</c> animation frames.</remarks>
     internal int WalkAnimationFrameNumber => _walkAnimationFrameNumber;
 
-    /// <summary>
-    ///     Sets the time of the grunt's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
-    ///     comes due when that time has gone by.
-    /// </summary>
-    /// <param name="playField">The playfield, which works out how long the wait is.</param>
-    public void BeginPlay(PlayField playField)
+    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the grunt. When its wait is over it takes a step towards the player and picks a new wait.</summary>
+    /// <param name="gameTime">Not used. The grunt counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
+        SteppedThisUpdate = false;
+        if (!this.IsAlive())
+            return;
+
+        if (playField.RobotsFrozen())
+            return;
+
+        if (IsFalling())
+        {
+            _position = _position with { Y = Math.Min(_landingY, _position.Y + GorfTuning.FallPixelsPerTick) };
+            return;
+        }
+
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Draws the current walk animation frame in its own colours.</summary>
@@ -144,6 +156,16 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             return;
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
+    }
+
+    /// <summary>
+    ///     Sets the time of the grunt's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
+    ///     comes due when that time has gone by.
+    /// </summary>
+    /// <param name="playField">The playfield, which works out how long the wait is.</param>
+    public void BeginPlay(PlayField playField)
+    {
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
     }
 
     /// <summary>The box the grunt takes up on the screen.</summary>
@@ -236,28 +258,6 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     public void SpeedUpAsWaveGoesOn(int floorBeats, int stepBeats = 4)
     {
         MoveIntervalMaxBeats = Math.Max(floorBeats, MoveIntervalMaxBeats - stepBeats);
-    }
-
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the grunt. When its wait is over it takes a step towards the player and picks a new wait.</summary>
-    /// <param name="gameTime">Not used. The grunt counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        SteppedThisUpdate = false;
-        if (!this.IsAlive())
-            return;
-
-        if (playField.RobotsFrozen())
-            return;
-
-        if (IsFalling())
-        {
-            _position = _position with { Y = Math.Min(_landingY, _position.Y + GorfTuning.FallPixelsPerTick) };
-            return;
-        }
-
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

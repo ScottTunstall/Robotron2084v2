@@ -62,11 +62,18 @@ public sealed class Stretcher
     /// <summary>Where the stretcher's top-left corner is.</summary>
     public IntVector2 Position => _position;
 
-    /// <summary>Gets where the stretcher's left edge is when the body on it is over a dead player's body.</summary>
-    /// <param name="deadPlayer">The dead player.</param>
-    public static int GetPickUpX(DeadPlayer deadPlayer)
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>: the stretcher walks to the right
+    ///     at <see cref="StretcherTuning.PixelsPerSecond" />, and its carriers' legs change every
+    ///     <see cref="StretcherTuning.AnimationIntervalArcadeFrames" /> arcade frames.
+    /// </summary>
+    public void Update()
     {
-        return deadPlayer.Position.X - ScreenSize.ToPortPixelsFromArcadePixels(BodyOffsetXArcadePixels);
+        _stepRemainder += StretcherTuning.PixelsPerSecond;
+        _position += new IntVector2(_stepRemainder / ArcadeClock.PortTicksPerSecond, 0);
+        _stepRemainder %= ArcadeClock.PortTicksPerSecond;
+        if (_walkArcadeFrameTimer.Tick(StretcherTuning.AnimationIntervalArcadeFrames))
+            _animationFrameIndex = (_animationFrameIndex + 1) % _emptyAnimationFrameTextures.Length;
     }
 
     /// <summary>Draws the stretcher, empty or carrying the dead player.</summary>
@@ -75,6 +82,13 @@ public sealed class Stretcher
     {
         var animationFrameTextures = IsCarrying ? _carryingAnimationFrameTextures : _emptyAnimationFrameTextures;
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, animationFrameTextures[_animationFrameIndex], GetBounds(), Color.White);
+    }
+
+    /// <summary>Gets where the stretcher's left edge is when the body on it is over a dead player's body.</summary>
+    /// <param name="deadPlayer">The dead player.</param>
+    public static int GetPickUpX(DeadPlayer deadPlayer)
+    {
+        return deadPlayer.Position.X - ScreenSize.ToPortPixelsFromArcadePixels(BodyOffsetXArcadePixels);
     }
 
     /// <summary>The box the stretcher's sprite takes up.</summary>
@@ -90,19 +104,5 @@ public sealed class Stretcher
     {
         _position = _position with { X = pickUpX };
         IsCarrying = true;
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>: the stretcher walks to the right
-    ///     at <see cref="StretcherTuning.PixelsPerSecond" />, and its carriers' legs change every
-    ///     <see cref="StretcherTuning.AnimationIntervalArcadeFrames" /> arcade frames.
-    /// </summary>
-    public void Update()
-    {
-        _stepRemainder += StretcherTuning.PixelsPerSecond;
-        _position += new IntVector2(_stepRemainder / ArcadeClock.PortTicksPerSecond, 0);
-        _stepRemainder %= ArcadeClock.PortTicksPerSecond;
-        if (_walkArcadeFrameTimer.Tick(StretcherTuning.AnimationIntervalArcadeFrames))
-            _animationFrameIndex = (_animationFrameIndex + 1) % _emptyAnimationFrameTextures.Length;
     }
 }

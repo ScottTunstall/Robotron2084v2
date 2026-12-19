@@ -61,6 +61,15 @@ public sealed class RescueBonusMarker : IEntity
     /// <summary>Where the family member was rescued.</summary>
     public IntVector2 Position => _position;
 
+    /// <summary>Counts down the time the number has left on the field.</summary>
+    /// <param name="gameTime">Not used. The time is counted in <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">Not used.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (_lifeArcadeFrameTimer.Tick(LifeArcadeFrames))
+            LifeState = EntityLifeState.Dead;
+    }
+
     /// <summary>Draws the number of points this rescue earned.</summary>
     /// <param name="spriteBatch">What the number is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -75,14 +84,5 @@ public sealed class RescueBonusMarker : IEntity
     public Rectangle GetBounds()
     {
         return new Rectangle(_position.X, _position.Y, Size, Size);
-    }
-
-    /// <summary>Counts down the time the number has left on the field.</summary>
-    /// <param name="gameTime">Not used. The time is counted in <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">Not used.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (_lifeArcadeFrameTimer.Tick(LifeArcadeFrames))
-            LifeState = EntityLifeState.Dead;
     }
 }

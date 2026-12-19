@@ -207,6 +207,35 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     internal int StepCount { get; private set; }
 
     /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
+    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the family member takes the next step of its walk.
+    /// </summary>
+    /// <param name="gameTime">Not used. The family member counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     If the step is blocked, it picks a new direction.
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        // Unlike the robots, family members do not wait for the wave to start. They walk about while the robots are still appearing.
+        if (!this.IsAlive() || IsBeingReprogrammed)
+            return;
+
+        if (_firstStepTicksRemaining > 0)
+        {
+            // When this wait is over, the family member has its first beat on this tick.
+            if (--_firstStepTicksRemaining > 0)
+                return;
+        }
+        else if (!_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+        {
+            return;
+        }
+
+        ActOnBeat(playField);
+    }
+
+    /// <summary>
     ///     Draws the walk animation frame. While the family member is being reprogrammed, it is drawn as a flashing
     ///     two-colour shape.
     /// </summary>
@@ -271,35 +300,6 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberRescued, Position));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
-    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the family member takes the next step of its walk.
-    /// </summary>
-    /// <param name="gameTime">Not used. The family member counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    /// <remarks>
-    ///     If the step is blocked, it picks a new direction.
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        // Unlike the robots, family members do not wait for the wave to start. They walk about while the robots are still appearing.
-        if (!this.IsAlive() || IsBeingReprogrammed)
-            return;
-
-        if (_firstStepTicksRemaining > 0)
-        {
-            // When this wait is over, the family member has its first beat on this tick.
-            if (--_firstStepTicksRemaining > 0)
-                return;
-        }
-        else if (!_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-        {
-            return;
-        }
-
-        ActOnBeat(playField);
     }
 
     /// <inheritdoc />

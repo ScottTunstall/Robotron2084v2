@@ -283,6 +283,25 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     /// <summary>How many steps a walk's cycle has before it starts again.</summary>
     internal static int WalkCycleLength => WalkCycle.Length;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the prog shows its next walk animation frame, may change its offset or its direction,
+    ///     leaves a ghost, and takes a step.
+    /// </summary>
+    /// <param name="gameTime">Not used. The prog counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
+        if (!this.IsAlive())
+            return;
+
+        if (playField.RobotsFrozen())
+            return;
+
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
     /// <summary>Draws the ghosts, oldest first, and then the prog. Each is drawn as a one-colour shape on a one-colour box.</summary>
     /// <param name="spriteBatch">What the prog is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -409,25 +428,6 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Prog));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the prog shows its next walk animation frame, may change its offset or its direction,
-    ///     leaves a ghost, and takes a step.
-    /// </summary>
-    /// <param name="gameTime">Not used. The prog counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (!this.IsAlive())
-            return;
-
-        if (playField.RobotsFrozen())
-            return;
-
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

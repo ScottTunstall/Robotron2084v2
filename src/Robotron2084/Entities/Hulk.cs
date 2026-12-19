@@ -325,6 +325,38 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// <summary>Which way the hulk is walking.</summary>
     internal Direction8 Direction { get; private set; }
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
+    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the hulk takes a step.
+    /// </summary>
+    /// <param name="gameTime">Not used. The hulk counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     If the wall is in the way, it does not step and picks a new direction.
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
+        if (playField.RobotsFrozen())
+            return;
+
+        if (!_hasPickedFirstDirection)
+        {
+            SetFirstDirection(playField);
+            return;
+        }
+
+        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
+    /// <summary>Draws the walk animation frame that is showing.</summary>
+    /// <param name="spriteBatch">What the hulk is drawn with.</param>
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
+    }
+
     /// <summary>Shoves the hulk the way the laser that hit it was going. The hulk stops at the wall.</summary>
     /// <param name="direction">The way the laser was going, as one of the eight directions.</param>
     /// <remarks>
@@ -374,13 +406,6 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, _beatIntervalArcadeFrames);
     }
 
-    /// <summary>Draws the walk animation frame that is showing.</summary>
-    /// <param name="spriteBatch">What the hulk is drawn with.</param>
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
-    }
-
     /// <summary>The box the hulk takes up on the screen.</summary>
     public Rectangle GetBounds()
     {
@@ -392,31 +417,6 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     public Texture2D GetCurrentAnimationFrameTexture()
     {
         return _textureSet.HulkAnimationFrameTextures[_animationFrameIndex];
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
-    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> the hulk takes a step.
-    /// </summary>
-    /// <param name="gameTime">Not used. The hulk counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    /// <remarks>
-    ///     If the wall is in the way, it does not step and picks a new direction.
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (playField.RobotsFrozen())
-            return;
-
-        if (!_hasPickedFirstDirection)
-        {
-            SetFirstDirection(playField);
-            return;
-        }
-
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

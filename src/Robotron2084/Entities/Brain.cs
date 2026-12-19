@@ -332,13 +332,34 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     internal int TargetFamilySlot => _targetSlot;
 
     /// <summary>
-    ///     Sets the time of the brain's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
-    ///     comes due when that time has gone by.
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the brain. When a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> is due it chases its target, takes a step, changes its animation frame
+    ///     and counts down to its next missile.
     /// </summary>
-    /// <param name="playField">The playfield, which works out how long the wait is.</param>
-    public void BeginPlay(PlayField playField)
+    /// <param name="gameTime">Not used. The brain counts in <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>, not in seconds.</param>
+    /// <param name="playField">The playfield the brain is on.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>BRAIN</c>, <c>BRNL</c> and <c>BRNL1</c></item>
+    ///         <item>Disassembly: <c>BRAIN_AI</c> (<c>$1BEE</c>) and <c>ANIMATE_BRAIN</c> (<c>$1C0F</c>)</item>
+    ///     </list>
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _beatIntervalArcadeFrames);
+        if (!this.IsAlive())
+            return;
+
+        if (playField.RobotsFrozen())
+            return;
+
+        if (_victim is { } victim)
+        {
+            if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
+                TakeReprogramStep(playField, victim);
+            return;
+        }
+
+        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Draws the brain. While it is reprogramming, it is drawn on top of a solid block of colour.</summary>
@@ -359,6 +380,16 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
                 _textureSet.BlitterDraw.GetPaletteIndexColour(ReprogramTuning.ShapePaletteIndex));
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
+    }
+
+    /// <summary>
+    ///     Sets the time of the brain's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
+    ///     comes due when that time has gone by.
+    /// </summary>
+    /// <param name="playField">The playfield, which works out how long the wait is.</param>
+    public void BeginPlay(PlayField playField)
+    {
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _beatIntervalArcadeFrames);
     }
 
     /// <summary>The box the brain takes up on the screen.</summary>
@@ -419,37 +450,6 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Brain));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the brain. When a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> is due it chases its target, takes a step, changes its animation frame
-    ///     and counts down to its next missile.
-    /// </summary>
-    /// <param name="gameTime">Not used. The brain counts in <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>, not in seconds.</param>
-    /// <param name="playField">The playfield the brain is on.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRB10.ASM</c> <c>BRAIN</c>, <c>BRNL</c> and <c>BRNL1</c></item>
-    ///         <item>Disassembly: <c>BRAIN_AI</c> (<c>$1BEE</c>) and <c>ANIMATE_BRAIN</c> (<c>$1C0F</c>)</item>
-    ///     </list>
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (playField.RobotsFrozen())
-            return;
-
-        if (_victim is { } victim)
-        {
-            if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
-                TakeReprogramStep(playField, victim);
-            return;
-        }
-
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

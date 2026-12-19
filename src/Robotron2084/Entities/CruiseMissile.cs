@@ -122,6 +122,18 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <summary>How many pixels the missile goes left or right, and how many up or down, each time it moves.</summary>
     internal IntVector2 Velocity => _velocity;
 
+    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, the missile turns towards the player again if it is time to, and then moves.</summary>
+    /// <param name="gameTime">Not used. The missile counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
     /// <summary>Draws the trail marks and the missile's head.</summary>
     /// <param name="spriteBatch">What the missile is drawn with.</param>
     /// <remarks>
@@ -173,18 +185,6 @@ public sealed class CruiseMissile : IEntity, IRemovable
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.CruiseMissile));
         _trail.Clear();
-    }
-
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, the missile turns towards the player again if it is time to, and then moves.</summary>
-    /// <param name="gameTime">Not used. The missile counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <summary>

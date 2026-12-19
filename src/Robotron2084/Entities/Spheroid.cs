@@ -272,6 +272,26 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
     internal bool IsEscaping => _isEscaping;
 
     /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The spheroid moves when it is
+    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> its speed changes and it spins,
+    ///     drops an enforcer or escapes.
+    /// </summary>
+    /// <param name="gameTime">Not used. The spheroid counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        // The spheroid does not move while the robots are frozen, before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+
+        if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
+    /// <summary>
     ///     Draws the animation frame that is showing. The spheroid shimmers because it is drawn in palette indices whose
     ///     colours keep changing.
     /// </summary>
@@ -317,26 +337,6 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Spheroid));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The spheroid moves when it is
-    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> its speed changes and it spins,
-    ///     drops an enforcer or escapes.
-    /// </summary>
-    /// <param name="gameTime">Not used. The spheroid counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        // The spheroid does not move while the robots are frozen, before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-
-        if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

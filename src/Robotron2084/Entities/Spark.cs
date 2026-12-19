@@ -134,6 +134,30 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>How far the spark goes on each move, sideways and up or down, in 256ths of a pixel.</summary>
     internal IntVector2 VelocitySubpixels => _velocitySubpixels;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The spark moves when it is
+    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> its speed changes and it flickers;
+    ///     when its time is up it is gone.
+    /// </summary>
+    /// <param name="gameTime">Not used. The spark counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (_lifeArcadeFrameTimer.Tick(_lifeArcadeFrames))
+        {
+            LifeState = EntityLifeState.Dead;
+            return;
+        }
+
+        if (_beatArcadeFrameTimer.Tick(SparkTuning.BeatIntervalArcadeFrames))
+            ActOnBeat();
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+    }
+
     /// <summary>Draws the flicker animation frame that is showing.</summary>
     /// <param name="spriteBatch">What the spark is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -162,30 +186,6 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Spark));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The spark moves when it is
-    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> its speed changes and it flickers;
-    ///     when its time is up it is gone.
-    /// </summary>
-    /// <param name="gameTime">Not used. The spark counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (_lifeArcadeFrameTimer.Tick(_lifeArcadeFrames))
-        {
-            LifeState = EntityLifeState.Dead;
-            return;
-        }
-
-        if (_beatArcadeFrameTimer.Tick(SparkTuning.BeatIntervalArcadeFrames))
-            ActOnBeat();
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
     }
 
     /// <summary>Which of the flicker animation frames is showing, counting from 0.</summary>

@@ -44,6 +44,16 @@ public sealed class LaserSlots : IEnumerable<PlayerLaser>
         _entityParams = entityParams;
     }
 
+    /// <summary>Moves every laser that is in flight on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
+    /// <param name="gameTime">The game's own clock for this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        for (var i = 0; i < Capacity; i++)
+            if (_slots[i] is { } slot && slot.IsAlive())
+                slot.Update(gameTime, playField);
+    }
+
     /// <summary>Draws every laser that is in flight.</summary>
     /// <param name="spriteBatch">What the lasers are drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -86,16 +96,6 @@ public sealed class LaserSlots : IEnumerable<PlayerLaser>
                 return true;
 
         return false;
-    }
-
-    /// <summary>Moves every laser that is in flight on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
-    /// <param name="gameTime">The game's own clock for this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        for (var i = 0; i < Capacity; i++)
-            if (_slots[i] is { } slot && slot.IsAlive())
-                slot.Update(gameTime, playField);
     }
 
     /// <summary>

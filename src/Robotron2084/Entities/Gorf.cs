@@ -136,6 +136,27 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
     /// <summary>How many steps there are between one drop and the next, or 0 when it drops at its three stops by chance.</summary>
     internal int DropIntervalSteps => _dropIntervalSteps;
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
+    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> Gorf animates, takes a step along its hop, and drops
+    ///     grunts if it has reached a drop point.
+    /// </summary>
+    /// <param name="gameTime">Not used. Gorf counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield, which the dropped grunts are put on.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive() || playField.RobotsFrozen())
+            return;
+
+        _playField = playField;
+        SayTheAppearanceLine(playField);
+
+        if (_animationArcadeFrameTimer.Tick(GorfTuning.AnimationIntervalArcadeFrames))
+            ShowNextAnimationFrame();
+        if (_beatArcadeFrameTimer.Tick(GorfTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+    }
+
     /// <summary>Draws the part of the current animation frame that is inside the wall, so Gorf comes in from off the screen.</summary>
     /// <param name="spriteBatch">What Gorf is drawn with.</param>
     public void Draw(SpriteBatch spriteBatch)
@@ -195,27 +216,6 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
 
         _gameEvents.Raise(new GameEvent(GameEventKind.GorfKilled, Position));
         Remove();
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a
-    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> Gorf animates, takes a step along its hop, and drops
-    ///     grunts if it has reached a drop point.
-    /// </summary>
-    /// <param name="gameTime">Not used. Gorf counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield, which the dropped grunts are put on.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive() || playField.RobotsFrozen())
-            return;
-
-        _playField = playField;
-        SayTheAppearanceLine(playField);
-
-        if (_animationArcadeFrameTimer.Tick(GorfTuning.AnimationIntervalArcadeFrames))
-            ShowNextAnimationFrame();
-        if (_beatArcadeFrameTimer.Tick(GorfTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

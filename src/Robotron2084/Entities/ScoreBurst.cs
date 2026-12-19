@@ -88,6 +88,57 @@ public sealed class ScoreBurst : IEntity
     /// <summary>How many more steps the points are shown for.</summary>
     internal int PointsStepsRemaining { get; private set; }
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On each step the burst shows
+    ///     its next animation frame; when it is over the score number is shown, and then the whole thing is gone.
+    /// </summary>
+    /// <param name="gameTime">Not used. The burst counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">Not used.</param>
+    public void Update(GameTime gameTime, PlayField playField)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (!_stepArcadeFrameTimer.Tick(ScoreBurstTuning.StepIntervalArcadeFrames))
+            return;
+
+        if (!IsVisible)
+        {
+            // When the burst's steps run out, the burst goes and the points are shown in its place.
+            if (--_burstStepsRemaining <= 0)
+            {
+                IsVisible = true;
+                PointsStepsRemaining = ScoreBurstTuning.PointsSteps;
+                return;
+            }
+
+            _animationFrameIndex++;
+            return;
+        }
+
+        if (--PointsStepsRemaining <= 0)
+            LifeState = EntityLifeState.Dead;
+    }
+
+    /// <summary>Draws the burst as a shape filled with one colour. Once the burst is over, it draws the points the same way.</summary>
+    /// <param name="spriteBatch">What the burst is drawn with.</param>
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (IsVisible)
+        {
+            _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, _pointsTexture, PointsBounds,
+                _textureSet.BlitterDraw.GetPaletteIndexColour(PointsPaletteIndex));
+            return;
+        }
+
+        if (_animationFrameIndex < _animationFrameTextures.Length)
+            _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, _animationFrameTextures[_animationFrameIndex], _bounds,
+                _textureSet.BlitterDraw.GetPaletteIndexColour(BurstPaletteIndex));
+    }
+
     /// <summary>Makes the burst that a killed quark leaves. The burst and the points are drawn in the same palette index.</summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="bounds">Where the quark was drawn when it died.</param>
@@ -123,60 +174,9 @@ public sealed class ScoreBurst : IEntity
             bounds);
     }
 
-    /// <summary>Draws the burst as a shape filled with one colour. Once the burst is over, it draws the points the same way.</summary>
-    /// <param name="spriteBatch">What the burst is drawn with.</param>
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (IsVisible)
-        {
-            _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, _pointsTexture, PointsBounds,
-                _textureSet.BlitterDraw.GetPaletteIndexColour(PointsPaletteIndex));
-            return;
-        }
-
-        if (_animationFrameIndex < _animationFrameTextures.Length)
-            _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, _animationFrameTextures[_animationFrameIndex], _bounds,
-                _textureSet.BlitterDraw.GetPaletteIndexColour(BurstPaletteIndex));
-    }
-
     /// <summary>The box the dead enemy took up, which is also the box the burst is drawn in.</summary>
     public Rectangle GetBounds()
     {
         return _bounds;
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On each step the burst shows
-    ///     its next animation frame; when it is over the score number is shown, and then the whole thing is gone.
-    /// </summary>
-    /// <param name="gameTime">Not used. The burst counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">Not used.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (!_stepArcadeFrameTimer.Tick(ScoreBurstTuning.StepIntervalArcadeFrames))
-            return;
-
-        if (!IsVisible)
-        {
-            // When the burst's steps run out, the burst goes and the points are shown in its place.
-            if (--_burstStepsRemaining <= 0)
-            {
-                IsVisible = true;
-                PointsStepsRemaining = ScoreBurstTuning.PointsSteps;
-                return;
-            }
-
-            _animationFrameIndex++;
-            return;
-        }
-
-        if (--PointsStepsRemaining <= 0)
-            LifeState = EntityLifeState.Dead;
     }
 }

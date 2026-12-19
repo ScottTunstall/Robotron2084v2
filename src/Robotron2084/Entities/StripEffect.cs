@@ -151,6 +151,74 @@ public sealed class StripEffect : IEntity
     /// <summary>How the strips lean: -1, 0 or +1 (see <see cref="GetFanForShot" />).</summary>
     internal int Slope { get; }
 
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. When a step is due, an explosion's strips move further apart and an appear's strips move closer
+    ///     together.
+    /// </summary>
+    /// <param name="gameTime">Not used. The effect counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">Not used.</param>
+    public void Update(GameTime gameTime, PlayField? playField = null)
+    {
+        if (!this.IsAlive())
+            return;
+
+        if (!_stepArcadeFrameTimer.Tick(StepIntervalArcadeFrames))
+            return;
+
+        if (Kind == StripEffectKind.Explode)
+        {
+            // When the explosion's time runs out, it is over. Until then, the strips move further apart on each step.
+            if (--_arcadeFramesRemaining <= 0)
+            {
+                LifeState = EntityLifeState.Dead;
+                return;
+            }
+
+            _spacingAccumulator += StripEffectTuning.SizerStep;
+            return;
+        }
+
+        StepAppear();
+    }
+
+    /// <summary>
+    ///     Draws the strips. Each strip is one row or one column of the sprite. When the thing that is exploding or
+    ///     appearing draws its own strips (<see cref="IStripDrawer" />), it draws them, so they are in its colours.
+    /// </summary>
+    /// <param name="spriteBatch">What the strips are drawn with.</param>
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        if (!this.IsAlive() || !IsVisible())
+            return;
+
+        var animationFrameTexture = _getAnimationFrame();
+
+        // GetStrips works in the sprite's own pixels, so it is given the sprite's own width and height.
+        var spriteWidth = animationFrameTexture.Width;
+        var spriteRows = animationFrameTexture.Height;
+
+        foreach (var strip in GetStrips(spriteWidth, spriteRows))
+        {
+            // Each strip is one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.
+            var scale = ScreenSize.PortPixelsPerArcadePixel;
+            var left = strip.X * scale;
+            var top = strip.Y * scale;
+            var source = new Rectangle(strip.SourceIndex, 0, 1, spriteRows);
+            var destination = new Rectangle(left, top, scale, spriteRows * scale);
+            var isOneRow = Axis == StripFanAxis.Rows;
+            if (isOneRow)
+            {
+                source = new Rectangle(0, strip.SourceIndex, spriteWidth, 1);
+                destination = new Rectangle(left, top, spriteWidth * scale, scale);
+            }
+
+            if (_stripDrawer is { } stripDrawer)
+                stripDrawer.DrawStrip(spriteBatch, animationFrameTexture, source, destination);
+            else
+                spriteBatch.Draw(animationFrameTexture, destination, source, Color.White);
+        }
+    }
+
     /// <summary>Makes an appear for an entity. The strips start far apart and close up to make the sprite.</summary>
     /// <param name="animationFrameSource">The thing that is appearing. The animation frame it is showing is used.</param>
     /// <param name="bounds">The box the sprite is drawn in.</param>
@@ -248,78 +316,10 @@ public sealed class StripEffect : IEntity
             new StripEffectTimingParams(startClockUnits));
     }
 
-    /// <summary>
-    ///     Draws the strips. Each strip is one row or one column of the sprite. When the thing that is exploding or
-    ///     appearing draws its own strips (<see cref="IStripDrawer" />), it draws them, so they are in its colours.
-    /// </summary>
-    /// <param name="spriteBatch">What the strips are drawn with.</param>
-    public void Draw(SpriteBatch spriteBatch)
-    {
-        if (!this.IsAlive() || !IsVisible())
-            return;
-
-        var animationFrameTexture = _getAnimationFrame();
-
-        // GetStrips works in the sprite's own pixels, so it is given the sprite's own width and height.
-        var spriteWidth = animationFrameTexture.Width;
-        var spriteRows = animationFrameTexture.Height;
-
-        foreach (var strip in GetStrips(spriteWidth, spriteRows))
-        {
-            // Each strip is one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.
-            var scale = ScreenSize.PortPixelsPerArcadePixel;
-            var left = strip.X * scale;
-            var top = strip.Y * scale;
-            var source = new Rectangle(strip.SourceIndex, 0, 1, spriteRows);
-            var destination = new Rectangle(left, top, scale, spriteRows * scale);
-            var isOneRow = Axis == StripFanAxis.Rows;
-            if (isOneRow)
-            {
-                source = new Rectangle(0, strip.SourceIndex, spriteWidth, 1);
-                destination = new Rectangle(left, top, spriteWidth * scale, scale);
-            }
-
-            if (_stripDrawer is { } stripDrawer)
-                stripDrawer.DrawStrip(spriteBatch, animationFrameTexture, source, destination);
-            else
-                spriteBatch.Draw(animationFrameTexture, destination, source, Color.White);
-        }
-    }
-
     /// <summary>The box of the thing that is exploding or appearing.</summary>
     public Rectangle GetBounds()
     {
         return _bounds;
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. When a step is due, an explosion's strips move further apart and an appear's strips move closer
-    ///     together.
-    /// </summary>
-    /// <param name="gameTime">Not used. The effect counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">Not used.</param>
-    public void Update(GameTime gameTime, PlayField? playField = null)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (!_stepArcadeFrameTimer.Tick(StepIntervalArcadeFrames))
-            return;
-
-        if (Kind == StripEffectKind.Explode)
-        {
-            // When the explosion's time runs out, it is over. Until then, the strips move further apart on each step.
-            if (--_arcadeFramesRemaining <= 0)
-            {
-                LifeState = EntityLifeState.Dead;
-                return;
-            }
-
-            _spacingAccumulator += StripEffectTuning.SizerStep;
-            return;
-        }
-
-        StepAppear();
     }
 
     /// <summary>Makes an appear for a sprite that is not an entity. The letters of the logo on the attract pages use it.</summary>

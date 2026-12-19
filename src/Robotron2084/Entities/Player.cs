@@ -189,11 +189,46 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <summary>How many steps a walk's cycle has before it starts again.</summary>
     internal static int WalkCycleLength => WalkCycle.Length;
 
-    /// <summary>Gives the player one more life. This is done when the score passes the number of points that earns one.</summary>
-    public void AddLife()
+    /// <summary>
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. A dying player plays the death
+    ///     animation, and a living player moves, fires and animates.
+    /// </summary>
+    /// <param name="gameTime">Not used. The player counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     Before the game is live the player does nothing.
+    /// </remarks>
+    public void Update(GameTime gameTime, PlayField playField)
     {
-        _livesCounter.AddLife();
-        _gameEvents.Raise(new GameEvent(GameEventKind.ExtraLifeAwarded, Position));
+        if (this.IsDead())
+            return;
+
+        // A brain holds the player still and moves them itself.
+        if (IsBeingReprogrammed)
+            return;
+
+        if (this.IsDying())
+        {
+            // The Player does not move while the death animation plays.
+            AdvanceDeath(playField);
+            return;
+        }
+
+        // The Player cannot move or fire until the start of the wave is over (ROM: RRG23.ASM PLAYRV).
+        if (!playField.IsLive())
+            return;
+
+        AdvanceInvincibility();
+
+        var playerInputState = playField.PlayfieldPlayers.GetInputSource(this).Poll();
+        var move = playerInputState.MoveDirection;
+
+        // The shoot stick only picks which way the Player fires. It does not change which way the Player faces.
+        var aimDirection = Direction8Extensions.CreateFromDelta(playerInputState.ShootDirection);
+
+        MoveFromInput(move, playField);
+        UpdateFiring(playerInputState, aimDirection, playField);
+        AdvanceWalkAnimation(move);
     }
 
     /// <summary>Draws the walk animation frame. A dying player is drawn as the same shape, filled with one colour.</summary>
@@ -224,6 +259,13 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         }
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
+    }
+
+    /// <summary>Gives the player one more life. This is done when the score passes the number of points that earns one.</summary>
+    public void AddLife()
+    {
+        _livesCounter.AddLife();
+        _gameEvents.Raise(new GameEvent(GameEventKind.ExtraLifeAwarded, Position));
     }
 
     /// <summary>The box the player takes up on the screen.</summary>
@@ -266,48 +308,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
             return;
 
         StartDeath();
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. A dying player plays the death
-    ///     animation, and a living player moves, fires and animates.
-    /// </summary>
-    /// <param name="gameTime">Not used. The player counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    /// <remarks>
-    ///     Before the game is live the player does nothing.
-    /// </remarks>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (this.IsDead())
-            return;
-
-        // A brain holds the player still and moves them itself.
-        if (IsBeingReprogrammed)
-            return;
-
-        if (this.IsDying())
-        {
-            // The Player does not move while the death animation plays.
-            AdvanceDeath(playField);
-            return;
-        }
-
-        // The Player cannot move or fire until the start of the wave is over (ROM: RRG23.ASM PLAYRV).
-        if (!playField.IsLive())
-            return;
-
-        AdvanceInvincibility();
-
-        var playerInputState = playField.PlayfieldPlayers.GetInputSource(this).Poll();
-        var move = playerInputState.MoveDirection;
-
-        // The shoot stick only picks which way the Player fires. It does not change which way the Player faces.
-        var aimDirection = Direction8Extensions.CreateFromDelta(playerInputState.ShootDirection);
-
-        MoveFromInput(move, playField);
-        UpdateFiring(playerInputState, aimDirection, playField);
-        AdvanceWalkAnimation(move);
     }
 
     /// <summary>

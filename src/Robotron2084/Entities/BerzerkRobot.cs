@@ -143,14 +143,17 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <summary>The way the robot is walking.</summary>
     public WalkSequence WalkSequence { get; private set; } = WalkSequence.Down;
 
-    /// <summary>
-    ///     Sets the time of the robot's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
-    ///     comes due when that time has gone by.
-    /// </summary>
-    /// <param name="playField">The playfield, which works out how long the wait is.</param>
-    public void BeginPlay(PlayField playField)
+    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. Every <see cref="StepIntervalBeats" /> beats the robot takes a step towards the player.</summary>
+    /// <param name="gameTime">Not used. The robot counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
+        SteppedThisUpdate = false;
+        if (!this.IsAlive() || playField.RobotsFrozen())
+            return;
+
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -164,6 +167,16 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
             return;
 
         _textureSet.BlitterDraw.DrawSpriteSolid(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Colour);
+    }
+
+    /// <summary>
+    ///     Sets the time of the robot's first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it
+    ///     comes due when that time has gone by.
+    /// </summary>
+    /// <param name="playField">The playfield, which works out how long the wait is.</param>
+    public void BeginPlay(PlayField playField)
+    {
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
     }
 
     /// <inheritdoc />
@@ -212,19 +225,6 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.BerzerkRobot));
-    }
-
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. Every <see cref="StepIntervalBeats" /> beats the robot takes a step towards the player.</summary>
-    /// <param name="gameTime">Not used. The robot counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        SteppedThisUpdate = false;
-        if (!this.IsAlive() || playField.RobotsFrozen())
-            return;
-
-        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />

@@ -222,13 +222,28 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         GetTreadFrameIndex(_treadAnimationFrameCounter, _textureSet.TankAnimationFrameTextures.Length, _stepDirection.X < 0);
 
     /// <summary>
-    ///     Sets the time of the first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> of a tank that was on the field when the wave started, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game
-    ///     goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it comes due when that time has gone by.
+    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. A growing tank only grows;
+    ///     after that, on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, it fires if it is time to, takes a
+    ///     step, and may pick a new place to go.
     /// </summary>
-    /// <param name="playField">The playfield, which works out how long the wait is.</param>
-    public void BeginPlay(PlayField playField)
+    /// <param name="gameTime">Not used. The tank counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="playField">The playfield.</param>
+    public void Update(GameTime gameTime, PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, TankTuning.BeatIntervalArcadeFrames);
+        if (!this.IsAlive())
+            return;
+
+        if (playField.RobotsFrozen())
+            return;
+
+        // A growing tank cannot move or fire. It may finish growing on this tick, and then it can have a beat at once.
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep();
+        if (IsGrowing())
+            return;
+
+        if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>Draws the tank: a growing animation frame while it grows, and a tread one after that.</summary>
@@ -253,6 +268,16 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         }
 
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
+    }
+
+    /// <summary>
+    ///     Sets the time of the first <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> of a tank that was on the field when the wave started, on the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> the game
+    ///     goes live. The <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> timer is set so that it comes due when that time has gone by.
+    /// </summary>
+    /// <param name="playField">The playfield, which works out how long the wait is.</param>
+    public void BeginPlay(PlayField playField)
+    {
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, TankTuning.BeatIntervalArcadeFrames);
     }
 
     /// <summary>
@@ -320,31 +345,6 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 
         LifeState = EntityLifeState.Dead;
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Tank));
-    }
-
-    /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. A growing tank only grows;
-    ///     after that, on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, it fires if it is time to, takes a
-    ///     step, and may pick a new place to go.
-    /// </summary>
-    /// <param name="gameTime">Not used. The tank counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
-    /// <param name="playField">The playfield.</param>
-    public void Update(GameTime gameTime, PlayField playField)
-    {
-        if (!this.IsAlive())
-            return;
-
-        if (playField.RobotsFrozen())
-            return;
-
-        // A growing tank cannot move or fire. It may finish growing on this tick, and then it can have a beat at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
-            TakeGrowStep();
-        if (IsGrowing())
-            return;
-
-        if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
     }
 
     /// <inheritdoc />
