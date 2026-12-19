@@ -1,5 +1,5 @@
 using Robotron2084.Input;
-using Robotron2084.Score;
+using Robotron2084.Session;
 
 namespace Robotron2084.Level.Models;
 

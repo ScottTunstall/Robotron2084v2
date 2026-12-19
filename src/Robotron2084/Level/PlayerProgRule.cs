@@ -2,6 +2,7 @@ using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level.Models;
+using Robotron2084.Session.Models;
 
 namespace Robotron2084.Level;
 

@@ -6,7 +6,7 @@ using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Level.Spawning;
-using Robotron2084.Score;
+using Robotron2084.Session;
 
 namespace Robotron2084.Level;
 

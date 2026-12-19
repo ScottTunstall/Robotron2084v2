@@ -1,3 +1,5 @@
+using Robotron2084.Session.Models;
+
 namespace Robotron2084.Level.Models;
 
 /// <summary>Who is on a playfield: the first player, a second one in a two-player simultaneous game, and whether they can be killed.</summary>
