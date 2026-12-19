@@ -47,7 +47,7 @@ public sealed class AttractState : IGameState, IAttractState
     private readonly IPlayerInputSource _humanPlayerInputSource;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
-    private readonly WaveParamsGenerator _waveParamsGenerator = new();
+    private readonly WaveTableReader _waveTableReader = new();
     private PlayField _playField;
 
     /// <summary>Starts a new demo game at its first wave.</summary>
@@ -150,7 +150,7 @@ public sealed class AttractState : IGameState, IAttractState
         var slot = _gameSession.GetCurrent();
         // The demo is the same game, so a death keeps the survivors here too (notes §134). It is the arcade's demo, so it
         // plays the arcade's waves whatever the game style.
-        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveParamsGenerator.Generate(slot.Wave, GameStyle.Classic, GameMode.OnePlayer),
+        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveTableReader.ReadWave(slot.Wave, GameStyle.Classic, GameMode.OnePlayer),
             slot.GetSpareLives());
         WallColourCycle wallColourCycle = new();
         return new PlayField(

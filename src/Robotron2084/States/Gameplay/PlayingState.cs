@@ -67,7 +67,7 @@ public sealed class PlayingState : IGameState
     private readonly Random _random;
     private readonly SkipWaveDetector _skipWaveDetector = new();
     private readonly TextureSet _textureSet;
-    private readonly WaveParamsSelector _waveParamsSelector;
+    private readonly WaveParamsFactory _waveParamsFactory;
     private int _playerOutMessageTicks;
 
     // "PLAYER n GAME OVER" (ROM NAP $60)
@@ -101,7 +101,7 @@ public sealed class PlayingState : IGameState
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
-        _waveParamsSelector = new WaveParamsSelector(gameSession.GameSettings, gameSession.GameMode);
+        _waveParamsFactory = new WaveParamsFactory(gameSession.GameSettings, gameSession.GameMode);
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
@@ -303,7 +303,7 @@ public sealed class PlayingState : IGameState
     {
         var playerSlot = _gameSession.GetCurrent();
 
-        var waveParams = _waveParamsSelector.GetWaveParams(playerSlot);
+        var waveParams = _waveParamsFactory.GetWaveParams(playerSlot);
 
         var firstSlot = playerSlot;
         PlayerStateParams? secondPlayer = null;
