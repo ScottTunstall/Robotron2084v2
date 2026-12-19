@@ -2,7 +2,7 @@ namespace Robotron2084.Tuning;
 
 /// <summary>The player's speed, death sequence, invincibility, fire rate and lives.</summary>
 /// <remarks>
-///     Per-kill point values live in <c>Level/ScoreValues.cs</c>, not here.
+///     Per-kill point values live in <c>Session/ScoreValues.cs</c>, not here.
 /// </remarks>
 public static class PlayerTuning
 {
