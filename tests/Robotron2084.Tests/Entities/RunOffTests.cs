@@ -162,8 +162,8 @@ public sealed class RunOffTests
                 HulkCount: 1, BrainCount: 1, SpheroidCount: 1, QuarkCount: 1, TankCount: 1, BerzerkRobotCount: 1))
             .Build();
         playField.SkipWaveStart();
-        playField.SpawnEnforcer(new IntVector2(300, 200));
-        playField.SpawnProg(new IntVector2(320, 220), FamilyMemberKind.Mikey);
+        playField.MidWaveSpawner.SpawnEnforcer(new IntVector2(300, 200));
+        playField.MidWaveSpawner.SpawnProg(new IntVector2(320, 220), FamilyMemberKind.Mikey);
         playField.Update(new GameTime());
         return playField;
     }

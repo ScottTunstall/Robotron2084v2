@@ -30,7 +30,7 @@ public sealed class PixelCollisionTests
 
         playField.Update(new GameTime());
 
-        Assert.Equal(1, playField.RescuesThisLife);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class PixelCollisionTests
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Alive, familyMember.LifeState);
-        Assert.Equal(0, playField.RescuesThisLife);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class PixelCollisionTests
 
         playField.Update(new GameTime());
 
-        Assert.Equal(1, playField.RescuesThisLife);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class PixelCollisionTests
 
         playField.Update(new GameTime());
 
-        Assert.Equal(1, playField.RescuesThisLife);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     private static PlayField CreateField(IPixelCollision? pixelCollision)

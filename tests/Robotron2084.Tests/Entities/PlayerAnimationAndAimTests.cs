@@ -75,7 +75,7 @@ public sealed class PlayerAnimationAndAimTests
         var start = playField.Player.Position;
         playField.Update(new GameTime());
 
-        var laser = Assert.Single(playField.PlayerLaserSlots.GetActiveLasers());
+        var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
         Assert.Equal(direction, laser.Direction);
         IntVector2 muzzle = new(start.X + ScreenSize.ToPortPixelsFromArcadePixels(offsetXSpec),
             start.Y + ScreenSize.ToPortPixelsFromArcadePixels(offsetYSpec));
@@ -95,7 +95,7 @@ public sealed class PlayerAnimationAndAimTests
         playField.Update(new GameTime());
 
         Assert.Equal(Direction8.Left, playField.Player.FacingDirection);
-        var laser = Assert.Single(playField.PlayerLaserSlots.GetActiveLasers());
+        var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
         Assert.Equal(Direction8.Right, laser.Direction);
     }
 
@@ -112,7 +112,7 @@ public sealed class PlayerAnimationAndAimTests
         playField.Update(new GameTime());
 
         Assert.Equal(Direction8.Up, playField.Player.FacingDirection); // the initial facing, untouched
-        var laser = Assert.Single(playField.PlayerLaserSlots.GetActiveLasers());
+        var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
         Assert.Equal(Direction8.Right, laser.Direction);
         Assert.Equal(6, playField.Player.GetWalkAnimationFrameIndex()); // idle frame, untouched
     }
@@ -125,7 +125,7 @@ public sealed class PlayerAnimationAndAimTests
         playField.Update(new GameTime());
 
         Assert.Equal(Direction8.DownRight, playField.Player.FacingDirection);
-        var laser = Assert.Single(playField.PlayerLaserSlots.GetActiveLasers());
+        var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
         Assert.Equal(Direction8.DownRight, laser.Direction);
     }
 

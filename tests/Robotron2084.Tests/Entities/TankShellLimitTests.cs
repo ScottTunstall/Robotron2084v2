@@ -48,15 +48,15 @@ public sealed class TankShellLimitTests
         var playField = new PlayFieldBuilder().Build();
         for (var shell = 0; shell < TankShellTuning.MaxActiveShells; shell++)
         {
-            Assert.True(playField.CanFireShell());
-            playField.SpawnTankShell(GetTankPosition(playField, shell));
+            Assert.True(playField.TankShellLimit.CanFireShell());
+            playField.MidWaveSpawner.SpawnTankShell(GetTankPosition(playField, shell));
         }
 
-        Assert.False(playField.CanFireShell());
+        Assert.False(playField.TankShellLimit.CanFireShell());
 
         playField.PlayfieldEntities.TankShells[0].Kill();
 
-        Assert.True(playField.CanFireShell());
+        Assert.True(playField.TankShellLimit.CanFireShell());
     }
 
     private static int GetMostShellsAtOnce(int fireDelay, int seed, bool tankShellBugEnabled)
@@ -67,7 +67,7 @@ public sealed class TankShellLimitTests
             .WithSeed(seed)
             .Build();
         for (var tank = 0; tank < 8; tank++)
-            playField.SpawnTank(GetTankPosition(playField, tank));
+            playField.MidWaveSpawner.SpawnTank(GetTankPosition(playField, tank));
 
         var mostShells = 0;
         for (var tick = 0; tick < 6000; tick++)

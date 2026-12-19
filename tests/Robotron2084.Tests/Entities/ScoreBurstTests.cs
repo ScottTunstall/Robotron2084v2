@@ -51,7 +51,7 @@ public sealed class ScoreBurstTests
 
         var quark = playField.PlayfieldEntities.Quarks[0];
         IntVector2 aim = new(quark.GetBounds().Center.X, quark.GetBounds().Y - 6);
-        var laser = playField.PlayerLaserSlots.FireAndGet(aim, Direction8.Down);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(aim, Direction8.Down);
         Assert.NotNull(laser);
         playField.Update(Tick16GameTime);
 
@@ -69,14 +69,14 @@ public sealed class ScoreBurstTests
 
         var spheroid = playField.PlayfieldEntities.Spheroids[0];
         IntVector2 aim = new(spheroid.GetBounds().Center.X, spheroid.GetBounds().Y - 6);
-        var laser = playField.PlayerLaserSlots.FireAndGet(aim, Direction8.Down);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(aim, Direction8.Down);
         Assert.NotNull(laser);
         playField.Update(Tick16GameTime);
 
         Assert.Equal(EntityLifeState.Dead, spheroid.LifeState);
         Assert.Single(playField.PlayfieldEntities.ScoreBursts);
         Assert.Empty(playField.PlayfieldEntities.Explosions); // CIRKP, not EXST
-        Assert.Equal(ScoreValues.Spheroid, playField.ScoreBoard.Score); // both burst paths score $0210 = 1000
+        Assert.Equal(ScoreValues.Spheroid, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // both burst paths score $0210 = 1000
     }
 
     [Fact]

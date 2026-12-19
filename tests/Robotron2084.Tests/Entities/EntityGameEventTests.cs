@@ -206,11 +206,11 @@ public sealed class EntityGameEventTests
     {
         var recording = new RecordingGameEvents();
         var playField = new PlayFieldBuilder().WithGameEvents(recording).WithPlayerInvincible(false).Build();
-        playField.SpawnProg(Spot, FamilyMemberKind.Mikey);
+        playField.MidWaveSpawner.SpawnProg(Spot, FamilyMemberKind.Mikey);
         var prog = Assert.Single(playField.PlayfieldEntities.Progs);
 
         prog.Kill();
-        playField.KillPlayer();
+        playField.Player.Kill();
 
         Assert.Equal(
             [new GameEvent(GameEventKind.EnemyKilled, Spot, EnemyKind.Prog), new GameEvent(GameEventKind.PlayerKilled, playField.Player.Position)],

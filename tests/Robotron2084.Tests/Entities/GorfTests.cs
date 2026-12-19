@@ -42,8 +42,8 @@ public sealed class GorfTests
 
         var dropped = playField.PlayfieldEntities.Grunts[0];
         Assert.True(dropped.IsFalling());
-        Assert.False(playField.IsMaterialising(dropped));
-        Assert.Equal(0, playField.GetPendingAppearCount());
+        Assert.False(playField.WaveStartPhase.IsMaterialising(dropped));
+        Assert.Equal(0, playField.WaveStartPhase.GetPendingAppearCount());
         var startY = dropped.Position.Y;
 
         var guard = 0;
@@ -74,7 +74,7 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay();
         var lines = new List<GorfLine>();
-        playField.SetGorfLineSayer(lines.Add);
+        playField.GorfLineSayer.SetSayLine(lines.Add);
         var gorf = new Gorf(TestEntityParams.Create(new Random(3)), new GorfPlayfieldParams(playField.GetPlayfieldBounds()), new GorfDropParams(10, 0, 0), GorfLine.GorfianDoom);
         playField.PlayfieldEntities.Gorfs.Add(gorf);
         Assert.Empty(lines); // not before it appears
@@ -90,7 +90,7 @@ public sealed class GorfTests
     {
         var playField = CreateFieldInPlay();
         var lines = new List<GorfLine>();
-        playField.SetGorfLineSayer(lines.Add);
+        playField.GorfLineSayer.SetSayLine(lines.Add);
         playField.PlayfieldEntities.Gorfs.Add(CreateRandomGorf(playField, 4));
 
         for (var tick = 0; tick < 200; tick++)
@@ -189,7 +189,7 @@ public sealed class GorfTests
         var playField = CreateFieldInPlay();
         var gorf = CreateRandomGorf(playField, 3);
         playField.PlayfieldEntities.Gorfs.Add(gorf);
-        var scoreBefore = playField.ScoreBoard.Score;
+        var scoreBefore = playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score;
 
         var ticks = RunUntilGone(playField, gorf);
 
@@ -197,7 +197,7 @@ public sealed class GorfTests
         Assert.InRange(ticks, 1, 2999);
         Assert.True(gorf.Position.X >= playField.GetPlayfieldBounds().Right -
             GorfTuning.StepPixels);
-        Assert.Equal(scoreBefore, playField.ScoreBoard.Score);
+        Assert.Equal(scoreBefore, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
     }
 
     [Fact]

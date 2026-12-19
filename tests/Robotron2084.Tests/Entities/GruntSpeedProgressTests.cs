@@ -54,16 +54,16 @@ public sealed class GruntSpeedProgressTests
         var executiveStartTick = TickOfRomFrameAfterLive(playField, ExecutiveStartArcadeFrames);
         var firstCheckTick = TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames);
         Tick(playField, executiveStartTick);
-        playField.AwardScore(100); // SCRFLG is set by any score (ROM UPDATE_PLAYER_SCORE, $DB9C)
+        playField.GruntSpeedProgression.NoteScore(); // SCRFLG is set by any score (ROM UPDATE_PLAYER_SCORE, $DB9C)
         Tick(playField, firstCheckTick - executiveStartTick);
 
-        Assert.Equal(4, playField.GetGruntSpeedFloor()); // 5 − 1, not 5 − 2
+        Assert.Equal(4, playField.GruntSpeedProgression.Floor); // 5 − 1, not 5 − 2
         Assert.Equal(13, trackedGrunt.MoveIntervalMaxBeats); // 15 − 2, not 15 − 4
 
         // The pass cleared the flag, so with no further score the next one is the harsh one.
         Tick(playField, TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames + CheckIntervalArcadeFrames) - firstCheckTick);
 
-        Assert.Equal(2, playField.GetGruntSpeedFloor()); // 4 − 2
+        Assert.Equal(2, playField.GruntSpeedProgression.Floor); // 4 − 2
         Assert.Equal(9, trackedGrunt.MoveIntervalMaxBeats); // 13 − 4
     }
 
@@ -77,10 +77,10 @@ public sealed class GruntSpeedProgressTests
         // GEXEC opens with CLR SCRFLG (R5 $2A8B), 22 arcade frames after the game goes live, so this score does not count.
         var scoreTick = WaveStartTicks.UntilLive(playField) + 1;
         Tick(playField, scoreTick);
-        playField.AwardScore(100);
+        playField.GruntSpeedProgression.NoteScore();
         Tick(playField, TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames) - scoreTick);
 
-        Assert.Equal(3, playField.GetGruntSpeedFloor()); // 5 − 2, not 5 − 1
+        Assert.Equal(3, playField.GruntSpeedProgression.Floor); // 5 − 2, not 5 − 1
         Assert.Equal(11, trackedGrunt.MoveIntervalMaxBeats); // 15 − 4, not 15 − 2
     }
 
@@ -91,7 +91,7 @@ public sealed class GruntSpeedProgressTests
         // player nothing can kill the 29 grunts we add, so the exact cadence
         // stays deterministic. Wave 7 floor = 5, ROBSPD = 15.
         var playField = CreateField(7);
-        Assert.Equal(5, playField.GetGruntSpeedFloor()); // wave 7: RMXSPD = 5, 0 electrodes
+        Assert.Equal(5, playField.GruntSpeedProgression.Floor); // wave 7: RMXSPD = 5, 0 electrodes
 
         Grunt? trackedGrunt = null;
         for (var i = 0; i < 29; i++)
@@ -109,25 +109,25 @@ public sealed class GruntSpeedProgressTests
         var firstCheckTick = TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames);
         Tick(playField, firstCheckTick - 1);
 
-        Assert.Equal(5, playField.GetGruntSpeedFloor());
+        Assert.Equal(5, playField.GruntSpeedProgression.Floor);
         Assert.Equal(15, trackedGrunt.MoveIntervalMaxBeats);
 
         playField.Update(OneTick()); // first wave-progress tick (277 arcade frames after the game went live)
 
-        Assert.Equal(3, playField.GetGruntSpeedFloor()); // 5 − 2
+        Assert.Equal(3, playField.GruntSpeedProgression.Floor); // 5 − 2
         Assert.Equal(11, trackedGrunt.MoveIntervalMaxBeats); // 15 − 4
 
         // One tick short of the next check: unchanged.
         var secondCheckTick = TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames + CheckIntervalArcadeFrames);
         Tick(playField, secondCheckTick - firstCheckTick - 1);
 
-        Assert.Equal(3, playField.GetGruntSpeedFloor());
+        Assert.Equal(3, playField.GruntSpeedProgression.Floor);
 
         playField.Update(OneTick()); // second tick (225 arcade frames after the first)
 
         // Nothing was scored since the first pass, so this one is the harsh one again: the
         // floor drops by 2 (3 → 1) and the limit by 4 (11 → 7).
-        Assert.Equal(1, playField.GetGruntSpeedFloor());
+        Assert.Equal(1, playField.GruntSpeedProgression.Floor);
         Assert.Equal(7, trackedGrunt.MoveIntervalMaxBeats);
     }
 
@@ -141,7 +141,7 @@ public sealed class GruntSpeedProgressTests
         // The start of the wave and two full checks with 30 grunts on screen: the $2ACA gate (cur_grunts >= 30, BCC) skips the update.
         Tick(playField, TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames + CheckIntervalArcadeFrames));
 
-        Assert.Equal(9, playField.GetGruntSpeedFloor());
+        Assert.Equal(9, playField.GruntSpeedProgression.Floor);
     }
 
     [Fact]
@@ -216,6 +216,6 @@ public sealed class GruntSpeedProgressTests
     /// </summary>
     private static int TickOfRomFrameAfterLive(PlayField playField, int arcadeFrames)
     {
-        return ArcadeClock.ToPortTicksRoundedUp(playField.GetLiveArcadeFrames() + arcadeFrames);
+        return ArcadeClock.ToPortTicksRoundedUp(playField.WaveStartPhase.GetLiveArcadeFrames() + arcadeFrames);
     }
 }

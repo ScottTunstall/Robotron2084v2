@@ -77,9 +77,9 @@ public sealed class StripEffectTests
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
         for (var i = 0; i < StripEffectTuning.HorizontalPoolSize; i++)
-            playField.SpawnExplosion(new FakeDead(Sprite), Direction8.Up);
+            playField.PlayfieldEffects.SpawnExplosion(new FakeDead(Sprite), Direction8.Up);
 
-        playField.SpawnExplosion(new FakeDead(Sprite), Direction8.DownLeft);
+        playField.PlayfieldEffects.SpawnExplosion(new FakeDead(Sprite), Direction8.DownLeft);
 
         Assert.Equal(StripEffectTuning.HorizontalPoolSize + 1, playField.PlayfieldEntities.Explosions.Count);
     }
@@ -190,7 +190,7 @@ public sealed class StripEffectTests
         playField.SkipWaveStart();
 
         for (var i = 0; i < records + 4; i++)
-            playField.SpawnExplosion(new FakeDead(Sprite), shot);
+            playField.PlayfieldEffects.SpawnExplosion(new FakeDead(Sprite), shot);
 
         Assert.Equal(records, playField.PlayfieldEntities.Explosions.Count);
     }
@@ -363,7 +363,7 @@ public sealed class StripEffectTests
         playField.PlayfieldEntities.Electrodes.Add(electrode);
 
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);
-        playField.PlayerLaserSlots.Fire(laserOrigin, Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(laserOrigin, Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Empty(playField.PlayfieldEntities.Explosions);
@@ -379,11 +379,11 @@ public sealed class StripEffectTests
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
-        playField.SpawnEnforcer(spot);
+        playField.MidWaveSpawner.SpawnEnforcer(spot);
         var enforcer = playField.PlayfieldEntities.Enforcers[0];
 
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);
-        playField.PlayerLaserSlots.Fire(laserOrigin, Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(laserOrigin, Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, enforcer.LifeState); // no Dying state at all
@@ -501,7 +501,7 @@ public sealed class StripEffectTests
         playField.SkipWaveStart();
 
         for (var i = 0; i < 20; i++)
-            playField.SpawnExplosion(new FakeDead(Sprite), Direction8.Left);
+            playField.PlayfieldEffects.SpawnExplosion(new FakeDead(Sprite), Direction8.Left);
 
         Assert.Equal(20, playField.PlayfieldEntities.Explosions.Count);
     }

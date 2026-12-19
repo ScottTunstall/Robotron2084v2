@@ -154,11 +154,11 @@ public sealed class TankShellTests
 
         Assert.Equal(SpawnTuning.MaxShellCount + 1, fired);
         Assert.Equal(0, playField.PlayfieldEntities.TankShells.CountAlive());
-        Assert.False(playField.CanFireShell());
+        Assert.False(playField.TankShellLimit.CanFireShell());
 
         // A laser kill does (SHLKIL, R5 $4FD9).
-        playField.CountShellDestroyed();
-        Assert.True(playField.CanFireShell());
+        playField.TankShellLimit.CountShellDestroyed();
+        Assert.True(playField.TankShellLimit.CanFireShell());
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class TankShellTests
 
         // The wave's count never stops the tanks: they were still firing when the test stopped asking.
         Assert.Equal(MostShellsToFire, fired);
-        Assert.True(playField.CanFireShell());
+        Assert.True(playField.TankShellLimit.CanFireShell());
     }
 
     /// <summary>Fires shells for as long as the playfield allows, letting each one fizzle out before the next is fired.</summary>
@@ -180,9 +180,9 @@ public sealed class TankShellTests
     private static int FireShellsOneAtATime(PlayField playField, IntVector2 tank)
     {
         var fired = 0;
-        while (playField.CanFireShell() && fired < MostShellsToFire)
+        while (playField.TankShellLimit.CanFireShell() && fired < MostShellsToFire)
         {
-            playField.SpawnTankShell(tank);
+            playField.MidWaveSpawner.SpawnTankShell(tank);
             fired++;
 
             var tankShell = playField.PlayfieldEntities.TankShells[^1];
