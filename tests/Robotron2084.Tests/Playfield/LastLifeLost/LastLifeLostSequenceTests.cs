@@ -27,7 +27,7 @@ public sealed class LastLifeLostSequenceTests
     public void TheShotsAndTheLasersGoAndThePlayerIsTakenOffTheField()
     {
         var playField = RunOffTests.CreateFieldWithEveryRunner();
-        playField.MidWaveSpawner.SpawnSpark(new IntVector2(300, 200), playField.Player.Position);
+        playField.MidWaveSpawners.SparkSpawner.Spawn(new IntVector2(300, 200), playField.Player.Position);
         Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Player, playField.Player.Position, Direction8.Right));
 
         _ = new LastLifeLostSequence(playField, TestTextures.SharedTextureSet);

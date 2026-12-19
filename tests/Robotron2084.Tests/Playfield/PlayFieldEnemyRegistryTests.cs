@@ -1,8 +1,8 @@
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.BerzerkRobots;
 using Robotron2084.Entities.Enemy.Brains;
-using Robotron2084.Entities.Enemy.Electrodes;
 using Robotron2084.Entities.Enemy.Enforcers;
 using Robotron2084.Entities.Enemy.Grunts;
 using Robotron2084.Entities.Enemy.Hulks;
