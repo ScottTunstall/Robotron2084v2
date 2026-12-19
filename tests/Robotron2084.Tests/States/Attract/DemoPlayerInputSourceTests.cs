@@ -30,7 +30,7 @@ public sealed class DemoPlayerInputSourceTests
     {
         var playField = EmptyField(FullBounds);
         var start = playField.Player.Position;
-        playField.SpawnEnforcer(start +
+        playField.MidWaveSpawner.SpawnEnforcer(start +
                             new IntVector2(0, -ScreenSize.ToPortPixelsFromArcadePixels(30))); // above him → flee DOWN
 
         var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7));
@@ -74,7 +74,7 @@ public sealed class DemoPlayerInputSourceTests
         // A robot on the CENTRE side of the player: fleeing it means running
         // into the left wall, which the demo must refuse.
         var player = playField.Player.Position;
-        playField.SpawnEnforcer(player + new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(40), 0));
+        playField.MidWaveSpawner.SpawnEnforcer(player + new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(40), 0));
 
         var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7));
         demoPlayerInputSource.Bind(playField);
@@ -91,7 +91,7 @@ public sealed class DemoPlayerInputSourceTests
     {
         var playField = EmptyField(FullBounds);
         var player = playField.Player.Position;
-        playField.SpawnEnforcer(player +
+        playField.MidWaveSpawner.SpawnEnforcer(player +
                             new IntVector2(0,
                                 -ScreenSize.ToPortPixelsFromArcadePixels(
                                     30))); // straight above, inside the threat distance
@@ -122,7 +122,7 @@ public sealed class DemoPlayerInputSourceTests
 
         IntVector2 centre = new(playField.PlayfieldWall.PlayfieldBounds.X + playField.PlayfieldWall.PlayfieldBounds.Width / 2,
             playField.PlayfieldWall.PlayfieldBounds.Y + playField.PlayfieldWall.PlayfieldBounds.Height / 2);
-        playField.SpawnEnforcer(new IntVector2(centre.X + ScreenSize.ToPortPixelsFromArcadePixels(120),
+        playField.MidWaveSpawner.SpawnEnforcer(new IntVector2(centre.X + ScreenSize.ToPortPixelsFromArcadePixels(120),
             centre.Y)); // well past the fire range
 
         var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7));

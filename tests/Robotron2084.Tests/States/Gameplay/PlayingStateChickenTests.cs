@@ -99,8 +99,8 @@ public sealed class PlayingStateChickenTests
 
         // The test sprites have no pixels, so nothing may come near enough to an electrode to be tested for touching it.
         firstPlayField.PlayfieldEntities.Electrodes.Clear();
-        firstPlayField.ApplyDeveloperInvincibility(false);
-        firstPlayField.KillPlayer(firstPlayField.Player);
+        firstPlayField.Players.SetInvincibleForTesting(false);
+        firstPlayField.Player.Kill();
         for (var tick = 0; tick < 1000 && ReferenceEquals(firstPlayField, playingState.GetPlayField()); tick++)
             playingState.Update(new Microsoft.Xna.Framework.GameTime(), gameStateManager);
 
@@ -178,7 +178,7 @@ public sealed class PlayingStateChickenTests
     private static void RescueOne(PlayField playField, Player rescuer)
     {
         GetFamily(playField)[0].Rescue();
-        playField.CountRescuedFamilyMembers(rescuer);
+        playField.PlayfieldPlayers.GetState(rescuer).CountRescuedFamilyMembers();
     }
 
     private static void MakeChicken(PlayerSlot playerSlot)

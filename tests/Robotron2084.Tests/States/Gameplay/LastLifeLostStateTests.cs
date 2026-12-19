@@ -161,10 +161,10 @@ public sealed class LastLifeLostStateTests
         var gameStateManager = new GameStateManager(playingState);
         var playField = playingState.GetPlayField();
 
-        foreach (var player in playField.GetAlivePlayers())
+        foreach (var player in playField.Players.GetAlivePlayers())
         {
-            playField.ApplyDeveloperInvincibility(false);
-            playField.KillPlayer(player);
+            playField.Players.SetInvincibleForTesting(false);
+            player.Kill();
         }
 
         gameStateManager.Update(new GameTime());
