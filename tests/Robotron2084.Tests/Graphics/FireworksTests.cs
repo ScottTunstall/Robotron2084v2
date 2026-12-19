@@ -1,6 +1,5 @@
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
-using Robotron2084.Hud;
 using Robotron2084.States.Attract;
 using Robotron2084.Tuning;
 using Xunit;
