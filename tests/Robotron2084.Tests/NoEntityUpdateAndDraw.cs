@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Entities;
-using Robotron2084.Level;
+using Robotron2084.Playfield;
 
 namespace Robotron2084.Tests;
 
