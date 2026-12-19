@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.FamilyMembers;
 
 /// <summary>Which family member this is: Mikey, Mommy or Daddy.</summary>
 /// <remarks>

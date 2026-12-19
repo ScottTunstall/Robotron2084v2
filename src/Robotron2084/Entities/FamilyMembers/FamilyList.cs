@@ -1,9 +1,10 @@
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions.Models;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.Players;
 
-namespace Robotron2084.Entities.Collections;
+namespace Robotron2084.Entities.FamilyMembers;
 
 /// <summary>
 ///     The family on the field: Mommy, Daddy and Mikey, each in a numbered place that the brains and hulks pick them

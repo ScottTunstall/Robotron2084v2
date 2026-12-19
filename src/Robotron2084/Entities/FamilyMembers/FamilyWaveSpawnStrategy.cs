@@ -1,9 +1,7 @@
-using Robotron2084.Entities;
-using Robotron2084.Entities.Collections;
-using Robotron2084.Entities.Models;
+using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
 
-namespace Robotron2084.Playfield.Spawning;
+namespace Robotron2084.Entities.FamilyMembers;
 
 /// <summary>Puts the wave's family on the field, off the electrodes: the Mikeys first, then the Mommies, then the Daddies.</summary>
 /// <remarks>

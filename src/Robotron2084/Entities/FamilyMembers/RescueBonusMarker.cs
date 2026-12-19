@@ -3,13 +3,12 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
 using Robotron2084.Session;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.FamilyMembers;
 
 /// <summary>
 ///     The "1000" to "5000" number that pops up where you just rescued a family member, showing the rescue bonus you
