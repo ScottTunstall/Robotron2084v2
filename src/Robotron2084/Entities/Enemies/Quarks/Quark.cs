@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Enemies.Tanks;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.StripEffects;
@@ -30,8 +31,20 @@ namespace Robotron2084.Entities.Enemies.Quarks;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Quark" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
+public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource, IRemovable, IRunsOff
 {
+    /// <summary>
+    ///     The animation frame that a laser is tested against, counting from 0, whatever frame the quark is showing: the biggest
+    ///     square it shows as it wanders.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRTK4.ASM</c> <c>SQP4</c>, the fifth animation frame, given to each quark as it is made.</item>
+    ///         <item>Disassembly: <c>$4B71</c> (<c>LDD #$50D2</c>, <c>STD $16,X</c>).</item>
+    ///     </list>
+    /// </remarks>
+    internal const int CollisionMaskAnimationFrame = 4;
+
     /// <summary>
     ///     The range of the random number behind each either-or choice a quark makes: which way to drift, and which way to
     ///     flee. Each choice comes up half the time.
@@ -202,6 +215,12 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
     public Texture2D GetCurrentAnimationFrameTexture()
     {
         return _textureSet.QuarkAnimationFrameTextures[_animationFrameIndex];
+    }
+
+    /// <inheritdoc />
+    public Texture2D GetCollisionMaskTexture()
+    {
+        return _textureSet.QuarkAnimationFrameTextures[CollisionMaskAnimationFrame];
     }
 
     /// <summary>Kills the quark at once.</summary>

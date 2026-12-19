@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
 
 namespace Robotron2084.Entities.Collisions;
@@ -30,9 +31,18 @@ public sealed class PixelContactTestStrategy : IContactTestStrategy
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    ///     The first entity is the one doing the touching. Anything but a player touches the second one's collision mask, if it
+    ///     has one; a player touches the sprite it is showing.
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRS22.ASM</c> <c>COL0V</c>.</item>
+    ///         <item>Disassembly: <c>$D7F0</c> (<c>TST $48</c>: is it the player?) to <c>$D7FA</c>.</item>
+    ///     </list>
+    /// </remarks>
     public bool Touches(IEntity firstEntity, IEntity secondEntity)
     {
-        if (_pixelCollision.GetShape(firstEntity) is { } shapeA && _pixelCollision.GetShape(secondEntity) is { } shapeB)
+        var secondShape = firstEntity is Player ? _pixelCollision.GetShape(secondEntity) : _pixelCollision.GetCollisionMaskShape(secondEntity);
+        if (_pixelCollision.GetShape(firstEntity) is { } shapeA && secondShape is { } shapeB)
             return _pixelCollision.Overlaps(shapeA, shapeB);
 
         return _boxContactTestStrategy.Touches(firstEntity, secondEntity);

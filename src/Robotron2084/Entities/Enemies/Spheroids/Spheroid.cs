@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
@@ -31,8 +32,20 @@ namespace Robotron2084.Entities.Enemies.Spheroids;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Spheroid" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
+public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSource, IRemovable, IRunsOff
 {
+    /// <summary>
+    ///     The animation frame that a laser is tested against, counting from 0, whatever frame the spheroid is showing: the
+    ///     biggest ring of its spin.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRP4</c>, the fifth animation frame, given to each spheroid as it is made.</item>
+    ///         <item>Disassembly: <c>$11A1</c> (<c>LDD #$1502</c>, <c>STD $16,X</c>).</item>
+    ///     </list>
+    /// </remarks>
+    internal const int CollisionMaskAnimationFrame = 4;
+
     /// <summary>The last animation frame the spheroid shows while it spins or escapes, counting from 0.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -318,6 +331,12 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
     public Texture2D GetCurrentAnimationFrameTexture()
     {
         return _textureSet.SpheroidAnimationFrameTextures[_animationFrameIndex % _textureSet.SpheroidAnimationFrameTextures.Length];
+    }
+
+    /// <inheritdoc />
+    public Texture2D GetCollisionMaskTexture()
+    {
+        return _textureSet.SpheroidAnimationFrameTextures[CollisionMaskAnimationFrame];
     }
 
     /// <summary>Kills the spheroid at once.</summary>
