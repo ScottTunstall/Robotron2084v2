@@ -60,9 +60,9 @@ public sealed class RobotTauntSentencesTests
     }
 
     [Fact]
-    public void TwoPlayersChicken_IsTheOrdersAtItTheIntrudersTheChickensOrTheHumanoids_AndTheHumanoidsMustNotEscape()
+    public void TwoPlayersChicken_IsTheOrdersAtItTheIntrudersTheChickensOrTheHumanoids_AndTheHumanoidsOrChickensMustNotEscape()
     {
-        var expected = GetExpectedTexts([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids]);
+        var expected = GetExpectedTexts([[It], [The, Intruders], [The, Chickens], [The, Humanoids]], [Humanoids, Chickens]);
 
         Assert.Equal(expected, GetSentenceTexts(RobotTauntSentences.TwoPlayersChickenSentences));
     }
