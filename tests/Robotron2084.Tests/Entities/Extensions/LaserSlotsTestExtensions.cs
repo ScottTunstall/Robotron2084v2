@@ -13,8 +13,8 @@ internal static class LaserSlotsTestExtensions
     /// <returns>The new laser.</returns>
     public static PlayerLaser FireAndGet(this LaserSlots laserSlots, IntVector2 position, Direction8 direction)
     {
-        var before = laserSlots.GetActiveLasers().ToHashSet();
+        var before = laserSlots.ToHashSet();
         laserSlots.Fire(position, direction);
-        return laserSlots.GetActiveLasers().Single(laser => !before.Contains(laser));
+        return laserSlots.Single(laser => !before.Contains(laser));
     }
 }

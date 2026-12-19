@@ -18,12 +18,13 @@ public sealed class LaserSlotsTests
         for (var i = 0; i < LaserSlots.Capacity; i++)
             laserSlots.Fire(new IntVector2(100 + i * 20, 100), Direction8.Up);
 
-        laserSlots.Slots[0]!.Kill();
+        laserSlots.First().Kill();
+        Assert.Equal(2, laserSlots.Count());
 
         var laser = laserSlots.FireAndGet(new IntVector2(300, 300), Direction8.Right);
         Assert.NotNull(laser);
         Assert.Equal(Direction8.Right, laser!.Direction);
-        Assert.Equal(3, laserSlots.GetActiveLasers().Count());
+        Assert.Equal(3, laserSlots.Count());
     }
 
     [Fact]
@@ -35,7 +36,7 @@ public sealed class LaserSlotsTests
         laserSlots.Fire(new IntVector2(120, 100), Direction8.Up);
         laserSlots.Fire(new IntVector2(140, 100), Direction8.Up);
         Assert.False(laserSlots.HasFreeSlot());
-        Assert.Equal(3, laserSlots.GetActiveLasers().Count());
+        Assert.Equal(3, laserSlots.Count());
     }
 
     [Fact]
