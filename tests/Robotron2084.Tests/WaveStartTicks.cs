@@ -15,12 +15,12 @@ internal static class WaveStartTicks
     /// </summary>
     public static int UntilLive(PlayField playField)
     {
-        return ArcadeClock.ToPortTicksRoundedUp(playField.GetLiveArcadeFrames());
+        return ArcadeClock.ToPortTicksRoundedUp(playField.WaveStartPhase.GetLiveArcadeFrames());
     }
 
     /// <summary>The port ticks from a field being made to the first tick on which the player is drawn: <c>PLS1</c> (R5 $2874).</summary>
     public static int UntilPlayerAppears(PlayField playField)
     {
-        return ArcadeClock.ToPortTicksRoundedUp(playField.GetPlayerAppearArcadeFrames());
+        return ArcadeClock.ToPortTicksRoundedUp(playField.WaveStartPhase.GetPlayerAppearArcadeFrames());
     }
 }
