@@ -6,7 +6,7 @@ The settings page is the arcade cabinet's **GAME ADJUSTMENT** page in this game'
 
 The arcade's rows that change how a game plays are included on the **GAME SETTINGS** sub page, in the arcade's order, with the arcade's own ranges and factory values. The coin and pricing rows are omitted because the game has no coin handling.
 
-The rows specific to this port are three switches for behaviours that the arcade always has (worth reading about if you are interested in how the original works), a row for the two-player simultaneous game, three volume controls and the attract sound switch. The three switches and the two-player row are on **GAME SETTINGS** too, and the volumes and the attract sound switch are on a second sub page, **SOUND SETTINGS**.
+The rows specific to this port are three switches for behaviours that the arcade always has (worth reading about if you are interested in how the original works), a row for the two-player simultaneous game, four volume controls and the attract sound switch. The three switches and the two-player row are on **GAME SETTINGS** too, and the volumes and the attract sound switch are on a second sub page, **SOUND SETTINGS**.
 
 ## GAME ADJUSTMENT
 
@@ -33,6 +33,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 
 | Setting | Values | Factory value | Origin |
 |---|---|---|---|
+| [MASTER VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [GAME EFFECTS VOLUME](settings/volumes.md) | 0 to 10 | 3 | Port only |
 | [BERZERK SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [GORF SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
@@ -41,7 +42,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 ## Controls
 
 - `Up` / `Down` select a row.
-- `Enter` edits the row: it switches an ON/OFF row over, moves a number on to its next value (going round to the first after the last), opens a sub page, or performs an action row once it reads `YES`. On GAME EFFECTS VOLUME it plays a sound effect.
+- `Enter` edits the row: it switches an ON/OFF row over, moves a number on to its next value (going round to the first after the last), opens a sub page, or performs an action row once it reads `YES`. On MASTER VOLUME and GAME EFFECTS VOLUME it plays a sound effect.
 - `Left` / `Right` step a value down or up. They are the way to change a volume.
 - `F10` saves and returns: from a sub page to GAME ADJUSTMENT, and from GAME ADJUSTMENT to the developer tools.
 

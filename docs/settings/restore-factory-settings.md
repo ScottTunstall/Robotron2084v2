@@ -23,6 +23,7 @@ This row works in two steps, as on the cabinet. Press `Right` to change it to **
 | [BRAINS CHASE MIKEY BUG](brains-chase-mikey-bug.md) | ON |
 | [TANK SHELL BUG](tank-shell-bug.md) | ON |
 | [PLAYER PROG CHANCE](player-prog-chance.md) | NEVER |
+| [MASTER VOLUME](volumes.md) | 10 |
 | [GAME EFFECTS VOLUME](volumes.md) | 3 |
 | [BERZERK SPEECH VOLUME](volumes.md) | 10 |
 | [GORF SPEECH VOLUME](volumes.md) | 10 |
