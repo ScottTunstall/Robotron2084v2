@@ -287,10 +287,10 @@ Group by purpose, and check what is given: a parameter object's constructor thro
 shares), `GorfPlayfieldParams` and `GorfDropParams` (where Gorf is, and what it drops), `TankShellAimParams`, `QuarkWaveParams`,
 `BrainWaveParams`. NAM-28 says how models are named.
 Records, record structs, enums and other plain data holders live in a `Models` folder inside the folder of the code that owns them
-(`Entities/Models`, `Waves/Models`, `Entities/Collisions/Models`, `Playfield/Spawning/Models`, `States/Models`, `Audio/Synthesis/Models` and
-so on, in every folder that has such types), with the namespace to match (`Robotron2084.Entities.Models`), so that a developer can see at a glance that they are
+(`Waves/Models`, `Entities/Collisions/Models`, `Playfield/Spawning/Models`, `States/Models`, `Audio/Synthesis/Models` and
+so on, in every folder that has such types), with the namespace to match (`Robotron2084.Waves.Models`), so that a developer can see at a glance that they are
 simple types with no behaviour of their own beyond checking what they are given. A new record or enum goes straight into the `Models`
-folder of its area. Classes with behaviour (even when their name ends in `Model`), static tables and interfaces stay where they are.
+folder of its area. The folder of one kind of entity has no `Models` folder (STR-18). Classes with behaviour (even when their name ends in `Model`), static tables and interfaces stay where they are.
 
 **STR-15a. More than four parameters: consider parameter objects, grouped by what they are about.** When a constructor or a
 method needs more than four parameters, consider gathering them into parameter objects (STR-15), one for each responsibility or
@@ -340,7 +340,17 @@ beside them belongs in its own class (`InputActions.All`). A test helper that ex
 **STR-18. Every kind of entity has its own collection type, and a scan of a collection is a method of that collection.**
 This is encapsulation applied to lists (STR-8): the list owns its members, so the questions about them live in the list.
 - **One list type per kind of entity**, named `<Entity>List` (`GruntList`, `GorfList`, `ElectrodeList`, `FamilyList`), built on the
-  abstract `EntityList<T>` and kept in `Entities/Collections`. `PlayfieldEntities` holds one of each.
+  abstract `EntityList<T>` and kept in its kind's folder (below). `EntityList<T>` and
+  `IEntityList` are in `Entities/Collections`. `PlayfieldEntities` holds one of each.
+- **Each kind of entity has a folder of its own** under `Entities`, named in the plural. Enemies are grouped in
+  `Entities/Enemy` (`Entities/Enemy/Tanks`), and what they fire in `Entities/Missiles` (`Entities/Missiles/Sparks`). The
+  folder holds what is only about that kind: the entity, its list, its wave spawn strategy, its helpers, and its records and
+  enums, all side by side with no `Models` folder. Interfaces, base classes, and records and enums that serve more than one
+  kind are in `Entities` itself. Extension classes, collision results and tuning values have their own folders.
+- **The namespace always matches the folder**, in every project: `Robotron2084.Entities.Enemy.Tanks.Tank`. The repeated word is
+  accepted. No folder is marked in the ReSharper settings as left out of the namespace.
+- **The test folders mirror the code.** The tests of a class are in the same folder of the test project as the class is in the
+  game's, with the namespace to match.
 - **A scan of one list is a method of that list.** Code that walks a list to count, find, test or change its members moves into the
   list type: `GruntList.HasAnyStepped()`, `GruntList.SpeedUpAlive(floor)`, `ElectrodeList.IsClearOf(box)`,
   `SpheroidList.CountForNextLife(enforcersLeft, startedWith)`, `StripEffectList.HasRoomFor(engine)`. A question every list can answer
