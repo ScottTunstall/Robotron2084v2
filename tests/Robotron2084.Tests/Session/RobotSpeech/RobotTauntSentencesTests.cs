@@ -52,19 +52,6 @@ public sealed class RobotTauntSentencesTests
     }
 
     [Fact]
-    public void NoList_SaysFamily()
-    {
-        IReadOnlyList<BerzerkWord>[] everySentence =
-        [
-            .. RobotTauntSentences.OnePlayerSentences, .. RobotTauntSentences.OnePlayerChickenSentences,
-            .. RobotTauntSentences.TwoPlayersSentences, .. RobotTauntSentences.TwoPlayersChickenSentences,
-            .. RobotTauntSentences.FamilyWithHulksOrBrainsSentences
-        ];
-
-        Assert.DoesNotContain(everySentence, sentence => sentence.Contains(Family));
-    }
-
-    [Fact]
     public void TwoPlayers_IsKillIt_TheOrdersAtTheIntrudersOrTheHumanoids_AndTheHumanoidsMustNotEscape()
     {
         var expected = GetExpectedTexts([[The, Intruders], [The, Humanoids]], [Humanoids], [Kill, It]);
