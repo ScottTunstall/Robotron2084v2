@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.ScoreBursts;
+using Robotron2084.Entities.StripEffects;
 using Robotron2084.Graphics.Models;
 using Xunit;
 

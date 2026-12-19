@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
 using Robotron2084.Playfield;

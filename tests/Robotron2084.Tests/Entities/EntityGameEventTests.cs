@@ -1,7 +1,16 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy.Gorfs;
+using Robotron2084.Entities.Enemy.Grunts;
+using Robotron2084.Entities.Enemy.Hulks;
+using Robotron2084.Entities.Enemy.Progs;
+using Robotron2084.Entities.FamilyMembers;
+using Robotron2084.Entities.Missiles.CruiseMissiles;
+using Robotron2084.Entities.Missiles.Sparks;
+using Robotron2084.Entities.Missiles.TankShells;
+using Robotron2084.Entities.Players;
 using Robotron2084.Events.Models;
 using Robotron2084.Session;
 using Robotron2084.Tests.Events;
