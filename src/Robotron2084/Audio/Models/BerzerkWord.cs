@@ -9,8 +9,8 @@ namespace Robotron2084.Audio.Models;
 ///         </item>
 ///         <item>
 ///             <see cref="Humanoids" />, <see cref="Humans" />, <see cref="Family" />, <see cref="Intruders" />,
-///             <see cref="Chickens" /> and <see cref="Pause" /> are not on the chip. They are port additions: five samples
-///             of their own, and a short silence between two words (<see cref="BerzerkVoice.PauseTicks" />).
+///             <see cref="Chickens" />, <see cref="Human" /> and <see cref="Pause" /> are not on the chip. They are port
+///             additions: six samples of their own, and a short silence between two words (<see cref="BerzerkVoice.PauseTicks" />).
 ///         </item>
 ///         <item>"THERE" is also the robot's "THEIR": the chip has one word for both.</item>
 ///     </list>
@@ -124,6 +124,9 @@ public enum BerzerkWord
     ///     longer than the chip holds it.
     /// </summary>
     Chickens = 0x24,
+
+    /// <summary>"HUMAN". Not on the chip: a port addition, the chip's own "HUMANOID" cut short after its "N".</summary>
+    Human = 0x25,
 
     /// <summary>A short silence between two words. Not on the chip: a port addition.</summary>
     Pause = 0x40

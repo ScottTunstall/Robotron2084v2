@@ -24,6 +24,7 @@ public static class SpeechLinePaths
         "Speech/Berzerk/get",
         "Speech/Berzerk/got",
         "Speech/Berzerk/help",
+        "Speech/Berzerk/human",
         "Speech/Berzerk/humanoid",
         "Speech/Berzerk/humanoids",
         "Speech/Berzerk/humans",
