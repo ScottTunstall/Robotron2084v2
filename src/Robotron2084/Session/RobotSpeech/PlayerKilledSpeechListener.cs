@@ -8,7 +8,7 @@ namespace Robotron2084.Session.RobotSpeech;
 ///     finished (<see cref="RobotTaunts.SayPlayerKilled" />).
 /// </summary>
 /// <param name="gameSession">The game, whose robots speak.</param>
-public sealed class PlayerKilledSpeech(GameSession gameSession) : IGameEventListener
+public sealed class PlayerKilledSpeechListener(GameSession gameSession) : IGameEventListener
 {
     /// <summary>Speaks when the event is a player being killed; any other event is left alone.</summary>
     /// <param name="gameEvent">What happened.</param>
