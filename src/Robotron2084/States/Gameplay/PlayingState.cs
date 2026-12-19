@@ -365,7 +365,7 @@ public sealed class PlayingState : IGameState
         var deadPlayerSlot = _gameSession.GetCurrent();
         NoteFamilySlotsLeftOver();
         deadPlayerSlot.SavedWaveParams = _playField.GetWaveParamsForNextLife();
-        deadPlayerSlot.FamilyMembersLostThisWave += _playField.GetFamilyMembersLost();
+        deadPlayerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart(), _playField.IsAnyFamilyMemberRescued());
 
         if (_gameSession.IsTwoPlayer())
             // ROM PLE1B: the turn passes to the other player while they have lives.
@@ -436,7 +436,8 @@ public sealed class PlayingState : IGameState
         {
             playerSlot.Wave = nextWave;
             playerSlot.SavedWaveParams = null;
-            RecordWaveCleared(playerSlot);
+            playerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart(), _playField.IsAnyFamilyMemberRescued());
+            playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
         }
 
         _gameEventHub.Raise(new GameEvent(GameEventKind.WaveCompleted, IntVector2.Zero));
@@ -525,17 +526,5 @@ public sealed class PlayingState : IGameState
     private void NoteFamilySlotsLeftOver()
     {
         _gameSession.FamilySlotsLeftOver = _playField.PlayfieldEntities.FamilyList.GetOccupiedSlots();
-    }
-
-    /// <summary>
-    ///     Records the wave just cleared on the player's slot, with whether they rescued every family member in it: none lost
-    ///     on any of their lives in it, and none left on the field.
-    /// </summary>
-    /// <param name="playerSlot">The player who cleared the wave.</param>
-    private void RecordWaveCleared(PlayerSlot playerSlot)
-    {
-        var familyMembersLost = playerSlot.FamilyMembersLostThisWave + _playField.GetFamilyMembersLost();
-        var hasRescuedWholeFamily = familyMembersLost == 0 && !_playField.PlayfieldEntities.FamilyList.AnyAlive();
-        playerSlot.RecordWaveCleared(hasRescuedWholeFamily);
     }
 }
