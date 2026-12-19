@@ -1,10 +1,10 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
-using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Enemy.Brains;
+using Robotron2084.Entities.Enemy.Progs;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
-using Robotron2084.Input;
+using Robotron2084.Entities.FamilyMembers;
+using Robotron2084.Entities.Players;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
 using Robotron2084.Session;

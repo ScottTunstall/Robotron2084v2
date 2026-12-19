@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
-using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Players;
 using Robotron2084.Playfield.Walls;
 using Robotron2084.Playfield.Walls.Models;
 using Robotron2084.Session;

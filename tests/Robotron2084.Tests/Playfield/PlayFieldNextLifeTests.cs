@@ -1,7 +1,7 @@
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
+using Robotron2084.Entities.Enemy.Enforcers;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Playfield;
 using Robotron2084.Waves.Models;
 using Xunit;
