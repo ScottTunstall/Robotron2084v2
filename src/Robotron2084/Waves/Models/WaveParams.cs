@@ -78,6 +78,10 @@ namespace Robotron2084.Waves.Models;
 ///     The most robots that come through a door each time it opens. The difficulty setting gives it
 ///     (<see cref="DoorwayDifficulty" />).
 /// </param>
+/// <param name="IsBonusWave">
+///     Whether this is a bonus wave (port only, <see cref="BonusWaveTable" />). <paramref name="WaveNumber" /> is then the number of
+///     the ordinary wave that comes after it.
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -114,7 +118,8 @@ public sealed record WaveParams(
     int QuarkReserveCount = 0,
     int TankReserveCount = 0,
     int BerzerkRobotReserveCount = 0,
-    int RobotsPerDoor = DoorwayTuning.RobotsPerDoor)
+    int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
+    bool IsBonusWave = false)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>

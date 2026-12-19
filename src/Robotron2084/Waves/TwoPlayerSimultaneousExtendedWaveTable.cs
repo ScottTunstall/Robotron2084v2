@@ -9,6 +9,7 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
     /// <summary>The table, wave 1 first in every column.</summary>
     public static readonly WaveTable Table = new()
     {
+        WholeFamilyRescuesForBonusWave = 3,
         Grunts =
         [
             15, 17, 22, 34, 20, 32, 0, 35, 60, 25, 35, 0, 35, 27, 25, 35, 0, 35, 70, 25,

@@ -213,6 +213,12 @@ public sealed class WaveTable
     public required IReadOnlyList<int> Spheroids { get; init; }
 
     /// <summary>
+    ///     How many waves in a row a player must rescue the whole family in to earn a bonus wave (<see cref="BonusWaveTable" />), or null when
+    ///     the game has no bonus waves (port only).
+    /// </summary>
+    public int? WholeFamilyRescuesForBonusWave { get; init; }
+
+    /// <summary>
     ///     How many spheroids each wave holds back, to come in later through the doors in the playfield's walls (port only,
     ///     notes §157). The CLASSIC one-player table has none.
     /// </summary>
