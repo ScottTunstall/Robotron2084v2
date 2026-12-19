@@ -194,7 +194,7 @@ internal sealed class PlayfieldPlayers
     /// <summary>Lists every player's lasers that are in flight.</summary>
     public IEnumerable<PlayerLaser> GetActiveLasers()
     {
-        return _playerStates.SelectMany(playerState => playerState.LaserSlots.GetActiveLasers());
+        return _playerStates.SelectMany(playerState => playerState.LaserSlots);
     }
 
     /// <summary>Gets the player whose laser it is.</summary>

@@ -131,7 +131,7 @@ internal sealed class PlayerState(
     /// <param name="laser">The laser.</param>
     public bool OwnsLaser(PlayerLaser laser)
     {
-        return LaserSlots.Slots.Contains(laser);
+        return LaserSlots.Contains(laser);
     }
 
     /// <summary>Records that a brain has taken the player, to turn them into a prog (port only, notes §158).</summary>
