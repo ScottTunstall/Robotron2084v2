@@ -22,7 +22,7 @@ catch (Exception exception)
 
 /// <summary>
 ///     The one native dialog the game shows: a modal error box, for a saved file that exists but could not be read
-///     (ERR-1) and for an unexpected failure. Direct user32, as <see cref="Robotron2084.Core.DisplayInfo" />
+///     (ERR-1) and for an unexpected failure. Direct user32, as <see cref="Robotron2084.Platform.DisplayInfo" />
 ///     already is — no UI framework reference. The game is for Windows only (its manifest says so), so this is the
 ///     platform's own dialog.
 /// </summary>
