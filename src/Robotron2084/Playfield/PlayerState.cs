@@ -41,9 +41,6 @@ internal sealed class PlayerState(
     /// <summary>Forms the player out of strips at the start of the wave.</summary>
     public PlayerAppear Appear { get; } = new();
 
-    /// <summary>True once the player has rescued a family member on this playfield. Coming back after a death does not clear it.</summary>
-    public bool HasRescuedFamilyMember { get; private set; }
-
     /// <summary>The player's lasers in flight.</summary>
     public LaserSlots LaserSlots { get; } = laserSlots;
 
@@ -67,6 +64,9 @@ internal sealed class PlayerState(
     ///     </list>
     /// </remarks>
     public int RescuesThisLife { get; private set; }
+
+    /// <summary>How many family members the player has rescued on this playfield. Coming back after a death does not clear it.</summary>
+    public int RescuesThisPlayfield { get; private set; }
 
     /// <summary>The player's score board.</summary>
     public ScoreBoard ScoreBoard { get; } = playerStateParams.ScoreBoard;
@@ -109,7 +109,7 @@ internal sealed class PlayerState(
     /// <remarks>Original source: <c>SAVCNT</c>; here each player has their own.</remarks>
     public int CountRescuedFamilyMembers()
     {
-        HasRescuedFamilyMember = true;
+        RescuesThisPlayfield++;
         RescuesThisLife++;
         return RescuesThisLife;
     }

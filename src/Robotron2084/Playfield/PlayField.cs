@@ -111,7 +111,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
 
         // The family is put on last, after every robot (ROM HUMSTV).
         new WaveStartFamilySpawnStrategy().Spawn(waveStartSpawnParams);
-        HadFamilyAtStart = PlayfieldEntities.FamilyList.AnyAlive();
+        FamilyCountAtStart = PlayfieldEntities.FamilyList.CountAlive();
 
         WaveStartPhase = new WaveStartPhase(this, random);
 
@@ -120,8 +120,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
             PlayfieldEntities.Brains.RetargetAll(PlayfieldEntities.FamilyList);
     }
 
-    /// <summary>True when the playfield started with at least one family member on it.</summary>
-    public bool HadFamilyAtStart { get; }
+    /// <summary>How many family members the playfield started with.</summary>
+    public int FamilyCountAtStart { get; }
 
     /// <summary>Player 1, who is on every playfield. In a two-player simultaneous game, <see cref="Players" /> holds both.</summary>
     public Player Player => Players[0];
@@ -349,10 +349,10 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
         return _wallDoorways.GetWaveParamsWithRobotsHeldBack(waveOfSurvivors);
     }
 
-    /// <summary>Says whether either player has rescued a family member on this playfield.</summary>
-    public bool IsAnyFamilyMemberRescued()
+    /// <summary>Gets how many family members the players have rescued on this playfield, both players together.</summary>
+    public int GetRescuedFamilyCount()
     {
-        return PlayfieldPlayers.IsAnyFamilyMemberRescued();
+        return PlayfieldPlayers.GetRescuedFamilyCount();
     }
 
     /// <summary>The inside of the wall, in port pixels.</summary>

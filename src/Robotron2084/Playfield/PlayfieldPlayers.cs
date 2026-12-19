@@ -145,10 +145,10 @@ internal sealed class PlayfieldPlayers
         return others.GetNearestPlayers(from)[0].Position;
     }
 
-    /// <summary>Says whether either player has rescued a family member on this playfield.</summary>
-    public bool IsAnyFamilyMemberRescued()
+    /// <summary>Gets how many family members the players have rescued on this playfield, both players together.</summary>
+    public int GetRescuedFamilyCount()
     {
-        return _playerStates.Any(playerState => playerState.HasRescuedFamilyMember);
+        return _playerStates.Sum(playerState => playerState.RescuesThisPlayfield);
     }
 
     /// <summary>
