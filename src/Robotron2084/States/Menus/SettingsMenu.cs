@@ -1,8 +1,8 @@
-using Robotron2084.Hud.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Session.Models;
+using Robotron2084.States.Menus.Models;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Menus;
 
 /// <summary>
 ///     The logic of one settings page, with no MonoGame in it (notes §131) — the same split the DEFINITIONS page uses

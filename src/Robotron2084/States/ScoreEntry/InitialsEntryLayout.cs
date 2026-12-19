@@ -1,7 +1,7 @@
 using Robotron2084.Core;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.ScoreEntry;
 
 /// <summary>
 ///     The CONG page's cursors, colours and cell geometry (notes §116). The initials screen is RRET.ASM's

@@ -1,8 +1,8 @@
 using Robotron2084.Input;
-
 using Robotron2084.Input.Models;
+using Robotron2084.States.Attract;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Menus;
 
 /// <summary>
 ///     The DEFINE INPUTS page's logic, with no MonoGame in it (notes §101) — the same

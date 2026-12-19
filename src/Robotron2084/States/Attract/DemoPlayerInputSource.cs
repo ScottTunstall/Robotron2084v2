@@ -1,11 +1,12 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Input;
+namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     The PHONY PLAYER for the attract demo (notes §94.3) — the port's

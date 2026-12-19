@@ -1,4 +1,4 @@
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Gameplay;
 
 /// <summary>
 ///     The port's PAUSE toggle (notes §101) — port-only, the arcade has no pause. Pure and

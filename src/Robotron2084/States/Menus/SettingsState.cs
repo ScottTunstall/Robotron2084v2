@@ -1,16 +1,15 @@
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
-using Robotron2084.Hud.Models;
-using Robotron2084.Hud;
 using Robotron2084.Input.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
+using Robotron2084.States.Menus.Models;
 using Robotron2084.States.Models;
 
 namespace Robotron2084.States.Menus;

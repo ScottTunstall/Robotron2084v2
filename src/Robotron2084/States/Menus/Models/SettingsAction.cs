@@ -1,4 +1,4 @@
-namespace Robotron2084.Hud.Models;
+namespace Robotron2084.States.Menus.Models;
 
 /// <summary>What Enter on a row asked the screen to do.</summary>
 public enum SettingsAction

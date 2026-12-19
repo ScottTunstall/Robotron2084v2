@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     The arcade high score table's geometry (notes §98.3), read out of RRTABLE's

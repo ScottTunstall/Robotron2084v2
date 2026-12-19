@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
-using Robotron2084.Hud;
 using Robotron2084.Input;
 using Robotron2084.Input.Extensions;
 using Robotron2084.Input.Models;

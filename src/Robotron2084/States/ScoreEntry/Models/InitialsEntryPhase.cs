@@ -1,4 +1,4 @@
-namespace Robotron2084.Hud.Models;
+namespace Robotron2084.States.ScoreEntry.Models;
 
 /// <summary>What the initials entry is waiting for or doing at the moment.</summary>
 internal enum InitialsEntryPhase

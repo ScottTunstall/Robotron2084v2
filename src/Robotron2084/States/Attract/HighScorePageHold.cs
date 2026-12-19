@@ -1,7 +1,7 @@
 using Robotron2084.Core;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     RRTABLE's <c>TABLE</c> hold and exit (notes §98.8) — the two loops at the end of the

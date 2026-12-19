@@ -1,6 +1,6 @@
 using Robotron2084.Core;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     RRTABLE's <c>FRAMER</c> (notes §98.5) — the two passes that DRAW the high score

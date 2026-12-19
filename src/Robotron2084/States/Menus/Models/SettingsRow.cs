@@ -1,7 +1,7 @@
 using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 
-namespace Robotron2084.Hud.Models;
+namespace Robotron2084.States.Menus.Models;
 
 /// <summary>One row of the GAME ADJUSTMENT page or of one of its sub pages.</summary>
 public enum SettingsRow

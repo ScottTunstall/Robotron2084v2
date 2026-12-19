@@ -1,4 +1,4 @@
-namespace Robotron2084.Hud.Models;
+namespace Robotron2084.States.Attract.Models;
 
 /// <summary>Which group of the high score page is being printed, in the order the page prints them.</summary>
 internal enum HighScorePrintPhase

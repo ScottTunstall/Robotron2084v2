@@ -1,9 +1,9 @@
 using Robotron2084.Core;
-using Robotron2084.Hud.Models;
 using Robotron2084.Input.Models;
 using Robotron2084.Persistence;
+using Robotron2084.States.ScoreEntry.Models;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.ScoreEntry;
 
 /// <summary>
 ///     ROM GETLET — the initials entry (notes §116). The move stick's up and down cycle the letter shown

@@ -1,8 +1,8 @@
 using Robotron2084.Core;
-using Robotron2084.Hud.Models;
 using Robotron2084.Palette;
+using Robotron2084.States.Attract.Models;
 
-namespace Robotron2084.Hud;
+namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     RRTABLE's <c>PRJNK</c> — the page PRINTS itself, and that order is what the arcade's
