@@ -710,7 +710,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **`RobotKind` is `EnemyKind`** (with `EnemyKinds` and `EnemyKindRow`): "enemy" is everything a laser can hit or the player can run into, apart from the family. **The ones that must be killed to clear the wave are the "enemies who must die"** (`AreEnemiesWhoMustDieGone`, `CountAliveEnemiesWhoMustDie`). | "I think RobotKind should be EnemyKind, as Electrodes aren't robots." On the set that clears the wave, which "enemies" had meant until then: "call them Enemies Who Must Die". | Glossary |
 | **A sprite that belongs to one player is named `Player_1_{whatever}` or `Player_2_{whatever}`**, so a player's sprites are together in the folder. The stretchers were renamed from `Stretcher_Player1_…` to `Player_1_Stretcher_…`. | "Stretcher_Player1_{n} should be Player1_Stretcher_.{n} Same for player 2. Rule: all the sprites for players should be named player_1_{whatever} or player_2_{whatever} so they are congruous in the folder" | NAM-29 |
 | **Every class that is a strategy has a name that ends in `Strategy`**, and so does its interface. The wave spawners, the contact tests and the pacers were renamed. | "Every class that is a Strategy should have a class name that ends with Strategy". The author gave no further reason. | NAM-30; ledger D-091 |
-| **A class that follows a design pattern says so in its name.** The sound player's requests are commands, and the listener that speaks when a player is killed says it is one. | "I would like any design patterns to be named", and of the Command pattern, "can we name them xyzCommand?" The author gave no further reason. | NAM-31; ledger D-094 |
+| **A class that follows a design pattern says so in its name.** The sound player's requests are commands, and the listener that speaks when a player is killed says it is one. | "I would like any design patterns to be named", and of the Command pattern, "can we name them xyzCommand?" Later: "if you are applying a design pattern, use the design pattern in the class name, e.g. BrainFactory, BrainStrategy, WaveFactory etc". The author gave no further reason. | NAM-31; ledger D-094, D-100 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -767,8 +767,9 @@ interface both end in `Strategy`, after the job they do: `WaveStartGruntSpawnStr
 - **An interface does not make a class a strategy.** These keep the name of what they are: a state (`...State`), a source of input or of
   textures, a place to send sounds or events, a stand-in that does nothing, and a class with only one way to do its job (`EnforcerSpawner`).
 
-**NAM-31. A class that follows a design pattern says so at the end of its name.** Its interface does too, and its variables follow
-(NAM-26). The word for each pattern:
+**NAM-31. If you apply a design pattern, put the pattern's name in the class name, at the end.** A class that makes brains is
+`BrainFactory`, one of several ways for a brain to behave is `BrainStrategy`, and a class that makes waves is `WaveFactory`. Its
+interface says so too, and its variables follow (NAM-26). The word for each pattern:
 
 | Pattern | Name ends in | Example |
 |---|---|---|
@@ -780,6 +781,7 @@ interface both end in `Strategy`, after the job they do: `WaveStartGruntSpawnStr
 | Builder | `Builder` | `PlayFieldBuilder` |
 | Null object: a stand-in that does nothing | starts with `Null` | `NullGameEvents` |
 
+- **A pattern that is not in the table** is named the same way, with its usual name: `...Adapter`, `...Decorator`. Add it to the table.
 - **Only a class that really follows the pattern gets the name.** A record that says what happened, such as `GameEvent` or
   `CollisionResult`, is not a command: it holds nothing to be done, and the code that receives it decides what to do.
 
