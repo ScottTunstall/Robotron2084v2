@@ -187,13 +187,24 @@ public sealed class GameSettingsStoreTests
     [Fact]
     public void TheVolumesSurviveARoundTrip()
     {
-        var gameSettings = new GameSettings { EffectsVolume = 0, BerzerkSpeechVolume = 7, GorfSpeechVolume = 2 };
+        var gameSettings = new GameSettings { MasterVolume = 4, EffectsVolume = 0, BerzerkSpeechVolume = 7, GorfSpeechVolume = 2 };
 
         var loaded = GameSettingsStore.Parse(GameSettingsStore.Write(gameSettings).Split('\n'));
 
+        Assert.Equal(4, loaded.MasterVolume);
         Assert.Equal(0, loaded.EffectsVolume);
         Assert.Equal(7, loaded.BerzerkSpeechVolume);
         Assert.Equal(2, loaded.GorfSpeechVolume);
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheMasterVolume_IsAsLoudAsItWas()
+    {
+        var loaded = GameSettingsStore.Parse(["[game]", "effectsvolume=6", "berzerkvolume=8"]);
+
+        Assert.Equal(GameSettings.MaxVolume, loaded.MasterVolume);
+        Assert.Equal(6, loaded.EffectsVolume);
+        Assert.Equal(8, loaded.BerzerkSpeechVolume);
     }
 
     [Fact]
@@ -217,6 +228,8 @@ public sealed class GameSettingsStoreTests
     }
 
     [Theory]
+    [InlineData("mastervolume=-1")]
+    [InlineData("mastervolume=11")]
     [InlineData("effectsvolume=-1")]
     [InlineData("effectsvolume=11")]
     [InlineData("berzerkvolume=11")]
@@ -225,6 +238,7 @@ public sealed class GameSettingsStoreTests
     {
         var loaded = GameSettingsStore.Parse(["[game]", line]);
 
+        Assert.Equal(GameSettings.FactoryMasterVolume, loaded.MasterVolume);
         Assert.Equal(GameSettings.FactoryEffectsVolume, loaded.EffectsVolume);
         Assert.Equal(GameSettings.FactoryBerzerkSpeechVolume, loaded.BerzerkSpeechVolume);
         Assert.Equal(GameSettings.FactoryGorfSpeechVolume, loaded.GorfSpeechVolume);

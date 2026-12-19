@@ -99,6 +99,26 @@ public sealed class GameSettingsTests
         Assert.Equal(expected, GameSettings.IsExtraLifeEveryValue(value));
     }
 
+    [Theory]
+    [InlineData(10, 7, 0.7f)]
+    [InlineData(10, 10, 1f)]
+    [InlineData(5, 7, 0.35f)]
+    [InlineData(5, 10, 0.5f)]
+    [InlineData(0, 10, 0f)]
+    [InlineData(10, 0, 0f)]
+    public void EachVolume_IsAShareOfTheMasterVolume(int masterVolume, int volume, float expectedShare)
+    {
+        const float tolerance = 0.0001f;
+        var gameSettings = new GameSettings
+        {
+            MasterVolume = masterVolume, EffectsVolume = volume, BerzerkSpeechVolume = volume, GorfSpeechVolume = volume
+        };
+
+        Assert.Equal(expectedShare, gameSettings.GetEffectsVolumeShare(), tolerance);
+        Assert.Equal(expectedShare, gameSettings.GetBerzerkSpeechVolumeShare(), tolerance);
+        Assert.Equal(expectedShare, gameSettings.GetGorfSpeechVolumeShare(), tolerance);
+    }
+
     [Fact]
     public void ResetToFactoryRestoresEverySetting()
     {
@@ -111,6 +131,7 @@ public sealed class GameSettingsTests
             TankShellBugEnabled = false,
             BrainsChaseMikeyBugEnabled = false,
             BozoModeEnabled = false,
+            MasterVolume = 0,
             EffectsVolume = 10,
             BerzerkSpeechVolume = 0,
             GorfSpeechVolume = 0,
@@ -126,6 +147,7 @@ public sealed class GameSettingsTests
         Assert.True(gameSettings.TankShellBugEnabled);
         Assert.True(gameSettings.BrainsChaseMikeyBugEnabled);
         Assert.True(gameSettings.BozoModeEnabled);
+        Assert.Equal(10, gameSettings.MasterVolume);
         Assert.Equal(3, gameSettings.EffectsVolume);
         Assert.Equal(10, gameSettings.BerzerkSpeechVolume);
         Assert.Equal(10, gameSettings.GorfSpeechVolume);

@@ -43,13 +43,14 @@ public sealed class SettingsMenuTests
     }
 
     [Theory]
+    [InlineData(SettingsRow.MasterVolume)]
     [InlineData(SettingsRow.EffectsVolume)]
     [InlineData(SettingsRow.BerzerkSpeechVolume)]
     [InlineData(SettingsRow.GorfSpeechVolume)]
     public void LeftAndRightReduceAndIncreaseAVolumeWithinItsRange(SettingsRow row)
     {
         var settingsMenu = new SettingsMenu(SettingsPage.SoundSettings);
-        var gameSettings = new GameSettings { EffectsVolume = 5, BerzerkSpeechVolume = 5, GorfSpeechVolume = 5 };
+        var gameSettings = new GameSettings { MasterVolume = 5, EffectsVolume = 5, BerzerkSpeechVolume = 5, GorfSpeechVolume = 5 };
         GoTo(settingsMenu, row);
 
         settingsMenu.Change(gameSettings, -1);
@@ -68,7 +69,8 @@ public sealed class SettingsMenuTests
     }
 
     [Theory]
-    [InlineData(SettingsRow.EffectsVolume, SettingsAction.PreviewEffectsVolume)]
+    [InlineData(SettingsRow.MasterVolume, SettingsAction.PreviewVolume)]
+    [InlineData(SettingsRow.EffectsVolume, SettingsAction.PreviewVolume)]
     [InlineData(SettingsRow.BerzerkSpeechVolume, SettingsAction.None)]
     [InlineData(SettingsRow.GorfSpeechVolume, SettingsAction.None)]
     public void EnterOnAVolumeAsksOnlyForTheEffectsToBeHeard(SettingsRow row, SettingsAction action)
