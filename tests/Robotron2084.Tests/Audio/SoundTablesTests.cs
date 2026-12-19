@@ -1,5 +1,6 @@
 using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
+using Robotron2084.Entities.Models;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Xunit;
