@@ -67,7 +67,7 @@ public sealed class PlayingState : IGameState
     private readonly Random _random;
     private readonly SkipWaveDetector _skipWaveDetector = new();
     private readonly TextureSet _textureSet;
-    private readonly WaveParamsGenerator _waveParamsGenerator = new();
+    private readonly WaveParamsSelector _waveParamsSelector;
     private int _playerOutMessageTicks;
 
     // "PLAYER n GAME OVER" (ROM NAP $60)
@@ -101,6 +101,7 @@ public sealed class PlayingState : IGameState
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
+        _waveParamsSelector = new WaveParamsSelector(gameSession.GameSettings, gameSession.GameMode);
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
@@ -151,7 +152,7 @@ public sealed class PlayingState : IGameState
 
         ArcadeHud.DrawScoresAndLives(spriteBatch, _textureSet, _gameSession, PlayfieldLayout.GetInnerBounds(),
             playerNumbersShowingGameOver: GetPlayerNumbersShowingGameOver());
-        ArcadeHud.DrawWaveMessage(spriteBatch, _textureSet, _gameSession.GetCurrent().Wave);
+        ArcadeHud.DrawWaveMessage(spriteBatch, _textureSet, _playField.WaveParams);
 
         if (_pauseToggle.IsPaused)
             // Port-only banner, in the wave's own message colour so it reads as part of
@@ -293,17 +294,6 @@ public sealed class PlayingState : IGameState
             _turnMessageTicks = ArcadeClock.ToPortTicksRoundedUp(ScreenTuning.PlayerTurnMessageArcadeFrames);
     }
 
-    /// <summary>Eases the wave for a player losing lives early, unless BOZO MODE is switched off on the GAME ADJUSTMENT page.</summary>
-    /// <param name="waveParams">The wave's parameters.</param>
-    /// <param name="playerSlot">The player whose turn it is.</param>
-    private WaveParams ApplyBozoMode(WaveParams waveParams, PlayerSlot playerSlot)
-    {
-        if (!_gameSettings.BozoModeEnabled)
-            return waveParams;
-
-        return BozoMode.Apply(waveParams, playerSlot.GetSpareLives(), _gameSettings.TurnsPerPlayer);
-    }
-
     /// <summary>
     ///     Builds the playfield for whoever's turn it is, from their own state. In a simultaneous game both players are
     ///     put on it, player 1 first, and a player who is already out of lives is taken out of play at once. A player
@@ -313,7 +303,7 @@ public sealed class PlayingState : IGameState
     {
         var playerSlot = _gameSession.GetCurrent();
 
-        var waveParams = GetWaveToPlay(playerSlot);
+        var waveParams = _waveParamsSelector.GetWaveParams(playerSlot);
 
         var firstSlot = playerSlot;
         PlayerStateParams? secondPlayer = null;
@@ -341,25 +331,6 @@ public sealed class PlayingState : IGameState
         return playField;
     }
 
-    /// <summary>Gets the wave a player is about to play: what was left after their last death, or a fresh wave.</summary>
-    /// <param name="playerSlot">The player whose turn it is.</param>
-    /// <remarks>
-    ///     Original source: <c>RRG23.ASM</c> <c>PLRES</c> brings back what <c>PLSAV</c> kept, then eases the first waves for a
-    ///     player on
-    ///     their last lives (Bozo). The difficulty setting is applied once, when the wave is first made (<c>GETWV</c>), so a
-    ///     life after a death does not apply it again.
-    /// </remarks>
-    private WaveParams GetWaveToPlay(PlayerSlot playerSlot)
-    {
-        if (playerSlot.SavedWaveParams is { } saved)
-            return ApplyBozoMode(saved, playerSlot);
-
-        // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
-        var waveParams = ApplyBozoMode(_waveParamsGenerator.Generate(playerSlot.Wave, _gameSettings.GameStyle, _gameSession.GameMode), playerSlot);
-        var adjusted = DifficultyTuning.Apply(waveParams, _gameSettings.Difficulty, playerSlot.Lives);
-        return DoorwayDifficulty.GetWaveParams(adjusted, _gameSettings.Difficulty);
-    }
-
     /// <summary>
     ///     ROM PLEND → PLEND3 → PLE1B. <see cref="Player.Kill" /> has already taken the
     ///     life (the ROM's <c>PLSTRT</c> takes it when a life starts), so
@@ -370,7 +341,7 @@ public sealed class PlayingState : IGameState
         var deadPlayerSlot = _gameSession.GetCurrent();
         NoteFamilySlotsLeftOver();
         deadPlayerSlot.SavedWaveParams = _playField.GetWaveParamsForNextLife();
-        deadPlayerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart, _playField.IsAnyFamilyMemberRescued());
+        deadPlayerSlot.RecordFamilyOnField(_playField.FamilyCountAtStart, _playField.GetRescuedFamilyCount());
 
         if (_gameSession.IsTwoPlayer())
             // ROM PLE1B: the turn passes to the other player while they have lives.
@@ -426,11 +397,14 @@ public sealed class PlayingState : IGameState
     ///     ROM GEXEC0: the wave is cleared for whoever is playing — only THEIR wave
     ///     counter advances (<c>INC PWAV,X</c>, skipping 0) and only their state
     ///     carries over. In a simultaneous game (port only) both players were on the wave, so both move on.
+    ///     A bonus wave (port only) comes between two waves, so clearing one does not advance the counter, and the next one
+    ///     has to be earned afresh.
     /// </summary>
     private void HandleWaveCleared(GameStateManager gameStateManager)
     {
         // ROM GEXX/GEXX1: INC PWAV,X / BNE / INC PWAV,X — a byte counter that skips 0.
         var nextWave = (_gameSession.GetCurrent().Wave % WaveCounterWrap) + 1;
+        var isBonusWave = _playField.WaveParams.IsBonusWave;
         NoteFamilySlotsLeftOver();
 
         IEnumerable<PlayerSlot> playerSlotsOnWave = [_gameSession.GetCurrent()];
@@ -439,10 +413,14 @@ public sealed class PlayingState : IGameState
 
         foreach (var playerSlot in playerSlotsOnWave)
         {
-            playerSlot.Wave = nextWave;
-            playerSlot.SavedWaveParams = null;
-            playerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart, _playField.IsAnyFamilyMemberRescued());
+            playerSlot.RecordFamilyOnField(_playField.FamilyCountAtStart, _playField.GetRescuedFamilyCount());
             playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
+            playerSlot.SavedWaveParams = null;
+
+            if (isBonusWave)
+                playerSlot.Statistics.WholeFamilyRescuesInARow = 0;
+            else
+                playerSlot.Wave = nextWave;
         }
 
         _gameEventHub.Raise(new GameEvent(GameEventKind.WaveCompleted, IntVector2.Zero));

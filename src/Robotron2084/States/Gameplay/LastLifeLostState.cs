@@ -5,6 +5,7 @@ using Robotron2084.Hud;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.LastLifeLost;
 using Robotron2084.Session;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.States.Gameplay;
 
@@ -20,6 +21,7 @@ public sealed class LastLifeLostState : IGameState
     private readonly GameSession _gameSession;
     private readonly LastLifeLostSequence _sequence;
     private readonly TextureSet _textureSet;
+    private readonly WaveParams _waveParams;
     private readonly Action<GameStateManager> _whenOver;
 
     /// <summary>Starts the end on the field the last life was lost on.</summary>
@@ -32,6 +34,7 @@ public sealed class LastLifeLostState : IGameState
         _textureSet = textureSet;
         _gameSession = gameSession;
         _whenOver = whenOver;
+        _waveParams = playField.WaveParams;
         _sequence = new LastLifeLostSequence(playField, textureSet);
     }
 
@@ -43,7 +46,7 @@ public sealed class LastLifeLostState : IGameState
     {
         _sequence.Draw(spriteBatch);
         ArcadeHud.DrawScoresAndLives(spriteBatch, _textureSet, _gameSession, PlayfieldLayout.GetInnerBounds());
-        ArcadeHud.DrawWaveMessage(spriteBatch, _textureSet, _gameSession.GetCurrent().Wave);
+        ArcadeHud.DrawWaveMessage(spriteBatch, _textureSet, _waveParams);
     }
 
     /// <inheritdoc />
