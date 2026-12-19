@@ -155,6 +155,8 @@ properties → internal properties → public methods (`Update` before `Draw`) �
 the order the public methods call them → `CurrentAnimationFrame`. Properties come before methods. Within each, order by
 visibility first: never put a private or internal method between public ones. Test hooks go last and together within
 their visibility.
+- **An entity's `Update` and `Draw` are its first public methods**, above every other public method, static ones included. They
+  are the most important things an entity does. This covers any class in `Entities` that has both.
 
 **STR-5a. Keep related members together.** Inside each visibility group, members that are conceptually related sit
 side by side: the frame loop (`Update`, `Draw`), the questions about the wave, the questions about the player, the
@@ -685,6 +687,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **No magic numbers, including `-1` and `1` as a direction's sign.** A sign is `DirectionSigns.Left`, `Right`, `Up` or `Down`. | "I don't like code like `_escapeDirectionSignX = -1`. It uses magic numbers. I want you to create a class with constants called DirectionSigns, where Left = -1, Right = 1, Up = -1, Down = 1. Also record in coding standards not to use magic numbers." The author gave no further reason. | NUM-1 |
 | **A variable is declared as close to its first use as possible** (STR-14). | "Make it a coding rule that variables should always be declared as close to first use as possible." The author gave no reason. | STR-14 |
 | **Code for several kinds of entity in one class follows `_updateOrder`**: Electrodes first, then Grunts, and so on. | "If a class is handling multiple entities, the code handling them should be ordered by _updateOrder - that means code for Electrodes should be first, Grunts next, and so on." The author gave no reason. | STR-5c |
+| **An entity's `Update` and `Draw` are its first public methods.** | "make them the first public methods in the class. They are the most important public methods." | STR-5; ledger D-092 |
 | **A method that only sets a position is `MoveTo`, not `TeleportTo`.** | "I do not like the name TeleportTo if all it does it set the position. Change it to MoveTo throughout codebase". The author gave no further reason. (`FamilyMember` already used `MoveTo`.) | Refactoring ledger, 2026-10-31 |
 | **In the palette code, a change to the next colour is a "cycle", not a "step".** | "I think Cycle is the commonly used term in the system so use that if possible". The author gave no further reason. | Refactoring ledger, 2026-11-01 |
 | **The presentation page's white colour run is the "white flash", not the "chase", and the reason for the name is written in the code.** | "Call it white flash. Make sure its documented why its named so". The author gave no further reason. | Refactoring ledger, 2026-11-01 |
