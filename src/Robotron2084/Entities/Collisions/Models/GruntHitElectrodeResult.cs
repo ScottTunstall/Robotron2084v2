@@ -1,6 +1,4 @@
-using Robotron2084.Entities;
-
-namespace Robotron2084.Level.Collisions.Models;
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A grunt walked onto an electrode.</summary>
 /// <param name="Grunt">The grunt.</param>

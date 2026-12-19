@@ -1,4 +1,6 @@
-namespace Robotron2084.Level.Collisions.Models;
+using Robotron2084.Level.Collisions;
+
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>
 ///     What a collision check found: two things touching, and which things. It says what happened and nothing about

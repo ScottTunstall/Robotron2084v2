@@ -1,6 +1,4 @@
-using Robotron2084.Entities;
-
-namespace Robotron2084.Level.Collisions.Models;
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A hulk walked onto a family member.</summary>
 /// <param name="Hulk">The hulk.</param>

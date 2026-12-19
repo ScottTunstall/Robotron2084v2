@@ -1,7 +1,6 @@
-using Robotron2084.Entities;
 using Robotron2084.Level.Models;
 
-namespace Robotron2084.Level.Collisions.Models;
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A player laser hit an enemy.</summary>
 /// <param name="PlayerLaser">The laser that hit.</param>

@@ -1,6 +1,4 @@
-using Robotron2084.Entities;
-
-namespace Robotron2084.Level.Collisions.Models;
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A brain caught the family member it was chasing.</summary>
 /// <param name="Brain">The brain.</param>

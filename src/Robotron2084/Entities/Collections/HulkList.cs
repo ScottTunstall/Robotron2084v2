@@ -1,5 +1,6 @@
+using Robotron2084.Entities.Collisions;
+using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Level.Collisions;
-using Robotron2084.Level.Collisions.Models;
 
 namespace Robotron2084.Entities.Collections;
 

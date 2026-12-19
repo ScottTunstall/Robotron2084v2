@@ -1,6 +1,7 @@
 using System.Collections;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level.Collisions;
 

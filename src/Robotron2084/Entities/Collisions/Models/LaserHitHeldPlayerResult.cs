@@ -1,6 +1,4 @@
-using Robotron2084.Entities;
-
-namespace Robotron2084.Level.Collisions.Models;
+namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>
 ///     A player's laser hit the other player while a brain held them to turn them into a prog (port only, notes §158).

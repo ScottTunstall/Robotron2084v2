@@ -1,7 +1,6 @@
-using Robotron2084.Entities;
 using Robotron2084.Graphics;
 
-namespace Robotron2084.Level.Collisions;
+namespace Robotron2084.Entities.Collisions;
 
 /// <summary>
 ///     Two things are touching when their sprites share a lit pixel, as in the arcade. Something with no sprite of

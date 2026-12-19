@@ -1,6 +1,4 @@
-using Robotron2084.Entities;
-
-namespace Robotron2084.Level.Collisions;
+namespace Robotron2084.Entities.Collisions;
 
 /// <summary>One way of deciding whether two things on the field are touching.</summary>
 public interface IContactTest
