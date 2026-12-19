@@ -345,7 +345,7 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   `IEntityList` are in `Entities/Collections`. `PlayfieldEntities` holds one of each.
 - **Each kind of entity has a folder of its own** under `Entities`, named in the plural. Enemies are grouped in
   `Entities/Enemy` (`Entities/Enemy/Tanks`), and what they fire in `Entities/Missiles` (`Entities/Missiles/Sparks`). The
-  folder holds what is only about that kind: the entity, its list, its wave spawn strategy, its spawner if robots
+  folder holds what is only about that kind: the entity, its list, its wave start spawn strategy, its spawner if robots
   make it during the wave (`EnforcerSpawner`), its helpers, and its records and
   enums, all side by side with no `Models` folder. Interfaces, base classes, and records and enums that serve more than one
   kind are in `Entities` itself. Extension classes, collision results and tuning values have their own folders.
@@ -643,7 +643,7 @@ pull request, with no tooltip and no go-to-definition. For every parameter, loca
 the reader must be able to say what type it is from the name alone, and must not need the xmldoc to do so.
 - **An object is named with its whole type name.** Lower camel case for a parameter, local or field: `PlayField playField`,
   `TextureSet textureSet`, `GamePalette gamePalette`, `GameSession gameSession`, `IContactTestStrategy contactTestStrategy`,
-  `IPlayerInputSource playerInputSource` (an interface drops its `I`), `WaveSpawnParams waveSpawnParams`. Pascal case for a
+  `IPlayerInputSource playerInputSource` (an interface drops its `I`), `WaveStartSpawnParams waveStartSpawnParams`. Pascal case for a
   property or record component: `PlayField PlayField`. A shortened form (`field`, `sprites`, `palette`, `session`, `context`,
   `scene`, `input`) is an abbreviation (NAM-5), and two different types can share it, so it is not allowed.
 - **A narrower thing puts its qualifier in front of the whole type name**: `deadPlayerSlot`, `previousKeyboardState`,
@@ -729,7 +729,7 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
 
 | The model is... | It ends in | Examples |
 |---|---|---|
-| A parameter object: values grouped to be passed to a constructor or method (STR-15) | `Params` | `EntityParams`, `GorfDropParams`, `TankShellAimParams`, `QuarkWaveParams`, `WaveParams`, `WaveSpawnParams`, `GameStateParams`, `FilteredNoiseParams` |
+| A parameter object: values grouped to be passed to a constructor or method (STR-15) | `Params` | `EntityParams`, `GorfDropParams`, `TankShellAimParams`, `QuarkWaveParams`, `WaveParams`, `WaveStartSpawnParams`, `GameStateParams`, `FilteredNoiseParams` |
 | What a check or an operation found or did | `Result` | `LaserHitResult`, `HulkKilledFamilyMemberResult`, `SubmitResult` |
 | One row of a fixed table of data (the arcade's or the port's) | `Row` | `WaveTableRow`, `BozoModeRow`, `EnemyKindRow`, `SoundTableRow`, `SquareWaveSoundRow`, `WaveTableSoundRow` |
 | One item in a list, a queue or a page that changes as the game runs | `Entry` | `HighScoreEntry`, `SpeechChannelEntry`, `SoundTestEntry`, `SpriteTestEntry` |
@@ -744,7 +744,7 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
 - **A model that fits none of the rows** is named for the thing it holds, with no suffix: `IntVector2`, `LetterSpan`, `ScoreDigit`,
   `MovieDescriptor`, `GameEvent`.
 - **A parameter or field holding a model is named after its whole type** (NAM-26): `EntityParams entityParams`,
-  `WaveSpawnParams waveSpawnParams`, `GameStateParams gameStateParams`.
+  `WaveStartSpawnParams waveStartSpawnParams`, `GameStateParams gameStateParams`.
 - **The structure that goes with each kind:**
   - A `Params` has an explicit constructor that checks what it is given (`ArgumentNullException`, `ArgumentOutOfRangeException`) and
     get-only properties, so a bad one cannot exist (STR-15). `WaveParams` is the one exception for now: it is copied with `with` far more
@@ -760,7 +760,7 @@ one player's own, such as `PlayerBig`, is not covered.
 
 **NAM-30. A class that is a strategy ends in `Strategy`.** A strategy is one of several ways to do a job that can be swapped for
 each other: they share an interface, and the code that uses one is given it and does not know which it has. The class and its
-interface both end in `Strategy`, after the job they do: `GruntWaveSpawnStrategy` (`IWaveSpawnStrategy`), `ReserveDoorwaySpawnStrategy`
+interface both end in `Strategy`, after the job they do: `WaveStartGruntSpawnStrategy` (`IWaveStartSpawnStrategy`), `ReserveDoorwaySpawnStrategy`
 (`IDoorwaySpawnStrategy`), `PixelContactTestStrategy` (`IContactTestStrategy`). Its variables follow (NAM-26), and so does its file.
 - **An interface does not make a class a strategy.** These keep the name of what they are: a state (`...State`), a source of input or of
   textures, a place to send sounds or events, a stand-in that does nothing, and a class with only one way to do its job (`EnforcerSpawner`).
@@ -770,7 +770,7 @@ interface both end in `Strategy`, after the job they do: `GruntWaveSpawnStrategy
 
 | Pattern | Name ends in | Example |
 |---|---|---|
-| Strategy (NAM-30) | `Strategy` | `GruntWaveSpawnStrategy` |
+| Strategy (NAM-30) | `Strategy` | `WaveStartGruntSpawnStrategy` |
 | Command: an object that holds something to be done, so that other code can run it without knowing what it is | `Command` | `SoundTableCommand` (`ISoundCommand`) |
 | Observer: an object that is told when something happens | `Listener` | `PlayerKilledSpeechListener` (`IGameEventListener`) |
 | State | `State` | `PlayingState` (`IGameState`) |
@@ -1290,7 +1290,7 @@ grep -rnwE --include=*.cs 'settings' src | grep -v '///'
 
 # A shortened name for an object (NAM-26): each should print nothing. The list is the usual offenders; the rule is the
 # test, so also read the parameter list of every method you add.
-grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|PlayfieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTestStrategy test)\b' src tests tools
+grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|PlayfieldEntities entities|WaveStartSpawnParams params|IPlayerInputSource input|IContactTestStrategy test)\b' src tests tools
 # ...and a parameter called field, which is a keyword inside a property accessor since C# 14
 grep -rnE --include=*.cs '\b[A-Z]\w*(<[^>]+>)? field\b[,)]' src tests tools | grep -v '///'
 
