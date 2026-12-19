@@ -1,3 +1,4 @@
+using System.Collections;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
@@ -12,6 +13,8 @@ namespace Robotron2084.Entities;
 
 /// <summary>Keeps track of the player's laser shots on screen, and stops there ever being more than three at once.</summary>
 /// <remarks>
+///     Going through the slots gives the lasers that are in flight, in slot order. An empty slot, or one whose laser has
+///     gone, is passed over.
 ///     <list type="bullet">
 ///         <item>
 ///             Original source: <c>RRG23.ASM</c>, routine <c>LSPROC</c> (checks <c>LCNT</c> against the limit of
@@ -23,7 +26,7 @@ namespace Robotron2084.Entities;
 ///         </item>
 ///     </list>
 /// </remarks>
-public sealed class LaserSlots
+public sealed class LaserSlots : IEnumerable<PlayerLaser>
 {
     /// <summary>How many lasers the player can have in flight at once.</summary>
     public const int Capacity = 3;
@@ -40,9 +43,6 @@ public sealed class LaserSlots
 
         _entityParams = entityParams;
     }
-
-    /// <summary>The lasers in flight, one for each place, in order. A place with no laser holds null.</summary>
-    public IReadOnlyList<PlayerLaser?> Slots => _slots;
 
     /// <summary>Draws every laser that is in flight.</summary>
     /// <param name="spriteBatch">What the lasers are drawn with.</param>
@@ -68,8 +68,8 @@ public sealed class LaserSlots
         throw new InvalidOperationException("Every laser slot is in use.");
     }
 
-    /// <summary>The lasers that are in flight now. There are never more than <see cref="Capacity" />.</summary>
-    public IEnumerable<PlayerLaser> GetActiveLasers()
+    /// <summary>Goes through the lasers that are in flight now. There are never more than <see cref="Capacity" />.</summary>
+    public IEnumerator<PlayerLaser> GetEnumerator()
     {
         // A loop over the slots, not OfType and Where: those make two iterators and a boxed enumerator for the array on
         // every call.
@@ -106,7 +106,7 @@ public sealed class LaserSlots
     /// <returns>One hit for each laser that touches a held player, found one at a time.</returns>
     internal IEnumerable<LaserHitHeldPlayerResult> GetHeldPlayerHits(PlayerList players)
     {
-        // The slots directly, not GetActiveLasers: that would make a second iterator on every call.
+        // The slots array directly, not this object's own enumerator: that would make a second iterator on every call.
         foreach (var laser in _slots)
             if (laser is not null && laser.IsAlive() && laser.GetHeldPlayerHit(players) is { } hit)
                 yield return hit;
@@ -121,11 +121,17 @@ public sealed class LaserSlots
     /// </returns>
     internal IEnumerable<LaserHitResult> GetHits(EnemyKindRow enemyKindRow, PlayfieldEntities playfieldEntities)
     {
-        // The slots directly, not GetActiveLasers: this is asked once for each kind of enemy on every tick, and going
-        // through GetActiveLasers would make a second iterator each time. A laser is checked for life as it is reached,
+        // The slots array directly, not this object's own enumerator: this is asked once for each kind of enemy on every
+        // tick, and that would make a second iterator each time. A laser is checked for life as it is reached,
         // so one spent on an earlier hit is skipped.
         foreach (var laser in _slots)
             if (laser is not null && laser.IsAlive() && laser.GetHit(enemyKindRow, playfieldEntities) is { } hit)
                 yield return hit;
+    }
+
+    /// <summary>The same as <see cref="GetEnumerator" />, for code that does not know what the slots hold.</summary>
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }
