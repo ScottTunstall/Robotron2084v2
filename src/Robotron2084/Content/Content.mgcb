@@ -3562,12 +3562,6 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/escape.ogg
 
-#begin Speech/Berzerk/family.ogg
-/importer:OggImporter
-/processor:SoundEffectProcessor
-/processorParam:Quality=Best
-/build:Speech/Berzerk/family.ogg
-
 #begin Speech/Berzerk/fight.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
