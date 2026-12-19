@@ -2,6 +2,7 @@ using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
 using Robotron2084.Level.Models;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.Tests.States.Attract;
