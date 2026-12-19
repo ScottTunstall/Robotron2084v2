@@ -1,10 +1,12 @@
 using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
 using Robotron2084.Core;
+using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
 ///     The Berzerk robot's taunts during a game: when the robots speak next, and what they say, including what they say

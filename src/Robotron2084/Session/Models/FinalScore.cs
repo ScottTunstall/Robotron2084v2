@@ -1,4 +1,4 @@
-namespace Robotron2084.Score.Models;
+namespace Robotron2084.Session.Models;
 
 /// <summary>
 ///     One player's score at the end of a game, with the player's number. It is what the game offers to the high

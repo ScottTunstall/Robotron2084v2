@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Session.Models;
 
 /// <summary>
 ///     How likely it is that a brain touching a player in a two-player simultaneous game takes them to turn into a prog,

@@ -4,7 +4,7 @@ using Robotron2084.Waves.Models;
 
 using static Robotron2084.Audio.Models.BerzerkWord;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
 ///     What the Berzerk robot says as a wave starts: "INTRUDER ALERT INTRUDER ALERT", at the start of the game's first wave

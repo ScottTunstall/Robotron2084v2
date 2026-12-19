@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Session.Models;
 
 /// <summary>How many people are playing, and whether two of them play together or take turns.</summary>
 /// <remarks>

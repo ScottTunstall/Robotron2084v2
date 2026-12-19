@@ -1,9 +1,8 @@
 using Robotron2084.Input;
-using Robotron2084.Score;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Session.Models;
 
 /// <summary>
 ///     Everything the game remembers about one player between waves: their score, their lives, their wave, and what was

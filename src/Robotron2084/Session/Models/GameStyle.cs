@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Session.Models;
 
 /// <summary>Which game is played: the arcade's own, or the port's with the author's changes.</summary>
 /// <remarks>Port only: the arcade has one game.</remarks>

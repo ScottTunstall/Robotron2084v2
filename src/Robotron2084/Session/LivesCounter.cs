@@ -1,4 +1,4 @@
-namespace Robotron2084.Level;
+namespace Robotron2084.Session;
 
 /// <summary>How many lives one player has left, counting the one being played.</summary>
 /// <remarks>

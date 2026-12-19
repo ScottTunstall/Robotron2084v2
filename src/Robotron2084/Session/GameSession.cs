@@ -1,11 +1,11 @@
 using Robotron2084.Input;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
-using Robotron2084.Score;
-using Robotron2084.Score.Models;
+using Robotron2084.Session.Models;
+using Robotron2084.Session.RobotSpeech;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Session;
 
 /// <summary>
 ///     A game that is being played: each player's details, and whose turn it is. It is passed from screen to screen,
@@ -75,7 +75,7 @@ public sealed class GameSession
 
     /// <summary>
     ///     True once the game has said "INTRUDER ALERT INTRUDER ALERT", which it says once at most. A new game starts with it
-    ///     false. Port only, for the <see cref="Level.Models.GameStyle.Extended" /> game.
+    ///     false. Port only, for the <see cref="Session.Models.GameStyle.Extended" /> game.
     /// </summary>
     public bool HasSaidIntruderAlert { get; set; }
 

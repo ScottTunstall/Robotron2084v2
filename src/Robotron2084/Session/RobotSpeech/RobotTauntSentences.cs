@@ -1,7 +1,7 @@
 using Robotron2084.Audio.Models;
 using static Robotron2084.Audio.Models.BerzerkWord;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
 ///     Every sentence the Berzerk robot can taunt with during a wave, in one list for each kind of game and player. Port

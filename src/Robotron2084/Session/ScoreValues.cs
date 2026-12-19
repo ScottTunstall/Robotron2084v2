@@ -1,4 +1,6 @@
-namespace Robotron2084.Score;
+using Robotron2084.Entities;
+
+namespace Robotron2084.Session;
 
 /// <summary>The points the player scores for each kind of kill, and for rescuing a family member.</summary>
 /// <remarks>

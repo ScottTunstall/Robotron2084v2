@@ -1,7 +1,7 @@
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
 ///     Has the robots say they have got the player the moment the player is killed, not once the death animation has
