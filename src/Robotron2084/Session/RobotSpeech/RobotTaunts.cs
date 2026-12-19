@@ -9,8 +9,9 @@ namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
 ///     The Berzerk robot's taunts during a game: when the robots speak next, and what they say, including what they say
-///     when a player is killed (<see cref="SayPlayerKilled" />). Port only. The taunts during a wave are only for a wave with
-///     <see cref="WaveParams.EnableBerzerkSpeak" /> on, and what they say when a player is killed is for a
+///     when a player is killed (<see cref="SayPlayerKilled" />) or a hulk kills a family member
+///     (<see cref="SayHulkKilledFamilyMember" />). Port only. The taunts during a wave are only for a wave with
+///     <see cref="WaveParams.EnableBerzerkSpeak" /> on, and what they say about a death is for a
 ///     <see cref="GameStyle.Extended" /> game: a <see cref="GameStyle.Classic" /> game never has either.
 /// </summary>
 /// <remarks>
@@ -50,6 +51,11 @@ public sealed class RobotTaunts
     ///     regularly.
     /// </summary>
     public const int ChickenCallRandomRange = 2;
+
+    /// <summary>
+    ///     How rarely the robots speak when a hulk kills a family member: one kill in this many, on average. Port only.
+    /// </summary>
+    public const int HulkKilledFamilyMemberRandomRange = 2;
 
     /// <summary>The longest the talk timer starts again from after a taunt, in seconds.</summary>
     public const int LongestTalkTimerSeconds =
@@ -102,6 +108,13 @@ public sealed class RobotTaunts
 
     /// <summary>"GOT THE INTRUDERS": said when every player is killed.</summary>
     private static readonly BerzerkWord[] GotTheIntruders = [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Intruders];
+
+    /// <summary>"GOT THE HUMAN" and "GOT IT": one of them is said when a hulk kills a family member. Port only.</summary>
+    private static readonly BerzerkWord[][] HulkKilledFamilyMemberSentences =
+    [
+        [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Human],
+        [BerzerkWord.Got, BerzerkWord.It]
+    ];
 
     /// <summary>The voice of "GOT THE HUMANOID": Berzerk's own control byte for it, <c>$7B</c> (pitch 3, volume 7).</summary>
     /// <remarks>
@@ -236,6 +249,29 @@ public sealed class RobotTaunts
     {
         return playField.WaveParams.EnableBerzerkSpeak && !playField.RobotsFrozen() && !_isWaveEndMusicPlaying() &&
                !_isSpeechBusy();
+    }
+
+    /// <summary>
+    ///     In EXTENDED, has the robots speak about a family member a hulk has just killed, at one kill in
+    ///     <see cref="HulkKilledFamilyMemberRandomRange" /> on average: "GOT THE HUMAN" or "GOT IT", each as likely as the other.
+    ///     Port only.
+    /// </summary>
+    /// <param name="gameSession">The game, which says which game style it is.</param>
+    /// <remarks>
+    ///     It is <see cref="SpeechPriority.Normal" />: it waits behind anything being said, and a player being killed cuts it
+    ///     off. The voice is the one of "GOT THE HUMANOID".
+    /// </remarks>
+    public void SayHulkKilledFamilyMember(GameSession gameSession)
+    {
+        ArgumentNullException.ThrowIfNull(gameSession);
+        if (gameSession.GameSettings.GameStyle != GameStyle.Extended)
+            return;
+
+        if (_random.Next(HulkKilledFamilyMemberRandomRange) != 0)
+            return;
+
+        var sentence = HulkKilledFamilyMemberSentences[_random.Next(HulkKilledFamilyMemberSentences.Length)];
+        _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Normal, sentence);
     }
 
     /// <summary>
