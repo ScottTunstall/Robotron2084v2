@@ -40,17 +40,17 @@ public sealed class PlayFieldFamilyMemberTests
         first.SkipWaveStart();
         first.PlayfieldEntities.FamilyList[0].MoveTo(first.Player.Position);
         first.Update(new GameTime());
-        Assert.Equal(1, first.RescuesThisLife);
+        Assert.Equal(1, first.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
 
         // ROM PLINIT clears SAVCNT as each wave starts, so the next wave pays 1000 again, not 2000.
         var next = CreateField(FamilyMemberWave(0, 0, 1));
         next.SkipWaveStart();
-        Assert.Equal(0, next.RescuesThisLife);
+        Assert.Equal(0, next.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
         next.PlayfieldEntities.FamilyList[0].MoveTo(next.Player.Position);
         next.Update(new GameTime());
 
-        Assert.Equal(1, next.RescuesThisLife);
-        Assert.Equal(ScoreValues.RescueBonus(1), next.ScoreBoard.Score);
+        Assert.Equal(1, next.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
+        Assert.Equal(ScoreValues.RescueBonus(1), next.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class PlayFieldFamilyMemberTests
             playField.Update(OneTick());
 
         var familyMember = playField.PlayfieldEntities.FamilyList[0];
-        var scoreBefore = playField.ScoreBoard.Score;
+        var scoreBefore = playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score;
         familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
 
         playField.Update(OneTick());
@@ -145,8 +145,8 @@ public sealed class PlayFieldFamilyMemberTests
         Assert.Empty(playField.PlayfieldEntities.FamilyList); // pruned after the update
         Assert.Single(playField.PlayfieldEntities.Skulls);
         Assert.Equal(familyMember.Position, playField.PlayfieldEntities.Skulls[0].Position); // skull at the death spot
-        Assert.Equal(0, playField.RescuesThisLife);
-        Assert.Equal(scoreBefore, playField.ScoreBoard.Score); // robot kills pay nothing
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
+        Assert.Equal(scoreBefore, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // robot kills pay nothing
     }
 
     [Fact]
@@ -155,14 +155,14 @@ public sealed class PlayFieldFamilyMemberTests
         var playField = CreateField(FamilyMemberWave(0, 0, 1));
         playField.SkipWaveStart();
         var familyMember = playField.PlayfieldEntities.FamilyList[0];
-        var scoreBefore = playField.ScoreBoard.Score;
+        var scoreBefore = playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score;
         familyMember.MoveTo(playField.Player.Position);
 
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, familyMember.LifeState);
-        Assert.Equal(1, playField.RescuesThisLife);
-        Assert.Equal(scoreBefore + ScoreValues.RescueBonus(1), playField.ScoreBoard.Score);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
+        Assert.Equal(scoreBefore + ScoreValues.RescueBonus(1), playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
         Assert.Empty(playField.PlayfieldEntities.Skulls); // a rescue leaves no skull (ROM: PCFLG path)
     }
 
@@ -196,14 +196,14 @@ public sealed class PlayFieldFamilyMemberTests
         foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
             familyMember.MoveTo(playField.Player.Position);
 
-        var scoreBefore = playField.ScoreBoard.Score;
+        var scoreBefore = playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score;
         playField.Update(new GameTime());
 
         // ROM: SAVCNT itself is uncapped (INC SAVCNT); only the score lookup
         // caps at 5 (CMPA #5 / BLS → SVITAB index). Nine rescues in one tick pay
         // 1000, 2000, 3000, 4000, then the 5000 cap five times.
-        Assert.Equal(9, playField.RescuesThisLife);
-        Assert.Equal(scoreBefore + 10000 + 5 * ScoreValues.RescueBonus(5), playField.ScoreBoard.Score);
+        Assert.Equal(9, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
+        Assert.Equal(scoreBefore + 10000 + 5 * ScoreValues.RescueBonus(5), playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
     }
 
     [Fact]

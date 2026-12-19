@@ -35,7 +35,7 @@ public sealed class InvinciblePlayerTests
         playField.Update(TickGameTime);
 
         Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
-        Assert.Equal(ScoreValues.Grunt, playField.ScoreBoard.Score);
+        Assert.Equal(ScoreValues.Grunt, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
         Assert.True(playField.Player.IsAlive());
     }
 
@@ -64,7 +64,7 @@ public sealed class InvinciblePlayerTests
         playField.Update(TickGameTime);
 
         Assert.False(enforcer.IsAlive());
-        Assert.Equal(ScoreValues.Enforcer, playField.ScoreBoard.Score);
+        Assert.Equal(ScoreValues.Enforcer, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
         Assert.True(playField.Player.IsAlive());
     }
 
@@ -145,7 +145,7 @@ public sealed class InvinciblePlayerTests
 
         Assert.True(hulk.IsAlive());
         Assert.True(playField.Player.IsAlive());
-        Assert.Equal(0, playField.ScoreBoard.Score);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class InvinciblePlayerTests
         var tick = 0;
         for (; playField.Player.IsInvincible(); tick++)
         {
-            Assert.DoesNotContain(playField.Player, playField.GetPlayersThatCanBeHurt());
+            Assert.DoesNotContain(playField.Player, playField.Players.GetPlayersThatCanBeHurt());
             playField.Update(TickGameTime);
             if (playField.Player.IsHiddenByBlink())
                 lastHiddenTick = tick;
@@ -206,7 +206,7 @@ public sealed class InvinciblePlayerTests
 
         // It blinked right up to the end of the protection, and never once it was over.
         Assert.True(lastHiddenTick >= tick - 1 - PlayerTuning.InvincibilityFlickerVisibleTicks);
-        Assert.Contains(playField.Player, playField.GetPlayersThatCanBeHurt());
+        Assert.Contains(playField.Player, playField.Players.GetPlayersThatCanBeHurt());
         for (var after = 0; after < 30; after++)
         {
             playField.Update(TickGameTime);

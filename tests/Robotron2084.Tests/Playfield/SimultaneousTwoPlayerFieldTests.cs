@@ -66,10 +66,10 @@ public sealed class SimultaneousTwoPlayerFieldTests
 
         RunTicks(playField, 3);
 
-        var lasers = playField.GetActiveLasers().ToList();
+        var lasers = playField.PlayfieldPlayers.GetActiveLasers().ToList();
         Assert.NotEmpty(lasers);
-        Assert.All(lasers, laser => Assert.Same(playField.Players[1], playField.GetLaserOwner(laser)));
-        Assert.Empty(playField.PlayerLaserSlots.GetActiveLasers());
+        Assert.All(lasers, laser => Assert.Same(playField.Players[1], playField.PlayfieldPlayers.GetLaserOwner(laser)));
+        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
     }
 
     [Fact]
@@ -105,12 +105,12 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
         playField.PlayfieldEntities.Grunts.Add(grunt);
 
-        Assert.True(playField.TryFirePlayerLaser(playField.Players[1], spot, Direction8.Down));
+        Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Players[1], spot, Direction8.Down));
         playField.Update(TickGameTime);
 
         Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
         Assert.Equal(ScoreValues.Grunt, secondScoreBoard.Score);
-        Assert.Equal(0, playField.ScoreBoard.Score);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
     }
 
     [Fact]
@@ -125,8 +125,8 @@ public sealed class SimultaneousTwoPlayerFieldTests
 
         Assert.False(familyMember.IsGraspable());
         Assert.Equal(ScoreValues.RescueBonus(1), secondScoreBoard.Score);
-        Assert.Equal(0, playField.ScoreBoard.Score);
-        Assert.Equal(0, playField.RescuesThisLife);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var playerTwo = playField.Players[1];
         var start = playerTwo.Position;
 
-        playField.KillPlayer(playerTwo);
+        playerTwo.Kill();
 
         Assert.True(playerTwo.IsDying());
         Assert.False(playField.RobotsFrozen());
@@ -165,10 +165,10 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var playerOne = playField.Players[0];
         var playerTwo = playField.Players[1];
 
-        playField.KillPlayer(playerTwo);
+        playerTwo.Kill();
         for (var tick = 0; tick < 1000 && !playerTwo.IsDead(); tick++)
             playField.Update(TickGameTime);
-        playField.KillPlayer(playerOne);
+        playerOne.Kill();
 
         for (var tick = 0; tick < 1000 && !playerTwo.IsAlive(); tick++)
             playField.Update(TickGameTime);
@@ -186,7 +186,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         playField.SkipWaveStart();
         var playerTwo = playField.Players[1];
 
-        playField.KillPlayer(playerTwo);
+        playerTwo.Kill();
         RunTicks(playField, 1000);
 
         Assert.True(playerTwo.IsDead());
@@ -224,12 +224,12 @@ public sealed class SimultaneousTwoPlayerFieldTests
         IntVector2 leftOfBoth = new(bounds.Left, playerOne.Position.Y);
         IntVector2 rightOfBoth = new(bounds.Right, playerTwo.Position.Y);
 
-        Assert.Equal(playerOne.Position, playField.GetNearestPlayerPosition(leftOfBoth));
-        Assert.Equal(playerTwo.Position, playField.GetNearestPlayerPosition(rightOfBoth));
+        Assert.Equal(playerOne.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(leftOfBoth));
+        Assert.Equal(playerTwo.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(rightOfBoth));
 
-        playField.KillPlayer(playerTwo);
+        playerTwo.Kill();
 
-        Assert.Equal(playerOne.Position, playField.GetNearestPlayerPosition(rightOfBoth));
+        Assert.Equal(playerOne.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(rightOfBoth));
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
     {
         var playField = new PlayFieldBuilder().Build();
 
-        Assert.Equal(playField.Player.Position, playField.GetNearestPlayerPosition(new IntVector2(0, 0)));
+        Assert.Equal(playField.Player.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(new IntVector2(0, 0)));
     }
 
     /// <summary>Builds an empty two-player field.</summary>

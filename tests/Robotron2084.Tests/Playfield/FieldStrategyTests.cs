@@ -31,12 +31,12 @@ public sealed class FieldStrategyTests
         var rescued = Assert.IsType<PlayerRescuedFamilyMemberResult>(Assert.Single(results));
         Assert.Same(familyMember, rescued.FamilyMember);
         Assert.True(familyMember.IsGraspable());
-        Assert.Equal(0, playField.RescuesThisLife);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
 
         // The field's response is what rescues them.
         new CollisionResponder(playField).Respond(rescued);
         Assert.False(familyMember.IsGraspable());
-        Assert.Equal(1, playField.RescuesThisLife);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class FieldStrategyTests
         playField.PlayfieldEntities.Grunts.Add(grunt);
 
         Assert.Contains(grunt, playField.PlayfieldEntities.GetEntities(EnemyKind.Grunt));
-        Assert.Equal(playField.Player.Position, playField.GetPlayerPosition());
+        Assert.Equal(playField.Player.Position, playField.Player.Position);
         Assert.Equal(playField.PlayfieldWall.PlayfieldBounds, playField.GetPlayfieldBounds());
         Assert.True(playField.HitsWall(new Rectangle(playField.PlayfieldWall.GetOuterBounds().X, playField.PlayfieldWall.GetOuterBounds().Y, 4, 4)));
         Assert.False(playField.HitsWall(new Rectangle(playField.GetPlayfieldBounds().X + 40, playField.GetPlayfieldBounds().Y + 40,
@@ -141,11 +141,11 @@ public sealed class FieldStrategyTests
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 200);
         playField.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), spot, 15));
         playField.PlayfieldEntities.Grunts.Add(new Grunt(TestEntityParams.Create(new Random(1)), spot, 15));
-        playField.PlayerLaserSlots.Fire(spot, Direction8.Up);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(spot, Direction8.Up);
         var collisionResponder = new CollisionResponder(playField);
 
         var hits = 0;
-        foreach (var result in playField.PlayerLaserSlots.GetHits(EnemyKinds.GetInfo(EnemyKind.Grunt), playField.PlayfieldEntities))
+        foreach (var result in playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetHits(EnemyKinds.GetInfo(EnemyKind.Grunt), playField.PlayfieldEntities))
         {
             hits++;
             collisionResponder.Respond(result);

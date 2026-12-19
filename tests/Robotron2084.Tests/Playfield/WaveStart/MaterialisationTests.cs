@@ -33,7 +33,7 @@ public class MaterialisationTests
 
         Advance(playField, 3);
 
-        Assert.True(playField.IsMaterialising(grunt));
+        Assert.True(playField.WaveStartPhase.IsMaterialising(grunt));
         Assert.Equal(start, grunt.Position);
     }
 
@@ -51,13 +51,13 @@ public class MaterialisationTests
 
         Advance(playField, 1);
         Assert.Empty(playField.PlayfieldEntities.Explosions);
-        Assert.True(playField.IsMaterialising(grunt));
+        Assert.True(playField.WaveStartPhase.IsMaterialising(grunt));
 
         Advance(playField, ArcadeClock.ToPortTicksRoundedUp(32) - ArcadeClock.ToPortTicksRoundedUp(29) - 1);
-        Assert.True(playField.IsMaterialising(grunt));
+        Assert.True(playField.WaveStartPhase.IsMaterialising(grunt));
 
         Advance(playField, 1);
-        Assert.False(playField.IsMaterialising(grunt));
+        Assert.False(playField.WaveStartPhase.IsMaterialising(grunt));
     }
 
     [Fact]
@@ -70,14 +70,14 @@ public class MaterialisationTests
 
         Advance(playField, ArcadeClock.ToPortTicksRoundedUp(11)); // pass 12, on fiftieth of a second 11
 
-        Assert.Equal(1, playField.GetPendingAppearCount());
+        Assert.Equal(1, playField.WaveStartPhase.GetPendingAppearCount());
         Assert.Equal(11, playField.PlayfieldEntities.Explosions.Count);
         Assert.Equal(StripEffectTuning.HorizontalPoolSize,
             playField.PlayfieldEntities.Explosions.Count(effect => effect.Axis == StripFanAxis.Columns));
 
         Advance(playField, 1); // tick 15 reaches fiftieth of a second 12: pass 13
 
-        Assert.Equal(0, playField.GetPendingAppearCount());
+        Assert.Equal(0, playField.WaveStartPhase.GetPendingAppearCount());
         Assert.Equal(12, playField.PlayfieldEntities.Explosions.Count);
         Assert.Equal(StripFanAxis.Rows, playField.PlayfieldEntities.Explosions[^1].Axis);
     }
@@ -112,18 +112,18 @@ public class MaterialisationTests
         var playField = CreateField(8);
 
         Advance(playField, 1);
-        Assert.Equal(7, playField.GetPendingAppearCount()); // fiftieth of a second 0, on the first tick
+        Assert.Equal(7, playField.WaveStartPhase.GetPendingAppearCount()); // fiftieth of a second 0, on the first tick
         Assert.Single(playField.PlayfieldEntities.Explosions);
         Assert.Equal(StripEffectKind.Appear, playField.PlayfieldEntities.Explosions[0].Kind);
 
         Advance(playField, 5);
-        Assert.Equal(2, playField.GetPendingAppearCount()); // ticks 2 to 6 start robots 2 to 6
+        Assert.Equal(2, playField.WaveStartPhase.GetPendingAppearCount()); // ticks 2 to 6 start robots 2 to 6
 
         Advance(playField, 1);
-        Assert.Equal(2, playField.GetPendingAppearCount()); // tick 7 is still fiftieth of a second 5
+        Assert.Equal(2, playField.WaveStartPhase.GetPendingAppearCount()); // tick 7 is still fiftieth of a second 5
 
         Advance(playField, 1);
-        Assert.Equal(1, playField.GetPendingAppearCount()); // tick 8 reaches fiftieth of a second 6
+        Assert.Equal(1, playField.WaveStartPhase.GetPendingAppearCount()); // tick 8 reaches fiftieth of a second 6
     }
 
     [Fact]
@@ -133,11 +133,11 @@ public class MaterialisationTests
         // object list OPTR (RRC11 CIRST, RRTK4 SQSTV), which APPEAR never walks, so they are on the screen from the start.
         var playField = CreateField(3, 2, 1, 1);
 
-        Assert.Equal(5, playField.GetPendingAppearCount());
-        Assert.All(playField.PlayfieldEntities.Grunts, grunt => Assert.True(playField.IsMaterialising(grunt)));
-        Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.True(playField.IsMaterialising(hulk)));
-        Assert.False(playField.IsMaterialising(playField.PlayfieldEntities.Spheroids[0]));
-        Assert.False(playField.IsMaterialising(playField.PlayfieldEntities.Quarks[0]));
+        Assert.Equal(5, playField.WaveStartPhase.GetPendingAppearCount());
+        Assert.All(playField.PlayfieldEntities.Grunts, grunt => Assert.True(playField.WaveStartPhase.IsMaterialising(grunt)));
+        Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.True(playField.WaveStartPhase.IsMaterialising(hulk)));
+        Assert.False(playField.WaveStartPhase.IsMaterialising(playField.PlayfieldEntities.Spheroids[0]));
+        Assert.False(playField.WaveStartPhase.IsMaterialising(playField.PlayfieldEntities.Quarks[0]));
     }
 
     [Fact]

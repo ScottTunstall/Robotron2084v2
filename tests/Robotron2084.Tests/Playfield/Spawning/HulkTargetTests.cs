@@ -38,7 +38,7 @@ public sealed class HulkTargetTests
     public void AHulkThatTookALeftOverPlace_StalksWhoeverIsInThatPlaceNow_ThenThePlayer()
     {
         var playField = CreateField(1, 1, 1, 1);
-        var player = playField.GetPlayerPosition();
+        var player = playField.Player.Position;
         var mommy = playField.PlayfieldEntities.FamilyList.GetMemberInSlot(1)!;
         Assert.Equal(FamilyMemberKind.Mommy, mommy.Kind);
 
@@ -86,7 +86,7 @@ public sealed class HulkTargetTests
     {
         // Place 5 held someone last time, but this wave's three family members only fill places 0 to 2.
         var playField = CreateField(1, 1, 1, 5);
-        var player = playField.GetPlayerPosition();
+        var player = playField.Player.Position;
 
         Assert.All(playField.PlayfieldEntities.Hulks, hulk => Assert.Equal(player, hulk.GetTargetPosition()));
     }
@@ -137,7 +137,7 @@ public sealed class HulkTargetTests
     {
         var playField = CreateField(1, 1, 1);
         var phantom = Hulk.GetPhantomTargetPosition(playField.GetPlayfieldBounds());
-        var player = playField.GetPlayerPosition();
+        var player = playField.Player.Position;
 
         var phantoms = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == phantom);
         var hunters = playField.PlayfieldEntities.Hulks.Count(hulk => hulk.GetTargetPosition() == player);

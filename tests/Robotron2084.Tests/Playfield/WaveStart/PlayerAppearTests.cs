@@ -111,7 +111,7 @@ public sealed class PlayerAppearTests
         var ticks = 0;
 
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 9);
-        Assert.True(playField.HasPlayerAppeared());
+        Assert.True(playField.WaveStartPhase.HasPlayerAppeared());
         Assert.False(playField.IsPlayerVisible());
 
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 10); // PLS2: CLR STATUS

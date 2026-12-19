@@ -27,8 +27,8 @@ public sealed class PlayFieldNearestRobotTests
         var far = player + new IntVector2(0, 300);
         var near = player + new IntVector2(0, 100);
 
-        playField.SpawnEnforcer(far);
-        var tank = playField.SpawnTank(near);
+        playField.MidWaveSpawner.SpawnEnforcer(far);
+        var tank = playField.MidWaveSpawner.SpawnTank(near);
         tank.Kill();
 
         Assert.Equal(far, playField.PlayfieldEntities.GetNearestLivingRobotPosition(player));
@@ -42,8 +42,8 @@ public sealed class PlayFieldNearestRobotTests
         var far = player + new IntVector2(0, 300);
         var near = player + new IntVector2(0, 100);
 
-        playField.SpawnEnforcer(far);
-        var nearTank = playField.SpawnTank(near);
+        playField.MidWaveSpawner.SpawnEnforcer(far);
+        var nearTank = playField.MidWaveSpawner.SpawnTank(near);
 
         Assert.Equal(nearTank.Position, playField.PlayfieldEntities.GetNearestLivingRobotPosition(player));
     }

@@ -24,15 +24,27 @@ public sealed class PlayFieldCollisionTests
 
         // A laser that crossed the RIGHT wall: LASDIH — a solid fill.
         playField.SpawnLaserWallFlare(new Rectangle(inner.Right - 2, inner.Center.Y, 4, 4), Direction8.Right);
-        Assert.Equal(1, playField.GetLaserWallFlareCount());
-        var flare = playField.GetLaserWallFlares()[0];
+        Assert.Single(playField.LaserWallFlares.Flares);
+        var flare = playField.LaserWallFlares.Flares[0];
         Assert.False(flare.Dithered);
         Assert.True(flare.Bounds.Right > inner.Right, $"flare {flare.Bounds} is not on the right wall band");
 
         // A diagonal that ran off the same wall is still a vertical-wall death:
         // only the CROSSED EDGE decides, not the travel axis.
         playField.SpawnLaserWallFlare(new Rectangle(inner.Right - 2, inner.Center.Y, 4, 4), Direction8.UpRight);
-        Assert.False(playField.GetLaserWallFlares()[1].Dithered);
+        Assert.False(playField.LaserWallFlares.Flares[1].Dithered);
+    }
+
+    [Fact]
+    public void TakingTheWallAway_TakesItsFlaresWithIt()
+    {
+        var playField = new PlayFieldBuilder().Build();
+        var inner = playField.PlayfieldWall.PlayfieldBounds;
+        playField.SpawnLaserWallFlare(new Rectangle(inner.Right - 2, inner.Center.Y, 4, 4), Direction8.Right);
+
+        playField.RemoveWall();
+
+        Assert.Empty(playField.LaserWallFlares.Flares);
     }
 
     [Fact]
@@ -44,12 +56,12 @@ public sealed class PlayFieldCollisionTests
         // Fired straight down from just inside the bottom edge: the laser starts overlapping the wall, and one
         // step later it lies wholly beyond it, so a test of only where it lands would let it fly on.
         IntVector2 muzzle = new(inner.Center.X, inner.Bottom - 4);
-        var laser = playField.PlayerLaserSlots.FireAndGet(muzzle, Direction8.Down);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(muzzle, Direction8.Down);
 
         playField.Update(TickGameTime);
 
         Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
-        Assert.Equal(1, playField.GetLaserWallFlareCount());
+        Assert.Single(playField.LaserWallFlares.Flares);
     }
 
     [Fact]
@@ -141,7 +153,7 @@ public sealed class PlayFieldCollisionTests
         // from just above the electrode's top-left, moving Down, it still
         // overlaps the 10x9 arcade pixel electrode box.
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);
-        var laser = playField.PlayerLaserSlots.FireAndGet(laserOrigin, Direction8.Down);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(laserOrigin, Direction8.Down);
         Assert.NotNull(laser);
 
         playField.Update(new GameTime());
@@ -150,7 +162,7 @@ public sealed class PlayFieldCollisionTests
         Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
         // Arcade-fidelity: destroying a post scores NOTHING (no SCORE call in
         // PSTKIL / ELECTRODE_COLLISION_HANDLER - notes 11.3).
-        Assert.Equal(0, playField.ScoreBoard.Score); // ScoreValues.Electrode
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // ScoreValues.Electrode
     }
 
     [Fact]
@@ -162,7 +174,7 @@ public sealed class PlayFieldCollisionTests
         var grunt = new Grunt(TestEntityParams.Create(new Random(1)), spot, 15);
         playField.PlayfieldEntities.Grunts.Add(grunt);
 
-        var laser = playField.PlayerLaserSlots.FireAndGet(spot, Direction8.Down);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(spot, Direction8.Down);
         playField.Update(new GameTime());
 
         // RRP8.ASM ROBKIL: `LDA PCFLG / BNE ROBKON / JSR EXST` — a laser kill
@@ -171,7 +183,7 @@ public sealed class PlayFieldCollisionTests
         // (ROBKON → DMAON), which this port does not model yet.
         Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
         Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
-        Assert.Equal(100, playField.ScoreBoard.Score); // ScoreValues.Grunt
+        Assert.Equal(100, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // ScoreValues.Grunt
         Assert.Single(playField.PlayfieldEntities.Explosions); // the grunt's death visual
     }
 
@@ -187,7 +199,7 @@ public sealed class PlayFieldCollisionTests
 
         // Laser moving Left knocks the hulk left. Spawn it to the RIGHT of the hulk so the
         // first 12 arcade pixel move still leaves it overlapping the 14x16 arcade pixel hulk box.
-        var laser = playField.PlayerLaserSlots.FireAndGet(new IntVector2(spot.X + 32, spot.Y), Direction8.Left);
+        var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(new IntVector2(spot.X + 32, spot.Y), Direction8.Left);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Alive, hulk.LifeState); // indestructible
@@ -199,7 +211,7 @@ public sealed class PlayFieldCollisionTests
     public void LaserLeavingThePlayfield_LeavesAFlareOnTheWall_ForTwoPortTicks()
     {
         var playField = CreateEmptyField();
-        var slots = playField.PlayerLaserSlots;
+        var slots = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots;
         var laser = slots.FireAndGet(
             new IntVector2(playField.PlayfieldWall.PlayfieldBounds.Center.X, playField.PlayfieldWall.PlayfieldBounds.Top + 40), Direction8.Up);
         Assert.NotNull(laser);
@@ -212,8 +224,8 @@ public sealed class PlayFieldCollisionTests
         // The laser is gone and its flare sits in the TOP wall band, dithered
         // (LASDIV — the ROM mixes WALCOL into LASCOL there).
         Assert.Equal(EntityLifeState.Dead, laser.LifeState);
-        Assert.Equal(1, playField.GetLaserWallFlareCount());
-        var flare = playField.GetLaserWallFlares()[0];
+        Assert.Single(playField.LaserWallFlares.Flares);
+        var flare = playField.LaserWallFlares.Flares[0];
         Assert.True(flare.Bounds.Y < playField.PlayfieldWall.PlayfieldBounds.Top,
             $"flare {flare.Bounds} is not on the top wall band");
         Assert.True(flare.Dithered);
@@ -221,11 +233,11 @@ public sealed class PlayFieldCollisionTests
         // It lives 2 fiftieths of a second = 12 clock units, so it survives two ticks and is
         // dropped on the third (the ROM's `NAP 2`).
         playField.Update(TickGameTime);
-        Assert.Equal(1, playField.GetLaserWallFlareCount());
+        Assert.Single(playField.LaserWallFlares.Flares);
         playField.Update(TickGameTime);
-        Assert.Equal(1, playField.GetLaserWallFlareCount());
+        Assert.Single(playField.LaserWallFlares.Flares);
         playField.Update(TickGameTime);
-        Assert.Equal(0, playField.GetLaserWallFlareCount());
+        Assert.Empty(playField.LaserWallFlares.Flares);
     }
 
     [Fact]

@@ -58,12 +58,12 @@ public sealed class WaveStartSequenceTests
             playField.Update(OneTick());
         }
 
-        Assert.Equal(0, playField.RescuesThisLife);
+        Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
 
         mikey.MoveTo(playField.Player.Position);
         playField.Update(OneTick()); // the game goes live
 
-        Assert.Equal(1, playField.RescuesThisLife);
+        Assert.Equal(1, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
     }
 
     [Theory]
@@ -100,8 +100,8 @@ public sealed class WaveStartSequenceTests
         // list instead, so APPEAR never walks them and they do not lengthen the start.
         var playField = CreateField(new WaveParams(1, 3, HulkCount: 2, SpheroidCount: 4, QuarkCount: 1, TankCount: 1));
 
-        Assert.Equal(6 + 43, playField.GetPlayerAppearArcadeFrames());
-        Assert.Equal(6 + 53, playField.GetLiveArcadeFrames());
+        Assert.Equal(6 + 43, playField.WaveStartPhase.GetPlayerAppearArcadeFrames());
+        Assert.Equal(6 + 53, playField.WaveStartPhase.GetLiveArcadeFrames());
     }
 
     [Fact]
@@ -114,14 +114,14 @@ public sealed class WaveStartSequenceTests
         Tick(playField, WaveStartTicks.UntilLive(playField) - 1);
 
         Assert.Equal(start, playField.Player.Position);
-        Assert.Empty(playField.PlayerLaserSlots.GetActiveLasers());
+        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
         Assert.False(playField.IsLive());
 
         Tick(playField, 1); // CLR STATUS
 
         Assert.True(playField.IsLive());
         Assert.NotEqual(start, playField.Player.Position);
-        Assert.Single(playField.PlayerLaserSlots.GetActiveLasers());
+        Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
     }
 
     [Fact]
@@ -130,10 +130,10 @@ public sealed class WaveStartSequenceTests
         var playField = CreateField(new WaveParams(1, 15));
 
         Tick(playField, WaveStartTicks.UntilPlayerAppears(playField) - 1);
-        Assert.False(playField.HasPlayerAppeared());
+        Assert.False(playField.WaveStartPhase.HasPlayerAppeared());
 
         Tick(playField, 1);
-        Assert.True(playField.HasPlayerAppeared());
+        Assert.True(playField.WaveStartPhase.HasPlayerAppeared());
         Assert.False(playField.IsLive()); // PLS1 is ten fiftieths of a second before PLS2
     }
 

@@ -543,22 +543,22 @@ public sealed class PlayFieldBrainProgMissileTests
         IntVector2 brainSpot = new(inner.X + 150, inner.Y + 120);
         var brain = new Brain(TestEntityParams.Create(new Random(9)), brainSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
-        playField.PlayerLaserSlots.Fire(new IntVector2(brainSpot.X + 7, brainSpot.Y - 12), Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(brainSpot.X + 7, brainSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
         Assert.Equal(EntityLifeState.Dead, brain.LifeState); // BRNKIL: explode, then off — no blink
-        Assert.Equal(500, playField.ScoreBoard.Score);
+        Assert.Equal(500, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
 
         IntVector2 progSpot = new(inner.X + 300, inner.Y + 120);
         var prog = new Prog(TestEntityParams.Create(new Random(10)), progSpot, FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.Progs.Add(prog);
-        playField.PlayerLaserSlots.Fire(new IntVector2(progSpot.X + 5, progSpot.Y - 12), Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(progSpot.X + 5, progSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
         // ROM PRGKIL: `JSR KILL` then the sprite swap, so the prog is gone AT ONCE
         // (no Dying pop) and what remains is the ordinary strip explosion of the
         // 12x16 PGXPIC card it swapped in (notes §90).
         Assert.Equal(EntityLifeState.Dead, prog.LifeState);
-        Assert.Equal(600, playField.ScoreBoard.Score); // +100
+        Assert.Equal(600, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // +100
         Assert.Equal(2, playField.PlayfieldEntities.Explosions.Count); // the brain's and the prog's
         var card = playField.PlayfieldEntities.Explosions[1];
         Assert.Equal(progSpot.X, card.Position.X);
@@ -580,11 +580,11 @@ public sealed class PlayFieldBrainProgMissileTests
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(8)), spot, playField.Player.Position);
         playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
-        playField.PlayerLaserSlots.Fire(new IntVector2(spot.X, spot.Y - 12), Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(spot.X, spot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, cruiseMissile.LifeState);
-        Assert.Equal(25, playField.ScoreBoard.Score); // ScoreValues.CruiseMissile
+        Assert.Equal(25, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // ScoreValues.CruiseMissile
     }
 
     [Fact]
@@ -601,7 +601,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         int aliveLasers()
         {
-            return playField.PlayerLaserSlots.Slots.Count(l => l is { LifeState: EntityLifeState.Alive });
+            return playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Slots.Count(l => l is { LifeState: EntityLifeState.Alive });
         }
 
         for (var tick = 0; tick < 60; tick++)
@@ -739,7 +739,7 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.PlayfieldEntities.Progs.Add(prog);
         var spot = prog.Position;
 
-        playField.PlayerLaserSlots.Fire(new IntVector2(spot.X + 3, spot.Y - 12), Direction8.Down);
+        playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(spot.X + 3, spot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dead, prog.LifeState); // instant off, no pop

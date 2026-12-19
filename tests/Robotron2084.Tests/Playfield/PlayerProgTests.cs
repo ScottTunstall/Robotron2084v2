@@ -141,7 +141,7 @@ public sealed class PlayerProgTests
         playField.Update(TickGameTime);
         Assert.True(playerTwo.IsBeingReprogrammed);
 
-        Assert.True(playField.TryFirePlayerLaser(playField.Players[0], playerTwo.Position, Direction8.Down));
+        Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Players[0], playerTwo.Position, Direction8.Down));
         playField.Update(TickGameTime);
 
         Assert.True(playerTwo.IsDead());
@@ -150,7 +150,7 @@ public sealed class PlayerProgTests
         Assert.True(brain.IsAlive());
         Assert.Single(playField.PlayfieldEntities.Skulls);
         Assert.Empty(playField.PlayfieldEntities.Progs);
-        Assert.Equal(ScoreValues.HeldPlayer, playField.ScoreBoard.Score);
+        Assert.Equal(ScoreValues.HeldPlayer, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
 
         playField.Update(TickGameTime);
 
@@ -183,8 +183,8 @@ public sealed class PlayerProgTests
         var playerOne = playField.Players[0];
         var playerTwo = playField.Players[1];
 
-        Assert.Equal(playerOne.Position, playField.GetNearestPlayerPosition(playerTwo.Position, playerTwo));
-        Assert.Equal(playerTwo.Position, playField.GetNearestPlayerPosition(playerTwo.Position, null));
+        Assert.Equal(playerOne.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(playerTwo.Position, playerTwo));
+        Assert.Equal(playerTwo.Position, playField.PlayfieldPlayers.GetNearestPlayerPosition(playerTwo.Position, null));
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class PlayerProgTests
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 100);
         playField.PlayfieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, playField.Players[1]));
 
-        Assert.True(playField.TryFirePlayerLaser(playField.Players[0], spot, Direction8.Down));
+        Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Players[0], spot, Direction8.Down));
         playField.Update(TickGameTime);
 
         Assert.DoesNotContain(playField.PlayfieldEntities.Progs, prog => prog.IsAlive());
@@ -210,7 +210,7 @@ public sealed class PlayerProgTests
         IntVector2 spot = new(bounds.X + 200, bounds.Y + 100);
         playField.PlayfieldEntities.Progs.Add(new Prog(TestEntityParams.Create(new Random(1)), spot, FamilyMemberKind.Daddy));
 
-        Assert.True(playField.TryFirePlayerLaser(playField.Players[0], spot, Direction8.Down));
+        Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Players[0], spot, Direction8.Down));
         playField.Update(TickGameTime);
 
         Assert.Empty(playField.PlayfieldEntities.Skulls);
