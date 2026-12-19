@@ -667,20 +667,24 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         return _midWaveSpawner.SpawnTank(position);
     }
 
-    /// <summary>Says whether a tank may fire another shell this wave.</summary>
+    /// <summary>
+    ///     Says whether a tank may fire another shell: there must be room for it on the screen, and the wave's count of
+    ///     shells must not be used up.
+    /// </summary>
     /// <remarks>
-    ///     Original source: <c>RRTK4.ASM</c> <c>TNKFIR</c>, <c>SHLCNT</c>. The ROM stops only when the count is higher than
-    ///     the limit (<c>LBHI</c>), so a count equal to it still fires.
-    ///     With the tank shell bug switched off, the count is the shells on the field, which is what the ROM's count was meant
-    ///     to be.
+    ///     The limit on the screen (<see cref="TankShellTuning.MaxActiveShells" />) is not the arcade's: do not revert without
+    ///     asking (notes §163).
+    ///     The wave's count is the arcade's. Original source: <c>RRTK4.ASM</c> <c>TNKFIR</c>, <c>SHLCNT</c>. The ROM stops
+    ///     only when the count is higher than the limit (<c>LBHI</c>), so a count equal to it still fires.
+    ///     With the tank shell bug switched off, only the shells on the screen count, so the limit on the screen is the only
+    ///     one.
     /// </remarks>
     public bool CanFireShell()
     {
-        if (_tankShellBugEnabled)
-            return _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
+        if (PlayfieldEntities.TankShells.CountAlive() >= TankShellTuning.MaxActiveShells)
+            return false;
 
-        var shellsOnPlayfield = PlayfieldEntities.TankShells.CountOnPlayfield();
-        return shellsOnPlayfield <= SpawnTuning.MaxShellCount;
+        return !_tankShellBugEnabled || _shellsFiredThisWave <= SpawnTuning.MaxShellCount;
     }
 
     /// <summary>A tank fires a shell.</summary>
