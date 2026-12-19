@@ -2,12 +2,12 @@ using Robotron2084.Core.Models;
 
 namespace Robotron2084.Playfield.Spawning.Models;
 
-/// <summary>What a spawner needs to fill a field at the start of a wave.</summary>
+/// <summary>What a wave spawn strategy needs to fill a field at the start of a wave.</summary>
 public sealed record WaveSpawnParams
 {
-    /// <summary>Makes what a spawner is given.</summary>
+    /// <summary>Makes what a wave spawn strategy is given.</summary>
     /// <param name="playField">The field being filled.</param>
-    /// <param name="playfieldEntities">What is on the field, which the spawner adds to.</param>
+    /// <param name="playfieldEntities">What is on the field, which the strategy adds to.</param>
     /// <param name="spawnPlacement">Chooses spots on the field.</param>
     /// <param name="random">The field's random source.</param>
     /// <param name="playerStart">Where the player starts, which most kinds must keep away from.</param>
@@ -41,7 +41,7 @@ public sealed record WaveSpawnParams
     /// <summary>The field being filled.</summary>
     public PlayField PlayField { get; }
 
-    /// <summary>What is on the field, which the spawner adds to.</summary>
+    /// <summary>What is on the field, which the strategy adds to.</summary>
     public PlayfieldEntities PlayfieldEntities { get; }
 
     /// <summary>Chooses spots on the field.</summary>

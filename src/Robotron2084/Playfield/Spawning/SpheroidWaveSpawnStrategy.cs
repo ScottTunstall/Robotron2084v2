@@ -9,7 +9,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     Each spheroid picks at random how many enforcers it will drop from the wave's <c>ENFNUM</c>, and drops them at the
 ///     wave's <c>CDPTIM</c> pace (notes §11.2).
 /// </remarks>
-public sealed class SpheroidWaveSpawner : IWaveSpawner
+public sealed class SpheroidWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

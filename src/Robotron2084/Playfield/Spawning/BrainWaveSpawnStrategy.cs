@@ -20,7 +20,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     on
 ///     purpose (notes §18.8).
 /// </remarks>
-public sealed class BrainWaveSpawner : IWaveSpawner
+public sealed class BrainWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

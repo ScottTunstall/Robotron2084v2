@@ -272,20 +272,20 @@ public sealed class PlayfieldEntities
     /// <summary>Finds the first entity of a kind that is alive and touches another one.</summary>
     /// <param name="kind">The kind of enemy to look at.</param>
     /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
-    public IEntity? GetFirstAliveTouching(EnemyKind kind, IEntity toucher, IContactTest contactTest)
+    public IEntity? GetFirstAliveTouching(EnemyKind kind, IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
-        return GetEntities(kind).GetFirstAliveTouching(toucher, contactTest);
+        return GetEntities(kind).GetFirstAliveTouching(toucher, contactTestStrategy);
     }
 
     /// <summary>Lists the entities of a kind that are alive and touch another one, in list order.</summary>
     /// <param name="kind">The kind of enemy to look at.</param>
     /// <param name="toucher">The entity doing the touching, such as a player.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
-    public IReadOnlyList<IEntity> GetAliveTouching(EnemyKind kind, IEntity toucher, IContactTest contactTest)
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
+    public IReadOnlyList<IEntity> GetAliveTouching(EnemyKind kind, IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
-        return GetEntities(kind).GetAliveTouching(toucher, contactTest);
+        return GetEntities(kind).GetAliveTouching(toucher, contactTestStrategy);
     }
 
     /// <summary>Lists the entities of a kind from the last one added to the first.</summary>

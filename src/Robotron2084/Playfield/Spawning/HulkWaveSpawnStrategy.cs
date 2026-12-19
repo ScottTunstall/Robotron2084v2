@@ -30,7 +30,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     This is
 ///     why many hulks wander off instead of hunting (notes §144).
 /// </remarks>
-public sealed class HulkWaveSpawner : IWaveSpawner
+public sealed class HulkWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <summary>
     ///     A hulk whose random number is this or less searches the family list. That is about three hulks in four. The

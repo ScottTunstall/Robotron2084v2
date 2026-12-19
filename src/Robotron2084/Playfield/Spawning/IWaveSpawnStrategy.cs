@@ -3,7 +3,7 @@ using Robotron2084.Playfield.Spawning.Models;
 namespace Robotron2084.Playfield.Spawning;
 
 /// <summary>Puts one kind of thing on the field for a wave.</summary>
-public interface IWaveSpawner
+public interface IWaveSpawnStrategy
 {
     /// <summary>Puts this wave's share of the kind on the field.</summary>
     /// <param name="waveSpawnParams">The field being filled and what is needed to choose spots on it.</param>

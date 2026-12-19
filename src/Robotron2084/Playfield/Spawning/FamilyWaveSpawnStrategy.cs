@@ -14,7 +14,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     electrode would be stuck for the whole wave; each is therefore placed with its own box clear of them (notes §77,
 ///     §88). Do not revert this without asking: notes §88.2 records it as a deliberate departure.
 /// </remarks>
-public sealed class FamilyWaveSpawner : IWaveSpawner
+public sealed class FamilyWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

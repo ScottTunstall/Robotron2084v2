@@ -9,7 +9,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     Each quark picks at random how many tanks it will drop from the wave's <c>ENFNUM</c>, and drops them at the wave's
 ///     <c>TDPTIM</c> pace. Where it starts is the quark's own rule (<see cref="Quark.GetStartPosition" />).
 /// </remarks>
-public sealed class QuarkWaveSpawner : IWaveSpawner
+public sealed class QuarkWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

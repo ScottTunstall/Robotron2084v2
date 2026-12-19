@@ -16,7 +16,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     The wave table never brings tanks: a quark drops them. They are here because a death keeps the robots that were
 ///     left (notes §134).
 /// </remarks>
-public sealed class TankWaveSpawner : IWaveSpawner
+public sealed class TankWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

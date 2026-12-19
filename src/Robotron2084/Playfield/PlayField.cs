@@ -38,10 +38,10 @@ namespace Robotron2084.Playfield;
 /// <remarks>
 ///     The playfield coordinates; the rules live elsewhere. The players are in <see cref="PlayfieldPlayers" />, and
 ///     everything else on the playfield is in <see cref="PlayfieldEntities" />. How each kind is put there at the start of a
-///     wave is its <see cref="IWaveSpawner" />, and during the wave it is the <see cref="MidWaveSpawner" />. What touches
+///     wave is its <see cref="IWaveSpawnStrategy" />, and during the wave it is the <see cref="MidWaveSpawner" />. What touches
 ///     what is worked out by the entities themselves, which only report it; <see cref="PlayfieldCollisions" /> calls their
 ///     checks in the arcade's order, and <see cref="CollisionResponder" /> responds to each report. Whether two things are
-///     touching is the <see cref="IContactTest" /> the playfield is given, which every entity is built with.
+///     touching is the <see cref="IContactTestStrategy" /> the playfield is given, which every entity is built with.
 ///     Each tick, in order: the freeze after the player's death, the start of the wave, the grunts' speed-up, the robots'
 ///     and the player's appear, the wall,
 ///     the player and the lasers, every list of entities, the collision checks, then the dead are taken out.
@@ -100,14 +100,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
         _wallDoorways = new WallDoorways(this, random);
         GruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
 
-        // Each kind's spawner is in its registry row, so a new kind needs no edit here (notes §119).
+        // Each kind's spawn strategy is in its registry row, so a new kind needs no edit here (notes §119).
         var waveSpawnParams = new WaveSpawnParams(this, PlayfieldEntities, new SpawnPlacement(random, innerBounds), random,
             playerStart, waveStart.FamilySlotsLeftOver ?? []);
         foreach (var enemyKindRow in EnemyKinds.All)
             enemyKindRow.Spawn?.Spawn(waveSpawnParams);
 
         // The family is put on last, after every robot (ROM HUMSTV).
-        new FamilyWaveSpawner().Spawn(waveSpawnParams);
+        new FamilyWaveSpawnStrategy().Spawn(waveSpawnParams);
         HadFamilyAtStart = PlayfieldEntities.FamilyList.AnyAlive();
 
         WaveStartPhase = new WaveStartPhase(this, random);

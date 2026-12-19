@@ -12,7 +12,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     so on.
 /// </summary>
 /// <remarks>
-///     The wave-start spawners (<see cref="IWaveSpawner" />) fill the field once. These are asked for by the robots
+///     The wave-start spawn strategies (<see cref="IWaveSpawnStrategy" />) fill the field once. These are asked for by the robots
 ///     themselves,
 ///     one at a time. Where the ROM plays a sound when the thing is made, the spawner plays it too.
 /// </remarks>

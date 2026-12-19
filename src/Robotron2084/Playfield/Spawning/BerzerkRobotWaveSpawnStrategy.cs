@@ -11,7 +11,7 @@ namespace Robotron2084.Playfield.Spawning;
 /// <remarks>
 ///     A new robot of the author's own with no wave table row yet (notes §138).
 /// </remarks>
-public sealed class BerzerkRobotWaveSpawner : IWaveSpawner
+public sealed class BerzerkRobotWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)

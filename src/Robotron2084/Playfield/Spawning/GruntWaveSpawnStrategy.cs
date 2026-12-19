@@ -9,7 +9,7 @@ namespace Robotron2084.Playfield.Spawning;
 ///     stand on each other.
 /// </summary>
 /// <remarks>Each grunt gets the wave's stagger limit, which shrinks as grunts die (notes §29).</remarks>
-public sealed class GruntWaveSpawner : IWaveSpawner
+public sealed class GruntWaveSpawnStrategy : IWaveSpawnStrategy
 {
     /// <inheritdoc />
     public void Spawn(WaveSpawnParams waveSpawnParams)
