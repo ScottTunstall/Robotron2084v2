@@ -1,8 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Models;
-using Robotron2084.Level;
-using Robotron2084.Level.Models;
 using Robotron2084.Palette;
+using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
 using Xunit;
