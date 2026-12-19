@@ -4,11 +4,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
 
-namespace Robotron2084.Entities.Collections;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>Keeps track of the player's laser shots on screen, and stops there ever being more than three at once.</summary>
 /// <remarks>

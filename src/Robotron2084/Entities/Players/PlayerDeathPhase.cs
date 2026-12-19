@@ -1,6 +1,6 @@
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>The stages of the death animation: a white flash, a coloured flash, then the fade to black.</summary>
 /// <remarks>

@@ -5,7 +5,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>
 ///     A player lying dead where they fell, with three flies going round over their head, when the last life of an

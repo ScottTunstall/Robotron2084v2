@@ -5,7 +5,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>
 ///     The stretcher that comes for a dead player when the last life of an EXTENDED game played one player at a time is lost (port only):

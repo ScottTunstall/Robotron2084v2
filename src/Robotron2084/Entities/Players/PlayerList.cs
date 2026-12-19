@@ -1,9 +1,11 @@
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions.Models;
+using Robotron2084.Entities.Enemy.Electrodes;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield;
 
-namespace Robotron2084.Entities.Collections;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>The players: one, or two in a two-player simultaneous game, player 1 first.</summary>
 /// <remarks>

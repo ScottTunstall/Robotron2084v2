@@ -3,11 +3,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
@@ -15,7 +13,7 @@ using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>The player's laser shot: a straight bolt that flies until it hits a wall or a robot, then vanishes.</summary>
 /// <seealso cref="LaserSlots" />

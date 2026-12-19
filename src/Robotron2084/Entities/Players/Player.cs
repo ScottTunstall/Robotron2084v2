@@ -3,11 +3,11 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Collisions.Models;
+using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy.Progs;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
@@ -18,7 +18,7 @@ using Robotron2084.Playfield.Walls;
 using Robotron2084.Session;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Players;
 
 /// <summary>
 ///     The player is the hero the person plays as: it moves around, shoots at enemies, and can be killed and brought
