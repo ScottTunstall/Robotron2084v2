@@ -2,15 +2,16 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemy.Brains;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities.Players;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Missiles.CruiseMissiles;
 
 /// <summary>
 ///     A slow, wobbly missile fired by a brain robot. It chases the player and bounces off walls, leaving a trail
@@ -19,7 +20,7 @@ namespace Robotron2084.Entities;
 /// <seealso cref="Brain" />
 /// <seealso cref="PlayerLaser" />
 /// <remarks>
-///     It acts on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. <see cref="_beatArcadeFrameTimer" /> says when it is time for the next <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
+///     It acts on a <see cref="ArcadeFrameTimer">beat</see>. <see cref="_beatArcadeFrameTimer" /> says when it is time for the next <see cref="ArcadeFrameTimer">beat</see>.
 ///     <list type="bullet">
 ///         <item>
 ///             Original source: <c>RRB10.ASM</c>, routine <c>CMISL</c> (fired via <c>BRNSHT</c>, steered by
@@ -33,7 +34,7 @@ namespace Robotron2084.Entities;
 /// </remarks>
 public sealed class CruiseMissile : IEntity, IRemovable
 {
-    /// <summary>How long one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> lasts.</summary>
+    /// <summary>How long one <see cref="ArcadeFrameTimer">beat</see> lasts.</summary>
     /// <remarks>ROM: <c>NAP 2</c>, plus the one the routine runs in.</remarks>
     private const int BeatIntervalArcadeFrames = 3;
 
@@ -45,11 +46,11 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <summary>How wide the range is that the spot the missile heads for can be moved across, in port pixels.</summary>
     private const int DirectionNoiseRange = 16;
 
-    /// <summary>How many moves the missile makes on each <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.</summary>
+    /// <summary>How many moves the missile makes on each <see cref="ArcadeFrameTimer">beat</see>.</summary>
     private const int MovesPerBeat = 2;
 
     /// <summary>
-    ///     The most <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> a missile may go before it picks a new direction.
+    ///     The most <see cref="ArcadeFrameTimer">beats</see> a missile may go before it picks a new direction.
     /// </summary>
     private const int NewDirectionMaxBeats = 7;
 
@@ -122,8 +123,8 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <summary>How many pixels the missile goes left or right, and how many up or down, each time it moves.</summary>
     internal IntVector2 Velocity => _velocity;
 
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, the missile turns towards the player again if it is time to, and then moves.</summary>
-    /// <param name="gameTime">Not used. The missile counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <summary>Runs one <see cref="ArcadeClock.PortTicksPerSecond">tick</see>. On a <see cref="ArcadeFrameTimer">beat</see>, the missile turns towards the player again if it is time to, and then moves.</summary>
+    /// <param name="gameTime">Not used. The missile counts <see cref="ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
     /// <param name="playField">The playfield.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
@@ -188,7 +189,7 @@ public sealed class CruiseMissile : IEntity, IRemovable
     }
 
     /// <summary>
-    ///     What the missile does on its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. It first turns towards
+    ///     What the missile does on its <see cref="ArcadeFrameTimer">beat</see>. It first turns towards
     ///     the player again, if it is time to, and then moves.
     /// </summary>
     /// <param name="playField">The playfield.</param>

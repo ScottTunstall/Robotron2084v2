@@ -2,20 +2,20 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemy.Enforcers;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Missiles.Sparks;
 
 /// <summary>A shot fired by an enforcer. Its path curves, and it stops at a wall and does not bounce.</summary>
 /// <seealso cref="Enforcer" />
 /// <remarks>
-///     It acts on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. <see cref="_beatArcadeFrameTimer" /> says when it is time for the next <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>,
+///     It acts on a <see cref="ArcadeFrameTimer">beat</see>. <see cref="_beatArcadeFrameTimer" /> says when it is time for the next <see cref="ArcadeFrameTimer">beat</see>,
 ///     <see cref="_moveArcadeFrameTimer" /> times its moves, and <see cref="_lifeArcadeFrameTimer" /> times how long it lasts.
 ///     <list type="bullet">
 ///         <item>
@@ -135,11 +135,11 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     internal IntVector2 VelocitySubpixels => _velocitySubpixels;
 
     /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The spark moves when it is
-    ///     time to, and on a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> its speed changes and it flickers;
+    ///     Runs one <see cref="ArcadeClock.PortTicksPerSecond">tick</see>. The spark moves when it is
+    ///     time to, and on a <see cref="ArcadeFrameTimer">beat</see> its speed changes and it flickers;
     ///     when its time is up it is gone.
     /// </summary>
-    /// <param name="gameTime">Not used. The spark counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="gameTime">Not used. The spark counts <see cref="ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
     /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
     public void Update(GameTime gameTime, PlayField playField)
     {
@@ -189,14 +189,14 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     }
 
     /// <summary>Which of the flicker animation frames is showing, counting from 0.</summary>
-    /// <remarks>ROM: there are 4 flicker animation frames, and the spark shows the next one on each <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.</remarks>
+    /// <remarks>ROM: there are 4 flicker animation frames, and the spark shows the next one on each <see cref="ArcadeFrameTimer">beat</see>.</remarks>
     internal int GetAnimationFrameIndex()
     {
         return _animationFrameIndex;
     }
 
     /// <summary>
-    ///     What the spark does on its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. Its speed changes a little, which is what makes its path curve, and it shows
+    ///     What the spark does on its <see cref="ArcadeFrameTimer">beat</see>. Its speed changes a little, which is what makes its path curve, and it shows
     ///     its next flicker animation frame.
     /// </summary>
     /// <remarks>ROM: <c>SPARK</c>, which adds <c>PD2</c>/<c>PD4</c> to the speed and moves <c>OPICT</c> on.</remarks>

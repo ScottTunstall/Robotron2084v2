@@ -2,25 +2,25 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemy.Tanks;
 using Robotron2084.Entities.Extensions;
-using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities;
+namespace Robotron2084.Entities.Missiles.TankShells;
 
 /// <summary>A shell fired by a tank. It is aimed once, then flies straight, bouncing off the walls until it fizzles out.</summary>
 /// <seealso cref="Tank" />
 /// <seealso cref="Playfield.PlayField" />
 /// <remarks>
-///     It moves steadily, and has a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> every few moves. <see cref="_moveArcadeFrameTimer" /> says when it is time for the next move, and <see cref="_beatArcadeFrameTimer" /> when
-///     it is time for the next <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
+///     It moves steadily, and has a <see cref="ArcadeFrameTimer">beat</see> every few moves. <see cref="_moveArcadeFrameTimer" /> says when it is time for the next move, and <see cref="_beatArcadeFrameTimer" /> when
+///     it is time for the next <see cref="ArcadeFrameTimer">beat</see>.
 ///     <list type="bullet">
 ///         <item>
-///             Original source: <c>RRTK4.ASM</c>: <c>TNKFIR</c> (aiming and speed), <c>SHELL</c> (each <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>,
+///             Original source: <c>RRTK4.ASM</c>: <c>TNKFIR</c> (aiming and speed), <c>SHELL</c> (each <see cref="ArcadeFrameTimer">beat</see>,
 ///             bouncing and fizzling) and <c>SHLKIL</c>
 ///         </item>
 ///         <item>
@@ -58,7 +58,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     private readonly Rectangle _playfieldBounds;
     private readonly TextureSet _textureSet;
 
-    /// <summary><see cref="Robotron2084.Core.ArcadeFrameTimer">Beats</see> left before the shell fizzles out.</summary>
+    /// <summary><see cref="ArcadeFrameTimer">Beats</see> left before the shell fizzles out.</summary>
     private int _lifeBeatsRemaining;
 
     private IntVector2 _position;
@@ -100,7 +100,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
         _lifeBeatsRemaining = TankShellTuning.LifeBaseBeats + entityParams.Random.Next(TankShellTuning.LifeExtraBeatsMaxExclusive);
     }
 
-    /// <summary>True when this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>'s <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> bounced the shell off a wall, so the bounce sound can be played.</summary>
+    /// <summary>True when this <see cref="ArcadeClock.PortTicksPerSecond">tick</see>'s <see cref="ArcadeFrameTimer">beat</see> bounced the shell off a wall, so the bounce sound can be played.</summary>
     public bool BouncedThisUpdate { get; private set; }
 
     /// <summary>Alive until it fizzles out or is shot, then dead at once. A shell has no death animation.</summary>
@@ -116,13 +116,13 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     internal int VelocityY => _velocity.Y;
 
     /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the shell. It moves
-    ///     steadily, separately from its <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>.
+    ///     Runs one <see cref="ArcadeClock.PortTicksPerSecond">tick</see> of the shell. It moves
+    ///     steadily, separately from its <see cref="ArcadeFrameTimer">beat</see>.
     /// </summary>
-    /// <param name="gameTime">Not used. The shell counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="gameTime">Not used. The shell counts <see cref="ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
     /// <param name="playField">Not used.</param>
     /// <remarks>
-    ///     Every few moves it has a <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>, when it bounces off a wall
+    ///     Every few moves it has a <see cref="ArcadeFrameTimer">beat</see>, when it bounces off a wall
     ///     or counts down its life.
     ///     <list type="bullet">
     ///         <item>
@@ -258,7 +258,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     }
 
     /// <summary>
-    ///     Runs one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. The shell bounces if its next move would hit
+    ///     Runs one <see cref="ArcadeFrameTimer">beat</see>. The shell bounces if its next move would hit
     ///     a wall.
     /// </summary>
     /// <remarks>
@@ -268,7 +268,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     ///         <item>
     ///             Disassembly: <c>MAKE_TANK_SHELL_BOUNCE_IF_HITS_BORDER_WALL</c> (<c>$4F94</c>),
     ///             <c>TANK_SHELL_BOUNCE_HORIZONTAL</c> (<c>$4FC1</c>) and <c>TANK_SHELL_BOUNCE_VERTICAL</c>
-    ///             (<c>$4FC7</c>). A <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> that bounces the shell does not count down its life, and a sideways
+    ///             (<c>$4FC7</c>). A <see cref="ArcadeFrameTimer">beat</see> that bounces the shell does not count down its life, and a sideways
     ///             bounce skips the up-and-down check.
     ///         </item>
     ///     </list>

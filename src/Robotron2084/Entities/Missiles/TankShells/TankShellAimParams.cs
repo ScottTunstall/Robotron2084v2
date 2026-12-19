@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities.Missiles.TankShells;
 
 /// <summary>What a tank shell is aimed with: where the player is, how fast shells go on this wave, and where the walls are.</summary>
 public sealed record TankShellAimParams

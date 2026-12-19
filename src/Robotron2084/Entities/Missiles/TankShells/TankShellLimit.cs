@@ -1,7 +1,6 @@
-using Robotron2084.Entities.Collections;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Playfield;
+namespace Robotron2084.Entities.Missiles.TankShells;
 
 /// <summary>How many more shells the tanks may fire this wave.</summary>
 internal sealed class TankShellLimit
