@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Robotron2084.Session.Models;
 
 namespace Robotron2084.Persistence;
 
@@ -84,17 +85,17 @@ public sealed class GameSettings
     public const int FactoryExtraLifeEveryThousands = 25;
 
     /// <summary>
-    ///     Factory game style: <see cref="Level.Models.GameStyle.Classic" />, the arcade's game. It is the starting value of
+    ///     Factory game style: <see cref="Session.Models.GameStyle.Classic" />, the arcade's game. It is the starting value of
     ///     <see cref="GameStyle" />. Restoring the factory settings leaves the game style alone, as it is not a GAME
     ///     ADJUSTMENT row.
     /// </summary>
-    public const Level.Models.GameStyle FactoryGameStyle = Level.Models.GameStyle.Classic;
+    public const Session.Models.GameStyle FactoryGameStyle = Session.Models.GameStyle.Classic;
 
     /// <summary>
     ///     Factory PLAYER PROG CHANCE: NEVER, so a brain's touch kills, as in the arcade. It is the starting value of <see cref="PlayerProgChance" />, and the value it
     ///     is set back to when the settings are restored.
     /// </summary>
-    public const Level.Models.PlayerProgChance FactoryPlayerProgChance = Level.Models.PlayerProgChance.Never;
+    public const Session.Models.PlayerProgChance FactoryPlayerProgChance = Session.Models.PlayerProgChance.Never;
 
     /// <summary>
     ///     Factory TANK SHELL BUG: on, as the arcade is. It is the starting value of <see cref="TankShellBugEnabled" />,
@@ -214,10 +215,10 @@ public sealed class GameSettings
     ///     How likely it is that a brain touching a player in a two-player simultaneous game takes them to turn into a prog,
     ///     instead of killing them (port only, notes §158). NEVER keeps the arcade's kill.
     /// </summary>
-    public Level.Models.PlayerProgChance PlayerProgChance { get; set; } = FactoryPlayerProgChance;
+    public Session.Models.PlayerProgChance PlayerProgChance { get; set; } = FactoryPlayerProgChance;
 
     /// <summary>Which game is played: the arcade's, or the one with the author's changes (port only).</summary>
-    public Level.Models.GameStyle GameStyle { get; set; } = FactoryGameStyle;
+    public Session.Models.GameStyle GameStyle { get; set; } = FactoryGameStyle;
 
     /// <summary>
     ///     Whether the arcade's tank shell bug is kept (port-only switch). On, a shell that fizzles out is never taken
@@ -300,8 +301,8 @@ public sealed class GameSettings
     /// <summary>Moves PLAYER PROG CHANCE one stop, from NEVER up to ALWAYS, stopping at the ends.</summary>
     public void BumpPlayerProgChance(int direction)
     {
-        PlayerProgChance = (Level.Models.PlayerProgChance)Math.Clamp((int)PlayerProgChance + direction,
-            (int)Level.Models.PlayerProgChance.Never, (int)Level.Models.PlayerProgChance.Always);
+        PlayerProgChance = (Session.Models.PlayerProgChance)Math.Clamp((int)PlayerProgChance + direction,
+            (int)Session.Models.PlayerProgChance.Never, (int)Session.Models.PlayerProgChance.Always);
     }
 
     /// <summary>Turns TANK SHELL BUG on (right) or off (left).</summary>
@@ -369,8 +370,8 @@ public sealed class GameSettings
     /// <summary>Switches the game style from CLASSIC to EXTENDED, or back.</summary>
     public void ToggleGameStyle()
     {
-        var isClassic = GameStyle == Level.Models.GameStyle.Classic;
-        GameStyle = isClassic ? Level.Models.GameStyle.Extended : Level.Models.GameStyle.Classic;
+        var isClassic = GameStyle == Session.Models.GameStyle.Classic;
+        GameStyle = isClassic ? Session.Models.GameStyle.Extended : Session.Models.GameStyle.Classic;
     }
 
     /// <summary>Moves a volume one stop in a direction, stopping at the quietest and the loudest.</summary>

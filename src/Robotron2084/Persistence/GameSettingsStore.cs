@@ -214,8 +214,8 @@ public sealed class GameSettingsStore
                 gameSettings.BrainsChaseMikeyBugEnabled = value == 1;
                 break;
 
-            case "gamestyle" when Enum.IsDefined((Level.Models.GameStyle)value):
-                gameSettings.GameStyle = (Level.Models.GameStyle)value;
+            case "gamestyle" when Enum.IsDefined((Session.Models.GameStyle)value):
+                gameSettings.GameStyle = (Session.Models.GameStyle)value;
                 break;
 
             case "bozomode" when value is 0 or 1:
@@ -232,8 +232,8 @@ public sealed class GameSettingsStore
     /// <summary>Applies the PLAYER PROG CHANCE key when the value is one of its stops, ignoring it otherwise.</summary>
     private static void ApplyPlayerProgChance(GameSettings gameSettings, string name, int value)
     {
-        if (name == "playerprogchance" && Enum.IsDefined((Level.Models.PlayerProgChance)value))
-            gameSettings.PlayerProgChance = (Level.Models.PlayerProgChance)value;
+        if (name == "playerprogchance" && Enum.IsDefined((Session.Models.PlayerProgChance)value))
+            gameSettings.PlayerProgChance = (Session.Models.PlayerProgChance)value;
     }
 
     /// <summary>Applies a volume key when the value is a volume, ignoring it otherwise.</summary>
