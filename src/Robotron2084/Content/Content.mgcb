@@ -3592,6 +3592,12 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/help.ogg
 
+#begin Speech/Berzerk/human.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/human.ogg
+
 #begin Speech/Berzerk/humanoid.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
