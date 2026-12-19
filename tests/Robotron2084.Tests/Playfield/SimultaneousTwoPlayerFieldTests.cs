@@ -69,7 +69,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var lasers = playField.PlayfieldPlayers.GetActiveLasers().ToList();
         Assert.NotEmpty(lasers);
         Assert.All(lasers, laser => Assert.Same(playField.Players[1], playField.PlayfieldPlayers.GetLaserOwner(laser)));
-        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
+        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
     }
 
     [Fact]

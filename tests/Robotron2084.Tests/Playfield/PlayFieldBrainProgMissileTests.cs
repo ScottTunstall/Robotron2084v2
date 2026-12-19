@@ -601,7 +601,7 @@ public sealed class PlayFieldBrainProgMissileTests
 
         int aliveLasers()
         {
-            return playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Slots.Count(l => l is { LifeState: EntityLifeState.Alive });
+            return playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Count();
         }
 
         for (var tick = 0; tick < 60; tick++)

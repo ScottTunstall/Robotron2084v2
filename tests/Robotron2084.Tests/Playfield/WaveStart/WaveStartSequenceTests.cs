@@ -114,14 +114,14 @@ public sealed class WaveStartSequenceTests
         Tick(playField, WaveStartTicks.UntilLive(playField) - 1);
 
         Assert.Equal(start, playField.Player.Position);
-        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
+        Assert.Empty(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
         Assert.False(playField.IsLive());
 
         Tick(playField, 1); // CLR STATUS
 
         Assert.True(playField.IsLive());
         Assert.NotEqual(start, playField.Player.Position);
-        Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.GetActiveLasers());
+        Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
     }
 
     [Fact]
