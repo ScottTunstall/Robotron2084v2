@@ -78,7 +78,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private static readonly int[] WalkCycle = { 0, 1, 0, 2 };
 
     private readonly ArcadeFrameTimer _deathArcadeFrameTimer = new();
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly LivesCounter _livesCounter;
     private readonly Random _random;
@@ -130,7 +130,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = startPosition;
         _random = entityParams.Random;
         ArgumentNullException.ThrowIfNull(livesCounter);
@@ -380,7 +380,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <returns>The meeting, or null when the player touches none.</returns>
     internal PlayerHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTestStrategy) is not { } electrode)
             return null;
 
         return new PlayerHitElectrodeResult(electrode, this);
@@ -396,7 +396,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     internal PlayerTouchedDeadThingResult? GetDeadlyTouch(PlayfieldEntities playfieldEntities)
     {
         foreach (var enemyKindRow in EnemyKinds.KindsThatKillPlayerOnContact)
-            if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTest) is { } deadEntity)
+            if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTestStrategy) is { } deadEntity)
                 return new PlayerTouchedDeadThingResult(deadEntity, this);
 
         return null;
@@ -415,7 +415,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     internal IEnumerable<EnemyTouchedInvinciblePlayerResult> GetEnemiesTouchingWhileInvincible(PlayfieldEntities playfieldEntities)
     {
         foreach (var enemyKindRow in EnemyKinds.KindsThatDieTouchingInvinciblePlayer)
-            foreach (var touched in playfieldEntities.GetAliveTouching(enemyKindRow.Kind, this, _contactTest))
+            foreach (var touched in playfieldEntities.GetAliveTouching(enemyKindRow.Kind, this, _contactTestStrategy))
                 yield return new EnemyTouchedInvinciblePlayerResult(touched, enemyKindRow, this);
     }
 

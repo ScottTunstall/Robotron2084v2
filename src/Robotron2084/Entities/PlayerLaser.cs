@@ -35,7 +35,7 @@ namespace Robotron2084.Entities;
 public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
 {
     private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.MissileSizeArcadePixels);
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly TextureSet _textureSet;
     private IntVector2 _position;
@@ -51,7 +51,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
 
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         Direction = direction;
     }
@@ -149,7 +149,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
         for (var index = 0; index < players.Count; index++)
         {
             var player = players[index];
-            if (player.IsBeingReprogrammed && _contactTest.Touches(this, player))
+            if (player.IsBeingReprogrammed && _contactTestStrategy.Touches(this, player))
                 return new LaserHitHeldPlayerResult(this, player);
         }
 
@@ -162,7 +162,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <returns>The hit, or null when the laser touches no living enemy of that kind.</returns>
     internal LaserHitResult? GetHit(EnemyKindRow enemyKindRow, PlayfieldEntities playfieldEntities)
     {
-        if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTest) is not { } targetEntity)
+        if (playfieldEntities.GetFirstAliveTouching(enemyKindRow.Kind, this, _contactTestStrategy) is not { } targetEntity)
             return null;
 
         return new LaserHitResult(this, targetEntity, enemyKindRow);

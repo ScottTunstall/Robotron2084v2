@@ -33,14 +33,14 @@ public interface IEntityList<out T> : IReadOnlyList<T>
 
     /// <summary>Finds the first entity that is alive and touches another one.</summary>
     /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
-    T? GetFirstAliveTouching(IEntity toucher, IContactTest contactTest);
+    T? GetFirstAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy);
 
     /// <summary>Lists the entities that are alive and touch another one, in list order.</summary>
     /// <param name="toucher">The entity doing the touching, such as a player.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
-    IReadOnlyList<T> GetAliveTouching(IEntity toucher, IContactTest contactTest);
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
+    IReadOnlyList<T> GetAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy);
 
     /// <summary>Lists the entities from the last one added to the first.</summary>
     IEnumerable<IEntity> GetEntitiesLastFirst();

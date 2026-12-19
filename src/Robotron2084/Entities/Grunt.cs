@@ -64,7 +64,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         (ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.GruntCollisionSize.Height));
 
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -101,7 +101,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         MoveIntervalMaxBeats = moveIntervalMaxBeats;
         _random = entityParams.Random;
@@ -298,7 +298,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         if (!this.IsAlive())
             return null;
 
-        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTestStrategy) is not { } electrode)
             return null;
 
         return new GruntHitElectrodeResult(this, electrode);

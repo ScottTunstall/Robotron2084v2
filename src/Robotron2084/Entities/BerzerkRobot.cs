@@ -95,7 +95,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     /// <summary>The order the up and down walks show their three animation frames in: first, second, third, second.</summary>
     private static readonly int[] UpAndDownWalkOrder = [0, 1, 2, 1];
 
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly TextureSet _textureSet;
     private int _animationStep;
@@ -120,7 +120,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         Colour = colour ?? DefaultColour;
     }
@@ -348,7 +348,7 @@ public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, ISt
         if (!this.IsAlive())
             return null;
 
-        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTestStrategy) is not { } electrode)
             return null;
 
         return new BerzerkRobotHitElectrodeResult(this, electrode);

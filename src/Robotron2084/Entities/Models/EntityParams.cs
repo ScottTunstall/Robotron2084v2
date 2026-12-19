@@ -20,23 +20,23 @@ public sealed record EntityParams
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="gameEvents">Where the entity announces what happens to it.</param>
     /// <param name="random">Where the entity's random numbers come from.</param>
-    /// <param name="contactTest">How the entity tells whether it touches something.</param>
+    /// <param name="contactTestStrategy">How the entity tells whether it touches something.</param>
     /// <exception cref="ArgumentNullException">Any of them is null.</exception>
-    public EntityParams(TextureSet textureSet, IGameEvents gameEvents, Random random, IContactTest contactTest)
+    public EntityParams(TextureSet textureSet, IGameEvents gameEvents, Random random, IContactTestStrategy contactTestStrategy)
     {
         ArgumentNullException.ThrowIfNull(textureSet);
         ArgumentNullException.ThrowIfNull(gameEvents);
         ArgumentNullException.ThrowIfNull(random);
-        ArgumentNullException.ThrowIfNull(contactTest);
+        ArgumentNullException.ThrowIfNull(contactTestStrategy);
 
         TextureSet = textureSet;
         GameEvents = gameEvents;
         Random = random;
-        ContactTest = contactTest;
+        ContactTestStrategy = contactTestStrategy;
     }
 
     /// <summary>How the entity tells whether it touches something.</summary>
-    public IContactTest ContactTest { get; }
+    public IContactTestStrategy ContactTestStrategy { get; }
 
     /// <summary>The shared texture set.</summary>
     public TextureSet TextureSet { get; }

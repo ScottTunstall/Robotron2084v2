@@ -238,7 +238,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// </remarks>
     private readonly int _beatIntervalArcadeFrames;
 
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly Func<IntVector2> _getTargetPosition;
 
@@ -277,7 +277,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// </param>
     /// <param name="getTargetPosition">
     ///     Gives the place the hulk is heading for now.
-    ///     <see cref="Playfield.Spawning.HulkWaveSpawner" /> decides what that is: the player, a family member, or a spot off the
+    ///     <see cref="Playfield.Spawning.HulkWaveSpawnStrategy" /> decides what that is: the player, a family member, or a spot off the
     ///     corner of the playfield.
     /// </param>
     /// <remarks>
@@ -297,7 +297,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         _random = entityParams.Random;
         _beatIntervalArcadeFrames = beatIntervalArcadeFrames;
@@ -510,7 +510,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// <remarks>Original source: <c>RRP8.ASM</c> <c>PSTKIL</c>.</remarks>
     internal HulkHitElectrodeResult? GetElectrodeHit(ElectrodeList electrodes)
     {
-        if (electrodes.GetFirstAliveTouching(this, _contactTest) is not { } electrode)
+        if (electrodes.GetFirstAliveTouching(this, _contactTestStrategy) is not { } electrode)
             return null;
 
         return new HulkHitElectrodeResult(this, electrode);
@@ -526,7 +526,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     internal IEnumerable<HulkKilledFamilyMemberResult> GetFamilyMembersStomped(FamilyList familyList)
     {
         foreach (var familyMember in familyList)
-            if (familyMember.IsGraspable() && _contactTest.Touches(this, familyMember))
+            if (familyMember.IsGraspable() && _contactTestStrategy.Touches(this, familyMember))
                 yield return new HulkKilledFamilyMemberResult(this, familyMember);
     }
 

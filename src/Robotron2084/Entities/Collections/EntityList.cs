@@ -146,14 +146,14 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Finds the first entity that is alive and touches another one.</summary>
     /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
-    public T? GetFirstAliveTouching(IEntity toucher, IContactTest contactTest)
+    public T? GetFirstAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
-        // A loop, not LINQ: a lambda would use toucher and contactTest, so a new delegate would be made on every call,
+        // A loop, not LINQ: a lambda would use toucher and contactTestStrategy, so a new delegate would be made on every call,
         // and this is asked for each laser and each player against each kind of enemy on every tick.
         foreach (var entity in _items)
-            if (entity.IsAlive() && contactTest.Touches(toucher, entity))
+            if (entity.IsAlive() && contactTestStrategy.Touches(toucher, entity))
                 return entity;
 
         return null;
@@ -161,15 +161,15 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Lists the entities that are alive and touch another one, in list order.</summary>
     /// <param name="toucher">The entity doing the touching, such as a player or a family member.</param>
-    /// <param name="contactTest">How to tell whether two entities touch.</param>
+    /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entities. When none touches, the list is empty and nothing new is made.</returns>
-    public IReadOnlyList<T> GetAliveTouching(IEntity toucher, IContactTest contactTest)
+    public IReadOnlyList<T> GetAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
-        // A loop, not LINQ: a lambda would use toucher and contactTest, so a delegate and an iterator would be made on
+        // A loop, not LINQ: a lambda would use toucher and contactTestStrategy, so a delegate and an iterator would be made on
         // every call, even when nothing touches, which is nearly always.
         List<T>? touching = null;
         foreach (var entity in _items)
-            if (entity.IsAlive() && contactTest.Touches(toucher, entity))
+            if (entity.IsAlive() && contactTestStrategy.Touches(toucher, entity))
                 (touching ??= []).Add(entity);
 
         if (touching is null)

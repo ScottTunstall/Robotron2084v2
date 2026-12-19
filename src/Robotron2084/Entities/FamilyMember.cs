@@ -106,7 +106,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     /// <summary>Times the family member's <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see>.</summary>
     private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
 
-    private readonly IContactTest _contactTest;
+    private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -150,7 +150,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     {
         _textureSet = entityParams.TextureSet;
         _gameEvents = entityParams.GameEvents;
-        _contactTest = entityParams.ContactTest;
+        _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         Kind = kind;
         _random = entityParams.Random;
@@ -411,7 +411,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
 
         // Nothing is made unless a player touches: this is asked of every family member on every tick, and nearly every
         // time the answer is nobody.
-        var touchingPlayers = players.GetAliveTouching(this, _contactTest);
+        var touchingPlayers = players.GetAliveTouching(this, _contactTestStrategy);
         if (touchingPlayers.Count == 0)
             return null;
 
