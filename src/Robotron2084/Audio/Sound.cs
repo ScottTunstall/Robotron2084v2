@@ -155,13 +155,12 @@ public static class Sound
     }
 
     /// <summary>
-    ///     Stops whatever the board is playing and plays one of the <see cref="SoundTables.VolumePreview" /> sounds,
-    ///     chosen at random, so that the volume can be heard. Port only.
+    ///     Plays one of the <see cref="SoundTables.VolumePreview" /> sounds, chosen at random, so that the volume can be
+    ///     heard. Port only.
     /// </summary>
     /// <param name="random">The source of the random choice.</param>
     public static void PlayVolumePreview(Random random)
     {
-        StopRobotronSounds();
         Play(SoundTables.VolumePreview[random.Next(SoundTables.VolumePreview.Count)]);
     }
 
