@@ -19,7 +19,7 @@ namespace Robotron2084.Persistence;
 ///         </item>
 ///         <item>
 ///             <b>DIFFICULTY OF PLAY</b> (ROM <c>difficulty_of_play</c> $CC14) — 0-10, 5 "RECOMMENDED",
-///             applied to the wave tables by <see cref="Level.DifficultyTuning" />;
+///             applied to the wave tables by <see cref="Waves.DifficultyTuning" />;
 ///         </item>
 ///         <item>
 ///             <b>ATTRACT MODE SOUND</b> — PORT-ONLY, with no arcade counterpart: the attract sequence
@@ -187,7 +187,7 @@ public sealed class GameSettings
 
     /// <summary>
     ///     Whether the arcade's mercy for a player losing lives early is given (port-only switch; see
-    ///     <see cref="Level.BozoMode" />).
+    ///     <see cref="Waves.BozoMode" />).
     /// </summary>
     public bool BozoModeEnabled { get; set; } = FactoryBozoModeEnabled;
 
