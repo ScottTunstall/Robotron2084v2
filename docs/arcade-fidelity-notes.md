@@ -11360,3 +11360,26 @@ This is the author's decision (`ledger.md` D-076). It is not a defect, and a rev
 - **The port** allows 10 at once, in CLASSIC and in EXTENDED (`TankShellTuning.MaxActiveShells`, which is `SparkTuning.MaxActiveSparks`, so the two stay the same). This is a deliberate departure: do not revert without asking.
 - **A tank whose shot comes due while 10 are out** skips it and waits its usual gap before it tries again, as the arcade's does when its count is used up. The skipped shot is not added to the wave's count.
 - **The wave's count and the TANK SHELL BUG setting are unchanged.** With the bug on, the tanks still stop for good after 21 shells, less the ones shot. They now take longer to get there, because they cannot fire them all at once. With the bug off, the limit of 10 replaces the old one of 21 on the field.
+
+## §164 — ENFORCERS FIRE MORE SLOWLY THAN IN THE ARCADE (author, 2026-12-19)
+
+**Author:** *"I think the enforcers are firing too often. Can you check to see if the fire rate matches the arcade"*, and, told that it did: *"The game is too difficult in CLASSIC with so many sparks firing. We will need to artificially drop the rate of fire"*. Then: *"Record in ledgers and decision docs what I said so it cannot be overridden"*
+
+This is the author's decision (`ledger.md` D-077). It is a deliberate departure in CLASSIC as well as in EXTENDED. It is not a defect, and a review or a fidelity check must not raise it again or put the arcade's rate back. Only the author may change it.
+
+- **Why:** an arcade-perfect port has too many sparks and tank shells, and is too hard to play. Copying the ROM's numbers exactly also gives more of both than the real machine shows. When the arcade runs behind, it slows down and skips any spark or shell that falls due (`OVCNT`, `CMPA #17`, in `ENFSHT` and `TNKFIR`; §145). The port never runs behind, so it never skips one. How many the real machine skips has not been measured.
+- **The arcade** (`RRC11.ASM` `ENFR1`, `ENFR1A`, `ENFSHT`; disassembly `$139D`, `$13A6`, `$1404`) takes one off the fire timer on every pass of the enforcer, every 3 frames (`NAP 3`), and picks the next wait with `RMAX` from 1 up to the wave's `ENSTIM`.
+- **When it was checked the port matched the arcade**, to within 2%: one enforcer fired 59.8 sparks a minute on wave 2 against the arcade's 60.7, and 115.8 on waves 10 to 20 against 116.8. The port's clock had been changed earlier that day to 60 arcade frames a second with 3-frame beats. That change was undone later the same day, so the enforcer's ordinary beat is again 4 frames at 50 frames a second.
+- **The port now** counts the wait on a beat of its own, every 5 ticks, a twelfth of a second (`EnforcerTuning.FireBeatIntervalTicks`). It is in ticks so that it stays the same whatever the arcade's clock is taken to be. The random pick, the wave tables and the difficulty setting are still the arcade's. So are the enforcer's movement and its growing.
+- **The author did not name an amount.** 5 ticks is 83 ms a count. The enforcer's ordinary beat on the 50-frame clock is 80 ms, so this is almost the same rate; the arcade's 3 frames at 60 a second are 50 ms.
+- **EXTENDED** has the same enforcer and fires at the same rate.
+
+Sparks fired a minute by all the enforcers together, measured over 80 minutes of play for each figure, on the 60-frame clock (so 5 frames there are the 5 ticks here):
+
+| Enforcers | Wave 2, 3 frames | Wave 2, 5 frames | Waves 10 to 20, 3 frames | Waves 10 to 20, 5 frames |
+|---|---|---|---|---|
+| 1 | 60 | 36 | 116 | 69 |
+| 4 | 237 | 144 | 299 | 263 |
+| 8 | 296 | 261 | 315 | 302 |
+
+With many enforcers the limit of 10 sparks on the screen (§156) was already holding the rate down, so the slower beat changes much less there.

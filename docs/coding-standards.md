@@ -47,6 +47,19 @@ therefore ask of every change which style it affects, and:
 - A test of CLASSIC pins the arcade's value (FID-3). A test of EXTENDED pins what the author chose, and says that it is
   not the arcade (FID-4).
 
+**FID-1b. The author's departures from the arcade in CLASSIC are final.** The author has decided that CLASSIC differs from
+the arcade in the ways below, because the arcade's own values made the game too crowded or too hard. FID-1, FID-1a and
+FID-5 do not override them. **An arcade-perfect port has too many sparks and tank shells on the screen**, and is too
+hard to play (notes §164), so "it does not match the arcade" is the point of these values, not an argument against them.
+They are not defects: do not change them, do not raise them in a review, and do not "correct"
+them after a check against the ROM, however sure the check is. Only the author may change one.
+
+| What CLASSIC does | The arcade | Constant | Record |
+|---|---|---|---|
+| At most 10 sparks on the screen | 20 | `SparkTuning.MaxActiveSparks` | D-058, notes §156 |
+| At most 10 tank shells on the screen | No limit on the screen; 21 a wave | `TankShellTuning.MaxActiveShells` | D-076, notes §163 |
+| An enforcer's wait between sparks is counted on a beat of its own, 5 ticks (83 ms) | On its ordinary beat, 3 frames (50 ms) | `EnforcerTuning.FireBeatIntervalTicks` | D-077, notes §164 |
+
 **FID-2. A timing is counted from the arcade's own event, in the arcade's own unit.** Find the ROM event the count
 starts at (a `NAP`, a `MAKP`, `CLR STATUS`) and start the port's count at the port's version of that event, not at
 whatever moment is handy, such as when an object is made. Count it in arcade frames or beats on the clock-unit timer
