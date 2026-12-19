@@ -1,5 +1,6 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collections;
 
 namespace Robotron2084.Tests.Entities.Extensions;
 
