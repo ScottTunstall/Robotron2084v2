@@ -344,12 +344,12 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   abstract `EntityList<T>` and kept in its kind's folder (below). `EntityList<T>` and
   `IEntityList` are in `Entities/Collections`. `PlayfieldEntities` holds one of each.
 - **Each kind of entity has a folder of its own** under `Entities`, named in the plural. Enemies are grouped in
-  `Entities/Enemy` (`Entities/Enemy/Tanks`), and what they fire in `Entities/Missiles` (`Entities/Missiles/Sparks`). The
+  `Entities/Enemies` (`Entities/Enemies/Tanks`), and what they fire in `Entities/Missiles` (`Entities/Missiles/Sparks`). The
   folder holds what is only about that kind: the entity, its list, its wave start spawn strategy, its spawner if robots
   make it during the wave (`EnforcerSpawner`), its helpers, and its records and
   enums, all side by side with no `Models` folder. Interfaces, base classes, and records and enums that serve more than one
   kind are in `Entities` itself. Extension classes, collision results and tuning values have their own folders.
-- **The namespace always matches the folder**, in every project: `Robotron2084.Entities.Enemy.Tanks.Tank`. The repeated word is
+- **The namespace always matches the folder**, in every project: `Robotron2084.Entities.Enemies.Tanks.Tank`. The repeated word is
   accepted. No folder is marked in the ReSharper settings as left out of the namespace.
 - **The test folders mirror the code.** The tests of a class are in the same folder of the test project as the class is in the
   game's, with the namespace to match.

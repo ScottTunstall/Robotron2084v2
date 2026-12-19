@@ -98,6 +98,7 @@ Companion to `plan.md`. Rules:
 | D-094 | 2026-12-19 | **A class that follows a design pattern says so in its name** (NAM-31). In the sound player, `ISoundRequest` became `ISoundCommand`, with `SoundNumberCommand`, `SoundTableCommand` and `TransporterCommand`; `PlayerKilledSpeech` became `PlayerKilledSpeechListener`. `CollisionResult` and `GameEvent` keep their names: they say what happened, not what to do. Only names changed. | Author: *"Do we have anything that follows the Command pattern here? If so, can we name them xyzCommand? I would like any design patterns to be named"* |
 | D-095 | 2026-12-19 | **Each thing that robots make during a wave has its own spawner, in its own folder**: `EnforcerSpawner`, `TankSpawner`, `ProgSpawner`, `FallingGruntSpawner`, `SparkSpawner`, `TankShellSpawner` and `CruiseMissileSpawner`. Each checks the limit on its kind where there is one, makes the thing and plays its sound; whether a tank may fire stays with `TankShellLimit`. `MidWaveSpawner` became `MidWaveSpawners`, which only holds them. `GorfReturns` makes the Gorfs that come back. They are not called strategies: they cannot be swapped for each other (NAM-30). The game plays the same. | Author: *"That midwavespawner has a lot of responsibilities"* |
 | D-096 | 2026-12-19 | **A strategy that puts a kind on the playfield at the start of a wave is `WaveStart{Kind}SpawnStrategy`**: `ElectrodeWaveSpawnStrategy` became `WaveStartElectrodeSpawnStrategy`, and the other eight follow. Their interface is `IWaveStartSpawnStrategy`, and what they are given is `WaveStartSpawnParams`. The doorway strategies keep their names: they work during the wave. Only names changed. | Author: *"I need this to be renamed to something that says this is for the start of a wave"* and *"Can we call it WaveStartElectrodeSpawnStrategy?"* |
+| D-097 | 2026-12-19 | **The folder and namespace of the enemies are `Entities/Enemies`**, not `Entities/Enemy`, so that it is plural as the folders inside it are (`Robotron2084.Entities.Enemies.Tanks.Tank`). This changes the name given in D-093. | Author: *"Enemy should be "Enemies" in folder and namespace"* |
 
 ## Open questions
 
@@ -264,3 +265,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-19 | **A CLASS THAT FOLLOWS A DESIGN PATTERN SAYS SO IN ITS NAME** (D-094). |
 | 2026-12-19 | **EACH THING ROBOTS MAKE DURING A WAVE HAS ITS OWN SPAWNER** (D-095). |
 | 2026-12-19 | **THE START-OF-WAVE STRATEGIES ARE `WaveStart{Kind}SpawnStrategy`** (D-096). |
+| 2026-12-19 | **THE ENEMIES' FOLDER AND NAMESPACE ARE `Entities/Enemies`** (D-097). |
