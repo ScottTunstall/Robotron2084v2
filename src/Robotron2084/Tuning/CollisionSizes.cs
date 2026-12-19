@@ -101,7 +101,7 @@ public static class CollisionSizes
     ///     Original source: <c>RRB10.ASM</c> <c>PGXPIC</c>, <c>FCB 6,16</c>: the prog's PHONY burst card, which is 6 bytes
     ///     by 16 rows and so 12 by 16 pixels. <c>PRGKIL</c> swaps the object's sprite descriptor to this card and then
     ///     calls the ordinary <c>EXST</c>, so the card is what the strip explosion shatters, and <c>EXSTV</c> sizes its
-    ///     record from the sprite. See <see cref="Robotron2084.Entities.Prog.GetExplosionBounds" /> (notes §90).
+    ///     record from the sprite. See <see cref="Robotron2084.Entities.Enemy.Progs.Prog.GetExplosionBounds" /> (notes §90).
     /// </remarks>
     public static readonly (int Width, int Height) ProgBurstSize = (12, 16);
 
