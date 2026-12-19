@@ -3,7 +3,7 @@ using Robotron2084.Core.Models;
 namespace Robotron2084.Playfield.Spawning.Models;
 
 /// <summary>What a wave spawn strategy needs to fill a field at the start of a wave.</summary>
-public sealed record WaveSpawnParams
+public sealed record WaveStartSpawnParams
 {
     /// <summary>Makes what a wave spawn strategy is given.</summary>
     /// <param name="playField">The field being filled.</param>
@@ -16,7 +16,7 @@ public sealed record WaveSpawnParams
     ///     life ended, lowest place first. The hulks pick what to stalk from these.
     /// </param>
     /// <exception cref="ArgumentNullException">Any of the objects is null.</exception>
-    public WaveSpawnParams(
+    public WaveStartSpawnParams(
         PlayField playField,
         PlayfieldEntities playfieldEntities,
         SpawnPlacement spawnPlacement,

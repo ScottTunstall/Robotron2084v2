@@ -2,9 +2,9 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using Robotron2084.Audio;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.BerzerkRobots;
 using Robotron2084.Entities.Enemy.Brains;
+using Robotron2084.Entities.Enemy.Electrodes;
 using Robotron2084.Entities.Enemy.Grunts;
 using Robotron2084.Entities.Enemy.Hulks;
 using Robotron2084.Entities.Enemy.Progs;
@@ -51,7 +51,7 @@ public static class EnemyKinds
             ScoreValues.Electrode,
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.PostKill,
-            Spawn: new ElectrodeWaveSpawnStrategy(),
+            Spawn: new WaveStartElectrodeSpawnStrategy(),
             IsChasedByDemoPlayer: false,
             DiesTouchingInvinciblePlayer: true),
 
@@ -66,7 +66,7 @@ public static class EnemyKinds
             },
             SoundTables.RobotHit,
             true,
-            new GruntWaveSpawnStrategy(),
+            new WaveStartGruntSpawnStrategy(),
             RobotListSetUpOrder: 4,
             DiesTouchingInvinciblePlayer: true),
 
@@ -78,7 +78,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => targetEntity.GetAs<Hulk>().ApplyKnockback(direction),
             SoundTables.HulkHit,
             true,
-            new HulkWaveSpawnStrategy(),
+            new WaveStartHulkSpawnStrategy(),
             RobotListSetUpOrder: 1),
 
         // A spheroid and a quark play their OWN burst instead of the strip explosion (CIRKP/SQKIL, notes §64).
@@ -88,7 +88,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
-            Spawn: new SpheroidWaveSpawnStrategy(),
+            Spawn: new WaveStartSpheroidSpawnStrategy(),
             DiesTouchingInvinciblePlayer: true),
 
         new(EnemyKind.Enforcer,
@@ -104,7 +104,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) =>
                 playField.PlayfieldEffects.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
-            Spawn: new QuarkWaveSpawnStrategy(),
+            Spawn: new WaveStartQuarkSpawnStrategy(),
             DiesTouchingInvinciblePlayer: true),
 
         // The wave table brings no tanks, but a death keeps the ones that were alive (notes §134).
@@ -113,7 +113,7 @@ public static class EnemyKinds
             ScoreValues.Tank,
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.TankKill,
-            Spawn: new TankWaveSpawnStrategy(),
+            Spawn: new WaveStartTankSpawnStrategy(),
             RobotListSetUpOrder: 3,
             DiesTouchingInvinciblePlayer: true),
 
@@ -124,7 +124,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.BrainKill,
             true,
-            new BrainWaveSpawnStrategy(),
+            new WaveStartBrainSpawnStrategy(),
             RobotListSetUpOrder: 2,
             DiesTouchingInvinciblePlayer: true),
 
@@ -178,7 +178,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.RobotHit,
             true,
-            new BerzerkRobotWaveSpawnStrategy(),
+            new WaveStartBerzerkRobotSpawnStrategy(),
             RobotListSetUpOrder: 5,
             DiesTouchingInvinciblePlayer: true)
     ];

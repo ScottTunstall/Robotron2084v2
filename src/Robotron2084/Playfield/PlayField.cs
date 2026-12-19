@@ -41,7 +41,7 @@ namespace Robotron2084.Playfield;
 /// <remarks>
 ///     The playfield coordinates; the rules live elsewhere. The players are in <see cref="PlayfieldPlayers" />, and
 ///     everything else on the playfield is in <see cref="PlayfieldEntities" />. How each kind is put there at the start of a
-///     wave is its <see cref="IWaveSpawnStrategy" />, and during the wave it is one of the <see cref="MidWaveSpawners" />. What touches
+///     wave is its <see cref="IWaveStartSpawnStrategy" />, and during the wave it is one of the <see cref="MidWaveSpawners" />. What touches
 ///     what is worked out by the entities themselves, which only report it; <see cref="PlayfieldCollisions" /> calls their
 ///     checks in the arcade's order, and <see cref="CollisionResponder" /> responds to each report. Whether two things are
 ///     touching is the <see cref="IContactTestStrategy" /> the playfield is given, which every entity is built with.
@@ -104,13 +104,13 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
         GruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
 
         // Each kind's spawn strategy is in its registry row, so a new kind needs no edit here (notes §119).
-        var waveSpawnParams = new WaveSpawnParams(this, PlayfieldEntities, new SpawnPlacement(random, innerBounds), random,
+        var waveStartSpawnParams = new WaveStartSpawnParams(this, PlayfieldEntities, new SpawnPlacement(random, innerBounds), random,
             playerStart, waveStart.FamilySlotsLeftOver ?? []);
         foreach (var enemyKindRow in EnemyKinds.All)
-            enemyKindRow.Spawn?.Spawn(waveSpawnParams);
+            enemyKindRow.Spawn?.Spawn(waveStartSpawnParams);
 
         // The family is put on last, after every robot (ROM HUMSTV).
-        new FamilyWaveSpawnStrategy().Spawn(waveSpawnParams);
+        new WaveStartFamilySpawnStrategy().Spawn(waveStartSpawnParams);
         HadFamilyAtStart = PlayfieldEntities.FamilyList.AnyAlive();
 
         WaveStartPhase = new WaveStartPhase(this, random);

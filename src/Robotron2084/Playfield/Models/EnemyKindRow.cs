@@ -57,7 +57,7 @@ public sealed record EnemyKindRow(
     Action<PlayField, IEntity, Direction8> LaserHit,
     SoundSequence LaserHitSound,
     bool KillsPlayerOnContact = false,
-    IWaveSpawnStrategy? Spawn = null,
+    IWaveStartSpawnStrategy? Spawn = null,
     bool IsChasedByDemoPlayer = true,
     int? RobotListSetUpOrder = null,
     bool DiesTouchingInvinciblePlayer = false)
