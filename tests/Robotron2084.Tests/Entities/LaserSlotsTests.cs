@@ -1,5 +1,6 @@
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Level;
 using Robotron2084.Level.Collisions;

@@ -10,7 +10,7 @@ using Robotron2084.Level.Models;
 using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Entities.Collisions;
 
 /// <summary>
 ///     The playfield's contact test (notes §118): with an <see cref="IPixelCollision" /> the sprites' pixels
