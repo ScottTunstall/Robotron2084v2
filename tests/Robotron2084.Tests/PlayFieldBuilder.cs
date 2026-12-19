@@ -9,6 +9,7 @@ using Robotron2084.Level.Collisions;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
 using Robotron2084.Score;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Tests;
 
