@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2420" height="2235" viewBox="0 0 2420 2235">
+<title>Robotron 2084 - class diagram v3 (2026-12-19)</title>
+<desc>Class diagram of src/Robotron2084, version 3, drawn 2026-12-19 from main at 1870ce7b.</desc>
+<defs>
+  <marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#444" stroke-width="1.2"/></marker>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#444" stroke-width="1.4"/></marker>
+  <marker id="diamondFilled" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,5 L9,1 L17,5 L9,9 Z" fill="#444" stroke="#444" stroke-width="1"/></marker>
+  <marker id="diamond" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M1,5 L9,1 L17,5 L9,9 Z" fill="#fff" stroke="#444" stroke-width="1"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="package"><path d="M30,119 L30,99 Q30,95 34,95 L146,95 Q150,95 150,99 L150,119" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.2"/><rect x="30" y="119" width="770" height="271" rx="6" fill="#f5f9ff" fill-opacity="0.55" stroke="#3c6db0" stroke-width="1.2"/><text x="40" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#3c6db0">Robotron2084</text>
+<text x="160" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#3c6db0">the root namespace</text>
+</g>
+<g class="package"><path d="M30,434 L30,414 Q30,410 34,410 L202,410 Q206,410 206,414 L206,434" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.2"/><rect x="30" y="434" width="770" height="666" rx="6" fill="#f5f9ff" fill-opacity="0.55" stroke="#3c6db0" stroke-width="1.2"/><text x="40" y="427" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#3c6db0">Robotron2084.States</text>
+<text x="216" y="427" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#3c6db0">the screens</text>
+</g>
+<g class="package"><path d="M30,1154 L30,1134 Q30,1130 34,1130 L202,1130 Q206,1130 206,1134 L206,1154" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.2"/><rect x="30" y="1154" width="770" height="276" rx="6" fill="#fdf6fe" fill-opacity="0.55" stroke="#8e44ad" stroke-width="1.2"/><text x="40" y="1147" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#8e44ad">Robotron2084.Events</text>
+<text x="216" y="1147" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#8e44ad">one hub per game</text>
+</g>
+<g class="package"><path d="M830,119 L830,99 Q830,95 834,95 L1026,95 Q1030,95 1030,99 L1030,119" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.2"/><rect x="830" y="119" width="790" height="901" rx="6" fill="#f3fbf4" fill-opacity="0.55" stroke="#2f7d40" stroke-width="1.2"/><text x="840" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2f7d40">Robotron2084.Playfield</text>
+<text x="1040" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#2f7d40">PlayField orchestrates one wave</text>
+</g>
+<g class="package"><path d="M830,1054 L830,1034 Q830,1030 834,1030 L994,1030 Q998,1030 998,1034 L998,1054" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.2"/><rect x="830" y="1054" width="400" height="386" rx="6" fill="#f9fcf1" fill-opacity="0.55" stroke="#5f8a1c" stroke-width="1.2"/><text x="840" y="1047" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#5f8a1c">Robotron2084.Waves</text>
+<text x="1008" y="1047" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#5f8a1c">what each wave contains</text>
+</g>
+<g class="package"><path d="M1235,1054 L1235,1034 Q1235,1030 1239,1030 L1487,1030 Q1491,1030 1491,1034 L1491,1054" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.2"/><rect x="1235" y="1054" width="385" height="386" rx="6" fill="#f3fbf4" fill-opacity="0.55" stroke="#2f7d40" stroke-width="1.2"/><text x="1245" y="1047" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2f7d40">Robotron2084.Playfield (more)</text>
+</g>
+<g class="package"><path d="M830,1472 L830,1452 Q830,1448 834,1448 L1010,1448 Q1014,1448 1014,1452 L1014,1472" fill="#e3e0f8" stroke="#5b4ba0" stroke-width="1.2"/><rect x="830" y="1472" width="790" height="248" rx="6" fill="#f8f7ff" fill-opacity="0.55" stroke="#5b4ba0" stroke-width="1.2"/><text x="840" y="1465" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#5b4ba0">Robotron2084.Session</text>
+<text x="1024" y="1465" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#5b4ba0">the game in progress</text>
+</g>
+<g class="package"><path d="M1650,119 L1650,99 Q1650,95 1654,95 L1814,95 Q1818,95 1818,99 L1818,119" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.2"/><rect x="1650" y="119" width="750" height="496" rx="6" fill="#fff7f4" fill-opacity="0.55" stroke="#c0502b" stroke-width="1.2"/><text x="1660" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#c0502b">Robotron2084.Audio</text>
+<text x="1828" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#c0502b">static facades over swappable sinks</text>
+</g>
+<g class="package"><path d="M1650,669 L1650,649 Q1650,645 1654,645 L1814,645 Q1818,645 1818,649 L1818,669" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.2"/><rect x="1650" y="669" width="750" height="186" rx="6" fill="#f2fbfc" fill-opacity="0.55" stroke="#1c7f89" stroke-width="1.2"/><text x="1660" y="662" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c7f89">Robotron2084.Input</text>
+</g>
+<g class="package"><path d="M1650,909 L1650,889 Q1650,885 1654,885 L1838,885 Q1842,885 1842,889 L1842,909" fill="#fbdbe4" stroke="#b03060" stroke-width="1.2"/><rect x="1650" y="909" width="750" height="231" rx="6" fill="#fff5f8" fill-opacity="0.55" stroke="#b03060" stroke-width="1.2"/><text x="1660" y="902" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b03060">Robotron2084.Graphics</text>
+</g>
+<g class="package"><path d="M1650,1189 L1650,1169 Q1650,1165 1654,1165 L1830,1165 Q1834,1165 1834,1169 L1834,1189" fill="#fbdbe4" stroke="#b03060" stroke-width="1.2"/><rect x="1650" y="1189" width="750" height="106" rx="6" fill="#fff5f8" fill-opacity="0.55" stroke="#b03060" stroke-width="1.2"/><text x="1660" y="1182" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b03060">Robotron2084.Palette</text>
+</g>
+<g class="package"><path d="M1650,1344 L1650,1324 Q1650,1320 1654,1320 L1862,1320 Q1866,1320 1866,1324 L1866,1344" fill="#e6eaed" stroke="#4f6470" stroke-width="1.2"/><rect x="1650" y="1344" width="750" height="181" rx="6" fill="#f7f9fa" fill-opacity="0.55" stroke="#4f6470" stroke-width="1.2"/><text x="1660" y="1337" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#4f6470">Robotron2084.Persistence</text>
+<text x="1876" y="1337" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#4f6470">AppData files, written atomically</text>
+</g>
+<g class="package"><path d="M30,1769 L30,1749 Q30,1745 34,1745 L218,1745 Q222,1745 222,1749 L222,1769" fill="#fde6c4" stroke="#b06a10" stroke-width="1.2"/><rect x="30" y="1769" width="2370" height="441" rx="6" fill="#fffaf1" fill-opacity="0.55" stroke="#b06a10" stroke-width="1.2"/><text x="40" y="1762" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b06a10">Robotron2084.Entities</text>
+<text x="232" y="1762" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#b06a10">everything that moves on the playfield</text>
+</g>
+<rect x="2050" y="18" width="340" height="58" rx="4" fill="#fafafa" stroke="#999"/>
+<g class="type"><rect x="50" y="140" width="340" height="225" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M53,140 L387,140 Q390,140 390,143 L390,180 L50,180 L50,143 Q50,140 53,140 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="220.0" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">extends Microsoft.Xna.Framework.Game</text>
+<text x="220.0" y="173" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">RobotronGame</text>
+<text x="59" y="197" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _gameStateManager: GameStateManager</text>
+<text x="59" y="212" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _gameStateParams: GameStateParams</text>
+<text x="59" y="227" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _textureSet: TextureSet</text>
+<text x="59" y="242" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _paletteAnimator: PaletteAnimator</text>
+<text x="59" y="257" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _gameSettingsStore: GameSettingsStore</text>
+<text x="59" y="272" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _controlSettingsStore: ControlSettingsStore</text>
+<text x="59" y="287" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _highScoreStore: HighScoreStore</text>
+<text x="59" y="302" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _playerInputSource: IPlayerInputSource</text>
+<line x1="50" y1="310" x2="390" y2="310" stroke="#3c6db0" stroke-width="0.9"/>
+<text x="59" y="327" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve"># LoadContent()</text>
+<text x="59" y="342" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve"># Update(GameTime)</text>
+<text x="59" y="357" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve"># Draw(GameTime)</text>
+</g>
+<g class="note"><path d="M440,140 L768,140 L780,152 L780,234 L440,234 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M768,140 L768,152 L780,152" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="450" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">Program.cs is top-level code (no namespace):</text>
+<text x="450" y="176" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">it makes and runs RobotronGame. On a file it</text>
+<text x="450" y="192" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">cannot read, or a crash, it shows a message</text>
+<text x="450" y="208" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">box (NativeMessageBox, user32) and writes</text>
+<text x="450" y="224" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">CrashLog.</text>
+</g>
+<g class="type"><rect x="50" y="455" width="340" height="153" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M53,455 L387,455 Q390,455 390,458 L390,508 L50,508 L50,458 Q50,455 53,455 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="220.0" y="469" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.States.Models</text>
+<text x="220.0" y="484" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«record»</text>
+<text x="220.0" y="501" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GameStateParams</text>
+<text x="59" y="525" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ TextureSet: TextureSet</text>
+<text x="59" y="540" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ HighScoreStore: HighScoreStore</text>
+<text x="59" y="555" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ ControlSettings: ControlSettings</text>
+<text x="59" y="570" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayerInputSource: IPlayerInputSource</text>
+<text x="59" y="585" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GameSettings: GameSettings</text>
+<text x="59" y="600" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Random: Random</text>
+</g>
+<g class="type"><rect x="50" y="640" width="340" height="178" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M53,640 L387,640 Q390,640 390,643 L390,693 L50,693 L50,643 Q50,640 53,640 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="220.0" y="654" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.States.Gameplay</text>
+<text x="220.0" y="669" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«IGameState»</text>
+<text x="220.0" y="686" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayingState</text>
+<text x="59" y="710" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _gameSession: GameSession</text>
+<text x="59" y="725" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _playField: PlayField</text>
+<text x="59" y="740" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _gameEventHub: GameEventHub</text>
+<text x="59" y="755" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _waveParamsGenerator: WaveParamsGenerator</text>
+<text x="59" y="770" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _pauseToggle: PauseToggle</text>
+<line x1="50" y1="778" x2="390" y2="778" stroke="#3c6db0" stroke-width="0.9"/>
+<text x="59" y="795" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CreateNewGame(...): PlayingState</text>
+<text x="59" y="810" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- BuildField(): PlayField</text>
+</g>
+<g class="note"><path d="M50,850 L378,850 L390,862 L390,1024 L50,1024 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M378,850 L378,862 L390,862" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="60" y="870" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#4a3d00" xml:space="preserve">Other screens (all IGameState), by namespace:</text>
+<text x="60" y="886" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.Attract:  TitleScreen, Storyline,</text>
+<text x="60" y="902" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">   HighScoreTable</text>
+<text x="60" y="918" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.Menus:  MainMenu, Settings, DefineInputs</text>
+<text x="60" y="934" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.Gameplay:  WaveClear</text>
+<text x="60" y="950" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.ScoreEntry:  GameOver, InitialsEntry,</text>
+<text x="60" y="966" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">   EntriesMaximum (ScoreEntryCeremony picks)</text>
+<text x="60" y="982" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.DeveloperTools:  DeveloperTools,</text>
+<text x="60" y="998" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">   SoundTest, SpeechTest</text>
+<text x="60" y="1014" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">States.SpriteTest:  SpriteTest</text>
+</g>
+<g class="type"><rect x="440" y="455" width="340" height="106" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M443,455 L777,455 Q780,455 780,458 L780,481 L440,481 L440,458 Q440,455 443,455 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="610.0" y="473" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GameStateManager</text>
+<text x="449" y="498" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CurrentGameState: IGameState</text>
+<line x1="440" y1="506" x2="780" y2="506" stroke="#3c6db0" stroke-width="0.9"/>
+<text x="449" y="523" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ TransitionTo(next: IGameState)</text>
+<text x="449" y="538" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update(GameTime)</text>
+<text x="449" y="553" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Draw(SpriteBatch, SpriteFont)</text>
+</g>
+<g class="type"><rect x="440" y="595" width="340" height="80" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M443,595 L777,595 Q780,595 780,598 L780,635 L440,635 L440,598 Q440,595 443,595 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="610.0" y="611" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«interface»</text>
+<text x="610.0" y="628" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IGameState</text>
+<text x="449" y="652" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update(GameTime, GameStateManager)</text>
+<text x="449" y="667" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Draw(SpriteBatch, SpriteFont)</text>
+</g>
+<g class="type"><rect x="440" y="705" width="180" height="65" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M443,705 L617,705 Q620,705 620,708 L620,745 L440,745 L440,708 Q440,705 443,705 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="530.0" y="721" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«interface»</text>
+<text x="530.0" y="738" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IClosableGameState</text>
+<text x="449" y="762" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Close()</text>
+</g>
+<g class="type"><rect x="650" y="705" width="130" height="61" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M653,705 L777,705 Q780,705 780,708 L780,745 L650,745 L650,708 Q650,705 653,705 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="715.0" y="721" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3c6db0">«interface»</text>
+<text x="715.0" y="738" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IAttractState</text>
+<line x1="650" y1="745" x2="780" y2="745" stroke="#3c6db0" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="659" y="760" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">marker only</text>
+</g>
+<g class="type"><rect x="440" y="805" width="340" height="100" rx="3" fill="#f5f9ff" stroke="#3c6db0" stroke-width="1.3"/>
+<path d="M443,805 L777,805 Q780,805 780,808 L780,844 L440,844 L440,808 Q440,805 443,805 Z" fill="#dbe8fb" stroke="#3c6db0" stroke-width="1.3"/>
+<text x="610.0" y="819" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.States.Attract</text>
+<text x="610.0" y="836" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">AttractState</text>
+<text x="449" y="861" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _demoPlayerInputSource: DemoPlayerInputSource</text>
+<text x="449" y="876" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _playField: PlayField</text>
+<line x1="440" y1="884" x2="780" y2="884" stroke="#3c6db0" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="449" y="899" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">the demo game: a PlayField with NullGameEvents</text>
+</g>
+<g class="type"><rect x="50" y="1175" width="340" height="106" rx="3" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.3"/>
+<path d="M53,1175 L387,1175 Q390,1175 390,1178 L390,1201 L50,1201 L50,1178 Q50,1175 53,1175 Z" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.3"/>
+<text x="220.0" y="1193" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GameEventHub</text>
+<text x="59" y="1218" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _listeners: IGameEventListener[]</text>
+<line x1="50" y1="1226" x2="390" y2="1226" stroke="#8e44ad" stroke-width="0.9"/>
+<text x="59" y="1243" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Subscribe(IGameEventListener)</text>
+<text x="59" y="1258" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Unsubscribe(IGameEventListener)</text>
+<text x="59" y="1273" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Raise(GameEvent)</text>
+</g>
+<g class="type"><rect x="470" y="1175" width="190" height="65" rx="3" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.3"/>
+<path d="M473,1175 L657,1175 Q660,1175 660,1178 L660,1215 L470,1215 L470,1178 Q470,1175 473,1175 Z" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.3"/>
+<text x="565.0" y="1191" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8e44ad">«interface»</text>
+<text x="565.0" y="1208" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IGameEventListener</text>
+<text x="479" y="1232" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Handle(GameEvent)</text>
+</g>
+<g class="type"><rect x="470" y="1290" width="150" height="65" rx="3" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.3"/>
+<path d="M473,1290 L617,1290 Q620,1290 620,1293 L620,1330 L470,1330 L470,1293 Q470,1290 473,1290 Z" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.3"/>
+<text x="545.0" y="1306" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8e44ad">«interface»</text>
+<text x="545.0" y="1323" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IGameEvents</text>
+<text x="479" y="1347" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Raise(GameEvent)</text>
+</g>
+<g class="type"><rect x="640" y="1290" width="140" height="47" rx="3" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.3"/>
+<path d="M643,1290 L777,1290 Q780,1290 780,1293 L780,1316 L640,1316 L640,1293 Q640,1290 643,1290 Z" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.3"/>
+<text x="710.0" y="1308" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">NullGameEvents</text>
+<line x1="640" y1="1316" x2="780" y2="1316" stroke="#8e44ad" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="649" y="1331" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">attract: drops all</text>
+</g>
+<g class="note"><path d="M470,1370 L768,1370 L780,1382 L780,1400 L470,1400 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M768,1370 L768,1382 L780,1382" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="480" y="1390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">GameEvent: PlayerKilled, EnemyKilled, WaveStarted, …</text>
+</g>
+<g class="type"><rect x="850" y="140" width="420" height="315" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M853,140 L1267,140 Q1270,140 1270,143 L1270,180 L850,180 L850,143 Q850,140 853,140 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1060.0" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«IEntityUpdateAndDraw, IRobotFreeze»</text>
+<text x="1060.0" y="173" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayField</text>
+<text x="859" y="197" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayfieldEntities: PlayfieldEntities</text>
+<text x="859" y="212" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayfieldWall: PlayfieldWall</text>
+<text x="859" y="227" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ WaveParams: WaveParams</text>
+<text x="859" y="242" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayfieldPlayers: PlayfieldPlayers</text>
+<text x="859" y="257" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ MidWaveSpawner: MidWaveSpawner</text>
+<text x="859" y="272" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayfieldEffects: PlayfieldEffects</text>
+<text x="859" y="287" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ WaveStartPhase: WaveStartPhase</text>
+<text x="859" y="302" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ TankShellLimit, GorfReturns, GorfLineSayer</text>
+<text x="859" y="317" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GruntSpeedProgression, LaserWallFlares</text>
+<text x="859" y="332" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _playfieldCollisions: PlayfieldCollisions</text>
+<text x="859" y="347" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _wallDoorways: WallDoorways</text>
+<line x1="850" y1="355" x2="1270" y2="355" stroke="#2f7d40" stroke-width="0.9"/>
+<text x="859" y="372" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update(GameTime)</text>
+<text x="859" y="387" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Draw(SpriteBatch)</text>
+<text x="859" y="402" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ IsWaveCleared(): bool</text>
+<text x="859" y="417" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ RobotsFrozen(): bool</text>
+<text x="859" y="432" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ HitsWall(Rectangle): bool</text>
+<text x="859" y="447" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetWaveParamsForNextLife(): WaveParams</text>
+</g>
+<g class="type"><rect x="1310" y="140" width="290" height="196" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1313,140 L1597,140 Q1600,140 1600,143 L1600,166 L1310,166 L1310,143 Q1310,140 1313,140 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1455.0" y="158" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayfieldEntities</text>
+<text x="1319" y="183" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Grunts: GruntList</text>
+<text x="1319" y="198" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Hulks: HulkList</text>
+<text x="1319" y="213" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Brains: BrainList</text>
+<text x="1319" y="228" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ FamilyList: FamilyList</text>
+<text x="1319" y="243" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ … 19 entity lists in all</text>
+<line x1="1310" y1="251" x2="1600" y2="251" stroke="#2f7d40" stroke-width="0.9"/>
+<text x="1319" y="268" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ UpdateAll(GameTime)</text>
+<text x="1319" y="283" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ DrawBehindShots(SpriteBatch)</text>
+<text x="1319" y="298" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ DrawInFrontOfShots(SpriteBatch)</text>
+<text x="1319" y="313" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PruneDead()</text>
+<text x="1319" y="328" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ AreEnemiesWhoMustDieGone(): bool</text>
+</g>
+<g class="type"><rect x="1310" y="420" width="290" height="80" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1313,420 L1597,420 Q1600,420 1600,423 L1600,460 L1310,460 L1310,423 Q1310,420 1313,420 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1455.0" y="436" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«interface»</text>
+<text x="1455.0" y="453" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IEntityUpdateAndDraw</text>
+<text x="1319" y="477" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ UpdateEntity(IEntity, GameTime)</text>
+<text x="1319" y="492" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ DrawEntity(IEntity, SpriteBatch)</text>
+</g>
+<g class="type"><rect x="850" y="545" width="250" height="121" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M853,545 L1097,545 Q1100,545 1100,548 L1100,571 L850,571 L850,548 Q850,545 853,545 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="975.0" y="563" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayfieldPlayers</text>
+<text x="859" y="588" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Players: PlayerList</text>
+<text x="859" y="603" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _playerStates: List&lt;PlayerState&gt;</text>
+<line x1="850" y1="611" x2="1100" y2="611" stroke="#2f7d40" stroke-width="0.9"/>
+<text x="859" y="628" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetNearestPlayerPosition(from)</text>
+<text x="859" y="643" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ TryFireLaser(...): bool</text>
+<text x="859" y="658" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ BringBackDeadPlayers()</text>
+</g>
+<g class="type"><rect x="1130" y="545" width="206" height="94" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1133,545 L1333,545 Q1336,545 1336,548 L1336,584 L1130,584 L1130,548 Q1130,545 1133,545 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1233.0" y="559" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Playfield.WaveStart</text>
+<text x="1233.0" y="576" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WaveStartPhase</text>
+<text x="1139" y="601" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update()</text>
+<text x="1139" y="616" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ BringEveryoneOn()</text>
+<text x="1139" y="631" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ IsLive(): bool</text>
+</g>
+<g class="type"><rect x="1130" y="670" width="280" height="79" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1133,670 L1407,670 Q1410,670 1410,673 L1410,709 L1130,709 L1130,673 Q1130,670 1133,670 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1270.0" y="684" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Playfield.WaveStart</text>
+<text x="1270.0" y="701" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WaveMaterialisation</text>
+<text x="1139" y="726" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Queue(robot: IEntity)</text>
+<text x="1139" y="741" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Advance(PlayfieldEntities, Rectangle)</text>
+</g>
+<g class="type"><rect x="850" y="705" width="274" height="76" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M853,705 L1121,705 Q1124,705 1124,708 L1124,731 L850,731 L850,708 Q850,705 853,705 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="987.0" y="723" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayfieldCollisions</text>
+<text x="859" y="748" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">- _collisionResponder: CollisionResponder</text>
+<line x1="850" y1="756" x2="1124" y2="756" stroke="#2f7d40" stroke-width="0.9"/>
+<text x="859" y="773" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Resolve(): PlayerList</text>
+</g>
+<g class="type"><rect x="850" y="815" width="250" height="57" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M853,815 L1097,815 Q1100,815 1100,818 L1100,868 L850,868 L850,818 Q850,815 853,815 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="975.0" y="829" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collisions.Models</text>
+<text x="975.0" y="844" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«abstract record»</text>
+<text x="975.0" y="861" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">CollisionResult</text>
+</g>
+<g class="note"><path d="M850,905 L1088,905 L1100,917 L1100,999 L850,999 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M1088,905 L1088,917 L1100,917" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="860" y="925" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">12 result records, same namespace:</text>
+<text x="860" y="941" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">LaserHitResult</text>
+<text x="860" y="957" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">PlayerRescuedFamilyMemberResult</text>
+<text x="860" y="973" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">HulkKilledFamilyMemberResult</text>
+<text x="860" y="989" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">BrainCaughtFamilyMemberResult …</text>
+</g>
+<g class="type"><rect x="1130" y="790" width="280" height="78" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1133,790 L1407,790 Q1410,790 1410,793 L1410,843 L1130,843 L1130,793 Q1130,790 1133,790 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1270.0" y="804" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collisions</text>
+<text x="1270.0" y="819" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2f7d40">«interface»</text>
+<text x="1270.0" y="836" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IContactTestStrategy</text>
+<text x="1139" y="860" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Touches(IEntity, IEntity): bool</text>
+</g>
+<g class="type"><rect x="1130" y="900" width="211" height="43" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1133,900 L1338,900 Q1341,900 1341,903 L1341,939 L1130,939 L1130,903 Q1130,900 1133,900 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1235.5" y="914" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collisions</text>
+<text x="1235.5" y="931" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PixelContactTestStrategy</text>
+</g>
+<g class="type"><rect x="1352" y="900" width="206" height="43" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1355,900 L1555,900 Q1558,900 1558,903 L1558,939 L1352,939 L1352,903 Q1352,900 1355,900 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1455.0" y="914" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collisions</text>
+<text x="1455.0" y="931" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">BoxContactTestStrategy</text>
+</g>
+<g class="type"><rect x="1420" y="545" width="160" height="94" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1423,545 L1577,545 Q1580,545 1580,548 L1580,584 L1420,584 L1420,548 Q1420,545 1423,545 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1500.0" y="559" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">…Playfield.Walls</text>
+<text x="1500.0" y="576" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WallDoorways</text>
+<text x="1429" y="601" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Doors</text>
+<text x="1429" y="616" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update()</text>
+<text x="1429" y="631" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ AreAllDone(): bool</text>
+</g>
+<g class="type"><rect x="1420" y="690" width="160" height="115" rx="3" fill="#f3fbf4" stroke="#2f7d40" stroke-width="1.3"/>
+<path d="M1423,690 L1577,690 Q1580,690 1580,693 L1580,729 L1420,729 L1420,693 Q1420,690 1423,690 Z" fill="#d6efdb" stroke="#2f7d40" stroke-width="1.3"/>
+<text x="1500.0" y="704" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">…Playfield.Walls</text>
+<text x="1500.0" y="721" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WallDoor</text>
+<text x="1429" y="746" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Open()</text>
+<text x="1429" y="761" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Close()</text>
+<text x="1429" y="776" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Tick()</text>
+<line x1="1420" y1="784" x2="1580" y2="784" stroke="#2f7d40" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1429" y="799" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">tells WallDoorways</text>
+</g>
+<g class="type"><rect x="850" y="1075" width="370" height="51" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M853,1075 L1217,1075 Q1220,1075 1220,1078 L1220,1101 L850,1101 L850,1078 Q850,1075 853,1075 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="1035.0" y="1093" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WaveParamsGenerator</text>
+<text x="859" y="1118" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Generate(wave, GameStyle, GameMode): WaveParams</text>
+</g>
+<g class="type"><rect x="850" y="1160" width="270" height="86" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M853,1160 L1117,1160 Q1120,1160 1120,1163 L1120,1200 L850,1200 L850,1163 Q850,1160 853,1160 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="985.0" y="1176" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«static»</text>
+<text x="985.0" y="1193" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WaveTables</text>
+<text x="859" y="1217" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Get(GameStyle, GameMode): WaveTable</text>
+<line x1="850" y1="1225" x2="1120" y2="1225" stroke="#5f8a1c" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="859" y="1240" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">Classic, Extended, two-player tables</text>
+</g>
+<g class="type"><rect x="850" y="1290" width="300" height="108" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M853,1290 L1147,1290 Q1150,1290 1150,1293 L1150,1343 L850,1343 L850,1293 Q850,1290 853,1290 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="1000.0" y="1304" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Waves.Models</text>
+<text x="1000.0" y="1319" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«record»</text>
+<text x="1000.0" y="1336" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">WaveParams</text>
+<text x="859" y="1360" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ WaveNumber, GruntCount, HulkCount, …</text>
+<text x="859" y="1375" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GruntSpeedFloor, EnforcerFireDelay, …</text>
+<text x="859" y="1390" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Openings, GruntReserveCount, …</text>
+</g>
+<g class="type"><rect x="1240" y="1075" width="360" height="86" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M1243,1075 L1597,1075 Q1600,1075 1600,1078 L1600,1115 L1240,1115 L1240,1078 Q1240,1075 1243,1075 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="1420.0" y="1091" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«static»</text>
+<text x="1420.0" y="1108" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">EnemyKinds</text>
+<text x="1249" y="1132" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ All: IReadOnlyList&lt;EnemyKindRow&gt;</text>
+<line x1="1240" y1="1140" x2="1600" y2="1140" stroke="#5f8a1c" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1249" y="1155" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">one registry row per enemy kind</text>
+</g>
+<g class="type"><rect x="1240" y="1185" width="360" height="123" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M1243,1185 L1597,1185 Q1600,1185 1600,1188 L1600,1238 L1240,1238 L1240,1188 Q1240,1185 1243,1185 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="1420.0" y="1199" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Playfield.Models</text>
+<text x="1420.0" y="1214" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«record»</text>
+<text x="1420.0" y="1231" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">EnemyKindRow</text>
+<text x="1249" y="1255" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Kind: EnemyKind</text>
+<text x="1249" y="1270" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Score: int</text>
+<text x="1249" y="1285" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ LaserHit: Action&lt;PlayField, IEntity, …&gt;</text>
+<text x="1249" y="1300" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Spawn: IWaveSpawnStrategy?</text>
+</g>
+<g class="type"><rect x="1245" y="1345" width="180" height="78" rx="3" fill="#f9fcf1" stroke="#5f8a1c" stroke-width="1.3"/>
+<path d="M1248,1345 L1422,1345 Q1425,1345 1425,1348 L1425,1398 L1245,1398 L1245,1348 Q1245,1345 1248,1345 Z" fill="#e4f2c9" stroke="#5f8a1c" stroke-width="1.3"/>
+<text x="1335.0" y="1359" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">…Playfield.Spawning</text>
+<text x="1335.0" y="1374" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f8a1c">«interface»</text>
+<text x="1335.0" y="1391" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IWaveSpawnStrategy</text>
+<text x="1254" y="1415" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Spawn(WaveSpawnParams)</text>
+</g>
+<g class="note"><path d="M1445,1332 L1598,1332 L1610,1344 L1610,1442 L1445,1442 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M1598,1332 L1598,1344 L1610,1344" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="1455" y="1352" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">Also in Spawning:</text>
+<text x="1455" y="1368" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">Grunt-, Hulk-, Brain-,</text>
+<text x="1455" y="1384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">Electrode-, Spheroid-,</text>
+<text x="1455" y="1400" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">Quark-, Tank-, Family-,</text>
+<text x="1455" y="1416" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">BerzerkRobot-</text>
+<text x="1455" y="1432" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4a3d00" xml:space="preserve">WaveSpawnStrategy</text>
+</g>
+<g class="type"><rect x="850" y="1480" width="340" height="196" rx="3" fill="#f8f7ff" stroke="#5b4ba0" stroke-width="1.3"/>
+<path d="M853,1480 L1187,1480 Q1190,1480 1190,1483 L1190,1506 L850,1506 L850,1483 Q850,1480 853,1480 Z" fill="#e3e0f8" stroke="#5b4ba0" stroke-width="1.3"/>
+<text x="1020.0" y="1498" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GameSession</text>
+<text x="859" y="1523" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayerSlots: IReadOnlyList&lt;PlayerSlot&gt;</text>
+<text x="859" y="1538" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GameMode: GameMode</text>
+<text x="859" y="1553" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GameSettings: GameSettings</text>
+<text x="859" y="1568" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ ControlSettings: ControlSettings</text>
+<text x="859" y="1583" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CurrentIndex: int</text>
+<text x="859" y="1598" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ RobotTaunts: RobotTaunts</text>
+<line x1="850" y1="1606" x2="1190" y2="1606" stroke="#5b4ba0" stroke-width="0.9"/>
+<text x="859" y="1623" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CreateNewGame(GameMode, ...): GameSession</text>
+<text x="859" y="1638" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetCurrent(): PlayerSlot</text>
+<text x="859" y="1653" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SwitchToPlayerWithLives(): bool</text>
+<text x="859" y="1668" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetFinalScoresHighestFirst(): FinalScore[]</text>
+</g>
+<g class="type"><rect x="1240" y="1480" width="340" height="123" rx="3" fill="#f8f7ff" stroke="#5b4ba0" stroke-width="1.3"/>
+<path d="M1243,1480 L1577,1480 Q1580,1480 1580,1483 L1580,1533 L1240,1533 L1240,1483 Q1240,1480 1243,1480 Z" fill="#e3e0f8" stroke="#5b4ba0" stroke-width="1.3"/>
+<text x="1410.0" y="1494" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Session.Models</text>
+<text x="1410.0" y="1509" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b4ba0">«record»</text>
+<text x="1410.0" y="1526" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayerSlot</text>
+<text x="1249" y="1550" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Number, Wave: int</text>
+<text x="1249" y="1565" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PlayerInputSource: IPlayerInputSource</text>
+<text x="1249" y="1580" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ LivesCounter: LivesCounter</text>
+<text x="1249" y="1595" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ ScoreBoard: ScoreBoard</text>
+</g>
+<g class="type"><rect x="1240" y="1630" width="340" height="74" rx="3" fill="#fdf6fe" stroke="#8e44ad" stroke-width="1.3"/>
+<path d="M1243,1630 L1577,1630 Q1580,1630 1580,1633 L1580,1683 L1240,1683 L1240,1633 Q1240,1630 1243,1630 Z" fill="#f3dcf5" stroke="#8e44ad" stroke-width="1.3"/>
+<text x="1410.0" y="1644" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Session.RobotSpeech</text>
+<text x="1410.0" y="1659" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8e44ad">«IGameEventListener»</text>
+<text x="1410.0" y="1676" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PlayerKilledSpeech</text>
+<line x1="1240" y1="1683" x2="1580" y2="1683" stroke="#8e44ad" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1249" y="1698" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">says a line when a player dies</text>
+</g>
+<g class="type"><rect x="1670" y="140" width="230" height="95" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1673,140 L1897,140 Q1900,140 1900,143 L1900,180 L1670,180 L1670,143 Q1670,140 1673,140 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="1785.0" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«static»</text>
+<text x="1785.0" y="173" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">Sound</text>
+<text x="1679" y="197" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Initialise(IAudioSink)</text>
+<text x="1679" y="212" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Play(SoundSequence)</text>
+<text x="1679" y="227" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ StopRobotronSounds()</text>
+</g>
+<g class="type"><rect x="1670" y="275" width="230" height="66" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1673,275 L1897,275 Q1900,275 1900,278 L1900,301 L1670,301 L1670,278 Q1670,275 1673,275 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="1785.0" y="293" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SoundEngine</text>
+<text x="1679" y="318" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Play(SoundSequence, pan)</text>
+<text x="1679" y="333" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SendDirect(soundNumber, pan)</text>
+</g>
+<g class="type"><rect x="1670" y="385" width="230" height="95" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1673,385 L1897,385 Q1900,385 1900,388 L1900,425 L1670,425 L1670,388 Q1670,385 1673,385 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="1785.0" y="401" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«interface»</text>
+<text x="1785.0" y="418" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IAudioSink</text>
+<text x="1679" y="442" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SendSoundNumber(n, pan)</text>
+<text x="1679" y="457" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Tick()</text>
+<text x="1679" y="472" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ StopAllSounds()</text>
+</g>
+<g class="type"><rect x="1670" y="520" width="230" height="47" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1673,520 L1897,520 Q1900,520 1900,523 L1900,546 L1670,546 L1670,523 Q1670,520 1673,520 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="1785.0" y="538" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SoundBoardAudioSink</text>
+<line x1="1670" y1="546" x2="1900" y2="546" stroke="#c0502b" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1679" y="561" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">ticks the board, streams PCM</text>
+</g>
+<g class="type"><rect x="1940" y="385" width="200" height="80" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1943,385 L2137,385 Q2140,385 2140,388 L2140,425 L1940,425 L1940,388 Q1940,385 1943,385 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2040.0" y="401" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«interface»</text>
+<text x="2040.0" y="418" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">ISoundBoard</text>
+<text x="1949" y="442" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SendSoundNumber(n)</text>
+<text x="1949" y="457" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Run(maxCycles): int</text>
+</g>
+<g class="type"><rect x="1940" y="510" width="200" height="60" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M1943,510 L2137,510 Q2140,510 2140,513 L2140,549 L1940,549 L1940,513 Q1940,510 1943,510 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2040.0" y="524" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Audio.Synthesis</text>
+<text x="2040.0" y="541" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SoundBoard</text>
+<line x1="1940" y1="549" x2="2140" y2="549" stroke="#c0502b" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1949" y="564" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">native sound synthesis</text>
+</g>
+<g class="type"><rect x="2170" y="140" width="210" height="95" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M2173,140 L2377,140 Q2380,140 2380,143 L2380,180 L2170,180 L2170,143 Q2170,140 2173,140 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2275.0" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«static»</text>
+<text x="2275.0" y="173" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">Speech</text>
+<text x="2179" y="197" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Initialise(ISpeechVoice)</text>
+<text x="2179" y="212" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SayBerzerk(...)</text>
+<text x="2179" y="227" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ SayGorf(GorfLine)</text>
+</g>
+<g class="type"><rect x="2170" y="275" width="210" height="66" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M2173,275 L2377,275 Q2380,275 2380,278 L2380,301 L2170,301 L2170,278 Q2170,275 2173,275 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2275.0" y="293" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SpeechChannel</text>
+<text x="2179" y="318" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Say(line, ...)</text>
+<text x="2179" y="333" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Tick()</text>
+</g>
+<g class="type"><rect x="2170" y="385" width="210" height="80" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M2173,385 L2377,385 Q2380,385 2380,388 L2380,425 L2170,425 L2170,388 Q2170,385 2173,385 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2275.0" y="401" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#c0502b">«interface»</text>
+<text x="2275.0" y="418" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">ISpeechVoice</text>
+<text x="2179" y="442" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Speak(line, pitch, volume)</text>
+<text x="2179" y="457" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ IsSpeaking(): bool</text>
+</g>
+<g class="type"><rect x="2170" y="520" width="210" height="30" rx="3" fill="#fff7f4" stroke="#c0502b" stroke-width="1.3"/>
+<path d="M2173,520 L2377,520 Q2380,520 2380,523 L2380,546 L2170,546 L2170,523 Q2170,520 2173,520 Z" fill="#ffe0d6" stroke="#c0502b" stroke-width="1.3"/>
+<text x="2275.0" y="538" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SoundEffectSpeechVoice</text>
+</g>
+<g class="type"><rect x="1670" y="690" width="240" height="65" rx="3" fill="#f2fbfc" stroke="#1c7f89" stroke-width="1.3"/>
+<path d="M1673,690 L1907,690 Q1910,690 1910,693 L1910,730 L1670,730 L1670,693 Q1670,690 1673,690 Z" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.3"/>
+<text x="1790.0" y="706" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1c7f89">«interface»</text>
+<text x="1790.0" y="723" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IPlayerInputSource</text>
+<text x="1679" y="747" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Poll(): PlayerInputState</text>
+</g>
+<g class="type"><rect x="1670" y="790" width="220" height="60" rx="3" fill="#f2fbfc" stroke="#1c7f89" stroke-width="1.3"/>
+<path d="M1673,790 L1887,790 Q1890,790 1890,793 L1890,829 L1670,829 L1670,793 Q1670,790 1673,790 Z" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.3"/>
+<text x="1780.0" y="804" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.States.Attract</text>
+<text x="1780.0" y="821" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">DemoPlayerInputSource</text>
+<line x1="1670" y1="829" x2="1890" y2="829" stroke="#1c7f89" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1679" y="844" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">attract demo autopilot</text>
+</g>
+<g class="type"><rect x="1940" y="790" width="230" height="47" rx="3" fill="#f2fbfc" stroke="#1c7f89" stroke-width="1.3"/>
+<path d="M1943,790 L2167,790 Q2170,790 2170,793 L2170,816 L1940,816 L1940,793 Q1940,790 1943,790 Z" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.3"/>
+<text x="2055.0" y="808" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">BoundPlayerInputSource</text>
+<line x1="1940" y1="816" x2="2170" y2="816" stroke="#1c7f89" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1949" y="831" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">keys / pad from ControlSettings</text>
+</g>
+<g class="type"><rect x="2200" y="790" width="180" height="47" rx="3" fill="#f2fbfc" stroke="#1c7f89" stroke-width="1.3"/>
+<path d="M2203,790 L2377,790 Q2380,790 2380,793 L2380,816 L2200,816 L2200,793 Q2200,790 2203,790 Z" fill="#d4f0f2" stroke="#1c7f89" stroke-width="1.3"/>
+<text x="2290.0" y="808" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">ControlSettings</text>
+<line x1="2200" y1="816" x2="2380" y2="816" stroke="#1c7f89" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="2209" y="831" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">bindings per player</text>
+</g>
+<g class="type"><rect x="1670" y="935" width="160" height="44" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M1673,935 L1827,935 Q1830,935 1830,938 L1830,975 L1670,975 L1670,938 Q1670,935 1673,935 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="1750.0" y="951" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b03060">«IPixelCollision»</text>
+<text x="1750.0" y="968" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">SpriteCollision</text>
+</g>
+<g class="type"><rect x="1850" y="930" width="290" height="81" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M1853,930 L2137,930 Q2140,930 2140,933 L2140,956 L1850,956 L1850,933 Q1850,930 1853,930 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="1995.0" y="948" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">TextureSet</text>
+<text x="1859" y="973" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ BlitterDraw: BlitterDraw</text>
+<text x="1859" y="988" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ ArcadeText: ArcadeText</text>
+<text x="1859" y="1003" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ &lt;Kind&gt;AnimationFrameTextures: Texture2D[]</text>
+</g>
+<g class="type"><rect x="2175" y="930" width="205" height="91" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M2178,930 L2377,930 Q2380,930 2380,933 L2380,956 L2175,956 L2175,933 Q2175,930 2178,930 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="2277.5" y="948" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">BlitterDraw</text>
+<text x="2184" y="973" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GamePalette: GamePalette?</text>
+<line x1="2175" y1="981" x2="2380" y2="981" stroke="#b03060" stroke-width="0.9"/>
+<text x="2184" y="998" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ DrawSprite(...)</text>
+<text x="2184" y="1013" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ DrawGlyphCycling(...)</text>
+</g>
+<g class="type"><rect x="1850" y="1050" width="200" height="65" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M1853,1050 L2047,1050 Q2050,1050 2050,1053 L2050,1090 L1850,1090 L1850,1053 Q1850,1050 1853,1050 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="1950.0" y="1066" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b03060">«interface»</text>
+<text x="1950.0" y="1083" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">ITextureSource</text>
+<text x="1859" y="1107" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Load(asset): Texture2D</text>
+</g>
+<g class="type"><rect x="1670" y="1050" width="180" height="47" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M1673,1050 L1847,1050 Q1850,1050 1850,1053 L1850,1076 L1670,1076 L1670,1053 Q1670,1050 1673,1050 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="1760.0" y="1068" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">ContentTextureSource</text>
+<line x1="1670" y1="1076" x2="1850" y2="1076" stroke="#b03060" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1679" y="1091" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">MonoGame content</text>
+</g>
+<g class="type"><rect x="1950" y="1215" width="160" height="51" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M1953,1215 L2107,1215 Q2110,1215 2110,1218 L2110,1241 L1950,1241 L1950,1218 Q1950,1215 1953,1215 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="2030.0" y="1233" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">PaletteAnimator</text>
+<text x="1959" y="1258" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update()</text>
+</g>
+<g class="type"><rect x="2200" y="1215" width="150" height="30" rx="3" fill="#fff5f8" stroke="#b03060" stroke-width="1.3"/>
+<path d="M2203,1215 L2347,1215 Q2350,1215 2350,1218 L2350,1241 L2200,1241 L2200,1218 Q2200,1215 2203,1215 Z" fill="#fbdbe4" stroke="#b03060" stroke-width="1.3"/>
+<text x="2275.0" y="1233" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GamePalette</text>
+</g>
+<g class="type"><rect x="1670" y="1365" width="225" height="66" rx="3" fill="#f7f9fa" stroke="#4f6470" stroke-width="1.3"/>
+<path d="M1673,1365 L1892,1365 Q1895,1365 1895,1368 L1895,1391 L1670,1391 L1670,1368 Q1670,1365 1673,1365 Z" fill="#e6eaed" stroke="#4f6470" stroke-width="1.3"/>
+<text x="1782.5" y="1383" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GameSettingsStore</text>
+<text x="1679" y="1408" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Load(): GameSettings</text>
+<text x="1679" y="1423" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Save(GameSettings)</text>
+</g>
+<g class="type"><rect x="1910" y="1365" width="230" height="66" rx="3" fill="#f7f9fa" stroke="#4f6470" stroke-width="1.3"/>
+<path d="M1913,1365 L2137,1365 Q2140,1365 2140,1368 L2140,1391 L1910,1391 L1910,1368 Q1910,1365 1913,1365 Z" fill="#e6eaed" stroke="#4f6470" stroke-width="1.3"/>
+<text x="2025.0" y="1383" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">ControlSettingsStore</text>
+<text x="1919" y="1408" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Load(): ControlSettings</text>
+<text x="1919" y="1423" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Save(...)</text>
+</g>
+<g class="type"><rect x="2155" y="1365" width="225" height="66" rx="3" fill="#f7f9fa" stroke="#4f6470" stroke-width="1.3"/>
+<path d="M2158,1365 L2377,1365 Q2380,1365 2380,1368 L2380,1391 L2155,1391 L2155,1368 Q2155,1365 2158,1365 Z" fill="#e6eaed" stroke="#4f6470" stroke-width="1.3"/>
+<text x="2267.5" y="1383" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">HighScoreStore</text>
+<text x="2164" y="1408" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Load(): HighScoreTable</text>
+<text x="2164" y="1423" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Save(...)</text>
+</g>
+<g class="note"><path d="M1670,1460 L2368,1460 L2380,1472 L2380,1490 L1670,1490 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M2368,1460 L2368,1472 L2380,1472" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="1680" y="1480" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#4a3d00" xml:space="preserve">All three go through AtomicFile and AppDataPaths; Program.cs shows PersistenceException in a message box.</text>
+</g>
+<g class="type"><rect x="760" y="1790" width="280" height="135" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M763,1790 L1037,1790 Q1040,1790 1040,1793 L1040,1830 L760,1830 L760,1793 Q760,1790 763,1790 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="900.0" y="1806" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="900.0" y="1823" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IEntity</text>
+<text x="769" y="1847" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ LifeState: EntityLifeState</text>
+<text x="769" y="1862" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Position: IntVector2</text>
+<line x1="760" y1="1870" x2="1040" y2="1870" stroke="#b06a10" stroke-width="0.9"/>
+<text x="769" y="1887" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Update(GameTime, PlayField)</text>
+<text x="769" y="1902" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Draw(SpriteBatch)</text>
+<text x="769" y="1917" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetBounds(): Rectangle</text>
+</g>
+<g class="type"><rect x="50" y="1790" width="286" height="123" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M53,1790 L333,1790 Q336,1790 336,1793 L336,1843 L50,1843 L50,1793 Q50,1790 53,1790 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="193.0" y="1804" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Models</text>
+<text x="193.0" y="1819" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«record»</text>
+<text x="193.0" y="1836" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">EntityParams</text>
+<text x="59" y="1860" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ TextureSet: TextureSet</text>
+<text x="59" y="1875" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GameEvents: IGameEvents</text>
+<text x="59" y="1890" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Random: Random</text>
+<text x="59" y="1905" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ ContactTestStrategy: IContactTestStrategy</text>
+</g>
+<g class="type"><rect x="50" y="2000" width="280" height="65" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M53,2000 L327,2000 Q330,2000 330,2003 L330,2040 L50,2040 L50,2003 Q50,2000 53,2000 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="190.0" y="2016" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="190.0" y="2033" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IAnimationFrameSource</text>
+<text x="59" y="2057" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetCurrentAnimationFrameTexture()</text>
+</g>
+<g class="type"><rect x="360" y="2000" width="290" height="80" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M363,2000 L647,2000 Q650,2000 650,2003 L650,2040 L360,2040 L360,2003 Q360,2000 363,2000 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="505.0" y="2016" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="505.0" y="2033" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IExplodable</text>
+<text x="369" y="2057" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetExplosionAnimationFrameTexture()</text>
+<text x="369" y="2072" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetExplosionBounds()</text>
+</g>
+<g class="type"><rect x="680" y="2000" width="130" height="65" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M683,2000 L807,2000 Q810,2000 810,2003 L810,2040 L680,2040 L680,2003 Q680,2000 683,2000 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="745.0" y="2016" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="745.0" y="2033" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IRemovable</text>
+<text x="689" y="2057" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Kill()</text>
+</g>
+<g class="type"><rect x="840" y="2000" width="250" height="80" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M843,2000 L1087,2000 Q1090,2000 1090,2003 L1090,2040 L840,2040 L840,2003 Q840,2000 843,2000 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="965.0" y="2016" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="965.0" y="2033" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IBrainVictim</text>
+<text x="849" y="2057" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ BeginReprogramming()</text>
+<text x="849" y="2072" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CreateProg(EntityParams): Prog</text>
+</g>
+<g class="type"><rect x="1120" y="2000" width="200" height="65" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M1123,2000 L1317,2000 Q1320,2000 1320,2003 L1320,2040 L1120,2040 L1120,2003 Q1120,2000 1123,2000 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="1220.0" y="2016" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="1220.0" y="2033" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IWaveStartRobot</text>
+<text x="1129" y="2057" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ BeginPlay(PlayField)</text>
+</g>
+<g class="note"><path d="M1350,1790 L1938,1790 L1950,1802 L1950,2044 L1350,2044 Z" fill="#fff8d6" stroke="#b59a2a" stroke-width="1"/>
+<path d="M1938,1790 L1938,1802 L1950,1802" fill="none" stroke="#b59a2a" stroke-width="1"/>
+<text x="1360" y="1810" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#4a3d00" xml:space="preserve">Concrete entities and the interfaces they add to IEntity</text>
+<text x="1360" y="1826" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Grunt, Brain, Tank, BerzerkRobot:  IExplodable, IRemovable, IWaveStartRobot</text>
+<text x="1360" y="1842" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Enforcer, Gorf, Prog:  IExplodable, IRemovable</text>
+<text x="1360" y="1858" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Hulk:  IAnimationFrameSource, IWaveStartRobot  (cannot be killed)</text>
+<text x="1360" y="1874" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Electrode, Spheroid, Quark:  IAnimationFrameSource, IRemovable</text>
+<text x="1360" y="1890" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Player:  IAnimationFrameSource, IBrainVictim</text>
+<text x="1360" y="1906" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">FamilyMember:  IAnimationFrameSource, IRemovable, IBrainVictim</text>
+<text x="1360" y="1922" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">PlayerLaser, Spark, TankShell:  IAnimationFrameSource, IRemovable</text>
+<text x="1360" y="1938" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">CruiseMissile:  IRemovable</text>
+<text x="1360" y="1954" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">StripEffect (explosions), ScoreBurst, SkullMarker, RescueBonusMarker:</text>
+<text x="1360" y="1970" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">   plain IEntity, drawn effects with no collisions</text>
+<text x="1360" y="1986" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve"></text>
+<text x="1360" y="2002" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Each kind has a list: GruntList, HulkList, … : EntityList&lt;T&gt;</text>
+<text x="1360" y="2018" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">Entities never call each other: they ask PlayField to spawn,</text>
+<text x="1360" y="2034" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4a3d00" xml:space="preserve">and raise GameEvents. PlayField decides what happens next.</text>
+</g>
+<g class="type"><rect x="1990" y="1790" width="380" height="138" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M1993,1790 L2367,1790 Q2370,1790 2370,1793 L2370,1843 L1990,1843 L1990,1793 Q1990,1790 1993,1790 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="2180.0" y="1804" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collections</text>
+<text x="2180.0" y="1819" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«interface»</text>
+<text x="2180.0" y="1836" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">IEntityList&lt;out T&gt;</text>
+<text x="1999" y="1860" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ CountAlive(): int</text>
+<text x="1999" y="1875" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ AreAllDead(): bool</text>
+<text x="1999" y="1890" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ PruneDead()</text>
+<text x="1999" y="1905" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ FindNearestAlive(from)</text>
+<text x="1999" y="1920" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetAliveTouching(IEntity, IContactTestStrategy)</text>
+</g>
+<g class="type"><rect x="1990" y="1985" width="380" height="93" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M1993,1985 L2367,1985 Q2370,1985 2370,1988 L2370,2038 L1990,2038 L1990,1988 Q1990,1985 1993,1985 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="2180.0" y="1999" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collections</text>
+<text x="2180.0" y="2014" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#b06a10">«abstract»</text>
+<text x="2180.0" y="2031" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="#1d1d1d">EntityList&lt;T&gt;</text>
+<text x="1999" y="2055" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ Add(T)</text>
+<text x="1999" y="2070" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="11" fill="#2a2a2a" xml:space="preserve">+ GetAlive(): IReadOnlyList&lt;T&gt;</text>
+</g>
+<g class="type"><rect x="1990" y="2120" width="380" height="60" rx="3" fill="#fffaf1" stroke="#b06a10" stroke-width="1.3"/>
+<path d="M1993,2120 L2367,2120 Q2370,2120 2370,2123 L2370,2159 L1990,2159 L1990,2123 Q1990,2120 1993,2120 Z" fill="#fde6c4" stroke="#b06a10" stroke-width="1.3"/>
+<text x="2180.0" y="2134" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#777">Robotron2084.Entities.Collections</text>
+<text x="2180.0" y="2151" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d1d1d">GruntList, HulkList, BrainList, …</text>
+<line x1="1990" y1="2159" x2="2370" y2="2159" stroke="#b06a10" stroke-width="0.6" stroke-dasharray="3 3"/>
+<text x="1999" y="2174" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#555">one per entity kind, held by PlayfieldEntities</text>
+</g>
+<rect x="1650" y="1555" width="750" height="160" rx="4" fill="#fff" stroke="#bbb"/>
+<path d="M1665.0,1641.0 L1725.0,1641.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1995.0,1619.0 L2055.0,1619.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1665.0,1619.0 L1725.0,1619.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1995.0,1597.0 L2055.0,1597.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1665.0,1597.0 L1725.0,1597.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M193.0,1790.0 L193.0,1470.0 L450.0,1470.0 L450.0,1329.0 L470.0,1329.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1600.0,228.2 L1632.0,228.2 L1632.0,1732.0 L2180.0,1732.0 L2180.0,1790.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1350.0,1810.3 L1040.0,1810.3" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M2180.0,2120.0 L2180.0,2078.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M2180.0,1985.0 L2180.0,1928.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M965.0,2000.0 L965.0,1975.0 L956.0,1975.0 L956.0,1925.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M360.0,2040.0 L330.0,2032.5" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M548.5,2000.0 L548.5,1975.0 L790.0,1975.0 L790.0,1925.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M2110.0,1240.5 L2200.0,1240.5" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M2270.0,1021.0 L2270.0,1215.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1230.0,943.0 L1230.0,980.0 L1670.0,980.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1850.0,1078.2 L1850.0,1078.2" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1900.0,1011.0 L1900.0,1050.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M2140.0,950.2 L2175.0,950.2" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M2170.0,813.5 L2200.0,813.5" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1980.0,790.0 L1980.0,772.0 L1870.0,772.0 L1870.0,755.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1730.0,790.0 L1730.0,755.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M2275.0,520.0 L2275.0,465.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M2275.0,341.0 L2275.0,385.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M2275.0,235.0 L2275.0,275.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M2040.0,510.0 L2040.0,465.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1900.0,543.5 L1940.0,543.5" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1785.0,520.0 L1785.0,480.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1785.0,341.0 L1785.0,385.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1785.0,235.0 L1785.0,275.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M50.0,693.4 L38.0,693.4 L38.0,1455.0 L880.0,1455.0 L880.0,1480.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M390.0,791.3 L405.0,791.3 L405.0,1195.0 L390.0,1195.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M390.0,746.8 L420.0,746.8 L420.0,1115.0 L850.0,1115.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M780.0,855.0 L815.0,855.0" fill="none" stroke="#444" stroke-width="1.3"/>
+<path d="M390.0,707.6 L430.0,707.6 L430.0,1085.0 L815.0,1085.0 L815.0,180.0 L850.0,180.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1190.0,1503.5 L1240.0,1503.5" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1445.0,1387.0 L1425.0,1403.5" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1294.0,1308.0 L1294.0,1345.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1420.0,1161.0 L1420.0,1185.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1175.0,1126.0 L1175.0,1310.0 L1150.0,1310.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M961.0,1126.0 L961.0,1160.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1403.5,900.0 L1403.5,868.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1235.5,900.0 L1235.5,868.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M975.0,905.0 L975.0,872.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M987.0,781.0 L975.0,815.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M860.0,455.0 L860.0,530.0 L838.0,530.0 L838.0,730.0 L850.0,731.6" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1500.0,639.0 L1500.0,690.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1228.0,455.0 L1228.0,520.0 L1500.0,520.0 L1500.0,545.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1190.0,639.0 L1190.0,670.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1093.6,455.0 L1093.6,520.0 L1190.0,520.0 L1190.0,545.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M913.0,455.0 L913.0,545.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M1270.0,423.5 L1290.0,423.5 L1290.0,468.0 L1310.0,468.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M1455.0,336.0 L1455.0,420.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M1270.0,165.2 L1310.0,165.2" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M640.0,1313.5 L620.0,1322.5" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M356.0,1281.0 L356.0,1320.0 L470.0,1320.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M390.0,1205.0 L470.0,1205.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M152.0,640.0 L152.0,608.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M739.2,805.0 L739.2,766.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M635.0,805.0 L635.0,675.0" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<path d="M530.0,705.0 L530.0,675.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#tri)"/>
+<path d="M610.0,561.0 L610.0,595.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)"/>
+<path d="M220.0,365.0 L220.0,455.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<path d="M390.0,297.5 L415.0,297.5 L415.0,475.0 L440.0,475.0" fill="none" stroke="#444" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#diamondFilled)"/>
+<text x="30" y="44" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1d1d">Robotron 2084 — class diagram</text>
+<text x="30" y="68" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#555">The main types in src/Robotron2084 and how they hold, make and call each other. Each frame is a C# namespace. Members shown are a selection: the ones that explain the design.</text>
+<text x="2065" y="40" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1d1d1d">Version 3</text>
+<text x="2065" y="60" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#555">Drawn 2026-12-19  ·  main @ 1870ce7b</text>
+<text x="420.0" y="330.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">owns 1</text>
+<text x="248.0" y="414.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">builds</text>
+<text x="640.0" y="582.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">current 1</text>
+<text x="172.0" y="628.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">uses</text>
+<text x="430.0" y="1200.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0..*</text>
+<text x="1290.0" y="160.2" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">owns 1</text>
+<text x="1525.0" y="383.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">calls back per entity</text>
+<text x="1510.0" y="668.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">4</text>
+<text x="1023.0" y="802.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">responds to</text>
+<text x="981.0" y="1147.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">reads</text>
+<text x="1181.0" y="1255.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">makes</text>
+<text x="1430.0" y="1177.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">*</text>
+<text x="1312.0" y="1330.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0..1</text>
+<text x="1215.0" y="1498.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1..2</text>
+<text x="620.0" y="1080.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1 per wave</text>
+<text x="620.0" y="1110.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">next wave</text>
+<text x="398.0" y="1100.0" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">owns</text>
+<text x="44.0" y="1450.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">plays</text>
+<text x="2035" y="210" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" font-style="italic" fill="#777">speech ducks the board:</text>
+<text x="2035" y="224" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" font-style="italic" fill="#777">Speech.IsBusy → SoundBoardAudioSink</text>
+<text x="2185.0" y="808.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">reads</text>
+<text x="1420.0" y="975.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">pixel masks</text>
+<text x="2155.0" y="1234.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">animates</text>
+<text x="1195.0" y="1805.3" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">every entity</text>
+<text x="1900.0" y="1727.0" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">19 lists</text>
+<text x="200.0" y="1490.0" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-style="italic" fill="#333" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">raises GameEvents through</text>
+<text x="1662" y="1575" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#333">Key</text>
+<text x="1737" y="1601" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">extends / inherits</text>
+<text x="2067" y="1601" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">implements</text>
+<text x="1737" y="1623" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">owns (makes and keeps)</text>
+<text x="2067" y="1623" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">holds a reference / uses</text>
+<text x="1737" y="1645" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">calls back, reads or makes</text>
+<text x="1665" y="1675" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">Each frame is a C# namespace. A grey line above a class name gives the namespace it is in,</text>
+<text x="1665" y="1691" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">for example Robotron2084.Waves.Models. With no grey line, the class is in the frame&#x27;s namespace.</text>
+<text x="1665" y="1707" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#333">«IGameState» under a name means the class implements that interface.</text>
+</svg>

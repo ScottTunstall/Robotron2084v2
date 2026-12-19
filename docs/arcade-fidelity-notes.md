@@ -10668,7 +10668,7 @@ Now: `WaveSurvivors.GetFrom(field)` counts what is left (a thing that has begun 
 counts it off at the kill; a human in a brain's hold has already gone) and returns the wave's parameters with those counts;
 `PlayerSlot.SavedWave` (the ROM's `PENEMY`) holds them, `PlayingState` sets it on a death and clears it on a wave clear, and
 `BuildField` plays the saved wave (with Bozo mercy re-applied, as `PLRES` does, and no second difficulty adjustment) or makes a fresh one.
-`LevelParameters.TankCount` and a `TankWaveSpawner` (`TNKSTV`: full-size tanks, kept away from the player's start) bring back the tanks
+`LevelParameters.TankCount` and a `TankWaveSpawnStrategy` (`TNKSTV`: full-size tanks, kept away from the player's start) bring back the tanks
 that were alive. Progs, sparks, shells and cruise missiles are not carried, as in the ROM. The grunts keep the speed limit they had
 reached; the floor returns to the wave's own. `WaveSurvivorsTests` pins the counts, the enforcer conversion (including its cap), the
 speed limit and floor, the tanks, and that the next field is made from what was left.
@@ -10767,7 +10767,7 @@ It is a grunt in everything but its look:
   `$C0`, (0, 0, 240)). Every pixel of its sprite is drawn in it through the colour-cycle effect's one-colour pass (`SolidRemap`, the blitter's op `$1A`; `BlitterDraw.DrawSpriteSolid`),
   and the strips of its appear and its explosion are drawn in it too (`IStripDrawer`, `BlitterDraw.DrawSpriteSolidPiece`). The sprite PNGs stay red. The sprite test page shows it
   in its default colour.
-- **It is ready for a wave but in none.** `LevelParameters.BerzerkRobotCount` is 0 in every wave; `BerzerkRobotWaveSpawner` puts them on the field (off the electrodes, away from the player,
+- **It is ready for a wave but in none.** `LevelParameters.BerzerkRobotCount` is 0 in every wave; `BerzerkRobotWaveSpawnStrategy` puts them on the field (off the electrodes, away from the player,
   with the strip appear) and `WaveSurvivors` keeps the survivors of a death.
 - **Shooting is not built.** The collision box is the 8 x 12 frame (`CollisionSizes.BerzerkRobotCollisionSize`).
 
@@ -11026,7 +11026,7 @@ mistakes in that reading.
 
 ### 144.3 What the port does now
 
-- `HulkWaveSpawner` makes the roll, takes the left-over places in turn, and gives each hulk one of three things to head
+- `HulkWaveSpawnStrategy` makes the roll, takes the left-over places in turn, and gives each hulk one of three things to head
   for: the player (through the empty last place), a place in the family list, or the phantom spot.
 - `Hulk.GetPhantomTargetPosition` gives the phantom spot, measured from the port's own walls.
 - `Hulk.PickDirection` adds the spread in columns or rows, and has the two rules that only the phantom reaches: an aim

@@ -253,7 +253,7 @@ collaborator in as a parameter. A short-lived local that only renames a paramete
 **STR-12. A check reports; the owner responds.** Code that detects a situation (a collision check, a validator) returns a
 **result** that says what it found, and never changes the object that called it or tells it what to do. The owner takes each
 result and decides what it means. A collision check lives with the entity that does the touching: the entity works out what it
-touches with the `IContactTest` it is built with (`Hulk.GetFamilyMembersStomped(familyList)`), and its list gathers the results
+touches with the `IContactTestStrategy` it is built with (`Hulk.GetFamilyMembersStomped(familyList)`), and its list gathers the results
 for every member (`HulkList.GetFamilyMembersStomped(familyList, robotFreeze)`). Give the code that responds to the owner
 (`CollisionResponder`), so a response can change without a check changing and a check can be tested by reading what it reports.
 Name the report `...Result` (`LaserHitResult`), and the thing that responds `...Responder`. Where the owner must respond between
@@ -517,7 +517,7 @@ method does and gives back. A field called `_facing` that holds a `WalkSequence`
 - **A helper object is named for its class**, not for the thing it works on: `_highScoreStore`, `_gruntSpeedProgression`,
   `_frameAnimation`, `ObjectMachine`. Not `_highScores`, `_gruntSpeed`, `_frame`, `Objects`.
 - **A collection is a plural noun** for what is in it (`_pendingRobots`, `_textCells`), and an array of flags says what is
-  flagged (`_armedLines`, `_opaquePixels`). A single object is never a plural (`_boxes` for one `BoxContactTest`).
+  flagged (`_armedLines`, `_opaquePixels`). A single object is never a plural (`_boxes` for one `BoxContactTestStrategy`).
 - **A number says what it counts or measures**: a place in a list ends in `Index`, a quantity in `Count`, a countdown in
   `...Remaining` or `...Left`, and anything with a unit takes the unit (NAM-2). `_animationFrameIndex`, not
   `_animationFrame` or `_rotation`; `_stepCount`, not `_step`. A direction held as -1 or +1 says so (`_directionSignX`),
@@ -628,7 +628,7 @@ and the sound tables' `NoiseSettings`. Name it for what it is: `gameSettings`, `
 pull request, with no tooltip and no go-to-definition. For every parameter, local, field, property and record component,
 the reader must be able to say what type it is from the name alone, and must not need the xmldoc to do so.
 - **An object is named with its whole type name.** Lower camel case for a parameter, local or field: `PlayField playField`,
-  `TextureSet textureSet`, `GamePalette gamePalette`, `GameSession gameSession`, `IContactTest contactTest`,
+  `TextureSet textureSet`, `GamePalette gamePalette`, `GameSession gameSession`, `IContactTestStrategy contactTestStrategy`,
   `IPlayerInputSource playerInputSource` (an interface drops its `I`), `WaveSpawnParams waveSpawnParams`. Pascal case for a
   property or record component: `PlayField PlayField`. A shortened form (`field`, `sprites`, `palette`, `session`, `context`,
   `scene`, `input`) is an abbreviation (NAM-5), and two different types can share it, so it is not allowed.
@@ -692,6 +692,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **xmldocs are plain English in proper XML, with no markdown tables, backticks or asterisks.** | "I do not like the xmldocs here. They look gibberish." The author gave no further reason. | CMT-10, CMT-11 |
 | **`RobotKind` is `EnemyKind`** (with `EnemyKinds` and `EnemyKindRow`): "enemy" is everything a laser can hit or the player can run into, apart from the family. **The ones that must be killed to clear the wave are the "enemies who must die"** (`AreEnemiesWhoMustDieGone`, `CountAliveEnemiesWhoMustDie`). | "I think RobotKind should be EnemyKind, as Electrodes aren't robots." On the set that clears the wave, which "enemies" had meant until then: "call them Enemies Who Must Die". | Glossary |
 | **A sprite that belongs to one player is named `Player_1_{whatever}` or `Player_2_{whatever}`**, so a player's sprites are together in the folder. The stretchers were renamed from `Stretcher_Player1_…` to `Player_1_Stretcher_…`. | "Stretcher_Player1_{n} should be Player1_Stretcher_.{n} Same for player 2. Rule: all the sprites for players should be named player_1_{whatever} or player_2_{whatever} so they are congruous in the folder" | NAM-29 |
+| **Every class that is a strategy has a name that ends in `Strategy`**, and so does its interface. The wave spawners, the contact tests and the pacers were renamed. | "Every class that is a Strategy should have a class name that ends with Strategy". The author gave no further reason. | NAM-30; ledger D-091 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -740,6 +741,13 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
 `Player_1_Stretcher_On_1`, `Player_2_Stretcher_Off_2`. Never the player at the end (`Stretcher_Player1_On_1`). Then every sprite of
 one player sits together in `Content/Sprites`, and in `Content.mgcb` and `TexturePaths`, which list them in order. A sprite that is not
 one player's own, such as `PlayerBig`, is not covered.
+
+**NAM-30. A class that is a strategy ends in `Strategy`.** A strategy is one of several ways to do a job that can be swapped for
+each other: they share an interface, and the code that uses one is given it and does not know which it has. The class and its
+interface both end in `Strategy`, after the job they do: `GruntWaveSpawnStrategy` (`IWaveSpawnStrategy`), `ReserveDoorwaySpawnStrategy`
+(`IDoorwaySpawnStrategy`), `PixelContactTestStrategy` (`IContactTestStrategy`). Its variables follow (NAM-26), and so does its file.
+- **An interface does not make a class a strategy.** These keep the name of what they are: a state (`...State`), a source of input or of
+  textures, a place to send sounds or events, a stand-in that does nothing, and a class with only one way to do its job (`MidWaveSpawner`).
 
 ## 4. Numbers and units (§112, §113)
 
@@ -981,14 +989,14 @@ shows up first as a doc comment that has to say "except when...".
 neither argument, or whose `Position`/`Bounds` mean nothing, is in the wrong interface. Parameters documented
 as "Unused (kept for the uniform shape)" are not allowed. Delete them.
 - **Clients see only what they use.** An interface that bundles unrelated questions, so that each client uses only some of
-  them, is split into one small interface per role (`IContactTest`, `IRobotFreeze`). A class may
+  them, is split into one small interface per role (`IContactTestStrategy`, `IRobotFreeze`). A class may
   implement several of them. Give each client only the roles it calls, or the list it reads, usually through its constructor.
 - **Depend on the narrowest thing that works.** A class takes the smallest thing that does its job: the one role it calls,
   not the whole object that plays it; the one value it reads, not the object that holds it. A class that is handed a big
   object and calls one or two of its members is a sign that a role interface is missing.
 
 **SOLID-D. Depend on abstractions, not concrete classes (dependency inversion).** A class that works with a collaborator
-it does not own depends on an interface for it (`IContactTest`, `IPlayerInputSource`, `IGameEvents`, `IAudioSink`), not on
+it does not own depends on an interface for it (`IContactTestStrategy`, `IPlayerInputSource`, `IGameEvents`, `IAudioSink`), not on
 the class that does the work. The interface belongs to the side that uses it and says what that side needs; the concrete
 class implements it. Then either side can change, or be replaced in a test, without the other being touched.
 - **Not abstracted:** plain data and models (`IntVector2`, `Rectangle`, `WaveParams`, the result records), the lists and
@@ -1250,7 +1258,7 @@ grep -rnwE --include=*.cs 'settings' src | grep -v '///'
 
 # A shortened name for an object (NAM-26): each should print nothing. The list is the usual offenders; the rule is the
 # test, so also read the parameter list of every method you add.
-grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|PlayfieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTest test)\b' src tests tools
+grep -rnE --include=*.cs '\b(PlayField (field|_field)|TextureSet (sprites|_sprites)|GamePalette (palette|_palette)|GameSession (session|_session)|PlayfieldEntities entities|WaveSpawnParams params|IPlayerInputSource input|IContactTestStrategy test)\b' src tests tools
 # ...and a parameter called field, which is a keyword inside a property accessor since C# 14
 grep -rnE --include=*.cs '\b[A-Z]\w*(<[^>]+>)? field\b[,)]' src tests tools | grep -v '///'
 
