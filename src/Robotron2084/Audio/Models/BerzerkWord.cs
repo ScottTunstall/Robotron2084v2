@@ -110,7 +110,7 @@ public enum BerzerkWord
     /// <summary>"HUMANS". Not on the chip: a port addition, made from the chip's own "HUMAN" and "S".</summary>
     Humans = 0x21,
 
-    /// <summary>"FAMILY". Not on the chip: a port addition, made in the same way as the chip's words.</summary>
+    /// <summary>"FAMILY". Not on the chip: a port addition, made in the same way as the chip's words. The game never says it.</summary>
     Family = 0x22,
 
     /// <summary>
