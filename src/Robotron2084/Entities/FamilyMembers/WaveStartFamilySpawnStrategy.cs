@@ -12,26 +12,26 @@ namespace Robotron2084.Entities.FamilyMembers;
 ///     electrode would be stuck for the whole wave; each is therefore placed with its own box clear of them (notes §77,
 ///     §88). Do not revert this without asking: notes §88.2 records it as a deliberate departure.
 /// </remarks>
-public sealed class FamilyWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartFamilySpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var waveParams = waveSpawnParams.PlayField.WaveParams;
-        SpawnKind(waveSpawnParams, FamilyMemberKind.Mikey, waveParams.MikeyCount);
-        SpawnKind(waveSpawnParams, FamilyMemberKind.Mommy, waveParams.MommyCount);
-        SpawnKind(waveSpawnParams, FamilyMemberKind.Daddy, waveParams.DaddyCount);
+        var waveParams = waveStartSpawnParams.PlayField.WaveParams;
+        SpawnKind(waveStartSpawnParams, FamilyMemberKind.Mikey, waveParams.MikeyCount);
+        SpawnKind(waveStartSpawnParams, FamilyMemberKind.Mommy, waveParams.MommyCount);
+        SpawnKind(waveStartSpawnParams, FamilyMemberKind.Daddy, waveParams.DaddyCount);
     }
 
     /// <summary>Puts a number of one family member on the field.</summary>
-    /// <param name="waveSpawnParams">The field being filled and what is needed to choose spots on it.</param>
+    /// <param name="waveStartSpawnParams">The field being filled and what is needed to choose spots on it.</param>
     /// <param name="kind">Which member.</param>
     /// <param name="count">How many of them.</param>
-    private static void SpawnKind(WaveSpawnParams waveSpawnParams, FamilyMemberKind kind, int count)
+    private static void SpawnKind(WaveStartSpawnParams waveStartSpawnParams, FamilyMemberKind kind, int count)
     {
-        var playField = waveSpawnParams.PlayField;
-        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
-        var placement = waveSpawnParams.SpawnPlacement;
+        var playField = waveStartSpawnParams.PlayField;
+        var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
+        var placement = waveStartSpawnParams.SpawnPlacement;
         for (var i = 0; i < count; i++)
         {
             var position = placement.FindSpawnPoint(playField.PlayfieldEntities.Electrodes.IsClearOf, FamilyMember.GetSpawnSquarePortPixels(kind));

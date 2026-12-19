@@ -9,18 +9,18 @@ namespace Robotron2084.Entities.Enemy.Grunts;
 ///     stand on each other.
 /// </summary>
 /// <remarks>Each grunt gets the wave's stagger limit, which shrinks as grunts die (notes §29).</remarks>
-public sealed class GruntWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartGruntSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
-        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
-        var placement = waveSpawnParams.SpawnPlacement;
+        var playField = waveStartSpawnParams.PlayField;
+        var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
+        var placement = waveStartSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.GruntCount; i++)
         {
             var position = placement.FindSpawnPointAwayFrom(
-                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
+                waveStartSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
             var grunt = new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay);
             playfieldEntities.Grunts.Add(grunt);
         }

@@ -16,18 +16,18 @@ namespace Robotron2084.Entities.Enemy.Tanks;
 ///     The wave table never brings tanks: a quark drops them. They are here because a death keeps the robots that were
 ///     left (notes §134).
 /// </remarks>
-public sealed class TankWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartTankSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
+        var playField = waveStartSpawnParams.PlayField;
         for (var i = 0; i < playField.WaveParams.TankCount; i++)
         {
             var position =
-                waveSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer);
+                waveStartSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(waveStartSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer);
             var tank = new Tank(playField.EntityParams, position, playField.WaveParams.TankFireDelay, true);
-            waveSpawnParams.PlayfieldEntities.Tanks.Add(tank);
+            waveStartSpawnParams.PlayfieldEntities.Tanks.Add(tank);
         }
     }
 }

@@ -6,6 +6,7 @@ using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Collisions.Models;
+using Robotron2084.Entities.Enemy.Electrodes;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Players;
@@ -277,7 +278,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// </param>
     /// <param name="getTargetPosition">
     ///     Gives the place the hulk is heading for now.
-    ///     <see cref="HulkWaveSpawnStrategy" /> decides what that is: the player, a family member, or a spot off the
+    ///     <see cref="WaveStartHulkSpawnStrategy" /> decides what that is: the player, a family member, or a spot off the
     ///     corner of the playfield.
     /// </param>
     /// <remarks>

@@ -19,17 +19,17 @@ namespace Robotron2084.Entities.Enemy.Brains;
 ///     on
 ///     purpose (notes §18.8).
 /// </remarks>
-public sealed class BrainWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartBrainSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
-        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
-        var placement = waveSpawnParams.SpawnPlacement;
+        var playField = waveStartSpawnParams.PlayField;
+        var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
+        var placement = waveStartSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.BrainCount; i++)
         {
-            var position = placement.FindSpawnPointAwayFrom(waveSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
+            var position = placement.FindSpawnPointAwayFrom(waveStartSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
             var brain = new Brain(
                 playField.EntityParams,
                 position,

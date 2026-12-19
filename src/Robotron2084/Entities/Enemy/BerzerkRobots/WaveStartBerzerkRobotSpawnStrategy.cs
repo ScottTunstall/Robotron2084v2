@@ -11,18 +11,18 @@ namespace Robotron2084.Entities.Enemy.BerzerkRobots;
 /// <remarks>
 ///     A new robot of the author's own with no wave table row yet (notes §138).
 /// </remarks>
-public sealed class BerzerkRobotWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartBerzerkRobotSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
+        var playField = waveStartSpawnParams.PlayField;
         for (var i = 0; i < playField.WaveParams.BerzerkRobotCount; i++)
         {
-            var position = waveSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(
-                waveSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
+            var position = waveStartSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(
+                waveStartSpawnParams.PlayerStart, SpawnTuning.GruntMinDistanceFromPlayer, playField.PlayfieldEntities.Electrodes.IsClearOf);
             var berzerkRobot = new BerzerkRobot(playField.EntityParams, position);
-            waveSpawnParams.PlayfieldEntities.BerzerkRobots.Add(berzerkRobot);
+            waveStartSpawnParams.PlayfieldEntities.BerzerkRobots.Add(berzerkRobot);
         }
     }
 }

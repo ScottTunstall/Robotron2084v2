@@ -30,7 +30,7 @@ namespace Robotron2084.Entities.Enemy.Hulks;
 ///     This is
 ///     why many hulks wander off instead of hunting (notes §144).
 /// </remarks>
-public sealed class HulkWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartHulkSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <summary>
     ///     A hulk whose random number is this or less searches the family list. That is about three hulks in four. The
@@ -47,18 +47,18 @@ public sealed class HulkWaveSpawnStrategy : IWaveSpawnStrategy
     private const int TargetMaxExclusive = 256;
 
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
+        var playField = waveStartSpawnParams.PlayField;
         var phantomTargetPosition = Hulk.GetPhantomTargetPosition(playField.GetPlayfieldBounds());
         var nextSlotToSearch = FamilyList.FirstSlot;
         for (var i = 0; i < playField.WaveParams.HulkCount; i++)
         {
-            var position = waveSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(waveSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
+            var position = waveStartSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(waveStartSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
             int? slot = FamilyList.LastSlot;
-            var isSearchingFamilyList = waveSpawnParams.Random.Next(TargetMaxExclusive) <= SearchFamilyListThreshold;
+            var isSearchingFamilyList = waveStartSpawnParams.Random.Next(TargetMaxExclusive) <= SearchFamilyListThreshold;
             if (isSearchingFamilyList)
-                (slot, nextSlotToSearch) = FindNextLeftOverSlot(waveSpawnParams.FamilySlotsLeftOver, nextSlotToSearch);
+                (slot, nextSlotToSearch) = FindNextLeftOverSlot(waveStartSpawnParams.FamilySlotsLeftOver, nextSlotToSearch);
 
             // With its family member gone, the hulk goes for the nearer player, which needs the hulk's own position.
             Hulk? hulk = null;
@@ -68,7 +68,7 @@ public sealed class HulkWaveSpawnStrategy : IWaveSpawnStrategy
                                           playField.PlayfieldPlayers.GetNearestPlayerPosition(hulk!.Position);
 
             hulk = new Hulk(playField.EntityParams, position, playField.WaveParams.HulkBeatIntervalArcadeFrames, getTargetPosition);
-            waveSpawnParams.PlayfieldEntities.Hulks.Add(hulk);
+            waveStartSpawnParams.PlayfieldEntities.Hulks.Add(hulk);
         }
     }
 

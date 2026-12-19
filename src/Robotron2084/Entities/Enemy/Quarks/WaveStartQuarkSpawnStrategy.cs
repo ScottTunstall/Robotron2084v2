@@ -8,16 +8,16 @@ namespace Robotron2084.Entities.Enemy.Quarks;
 ///     Each quark picks at random how many tanks it will drop from the wave's <c>ENFNUM</c>, and drops them at the wave's
 ///     <c>TDPTIM</c> pace. Where it starts is the quark's own rule (<see cref="Quark.GetStartPosition" />).
 /// </remarks>
-public sealed class QuarkWaveSpawnStrategy : IWaveSpawnStrategy
+public sealed class WaveStartQuarkSpawnStrategy : IWaveStartSpawnStrategy
 {
     /// <inheritdoc />
-    public void Spawn(WaveSpawnParams waveSpawnParams)
+    public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
-        var playField = waveSpawnParams.PlayField;
-        var playfieldEntities = waveSpawnParams.PlayfieldEntities;
+        var playField = waveStartSpawnParams.PlayField;
+        var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
         for (var i = 0; i < playField.WaveParams.QuarkCount; i++)
         {
-            var position = Quark.GetStartPosition(playField.GetPlayfieldBounds(), waveSpawnParams.Random);
+            var position = Quark.GetStartPosition(playField.GetPlayfieldBounds(), waveStartSpawnParams.Random);
             var quark = new Quark(playField.EntityParams, position,
                 new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay, playField.WaveParams.QuarkMaxSpeed));
             playfieldEntities.Quarks.Add(quark);
