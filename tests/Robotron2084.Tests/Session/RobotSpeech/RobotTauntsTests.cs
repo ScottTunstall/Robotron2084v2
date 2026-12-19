@@ -70,7 +70,7 @@ public sealed class RobotTauntsTests
     [Fact]
     public void AClassicWave_NeverTaunts()
     {
-        var classicWaveParams = new WaveParamsGenerator().Generate(1, GameStyle.Classic, GameMode.OnePlayer);
+        var classicWaveParams = new WaveTableReader().ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
         var playField = CreateLiveField(classicWaveParams);
         var robotTaunts = CreateRobotTaunts();
 

@@ -8,7 +8,7 @@ using Xunit;
 namespace Robotron2084.Tests.Waves;
 
 /// <summary>The wave a player is given depends on how they are doing, as well as on the game's settings.</summary>
-public sealed class WaveParamsSelectorTests
+public sealed class WaveParamsFactoryTests
 {
     private readonly PlayerSlot _playerSlot = new(1, new FakeInputSource(), new LivesCounter(3), 4, new ScoreBoard(0));
 
@@ -51,6 +51,6 @@ public sealed class WaveParamsSelectorTests
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
-        return new WaveParamsSelector(gameSettings, gameMode).GetWaveParams(_playerSlot);
+        return new WaveParamsFactory(gameSettings, gameMode).GetWaveParams(_playerSlot);
     }
 }
