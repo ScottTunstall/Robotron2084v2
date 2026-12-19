@@ -2,12 +2,13 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Collisions;
+using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Events;
 using Robotron2084.Level;
 using Robotron2084.Level.Collisions;
-using Robotron2084.Level.Collisions.Models;
 using Robotron2084.Level.Models;
 using Xunit;
 
