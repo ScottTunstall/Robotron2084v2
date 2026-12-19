@@ -92,11 +92,11 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     /// <summary>Whether a brain that touches a player takes them, to turn them into a prog (notes §158).</summary>
     private readonly PlayerProgRule _playerProgRule;
 
-    /// <summary>How many family members were on the field when it was set up.</summary>
-    private readonly int _familyMembersAtStart;
+    /// <summary>True when the field started with at least one family member on it.</summary>
+    private readonly bool _hadFamilyAtStart;
 
-    /// <summary>How many family members have been rescued on this field, by either player.</summary>
-    private int _familyMembersRescued;
+    /// <summary>True once either player has rescued a family member on this field.</summary>
+    private bool _isAnyFamilyMemberRescued;
 
     /// <summary>Puts robots and shots on the field after the wave has started.</summary>
     private readonly MidWaveSpawner _midWaveSpawner;
@@ -176,7 +176,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
 
         // The family is put on last, after every robot (ROM HUMSTV).
         new FamilyWaveSpawner().Spawn(waveSpawnParams);
-        _familyMembersAtStart = PlayfieldEntities.FamilyList.CountAlive();
+        _hadFamilyAtStart = PlayfieldEntities.FamilyList.AnyAlive();
 
         // The robots on the arcade's robot list are brought on in the order its appear loop meets them (ROM: RRG23.ASM APPEAR).
         IEntity[] robotsInAppearOrder = [.. GetRobotsInAppearOrder()];
@@ -599,14 +599,16 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
         };
     }
 
-    /// <summary>
-    ///     Counts the family members lost on this field so far: killed by a hulk, turned into a prog, or gone any other way
-    ///     but rescued.
-    /// </summary>
-    /// <returns>The family members the field started with, less those rescued and those still on the field.</returns>
-    public int GetFamilyMembersLost()
+    /// <summary>Says whether the field started with a family on it.</summary>
+    public bool HadFamilyAtStart()
     {
-        return _familyMembersAtStart - _familyMembersRescued - PlayfieldEntities.FamilyList.CountAlive();
+        return _hadFamilyAtStart;
+    }
+
+    /// <summary>Says whether either player has rescued a family member on this field.</summary>
+    public bool IsAnyFamilyMemberRescued()
+    {
+        return _isAnyFamilyMemberRescued;
     }
 
     /// <summary>The inside of the wall, in port pixels.</summary>
@@ -769,7 +771,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IWallDoorEve
     /// <remarks>Original source: <c>SAVCNT</c>; here each player has their own.</remarks>
     internal int CountRescuedFamilyMembers(Player player)
     {
-        _familyMembersRescued++;
+        _isAnyFamilyMemberRescued = true;
         return ++GetPlayerState(player).RescuesThisLife;
     }
 

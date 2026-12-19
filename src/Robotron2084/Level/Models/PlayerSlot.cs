@@ -39,6 +39,12 @@ namespace Robotron2084.Level.Models;
 /// </param>
 public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource, LivesCounter LivesCounter, int Wave, ScoreBoard ScoreBoard)
 {
+    /// <summary>True once a field the player has been on this wave, on any life, started with a family on it.</summary>
+    private bool _hadFamilyThisWave;
+
+    /// <summary>True once a family member has been rescued on a field the player has been on this wave, on any life.</summary>
+    private bool _isAnyRescuedThisWave;
+
     /// <summary>The wave the player is on. Only they move it on.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -61,29 +67,20 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     public int Lives => LivesCounter.Lives;
 
     /// <summary>
-    ///     True when the player is a chicken: they did not rescue every family member in the last wave they cleared. It is
-    ///     false before their first wave, and is set again each time they clear a wave (<see cref="RecordWaveCleared" />).
+    ///     True when the player is a chicken: in the last wave they cleared, they left a family member alive on the field,
+    ///     not rescued, or they rescued none of the family at all. It is false before their first wave, and is set again each
+    ///     time they clear a wave (<see cref="RecordWaveCleared" />).
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Port only: the arcade does not keep it.</item>
     ///         <item>
-    ///             A family member left on the field when the wave ends, as well as one lost to a hulk or a brain, means the
-    ///             family was not all rescued.
-    ///         </item>
-    ///         <item>
-    ///             For now a chicken is a player who did not rescue the whole family. A wave
-    ///             always ends with every robot that can die dead, so "killed all the robots" is not part of it.
+    ///             A player who rescued at least one family member, and left none alive, is not a chicken, even if a hulk or
+    ///             a brain got the others. A wave with no family in it leaves the player not a chicken.
     ///         </item>
     ///     </list>
     /// </remarks>
     public bool IsChicken { get; private set; }
-
-    /// <summary>
-    ///     How many family members the player has lost in the wave they are on, over the lives they have lost in it so far.
-    ///     It goes back to 0 when they clear the wave.
-    /// </summary>
-    public int FamilyMembersLostThisWave { get; set; }
 
     /// <summary>
     ///     What was left on the player's field when they last died, to start their next life with. It is null when their
@@ -101,14 +98,28 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     public WaveParams? SavedWaveParams { get; set; }
 
     /// <summary>
-    ///     Records the end of a wave the player cleared: they are a chicken unless they rescued every family member in it.
-    ///     The count of family members lost starts again from 0 for the next wave.
+    ///     Records the family on a field that is over, because the player died or cleared the wave. A wave can take a player
+    ///     several fields, one for each life, and <see cref="RecordWaveCleared" /> looks at them all together.
     /// </summary>
-    /// <param name="hasRescuedWholeFamily">True when the player rescued every family member in the wave.</param>
-    public void RecordWaveCleared(bool hasRescuedWholeFamily)
+    /// <param name="hadFamily">True when the field started with a family on it.</param>
+    /// <param name="isAnyRescued">True when a family member was rescued on it.</param>
+    public void RecordFamilyOnField(bool hadFamily, bool isAnyRescued)
     {
-        IsChicken = !hasRescuedWholeFamily;
-        FamilyMembersLostThisWave = 0;
+        _hadFamilyThisWave |= hadFamily;
+        _isAnyRescuedThisWave |= isAnyRescued;
+    }
+
+    /// <summary>
+    ///     Records the end of a wave the player cleared: they are a chicken if they left a family member alive on the field,
+    ///     or if the wave had a family and none of it was rescued. Call <see cref="RecordFamilyOnField" /> first.
+    /// </summary>
+    /// <param name="isFamilyMemberLeftAlive">True when at least one family member was still alive on the field.</param>
+    public void RecordWaveCleared(bool isFamilyMemberLeftAlive)
+    {
+        var isNoOneRescued = _hadFamilyThisWave && !_isAnyRescuedThisWave;
+        IsChicken = isFamilyMemberLeftAlive || isNoOneRescued;
+        _hadFamilyThisWave = false;
+        _isAnyRescuedThisWave = false;
     }
 
     /// <summary>True while the player can still be given a turn.</summary>
