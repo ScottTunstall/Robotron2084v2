@@ -4,6 +4,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
+using Robotron2084.Level;
 using Robotron2084.Tuning;
 using Xunit;
 
@@ -17,6 +18,10 @@ namespace Robotron2084.Tests.Entities;
 public sealed class TankShellTests
 {
     private const int AimedRandom = 0;
+
+    /// <summary>Far more shells than the wave's count allows.</summary>
+    private const int MostShellsToFire = 100;
+
     private const int NoMiss = 16;
     private const int ReboundRandom = 0x80;
     private const int ShellSpeed = 176;
@@ -144,21 +149,11 @@ public sealed class TankShellTests
         IntVector2 tank = new(bounds.X + 200, bounds.Y + 100);
 
         // CMPA #20 / LBHI: a count of 20 still fires, so the twenty-first shell is the last (R5 $4E57 to $4E5F).
-        var fired = 0;
-        while (playField.CanFireShell() && fired < 100)
-        {
-            playField.SpawnTankShell(tank);
-            fired++;
-        }
+        // Each shell fizzles out before the next is fired, and does not give its place back (SHELL never does DEC SHLCNT).
+        var fired = FireShellsOneAtATime(playField, tank);
 
         Assert.Equal(SpawnTuning.MaxShellCount + 1, fired);
-
-        // A shell that fizzles out does not give its place back (SHELL never does DEC SHLCNT).
-        for (var tick = 0; tick < 1000 && playField.PlayfieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
-            foreach (var tankShell in playField.PlayfieldEntities.TankShells.ToList())
-                tankShell.Update(new GameTime(), playField);
-
-        Assert.DoesNotContain(playField.PlayfieldEntities.TankShells, tankShell => tankShell.IsAlive());
+        Assert.Equal(0, playField.PlayfieldEntities.TankShells.CountAlive());
         Assert.False(playField.CanFireShell());
 
         // A laser kill does (SHLKIL, R5 $4FD9).
@@ -173,20 +168,30 @@ public sealed class TankShellTests
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         IntVector2 tank = new(bounds.X + 200, bounds.Y + 100);
 
+        var fired = FireShellsOneAtATime(playField, tank);
+
+        // The wave's count never stops the tanks: they were still firing when the test stopped asking.
+        Assert.Equal(MostShellsToFire, fired);
+        Assert.True(playField.CanFireShell());
+    }
+
+    /// <summary>Fires shells for as long as the playfield allows, letting each one fizzle out before the next is fired.</summary>
+    /// <returns>How many were fired, which is never more than <see cref="MostShellsToFire" />.</returns>
+    private static int FireShellsOneAtATime(PlayField playField, IntVector2 tank)
+    {
         var fired = 0;
-        while (playField.CanFireShell() && fired < 100)
+        while (playField.CanFireShell() && fired < MostShellsToFire)
         {
             playField.SpawnTankShell(tank);
             fired++;
-        }
 
-        // The limit on how many are out at once is still the ROM's.
-        Assert.Equal(SpawnTuning.MaxShellCount + 1, fired);
-
-        for (var tick = 0; tick < 1000 && playField.PlayfieldEntities.TankShells.Any(tankShell => tankShell.IsAlive()); tick++)
-            foreach (var tankShell in playField.PlayfieldEntities.TankShells.ToList())
+            var tankShell = playField.PlayfieldEntities.TankShells[^1];
+            for (var tick = 0; tick < 1000 && tankShell.IsAlive(); tick++)
                 tankShell.Update(new GameTime(), playField);
 
-        Assert.True(playField.CanFireShell());
+            Assert.False(tankShell.IsAlive());
+        }
+
+        return fired;
     }
 }
