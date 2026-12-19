@@ -1,9 +1,10 @@
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Waves;
 
 public sealed class WaveParamsGeneratorTests
 {

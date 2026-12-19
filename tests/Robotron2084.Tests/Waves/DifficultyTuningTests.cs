@@ -1,10 +1,11 @@
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
 using Robotron2084.Persistence;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Waves;
 
 /// <summary>
 ///     The arcade's DIFFICULTY OF PLAY adjustment (notes §131) — the ROM routine at $2B7C and the

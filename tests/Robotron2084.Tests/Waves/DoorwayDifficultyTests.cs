@@ -2,9 +2,11 @@ using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Tuning;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Waves;
 
 /// <summary>
 ///     The difficulty setting multiplies the robots a wave holds back for its doors, and moves how many come through a door

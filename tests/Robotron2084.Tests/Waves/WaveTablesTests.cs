@@ -1,8 +1,8 @@
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
+using Robotron2084.Waves;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Waves;
 
 /// <summary>Each game style and game mode has its own wave table, which can be changed without the others (notes §157).</summary>
 public sealed class WaveTablesTests
