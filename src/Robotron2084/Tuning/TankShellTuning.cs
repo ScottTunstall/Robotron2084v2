@@ -54,6 +54,13 @@ public static class TankShellTuning
     /// </remarks>
     public const int LifeExtraBeatsMaxExclusive = 32;
 
+    /// <summary>The most shells that may be on the screen at once, in CLASSIC and in EXTENDED. It is the same as for sparks.</summary>
+    /// <remarks>
+    ///     Not from the arcade: do not revert without asking (notes §163). The arcade has no limit on how many are on the
+    ///     screen, only the wave's count of shells (<see cref="SpawnTuning.MaxShellCount" />), so it can show 21 at once.
+    /// </remarks>
+    public const int MaxActiveShells = SparkTuning.MaxActiveSparks;
+
     /// <summary>The player is too near the left wall for a sideways miss when they are fewer than this many columns from it.</summary>
     /// <remarks>
     ///     Original source: <c>RRTK4.ASM</c> <c>TNKFIR</c>, <c>CMPA #$11</c> with the wall at column 7, so 10 columns.
