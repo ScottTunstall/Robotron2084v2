@@ -3,7 +3,7 @@ using Robotron2084.Tuning;
 namespace Robotron2084.States.Interlude;
 
 /// <summary>Paces the interlude without music: fixed speeds, each phase lasting until its figures have gone.</summary>
-internal sealed class FixedSpeedPacer : IInterludePacer
+internal sealed class FixedSpeedPacingStrategy : IInterludePacingStrategy
 {
     private const int FlightSpeed = PlayerTuning.PlayerSpeedX * 2;
     private const int ChaseSpeed = PlayerTuning.PlayerSpeedX;

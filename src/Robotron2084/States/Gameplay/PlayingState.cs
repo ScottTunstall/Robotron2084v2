@@ -326,7 +326,7 @@ public sealed class PlayingState : IGameState
 
         WallColourCycle wallColourCycle = new();
         var playField = new PlayField(
-            new EntityParams(_textureSet, _gameEventHub, _random, new PixelContactTest(new SpriteCollision())),
+            new EntityParams(_textureSet, _gameEventHub, _random, new PixelContactTestStrategy(new SpriteCollision())),
             new WaveStartParams(
                 waveParams,
                 new ArcadeBugParams(_gameSettings.TankShellBugEnabled, _gameSettings.BrainsChaseMikeyBugEnabled),

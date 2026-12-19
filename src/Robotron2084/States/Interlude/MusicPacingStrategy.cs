@@ -6,7 +6,7 @@ namespace Robotron2084.States.Interlude;
 ///     Paces the interlude to its music: the track's length is shared between the two phases in proportion to how far
 ///     each travels, so that the last figure leaves as the music ends.
 /// </summary>
-internal sealed class MusicPacer : IInterludePacer
+internal sealed class MusicPacingStrategy : IInterludePacingStrategy
 {
     private readonly int _chaseDistance;
     private readonly int _chaseTicks;
@@ -21,7 +21,7 @@ internal sealed class MusicPacer : IInterludePacer
     /// <param name="musicDuration">How long the track lasts.</param>
     /// <param name="flightDistance">How far the family's flight travels, in port pixels.</param>
     /// <param name="chaseDistance">How far the brain chase travels, in port pixels.</param>
-    public MusicPacer(TimeSpan musicDuration, int flightDistance, int chaseDistance)
+    public MusicPacingStrategy(TimeSpan musicDuration, int flightDistance, int chaseDistance)
     {
         var musicTicks = Math.Max(2,
             (int)Math.Round(musicDuration.TotalSeconds * ArcadeClock.PortTicksPerSecond,

@@ -1,7 +1,7 @@
 namespace Robotron2084.States.Interlude;
 
 /// <summary>Sets how fast the interlude moves and when each of its phases ends.</summary>
-internal interface IInterludePacer
+internal interface IInterludePacingStrategy
 {
     /// <summary>Counts a move made before the first tick against the first phase.</summary>
     /// <param name="pixels">How far the figures moved, in port pixels.</param>

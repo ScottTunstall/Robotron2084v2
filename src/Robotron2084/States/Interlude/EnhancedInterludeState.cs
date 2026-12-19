@@ -30,7 +30,7 @@ internal sealed class EnhancedInterludeState : IClosableGameState
         var playerCount = gameSession.GameMode == GameMode.TwoPlayerSimultaneous ? 2 : 1;
         var trackDuration = musicDuration ?? Sound.FamilyChaseMusicDuration;
         _scene = new InterludeScene(new InterludeSpriteFactory(textureSet), playerCount,
-            (flightDistance, chaseDistance) => CreatePacer(trackDuration, flightDistance, chaseDistance));
+            (flightDistance, chaseDistance) => CreatePacingStrategy(trackDuration, flightDistance, chaseDistance));
     }
 
     internal bool IsBrainChasePhase => _scene.IsBrainChasePhase;
@@ -76,10 +76,10 @@ internal sealed class EnhancedInterludeState : IClosableGameState
         Sound.PlayFamilyChaseMusic();
     }
 
-    private static IInterludePacer CreatePacer(TimeSpan? musicDuration, int flightDistance, int chaseDistance)
+    private static IInterludePacingStrategy CreatePacingStrategy(TimeSpan? musicDuration, int flightDistance, int chaseDistance)
     {
         return musicDuration is { } duration && duration > TimeSpan.Zero
-            ? new MusicPacer(duration, flightDistance, chaseDistance)
-            : new FixedSpeedPacer();
+            ? new MusicPacingStrategy(duration, flightDistance, chaseDistance)
+            : new FixedSpeedPacingStrategy();
     }
 }

@@ -21,7 +21,7 @@ internal sealed class InterludeScene
 
     private readonly InterludeSprite[] _brains;
     private readonly InterludeSprite[] _family;
-    private readonly IInterludePacer _pacer;
+    private readonly IInterludePacingStrategy _interludePacingStrategy;
     private readonly InterludeSprite[] _players;
     private readonly InterludeSpriteFactory _spriteFactory;
 
@@ -30,9 +30,9 @@ internal sealed class InterludeScene
     /// </summary>
     /// <param name="spriteFactory">Makes the figures.</param>
     /// <param name="playerCount">How many players give chase.</param>
-    /// <param name="createPacer">Makes the pacer, given how far the flight and the chase travel.</param>
+    /// <param name="createPacingStrategy">Makes the pacing strategy, given how far the flight and the chase travel.</param>
     public InterludeScene(InterludeSpriteFactory spriteFactory, int playerCount,
-        Func<int, int, IInterludePacer> createPacer)
+        Func<int, int, IInterludePacingStrategy> createPacingStrategy)
     {
         _spriteFactory = spriteFactory;
         _family = FleeingFamilyMemberKinds
@@ -46,7 +46,7 @@ internal sealed class InterludeScene
             .ToArray();
 
         InterludeFormation.ArrangeForFlight(_family, _brains, _players);
-        _pacer = createPacer(_family.Concat(_brains).Max(sprite => sprite.Bounds.Right),
+        _interludePacingStrategy = createPacingStrategy(_family.Concat(_brains).Max(sprite => sprite.Bounds.Right),
             InterludeFormation.GetChaseDistance(_brains, _players));
     }
 
@@ -73,7 +73,7 @@ internal sealed class InterludeScene
     public void Enter()
     {
         Walk(_family.Concat(_brains), -EntryStepPixels);
-        _pacer.CoverEntryStep(EntryStepPixels);
+        _interludePacingStrategy.CoverEntryStep(EntryStepPixels);
     }
 
     /// <summary>Moves the action on by a tick.</summary>
@@ -109,22 +109,22 @@ internal sealed class InterludeScene
         foreach (var player in _players)
             player.RestartWalk();
 
-        _pacer.StartChasePhase();
+        _interludePacingStrategy.StartChasePhase();
     }
 
     private bool UpdateChase()
     {
-        Walk(_brains.Concat(_players), _pacer.TakeStep());
+        Walk(_brains.Concat(_players), _interludePacingStrategy.TakeStep());
 
-        return _pacer.HasPhaseEnded(_players.All(sprite => sprite.Bounds.Left >= ScreenSize.Width));
+        return _interludePacingStrategy.HasPhaseEnded(_players.All(sprite => sprite.Bounds.Left >= ScreenSize.Width));
     }
 
     private void UpdateFlight()
     {
         var fleeing = _family.Concat(_brains).ToArray();
-        Walk(fleeing, -_pacer.TakeStep());
+        Walk(fleeing, -_interludePacingStrategy.TakeStep());
 
-        if (_pacer.HasPhaseEnded(fleeing.All(sprite => sprite.Bounds.Right <= 0)))
+        if (_interludePacingStrategy.HasPhaseEnded(fleeing.All(sprite => sprite.Bounds.Right <= 0)))
             StartChase();
     }
 }
