@@ -2,7 +2,8 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Level;

@@ -11,6 +11,7 @@ using Robotron2084.Persistence;
 using Robotron2084.Score;
 using Robotron2084.States.Gameplay;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Level;

@@ -3,7 +3,10 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
+
 using static Robotron2084.Audio.Models.BerzerkWord;
 
 namespace Robotron2084.Tests.Level;
