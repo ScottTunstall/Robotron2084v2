@@ -14,15 +14,15 @@ does the same to a new word:
   * Each beat is played three times, as the chip plays its own.
 
 The tone and loudness settings live in tools/encode-berzerk-word.json. They were fitted so the new words match the
-chip's real words, and they are the settings that made family.ogg: with them, this tool makes family.ogg again exactly.
---calibrate fits them again and replaces them, so words made afterwards will not sound quite the same as family.ogg.
+chip's real words. --calibrate fits them again and replaces them, so words made afterwards will not sound quite the same
+as words made before.
 
 Needs Windows (for the voice) and: pip install numpy scipy soundfile
 
 Run from the repository root:
-  python tools/encode-berzerk-word.py family            writes src/Robotron2084/Content/Speech/Berzerk/family.ogg
-  python tools/encode-berzerk-word.py family --out x.ogg
-  python tools/encode-berzerk-word.py family --wav me-saying-family.wav
+  python tools/encode-berzerk-word.py danger            writes src/Robotron2084/Content/Speech/Berzerk/danger.ogg
+  python tools/encode-berzerk-word.py danger --out x.ogg
+  python tools/encode-berzerk-word.py danger --wav me-saying-danger.wav
   python tools/encode-berzerk-word.py --calibrate       fits the settings again from the real words
 Then run tools/generate-mgcb.py and add the word to BerzerkWord.
 """
@@ -44,7 +44,7 @@ BERZERK = ROOT / "src/Robotron2084/Content/Speech/Berzerk"
 SETTINGS = pathlib.Path(__file__).with_suffix(".json")
 
 # Words in the Berzerk folder that the chip never said. They are left out when fitting the settings.
-NOT_FROM_THE_CHIP = {"humanoids", "human", "humans", "family", "intruders", "chickens"}
+NOT_FROM_THE_CHIP = {"humanoids", "human", "humans", "intruders", "chickens"}
 
 # Real chip words that the calibration has Windows say too, so the two can be compared.
 CALIBRATION_WORDS = ["humanoid", "kill", "fight", "help", "robot", "intruder", "alert", "chicken", "destroy", "escape",
@@ -288,7 +288,7 @@ def calibrate(work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("word", nargs="?", help="the word to make, such as family")
+    parser.add_argument("word", nargs="?", help="the word to make, such as danger")
     parser.add_argument("--wav", help="your own recording of the word, instead of the Windows voice")
     parser.add_argument("--out", help="where to write it (default: the Berzerk speech folder)")
     parser.add_argument("--force", action="store_true", help="replace a word that is already there")
