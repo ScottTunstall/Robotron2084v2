@@ -11392,7 +11392,7 @@ With many enforcers the limit of 10 sparks on the screen (§156) was already hol
 - **Any three waves in a row will do**, such as 1 to 3, 4 to 6 or 20 to 22. After the bonus wave the count goes back to 0, whether or not its family was rescued, so it takes three more waves to earn another. Author: *"It doesn't matter what level it is, 1..3, 4..6, 20..22, if you rescue humans 3 levels in a row the BONUS LEVEL appears. Note, after the bonus level, the "in a row" counter resets to 0"*
 - **What is in it:** one grunt and the family, with no other robots, no electrodes, no doors and no robot speech. Its numbers are in a table of their own (`BonusWaveTable`, FID-6), with a row for each difficulty setting: 20 family members at 0, 30 at the recommended 5 and 40 at 10. The family list has 40 places, so that is the most there can be. The grunt is faster at a harder setting too.
 - **Which game styles:** each wave table says how many waves must be rescued (`WaveTable.WholeFamilyRescuesForBonusWave`). The two EXTENDED tables say 3. The CLASSIC ones say nothing, so CLASSIC has no bonus waves.
-- **What chooses it:** `WaveParamsSelector` reads the player's `PlayerStatistics`, so other things can be made to depend on how a player is doing.
+- **What chooses it:** `WaveParamsFactory` reads the player's `PlayerStatistics`, so other things can be made to depend on how a player is doing.
 
 The author did not say the following, so they can be changed:
 

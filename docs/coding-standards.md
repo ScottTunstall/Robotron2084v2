@@ -85,7 +85,7 @@ directions, keep the behaviour and find another way to make the code clean. A re
 **FID-6. Wave parameters are table driven.** (Author, 2026-12-12: *"No editing of the wave params should be done
 programatically - it MUST ALL BE TABLE DRIVEN."*) Every count and setting a wave starts with is a value in the wave
 table for its game style and game mode (`WaveTables.Get`): the robots on the field, the robots held back for the doors
-(the `...Reserve` columns), `Openings`, the speech switches, the speeds and the delays. `WaveParamsGenerator.Generate`
+(the `...Reserve` columns), `Openings`, the speech switches, the speeds and the delays. `WaveTableReader.ReadWave`
 returns the table's row as it stands. Code must not work out or change a wave's values:
 
 - no doubling or scaling a count for a game mode or a number of players;
@@ -94,7 +94,7 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
 To change a wave, change its table. The bonus waves have one too (`BonusWaveTable`, notes §165), with a row for each
-difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsSelector`
+difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsFactory`
 picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
