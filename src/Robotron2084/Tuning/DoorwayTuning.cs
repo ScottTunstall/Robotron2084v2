@@ -14,7 +14,7 @@ public static class DoorwayTuning
 
     /// <summary>
     ///     The robots that come through one door each time it opens, a row after another, at the recommended difficulty.
-    ///     The difficulty setting moves it (<see cref="Robotron2084.Level.DoorwayDifficulty" />).
+    ///     The difficulty setting moves it (<see cref="Robotron2084.Waves.DoorwayDifficulty" />).
     /// </summary>
     public const int RobotsPerDoor = 12;
 
