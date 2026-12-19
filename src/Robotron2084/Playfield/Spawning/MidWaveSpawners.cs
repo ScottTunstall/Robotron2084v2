@@ -1,0 +1,53 @@
+using Robotron2084.Entities.Enemy.Enforcers;
+using Robotron2084.Entities.Enemy.Grunts;
+using Robotron2084.Entities.Enemy.Progs;
+using Robotron2084.Entities.Enemy.Tanks;
+using Robotron2084.Entities.Missiles.CruiseMissiles;
+using Robotron2084.Entities.Missiles.Sparks;
+using Robotron2084.Entities.Missiles.TankShells;
+
+namespace Robotron2084.Playfield.Spawning;
+
+/// <summary>The spawners of the things that robots make during a wave: one for each kind.</summary>
+/// <remarks>
+///     The wave-start spawn strategies (<see cref="IWaveSpawnStrategy" />) fill the playfield once. These are asked by the
+///     robots themselves, for one thing at a time. Where the ROM plays a sound when the thing is made, its spawner plays it
+///     too.
+/// </remarks>
+internal sealed class MidWaveSpawners
+{
+    /// <summary>Makes the spawners for one playfield.</summary>
+    /// <param name="playField">The playfield the things are made on, which also plays their sounds.</param>
+    /// <param name="playfieldEntities">What is on the playfield, which the things are added to.</param>
+    public MidWaveSpawners(PlayField playField, PlayfieldEntities playfieldEntities)
+    {
+        FallingGruntSpawner = new FallingGruntSpawner(playField, playfieldEntities.Grunts);
+        EnforcerSpawner = new EnforcerSpawner(playField, playfieldEntities.Enforcers);
+        SparkSpawner = new SparkSpawner(playField, playfieldEntities.Sparks);
+        TankSpawner = new TankSpawner(playField, playfieldEntities.Tanks);
+        TankShellSpawner = new TankShellSpawner(playField, playfieldEntities.TankShells);
+        CruiseMissileSpawner = new CruiseMissileSpawner(playField, playfieldEntities.CruiseMissiles);
+        ProgSpawner = new ProgSpawner(playField.EntityParams, playfieldEntities.Progs);
+    }
+
+    /// <summary>Makes the grunts that Gorf drops.</summary>
+    public FallingGruntSpawner FallingGruntSpawner { get; }
+
+    /// <summary>Makes the enforcers that spheroids drop.</summary>
+    public EnforcerSpawner EnforcerSpawner { get; }
+
+    /// <summary>Makes the sparks that enforcers fire.</summary>
+    public SparkSpawner SparkSpawner { get; }
+
+    /// <summary>Makes the tanks that quarks drop.</summary>
+    public TankSpawner TankSpawner { get; }
+
+    /// <summary>Makes the shells that tanks fire.</summary>
+    public TankShellSpawner TankShellSpawner { get; }
+
+    /// <summary>Makes the cruise missiles that brains fire.</summary>
+    public CruiseMissileSpawner CruiseMissileSpawner { get; }
+
+    /// <summary>Makes the progs that brains make.</summary>
+    public ProgSpawner ProgSpawner { get; }
+}

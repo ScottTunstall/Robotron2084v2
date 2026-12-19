@@ -41,7 +41,7 @@ namespace Robotron2084.Playfield;
 /// <remarks>
 ///     The playfield coordinates; the rules live elsewhere. The players are in <see cref="PlayfieldPlayers" />, and
 ///     everything else on the playfield is in <see cref="PlayfieldEntities" />. How each kind is put there at the start of a
-///     wave is its <see cref="IWaveSpawnStrategy" />, and during the wave it is the <see cref="MidWaveSpawner" />. What touches
+///     wave is its <see cref="IWaveSpawnStrategy" />, and during the wave it is one of the <see cref="MidWaveSpawners" />. What touches
 ///     what is worked out by the entities themselves, which only report it; <see cref="PlayfieldCollisions" /> calls their
 ///     checks in the arcade's order, and <see cref="CollisionResponder" /> responds to each report. Whether two things are
 ///     touching is the <see cref="IContactTestStrategy" /> the playfield is given, which every entity is built with.
@@ -97,8 +97,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
         PlayfieldPlayers = new PlayfieldPlayers(this, playerStart, players);
         PlayfieldEffects = new PlayfieldEffects(this);
         TankShellLimit = new TankShellLimit(PlayfieldEntities.TankShells, waveStart.ArcadeBugs.TankShellBugEnabled);
-        MidWaveSpawner = new MidWaveSpawner(this, PlayfieldEntities, random);
-        GorfReturns = new GorfReturns(MidWaveSpawner);
+        MidWaveSpawners = new MidWaveSpawners(this, PlayfieldEntities);
+        GorfReturns = new GorfReturns(this, PlayfieldEntities.Gorfs);
         _playfieldCollisions = new PlayfieldCollisions(this);
         _wallDoorways = new WallDoorways(this, random);
         GruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
@@ -159,8 +159,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
     /// <summary>The flashes the players' lasers leave where they hit the wall.</summary>
     internal LaserWallFlares LaserWallFlares { get; } = new();
 
-    /// <summary>Puts robots and shots on the playfield after the wave has started, and says whether there is room for them.</summary>
-    internal MidWaveSpawner MidWaveSpawner { get; }
+    /// <summary>Put robots and shots on the playfield after the wave has started, and say whether there is room for them.</summary>
+    internal MidWaveSpawners MidWaveSpawners { get; }
 
     /// <summary>The explosions, bursts, skulls and bonuses that deaths and rescues leave.</summary>
     internal PlayfieldEffects PlayfieldEffects { get; }
