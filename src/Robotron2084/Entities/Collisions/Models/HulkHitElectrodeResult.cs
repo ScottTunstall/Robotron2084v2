@@ -1,3 +1,6 @@
+using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy.Hulks;
+
 namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A hulk walked onto an electrode.</summary>

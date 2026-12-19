@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities;
 
 /// <summary>
 ///     The kinds of enemy: everything on the playfield, apart from the family, that a laser can hit or the player can run

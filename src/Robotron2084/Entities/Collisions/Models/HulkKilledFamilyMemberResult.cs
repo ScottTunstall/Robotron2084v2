@@ -1,3 +1,6 @@
+using Robotron2084.Entities.Enemy.Hulks;
+using Robotron2084.Entities.FamilyMembers;
+
 namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A hulk walked onto a family member.</summary>

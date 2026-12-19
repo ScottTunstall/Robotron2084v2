@@ -1,4 +1,6 @@
-namespace Robotron2084.Entities.Models;
+using Robotron2084.Entities.StripEffects;
+
+namespace Robotron2084.Entities;
 
 /// <summary>Where an entity is in its life: alive, playing its death animation, or finished.</summary>
 public enum EntityLifeState

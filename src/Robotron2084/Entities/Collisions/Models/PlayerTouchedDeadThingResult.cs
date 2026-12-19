@@ -1,3 +1,5 @@
+using Robotron2084.Entities.Players;
+
 namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A player touched something that kills on contact.</summary>

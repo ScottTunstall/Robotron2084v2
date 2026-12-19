@@ -1,3 +1,6 @@
+using Robotron2084.Entities.FamilyMembers;
+using Robotron2084.Entities.Players;
+
 namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A player touched a family member.</summary>

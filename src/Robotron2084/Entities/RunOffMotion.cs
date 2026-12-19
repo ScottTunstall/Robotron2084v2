@@ -2,11 +2,11 @@ using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities;
 
 /// <summary>
 ///     How a runner (<see cref="IRunsOff" />) runs off the screen: the step it takes on each
-///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, and when its walk moves on.
+///     <see cref="Core.ArcadeClock.PortTicksPerSecond">tick</see>, and when its walk moves on.
 /// </summary>
 public sealed class RunOffMotion
 {
@@ -21,14 +21,14 @@ public sealed class RunOffMotion
         Step = new IntVector2(unit.X * LastLifeLostTuning.RunOffStepXPixels, unit.Y * LastLifeLostTuning.RunOffStepYPixels);
     }
 
-    /// <summary>How far the runner goes on each <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, in port pixels.</summary>
+    /// <summary>How far the runner goes on each <see cref="Core.ArcadeClock.PortTicksPerSecond">tick</see>, in port pixels.</summary>
     public IntVector2 Step { get; }
 
     /// <summary>The way the runner runs.</summary>
     public Direction8 Way { get; }
 
     /// <summary>
-    ///     Counts one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> and says whether the runner's
+    ///     Counts one <see cref="Core.ArcadeClock.PortTicksPerSecond">tick</see> and says whether the runner's
     ///     walk moves on to its next frame on it: every <see cref="LastLifeLostTuning.RunOffAnimationIntervalTicks" />
     ///     ticks.
     /// </summary>

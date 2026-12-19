@@ -1,4 +1,4 @@
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities;
 
 /// <summary>
 ///     Which way a walker is walking, which decides the three walk animation frames it uses. The numbers are in

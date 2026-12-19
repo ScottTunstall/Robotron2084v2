@@ -1,3 +1,6 @@
+using Robotron2084.Entities.Enemy.Brains;
+using Robotron2084.Entities.FamilyMembers;
+
 namespace Robotron2084.Entities.Collisions.Models;
 
 /// <summary>A brain caught the family member it was chasing.</summary>

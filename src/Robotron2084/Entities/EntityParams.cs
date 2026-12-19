@@ -2,7 +2,7 @@ using Robotron2084.Entities.Collisions;
 using Robotron2084.Events;
 using Robotron2084.Graphics;
 
-namespace Robotron2084.Entities.Models;
+namespace Robotron2084.Entities;
 
 /// <summary>
 ///     What every game entity shares with the rest of the game: its sprites, where it announces what happens to it, its
