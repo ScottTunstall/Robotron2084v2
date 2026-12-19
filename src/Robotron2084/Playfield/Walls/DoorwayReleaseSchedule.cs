@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
-using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Players;
 using Robotron2084.Playfield.Walls.Models;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
