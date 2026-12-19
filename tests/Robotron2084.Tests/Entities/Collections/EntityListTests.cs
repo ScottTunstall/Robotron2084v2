@@ -68,12 +68,12 @@ public sealed class EntityListTests
         var toucher = CreateElectrodeAt(electrodes[1].Position);
         IEntityList<IEntity> entityList = electrodes;
 
-        Assert.Same(electrodes[1], electrodes.GetFirstAliveTouching(toucher, new BoxContactTest()));
-        Assert.Same(electrodes[1], entityList.GetFirstAliveTouching(toucher, new BoxContactTest()));
+        Assert.Same(electrodes[1], electrodes.GetFirstAliveTouching(toucher, new BoxContactTestStrategy()));
+        Assert.Same(electrodes[1], entityList.GetFirstAliveTouching(toucher, new BoxContactTestStrategy()));
 
         electrodes[1].Kill();
 
-        Assert.Null(electrodes.GetFirstAliveTouching(toucher, new BoxContactTest()));
+        Assert.Null(electrodes.GetFirstAliveTouching(toucher, new BoxContactTestStrategy()));
     }
 
     [Fact]
@@ -132,11 +132,11 @@ public sealed class EntityListTests
         var electrodes = CreateThreeElectrodes();
         IEntityList<IEntity> entityList = electrodes;
 
-        Assert.Equal([electrodes[1]], entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTest()));
+        Assert.Equal([electrodes[1]], entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
 
         electrodes[1].Kill();
 
-        Assert.Empty(entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTest()));
+        Assert.Empty(entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
     }
 
     [Fact]
