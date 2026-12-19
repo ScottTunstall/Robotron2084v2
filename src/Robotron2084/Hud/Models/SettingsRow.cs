@@ -1,3 +1,5 @@
+using Robotron2084.Waves;
+
 namespace Robotron2084.Hud.Models;
 
 /// <summary>One row of the GAME ADJUSTMENT page or of one of its sub pages.</summary>
