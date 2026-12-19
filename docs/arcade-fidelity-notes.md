@@ -11348,3 +11348,15 @@ The port protected a player, blinking, for three seconds (`PlayerTuning.PlayerIn
 
 - **One player, and two players taken in turns** (CLASSIC and EXTENDED): a life that carries on the wave starts unprotected, as in the arcade.
 - **Two players at once**: a player who comes back (after the wait, or after a brain took them, §158) is protected only if the other player is alive on the field at that moment (`PlayField.Rejoin`). If the other player is dying, waiting to come back or out, the player comes back unprotected.
+
+## §163 — NO MORE THAN 10 TANK SHELLS ON THE SCREEN AT ONCE (author, 2026-12-19)
+
+**Author:** *"I think there's way too many tank shells on screen. Can we clamp them to the same level as sparks?"* Asked which game style, the author chose both, as for the sparks (§156).
+
+This is the author's decision (`ledger.md` D-076). It is not a defect, and a review or a fidelity check must not raise it again or put the arcade's behaviour back. Only the author may change it.
+
+- **Why:** an arcade-perfect port has too many tank shells on the screen (§164 says why it is worse than on the real machine).
+- **The arcade** has no limit on how many shells are on the screen. It has only the wave's count, `SHLCNT` (`RRTK4.ASM` `TNKFIR`, `CMPA #20 / LBHI TNKFX`, `$4E59`), which lets 21 be fired. A shell lives for 96 to 158 arcade frames, so tanks that fire fast enough have all 21 out together.
+- **The port** allows 10 at once, in CLASSIC and in EXTENDED (`TankShellTuning.MaxActiveShells`, which is `SparkTuning.MaxActiveSparks`, so the two stay the same). This is a deliberate departure: do not revert without asking.
+- **A tank whose shot comes due while 10 are out** skips it and waits its usual gap before it tries again, as the arcade's does when its count is used up. The skipped shot is not added to the wave's count.
+- **The wave's count and the TANK SHELL BUG setting are unchanged.** With the bug on, the tanks still stop for good after 21 shells, less the ones shot. They now take longer to get there, because they cannot fire them all at once. With the bug off, the limit of 10 replaces the old one of 21 on the field.
