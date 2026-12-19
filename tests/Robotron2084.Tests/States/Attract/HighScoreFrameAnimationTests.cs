@@ -1,7 +1,7 @@
-using Robotron2084.Hud;
+using Robotron2084.States.Attract;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Attract;
 
 /// <summary>
 ///     RRTABLE's <c>FRAMER</c> (notes §98.5) — the high score page's frame is DRAWN: two

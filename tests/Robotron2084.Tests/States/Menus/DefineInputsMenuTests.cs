@@ -1,10 +1,10 @@
 using Microsoft.Xna.Framework.Input;
-using Robotron2084.Hud;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
+using Robotron2084.States.Menus;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Menus;
 
 /// <summary>
 ///     The DEFINE INPUTS page's logic (notes §101): one column — player 1's eight stick

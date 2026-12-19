@@ -1,7 +1,7 @@
-using Robotron2084.Hud;
+using Robotron2084.States.Attract;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Attract;
 
 /// <summary>
 ///     RRTABLE's printing order (notes §98.6) — the page BUILDS ITSELF: <c>MAKP LOOPP</c>

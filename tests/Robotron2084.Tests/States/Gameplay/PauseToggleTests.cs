@@ -1,7 +1,7 @@
-using Robotron2084.Hud;
+using Robotron2084.States.Gameplay;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Gameplay;
 
 /// <summary>
 ///     The port's PAUSE key (notes §101). It is an edge detector on purpose: the player

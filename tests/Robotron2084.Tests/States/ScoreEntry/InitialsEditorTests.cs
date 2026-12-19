@@ -1,9 +1,9 @@
 using Robotron2084.Core.Models;
-using Robotron2084.Hud;
 using Robotron2084.Input.Models;
+using Robotron2084.States.ScoreEntry;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.ScoreEntry;
 
 /// <summary>
 ///     The initials entry (notes §116) — RRTESTB's GETLET: three alpha-only letters, the up/down ring

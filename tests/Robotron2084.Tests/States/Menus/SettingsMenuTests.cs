@@ -1,10 +1,10 @@
-using Robotron2084.Hud;
-using Robotron2084.Hud.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Session.Models;
+using Robotron2084.States.Menus;
+using Robotron2084.States.Menus.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Menus;
 
 /// <summary>The settings pages' logic (notes §131): Up/Down to select, Enter to edit, Left/Right to step a value.</summary>
 public sealed class SettingsMenuTests

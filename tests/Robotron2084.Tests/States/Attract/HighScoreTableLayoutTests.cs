@@ -1,7 +1,7 @@
-using Robotron2084.Hud;
+using Robotron2084.States.Attract;
 using Xunit;
 
-namespace Robotron2084.Tests.Hud;
+namespace Robotron2084.Tests.States.Attract;
 
 /// <summary>
 ///     The arcade high score table's geometry (notes §98.3) — the cursors RRTABLE's

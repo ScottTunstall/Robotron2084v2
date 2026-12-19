@@ -4,11 +4,12 @@ using Robotron2084.Core.Models;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
+using Robotron2084.States.Attract;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Input;
+namespace Robotron2084.Tests.States.Attract;
 
 /// <summary>
 ///     (notes §94.3) The attract demo's phony player. The arcade's
