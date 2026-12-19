@@ -202,7 +202,7 @@ public sealed class PlayingState : IGameState
             return;
 
         WaveStartSpeech.Say(_gameSession, _playField.WaveParams);
-        _playField.ApplyDeveloperInvincibility(DeveloperKeys.PlayerInvincible);
+        _playField.Players.SetInvincibleForTesting(DeveloperKeys.PlayerInvincible);
         _playField.Update(gameTime);
         _gameSession.RobotTaunts.Tick(_gameSession, _playField);
 
@@ -370,7 +370,7 @@ public sealed class PlayingState : IGameState
         var deadPlayerSlot = _gameSession.GetCurrent();
         NoteFamilySlotsLeftOver();
         deadPlayerSlot.SavedWaveParams = _playField.GetWaveParamsForNextLife();
-        deadPlayerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart(), _playField.IsAnyFamilyMemberRescued());
+        deadPlayerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart, _playField.IsAnyFamilyMemberRescued());
 
         if (_gameSession.IsTwoPlayer())
             // ROM PLE1B: the turn passes to the other player while they have lives.
@@ -441,7 +441,7 @@ public sealed class PlayingState : IGameState
         {
             playerSlot.Wave = nextWave;
             playerSlot.SavedWaveParams = null;
-            playerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart(), _playField.IsAnyFamilyMemberRescued());
+            playerSlot.RecordFamilyOnField(_playField.HadFamilyAtStart, _playField.IsAnyFamilyMemberRescued());
             playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
         }
 
