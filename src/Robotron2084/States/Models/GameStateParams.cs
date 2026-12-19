@@ -1,6 +1,5 @@
 using Robotron2084.Graphics;
 using Robotron2084.Input;
-using Robotron2084.Level;
 using Robotron2084.Persistence;
 using Robotron2084.Session;
 using Robotron2084.States.Attract;

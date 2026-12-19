@@ -2,7 +2,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
-using Robotron2084.Level;
+using Robotron2084.Playfield;
+using Robotron2084.Playfield.LastLifeLost;
 using Robotron2084.Session;
 
 namespace Robotron2084.States.Gameplay;

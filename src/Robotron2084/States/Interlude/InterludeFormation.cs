@@ -1,5 +1,5 @@
 using Robotron2084.Core;
-using Robotron2084.Level;
+using Robotron2084.Playfield;
 
 namespace Robotron2084.States.Interlude;
 
