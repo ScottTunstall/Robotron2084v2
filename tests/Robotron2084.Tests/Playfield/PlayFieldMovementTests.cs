@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy.Hulks;
+using Robotron2084.Entities.Enemies.Hulks;
 using Robotron2084.Playfield;
 using Robotron2084.Waves.Models;
 using Xunit;

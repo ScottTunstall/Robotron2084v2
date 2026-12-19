@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Enemy.Gorfs;
+using Robotron2084.Entities.Enemies.Gorfs;
 using Robotron2084.States.SpriteTest;
 using Robotron2084.States.SpriteTest.Models;
 using Robotron2084.Tuning;

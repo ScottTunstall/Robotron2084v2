@@ -1,9 +1,9 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy.Electrodes;
-using Robotron2084.Entities.Enemy.Grunts;
-using Robotron2084.Entities.Enemy.Hulks;
+using Robotron2084.Entities.Enemies.Electrodes;
+using Robotron2084.Entities.Enemies.Grunts;
+using Robotron2084.Entities.Enemies.Hulks;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
 using Robotron2084.Playfield;
