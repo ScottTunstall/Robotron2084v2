@@ -59,6 +59,32 @@ public sealed class PlayingStateChickenTests
         }, true));
     }
 
+    [Theory]
+    [InlineData(1, false, false)]
+    [InlineData(2, false, false)]
+    [InlineData(1, true, true)]
+    [InlineData(2, true, true)]
+    [InlineData(null, false, true)]
+    public void InATwoPlayerSimultaneousGame_ARescueByEitherPlayerCountsForBoth(int? rescuerNumber, bool isOneLeftAlive,
+        bool expectedIsChicken)
+    {
+        var skipWaveInputSource = new SkipWaveInputSource();
+        var gameSession = GameSession.CreateNewGame(GameMode.TwoPlayerSimultaneous, skipWaveInputSource, new FakeInputSource());
+        var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
+        var gameStateManager = new GameStateManager(playingState);
+        playingState.Update(new Microsoft.Xna.Framework.GameTime(), gameStateManager);
+        var playField = playingState.GetPlayField();
+        if (rescuerNumber is { } number)
+            RescueOne(playField, playField.Players[number - 1]);
+
+        KillAll(GetFamily(playField).Skip(isOneLeftAlive ? 1 : 0));
+        skipWaveInputSource.IsSkipWaveHeld = true;
+        playingState.Update(new Microsoft.Xna.Framework.GameTime(), gameStateManager);
+
+        Assert.All(gameSession.PlayerSlots, playerSlot => Assert.Equal(2, playerSlot.Wave));
+        Assert.All(gameSession.PlayerSlots, playerSlot => Assert.Equal(expectedIsChicken, playerSlot.IsChicken));
+    }
+
     [Fact]
     public void ARescueOnAnEarlierLifeInTheWave_Counts()
     {
@@ -145,8 +171,13 @@ public sealed class PlayingStateChickenTests
 
     private static void RescueOne(PlayField playField)
     {
+        RescueOne(playField, playField.Player);
+    }
+
+    private static void RescueOne(PlayField playField, Player rescuer)
+    {
         GetFamily(playField)[0].Rescue();
-        playField.CountRescuedFamilyMembers();
+        playField.CountRescuedFamilyMembers(rescuer);
     }
 
     private static void MakeChicken(PlayerSlot playerSlot)
