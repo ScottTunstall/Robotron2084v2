@@ -2,6 +2,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Level;
 using Robotron2084.Persistence;
+using Robotron2084.Session;
 using Robotron2084.States.Attract;
 
 namespace Robotron2084.States.Models;
@@ -13,7 +14,7 @@ namespace Robotron2084.States.Models;
 ///     They travel together because every attract screen needs all of them: passed one by one, each
 ///     attract screen's constructor grew a parameter whenever a port-only feature needed something,
 ///     and the DEFINITIONS page made that four and the settings page five. The in-game states do NOT need
-///     this bundle: they carry the <see cref="Level.GameSession" />, which already knows the
+///     this bundle: they carry the <see cref="Session.GameSession" />, which already knows the
 ///     controls, the settings and both players' inputs.
 /// </summary>
 public sealed record GameStateParams

@@ -5,6 +5,8 @@ using Robotron2084.Graphics;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
+using Robotron2084.Session;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.Interlude;
 using Robotron2084.States.Models;

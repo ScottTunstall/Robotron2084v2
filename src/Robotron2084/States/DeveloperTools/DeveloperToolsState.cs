@@ -1,6 +1,6 @@
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
@@ -8,8 +8,9 @@ using Robotron2084.Input.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
-using Robotron2084.States.Attract.Models;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
+using Robotron2084.States.Attract.Models;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest;

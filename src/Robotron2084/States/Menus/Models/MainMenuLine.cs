@@ -1,3 +1,5 @@
+using Robotron2084.Session.Models;
+
 namespace Robotron2084.States.Menus.Models;
 
 /// <summary>A line of the menu page (<see cref="MainMenuState" />).</summary>

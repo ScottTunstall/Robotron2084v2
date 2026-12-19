@@ -9,6 +9,7 @@ using Robotron2084.Input.Models;
 using Robotron2084.Level.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Gameplay;

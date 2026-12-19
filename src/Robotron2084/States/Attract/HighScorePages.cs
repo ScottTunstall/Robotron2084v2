@@ -5,6 +5,7 @@ using Robotron2084.Hud;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Persistence.Models;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Attract.Models;
 
 namespace Robotron2084.States.Attract;

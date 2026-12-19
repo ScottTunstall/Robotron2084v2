@@ -5,7 +5,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Hud;
 using Robotron2084.Input;
 using Robotron2084.Palette;
-using Robotron2084.Score.Models;
+using Robotron2084.Session.Models;
 using Robotron2084.States.Models;
 using Robotron2084.Tuning;
 
