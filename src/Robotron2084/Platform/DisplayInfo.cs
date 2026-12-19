@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
-using Robotron2084.Core.Models;
+using Robotron2084.Platform.Models;
 
-namespace Robotron2084.Core;
+namespace Robotron2084.Platform;
 
 /// <summary>The desktop's geometry in pixels: the work area and the monitor's resolution.</summary>
 /// <remarks>

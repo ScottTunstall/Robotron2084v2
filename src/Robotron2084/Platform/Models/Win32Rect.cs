@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Robotron2084.Core.Models;
+namespace Robotron2084.Platform.Models;
 
 /// <summary>A rectangle as Windows gives it: its edges in screen pixels, laid out as the Windows API expects.</summary>
 [StructLayout(LayoutKind.Sequential)]
