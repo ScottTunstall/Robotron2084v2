@@ -80,12 +80,12 @@ public class NativeBoardFidelityTests
         LevelRecorder.Skip(soundBoard, WarmUpCycles);
         var tickedBoardRecorder = new TickedBoardRecorder(soundBoard);
         var soundEngine = new SoundEngine(tickedBoardRecorder);
-        var request = new SoundCatalog().Find(name)!;
-        request.Start(soundEngine);
+        var soundCommand = new SoundCatalog().Find(name)!;
+        soundCommand.Start(soundEngine);
         for (var tick = 0; tick < GameSoundTicks; tick++)
         {
             soundEngine.Tick();
-            request.Tick(soundEngine);
+            soundCommand.Tick(soundEngine);
         }
 
         return tickedBoardRecorder.Runs;
