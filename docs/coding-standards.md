@@ -182,7 +182,7 @@ followed, not necessarily immediately, by the methods it calls. Never put a meth
 
 **STR-5c. A class that handles several kinds of entity orders that code by `_updateOrder`.** The order the entities are updated in is
 `PlayfieldEntities._updateOrder`: Electrodes first, then Grunts, and so on down that list. Where one class has code for several kinds
-(`PlayField`, `MidWaveSpawner`, a spawn strategy, a test helper), the members for each kind sit in that order.
+(`PlayField`, `MidWaveSpawners`, a spawn strategy, a test helper), the members for each kind sit in that order.
 - **It works inside each visibility group (STR-5).** Order the public members by entity, then the internal ones, then the private ones.
   Never move a member out of its group to sit beside another kind's.
 - **Related kinds stay together (STR-5a).** A spheroid's enforcer and the enforcer's spark are one group, a quark's tank and the tank's
@@ -248,6 +248,7 @@ collaborator in as a parameter. A short-lived local that only renames a paramete
   `playfieldEntities.Grunts.Add(grunt)`, `playfieldEntities.FamilyList.AnyAvailable()`. Do not write a method on the owner that
   only forwards to it (`PlayfieldEntities.Add(Grunt)`, `PlayfieldEntities.AnyFamilyMemberAvailable()`): a pass-through that adds
   nothing is a layer of indirection, not encapsulation, and the reader has to open it to find it does nothing.
+  `MidWaveSpawners`, which only holds one spawner for each kind, is called the same way: `playField.MidWaveSpawners.TankSpawner.Spawn(position)`.
 - **The price:** a delegating method on the near object, when it does a whole job the caller would otherwise piece
   together from the object's insides (`field.HitsWall(box)`). It keeps callers from knowing the structure behind it, so
   the structure can change in one place. A method that only passes the call on to one member is not that.
@@ -344,7 +345,8 @@ This is encapsulation applied to lists (STR-8): the list owns its members, so th
   `IEntityList` are in `Entities/Collections`. `PlayfieldEntities` holds one of each.
 - **Each kind of entity has a folder of its own** under `Entities`, named in the plural. Enemies are grouped in
   `Entities/Enemy` (`Entities/Enemy/Tanks`), and what they fire in `Entities/Missiles` (`Entities/Missiles/Sparks`). The
-  folder holds what is only about that kind: the entity, its list, its wave spawn strategy, its helpers, and its records and
+  folder holds what is only about that kind: the entity, its list, its wave spawn strategy, its spawner if robots
+  make it during the wave (`EnforcerSpawner`), its helpers, and its records and
   enums, all side by side with no `Models` folder. Interfaces, base classes, and records and enums that serve more than one
   kind are in `Entities` itself. Extension classes, collision results and tuning values have their own folders.
 - **The namespace always matches the folder**, in every project: `Robotron2084.Entities.Enemy.Tanks.Tank`. The repeated word is
@@ -761,7 +763,7 @@ each other: they share an interface, and the code that uses one is given it and 
 interface both end in `Strategy`, after the job they do: `GruntWaveSpawnStrategy` (`IWaveSpawnStrategy`), `ReserveDoorwaySpawnStrategy`
 (`IDoorwaySpawnStrategy`), `PixelContactTestStrategy` (`IContactTestStrategy`). Its variables follow (NAM-26), and so does its file.
 - **An interface does not make a class a strategy.** These keep the name of what they are: a state (`...State`), a source of input or of
-  textures, a place to send sounds or events, a stand-in that does nothing, and a class with only one way to do its job (`MidWaveSpawner`).
+  textures, a place to send sounds or events, a stand-in that does nothing, and a class with only one way to do its job (`EnforcerSpawner`).
 
 **NAM-31. A class that follows a design pattern says so at the end of its name.** Its interface does too, and its variables follow
 (NAM-26). The word for each pattern:
