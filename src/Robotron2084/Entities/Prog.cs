@@ -619,7 +619,7 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         // A prog that was a player goes for the other player (port only, notes §158).
-        var playerPosition = playField.GetNearestPlayerPosition(_position, FormerPlayer);
+        var playerPosition = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position, FormerPlayer);
 
         if (_random.Next(AxisFlipSides) == 0)
         {

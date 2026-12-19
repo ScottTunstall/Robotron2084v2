@@ -338,7 +338,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <param name="playField">The playfield, which works out how long the wait is.</param>
     public void BeginPlay(PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _beatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _beatIntervalArcadeFrames);
     }
 
     /// <summary>Draws the brain. While it is reprogramming, it is drawn on top of a solid block of colour.</summary>
@@ -667,7 +667,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     {
         UpdateTargetSlot(playField);
         TargetFamilyMember = GetTarget(playField);
-        var step = GetStepTowardTarget(TargetFamilyMember?.Position ?? playField.GetNearestPlayerPosition(_position));
+        var step = GetStepTowardTarget(TargetFamilyMember?.Position ?? playField.PlayfieldPlayers.GetNearestPlayerPosition(_position));
         TakeStep(playField, step);
         AdvanceWalkAnimation(step);
 
@@ -717,8 +717,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private void FireIfPossible(PlayField playField)
     {
-        if (playField.CanFireCruiseMissile())
-            playField.SpawnCruiseMissile(_position + new IntVector2(
+        if (playField.MidWaveSpawner.CanFireCruiseMissile())
+            playField.MidWaveSpawner.SpawnCruiseMissile(_position + new IntVector2(
                 ScreenSize.ToPortPixelsFromColumns(MissileMuzzleXColumns),
                 ScreenSize.ToPortPixelsFromArcadePixels(MissileMuzzleYRows)));
 
@@ -801,7 +801,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         victim.FinishReprogramming();
         if (victim is FamilyMember)
             _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammed, victim.Position));
-        playField.SpawnProgFrom(victim);
+        playField.MidWaveSpawner.SpawnProg(victim);
         _victim = null;
     }
 

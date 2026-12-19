@@ -301,9 +301,9 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             return;
 
         _fireBeatsRemaining = GetRandomFireBeats(_random);
-        if (playField.PlayfieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks)
+        if (playField.MidWaveSpawner.CanFireSpark())
             // The spark is aimed at the place where the Player is now.
-            playField.SpawnSpark(_position, playField.GetNearestPlayerPosition(_position));
+            playField.MidWaveSpawner.SpawnSpark(_position, playField.PlayfieldPlayers.GetNearestPlayerPosition(_position));
     }
 
     /// <summary>
@@ -363,7 +363,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     private void SetRandomVelocity(PlayField playField)
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var playerPosition = playField.GetNearestPlayerPosition(_position);
+        var playerPosition = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
         var targetX = playerPosition.X + ScreenSize.ToPortPixelsFromColumns(_random.Next(0, DestinationZoneColumns));
         var targetY = playerPosition.Y +
                       ScreenSize.ToPortPixelsFromArcadePixels(_random.Next(0, DestinationZoneRows));

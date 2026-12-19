@@ -133,7 +133,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <param name="playField">The playfield, which works out how long the wait is.</param>
     public void BeginPlay(PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, BeatIntervalArcadeFrames);
     }
 
     /// <summary>Draws the current walk animation frame in its own colours.</summary>
@@ -325,7 +325,7 @@ public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             (_walkAnimationFrameNumber % WalkAnimationFrameCount) +
             1; // Each step shows the next walk animation frame (DRAW_GRUNT).
 
-        _position = GruntChaseStep.GetNextPosition(_position, playField.GetNearestPlayerPosition(_position), playField.PlayfieldWall.PlayfieldBounds,
+        _position = GruntChaseStep.GetNextPosition(_position, playField.PlayfieldPlayers.GetNearestPlayerPosition(_position), playField.PlayfieldWall.PlayfieldBounds,
             CollisionSize);
     }
 }

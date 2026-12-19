@@ -325,7 +325,7 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
         for (var index = 0; index < count; index++)
         {
             var sideways = ((2 * index) - (count - 1)) * spacing / 2;
-            playField.SpawnGrunt(new IntVector2(centreX + sideways, bodyY), new IntVector2(centreX + sideways, groundY));
+            playField.MidWaveSpawner.SpawnGrunt(new IntVector2(centreX + sideways, bodyY), new IntVector2(centreX + sideways, groundY));
         }
     }
 
@@ -391,7 +391,7 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
         _dropCounts.Clear();
         _dropSteps.Clear();
         var fasterInterval = Math.Max(1, _dropIntervalSteps * GorfTuning.ReturnDropIntervalFifths / 5);
-        _playField.ScheduleGorfReturn(gruntsOwed, fasterInterval);
+        _playField.GorfReturns.Schedule(gruntsOwed, fasterInterval);
     }
 
     /// <summary>Says the line Gorf was given to say when it first appears, once, and then has none left to say.</summary>
@@ -402,7 +402,7 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
             return;
 
         _lineToSay = null;
-        playField.SayGorfLine(gorfLine);
+        playField.GorfLineSayer.Say(gorfLine);
     }
 
     /// <summary>Moves on to the next of Gorf's animation frames, and goes back to the first after the last one.</summary>

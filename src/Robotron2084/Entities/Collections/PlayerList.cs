@@ -50,6 +50,14 @@ public sealed class PlayerList : EntityList<Player>
         return [.. this.Where(player => player.IsDying())];
     }
 
+    /// <summary>Makes every player invincible or not, for testing (the developer key).</summary>
+    /// <param name="isInvincible">True to make the players invincible.</param>
+    public void SetInvincibleForTesting(bool isInvincible)
+    {
+        foreach (var player in this)
+            player.InvincibleForTesting = isInvincible;
+    }
+
     /// <summary>Says whether a player other than the one given is playing their death fade.</summary>
     /// <param name="player">The player to leave out.</param>
     public bool HasAnotherInDeathFade(Player player)

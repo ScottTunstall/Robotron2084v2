@@ -299,7 +299,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 
         AdvanceInvincibility();
 
-        var playerInputState = playField.GetPlayerInputSource(this).Poll();
+        var playerInputState = playField.PlayfieldPlayers.GetInputSource(this).Poll();
         var move = playerInputState.MoveDirection;
 
         // The shoot stick only picks which way the Player fires. It does not change which way the Player faces.
@@ -603,7 +603,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
                 WriteDeathFade(playField);
                 if (_deathFadeIndex >= PlayerTuning.PlayerDeathFadeValues.Count - 1)
                 {
-                    playField.EndDeathFade(this);
+                    EndDeathFade(playField);
                     LifeState = EntityLifeState.Dead;
                 }
 
@@ -680,6 +680,17 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
+    ///     Ends the death fade. The fade's palette index gets its own colour changes back, unless another player's fade is
+    ///     still using it.
+    /// </summary>
+    /// <param name="playField">The playfield, which holds the palette and the other player.</param>
+    private void EndDeathFade(PlayField playField)
+    {
+        if (!playField.Players.HasAnotherInDeathFade(this))
+            playField.GamePalette?.ResumePaletteIndex(PlayerTuning.PlayerDeathFadePaletteIndex);
+    }
+
+    /// <summary>
     ///     Moves the player the way the move stick is pushed, for one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The player turns to face that way, and cannot
     ///     go into the wall.
     /// </summary>
@@ -752,7 +763,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         {
             var fireDirection = aimDirection ?? FacingDirection;
             var muzzle = _position + GetMuzzleOffset(fireDirection);
-            FiredLaserThisUpdate = playField.TryFirePlayerLaser(this, muzzle, fireDirection);
+            FiredLaserThisUpdate = playField.PlayfieldPlayers.TryFireLaser(this, muzzle, fireDirection);
             _autoFireTicksRemaining = PlayerTuning.PlayerAutoFireTicks;
         }
         else

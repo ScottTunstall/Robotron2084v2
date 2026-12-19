@@ -371,7 +371,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     public void BeginPlay(PlayField playField)
     {
         SetFirstDirection(playField);
-        _beatArcadeFrameTimer = playField.CreateFirstBeatTimer(LivePollArcadeFrames, 0, _beatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, _beatIntervalArcadeFrames);
     }
 
     /// <summary>Draws the walk animation frame that is showing.</summary>

@@ -228,7 +228,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <param name="playField">The playfield, which works out how long the wait is.</param>
     public void BeginPlay(PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.CreateFirstBeatTimer(LivePollArcadeFrames, 0, TankTuning.BeatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, TankTuning.BeatIntervalArcadeFrames);
     }
 
     /// <summary>Draws the tank: a growing animation frame while it grows, and a tread one after that.</summary>
@@ -448,8 +448,8 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         if (--_fireBeatsRemaining > 0)
             return;
 
-        if (playField.CanFireShell())
-            playField.SpawnTankShell(_position);
+        if (playField.TankShellLimit.CanFireShell())
+            playField.MidWaveSpawner.SpawnTankShell(_position);
 
         // Every shot after the first waits this wave's gap between shots, with no random extra beats.
         _fireBeatsRemaining = _fireIntervalBeats;
@@ -478,7 +478,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     {
         var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
         if (isHeadingForPlayer)
-            _destination = playField.GetNearestPlayerPosition(_position);
+            _destination = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
         else
             _destination = GetRandomPointIn(playField);
 
