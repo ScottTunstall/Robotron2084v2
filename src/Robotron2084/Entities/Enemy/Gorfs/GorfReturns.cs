@@ -1,4 +1,4 @@
-using Robotron2084.Playfield.Spawning;
+using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemy.Gorfs;
@@ -6,14 +6,17 @@ namespace Robotron2084.Entities.Enemy.Gorfs;
 /// <summary>The Gorfs that are to come back to drop the grunts a Gorf that was shot did not drop. Port only (notes §152).</summary>
 internal sealed class GorfReturns
 {
-    private readonly MidWaveSpawner _midWaveSpawner;
+    private readonly GorfList _gorfs;
+    private readonly PlayField _playField;
     private readonly List<GorfReturn> _waiting = [];
 
     /// <summary>Starts with no Gorf waiting to come back.</summary>
-    /// <param name="midWaveSpawner">What puts a Gorf on the playfield when its time is up.</param>
-    public GorfReturns(MidWaveSpawner midWaveSpawner)
+    /// <param name="playField">The playfield.</param>
+    /// <param name="gorfs">The Gorfs on the playfield, which the ones that come back are added to.</param>
+    public GorfReturns(PlayField playField, GorfList gorfs)
     {
-        _midWaveSpawner = midWaveSpawner;
+        _playField = playField;
+        _gorfs = gorfs;
     }
 
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the playfield when its time is up.</summary>
@@ -25,7 +28,7 @@ internal sealed class GorfReturns
         var due = _waiting.Where(gorfReturn => gorfReturn.IsDue()).ToList();
         _waiting.RemoveAll(gorfReturn => gorfReturn.IsDue());
         foreach (var gorfReturn in due)
-            _midWaveSpawner.SpawnReturningGorf(gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps);
+            BringBack(gorfReturn);
     }
 
     /// <summary>Says whether a Gorf is still to come back.</summary>
@@ -40,5 +43,13 @@ internal sealed class GorfReturns
     public void Schedule(int gruntsOwed, int dropIntervalSteps)
     {
         _waiting.Add(new GorfReturn(gruntsOwed, dropIntervalSteps, GorfTuning.ReturnDelayTicks));
+    }
+
+    /// <summary>A Gorf comes on to drop the grunts a Gorf that was shot did not drop.</summary>
+    /// <param name="gorfReturn">What it has to drop.</param>
+    private void BringBack(GorfReturn gorfReturn)
+    {
+        _gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
+            new GorfDropParams(_playField.WaveParams.MaxDropsX2, gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps)));
     }
 }

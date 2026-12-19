@@ -718,8 +718,8 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private void FireIfPossible(PlayField playField)
     {
-        if (playField.MidWaveSpawner.CanFireCruiseMissile())
-            playField.MidWaveSpawner.SpawnCruiseMissile(_position + new IntVector2(
+        if (playField.MidWaveSpawners.CruiseMissileSpawner.CanSpawn())
+            playField.MidWaveSpawners.CruiseMissileSpawner.Spawn(_position + new IntVector2(
                 ScreenSize.ToPortPixelsFromColumns(MissileMuzzleXColumns),
                 ScreenSize.ToPortPixelsFromArcadePixels(MissileMuzzleYRows)));
 
@@ -802,7 +802,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         victim.FinishReprogramming();
         if (victim is FamilyMember)
             _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammed, victim.Position));
-        playField.MidWaveSpawner.SpawnProg(victim);
+        playField.MidWaveSpawners.ProgSpawner.Spawn(victim);
         _victim = null;
     }
 

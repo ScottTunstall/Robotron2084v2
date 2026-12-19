@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Collections;
 
-namespace Robotron2084.Entities.Enemy.Electrodes;
+namespace Robotron2084.Entities.Enemy;
 
 /// <summary>The electrodes on the field.</summary>
 public sealed class ElectrodeList : EntityList<Electrode>

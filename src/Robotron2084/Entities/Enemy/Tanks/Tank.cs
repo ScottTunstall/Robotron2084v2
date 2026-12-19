@@ -450,7 +450,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             return;
 
         if (playField.TankShellLimit.CanFireShell())
-            playField.MidWaveSpawner.SpawnTankShell(_position);
+            playField.MidWaveSpawners.TankShellSpawner.Spawn(_position);
 
         // Every shot after the first waits this wave's gap between shots, with no random extra beats.
         _fireBeatsRemaining = _fireIntervalBeats;

@@ -302,9 +302,9 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             return;
 
         _fireBeatsRemaining = GetRandomFireBeats(_random);
-        if (playField.MidWaveSpawner.CanFireSpark())
+        if (playField.MidWaveSpawners.SparkSpawner.CanSpawn())
             // The spark is aimed at the place where the Player is now.
-            playField.MidWaveSpawner.SpawnSpark(_position, playField.PlayfieldPlayers.GetNearestPlayerPosition(_position));
+            playField.MidWaveSpawners.SparkSpawner.Spawn(_position, playField.PlayfieldPlayers.GetNearestPlayerPosition(_position));
     }
 
     /// <summary>

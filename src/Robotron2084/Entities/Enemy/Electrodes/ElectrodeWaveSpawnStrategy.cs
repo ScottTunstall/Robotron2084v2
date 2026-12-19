@@ -3,7 +3,7 @@ using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities.Enemy.Electrodes;
+namespace Robotron2084.Entities.Enemy;
 
 /// <summary>Puts the wave's electrodes on the field: clear of each other and not too near where the player starts.</summary>
 /// <remarks>Electrodes do not appear strip by strip, so they are not queued to materialise.</remarks>

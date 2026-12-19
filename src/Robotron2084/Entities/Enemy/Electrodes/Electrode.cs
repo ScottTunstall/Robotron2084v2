@@ -10,7 +10,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Entities.Enemy.Electrodes;
+namespace Robotron2084.Entities.Enemy;
 
 /// <summary>
 ///     An electrode is a spiky pillar standing in the playfield. It cannot move, but it shrivels up and disappears

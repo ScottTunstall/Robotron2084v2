@@ -1,4 +1,4 @@
-using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.Grunts;
 
 namespace Robotron2084.Entities.Collisions.Models;

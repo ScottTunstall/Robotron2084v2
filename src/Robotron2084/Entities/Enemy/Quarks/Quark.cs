@@ -351,7 +351,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
         if (--_dropBeatsRemaining > 0)
             return;
 
-        if (_tanksRemaining > 0 && playField.MidWaveSpawner.CanDropTank())
+        if (_tanksRemaining > 0 && playField.MidWaveSpawners.TankSpawner.CanSpawn())
         {
             _isDroppingTanks = true;
             _tanksRemaining--;
@@ -361,7 +361,7 @@ public sealed class Quark : IEntity, IAnimationFrameSource, IRemovable, IRunsOff
             if (isAgainstTopWall)
                 rowOffset = TankTuning.BirthOffsetRowsOnTopWall;
 
-            playField.MidWaveSpawner.SpawnTank(_position + new IntVector2(
+            playField.MidWaveSpawners.TankSpawner.Spawn(_position + new IntVector2(
                 ScreenSize.ToPortPixelsFromColumns(TankTuning.BirthOffsetColumns),
                 ScreenSize.ToPortPixelsFromArcadePixels(rowOffset)));
             if (_tanksRemaining == 0)

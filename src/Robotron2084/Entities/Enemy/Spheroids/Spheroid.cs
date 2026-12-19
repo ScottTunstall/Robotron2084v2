@@ -537,9 +537,9 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, IRemovable, IRuns
         }
 
         // If there are already too many enforcers on the field, none is dropped this time. The spheroid picks a new wait and tries again after it.
-        if (playField.MidWaveSpawner.CanDropEnforcer())
+        if (playField.MidWaveSpawners.EnforcerSpawner.CanSpawn())
         {
-            playField.MidWaveSpawner.SpawnEnforcer(_position);
+            playField.MidWaveSpawners.EnforcerSpawner.Spawn(_position);
             if (--_enforcersRemaining <= 0)
             {
                 StartEscape(); // The animation frame does not change until the first beat of the escape.

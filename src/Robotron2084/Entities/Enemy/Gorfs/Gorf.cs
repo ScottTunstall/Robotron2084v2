@@ -324,7 +324,7 @@ public sealed class Gorf : IExplodable, IRemovable, IRunsOff
         for (var index = 0; index < count; index++)
         {
             var sideways = ((2 * index) - (count - 1)) * spacing / 2;
-            playField.MidWaveSpawner.SpawnGrunt(new IntVector2(centreX + sideways, bodyY), new IntVector2(centreX + sideways, groundY));
+            playField.MidWaveSpawners.FallingGruntSpawner.Spawn(new IntVector2(centreX + sideways, bodyY), new IntVector2(centreX + sideways, groundY));
         }
     }
 
