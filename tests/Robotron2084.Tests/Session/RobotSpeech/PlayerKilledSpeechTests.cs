@@ -6,10 +6,13 @@ using Robotron2084.Events.Models;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Session;
+using Robotron2084.Session.Models;
+using Robotron2084.Session.RobotSpeech;
 using Robotron2084.Tests.Audio;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>The robots say they have got the player the moment the player is killed, not when the next life or wave starts.</summary>
 [Collection("SoundFacade")]

@@ -3,13 +3,16 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Session;
+using Robotron2084.Session.Models;
+using Robotron2084.Session.RobotSpeech;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
 
 using static Robotron2084.Audio.Models.BerzerkWord;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>
 ///     When the Berzerk robot taunts during a wave and what it says: only on a wave with Berzerk speech on, only while the

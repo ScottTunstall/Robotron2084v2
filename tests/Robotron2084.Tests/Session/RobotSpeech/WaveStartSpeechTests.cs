@@ -1,12 +1,15 @@
 using Robotron2084.Audio;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
+using Robotron2084.Session;
+using Robotron2084.Session.Models;
+using Robotron2084.Session.RobotSpeech;
 using Robotron2084.Tests.Audio;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>"INTRUDER ALERT INTRUDER ALERT" at the start of the game's first wave with Berzerk speech on, and only then.</summary>
 [Collection("SoundFacade")]

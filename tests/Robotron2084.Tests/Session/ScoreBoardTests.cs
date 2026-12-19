@@ -1,8 +1,8 @@
 using Robotron2084.Persistence;
-using Robotron2084.Score;
+using Robotron2084.Session;
 using Xunit;
 
-namespace Robotron2084.Tests.Score;
+namespace Robotron2084.Tests.Session;
 
 /// <summary>The run's score and its EXTRA MAN EVERY threshold (notes §131; the GAME ADJUSTMENT page's first row).</summary>
 public sealed class ScoreBoardTests

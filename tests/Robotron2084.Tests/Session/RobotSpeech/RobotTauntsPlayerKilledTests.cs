@@ -2,10 +2,14 @@ using Robotron2084.Audio.Models;
 using Robotron2084.Level;
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Session;
+using Robotron2084.Session.Models;
+using Robotron2084.Session.RobotSpeech;
 using Xunit;
+
 using static Robotron2084.Audio.Models.BerzerkWord;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>What the robots say when a player is killed: in EXTENDED only, and in the plural when every player of a two player game is out.</summary>
 public sealed class RobotTauntsPlayerKilledTests

@@ -1,9 +1,11 @@
 using Robotron2084.Audio.Models;
 using Robotron2084.Level;
+using Robotron2084.Session.RobotSpeech;
 using Xunit;
+
 using static Robotron2084.Audio.Models.BerzerkWord;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>The Berzerk robot's taunt sentences: exactly the port's own, in each list.</summary>
 public sealed class RobotTauntSentencesTests

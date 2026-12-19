@@ -1,7 +1,8 @@
 using Robotron2084.Level;
+using Robotron2084.Session;
 using Xunit;
 
-namespace Robotron2084.Tests.Level;
+namespace Robotron2084.Tests.Session;
 
 /// <summary>One player's count of lives.</summary>
 public sealed class LivesCounterTests
