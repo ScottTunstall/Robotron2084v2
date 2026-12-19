@@ -9,7 +9,7 @@ using Robotron2084.Events.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.Persistence.Models;
-using Robotron2084.Score;
+using Robotron2084.Session;
 using Robotron2084.States;
 using Robotron2084.States.Attract;
 using Robotron2084.Tests.Events;
