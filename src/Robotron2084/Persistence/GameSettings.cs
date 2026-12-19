@@ -31,8 +31,12 @@ namespace Robotron2084.Persistence;
 ///             three things the arcade always does. All three are on from the factory, which is the arcade as it shipped.
 ///         </item>
 ///         <item>
+///             <b>MASTER VOLUME</b> — PORT-ONLY, from silent to full: how loud everything is. The other volumes are shares
+///             of it;
+///         </item>
+///         <item>
 ///             <b>GAME EFFECTS VOLUME</b>, <b>BERZERK SPEECH VOLUME</b> and <b>GORF SPEECH VOLUME</b> — PORT-ONLY, from
-///             silent to full.
+///             silent to as loud as MASTER VOLUME.
 ///         </item>
 ///         <item>
 ///             <b>PLAYER PROG CHANCE</b> — PORT-ONLY: in a two-player simultaneous game, how likely it is that a brain
@@ -132,6 +136,12 @@ public sealed class GameSettings
     /// </summary>
     public const int FactoryGorfSpeechVolume = FactoryBerzerkSpeechVolume;
 
+    /// <summary>
+    ///     Factory MASTER VOLUME: as loud as it goes, so the other volumes are what they say. It is the starting value of
+    ///     <see cref="MasterVolume" />, and the value it is set back to when the settings are restored.
+    /// </summary>
+    public const int FactoryMasterVolume = MaxVolume;
+
     /// <summary>The loudest a volume setting can be.</summary>
     public const int MaxVolume = 10;
 
@@ -185,6 +195,12 @@ public sealed class GameSettings
 
     /// <summary>How loud the GORF speech plays (port only), from <see cref="MinimumVolume" /> to <see cref="MaxVolume" />.</summary>
     public int GorfSpeechVolume { get; set; } = FactoryGorfSpeechVolume;
+
+    /// <summary>
+    ///     How loud everything plays (port only), from <see cref="MinimumVolume" /> to <see cref="MaxVolume" />. Each of the
+    ///     other volumes is a share of it: at 7, the Berzerk speech is 70% as loud as this.
+    /// </summary>
+    public int MasterVolume { get; set; } = FactoryMasterVolume;
 
     /// <summary>
     ///     Whether the arcade's mercy for a player losing lives early is given (port-only switch; see
@@ -298,6 +314,12 @@ public sealed class GameSettings
         GorfSpeechVolume = GetSteppedVolume(GorfSpeechVolume, direction);
     }
 
+    /// <summary>Moves MASTER VOLUME one stop, from silent to full.</summary>
+    public void BumpMasterVolume(int direction)
+    {
+        MasterVolume = GetSteppedVolume(MasterVolume, direction);
+    }
+
     /// <summary>Moves PLAYER PROG CHANCE one stop, from NEVER up to ALWAYS, stopping at the ends.</summary>
     public void BumpPlayerProgChance(int direction)
     {
@@ -317,19 +339,19 @@ public sealed class GameSettings
         TurnsPerPlayer = Math.Clamp(TurnsPerPlayer + direction, MinTurnsPerPlayer, MaxTurnsPerPlayer);
     }
 
-    /// <summary>BERZERK SPEECH VOLUME as a share of full volume, from 0 to 1.</summary>
+    /// <summary>How loud the Berzerk speech is set to play, from 0 to 1: BERZERK SPEECH VOLUME's share of MASTER VOLUME.</summary>
     public float GetBerzerkSpeechVolumeShare()
     {
         return GetVolumeShare(BerzerkSpeechVolume);
     }
 
-    /// <summary>GAME EFFECTS VOLUME as a share of full volume, from 0 to 1.</summary>
+    /// <summary>How loud the sound effects and music are set to play, from 0 to 1: GAME EFFECTS VOLUME's share of MASTER VOLUME.</summary>
     public float GetEffectsVolumeShare()
     {
         return GetVolumeShare(EffectsVolume);
     }
 
-    /// <summary>GORF SPEECH VOLUME as a share of full volume, from 0 to 1.</summary>
+    /// <summary>How loud the GORF speech is set to play, from 0 to 1: GORF SPEECH VOLUME's share of MASTER VOLUME.</summary>
     public float GetGorfSpeechVolumeShare()
     {
         return GetVolumeShare(GorfSpeechVolume);
@@ -361,6 +383,7 @@ public sealed class GameSettings
         TankShellBugEnabled = FactoryTankShellBugEnabled;
         BrainsChaseMikeyBugEnabled = FactoryBrainsChaseMikeyBugEnabled;
         BozoModeEnabled = FactoryBozoModeEnabled;
+        MasterVolume = FactoryMasterVolume;
         EffectsVolume = FactoryEffectsVolume;
         BerzerkSpeechVolume = FactoryBerzerkSpeechVolume;
         GorfSpeechVolume = FactoryGorfSpeechVolume;
@@ -380,9 +403,11 @@ public sealed class GameSettings
         return Math.Clamp(volume + direction, MinimumVolume, MaxVolume);
     }
 
-    /// <summary>Turns a volume stop into the share of full volume it stands for, from 0 to 1.</summary>
-    private static float GetVolumeShare(int volume)
+    /// <summary>Gets how loud something is set to play, from 0 to 1: its own volume's share of <see cref="MasterVolume" />.</summary>
+    /// <param name="volume">The thing's own volume setting.</param>
+    private float GetVolumeShare(int volume)
     {
-        return (float)volume / MaxVolume;
+        // Multiplied as whole numbers first, so that a volume of 10 under a master volume of 10 is exactly 1.
+        return (float)(MasterVolume * volume) / (MaxVolume * MaxVolume);
     }
 }
