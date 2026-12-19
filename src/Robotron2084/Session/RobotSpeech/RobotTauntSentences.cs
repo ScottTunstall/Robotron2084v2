@@ -38,6 +38,20 @@ public static class RobotTauntSentences
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
 
     /// <summary>
+    ///     "CHICKEN, FIGHT LIKE A ROBOT": one player on the field, whose family is all dead with none rescued, and few robots left
+    ///     (<see cref="RobotTaunts.FewRobotsLeft" />).
+    /// </summary>
+    /// <remarks>
+    ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c>
+    ///     <c>CHICKEN_FIGHT_LIKE_A_ROBOT_SPEECH_BYTES</c>. Disassembly: <c>$2C35</c>. Its silence after CHICKEN is the word "A"
+    ///     at no volume.
+    /// </remarks>
+    public static IReadOnlyList<BerzerkWord> ChickenFightLikeARobot { get; } = [Chicken, Pause, Fight, Like, A, Robot];
+
+    /// <summary>"CHICKENS, FIGHT LIKE A ROBOT": the same as <see cref="ChickenFightLikeARobot" />, for two players on the field at once.</summary>
+    public static IReadOnlyList<BerzerkWord> ChickensFightLikeARobot { get; } = [Chickens, Pause, Fight, Like, A, Robot];
+
+    /// <summary>
     ///     Family members on the field with a hulk or a brain, in any game: an order then IT, THE INTRUDERS or
     ///     THE HUMANS; or THE HUMANS MUST NOT ESCAPE.
     /// </summary>

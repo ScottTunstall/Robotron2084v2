@@ -115,6 +115,18 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     }
 
     /// <summary>
+    ///     Says whether the wave had a family and none of it has been rescued so far, on this field or on an earlier life's. With no
+    ///     one left alive to rescue, the player is then sure to be a chicken when the wave ends (<see cref="IsChicken" />).
+    /// </summary>
+    /// <param name="familyCount">How many family members the field being played started with.</param>
+    /// <param name="rescuedCount">How many of them have been rescued on it so far.</param>
+    public bool IsNoOneRescuedSoFar(int familyCount, int rescuedCount)
+    {
+        var hadFamily = _familyCountThisWave > 0 || familyCount > 0;
+        return hadFamily && _rescuedCountThisWave + rescuedCount == 0;
+    }
+
+    /// <summary>
     ///     Records the end of a wave the player cleared: they are a chicken if they left a family member alive on the field,
     ///     or if the wave had a family and none of it was rescued. It also brings
     ///     <see cref="Statistics" /> up to date. Call <see cref="RecordFamilyOnField" /> first.

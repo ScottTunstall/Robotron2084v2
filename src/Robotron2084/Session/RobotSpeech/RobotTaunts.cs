@@ -34,6 +34,11 @@ namespace Robotron2084.Session.RobotSpeech;
 ///             (<see cref="ChickenCallRandomRange" />).
 ///         </item>
 ///         <item>
+///             Once the whole family is dead and none of it was rescued, the players are called chickens in the same way, without
+///             waiting for the wave to end. With <see cref="FewRobotsLeft" /> robots or fewer left to kill, they often hear
+///             CHICKEN, FIGHT LIKE A ROBOT (<see cref="FightLikeARobotRandomRange" />).
+///         </item>
+///         <item>
 ///             Each sentence is said at a random pitch and volume, the same for all its words, as the Berzerk robots'
 ///             taunts are: from deep and slow to high and quick, and from a little quieter to full
 ///             (<see cref="GetRandomVoiceSetting" />, <see cref="BerzerkVoice" />).
@@ -51,6 +56,18 @@ public sealed class RobotTaunts
     ///     regularly.
     /// </summary>
     public const int ChickenCallRandomRange = 2;
+
+    /// <summary>
+    ///     The most robots there can be left to kill for the robots to say CHICKEN, FIGHT LIKE A ROBOT. Hulks do not count, as
+    ///     they cannot be killed. Port only.
+    /// </summary>
+    public const int FewRobotsLeft = 3;
+
+    /// <summary>
+    ///     How rarely the robots say CHICKEN, FIGHT LIKE A ROBOT once the whole family is lost and few robots are left: one taunt in
+    ///     this many, on average. Port only.
+    /// </summary>
+    public const int FightLikeARobotRandomRange = 2;
 
     /// <summary>
     ///     How rarely the robots speak when a hulk kills a family member: one kill in this many, on average. Port only.
@@ -188,18 +205,23 @@ public sealed class RobotTaunts
 
     /// <summary>Gets a sentence for the robots to say, picked at random from those that fit the game just now.</summary>
     /// <param name="gameSession">The game, which says the game mode and who is a chicken.</param>
-    /// <param name="playField">The field being played, which says whether the family is there with a hulk or a brain.</param>
+    /// <param name="playField">The field being played, which says how the family and the robots are doing.</param>
     /// <returns>The sentence's words, in order.</returns>
     /// <remarks>
-    ///     When a player is a chicken, one taunt in <see cref="ChickenCallRandomRange" /> on average calls them a chicken,
+    ///     When the whole family is dead, none of it was rescued and few robots are left, one taunt in
+    ///     <see cref="FightLikeARobotRandomRange" /> on average is CHICKEN, FIGHT LIKE A ROBOT, or CHICKENS for two players on the
+    ///     field. Otherwise, when a player is a chicken, one taunt in <see cref="ChickenCallRandomRange" /> on average calls them a chicken,
     ///     picked from the sentences that do; the rest are picked from the sentences that do not. If no sentence fits that
     ///     pick, the sentence is picked from all of them.
     /// </remarks>
     public IReadOnlyList<BerzerkWord> GetRandomSentence(GameSession gameSession, PlayField playField)
     {
+        if (IsFightLikeARobotPicked(gameSession, playField))
+            return IsTwoPlayersOnPlayfield(gameSession) ? RobotTauntSentences.ChickensFightLikeARobot : RobotTauntSentences.ChickenFightLikeARobot;
+
         IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences = IsFamilyWithHulksOrBrains(playField) ? RobotTauntSentences.FamilyWithHulksOrBrainsSentences : [];
-        IReadOnlyList<IReadOnlyList<BerzerkWord>> sentences = [.. GetPlayerSentences(gameSession), .. familySentences];
-        if (IsChickenTaunted(gameSession))
+        IReadOnlyList<IReadOnlyList<BerzerkWord>> sentences = [.. GetPlayerSentences(gameSession, playField), .. familySentences];
+        if (IsChickenTaunted(gameSession, playField))
         {
             var isChickenCallPicked = _random.Next(ChickenCallRandomRange) == 0;
             IReadOnlyList<IReadOnlyList<BerzerkWord>> fittingSentences = [.. sentences.Where(sentence => IsChickenCall(sentence) == isChickenCallPicked)];
@@ -332,9 +354,10 @@ public sealed class RobotTaunts
 
     /// <summary>Gets the sentences about the players: for one player or two on the field, and for a chicken or not.</summary>
     /// <param name="gameSession">The game.</param>
-    private static IReadOnlyList<IReadOnlyList<BerzerkWord>> GetPlayerSentences(GameSession gameSession)
+    /// <param name="playField">The field being played.</param>
+    private static IReadOnlyList<IReadOnlyList<BerzerkWord>> GetPlayerSentences(GameSession gameSession, PlayField playField)
     {
-        var isChickenTaunted = IsChickenTaunted(gameSession);
+        var isChickenTaunted = IsChickenTaunted(gameSession, playField);
         if (IsTwoPlayersOnPlayfield(gameSession))
             return isChickenTaunted ? RobotTauntSentences.TwoPlayersChickenSentences : RobotTauntSentences.TwoPlayersSentences;
 
@@ -342,16 +365,45 @@ public sealed class RobotTaunts
     }
 
     /// <summary>
-    ///     Says whether the robots taunt a chicken: with two players on the field at once, either of them is a chicken;
-    ///     otherwise the current player is.
+    ///     Says whether the robots taunt a chicken: the whole family has been lost in this wave; or, with two players on the
+    ///     field at once, either of them is a chicken; or the current player is.
     /// </summary>
     /// <param name="gameSession">The game.</param>
-    private static bool IsChickenTaunted(GameSession gameSession)
+    /// <param name="playField">The field being played.</param>
+    private static bool IsChickenTaunted(GameSession gameSession, PlayField playField)
     {
+        if (IsWholeFamilyLost(gameSession, playField))
+            return true;
+
         if (IsTwoPlayersOnPlayfield(gameSession))
             return gameSession.PlayerSlots.Any(playerSlot => playerSlot.IsChicken);
 
         return gameSession.GetCurrent().IsChicken;
+    }
+
+    /// <summary>
+    ///     Says whether this taunt is CHICKEN, FIGHT LIKE A ROBOT: the whole family has been lost, few robots are left, and the pick
+    ///     at random comes up.
+    /// </summary>
+    /// <param name="gameSession">The game.</param>
+    /// <param name="playField">The field being played.</param>
+    private bool IsFightLikeARobotPicked(GameSession gameSession, PlayField playField)
+    {
+        return IsWholeFamilyLost(gameSession, playField) &&
+               playField.PlayfieldEntities.CountAliveEnemiesWhoMustDie() <= FewRobotsLeft &&
+               _random.Next(FightLikeARobotRandomRange) == 0;
+    }
+
+    /// <summary>
+    ///     Says whether the whole family has been lost in this wave: there was one, no one in it is left alive, and none of it was
+    ///     rescued. Whoever is playing is then sure to be a chicken when the wave ends.
+    /// </summary>
+    /// <param name="gameSession">The game.</param>
+    /// <param name="playField">The field being played.</param>
+    private static bool IsWholeFamilyLost(GameSession gameSession, PlayField playField)
+    {
+        return !playField.PlayfieldEntities.FamilyList.AnyAlive() &&
+               gameSession.GetCurrent().IsNoOneRescuedSoFar(playField.FamilyCountAtStart, playField.GetRescuedFamilyCount());
     }
 
     /// <summary>Says whether a family member is on the field with at least one hulk or brain.</summary>
