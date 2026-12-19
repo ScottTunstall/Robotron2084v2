@@ -35,7 +35,7 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(GameMode.TwoPlayerAlternate);
-        gameSession.GetCurrent().RecordWaveCleared(false);
+        gameSession.GetCurrent().RecordWaveCleared(true);
 
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
@@ -54,7 +54,7 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave(hulkCount));
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(gameMode);
-        gameSession.GetCurrent().RecordWaveCleared(false);
+        gameSession.GetCurrent().RecordWaveCleared(true);
 
         var chickenCalls = Enumerable.Range(0, SentencesPicked)
             .Count(_ => RobotTaunts.IsChickenCall(robotTaunts.GetRandomSentence(gameSession, playField)));
@@ -158,7 +158,7 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(GameMode.TwoPlayerAlternate);
-        gameSession.PlayerSlots[1].RecordWaveCleared(false);
+        gameSession.PlayerSlots[1].RecordWaveCleared(true);
 
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField));
@@ -176,8 +176,8 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(GameMode.TwoPlayerSimultaneous);
-        gameSession.PlayerSlots[0].RecordWaveCleared(!isPlayerOneChicken);
-        gameSession.PlayerSlots[1].RecordWaveCleared(!isPlayerTwoChicken);
+        gameSession.PlayerSlots[0].RecordWaveCleared(isPlayerOneChicken);
+        gameSession.PlayerSlots[1].RecordWaveCleared(isPlayerTwoChicken);
         var expectedSentences = isPlayerOneChicken || isPlayerTwoChicken
             ? RobotTauntSentences.TwoPlayersChickenSentences
             : RobotTauntSentences.TwoPlayersSentences;
@@ -195,7 +195,7 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(GameMode.TwoPlayerSimultaneous);
-        gameSession.PlayerSlots[1].RecordWaveCleared(false);
+        gameSession.PlayerSlots[1].RecordWaveCleared(true);
 
         var chickenCalls = Enumerable.Range(0, SentencesPicked).Select(_ => robotTaunts.GetRandomSentence(gameSession, playField))
             .Where(RobotTaunts.IsChickenCall).ToList();
@@ -212,7 +212,7 @@ public sealed class RobotTauntsTests
         var playField = CreateField(CreateBerzerkWave());
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame(GameMode.TwoPlayerSimultaneous);
-        gameSession.PlayerSlots[0].RecordWaveCleared(!isChicken);
+        gameSession.PlayerSlots[0].RecordWaveCleared(isChicken);
         gameSession.PlayerSlots[1].LivesCounter.SetLives(0);
         var expectedSentences = isChicken ? RobotTauntSentences.OnePlayerChickenSentences : RobotTauntSentences.OnePlayerSentences;
 
