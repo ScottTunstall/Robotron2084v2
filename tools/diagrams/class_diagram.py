@@ -114,25 +114,24 @@ s.frame(1235, 1030, 385, 410, "Robotron2084.Playfield (more)", "level")
 s.frame(830, 1448, 790, 272, "Robotron2084.Session", "session", "the game in progress")
 
 pf = s.cls(850, 140, "PlayField", "level",
-           "«IEntityUpdateAndDraw, IWallDoorEvents, IDoorwayEvents, IRobotFreeze»", fields=[
+           "«IEntityUpdateAndDraw, IRobotFreeze»", fields=[
     "+ PlayfieldEntities: PlayfieldEntities",
     "+ PlayfieldWall: PlayfieldWall",
     "+ WaveParams: WaveParams",
-    "+ Players: PlayerList",
-    "- _playerStates: List<PlayerState>",
-    "- _collisionResponder: CollisionResponder",
-    "- _waveStartSequence: WaveStartSequence",
-    "- _waveMaterialisation: WaveMaterialisation",
-    "- _midWaveSpawner: MidWaveSpawner",
-    "- _wallDoors: WallDoors",
-    "- _doorwaySpawnStrategy: IDoorwaySpawnStrategy"], methods=[
+    "+ PlayfieldPlayers: PlayfieldPlayers",
+    "+ MidWaveSpawner: MidWaveSpawner",
+    "+ PlayfieldEffects: PlayfieldEffects",
+    "+ WaveStartPhase: WaveStartPhase",
+    "+ TankShellLimit, GorfReturns, GorfLineSayer",
+    "+ GruntSpeedProgression, LaserWallFlares",
+    "- _playfieldCollisions: PlayfieldCollisions",
+    "- _wallDoorways: WallDoorways"], methods=[
     "+ Update(GameTime)",
     "+ Draw(SpriteBatch)",
     "+ IsWaveCleared(): bool",
-    "+ KillPlayer(Player)",
-    "+ SpawnGrunt / SpawnEnforcer / SpawnProg /",
-    "  SpawnSpark / SpawnTank / SpawnTankShell(...)",
-    "+ CanDropEnforcer / CanFireShell(): bool"], w=420)
+    "+ RobotsFrozen(): bool",
+    "+ HitsWall(Rectangle): bool",
+    "+ GetWaveParamsForNextLife(): WaveParams"], w=420)
 
 pfe = s.cls(1310, 140, "PlayfieldEntities", "level", fields=[
     "+ Grunts: GruntList",
@@ -150,20 +149,20 @@ ieud = s.cls(1310, 420, "IEntityUpdateAndDraw", "level", "«interface»", method
     "+ UpdateEntity(IEntity, GameTime)",
     "+ DrawEntity(IEntity, SpriteBatch)"], w=290, italic=True)
 
-pstate = s.cls(850, 545, "PlayerState", "level", fields=[
-    "+ Player: Player",
-    "+ LaserSlots: LaserSlots",
-    "+ ScoreBoard: ScoreBoard",
-    "+ LivesCounter: LivesCounter",
-    "+ RescuesThisLife: int"], w=250)
+pstate = s.cls(850, 545, "PlayfieldPlayers", "level", fields=[
+    "+ Players: PlayerList",
+    "- _playerStates: List<PlayerState>"], methods=[
+    "+ GetNearestPlayerPosition(from)",
+    "+ TryFireLaser(...): bool",
+    "+ BringBackDeadPlayers()"], w=250)
 
-wss = s.cls(1130, 545, "WaveStartSequence", "level", qual="Robotron2084.Playfield.WaveStart", methods=[
-    "+ Update()", "+ IsLive(): bool", "+ HasJustGoneLive(): bool"], w=200)
+wss = s.cls(1130, 545, "WaveStartPhase", "level", qual="Robotron2084.Playfield.WaveStart", methods=[
+    "+ Update()", "+ BringEveryoneOn()", "+ IsLive(): bool"], w=200)
 wmat = s.cls(1130, 670, "WaveMaterialisation", "level", qual="Robotron2084.Playfield.WaveStart", methods=[
     "+ Queue(robot: IEntity)", "+ Advance(PlayfieldEntities, Rectangle)"], w=280)
 
-resp = s.cls(850, 705, "CollisionResponder", "level",
-             methods=["+ Respond(CollisionResult)"], w=250)
+resp = s.cls(850, 705, "PlayfieldCollisions", "level",
+             fields=["- _collisionResponder: CollisionResponder"], methods=["+ Resolve(): PlayerList"], w=250)
 cres = s.cls(850, 815, "CollisionResult", "level", "«abstract record»", qual="Robotron2084.Entities.Collisions.Models",
              w=250, italic=True)
 cres_sub = s.note(850, 905, 250, [
@@ -178,15 +177,15 @@ ict = s.cls(1130, 790, "IContactTest", "level", "«interface»", qual="Robotron2
 pct = s.cls(1130, 900, "PixelContactTest", "level", qual="Robotron2084.Entities.Collisions", w=140)
 bct = s.cls(1340, 900, "BoxContactTest", "level", qual="Robotron2084.Entities.Collisions", w=130)
 
-walls = s.cls(1420, 545, "WallDoors", "level", qual="…Playfield.Walls", methods=["+ Open(side)", "+ Close(side)", "+ Update()"], w=160)
-wdoor = s.cls(1420, 690, "WallDoor", "level", qual="…Playfield.Walls", methods=["+ Open()", "+ Close()", "+ Tick()"], note="IWallDoorEvents → PlayField", w=160)
+walls = s.cls(1420, 545, "WallDoorways", "level", qual="…Playfield.Walls", methods=["+ Doors", "+ Update()", "+ AreAllDone(): bool"], w=160)
+wdoor = s.cls(1420, 690, "WallDoor", "level", qual="…Playfield.Walls", methods=["+ Open()", "+ Close()", "+ Tick()"], note="tells WallDoorways", w=160)
 
 s.rel([pf.right(0.08), (pfe.x, pf.y + pf.h * 0.08)], "compose", "owns 1", lo=(0, -5))
 s.rel([pfe.bottom(0.5), ieud.top(0.5)], "assoc", "calls back per entity", lo=(70, 5))
 s.rel([pf.right(0.9), (ieud.x - 20, pf.y + pf.h * 0.9), (ieud.x - 20, ieud.y + ieud.h * 0.6), ieud.left(0.6)], "realize")
-s.rel([pf.bottom(0.15), (pf.bottom(0.15)[0], pstate.y)], "compose", "1..2", lo=(16, 4))
+s.rel([pf.bottom(0.15), (pf.bottom(0.15)[0], pstate.y)], "compose")
 s.rel([pf.bottom(0.58), (pf.bottom(0.58)[0], 520), (wss.x + 60, 520), (wss.x + 60, wss.y)], "compose")
-s.rel([(pf.x + pf.w * 0.58, 520), (1115, 520), (1115, wmat.y + 25), (wmat.x, wmat.y + 25)], "compose")
+s.rel([(wss.x + 60, wss.b), (wss.x + 60, wmat.y)], "compose")
 s.rel([pf.bottom(0.9), (pf.bottom(0.9)[0], 520), (walls.x + 80, 520), walls.top(0.5)], "compose")
 s.rel([walls.bottom(0.5), wdoor.top(0.5)], "compose", "4", lo=(10, 4))
 s.rel([(860, pf.b), (860, 530), (838, 530), (838, resp.y + 25), resp.left(0.35)], "compose")

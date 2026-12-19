@@ -67,16 +67,16 @@ tuning = ns(60, 930, 270, 160, "Robotron2084.Tuning", "core", [
 level = ns(380, 520, 560, 380, "Robotron2084.Playfield", "level", [
     "Where a wave is played. PlayField is the orchestrator: entities ask it, it decides."])
 g_pf = group(395, 590, 260, 150, "PlayField and its helpers", "level", [
-    "PlayField: runs the wave", "PlayfieldEntities: the 19 lists", "PlayerState, GruntSpeedProgression",
-    "EnemyKinds: one row per kind", "CollisionResponder: what to do", "about a CollisionResult"])
+    "PlayField: runs the wave", "PlayfieldEntities: the 19 lists", "PlayfieldPlayers, PlayerState",
+    "PlayfieldCollisions, -Effects", "CollisionResponder, TankShellLimit", "GorfReturns, GruntSpeedProgression"])
 spawn = ns(665, 590, 260, 150, "Playfield.Spawning", "spawn", [
     "IWaveSpawner per kind (wave start)", "MidWaveSpawner (enforcers, progs, …)",
     "IDoorwaySpawnStrategy: Reserve-", "DoorwaySpawnStrategy, DoorwayBatch"])
 g_start = ns(395, 752, 260, 138, "Playfield.WaveStart", "level", [
-    "WaveStartSequence: when it goes live", "WaveMaterialisation, RobotTransporter:", "robots form or beam in",
+    "WaveStartPhase, WaveStartSequence", "WaveMaterialisation, RobotTransporter:", "robots form or beam in",
     "PlayerAppear"])
 g_walls = ns(665, 752, 260, 138, "Playfield.Walls, .LastLifeLost", "level", [
-    "PlayfieldWall, LaserWallFlares", "WallDoors, DoorwayReleaseSchedule", "LastLifeLostSequence: the end of an",
+    "PlayfieldWall, LaserWallFlares", "WallDoorways, WallDoors", "LastLifeLostSequence: the end of an",
     "EXTENDED game"])
 waves = ns(965, 520, 255, 170, "Robotron2084.Waves", "spawn", [
     "What each wave contains", "WaveParamsGenerator → WaveParams", "WaveTables: one table for each",
