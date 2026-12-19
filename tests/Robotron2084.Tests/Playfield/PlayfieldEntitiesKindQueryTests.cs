@@ -21,12 +21,12 @@ public sealed class PlayfieldEntitiesKindQueryTests
         playfieldEntities.Grunts.Add(secondGrunt);
         var toucher = CreateGrunt(new IntVector2(100, 100));
 
-        Assert.Same(firstGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
-        Assert.Null(playfieldEntities.GetFirstAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTest()));
+        Assert.Same(firstGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTestStrategy()));
+        Assert.Null(playfieldEntities.GetFirstAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTestStrategy()));
 
         firstGrunt.Kill();
 
-        Assert.Same(secondGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
+        Assert.Same(secondGrunt, playfieldEntities.GetFirstAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTestStrategy()));
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public sealed class PlayfieldEntitiesKindQueryTests
 
         deadGrunt.Kill();
 
-        Assert.Equal([touchingGrunt], playfieldEntities.GetAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTest()));
-        Assert.Empty(playfieldEntities.GetAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTest()));
+        Assert.Equal([touchingGrunt], playfieldEntities.GetAliveTouching(EnemyKind.Grunt, toucher, new BoxContactTestStrategy()));
+        Assert.Empty(playfieldEntities.GetAliveTouching(EnemyKind.Hulk, toucher, new BoxContactTestStrategy()));
     }
 
     [Fact]

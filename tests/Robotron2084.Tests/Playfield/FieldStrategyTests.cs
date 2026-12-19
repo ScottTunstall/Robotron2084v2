@@ -13,7 +13,7 @@ using Xunit;
 namespace Robotron2084.Tests.Playfield;
 
 /// <summary>
-///     The classes the playfield hands its jobs to: the wave spawners, the collision checks, the contact
+///     The classes the playfield hands its jobs to: the wave spawn strategies, the collision checks, the contact
 ///     test, the family list and the lists of entities.
 /// </summary>
 public sealed class FieldStrategyTests
@@ -45,21 +45,21 @@ public sealed class FieldStrategyTests
         foreach (var enemyKindRow in EnemyKinds.All)
             Assert.Equal(enemyKindRow.WaveCount is not null, enemyKindRow.Spawn is not null);
 
-        var spawners = EnemyKinds.All.Where(enemyKindRow => enemyKindRow.Spawn is not null).Select(enemyKindRow => enemyKindRow.Spawn!.GetType())
+        var strategies = EnemyKinds.All.Where(enemyKindRow => enemyKindRow.Spawn is not null).Select(enemyKindRow => enemyKindRow.Spawn!.GetType())
             .ToArray();
-        Assert.Equal(spawners.Length, spawners.Distinct().Count());
+        Assert.Equal(strategies.Length, strategies.Distinct().Count());
     }
 
     [Fact]
     public void TheBoxContactTest_SaysTwoThingsTouch_OnlyWhenTheirBoxesOverlap()
     {
-        var boxContactTest = new BoxContactTest();
+        var boxContactTestStrategy = new BoxContactTestStrategy();
         var firstElectrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(100, 100));
         var overlappingElectrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(100 + firstElectrode.GetBounds().Width / 2, 100));
         var apartElectrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(100 + firstElectrode.GetBounds().Width, 100));
 
-        Assert.True(boxContactTest.Touches(firstElectrode, overlappingElectrode));
-        Assert.False(boxContactTest.Touches(firstElectrode, apartElectrode));
+        Assert.True(boxContactTestStrategy.Touches(firstElectrode, overlappingElectrode));
+        Assert.False(boxContactTestStrategy.Touches(firstElectrode, apartElectrode));
     }
 
     [Fact]
