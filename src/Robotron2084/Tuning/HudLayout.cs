@@ -133,6 +133,10 @@ public static class HudLayout
     /// <remarks>Original source: string 104, <c>MOVE_CURSOR_REL +$03</c>, which is 3 bytes.</remarks>
     public const int HudWaveNumberGapPixels = 6;
 
+    /// <summary>The column of "BONUS WAVE", which is further left than the ordinary wave message because it is longer.</summary>
+    /// <remarks>Port only.</remarks>
+    public const int HudBonusWaveTextColumn = 57;
+
     /// <summary>The column of the wave message, in arcade pixels.</summary>
     /// <remarks>Original source: string 104, cursor <c>$3EEE</c>.</remarks>
     public const int HudWaveTextColumn = 62;

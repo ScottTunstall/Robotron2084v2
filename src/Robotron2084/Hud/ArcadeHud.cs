@@ -5,6 +5,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Hud;
 
@@ -111,6 +112,27 @@ public static class ArcadeHud
             if (isSpareLivesVisible)
                 DrawSpareLives(spriteBatch, textureSet, playerSlot.GetDisplayedSpareLives(), HudLayout.ToPortX(livesColumn * 2), hudY);
         }
+    }
+
+    /// <summary>
+    ///     Draws which wave is being played: its number, or "BONUS WAVE" (port only) on a bonus wave, which has no number.
+    /// </summary>
+    /// <param name="spriteBatch">What to draw with.</param>
+    /// <param name="textureSet">The texture set, for the small font.</param>
+    /// <param name="waveParams">The wave.</param>
+    public static void DrawWaveMessage(SpriteBatch spriteBatch, TextureSet textureSet, WaveParams waveParams)
+    {
+        if (!waveParams.IsBonusWave)
+        {
+            DrawWaveMessage(spriteBatch, textureSet, waveParams.WaveNumber);
+            return;
+        }
+
+        var x = HudLayout.ToPortX(HudLayout.HudBonusWaveTextColumn * 2);
+        var y = HudLayout.ToPortY(HudLayout.HudWaveTextRow);
+        x = textureSet.ArcadeText.DrawSmallFontText(spriteBatch, "BONUS", x, y, HudLayout.HudScorePaletteIndexCurrent);
+        x += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudWaveNumberGapPixels);
+        textureSet.ArcadeText.DrawSmallFontText(spriteBatch, " WAVE", x, y, HudLayout.HudWaveTextPaletteIndex);
     }
 
     /// <summary>
