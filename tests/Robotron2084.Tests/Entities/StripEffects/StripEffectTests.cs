@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.Grunts;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.StripEffects;
@@ -381,7 +381,7 @@ public sealed class StripEffectTests
         var playField = CreateEmptyField();
         playField.SkipWaveStart();
         IntVector2 spot = new(playField.PlayfieldWall.PlayfieldBounds.X + 100, playField.PlayfieldWall.PlayfieldBounds.Y + 100);
-        playField.MidWaveSpawner.SpawnEnforcer(spot);
+        playField.MidWaveSpawners.EnforcerSpawner.Spawn(spot);
         var enforcer = playField.PlayfieldEntities.Enforcers[0];
 
         IntVector2 laserOrigin = new(spot.X + 6, spot.Y - 12);

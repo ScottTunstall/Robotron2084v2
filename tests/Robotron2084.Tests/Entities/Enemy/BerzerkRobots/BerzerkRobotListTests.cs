@@ -1,6 +1,6 @@
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.BerzerkRobots;
-using Robotron2084.Entities.Enemy.Electrodes;
 using Robotron2084.Events;
 using Xunit;
 

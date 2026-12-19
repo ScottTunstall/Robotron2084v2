@@ -181,7 +181,7 @@ public sealed class TankShellTests
         var fired = 0;
         while (playField.TankShellLimit.CanFireShell() && fired < MostShellsToFire)
         {
-            playField.MidWaveSpawner.SpawnTankShell(tank);
+            playField.MidWaveSpawners.TankShellSpawner.Spawn(tank);
             fired++;
 
             var tankShell = playField.PlayfieldEntities.TankShells[^1];

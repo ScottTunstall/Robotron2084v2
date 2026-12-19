@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.Gorfs;
 using Robotron2084.Entities.Enemy.Grunts;
 using Robotron2084.Entities.Enemy.Hulks;
@@ -215,7 +215,7 @@ public sealed class EntityGameEventTests
     {
         var recording = new RecordingGameEvents();
         var playField = new PlayFieldBuilder().WithGameEvents(recording).WithPlayerInvincible(false).Build();
-        playField.MidWaveSpawner.SpawnProg(Spot, FamilyMemberKind.Mikey);
+        playField.PlayfieldEntities.Progs.Add(new Prog(playField.EntityParams, Spot, FamilyMemberKind.Mikey));
         var prog = Assert.Single(playField.PlayfieldEntities.Progs);
 
         prog.Kill();

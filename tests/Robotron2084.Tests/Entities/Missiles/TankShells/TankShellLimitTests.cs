@@ -88,7 +88,7 @@ public sealed class TankShellLimitTests
         for (var shell = 0; shell < TankShellTuning.MaxActiveShells; shell++)
         {
             Assert.True(playField.TankShellLimit.CanFireShell());
-            playField.MidWaveSpawner.SpawnTankShell(GetTankPosition(playField, shell));
+            playField.MidWaveSpawners.TankShellSpawner.Spawn(GetTankPosition(playField, shell));
         }
 
         Assert.False(playField.TankShellLimit.CanFireShell());
@@ -115,7 +115,7 @@ public sealed class TankShellLimitTests
             .WithSeed(seed)
             .Build();
         for (var tank = 0; tank < 8; tank++)
-            playField.MidWaveSpawner.SpawnTank(GetTankPosition(playField, tank));
+            playField.MidWaveSpawners.TankSpawner.Spawn(GetTankPosition(playField, tank));
 
         var mostShells = 0;
         for (var tick = 0; tick < 6000; tick++)

@@ -139,7 +139,7 @@ public sealed class QuarkTankBehaviourTests
         var playField = CreateField(1);
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
 
-        playField.MidWaveSpawner.SpawnTank(new IntVector2(bounds.Right + 100, bounds.Bottom + 100));
+        playField.MidWaveSpawners.TankSpawner.Spawn(new IntVector2(bounds.Right + 100, bounds.Bottom + 100));
 
         var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
         Assert.True(tank.GetBounds().X >= bounds.X && tank.GetBounds().Right <= bounds.Right,
@@ -158,7 +158,7 @@ public sealed class QuarkTankBehaviourTests
         for (var tick = 0; tick < 130; tick++)
             playField.Update(OneTick());
 
-        playField.MidWaveSpawner.SpawnTank(new IntVector2(400, 200)); // 80 px right of the player start
+        playField.MidWaveSpawners.TankSpawner.Spawn(new IntVector2(400, 200)); // 80 px right of the player start
         var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
         var start = tank.Position;
 
@@ -206,7 +206,7 @@ public sealed class QuarkTankBehaviourTests
 
         // Spawned before the game is live, so the tank is frozen: no robot
         // can beat while frozen, so the tread cannot move.
-        playField.MidWaveSpawner.SpawnTank(new IntVector2(400, 200));
+        playField.MidWaveSpawners.TankSpawner.Spawn(new IntVector2(400, 200));
         var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
 
         var treadAtSpawn = tank.TreadFrameIndex;

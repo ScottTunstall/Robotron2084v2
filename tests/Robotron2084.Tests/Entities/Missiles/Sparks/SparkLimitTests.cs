@@ -40,7 +40,7 @@ public sealed class SparkLimitTests
     {
         var playField = new PlayFieldBuilder().WithParameters(new WaveParams(1, EnforcerFireDelay: fireDelay)).WithSeed(seed).Build();
         for (var enforcer = 0; enforcer < 8; enforcer++)
-            playField.MidWaveSpawner.SpawnEnforcer(new IntVector2(300 + enforcer * 40, 300 + (enforcer % 3) * 60));
+            playField.MidWaveSpawners.EnforcerSpawner.Spawn(new IntVector2(300 + enforcer * 40, 300 + (enforcer % 3) * 60));
 
         var mostSparks = 0;
         for (var tick = 0; tick < 6000; tick++)

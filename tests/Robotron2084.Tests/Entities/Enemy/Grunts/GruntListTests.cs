@@ -1,5 +1,5 @@
 using Robotron2084.Core.Models;
-using Robotron2084.Entities.Enemy.Electrodes;
+using Robotron2084.Entities.Enemy;
 using Robotron2084.Entities.Enemy.Grunts;
 using Robotron2084.Events;
 using Xunit;
