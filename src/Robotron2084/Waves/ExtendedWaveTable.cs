@@ -1,10 +1,10 @@
-namespace Robotron2084.Level.Waves;
+namespace Robotron2084.Waves;
 
 /// <summary>
-///     The waves of a two-player simultaneous EXTENDED game. Port only: the arcade has no two-player simultaneous game. It
-///     starts as a copy of the arcade's (<see cref="ClassicWaveTable" />) with doors (notes §157), and is changed on its own.
+///     The waves of a one-player or two-player alternate EXTENDED game. Port only: it starts as a copy of the arcade's
+///     (<see cref="ClassicWaveTable" />) and is changed on its own.
 /// </summary>
-public static class TwoPlayerSimultaneousExtendedWaveTable
+public static class ExtendedWaveTable
 {
     /// <summary>The table, wave 1 first in every column.</summary>
     public static readonly WaveTable Table = new()
@@ -16,8 +16,8 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         GruntsReserve =
         [
-            0, 17, 22, 34, 20, 32, 0, 35, 60, 25, 35, 0, 35, 27, 25, 35, 0, 35, 70, 25,
-            35, 0, 35, 0, 25, 35, 0, 35, 75, 25, 35, 0, 35, 30, 27, 35, 0, 35, 80, 30
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
         ],
         Electrodes =
         [
@@ -56,8 +56,8 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         SpheroidsReserve =
         [
-            0, 1, 3, 4, 1, 4, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 2,
-            5, 0, 5, 6, 1, 5, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 1
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
         ],
         Quarks =
         [
@@ -66,8 +66,8 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         QuarksReserve =
         [
-            0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 12, 0, 0, 0, 0, 12, 0, 0, 0,
-            0, 12, 0, 7, 0, 0, 12, 1, 1, 1, 1, 13, 1, 2, 2, 2, 14, 2, 1, 1
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
         ],
         BerzerkRobots =
         [
@@ -81,15 +81,15 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         Openings =
         [
-            0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4,
-            4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
         ],
         BerzerkSpeak =
         [
             true, true, true, true, false, true, false, true, true, false,
             true, false, true, true, false, true, false, true, true, false,
-            true, false, true, false, false, true, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false
+            true, false, true, true, true, true,true, true, true, true,
+            true, true, true, true, true, true, true, true, true, true
         ],
         GorfSpeak =
         [

@@ -1,6 +1,6 @@
 using Robotron2084.Level.Models;
 
-namespace Robotron2084.Level.Waves;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     Picks the wave table for a game style and game mode. Each has its own, so each can be changed without the others:

@@ -1,8 +1,8 @@
 using Robotron2084.Level.Models;
-using Robotron2084.Level.Waves;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Waves;
 
 /// <summary>Works out what each wave contains: how many of each robot, and how fast and how often they act.</summary>
 /// <remarks>

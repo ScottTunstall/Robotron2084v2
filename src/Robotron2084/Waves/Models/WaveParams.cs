@@ -1,6 +1,7 @@
+using Robotron2084.Level.Models;
 using Robotron2084.Tuning;
 
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Waves.Models;
 
 /// <summary>Everything that makes one wave what it is: how many of each robot it has, and how fast and how often they act.</summary>
 /// <remarks>

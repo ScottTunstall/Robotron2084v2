@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Waves;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     The waves of a one-player or two-player alternate CLASSIC game: the arcade's own table, for the recommended

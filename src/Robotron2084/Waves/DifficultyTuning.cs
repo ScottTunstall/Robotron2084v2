@@ -1,7 +1,8 @@
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     Makes a wave easier or harder to match the difficulty setting, by moving the speeds and delays the wave table

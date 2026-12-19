@@ -1,6 +1,7 @@
 using Robotron2084.Level.Models;
+using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level.Waves;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     A table of waves: for each of the first forty, how many of each robot there are, and how fast and how often they

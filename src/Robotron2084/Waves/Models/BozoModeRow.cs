@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the table: the four settings for a wave, in the table's own order.</summary>
 /// <param name="SpheroidDropDelay">How long a spheroid waits before dropping an enforcer.</param>

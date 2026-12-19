@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the arcade's wave table: how many of each robot a wave has, and how fast and how often they act.</summary>
 /// <remarks>

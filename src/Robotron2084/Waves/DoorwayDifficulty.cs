@@ -1,8 +1,9 @@
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     Makes the robots a wave holds back for its doors, and how many come through a door at a time, match the difficulty

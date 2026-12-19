@@ -1,8 +1,9 @@
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
-namespace Robotron2084.Level;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     Makes the first few waves easier for a player who is losing lives early. The arcade's second release added it,

@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Waves;
+namespace Robotron2084.Waves;
 
 /// <summary>
 ///     The waves of a two-player simultaneous CLASSIC game. Port only: the arcade has no two-player simultaneous game. It

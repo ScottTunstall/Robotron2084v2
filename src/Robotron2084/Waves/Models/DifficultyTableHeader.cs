@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Waves.Models;
 
 /// <summary>The start of one record in the table of settings.</summary>
 /// <remarks>Disassembly: the records at <c>$2C20</c>.</remarks>

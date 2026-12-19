@@ -1,4 +1,4 @@
-namespace Robotron2084.Level.Models;
+namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the replacement table. The wave number is not kept, because a row's place in the table is its wave.</summary>
 /// <param name="GruntCount">How many grunts the wave has.</param>
