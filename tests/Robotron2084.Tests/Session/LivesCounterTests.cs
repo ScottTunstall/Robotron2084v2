@@ -58,7 +58,7 @@ public sealed class LivesCounterTests
         var livesCounter = new LivesCounter(3);
         var playField = new PlayFieldBuilder().WithLivesCounter(livesCounter).WithPlayerInvincible(false).Build();
 
-        playField.KillPlayer();
+        playField.Player.Kill();
 
         Assert.Equal(2, livesCounter.Lives);
         Assert.Equal(2, playField.Player.Lives);

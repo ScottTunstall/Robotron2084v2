@@ -50,7 +50,7 @@ public sealed class PlayerKilledSpeechTests : IDisposable
         var playField = new PlayFieldBuilder().WithGameEvents(gameEventHub).WithLivesCounter(gameSession.GetCurrent().LivesCounter)
             .WithPlayerInvincible(false).Build();
 
-        playField.KillPlayer();
+        playField.Player.Kill();
 
         Assert.True(playField.Player.IsDying());
         Assert.True(Speech.IsBusy());

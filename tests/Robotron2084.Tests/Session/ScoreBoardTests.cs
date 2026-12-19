@@ -16,10 +16,10 @@ public sealed class ScoreBoardTests
         var firstField = new PlayFieldBuilder().WithScoreBoard(scoreBoard).Build();
         var secondField = new PlayFieldBuilder().WithScoreBoard(scoreBoard).Build();
 
-        Assert.False(firstField.ScoreBoard.Add(15_000));
-        Assert.True(secondField.ScoreBoard.Add(5_000));
-        Assert.False(secondField.ScoreBoard.Add(5_000));
-        Assert.Same(scoreBoard, secondField.ScoreBoard);
+        Assert.False(firstField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Add(15_000));
+        Assert.True(secondField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Add(5_000));
+        Assert.False(secondField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Add(5_000));
+        Assert.Same(scoreBoard, secondField.PlayfieldPlayers.FirstPlayerState.ScoreBoard);
     }
 
     [Fact]
