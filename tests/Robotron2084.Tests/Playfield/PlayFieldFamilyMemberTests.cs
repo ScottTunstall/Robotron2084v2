@@ -3,9 +3,11 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.FamilyMembers;
+using Robotron2084.Events.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
+using Robotron2084.Tests.Events;
 using Robotron2084.Waves.Models;
 using Xunit;
 
@@ -147,6 +149,22 @@ public sealed class PlayFieldFamilyMemberTests
         Assert.Equal(familyMember.Position, playField.PlayfieldEntities.Skulls[0].Position); // skull at the death spot
         Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.RescuesThisLife);
         Assert.Equal(scoreBefore, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // robot kills pay nothing
+    }
+
+    [Fact]
+    public void Hulk_Contact_AnnouncesThatAHulkKilledTheFamilyMember()
+    {
+        var recording = new RecordingGameEvents();
+        var playField = new PlayFieldBuilder().WithParameters(FamilyMemberWave(0, 0, 1, 1)).WithSeed(99).WithGameEvents(recording).Build();
+        for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
+            playField.Update(OneTick());
+        var familyMember = playField.PlayfieldEntities.FamilyList[0];
+        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
+
+        playField.Update(OneTick());
+
+        Assert.Equal(new GameEvent(GameEventKind.HulkKilledFamilyMember, familyMember.Position),
+            Assert.Single(recording.Events, gameEvent => gameEvent.Kind == GameEventKind.HulkKilledFamilyMember));
     }
 
     [Fact]
