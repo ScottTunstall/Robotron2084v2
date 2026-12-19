@@ -1,3 +1,4 @@
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 
 namespace Robotron2084.Hud.Models;
