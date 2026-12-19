@@ -39,11 +39,11 @@ namespace Robotron2084.Session.Models;
 /// </param>
 public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource, LivesCounter LivesCounter, int Wave, ScoreBoard ScoreBoard)
 {
-    /// <summary>True once a field the player has been on this wave, on any life, started with a family on it.</summary>
-    private bool _hadFamilyThisWave;
+    /// <summary>How many family members the wave started with, on the player's first life in it.</summary>
+    private int _familyCountThisWave;
 
-    /// <summary>True once a family member has been rescued on a field the player has been on this wave, on any life.</summary>
-    private bool _isAnyRescuedThisWave;
+    /// <summary>How many family members have been rescued on the fields the player has been on this wave, on every life.</summary>
+    private int _rescuedCountThisWave;
 
     /// <summary>The wave the player is on. Only they move it on.</summary>
     /// <remarks>
@@ -97,29 +97,49 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     /// </remarks>
     public WaveParams? SavedWaveParams { get; set; }
 
+    /// <summary>How the player is doing in this game.</summary>
+    /// <remarks>Port only: the arcade does not keep it.</remarks>
+    public PlayerStatistics Statistics { get; } = new();
+
     /// <summary>
     ///     Records the family on a field that is over, because the player died or cleared the wave. A wave can take a player
     ///     several fields, one for each life, and <see cref="RecordWaveCleared" /> looks at them all together.
     /// </summary>
-    /// <param name="hadFamily">True when the field started with a family on it.</param>
-    /// <param name="isAnyRescued">True when a family member was rescued on it.</param>
-    public void RecordFamilyOnField(bool hadFamily, bool isAnyRescued)
+    /// <param name="familyCount">How many family members the field started with.</param>
+    /// <param name="rescuedCount">How many of them were rescued on it.</param>
+    public void RecordFamilyOnField(int familyCount, int rescuedCount)
     {
-        _hadFamilyThisWave |= hadFamily;
-        _isAnyRescuedThisWave |= isAnyRescued;
+        // A later life starts with only the family still left, so the first life's field has the most.
+        _familyCountThisWave = Math.Max(_familyCountThisWave, familyCount);
+        _rescuedCountThisWave += rescuedCount;
     }
 
     /// <summary>
     ///     Records the end of a wave the player cleared: they are a chicken if they left a family member alive on the field,
-    ///     or if the wave had a family and none of it was rescued. Call <see cref="RecordFamilyOnField" /> first.
+    ///     or if the wave had a family and none of it was rescued. It also brings
+    ///     <see cref="Statistics" /> up to date. Call <see cref="RecordFamilyOnField" /> first.
     /// </summary>
     /// <param name="isFamilyMemberLeftAlive">True when at least one family member was still alive on the field.</param>
     public void RecordWaveCleared(bool isFamilyMemberLeftAlive)
     {
-        var isNoOneRescued = _hadFamilyThisWave && !_isAnyRescuedThisWave;
+        var hadFamily = _familyCountThisWave > 0;
+        var isNoOneRescued = hadFamily && _rescuedCountThisWave == 0;
         IsChicken = isFamilyMemberLeftAlive || isNoOneRescued;
-        _hadFamilyThisWave = false;
-        _isAnyRescuedThisWave = false;
+        if (IsChicken)
+            Statistics.TimesChicken++;
+
+        if (hadFamily && _rescuedCountThisWave == _familyCountThisWave)
+        {
+            Statistics.WholeFamilyRescues++;
+            Statistics.WholeFamilyRescuesInARow++;
+        }
+        else
+        {
+            Statistics.WholeFamilyRescuesInARow = 0;
+        }
+
+        _familyCountThisWave = 0;
+        _rescuedCountThisWave = 0;
     }
 
     /// <summary>True while the player can still be given a turn.</summary>
