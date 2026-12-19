@@ -101,7 +101,7 @@ public sealed class PlayingState : IGameState
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
-        _gameEventHub.Subscribe(new PlayerKilledSpeech(gameSession));
+        _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
         _playField = BuildField();
