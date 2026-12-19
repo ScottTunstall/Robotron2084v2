@@ -258,7 +258,7 @@ for every member (`HulkList.GetFamilyMembersStomped(familyList, robotFreeze)`). 
 (`CollisionResponder`), so a response can change without a check changing and a check can be tested by reading what it reports.
 Name the report `...Result` (`LaserHitResult`), and the thing that responds `...Responder`. Where the owner must respond between
 two reports (a laser is spent before the next robot is tried), the check returns its results lazily (`yield return`) so each
-response happens before it goes on. `PlayField.GetCollisionResultsInArcadeOrder` is the one place the checks are called, in the
+response happens before it goes on. `PlayfieldCollisions.GetCollisionResultsInArcadeOrder` is the one place the checks are called, in the
 arcade's order.
 
 **STR-13. The playfield is the orchestrator.** `PlayField` is the one place that coordinates the objects in a wave, and
@@ -549,7 +549,7 @@ name says what the things are. `CountRescue` does not say what was rescued; `Cou
 - **A class whose own name already says what the items are does not repeat it.** `GruntSpeedProgression.SpeedUp(grunts)`
 is right, and `SpeedUpGrunts` says "grunt" twice. `RobotTransporter.Begin(robots)` and `AttractObjectMachine.MoveObjects()`
 are right for the same reason (NAM-18: a method name does not repeat its class name). The reader gets the type from the class
-name; the method name only needs to supply it where the class name does not (`PlayField.CountRescuedFamilyMembers`,
+name; the method name only needs to supply it where the class name does not (`PlayerState.CountRescuedFamilyMembers`,
 `AttractPageMachine.ClearTextCells`).
 - **A collection class is exempt**, because the class name already says what it holds: `EntityList.PruneDead()`,
   `FamilyList.AnyAvailable()`, `LaserSlots.GetActiveLasers()`, `HighScoreTable.CountInitials()`. A class that is only
@@ -790,7 +790,7 @@ entity never adds clock units itself. Do not introduce `TimeSpan`/`GameTime` tim
 
 A count of beats, steps or ticks left is `_<what>BeatsRemaining`, `_<what>StepsRemaining` or
 `_<what>TicksRemaining`. A robot that waits for the wave to start gets its beat timer from
-`PlayField.CreateFirstBeatTimer`.
+`WaveStartPhase.CreateFirstBeatTimer`.
 
 **TIME-2. `ToPortTicks(arcadeFrames)` truncates** and fires up to a tick early. Use it only for one-shot display
 durations, and say so in the caller's comment.

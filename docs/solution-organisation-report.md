@@ -1,6 +1,7 @@
 # How the solution could be reorganised
 
-**Status:** steps 1 to 5 were done on 2026-12-19 (`ledger.md` D-089). Steps 6 and 7 have not been started. The rest of this
+**Status:** steps 1 to 5 were done on 2026-12-19 (`ledger.md` D-089). Step 7 was done the same day: `PlayField` is now under the limit, and the classes
+it hands its jobs to are listed in its own summary. Step 6 has not been started. The rest of this
 report is as it was written before the move, measured on `main` at `47f6b6c0`, so "now" means before it.
 
 ## The short answer
