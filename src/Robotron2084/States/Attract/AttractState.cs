@@ -13,6 +13,7 @@ using Robotron2084.Persistence;
 using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
+using Robotron2084.Waves;
 
 namespace Robotron2084.States.Attract;
 
