@@ -154,7 +154,7 @@ public sealed class SettingsState : IClosableGameState
     {
         switch (_settingsMenu.Edit(_gameSettings))
         {
-            case SettingsAction.PreviewEffectsVolume:
+            case SettingsAction.PreviewVolume:
                 Sound.PlayVolumePreview(Random.Shared);
                 break;
 
@@ -227,16 +227,16 @@ public sealed class SettingsState : IClosableGameState
     }
 
     /// <summary>
-    ///     Steps the highlighted row, writing the change straight to the file. A change to the game effects volume plays a
-    ///     sound at the new volume.
+    ///     Steps the highlighted row, writing the change straight to the file. A change to how loud the effects are, by the
+    ///     master volume or the game effects volume, plays a sound at the new volume.
     /// </summary>
     private void Change(int direction)
     {
-        var effectsVolumeBefore = _gameSettings.EffectsVolume;
+        var effectsVolumeShareBefore = _gameSettings.GetEffectsVolumeShare();
         _settingsMenu.Change(_gameSettings, direction);
         _gameSettingsStore.Save(_gameSettings);
 
-        if (_gameSettings.EffectsVolume != effectsVolumeBefore)
+        if (!_gameSettings.GetEffectsVolumeShare().Equals(effectsVolumeShareBefore))
             Sound.PlayVolumePreview(Random.Shared);
     }
 

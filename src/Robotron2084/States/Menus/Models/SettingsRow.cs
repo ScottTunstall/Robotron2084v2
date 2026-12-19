@@ -39,6 +39,9 @@ public enum SettingsRow
     /// <summary>TANK SHELL BUG (port-only switch).</summary>
     TankShellBug,
 
+    /// <summary>MASTER VOLUME (port only), which the other volumes are shares of.</summary>
+    MasterVolume,
+
     /// <summary>GAME EFFECTS VOLUME (port only).</summary>
     EffectsVolume,
 

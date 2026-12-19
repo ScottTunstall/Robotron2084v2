@@ -18,14 +18,14 @@ namespace Robotron2084.States.Menus;
 ///             arcade's own behaviours on or off, then the port's PLAYER PROG CHANCE;
 ///         </item>
 ///         <item>
-///             SOUND SETTINGS — port only: the volumes of the game's effects, the Berzerk speech and the GORF speech, and
+///             SOUND SETTINGS — port only: the master volume, and the volumes of the game's effects, the Berzerk speech and the GORF speech, and
 ///             ATTRACT MODE SOUND.
 ///         </item>
 ///     </list>
 ///     Up/Down move the cursor round the rows and Enter edits the highlighted one: it switches an ON/OFF row over, moves
 ///     a number on to its next value (going round to the first after the last) and opens a sub page. Left/Right step a
-///     row's value down or up; they are the only way to change a volume. On the game effects volume, Enter asks for the
-///     volume to be heard. The two action rows take the arcade's own two
+///     row's value down or up; they are the only way to change a volume. On the master volume and the game effects volume,
+///     Enter asks for the volume to be heard. The two action rows take the arcade's own two
 ///     steps: Left/Right set them to NO or YES, then Enter performs them while they read YES
 ///     (<c>YES ADVANCE TO ACTIVATE</c>).
 ///     The descriptive words beside each value are the ROM's own option lists (the metadata at $6FD5 and the strings it
@@ -47,8 +47,8 @@ public sealed class SettingsMenu
 
     private static readonly SettingsRow[] SoundSettingsRows =
     [
-        SettingsRow.EffectsVolume, SettingsRow.BerzerkSpeechVolume, SettingsRow.GorfSpeechVolume,
-        SettingsRow.AttractSound
+        SettingsRow.MasterVolume, SettingsRow.EffectsVolume, SettingsRow.BerzerkSpeechVolume,
+        SettingsRow.GorfSpeechVolume, SettingsRow.AttractSound
     ];
 
     /// <summary>The action rows that read YES.</summary>
@@ -93,6 +93,7 @@ public sealed class SettingsMenu
             SettingsRow.BozoMode => "BOZO MODE",
             SettingsRow.BrainsChaseMikeyBug => "BRAINS CHASE MIKEY BUG",
             SettingsRow.TankShellBug => "TANK SHELL BUG",
+            SettingsRow.MasterVolume => "MASTER VOLUME",
             SettingsRow.EffectsVolume => "GAME EFFECTS VOLUME",
             SettingsRow.BerzerkSpeechVolume => "BERZERK SPEECH VOLUME",
             SettingsRow.GorfSpeechVolume => "GORF SPEECH VOLUME",
@@ -205,6 +206,10 @@ public sealed class SettingsMenu
                 gameSettings.BumpBozoModeEnabled(direction);
                 break;
 
+            case SettingsRow.MasterVolume:
+                gameSettings.BumpMasterVolume(direction);
+                break;
+
             case SettingsRow.EffectsVolume:
                 gameSettings.BumpEffectsVolume(direction);
                 break;
@@ -221,8 +226,8 @@ public sealed class SettingsMenu
 
     /// <summary>
     ///     Enter on the highlighted row: edits its value, asks for a sub page to be opened, or performs an action row
-    ///     that reads YES (the arcade's "advance to activate"). It changes no volume: on the game effects volume it asks
-    ///     for the volume to be heard, and on a speech volume it does nothing.
+    ///     that reads YES (the arcade's "advance to activate"). It changes no volume: on the master volume and the game
+    ///     effects volume it asks for the volume to be heard, and on a speech volume it does nothing.
     /// </summary>
     /// <returns>What the screen is to do.</returns>
     public SettingsAction Edit(GameSettings gameSettings)
@@ -232,7 +237,7 @@ public sealed class SettingsMenu
             SettingsRow.GameSettingsPage => SettingsAction.OpenGameSettings,
             SettingsRow.SoundSettingsPage => SettingsAction.OpenSoundSettings,
             SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => Activate(gameSettings),
-            SettingsRow.EffectsVolume => SettingsAction.PreviewEffectsVolume,
+            SettingsRow.MasterVolume or SettingsRow.EffectsVolume => SettingsAction.PreviewVolume,
             SettingsRow.BerzerkSpeechVolume or SettingsRow.GorfSpeechVolume => SettingsAction.None,
             _ => EditValue(gameSettings)
         };
@@ -275,6 +280,7 @@ public sealed class SettingsMenu
             SettingsRow.TankShellBug => GetOnOff(gameSettings.TankShellBugEnabled),
             SettingsRow.BrainsChaseMikeyBug => GetOnOff(gameSettings.BrainsChaseMikeyBugEnabled),
             SettingsRow.BozoMode => GetOnOff(gameSettings.BozoModeEnabled),
+            SettingsRow.MasterVolume => gameSettings.MasterVolume.ToString(),
             SettingsRow.EffectsVolume => gameSettings.EffectsVolume.ToString(),
             SettingsRow.BerzerkSpeechVolume => gameSettings.BerzerkSpeechVolume.ToString(),
             SettingsRow.GorfSpeechVolume => gameSettings.GorfSpeechVolume.ToString(),

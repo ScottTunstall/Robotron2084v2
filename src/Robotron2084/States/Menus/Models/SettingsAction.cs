@@ -9,8 +9,8 @@ public enum SettingsAction
     /// <summary>A setting was edited, so the settings are to be saved.</summary>
     SettingChanged,
 
-    /// <summary>Play a sound effect, so that the game effects volume can be heard.</summary>
-    PreviewEffectsVolume,
+    /// <summary>Play a sound effect, so that a volume can be heard.</summary>
+    PreviewVolume,
 
     /// <summary>Open the GAME SETTINGS sub page.</summary>
     OpenGameSettings,
