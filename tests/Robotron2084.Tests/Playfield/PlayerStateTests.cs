@@ -56,7 +56,7 @@ public sealed class PlayerStateTests
         Assert.True(playerState.Player.IsAlive());
         Assert.Equal(StartPosition, playerState.Player.Position);
         Assert.Equal(0, playerState.RescuesThisLife);
-        Assert.True(playerState.HasRescuedFamilyMember);
+        Assert.Equal(1, playerState.RescuesThisPlayfield);
     }
 
     [Theory]

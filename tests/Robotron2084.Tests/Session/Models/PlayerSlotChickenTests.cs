@@ -41,7 +41,7 @@ public sealed class PlayerSlotChickenTests
     {
         var playerSlot = CreatePlayerSlot();
 
-        playerSlot.RecordFamilyOnField(hadFamily, isAnyRescued);
+        playerSlot.RecordFamilyOnField(hadFamily ? 2 : 0, isAnyRescued ? 1 : 0);
         playerSlot.RecordWaveCleared(isLeftAlive);
 
         Assert.Equal(expectedIsChicken, playerSlot.IsChicken);
@@ -51,10 +51,10 @@ public sealed class PlayerSlotChickenTests
     public void ARescueInTheLastWave_DoesNotCountInThisOne()
     {
         var playerSlot = CreatePlayerSlot();
-        playerSlot.RecordFamilyOnField(true, true);
+        playerSlot.RecordFamilyOnField(2, 1);
         playerSlot.RecordWaveCleared(false);
 
-        playerSlot.RecordFamilyOnField(true, false);
+        playerSlot.RecordFamilyOnField(2, 0);
         playerSlot.RecordWaveCleared(false);
 
         Assert.True(playerSlot.IsChicken);
