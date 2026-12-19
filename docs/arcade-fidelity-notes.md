@@ -11403,3 +11403,13 @@ The author did not say the following, so they can be changed:
 - A player who dies in it comes back to what was left of it.
 - Players who take turns each earn their own. Players on the field together earn it together, as they share the field.
 - The rescue bonus is the usual one, 1000 points rising to 5000 each, so a family of 30 rescued in one life is worth 140000.
+
+## §166 — A LASER HITS A SPHEROID OR A QUARK BY ITS BIGGEST SPINNING FRAME, AS IN THE ARCADE (author, 2026-12-19)
+
+**Author:** *"I don't want lasers passing by. Get me the largest frame of the spheroid and use that as the collision detection mask, as the arcade does. This means, even if the spheroid is small, the collision check will read its largest frame and use that"*. Then, told that the quark had the same fault: *"Fix the quark too"* (`ledger.md` D-104). The author was right about the arcade, and §118 was wrong to say that every contact uses the picture that is showing. This is a correction to match the arcade, not a departure from it.
+
+- **The arcade.** An object can carry a collision mask: a second picture, at offset `$16`, used only for contact. `COL0V` (`$D7F0` to `$D7FA`) uses the mask when there is one, unless it is the player doing the touching (`TST $48`); then it uses the picture that is showing. Each spheroid is given `$1502` (`CIRP4`) as its mask when it is made (`$11A1`), and each quark `$50D2` (`SQP4`, `$4B71`).
+- **Which frame.** `$1502` is the fifth of the eight: a thick ring 9 pixels across, the biggest one of the spin. The three after it, shown only while it drops enforcers, are wider but thinner, and the last is 16 loose dots, which a laser would mostly fly through. The quark's frames start at `$50C2`, so `$50D2` is its fifth of nine: a square 9 pixels across with a cross in it, the biggest one it shows as it wanders.
+- **The port before** used the frame showing. While a spheroid spins that is 1, 3, 5, 7 or 9 pixels across, and a wandering quark is 3, 5, 7 or 9, so a shot straight at a small one could miss.
+- **The port now.** `ICollisionMaskSource` is something with a collision mask. `PixelContactTestStrategy` uses it unless the first entity, the one doing the touching, is a player. A player protected after a death (port only) therefore still touches the frame showing.
+- **The cruise missile** is the only other thing with a mask (`$205B`, set at `$202A`). The port tests it by its box, as before (§118).
