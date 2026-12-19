@@ -24,8 +24,7 @@ namespace Robotron2084.States.Menus;
 ///     </list>
 ///     Up/Down move the cursor round the rows and Enter edits the highlighted one: it switches an ON/OFF row over, moves
 ///     a number on to its next value (going round to the first after the last) and opens a sub page. Left/Right step a
-///     row's value down or up; they are the only way to change a volume. On the master volume and the game effects volume,
-///     Enter asks for the volume to be heard. The two action rows take the arcade's own two
+///     row's value down or up; they are the only way to change a volume. On a volume, Enter asks for it to be heard. The two action rows take the arcade's own two
 ///     steps: Left/Right set them to NO or YES, then Enter performs them while they read YES
 ///     (<c>YES ADVANCE TO ACTIVATE</c>).
 ///     The descriptive words beside each value are the ROM's own option lists (the metadata at $6FD5 and the strings it
@@ -149,6 +148,13 @@ public sealed class SettingsMenu
         return row is SettingsRow.RestoreFactory or SettingsRow.HighScoreReset;
     }
 
+    /// <summary>True for the rows that set a volume.</summary>
+    public static bool IsVolumeRow(SettingsRow row)
+    {
+        return row is SettingsRow.MasterVolume or SettingsRow.EffectsVolume or SettingsRow.BerzerkSpeechVolume
+            or SettingsRow.GorfSpeechVolume;
+    }
+
     /// <summary>
     ///     Left (<paramref name="direction" /> −1) or right (+1) on the highlighted row: a value row steps to the next
     ///     stop, an action row is set to NO (left) or YES (right), and a link to a sub page stays as it is.
@@ -226,19 +232,21 @@ public sealed class SettingsMenu
 
     /// <summary>
     ///     Enter on the highlighted row: edits its value, asks for a sub page to be opened, or performs an action row
-    ///     that reads YES (the arcade's "advance to activate"). It changes no volume: on the master volume and the game
-    ///     effects volume it asks for the volume to be heard, and on a speech volume it does nothing.
+    ///     that reads YES (the arcade's "advance to activate"). It changes no volume: on a
+    ///     volume row it asks for the volume to be heard.
     /// </summary>
     /// <returns>What the screen is to do.</returns>
     public SettingsAction Edit(GameSettings gameSettings)
     {
-        return GetRow(Line) switch
+        var row = GetRow(Line);
+        if (IsVolumeRow(row))
+            return SettingsAction.PreviewVolume;
+
+        return row switch
         {
             SettingsRow.GameSettingsPage => SettingsAction.OpenGameSettings,
             SettingsRow.SoundSettingsPage => SettingsAction.OpenSoundSettings,
             SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => Activate(gameSettings),
-            SettingsRow.MasterVolume or SettingsRow.EffectsVolume => SettingsAction.PreviewVolume,
-            SettingsRow.BerzerkSpeechVolume or SettingsRow.GorfSpeechVolume => SettingsAction.None,
             _ => EditValue(gameSettings)
         };
     }

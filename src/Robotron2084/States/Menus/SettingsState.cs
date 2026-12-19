@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
@@ -155,7 +154,7 @@ public sealed class SettingsState : IClosableGameState
         switch (_settingsMenu.Edit(_gameSettings))
         {
             case SettingsAction.PreviewVolume:
-                Sound.PlayVolumePreview(Random.Shared);
+                VolumePreview.Play(_settingsMenu.GetRow(_settingsMenu.Line), Random.Shared);
                 break;
 
             case SettingsAction.OpenGameSettings:
@@ -227,17 +226,18 @@ public sealed class SettingsState : IClosableGameState
     }
 
     /// <summary>
-    ///     Steps the highlighted row, writing the change straight to the file. A change to how loud the effects are, by the
-    ///     master volume or the game effects volume, plays a sound at the new volume.
+    ///     Steps the highlighted row, writing the change straight to the file. A change to a volume plays its sample at the
+    ///     new volume.
     /// </summary>
     private void Change(int direction)
     {
-        var effectsVolumeShareBefore = _gameSettings.GetEffectsVolumeShare();
+        var row = _settingsMenu.GetRow(_settingsMenu.Line);
+        var valueBefore = _settingsMenu.GetValue(_gameSettings, row);
         _settingsMenu.Change(_gameSettings, direction);
         _gameSettingsStore.Save(_gameSettings);
 
-        if (!_gameSettings.GetEffectsVolumeShare().Equals(effectsVolumeShareBefore))
-            Sound.PlayVolumePreview(Random.Shared);
+        if (SettingsMenu.IsVolumeRow(row) && _settingsMenu.GetValue(_gameSettings, row) != valueBefore)
+            VolumePreview.Play(row, Random.Shared);
     }
 
     /// <summary>
