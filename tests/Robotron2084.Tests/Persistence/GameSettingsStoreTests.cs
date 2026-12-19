@@ -1,5 +1,6 @@
 using Robotron2084.Level.Models;
 using Robotron2084.Persistence;
+using Robotron2084.Session.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Persistence;
