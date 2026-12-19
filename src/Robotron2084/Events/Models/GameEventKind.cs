@@ -26,7 +26,7 @@ public enum GameEventKind
 
     /// <summary>
     ///     An enemy has been killed: a robot, an electrode or an enemy shot. <see cref="GameEvent.Enemy" /> says which kind.
-    ///     Gorf has no <see cref="Entities.Models.EnemyKind" />: see <see cref="GorfKilled" />.
+    ///     Gorf has no <see cref="Entities.EnemyKind" />: see <see cref="GorfKilled" />.
     /// </summary>
     EnemyKilled = 6,
 
