@@ -14,12 +14,12 @@ namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>The robots say they have got the player the moment the player is killed, not when the next life or wave starts.</summary>
 [Collection("SoundFacade")]
-public sealed class PlayerKilledSpeechTests : IDisposable
+public sealed class PlayerKilledSpeechListenerTests : IDisposable
 {
     private readonly FakeSpeechVoice _voice = new() { TicksPerLine = 1 };
 
     /// <summary>Gives each test its own speech service, listened to by a fake voice.</summary>
-    public PlayerKilledSpeechTests()
+    public PlayerKilledSpeechListenerTests()
     {
         Speech.Initialise(_voice);
         Speech.AttractMuted = false;
@@ -34,9 +34,9 @@ public sealed class PlayerKilledSpeechTests : IDisposable
     [Fact]
     public void AnyOtherEventSaysNothing()
     {
-        var speech = new PlayerKilledSpeech(CreateGame(GameStyle.Extended));
+        var playerKilledSpeechListener = new PlayerKilledSpeechListener(CreateGame(GameStyle.Extended));
 
-        speech.Handle(new GameEvent(GameEventKind.FamilyMemberRescued, IntVector2.Zero));
+        playerKilledSpeechListener.Handle(new GameEvent(GameEventKind.FamilyMemberRescued, IntVector2.Zero));
 
         Assert.False(Speech.IsBusy());
     }
@@ -46,7 +46,7 @@ public sealed class PlayerKilledSpeechTests : IDisposable
     {
         var gameSession = CreateGame(GameStyle.Extended);
         GameEventHub gameEventHub = new();
-        gameEventHub.Subscribe(new PlayerKilledSpeech(gameSession));
+        gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         var playField = new PlayFieldBuilder().WithGameEvents(gameEventHub).WithLivesCounter(gameSession.GetCurrent().LivesCounter)
             .WithPlayerInvincible(false).Build();
 
