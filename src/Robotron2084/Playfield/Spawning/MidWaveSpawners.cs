@@ -1,7 +1,7 @@
-using Robotron2084.Entities.Enemy.Enforcers;
-using Robotron2084.Entities.Enemy.Grunts;
-using Robotron2084.Entities.Enemy.Progs;
-using Robotron2084.Entities.Enemy.Tanks;
+using Robotron2084.Entities.Enemies.Enforcers;
+using Robotron2084.Entities.Enemies.Grunts;
+using Robotron2084.Entities.Enemies.Progs;
+using Robotron2084.Entities.Enemies.Tanks;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
 using Robotron2084.Entities.Missiles.Sparks;
 using Robotron2084.Entities.Missiles.TankShells;

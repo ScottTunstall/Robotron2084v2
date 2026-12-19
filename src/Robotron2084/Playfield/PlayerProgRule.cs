@@ -1,4 +1,4 @@
-using Robotron2084.Entities.Enemy.Brains;
+using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Players;
 using Robotron2084.Session.Models;

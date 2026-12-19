@@ -1,11 +1,11 @@
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemy.BerzerkRobots;
-using Robotron2084.Entities.Enemy.Grunts;
-using Robotron2084.Entities.Enemy.Quarks;
-using Robotron2084.Entities.Enemy.Spheroids;
-using Robotron2084.Entities.Enemy.Tanks;
+using Robotron2084.Entities.Enemies.BerzerkRobots;
+using Robotron2084.Entities.Enemies.Grunts;
+using Robotron2084.Entities.Enemies.Quarks;
+using Robotron2084.Entities.Enemies.Spheroids;
+using Robotron2084.Entities.Enemies.Tanks;
 using Robotron2084.Playfield.Spawning.Models;
 using Robotron2084.Playfield.Walls;
 using Robotron2084.Playfield.Walls.Models;
