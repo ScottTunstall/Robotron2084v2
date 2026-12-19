@@ -44,6 +44,12 @@ internal sealed class LaserWallFlares
     /// <summary>The flashes that are showing.</summary>
     public IReadOnlyList<LaserWallFlare> Flares => _flares;
 
+    /// <summary>Puts every flare out at once.</summary>
+    public void Clear()
+    {
+        _flares.Clear();
+    }
+
     /// <summary>Draws the flashes over the wall, in the colour the wave gives them.</summary>
     /// <param name="spriteBatch">The batch to draw into.</param>
     /// <param name="textureSet">The texture set, which draws the solid rectangles.</param>

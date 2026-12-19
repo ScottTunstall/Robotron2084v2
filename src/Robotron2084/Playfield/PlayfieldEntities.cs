@@ -8,6 +8,7 @@ using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Models;
 using Robotron2084.Playfield.Models;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Playfield;
 
@@ -237,6 +238,35 @@ public sealed class PlayfieldEntities
             aliveEnemiesWhoMustDie += list.CountAlive();
 
         return aliveEnemiesWhoMustDie;
+    }
+
+    /// <summary>Gets a wave's parameters with only what is still on the playfield, for the next life to start with.</summary>
+    /// <param name="waveParams">The wave.</param>
+    /// <remarks>
+    ///     What is left is counted as the arcade counts it: a thing that has begun to die is already off the count, and a
+    ///     family member in a brain's hold has already gone. Enforcers do not carry over; they turn back into spheroids. The
+    ///     speed floor goes back to the wave's own, and the grunts keep the speed limit they had reached, raised to that
+    ///     floor if it is lower (notes §134).
+    /// </remarks>
+    public WaveParams GetWaveParamsForSurvivors(WaveParams waveParams)
+    {
+        var gruntMoveInterval = Grunts.GetFastestMoveInterval(waveParams.GruntMoveDelay);
+
+        return waveParams with
+        {
+            GruntCount = Grunts.CountAlive(),
+            BerzerkRobotCount = BerzerkRobots.CountAlive(),
+            ElectrodeCount = Electrodes.CountAlive(),
+            MikeyCount = FamilyList.CountGraspable(FamilyMemberKind.Mikey),
+            MommyCount = FamilyList.CountGraspable(FamilyMemberKind.Mommy),
+            DaddyCount = FamilyList.CountGraspable(FamilyMemberKind.Daddy),
+            HulkCount = Hulks.CountAlive(),
+            BrainCount = Brains.CountAlive(),
+            SpheroidCount = Spheroids.CountForNextLife(Enforcers.CountAlive(), waveParams.SpheroidCount),
+            QuarkCount = Quarks.CountAlive(),
+            TankCount = Tanks.CountAlive(),
+            GruntMoveDelay = Math.Max(gruntMoveInterval, waveParams.GruntSpeedFloor)
+        };
     }
 
     /// <summary>Finds the first entity of a kind that is alive and touches another one.</summary>

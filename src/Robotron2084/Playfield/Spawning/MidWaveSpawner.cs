@@ -64,6 +64,13 @@ internal sealed class MidWaveSpawner
         _playfieldEntities.Grunts.Add(grunt);
     }
 
+    /// <summary>Says whether a spheroid may drop another enforcer: there may be eight at most.</summary>
+    /// <remarks>Original source: <c>ENFCNT</c> (notes §11).</remarks>
+    public bool CanDropEnforcer()
+    {
+        return _playfieldEntities.Enforcers.CountOnPlayfield() < SpawnTuning.MaxEnforcers;
+    }
+
     /// <summary>A spheroid drops an enforcer.</summary>
     /// <param name="position">Where the enforcer grows.</param>
     /// <remarks>Original source: <c>RRC11.ASM</c>, which asks for <c>ENDSND</c>.</remarks>
@@ -72,6 +79,12 @@ internal sealed class MidWaveSpawner
         var enforcer = new Enforcer(_playField.EntityParams, position, _playField.WaveParams.EnforcerFireDelay);
         _playfieldEntities.Enforcers.Add(enforcer);
         _playField.PlaySoundFrom(SoundTables.EnforcerDropOff, enforcer.GetBounds());
+    }
+
+    /// <summary>Says whether an enforcer may fire another spark: there is a limit on how many may be in flight at once.</summary>
+    public bool CanFireSpark()
+    {
+        return _playfieldEntities.Sparks.CountAlive() < SparkTuning.MaxActiveSparks;
     }
 
     /// <summary>An enforcer fires a spark at the player.</summary>
@@ -87,6 +100,13 @@ internal sealed class MidWaveSpawner
         var spark = new Spark(_playField.EntityParams, origin, playerPosition, _playField.GetPlayfieldBounds());
         _playfieldEntities.Sparks.Add(spark);
         _playField.PlaySoundFrom(SoundTables.EnforcerShoot, spark.GetBounds());
+    }
+
+    /// <summary>Says whether a quark may drop another tank: there may be twenty at most.</summary>
+    /// <remarks>Original source: <c>TNKCNT</c> (notes §11).</remarks>
+    public bool CanDropTank()
+    {
+        return _playfieldEntities.Tanks.CountOnPlayfield() < SpawnTuning.MaxTanks;
     }
 
     /// <summary>A quark drops a tank. The tank is kept inside the playfield, because the quark can be against a wall.</summary>
@@ -110,11 +130,18 @@ internal sealed class MidWaveSpawner
     /// </remarks>
     public void SpawnTankShell(IntVector2 origin)
     {
-        _playField.CountShellFired();
+        _playField.TankShellLimit.CountShellFired();
         var tankShell = new TankShell(_playField.EntityParams, origin,
-            new TankShellAimParams(_playField.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
+            new TankShellAimParams(_playField.PlayfieldPlayers.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
         _playfieldEntities.TankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
+    }
+
+    /// <summary>Says whether a brain may fire another cruise missile.</summary>
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, <c>BCMCNT</c>.</remarks>
+    public bool CanFireCruiseMissile()
+    {
+        return _playfieldEntities.CruiseMissiles.CountOnPlayfield() < CruiseMissileTuning.Max;
     }
 
     /// <summary>A brain fires a cruise missile at the player.</summary>
@@ -122,7 +149,7 @@ internal sealed class MidWaveSpawner
     /// <remarks>Original source: <c>RRB10.ASM</c> <c>BRNSHT</c>, which asks for <c>BSHSND</c>.</remarks>
     public void SpawnCruiseMissile(IntVector2 origin)
     {
-        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.GetNearestPlayerPosition(origin));
+        var cruiseMissile = new CruiseMissile(_playField.EntityParams, origin, _playField.PlayfieldPlayers.GetNearestPlayerPosition(origin));
         _playfieldEntities.CruiseMissiles.Add(cruiseMissile);
         _playField.PlaySoundFrom(SoundTables.BrainShoot, cruiseMissile.GetBounds());
     }
@@ -153,7 +180,7 @@ internal sealed class MidWaveSpawner
     ///     notes §158): the prog they turn into appears where they stand.
     /// </summary>
     /// <param name="victim">The family member or player.</param>
-    internal void SpawnProg(IBrainVictim victim)
+    public void SpawnProg(IBrainVictim victim)
     {
         _playfieldEntities.Progs.Add(victim.CreateProg(_playField.EntityParams));
     }

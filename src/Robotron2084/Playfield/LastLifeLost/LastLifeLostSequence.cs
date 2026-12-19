@@ -13,12 +13,14 @@ namespace Robotron2084.Playfield.LastLifeLost;
 ///     the player is hit until the screen is clear for GAME OVER. Each step is in <see cref="LastLifeLostPhase" />.
 /// </summary>
 /// <remarks>
-///     The sequence runs the steps and tells the field what to do; the field passes the commands on to what is on it.
+///     The dead player has no death animation: they are drawn lying down in the player's place. Nothing on the playfield can
+///     be hit while this runs, since the playfield's own update does not.
 /// </remarks>
 public sealed class LastLifeLostSequence
 {
     private readonly PlayField _playField;
     private readonly int _deadPlayerNumber;
+    private readonly Runners _runners;
     private readonly TextureSet _textureSet;
     private int _ticksLyingStill;
 
@@ -35,8 +37,13 @@ public sealed class LastLifeLostSequence
         var player = playField.Player;
         _deadPlayerNumber = player.Number;
         DeadPlayer = new DeadPlayer(textureSet, _deadPlayerNumber, player.GetBounds());
-        playField.BeginLastLifeLost();
-        playField.TurnRunnersToFace(DeadPlayer.GetBounds().Center);
+
+        player.TakeOutOfPlay();
+        playField.PlayfieldPlayers.KillLasers();
+        playField.PlayfieldEntities.RemoveShotsAndMarkers();
+
+        _runners = new Runners(playField);
+        _runners.TurnToFace(DeadPlayer.GetBounds().Center);
     }
 
     /// <summary>The dead player, lying where they fell until the stretcher picks them up.</summary>
@@ -64,7 +71,7 @@ public sealed class LastLifeLostSequence
     /// <param name="gameTime">The time for this tick.</param>
     public void Update(GameTime gameTime)
     {
-        _playField.UpdateAfterLastLifeLost(gameTime);
+        UpdatePlayfield(gameTime);
         DeadPlayer.Update();
         Stretcher?.Update();
 
@@ -111,7 +118,7 @@ public sealed class LastLifeLostSequence
         if (++_ticksLyingStill < LastLifeLostTuning.WaitBeforeRunningOffTicks)
             return LastLifeLostPhase.LyingStill;
 
-        _playField.SendRunnersOff();
+        _runners.SendOff();
         return LastLifeLostPhase.RunningOff;
     }
 
@@ -119,11 +126,23 @@ public sealed class LastLifeLostSequence
     /// <returns>The step to go on with.</returns>
     private LastLifeLostPhase WaitForRunnersToGo()
     {
-        if (!_playField.AreRunnersOffScreen())
+        if (!_runners.AreOffScreen())
             return LastLifeLostPhase.RunningOff;
 
         _playField.RemoveWall();
         Stretcher = new Stretcher(_textureSet, _deadPlayerNumber, DeadPlayer.GetBounds().Bottom);
         return LastLifeLostPhase.StretcherComing;
+    }
+
+    /// <summary>
+    ///     Moves on what still moves on the playfield: the runners run, once they have been told to, and the explosions and
+    ///     score bursts that are going finish.
+    /// </summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    private void UpdatePlayfield(GameTime gameTime)
+    {
+        _runners.Update();
+        _playField.PlayfieldEntities.UpdateExplosionsAndBursts(gameTime);
+        _playField.PlayfieldEntities.PruneDead();
     }
 }

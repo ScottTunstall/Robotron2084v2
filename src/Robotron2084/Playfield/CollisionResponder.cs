@@ -64,7 +64,7 @@ internal sealed class CollisionResponder
     private void RespondToBerzerkRobotHittingElectrode(BerzerkRobotHitElectrodeResult berzerkRobotHitElectrodeResult)
     {
         berzerkRobotHitElectrodeResult.BerzerkRobot.Kill();
-        _playField.SpawnExplosion(berzerkRobotHitElectrodeResult.BerzerkRobot, null);
+        _playField.PlayfieldEffects.SpawnExplosion(berzerkRobotHitElectrodeResult.BerzerkRobot, null);
         berzerkRobotHitElectrodeResult.Electrode.Kill();
         _playField.PlaySoundFrom(SoundTables.PostKill, berzerkRobotHitElectrodeResult.Electrode.GetBounds());
         _playField.PlaySoundFrom(SoundTables.RobotHit, berzerkRobotHitElectrodeResult.BerzerkRobot.GetBounds());
@@ -87,7 +87,7 @@ internal sealed class CollisionResponder
         var victim = brainLostVictimResult.Brain.GetVictim();
         brainLostVictimResult.Brain.ReleaseVictim();
         if (victim is not null)
-            _playField.LeaveSkull(victim.Position);
+            _playField.PlayfieldEffects.LeaveSkull(victim.Position);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ internal sealed class CollisionResponder
     private void RespondToGruntHittingElectrode(GruntHitElectrodeResult gruntHitElectrodeResult)
     {
         gruntHitElectrodeResult.Grunt.Kill();
-        _playField.SpawnExplosion(gruntHitElectrodeResult.Grunt, null);
+        _playField.PlayfieldEffects.SpawnExplosion(gruntHitElectrodeResult.Grunt, null);
         gruntHitElectrodeResult.Electrode.Kill();
         _playField.SpeedUpGrunts();
         _playField.PlaySoundFrom(SoundTables.PostKill, gruntHitElectrodeResult.Electrode.GetBounds());
@@ -122,7 +122,7 @@ internal sealed class CollisionResponder
     private void RespondToHulkKillingFamilyMember(HulkKilledFamilyMemberResult hulkKilledFamilyMemberResult)
     {
         hulkKilledFamilyMemberResult.FamilyMember.Kill();
-        _playField.LeaveSkull(hulkKilledFamilyMemberResult.FamilyMember.Position);
+        _playField.PlayfieldEffects.LeaveSkull(hulkKilledFamilyMemberResult.FamilyMember.Position);
         _playField.PlaySoundFrom(SoundTables.KillAHuman, hulkKilledFamilyMemberResult.FamilyMember.GetBounds());
     }
 
@@ -138,10 +138,10 @@ internal sealed class CollisionResponder
     private void RespondToLaserHit(LaserHitResult laserHitResult)
     {
         var hitBounds = laserHitResult.TargetEntity.GetBounds();
-        var shooter = _playField.GetLaserOwner(laserHitResult.PlayerLaser);
+        var shooter = _playField.PlayfieldPlayers.GetLaserOwner(laserHitResult.PlayerLaser);
         laserHitResult.EnemyKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
         _playField.PlaySoundFrom(laserHitResult.EnemyKindRow.LaserHitSound, hitBounds);
-        _playField.AwardScore(shooter, laserHitResult.EnemyKindRow.Score);
+        AwardScore(shooter, laserHitResult.EnemyKindRow.Score);
         laserHitResult.PlayerLaser.Kill();
     }
 
@@ -152,9 +152,9 @@ internal sealed class CollisionResponder
     /// <param name="laserHitHeldPlayerResult">The hit.</param>
     private void RespondToLaserHittingHeldPlayer(LaserHitHeldPlayerResult laserHitHeldPlayerResult)
     {
-        var shooter = _playField.GetLaserOwner(laserHitHeldPlayerResult.PlayerLaser);
-        _playField.KillHeldPlayer(laserHitHeldPlayerResult.Player);
-        _playField.AwardScore(shooter, ScoreValues.HeldPlayer);
+        var shooter = _playField.PlayfieldPlayers.GetLaserOwner(laserHitHeldPlayerResult.PlayerLaser);
+        KillHeldPlayer(laserHitHeldPlayerResult.Player);
+        AwardScore(shooter, ScoreValues.HeldPlayer);
         laserHitHeldPlayerResult.PlayerLaser.Kill();
     }
 
@@ -166,17 +166,17 @@ internal sealed class CollisionResponder
     private void RespondToPlayerTouchingDeadThing(PlayerTouchedDeadThingResult playerTouchedDeadThingResult)
     {
         var player = playerTouchedDeadThingResult.Player;
-        if (playerTouchedDeadThingResult.DeadEntity is Brain brain && _playField.TryLetBrainTakePlayer(brain, player))
+        if (playerTouchedDeadThingResult.DeadEntity is Brain brain && _playField.PlayfieldPlayers.TryLetBrainTakePlayer(brain, player))
             return;
 
-        _playField.KillPlayer(player);
+        player.Kill();
     }
 
     /// <summary>The player and the electrode both die.</summary>
     /// <param name="playerHitElectrodeResult">The hit.</param>
     private void RespondToPlayerHittingElectrode(PlayerHitElectrodeResult playerHitElectrodeResult)
     {
-        _playField.KillPlayer(playerHitElectrodeResult.Player);
+        playerHitElectrodeResult.Player.Kill();
         playerHitElectrodeResult.Electrode.Kill();
     }
 
@@ -189,10 +189,10 @@ internal sealed class CollisionResponder
     {
         var rescuer = playerRescuedFamilyMemberResult.Player;
         playerRescuedFamilyMemberResult.FamilyMember.Rescue();
-        var rescues = _playField.CountRescuedFamilyMembers(rescuer);
-        _playField.ShowRescueBonus(playerRescuedFamilyMemberResult.FamilyMember.Position, rescues);
+        var rescues = _playField.PlayfieldPlayers.GetState(rescuer).CountRescuedFamilyMembers();
+        _playField.PlayfieldEffects.ShowRescueBonus(playerRescuedFamilyMemberResult.FamilyMember.Position, rescues);
         _playField.PlaySoundFrom(SoundTables.SaveAHuman, playerRescuedFamilyMemberResult.FamilyMember.GetBounds());
-        _playField.AwardRescueBonus(rescuer, rescues);
+        AwardRescueBonus(rescuer, rescues);
     }
 
     /// <summary>The way from a player to something that touched them, or the way the player faces when they overlap exactly.</summary>
@@ -221,6 +221,38 @@ internal sealed class CollisionResponder
 
         enemyKindRow.LaserHit(_playField, enemy, GetDirectionAwayFrom(player, enemy));
         _playField.PlaySoundFrom(enemyKindRow.LaserHitSound, enemyBounds);
-        _playField.AwardScore(player, enemyKindRow.Score);
+        AwardScore(player, enemyKindRow.Score);
+    }
+
+    /// <summary>Adds to a player's score, and gives them a spare life with its sound if the score has earned one.</summary>
+    /// <param name="player">The player who scored.</param>
+    /// <param name="value">The points to add.</param>
+    /// <remarks>Disassembly: the score routine at <c>$DBF9</c>.</remarks>
+    private void AwardScore(Player player, int value)
+    {
+        _playField.GruntSpeedProgression.NoteScore();
+        _playField.PlayfieldPlayers.GetState(player).AwardScore(value);
+    }
+
+    /// <summary>Adds a rescue's bonus to a player's score, and gives them a spare life if it earns one.</summary>
+    /// <param name="player">The player who made the rescue.</param>
+    /// <param name="rescues">How many family members they have now rescued this life.</param>
+    private void AwardRescueBonus(Player player, int rescues)
+    {
+        _playField.GruntSpeedProgression.NoteScore();
+        _playField.PlayfieldPlayers.GetState(player).AwardRescueBonus(rescues);
+    }
+
+    /// <summary>
+    ///     The other player has shot a player a brain was holding: the brain lets go, and the player is lost where they
+    ///     stood, leaving a skull. They play no death animation.
+    /// </summary>
+    /// <param name="player">The player the brain held.</param>
+    private void KillHeldPlayer(Player player)
+    {
+        _playField.PlayfieldEntities.Brains.FindHolding(player)?.ReleaseVictim();
+        player.FinishReprogramming();
+        _playField.PlayfieldEffects.LeaveSkull(player.Position);
+        _playField.PlaySoundFrom(SoundTables.KillAHuman, player.GetBounds());
     }
 }

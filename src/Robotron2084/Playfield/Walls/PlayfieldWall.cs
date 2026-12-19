@@ -34,6 +34,9 @@ public sealed class PlayfieldWall
     private readonly Rectangle _playfieldBounds;
     private readonly WallColourCycle _wallColourCycle;
 
+    /// <summary>True once the wall has been taken away (<see cref="Remove" />), so it is no longer drawn.</summary>
+    private bool _isRemoved;
+
     /// <summary>Makes the wall for a play area.</summary>
     /// <param name="playfieldBounds">The play area inside the wall, in port pixels.</param>
     /// <param name="wallColourCycle">The colours the wall cycles through when it is not given one.</param>
@@ -57,6 +60,9 @@ public sealed class PlayfieldWall
     public void Draw(SpriteBatch spriteBatch, Texture2D wallPixelTexture, Color? colourOverride = null,
         IReadOnlyList<WallDoor>? doors = null)
     {
+        if (_isRemoved)
+            return;
+
         var colour = colourOverride ?? _wallColourCycle.CurrentColour;
         var doorList = doors ?? [];
 
@@ -143,6 +149,12 @@ public sealed class PlayfieldWall
         }
 
         return false;
+    }
+
+    /// <summary>Takes the wall away. It is not drawn after this.</summary>
+    public void Remove()
+    {
+        _isRemoved = true;
     }
 
     /// <summary>Moves the wall's colour cycle on by one tick.</summary>

@@ -41,7 +41,7 @@ public static class EnemyKinds
         new(EnemyKind.Electrode,
             static parameters => parameters.ElectrodeCount,
             ScoreValues.Electrode,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.PostKill,
             Spawn: new ElectrodeWaveSpawner(),
             IsChasedByDemoPlayer: false,
@@ -52,7 +52,7 @@ public static class EnemyKinds
             ScoreValues.Grunt,
             static (playField, targetEntity, direction) =>
             {
-                playField.KillWithStripExplosion(targetEntity, direction);
+                playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction);
                 // Every grunt death — a laser's or an electrode's — speeds up the survivors (ROM $3A94).
                 playField.SpeedUpGrunts();
             },
@@ -77,7 +77,7 @@ public static class EnemyKinds
         new(EnemyKind.Spheroid,
             static parameters => parameters.SpheroidCount,
             ScoreValues.Spheroid,
-            static (playField, targetEntity, direction) => playField.KillWithScoreBurst(targetEntity,
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
             Spawn: new SpheroidWaveSpawner(),
@@ -86,7 +86,7 @@ public static class EnemyKinds
         new(EnemyKind.Enforcer,
             null,
             ScoreValues.Enforcer,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.EnforcerKill,
             DiesTouchingInvinciblePlayer: true),
 
@@ -94,7 +94,7 @@ public static class EnemyKinds
             static parameters => parameters.QuarkCount,
             ScoreValues.Quark,
             static (playField, targetEntity, direction) =>
-                playField.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
+                playField.PlayfieldEffects.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
             Spawn: new QuarkWaveSpawner(),
             DiesTouchingInvinciblePlayer: true),
@@ -103,7 +103,7 @@ public static class EnemyKinds
         new(EnemyKind.Tank,
             static parameters => parameters.TankCount,
             ScoreValues.Tank,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.TankKill,
             Spawn: new TankWaveSpawner(),
             RobotListSetUpOrder: 3,
@@ -113,7 +113,7 @@ public static class EnemyKinds
         new(EnemyKind.Brain,
             static parameters => parameters.BrainCount,
             ScoreValues.Brain,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.BrainKill,
             true,
             new BrainWaveSpawner(),
@@ -125,10 +125,10 @@ public static class EnemyKinds
             ScoreValues.Prog,
             static (playField, targetEntity, direction) =>
             {
-                playField.KillWithStripExplosion(targetEntity, direction);
+                playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction);
                 // Port only: a prog that was a player leaves a skull where it dies (notes §158).
                 if (targetEntity is Prog { FormerPlayer: not null } prog)
-                    playField.LeaveSkull(prog.Position);
+                    playField.PlayfieldEffects.LeaveSkull(prog.Position);
             },
             SoundTables.ProgKill,
             true,
@@ -150,7 +150,7 @@ public static class EnemyKinds
             {
                 targetEntity.GetAs<IRemovable>().Kill();
                 // Only a laser kill gives one of the wave's shells back (the fizzle bug, notes §53).
-                playField.CountShellDestroyed();
+                playField.TankShellLimit.CountShellDestroyed();
             },
             SoundTables.ShellKill,
             true,
@@ -167,7 +167,7 @@ public static class EnemyKinds
         new(EnemyKind.BerzerkRobot,
             static parameters => parameters.BerzerkRobotCount,
             ScoreValues.BerzerkRobot,
-            static (playField, targetEntity, direction) => playField.KillWithStripExplosion(targetEntity, direction),
+            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.RobotHit,
             true,
             new BerzerkRobotWaveSpawner(),

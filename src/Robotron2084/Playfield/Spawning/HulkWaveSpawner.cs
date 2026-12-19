@@ -65,7 +65,7 @@ public sealed class HulkWaveSpawner : IWaveSpawner
             Func<IntVector2> getTargetPosition = () => phantomTargetPosition;
             if (slot is { } stalkedSlot)
                 getTargetPosition = () => playField.PlayfieldEntities.FamilyList.GetMemberInSlot(stalkedSlot)?.Position ??
-                                          playField.GetNearestPlayerPosition(hulk!.Position);
+                                          playField.PlayfieldPlayers.GetNearestPlayerPosition(hulk!.Position);
 
             hulk = new Hulk(playField.EntityParams, position, playField.WaveParams.HulkBeatIntervalArcadeFrames, getTargetPosition);
             waveSpawnParams.PlayfieldEntities.Hulks.Add(hulk);
