@@ -2,7 +2,8 @@ using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
-using Robotron2084.Entities.Models;
+using Robotron2084.Entities;
+using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Graphics;
 
 namespace Robotron2084.States.Interlude;
