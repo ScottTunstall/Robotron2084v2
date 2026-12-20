@@ -106,6 +106,13 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
             true, true, true, true, true, true, true, true, true, true,
             true, true, true, true, true, true, true, true, true, true
         ],
+        XmasTreeElectrodes =
+        [
+            true, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false
+        ],
         MaxDropsX2 =
         [
             10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,

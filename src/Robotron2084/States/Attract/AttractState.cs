@@ -15,6 +15,7 @@ using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
 using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.States.Attract;
 
@@ -149,15 +150,21 @@ public sealed class AttractState : IGameState, IAttractState
     {
         var slot = _gameSession.GetCurrent();
         // The demo is the same game, so a death keeps the survivors here too (notes §134). It is the arcade's demo, so it
-        // plays the arcade's waves whatever the game style.
-        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? _waveTableReader.ReadWave(slot.Wave, GameStyle.Classic, GameMode.OnePlayer),
-            slot.GetSpareLives());
+        // plays the CLASSIC waves whatever the game style.
+        var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? ReadFreshWave(slot.Wave), slot.GetSpareLives());
         WallColourCycle wallColourCycle = new();
         return new PlayField(
             new EntityParams(_textureSet, NullGameEvents.Instance, _random, new PixelContactTestStrategy(new SpriteCollision())),
             new WaveStartParams(waveParams, new ArcadeBugParams()),
             new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), invincibleForTesting: false),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
+    }
+
+    /// <summary>Reads a wave of the CLASSIC one-player game, with its Christmas trees put away unless it is December.</summary>
+    /// <param name="waveNumber">The wave number.</param>
+    private WaveParams ReadFreshWave(int waveNumber)
+    {
+        return XmasTreeSeason.Apply(_waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer), TimeProvider.System);
     }
 
     /// <summary>Gets the wave the demo is playing (test hook).</summary>

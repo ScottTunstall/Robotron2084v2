@@ -23,6 +23,10 @@ namespace Robotron2084.Waves;
 ///         difficulty. A wave after the fortieth takes away twenty, again and again, until it is forty or
 ///         less, so the second half of the table repeats for ever.
 ///     </para>
+///     <para>
+///         The Christmas trees on wave 1 are not the arcade's. The author has decided that CLASSIC has them: do not
+///         revert without asking (notes §168).
+///     </para>
 /// </remarks>
 public static class ClassicWaveTable
 {
@@ -124,6 +128,13 @@ public static class ClassicWaveTable
         EvilOttos =
         [
             false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false
+        ],
+        XmasTreeElectrodes =
+        [
+            true, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false

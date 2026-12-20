@@ -155,6 +155,10 @@ public sealed class TextureSet
         // rather than the tank's collision box.
         TankGrowAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/TankGrow", TankTuning.GrowSteps));
         ElectrodeAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Electrode", ElectrodeAnimationFrameCount));
+        XmasTreeElectrodeAnimationFrameTextures = textureSource.LoadAll(
+        [
+            "Sprites/Electrode_XmasTree", "Sprites/Electrode_XmasTree_2", "Sprites/Electrode_XmasTree_3"
+        ]);
         SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
         RescueBonusAnimationFrameTextures = textureSource.LoadAll(
@@ -259,6 +263,9 @@ public sealed class TextureSet
     public Texture2D[] DaddyAnimationFrameTextures { get; }
 
     public Texture2D[] ElectrodeAnimationFrameTextures { get; }
+
+    /// <summary>The electrode that looks like a Christmas tree, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
+    public Texture2D[] XmasTreeElectrodeAnimationFrameTextures { get; }
 
     public Texture2D[] EnforcerAnimationFrameTextures { get; }
     public Texture2D EnforcerTexture { get; }

@@ -166,7 +166,7 @@ public static class SpriteTestEntries
 
     /// <summary>
     ///     Makes one entry for each shape of electrode, in the colour of the first wave that has it. Each stands, then
-    ///     shrivels as it does when it is shot.
+    ///     shrivels as it does when it is shot. The Christmas tree comes after them, in its own colours.
     /// </summary>
     private static IEnumerable<SpriteTestEntry> CreateElectrodes(TextureSet textureSet)
     {
@@ -175,19 +175,28 @@ public static class SpriteTestEntries
         {
             var wave = GetFirstWaveWithElectrodeVariant(variant);
             var baseFrame = variant * WavePaletteTables.ElectrodeAnimationFramesPerVariant;
-            var frames = Electrode.ShrivelIntervalArcadeFrames.Select((holdArcadeFrames, shrivelStep) =>
-            {
-                // The standing frame is also the first shrivel frame, so the stand is added to its hold.
-                var standArcadeFrames = shrivelStep == 0 ? EndHoldArcadeFrames : 0;
-                return new SpriteTestFrame(textureSet.ElectrodeAnimationFrameTextures[baseFrame + shrivelStep],
-                    ArcadeClock.ToClockUnits(standArcadeFrames + holdArcadeFrames));
-            });
-            yield return SpriteTestEntry.CreateUnsteerable($"ELECTRODE {variant + 1}", new SpriteTestCycle([.. frames])) with
+            var animationFrameTextures = textureSet.ElectrodeAnimationFrameTextures[baseFrame..(baseFrame + WavePaletteTables.ElectrodeAnimationFramesPerVariant)];
+            yield return SpriteTestEntry.CreateUnsteerable($"ELECTRODE {variant + 1}", CreateShrivelCycle(animationFrameTextures)) with
             {
                 DrawStyle = SpriteTestDrawStyle.Solid,
                 ShapePaletteIndex = WavePaletteTables.GetElectrodePaletteIndex(wave)
             };
         }
+
+        yield return SpriteTestEntry.CreateUnsteerable("XMAS TREE ELECTRODE", CreateShrivelCycle(textureSet.XmasTreeElectrodeAnimationFrameTextures));
+    }
+
+    /// <summary>Makes the cycle of an electrode that stands, then shrivels.</summary>
+    /// <param name="animationFrameTextures">The electrode's full shape, then the smaller ones.</param>
+    private static SpriteTestCycle CreateShrivelCycle(Texture2D[] animationFrameTextures)
+    {
+        var frames = Electrode.ShrivelIntervalArcadeFrames.Select((holdArcadeFrames, shrivelStep) =>
+        {
+            // The standing frame is also the first shrivel frame, so the stand is added to its hold.
+            var standArcadeFrames = shrivelStep == 0 ? EndHoldArcadeFrames : 0;
+            return new SpriteTestFrame(animationFrameTextures[shrivelStep], ArcadeClock.ToClockUnits(standArcadeFrames + holdArcadeFrames));
+        });
+        return new SpriteTestCycle([.. frames]);
     }
 
     private static SpriteTestEntry CreateFamilyMember(string name, Texture2D[] animationFrameTextures)

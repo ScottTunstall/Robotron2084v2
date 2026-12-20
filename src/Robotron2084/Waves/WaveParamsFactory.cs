@@ -10,7 +10,8 @@ namespace Robotron2084.Waves;
 /// </summary>
 /// <param name="gameSettings">The game adjustment settings: the game style, the difficulty, BOZO MODE and the turns each player starts with.</param>
 /// <param name="gameMode">How many people are playing, and whether two of them take turns.</param>
-public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMode)
+/// <param name="timeProvider">Says what month it is, where the player is.</param>
+public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMode, TimeProvider timeProvider)
 {
     private readonly WaveTableReader _waveTableReader = new();
 
@@ -36,7 +37,7 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
         var waveParams = ApplyBozoMode(_waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode), playerSlot);
         var adjusted = DifficultyTuning.Apply(waveParams, gameSettings.Difficulty, playerSlot.Lives);
-        return DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty);
+        return XmasTreeSeason.Apply(DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty), timeProvider);
     }
 
     /// <summary>Says whether a player has earned a bonus wave, which comes before their next ordinary one.</summary>

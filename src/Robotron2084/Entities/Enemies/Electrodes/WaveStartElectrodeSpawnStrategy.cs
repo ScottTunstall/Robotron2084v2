@@ -1,4 +1,6 @@
 using Microsoft.Xna.Framework;
+using Robotron2084.Core.Models;
+using Robotron2084.Playfield;
 using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
 using Robotron2084.Tuning;
@@ -27,7 +29,19 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
                 candidateBounds => playField.PlayfieldEntities.Electrodes.IsClearOf(
                     new Rectangle(Math.Min(candidateBounds.X, furthestRight), candidateBounds.Y, electrodeWidth, electrodeHeight)));
             position = position with { X = Math.Min(position.X, furthestRight) };
-            playfieldEntities.Electrodes.Add(new Electrode(playField.TextureSet, playField.GameEvents, position, wave));
+            playfieldEntities.Electrodes.Add(CreateElectrode(playField, position));
         }
+    }
+
+    /// <summary>Makes one of the wave's electrodes: a Christmas tree if the wave has them, or else an ordinary one.</summary>
+    /// <param name="playField">The playfield it is for.</param>
+    /// <param name="position">Where its top-left corner goes.</param>
+    private static Electrode CreateElectrode(PlayField playField, IntVector2 position)
+    {
+        var waveParams = playField.WaveParams;
+        if (waveParams.EnableXmasTreeElectrodes)
+            return new XmasTreeElectrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
+
+        return new Electrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
     }
 }

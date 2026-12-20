@@ -86,6 +86,10 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the EvilOttos come in to hurry the players up when few robots are left (port only, notes §167). Only a
 ///     <see cref="GameStyle.Extended" /> wave can have it on.
 /// </param>
+/// <param name="EnableXmasTreeElectrodes">
+///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasTreeSeason" /> switches it off
+///     outside December.
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -124,7 +128,8 @@ public sealed record WaveParams(
     int BerzerkRobotReserveCount = 0,
     int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
     bool IsBonusWave = false,
-    bool EnableEvilOttos = false)
+    bool EnableEvilOttos = false,
+    bool EnableXmasTreeElectrodes = false)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
@@ -169,6 +174,7 @@ public sealed record WaveParams(
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
             EnableGorfSpeak: waveTableRow.GorfSpeak,
-            EnableEvilOttos: waveTableRow.EvilOttos);
+            EnableEvilOttos: waveTableRow.EvilOttos,
+            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes);
     }
 }

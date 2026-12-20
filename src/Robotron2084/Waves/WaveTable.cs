@@ -36,6 +36,12 @@ public sealed class WaveTable
     public required IReadOnlyList<bool> EvilOttos { get; init; }
 
     /// <summary>
+    ///     Whether the electrodes are Christmas trees in December, for each wave (port only, notes §168). Every table has
+    ///     it on for wave 1 only.
+    /// </summary>
+    public required IReadOnlyList<bool> XmasTreeElectrodes { get; init; }
+
+    /// <summary>
     ///     Whether the Berzerk robots' speech is on, for each wave (port only, notes §149). The EXTENDED tables have it on
     ///     for the grunt waves with no brains or quarks.
     /// </summary>
@@ -275,6 +281,7 @@ public sealed class WaveTable
             BerzerkSpeak[i],
             GorfSpeak[i],
             EvilOttos[i],
+            XmasTreeElectrodes[i],
             MaxDropsX2[i],
             GruntMoveDelay[i],
             GruntSpeedFloor[i],
@@ -292,7 +299,8 @@ public sealed class WaveTable
     /// <summary>Says whether every column holds exactly one value for each wave.</summary>
     public bool IsComplete()
     {
-        var areSwitchesComplete = BerzerkSpeak.Count == WaveCount && GorfSpeak.Count == WaveCount && EvilOttos.Count == WaveCount;
+        var areSwitchesComplete = BerzerkSpeak.Count == WaveCount && GorfSpeak.Count == WaveCount && EvilOttos.Count == WaveCount &&
+                                   XmasTreeElectrodes.Count == WaveCount;
         return areSwitchesComplete && GetColumns().All(column => column.Count == WaveCount);
     }
 

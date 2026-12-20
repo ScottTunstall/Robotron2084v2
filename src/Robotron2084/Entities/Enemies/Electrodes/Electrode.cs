@@ -27,7 +27,7 @@ namespace Robotron2084.Entities.Enemies.Electrodes;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Electrode" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
+public class Electrode : IEntity, IAnimationFrameSource, IRemovable
 {
     /// <summary>How long each shrivel animation frame is shown for.</summary>
     internal static readonly ImmutableArray<int> ShrivelIntervalArcadeFrames = [6, 3, 2];
@@ -85,7 +85,7 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
 
     /// <summary>Draws the electrode's animation frame as a shape filled with one colour, from this wave's palette index.</summary>
     /// <param name="spriteBatch">What the electrode is drawn with.</param>
-    public void Draw(SpriteBatch spriteBatch)
+    public virtual void Draw(SpriteBatch spriteBatch)
     {
         if (this.IsDead())
             return;
@@ -101,14 +101,10 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
     }
 
     /// <summary>The animation frame the electrode is showing: its normal one, or one of the shrivel ones while it is dying.</summary>
-    public Texture2D GetCurrentAnimationFrameTexture()
+    public virtual Texture2D GetCurrentAnimationFrameTexture()
     {
         var baseFrame = GetVariantIndex() * WavePaletteTables.ElectrodeAnimationFramesPerVariant;
-        var frame = baseFrame;
-        if (this.IsDying())
-            frame = baseFrame + _shrivelStep;
-
-        return _textureSet.ElectrodeAnimationFrameTextures[frame];
+        return _textureSet.ElectrodeAnimationFrameTextures[baseFrame + GetAnimationFrameStep()];
     }
 
     /// <summary>Starts the electrode shrivelling. It does nothing if the electrode is not alive.</summary>
@@ -143,6 +139,12 @@ public sealed class Electrode : IEntity, IAnimationFrameSource, IRemovable
         var (width, height) =
             CollisionSizes.ElectrodeCollisionSizeByVariant[WavePaletteTables.GetElectrodeVariant(wave)];
         return (ScreenSize.ToPortPixelsFromArcadePixels(width), ScreenSize.ToPortPixelsFromArcadePixels(height));
+    }
+
+    /// <summary>Which of its shape's animation frames the electrode is showing: 0 until it begins to shrink, then 1 and 2.</summary>
+    protected int GetAnimationFrameStep()
+    {
+        return this.IsDying() ? _shrivelStep : 0;
     }
 
     /// <summary>The palette index the electrode is drawn in on this wave. It may be a palette index whose colour keeps changing.</summary>

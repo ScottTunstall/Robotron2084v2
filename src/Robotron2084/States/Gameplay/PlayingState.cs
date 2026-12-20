@@ -101,7 +101,7 @@ public sealed class PlayingState : IGameState
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
-        _waveParamsFactory = new WaveParamsFactory(gameSession.GameSettings, gameSession.GameMode);
+        _waveParamsFactory = new WaveParamsFactory(gameSession.GameSettings, gameSession.GameMode, TimeProvider.System);
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         _gameEventHub.Subscribe(new HulkKilledFamilyMemberSpeechListener(gameSession));
         _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
