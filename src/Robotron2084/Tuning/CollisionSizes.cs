@@ -35,6 +35,10 @@ public static class CollisionSizes
     /// <remarks>The arcade spec gives the wall a width of 4 pixels.</remarks>
     public const int WallThicknessArcadePixels = 4;
 
+    /// <summary>The EvilOtto's collision box, in arcade pixels. It is the size of its animation frames.</summary>
+    /// <remarks>Port only: the arcade has no EvilOtto, so this has no ROM source.</remarks>
+    public static readonly (int Width, int Height) EvilOttoCollisionSize = (8, 8);
+
     /// <summary>The Berzerk robot's animation frame canvas, in arcade pixels.</summary>
     /// <remarks>The Berzerk robot is a new entity, so it has no ROM source.</remarks>
     public static readonly (int Width, int Height) BerzerkRobotCollisionSize = (8, 12);
