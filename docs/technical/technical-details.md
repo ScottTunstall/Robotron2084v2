@@ -90,8 +90,26 @@ The method that works: read the routine, distrust the port, find a second witnes
 | `tools/SpriteExtractor/` | Sprite/table extraction (148 PNGs) and the inline passthrough art |
 | `tools/RobotronSoundPlayer/` | The Robotron sound player: plays any game sound or sound number on an emulated sound board running the real sound ROM, to the speakers or a WAV file. The only home of the 6800 emulator; the game itself reads no ROM |
 | `tests/RobotronSoundPlayer.Tests/` | The emulator's tests, and the fidelity tests that hold the game's native sound board to the real ROM (they skip without the ROM) |
-| `tools/*.py` | Render gates and helpers (`verify-playfield`, `verify-fonts`, `extract-fonts`, `generate-mgcb`, `screenshot-map`) |
+| `tools/*.py` | Render gates and helpers (`verify-playfield`, `verify-fonts`, `extract-fonts`, `generate-mgcb`, `screenshot-map`, and `replace-png-colour`: see [Recolouring a sprite](#recolouring-a-sprite)) |
 | `ref/` | Committed research notes (palette, MAME, wave tables, the sprite list). `ref/rom/` and `ref/original-source/` are git-ignored: supply your own ROM image and listings to regenerate assets |
+
+## Recolouring a sprite
+
+Use `tools/replace-png-colour.py` to change one colour to another in one or more PNGs, rather than writing a new script each time. It needs Python with Pillow. Run it from the repository root:
+
+```bash
+python tools/replace-png-colour.py --dry-run 255,0,0 128,128,128 "src/Robotron2084/Content/Sprites/BerzerkRobot_*.png"
+```
+
+- The old colour comes first, then the new one, then the files. A colour is `R,G,B` or `RRGGBB`.
+- `--dry-run` says what would change and changes nothing. Leave it out to change the files, which are changed where they are.
+- Only pixels that are exactly the old colour change, and each keeps its transparency.
+- Build the game afterwards to see the new colour.
+
+Some colours in the PNGs are not the colours on the screen, because a pixel shader replaces them (`Content/Effects/ColourCycle.fx`):
+
+- **The marker grey, (128, 128, 128), is kept for the Berzerk robot and the EvilOtto.** Do not use it in any other sprite. Their colour in the game is set in the code (`BerzerkRobot.DefaultColour`, `EvilOtto.DefaultColour`), not in the PNG. `tools/extract-berzerk-robot.py` writes the Berzerk robot's PNGs, so its `MARKER_GREY` has to change with them.
+- **Six more marker colours stand for the colours that cycle** (palette indices 10 to 15). They are listed in the shader. A pixel recoloured to one of them will cycle in the game, and one recoloured from it will stop.
 
 ## Attract dev keys
 

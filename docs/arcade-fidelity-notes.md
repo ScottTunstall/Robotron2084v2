@@ -10743,7 +10743,7 @@ This is the first thing in the port that has no arcade counterpart: the author's
 | `BerzerkRobot_Stand` | 16 x 18 | the robot standing |
 | `BerzerkRobot_Explode_1` to `_3` | 16 x 18 | the three stages of it being destroyed, as the sheet's 2 x 2 block reads |
 
-The four frames of the second block share one canvas, so they line up when shown in turn. The frames keep the sheet's own red, not the arcade's.
+The four frames of the second block share one canvas, so they line up when shown in turn. The frames are all one marker grey, (128, 128, 128), which no other sprite and no arcade colour uses, so a pixel of that grey can only be one the shader is to replace. They kept the sheet's own red until 2026-12-20 (author: *"the berzerk robots should be recoloured to a RGB colour that is not used in game, like the spectacles of the player (except with another unique RGB grayscale colour)"*).
 Every walking frame is now named by the way it faces. `BerzerkRobot_Stand` is the single standing picture from the second block, not part of the idle cycle.
 **Not done:** there is no entity class, no `SpriteSet` property and no wave yet; the frames are content only.
 
@@ -11413,3 +11413,33 @@ The author did not say the following, so they can be changed:
 - **The port before** used the frame showing. While a spheroid spins that is 1, 3, 5, 7 or 9 pixels across, and a wandering quark is 3, 5, 7 or 9, so a shot straight at a small one could miss.
 - **The port now.** `ICollisionMaskSource` is something with a collision mask. `PixelContactTestStrategy` uses it unless the first entity, the one doing the touching, is a player. A player protected after a death (port only) therefore still touches the frame showing.
 - **The cruise missile** is the only other thing with a mask (`$205B`, set at `$202A`). The port tests it by its box, as before (§118).
+
+## §167 — EVIL OTTO HURRIES THE PLAYERS UP, BEYOND THE ARCADE (author, 2026-12-19)
+
+**Author:** *"I want Otto to be added as an enemy. Otto is indestructible. He absorbs lasers no problem. In the EXTENDED game (any number of players). A door will open and and Otto will appear for each player on screen, and exclusively chase that player, IF there's no grunts, tanks or brains on screen AND there's less than 4 enemies total on screen. When he appears say "INTRUDER ALERT". He is used to "hurry up" players."* Then: *"Otto, or Ottos, should spawn at a door furthest away from players. Don't spawn him close to players, thats not fair."* and *"He should also appear in ONE PLAYER EXTENDED"* (`ledger.md` D-108).
+
+The character in the game is the **EvilOtto**. It does everything asked for above. It has one animation frame (`EvilOtto_1`), 8 by 8 arcade pixels (author, 2026-12-20: *"way too big now. I think I'd like him to be resized by 50%"*; it was 16 by 16).
+
+- **Which games:** every wave of both EXTENDED tables has the EvilOttos switched on (the `EvilOttos` column), so they come in one-player, two-player alternate and two-player simultaneous games. Both CLASSIC tables have them off. This settles one thing §157 left undecided: an EXTENDED one-player or alternate game does have a door, for the EvilOtto only.
+- **When:** all three of these are true (author, 2026-12-20: *"Otto should appear IF there's no grunts or brains left on the level AND the number of killable enemies is <3 AND a random time after killing the most recently enemy elapses - say from 3 to 15 seconds?"*):
+  - No grunt or brain is alive. Tanks no longer keep it away.
+  - Fewer than 3 killable enemies are left (`EvilOttoTuning.MostRobotsLeftForRelease` is 2). **The hulks do not count** (the author said yes to leaving them out): they cannot be killed. The progs count. The electrodes and the shots do not.
+  - A random time has gone by since the last robot was killed, 3 to 15 seconds (`MinReleaseDelayTicks`, `MaxReleaseDelayTicks`), every length as likely. Each robot killed, by a player or by an electrode, starts the wait again with a new random time. Shooting an electrode or a shot does not. The first wait starts with the wave, and the wait stands still while the robots do.
+- **What the rule was before:** no grunts, tanks or brains and fewer than 4 enemies, as first asked; then, on 2026-12-20, only *"fewer than 4 killable enemies"*, after the author played down to one grunt and it never came. The rule above replaces both, so one grunt left keeps it away again. Wave 1 has nothing but grunts, so it never comes there.
+- **Through which door:** the one furthest from the players (`EvilOttoReleaseSchedule`). With two players it is the one whose nearer player is the furthest away. All the EvilOttos come through the same door.
+- **What it does:** it goes straight for its own player, at 25 port pixels a second to begin with (author, 2026-12-20: *"WAY too fast. He needs to go slow"*; it was 75). A player does 120 sideways and 180 up or down, so can always outrun it. Touching it kills either player.
+- **It gets faster the longer it stays** (author, 2026-12-20: *"Otto's move speed needs to get a litte faster, the longer he stays on screen. Can you make it so that he works like the grunts speed algorithm? I do not want Otto speed coupled to grunt speed calculation though - keep it orthoganal"*). As with the grunts' floor (§31), a check every 225 fiftieths of a second (4.5 seconds) cuts the wait between steps, down to a shortest wait. The wait is counted in clock units, 300 to the second, because a whole fiftieth of a second off a wait of two would double the speed at once. It goes from 12 to 6, one at a time, so the speed goes 25, 27, 30, 33, 37, 43, 50 port pixels a second, and it is at its fastest after 27 seconds. Each EvilOtto has its own (`EvilOttoSpeedProgression`, with its numbers in `EvilOttoTuning`), which shares nothing with `GruntSpeedProgression`. Two things the grunts do are left out: kills do not speed it up, and the score makes no difference. The hops stay the same length of time throughout.
+- **It bounces** (author, 2026-12-20: *"bounces across the screen. If a player runs into him, they die."*): hop after hop, 7 arcade pixels high and about a second long (`EvilOttoTuning.HopRows`, `HopSteps`), on the same curve as Gorf's. The chase is worked out along the ground, so a hop never puts it off its line, and wherever it is in a hop it still touches a player it is over.
+- **Colour:** it is drawn all in one colour by the one-colour pixel shader, as the Berzerk robot is, whatever colour the picture is. Each EvilOtto can be given its own; with none given it is the grunts' red, (240, 0, 0) (author, 2026-12-20: *"in absence of any specific colour being assigned to him, to be RED, like the grunts"*). Nothing gives it another colour yet. The picture's own pixels are the marker grey of the Berzerk robot's pictures, (128, 128, 128) (§138; author, 2026-12-20: *"otto should use the same pixel colours in the PNG as the berzerk robots"* and, of the grey, *"Do the same for evil otto"*).
+- **It kills the electrodes and the other robots it touches, but not the hulks** (author, 2026-12-20: *"Evil Otto kills electrodes and other robots (except hulks)"*). Nobody scores for it (*"You don't get a score if otto kills a robot though"*), so the burst of a spheroid or a quark it kills ends without showing the points. Which kinds die is `EnemyKindRow.DiesTouchingEvilOtto`. Gorf is not one of them yet: he has no row, so not even a laser can hit him.
+- **Lasers:** a laser that hits it is used up, with the sound of a hulk being hit. It is not hurt, moved or scored.
+
+The author did not say the following, so they can be changed:
+
+- The EvilOttos wait until every robot held back for the doors has come in and every door has shut.
+- The wave is won without them: they never have to be killed, as with hulks.
+- Once it has come, an EvilOtto stays until the wave ends, even if a quark then drops a tank. After a death that starts the wave again, it has to come in again.
+- In a simultaneous game it bounces on the spot while its player is dead, and leaves when that player has no lives left. A player who had no EvilOtto when the others came gets one when they are back, if few robots are still left.
+- It bounces over the family and the enemy shots and does nothing to them.
+- A robot or an electrode it kills dies with its usual explosion and sound. Killing the last robot that has to die wins the wave.
+- A player who is protected after a death is not hurt by it, and does not hurt it.
