@@ -10,10 +10,13 @@ namespace Robotron2084.Tests;
 /// </summary>
 internal static class TestGameStateParams
 {
+    /// <summary>The month it is in the tests: one with no Christmas extras.</summary>
+    private const int OrdinaryMonth = 7;
+
     /// <summary>Makes what a game state is given.</summary>
     public static GameStateParams Create()
     {
         return new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
-            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1));
+            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), FakeTimeProvider.CreateForMonth(OrdinaryMonth));
     }
 }

@@ -140,6 +140,6 @@ public sealed class HighScorePagesTests
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
         return new GameStateParams(TestTextures.SharedTextureSet, highScorePages, ControlSettings.CreateDefaults(), new FakeInputSource(),
-            gameSettings, new Random(1));
+            gameSettings, new Random(1), TimeProvider.System);
     }
 }

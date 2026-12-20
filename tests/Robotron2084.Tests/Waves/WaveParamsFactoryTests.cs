@@ -88,6 +88,6 @@ public sealed class WaveParamsFactoryTests
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
-        return new WaveParamsFactory(gameSettings, gameMode, new FakeTimeProvider(new DateTimeOffset(2026, month, 15, 12, 0, 0, TimeSpan.Zero))).GetWaveParams(_playerSlot);
+        return new WaveParamsFactory(gameSettings, gameMode, FakeTimeProvider.CreateForMonth(month)).GetWaveParams(_playerSlot);
     }
 }
