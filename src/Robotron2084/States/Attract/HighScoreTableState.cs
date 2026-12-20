@@ -56,9 +56,6 @@ namespace Robotron2084.States.Attract;
 /// </summary>
 public sealed class HighScoreTableState : IClosableGameState, IAttractState
 {
-    /// <summary>The gap between a line of text and the edge of the black backing under it, in port pixels.</summary>
-    private const int TextBackingPadding = 2;
-
     private readonly IPageBackground? _background;
     private readonly Func<IGameState> _createNextScreen;
     private readonly HighScoreFrameAnimation _highScoreFrameAnimation = new();
@@ -402,11 +399,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState
         if (_background is null)
             return;
 
-        var glyphTextures = isLarge ? _textureSet.FontLargeTextures : _textureSet.FontSmallTextures;
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[0].Height);
-        var bounds = new Rectangle(left - TextBackingPadding, top - TextBackingPadding, right - left + (2 * TextBackingPadding),
-            height + (2 * TextBackingPadding));
-        _textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, bounds, Color.Black);
+        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, left, right, top, isLarge);
     }
 
     /// <summary>
