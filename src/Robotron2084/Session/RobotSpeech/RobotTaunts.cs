@@ -144,6 +144,9 @@ public sealed class RobotTaunts
     /// <remarks>The same routine as <see cref="HumanoidVoiceSetting" />, at <c>$2C45</c>.</remarks>
     private static readonly BerzerkVoiceSetting IntruderVoiceSetting = BerzerkVoiceSetting.CreateFromControlByte(0x7D);
 
+    /// <summary>"INTRUDER ALERT": said when the EvilOttos arrive. Port only.</summary>
+    private static readonly BerzerkWord[] IntruderAlert = [BerzerkWord.Intruder, BerzerkWord.Alert];
+
     private readonly Func<bool> _isSpeechBusy;
     private readonly Func<bool> _isWaveEndMusicPlaying;
     private readonly Random _random;
@@ -271,6 +274,16 @@ public sealed class RobotTaunts
     {
         return playField.WaveParams.EnableBerzerkSpeak && !playField.RobotsFrozen() && !_isWaveEndMusicPlaying() &&
                !_isSpeechBusy();
+    }
+
+    /// <summary>Has the robots say "INTRUDER ALERT" as the EvilOttos arrive. Port only.</summary>
+    /// <remarks>
+    ///     It is <see cref="SpeechPriority.Important" />: it stops a taunt being said, and anything waiting to be said, so it is
+    ///     heard as they appear.
+    /// </remarks>
+    public void SayEvilOttosArrived()
+    {
+        _sayBerzerkWords(BerzerkVoiceSetting.Sample, SpeechPriority.Important, IntruderAlert);
     }
 
     /// <summary>
