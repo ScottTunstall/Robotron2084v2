@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.Session.RobotSpeech;
 
-/// <summary>The robots say INTRUDER ALERT as the EvilOttos arrive, and not for anything else.</summary>
+/// <summary>The robots say INTRUDER ALERT INTRUDER ALERT as the EvilOttos arrive, and not for anything else.</summary>
 [Collection("SoundFacade")]
 public sealed class EvilOttosArrivedSpeechListenerTests : IDisposable
 {
@@ -42,7 +42,7 @@ public sealed class EvilOttosArrivedSpeechListenerTests : IDisposable
     }
 
     [Fact]
-    public void TheySayIntruderAlert_OverWhateverIsBeingSaid()
+    public void TheySayIntruderAlertTwice_OverWhateverIsBeingSaid()
     {
         var said = new List<(SpeechPriority Priority, BerzerkWord[] Words)>();
         var robotTaunts = new RobotTaunts(new Random(1), () => true, () => false, (_, priority, words) => said.Add((priority, [.. words])));
@@ -51,6 +51,6 @@ public sealed class EvilOttosArrivedSpeechListenerTests : IDisposable
 
         var (priority, words) = Assert.Single(said);
         Assert.Equal(SpeechPriority.Important, priority);
-        Assert.Equal([BerzerkWord.Intruder, BerzerkWord.Alert], words);
+        Assert.Equal([BerzerkWord.Intruder, BerzerkWord.Alert, BerzerkWord.Pause, BerzerkWord.Intruder, BerzerkWord.Alert], words);
     }
 }
