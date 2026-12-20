@@ -49,5 +49,8 @@ public enum GameEventKind
     ///     A hulk has killed a family member. It comes straight after that family member's <see cref="FamilyMemberKilled" />, which is
     ///     for every killer.
     /// </summary>
-    HulkKilledFamilyMember = 12
+    HulkKilledFamilyMember = 12,
+
+    /// <summary>The EvilOttos have come in through a door. It is announced once, however many came. Port only.</summary>
+    EvilOttosArrived = 13
 }
