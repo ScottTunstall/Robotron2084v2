@@ -14,7 +14,8 @@ cells on a dark red background. It holds:
 
 Every idle and walking frame is 8 x 12 pixels with the head on the top row, so a walk keeps the head still (the shorter frames
 get an empty bottom row). The four frames of the other block share one canvas, so they line up when shown one after another.
-Each pixel is drawn in the sheet's own red; everything else is transparent.
+Each pixel is drawn in a marker grey that no other sprite and no arcade colour uses; everything else is transparent. The game's
+one-colour pixel shader replaces the grey with the robot's colour.
 
 Run from the repository root:  python tools/extract-berzerk-robot.py
 Then run tools/generate-mgcb.py to add the new PNGs to the content pipeline.
@@ -30,6 +31,7 @@ OUT = ROOT / "src/Robotron2084/Content/Sprites"
 
 BLOCK = 8
 RED = (255, 0, 0)
+MARKER_GREY = (128, 128, 128)
 BORDER = (82, 2, 7)
 
 # The walking block: the left edge of each of the six columns, and the top and bottom of each of the three rows (in sheet pixels).
@@ -75,7 +77,7 @@ def write_png(name, rows, width, height):
     for y, row in enumerate(rows[:height]):
         for x, filled in enumerate(row[:width]):
             if filled:
-                image.putpixel((x, y), RED + (255,))
+                image.putpixel((x, y), MARKER_GREY + (255,))
     image.save(OUT / f"{name}.png")
     print(f"{name}: {width} x {height}")
 
