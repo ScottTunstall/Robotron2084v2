@@ -47,10 +47,47 @@ public sealed class WaveParamsFactoryTests
         Assert.Equal(saved, GetWaveParams(GameStyle.Extended, GameMode.OnePlayer));
     }
 
-    private WaveParams GetWaveParams(GameStyle gameStyle, GameMode gameMode)
+    [Theory]
+    [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous)]
+    [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
+    public void WaveOneHasChristmasTrees_InDecemberOnly_InEveryGame(GameStyle gameStyle, GameMode gameMode)
+    {
+        _playerSlot.Wave = 1;
+
+        for (var month = 1; month <= 12; month++)
+            Assert.Equal(month == 12, GetWaveParams(gameStyle, gameMode, month).EnableXmasTreeElectrodes);
+    }
+
+    [Theory]
+    [InlineData(GameStyle.Classic)]
+    [InlineData(GameStyle.Extended)]
+    public void NoOtherWaveHasChristmasTrees_EvenInDecember(GameStyle gameStyle)
+    {
+        for (var wave = 2; wave <= 60; wave++)
+        {
+            _playerSlot.Wave = wave;
+            Assert.False(GetWaveParams(gameStyle, GameMode.OnePlayer, 12).EnableXmasTreeElectrodes, $"wave {wave}");
+        }
+    }
+
+    [Fact]
+    public void TheChristmasTrees_ChangeNothingElseAboutTheWave()
+    {
+        _playerSlot.Wave = 1;
+
+        var december = GetWaveParams(GameStyle.Classic, GameMode.OnePlayer, 12);
+
+        Assert.Equal(GetWaveParams(GameStyle.Classic, GameMode.OnePlayer, 11), december with { EnableXmasTreeElectrodes = false });
+    }
+
+    private WaveParams GetWaveParams(GameStyle gameStyle, GameMode gameMode, int month = 6)
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
-        return new WaveParamsFactory(gameSettings, gameMode).GetWaveParams(_playerSlot);
+        return new WaveParamsFactory(gameSettings, gameMode, new FakeTimeProvider(new DateTimeOffset(2026, month, 15, 12, 0, 0, TimeSpan.Zero))).GetWaveParams(_playerSlot);
     }
 }

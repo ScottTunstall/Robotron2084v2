@@ -129,7 +129,7 @@ public sealed class WaveTablesTests
         {
             Grunts = [1], Electrodes = [], Mommies = [], Daddies = [], Mikeys = [], Hulks = [], Brains = [], Spheroids = [],
             Quarks = [], BerzerkRobots = [], GruntsReserve = [], SpheroidsReserve = [], QuarksReserve = [],
-            BerzerkRobotsReserve = [], Openings = [], BerzerkSpeak = [], GorfSpeak = [], EvilOttos = [], MaxDropsX2 = [], GruntMoveDelay = [], GruntSpeedFloor = [],
+            BerzerkRobotsReserve = [], Openings = [], BerzerkSpeak = [], GorfSpeak = [], EvilOttos = [], XmasTreeElectrodes = [], MaxDropsX2 = [], GruntMoveDelay = [], GruntSpeedFloor = [],
             EnforcerFireDelay = [], SpheroidDropDelay = [], HulkBeatIntervalArcadeFrames = [], BrainFireDelay = [],
             BrainBeatWaitArcadeFrames = [], TankFireDelay = [], ShellSpeed = [], QuarkDropDelay = [], QuarkMaxSpeed = []
         };
