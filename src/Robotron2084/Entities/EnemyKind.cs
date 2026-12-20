@@ -55,5 +55,8 @@ public enum EnemyKind
     CruiseMissile,
 
     /// <summary>A robot of the author's own that moves like a grunt. The arcade has no such robot.</summary>
-    BerzerkRobot
+    BerzerkRobot,
+
+    /// <summary>The robot that comes in to hurry the players up, and that nothing can destroy. The arcade has no such robot.</summary>
+    EvilOtto
 }

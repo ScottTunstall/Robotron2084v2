@@ -35,6 +35,10 @@ public sealed class ScoreBurst : IEntity
     // Where the points are drawn: a little to the right of the dead enemy and below it.
 
     private readonly Texture2D _pointsTexture;
+
+    /// <summary>Whether the points are shown after the burst. They are not when nobody scored for the kill.</summary>
+    private readonly bool _showsPoints;
+
     private readonly ArcadeFrameTimer _stepArcadeFrameTimer = new();
     private readonly TextureSet _textureSet;
     private int _animationFrameIndex = FirstBurstAnimationFrameIndex;
@@ -44,8 +48,10 @@ public sealed class ScoreBurst : IEntity
     /// <param name="display">The sprites the burst is drawn from and the palette indices it is drawn in.</param>
     /// <param name="count">How many steps the burst takes, counting the one that ends it.</param>
     /// <param name="bounds">The box the enemy took up when it died.</param>
-    private ScoreBurst(ScoreBurstDisplayParams display, int count, Rectangle bounds)
+    /// <param name="showsPoints">Whether the points are shown after the burst.</param>
+    private ScoreBurst(ScoreBurstDisplayParams display, int count, Rectangle bounds, bool showsPoints)
     {
+        _showsPoints = showsPoints;
         _textureSet = display.TextureSet;
         _animationFrameTextures = display.AnimationFrameTextures;
         _pointsTexture = display.PointsTexture;
@@ -105,9 +111,15 @@ public sealed class ScoreBurst : IEntity
 
         if (!IsVisible)
         {
-            // When the burst's steps run out, the burst goes and the points are shown in its place.
+            // When the burst's steps run out, the burst goes and the points, if there are any, are shown in its place.
             if (--_burstStepsRemaining <= 0)
             {
+                if (!_showsPoints)
+                {
+                    LifeState = EntityLifeState.Dead;
+                    return;
+                }
+
                 IsVisible = true;
                 PointsStepsRemaining = ScoreBurstTuning.PointsSteps;
                 return;
@@ -143,7 +155,8 @@ public sealed class ScoreBurst : IEntity
     /// <summary>Makes the burst that a killed quark leaves. The burst and the points are drawn in the same palette index.</summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="bounds">Where the quark was drawn when it died.</param>
-    public static ScoreBurst CreateForQuark(TextureSet textureSet, Rectangle bounds)
+    /// <param name="showsPoints">Whether the points are shown after the burst. False when nobody scored for the kill.</param>
+    public static ScoreBurst CreateForQuark(TextureSet textureSet, Rectangle bounds, bool showsPoints = true)
     {
         return new ScoreBurst(
             new ScoreBurstDisplayParams(
@@ -153,7 +166,8 @@ public sealed class ScoreBurst : IEntity
                 ScoreBurstTuning.QuarkBurstPaletteIndex,
                 ScoreBurstTuning.QuarkPointsPaletteIndex),
             ScoreBurstTuning.QuarkCount,
-            bounds);
+            bounds,
+            showsPoints);
     }
 
     /// <summary>
@@ -162,7 +176,8 @@ public sealed class ScoreBurst : IEntity
     /// </summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="bounds">Where the spheroid was drawn when it died.</param>
-    public static ScoreBurst CreateForSpheroid(TextureSet textureSet, Rectangle bounds)
+    /// <param name="showsPoints">Whether the points are shown after the burst. False when nobody scored for the kill.</param>
+    public static ScoreBurst CreateForSpheroid(TextureSet textureSet, Rectangle bounds, bool showsPoints = true)
     {
         return new ScoreBurst(
             new ScoreBurstDisplayParams(
@@ -172,7 +187,8 @@ public sealed class ScoreBurst : IEntity
                 ScoreBurstTuning.SpheroidBurstPaletteIndex,
                 ScoreBurstTuning.SpheroidPointsPaletteIndex),
             ScoreBurstTuning.SpheroidCount,
-            bounds);
+            bounds,
+            showsPoints);
     }
 
     /// <summary>The box the dead enemy took up, which is also the box the burst is drawn in.</summary>
