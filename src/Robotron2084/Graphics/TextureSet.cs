@@ -137,6 +137,7 @@ public sealed class TextureSet
         StretcherPlayer2OffAnimationFrameTextures =
             textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Stretcher_Off", StretcherAnimationFrameCount));
         GorfAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Gorf", 2));
+        EvilOttoAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/EvilOtto", 1));
         BerzerkRobotIdleAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_Idle", 6));
         BerzerkRobotWalkRightAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkRight", 2));
         BerzerkRobotWalkLeftAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkLeft", 2));
@@ -213,6 +214,9 @@ public sealed class TextureSet
     ///     through MONO's colour pair.
     /// </summary>
     public Texture2D[] AttractElectrodeAnimationFrameTextures { get; }
+
+    /// <summary>The EvilOtto: one frame (notes §167).</summary>
+    public Texture2D[] EvilOttoAnimationFrameTextures { get; }
 
     /// <summary>The BerzerkRobot standing still: six frames that cycle (notes §138).</summary>
     public Texture2D[] BerzerkRobotIdleAnimationFrameTextures { get; }

@@ -92,6 +92,7 @@ public static class TexturePaths
         "Sprites/Enforcer_4",
         "Sprites/Enforcer_5",
         "Sprites/Enforcer_6",
+        "Sprites/EvilOtto_1",
         "Sprites/Font_L_(",
         "Sprites/Font_L_)",
         "Sprites/Font_L_0",
