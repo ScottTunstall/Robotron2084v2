@@ -164,7 +164,7 @@ public sealed class AttractState : IGameState, IAttractState
     /// <param name="waveNumber">The wave number.</param>
     private WaveParams ReadFreshWave(int waveNumber)
     {
-        return XmasTreeSeason.Apply(_waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer), TimeProvider.System);
+        return XmasTreeSeason.Apply(_waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer), _gameStateParams.TimeProvider);
     }
 
     /// <summary>Gets the wave the demo is playing (test hook).</summary>

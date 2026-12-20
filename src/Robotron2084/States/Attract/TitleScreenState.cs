@@ -132,6 +132,10 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
 
     private readonly TimeSpan _portTextDuration = TimeSpan.FromSeconds(AttractTuning.TitlePortTextSeconds);
     private readonly PresentationPagePalette _presentationPagePalette = new();
+
+    /// <summary>The snow behind and in front of the logos, or null out of season (port only, notes §169).</summary>
+    private readonly Snowstorm? _snowstorm;
+
     private readonly TextureSet _textureSet;
     private readonly WilliamsLogoBorder _williamsLogoBorder;
     private TimeSpan _footerElapsed;
@@ -160,6 +164,9 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         _isShowingArcadeText = pinnedPane != TitleTextPane.Port;
         _playerInputSource = gameStateParams.PlayerInputSource;
         _textureSet = gameStateParams.TextureSet;
+        if (XmasSeason.IsNow(gameStateParams.TimeProvider))
+            _snowstorm = new Snowstorm(_textureSet.SnowflakeTexture, _textureSet.SmallSnowflakeTexture, gameStateParams.Random);
+
         _williamsLogoBorder = new WilliamsLogoBorder(SpriteMask.CreateFromTexture(_textureSet.WilliamsLogoTexture));
         _largeTitleLetterAppear = LargeTitleLetterAppear.CreateFromMasks(
             _textureSet.LargeTitleLettersRimTexture,
@@ -185,6 +192,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
+        _snowstorm?.DrawBehindLogos(spriteBatch, _textureSet.BlitterDraw);
+
         // The caller clears to black. This is the ROM's Williams PRESENTATION page (notes §103):
         // the border of 28 moving "W" logos, the logos, the operator's welcome message (two
         // 25-character lines) and the credit strings. The arcade's "CREDITS: n" line is not drawn,
@@ -204,6 +213,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
             blitterDraw.GetPaletteIndexColour(_presentationPagePalette.GetLargeTitleLettersPaletteIndex()));
         if (_largeTitleLetterAppear.IsFinished())
             DrawCentredLogo(spriteBatch, _textureSet.Title2084Texture, Logo2084Row);
+
+        _snowstorm?.DrawInFrontOfLogos(spriteBatch, blitterDraw);
 
         // The page's text: ONE of its two panes, alternating (the arcade pane for TitleArcadeTextSeconds, the port's for TitlePortTextSeconds)
         // (notes §107). Both are drawn in the page's own text palette index — the ROM's operand `$66`, entry
@@ -226,6 +237,7 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
 
         _williamsLogoBorder.Tick();
         _largeTitleLetterAppear.Update();
+        _snowstorm?.Update();
 
         var playerInputState = _playerInputSource.Poll();
 
@@ -245,23 +257,7 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         // Blink removed with the port's old prompt: the port's credit is not a prompt, and
         // flickering it every second made it hard to read (notes §101).
 
-        // The page's two TEXT PANES alternate (notes §107): the arcade's own lines, then the port's
-        // credit. Nothing else on the page changes with them — the logos and the
-        // colour cycling carry on regardless. A page opened ON a pane (the DEVELOPER TOOLS page's
-        // TITLE PAGE 1 / TITLE PAGE 2) holds it, so the pane can be looked at.
-        if (_pinnedPane is null)
-        {
-            _textElapsed += gameTime.ElapsedGameTime;
-            var textDuration = _portTextDuration;
-            if (_isShowingArcadeText)
-                textDuration = _arcadeTextDuration;
-
-            if (_textElapsed >= textDuration)
-            {
-                _textElapsed = TimeSpan.Zero;
-                _isShowingArcadeText = !_isShowingArcadeText;
-            }
-        }
+        AdvanceTextPane(gameTime);
 
         // The port's old "top ten" swap lived here; the arcade's table is its
         // own screen now (`HighScoreTableState`, notes §98) and the ROM's title
@@ -300,6 +296,28 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     }
 
     /// <summary>
+    ///     Counts the time the text pane has been up, and swaps it for the other when its time is up (notes §107). A page
+    ///     opened on a pane holds it.
+    /// </summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    private void AdvanceTextPane(GameTime gameTime)
+    {
+        if (_pinnedPane is not null)
+            return;
+
+        _textElapsed += gameTime.ElapsedGameTime;
+        var textDuration = _portTextDuration;
+        if (_isShowingArcadeText)
+            textDuration = _arcadeTextDuration;
+
+        if (_textElapsed < textDuration)
+            return;
+
+        _textElapsed = TimeSpan.Zero;
+        _isShowingArcadeText = !_isShowingArcadeText;
+    }
+
+    /// <summary>
     ///     Pane 1 — the arcade's own lines: the operator's welcome message and the credit strings, all
     ///     in the page's text colour (the ROM's `$66` — notes §106) except the copyright, which gets an
     ///     entry of its own. The two message lines are ONE EMPTY ROW apart, as the arcade prints them,
@@ -313,10 +331,12 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         DrawCentredSmallText(spriteBatch, ForWilliamsLine, ForWilliamsRow, TextPaletteIndex);
     }
 
-    /// <summary>Centres a large-font line horizontally and prints it in one palette index.</summary>
+    /// <summary>Centres a large-font line horizontally and prints it in one palette index, on a black backing that keeps the snow off it.</summary>
     private void DrawCentredLargeText(SpriteBatch spriteBatch, string text, int y, int paletteIndex)
     {
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), y, paletteIndex);
+        var x = GetCentredX(text, true);
+        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, y, true);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, paletteIndex);
     }
 
     /// <summary>Centres one traced logo horizontally, at the port's 2x sprite scale.</summary>
@@ -328,9 +348,12 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, texture, bounds, Color.White);
     }
 
+    /// <summary>Centres a small-font line horizontally and prints it in one palette index, on a black backing that keeps the snow off it.</summary>
     private void DrawCentredSmallText(SpriteBatch spriteBatch, string text, int y, int paletteIndex)
     {
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredX(text, false), y, paletteIndex);
+        var x = GetCentredX(text, false);
+        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, y, false);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
     }
 
     /// <summary>

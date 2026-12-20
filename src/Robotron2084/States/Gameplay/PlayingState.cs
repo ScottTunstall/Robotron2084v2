@@ -139,7 +139,8 @@ public sealed class PlayingState : IGameState
         if (gameSettings.GameStyle == GameStyle.Classic)
             Sound.Play(StartSoundFor(mode));
         return new PlayingState(
-            new GameStateParams(textureSet, highScorePages, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random),
+            new GameStateParams(textureSet, highScorePages, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random,
+                TimeProvider.System),
             GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
     }
 
@@ -468,7 +469,7 @@ public sealed class PlayingState : IGameState
     private GameStateParams CreateGameOverParams()
     {
         return GameStateParams.CreateFrom(_gameSession, _textureSet, _highScorePages, _gameSession.GetCurrent().PlayerInputSource,
-            _random);
+            _random, TimeProvider.System);
     }
 
     /// <summary>

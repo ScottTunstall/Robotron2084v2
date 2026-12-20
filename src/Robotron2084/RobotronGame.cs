@@ -168,7 +168,7 @@ public sealed class RobotronGame : Game
         _playerInputSource = new BoundPlayerInputSource(_controlSettings, 0);
         _highScorePages = HighScorePages.CreateDefault();
         _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource, _gameSettings,
-            _random);
+            _random, TimeProvider.System);
         _gameStateManager = new GameStateManager(new TitleScreenState(_gameStateParams));
 
         StartSound();
