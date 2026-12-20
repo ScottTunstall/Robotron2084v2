@@ -117,6 +117,7 @@ Companion to `plan.md`. Rules:
 | D-113 | 2026-12-20 | **An EvilOtto kills every electrode and every robot it touches, except the hulks, and nobody scores for it.** A spheroid or a quark it kills bursts without showing points. The family and the enemy shots are not harmed. Killing the last robot that has to die wins the wave. Notes §167. | Author: *"Evil Otto kills electrodes and other robots (except hulks)"*; *"You don't get a score if otto kills a robot though"* |
 | D-114 | 2026-12-20 | **When the EvilOttos arrive the robots say INTRUDER ALERT INTRUDER ALERT.** Changes D-108, where they said it once. It is the same line, with the same pause, as at the start of a game (D-050). Notes §167. | Author: *"When otto appears it should say INTRUDER ALERT INTRUDER ALERT"* |
 | D-115 | 2026-12-20 | **In December, the electrodes of wave 1 are Christmas trees, in CLASSIC and EXTENDED alike.** Only their look changes. The tree's decorations are the colour of player 1's spectacles, and change with them. It has shrink frames of its own. A deliberate departure in CLASSIC (`docs/coding-standards.md` FID-1b): never put the arcade's electrode back without asking. Notes §168. | Author: *"Add this image as electrode_xmastree. This electrode should be shown on level 1 IF the current month is December."*; *"Ah, this electrode should show for classic too."* |
+| D-116 | 2026-12-20 | **Snow falls on the title page, some of it behind the logos and the rest in front, but none of it over the text, on both of its text panes, and on no other screen.** The story has none, because it covers the words. Port only, and only in December, like the Christmas trees (D-115). The flakes turn, come in six sizes, most of them tiny ones in the background, and are all smaller than a grunt. Notes §169. | Author: *"OK, I want a snowstorm added to the intro pages, using these snowflake images. The snowflakes must drift from the top of the screen to the bottom. You may rotate and scale the snowflakes. The snowflakes must be in front of everything. The snowflakes should not be too large."* |
 
 ## Open questions
 
@@ -302,3 +303,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-20 | **EVIL OTTO KILLS ELECTRODES AND EVERY ROBOT BUT THE HULKS, FOR NO SCORE** (D-113). |
 | 2026-12-20 | **THE ROBOTS SAY INTRUDER ALERT TWICE WHEN EVIL OTTO COMES** (D-114). |
 | 2026-12-20 | **WAVE 1 HAS CHRISTMAS TREE ELECTRODES IN DECEMBER, IN CLASSIC TOO** (D-115). |
+| 2026-12-20 | **SNOW FALLS ON THE TITLE PAGE** (D-116). |
