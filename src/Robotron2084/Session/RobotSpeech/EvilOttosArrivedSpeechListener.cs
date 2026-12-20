@@ -3,7 +3,7 @@ using Robotron2084.Events.Models;
 
 namespace Robotron2084.Session.RobotSpeech;
 
-/// <summary>Has the robots say "INTRUDER ALERT" the moment the EvilOttos arrive (<see cref="RobotTaunts.SayEvilOttosArrived" />). Port only.</summary>
+/// <summary>Has the robots say "INTRUDER ALERT INTRUDER ALERT" the moment the EvilOttos arrive (<see cref="RobotTaunts.SayEvilOttosArrived" />). Port only.</summary>
 /// <param name="gameSession">The game, whose robots speak.</param>
 public sealed class EvilOttosArrivedSpeechListener(GameSession gameSession) : IGameEventListener
 {
