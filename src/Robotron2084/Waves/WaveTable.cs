@@ -30,6 +30,12 @@ public sealed class WaveTable
     public required IReadOnlyList<int> BerzerkRobotsReserve { get; init; }
 
     /// <summary>
+    ///     Whether the EvilOttos come in to hurry the players up, for each wave (port only, notes §167). Only the EXTENDED tables
+    ///     have it on.
+    /// </summary>
+    public required IReadOnlyList<bool> EvilOttos { get; init; }
+
+    /// <summary>
     ///     Whether the Berzerk robots' speech is on, for each wave (port only, notes §149). The EXTENDED tables have it on
     ///     for the grunt waves with no brains or quarks.
     /// </summary>
@@ -268,6 +274,7 @@ public sealed class WaveTable
             Openings[i],
             BerzerkSpeak[i],
             GorfSpeak[i],
+            EvilOttos[i],
             MaxDropsX2[i],
             GruntMoveDelay[i],
             GruntSpeedFloor[i],
@@ -285,7 +292,7 @@ public sealed class WaveTable
     /// <summary>Says whether every column holds exactly one value for each wave.</summary>
     public bool IsComplete()
     {
-        var areSwitchesComplete = BerzerkSpeak.Count == WaveCount && GorfSpeak.Count == WaveCount;
+        var areSwitchesComplete = BerzerkSpeak.Count == WaveCount && GorfSpeak.Count == WaveCount && EvilOttos.Count == WaveCount;
         return areSwitchesComplete && GetColumns().All(column => column.Count == WaveCount);
     }
 

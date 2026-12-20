@@ -22,6 +22,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back to come in through the doors (port only).</param>
 /// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
 /// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
+/// <param name="EvilOttos">Whether the EvilOttos come in to hurry the players up (port only, notes §167).</param>
 /// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
 /// <param name="MaxDropsX2">
 ///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops
@@ -66,6 +67,7 @@ public sealed record WaveTableRow(
     int Openings,
     bool BerzerkSpeak,
     bool GorfSpeak,
+    bool EvilOttos,
     int MaxDropsX2,
     int GruntMoveDelay,
     int GruntSpeedFloor,

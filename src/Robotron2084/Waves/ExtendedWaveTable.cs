@@ -99,6 +99,13 @@ public static class ExtendedWaveTable
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false
         ],
+        EvilOttos =
+        [
+            true, true, true, true, true, true, true, true, true, true,
+            true, true, true, true, true, true, true, true, true, true,
+            true, true, true, true, true, true, true, true, true, true,
+            true, true, true, true, true, true, true, true, true, true
+        ],
         MaxDropsX2 =
         [
             10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,

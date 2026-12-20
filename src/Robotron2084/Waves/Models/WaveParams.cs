@@ -82,6 +82,10 @@ namespace Robotron2084.Waves.Models;
 ///     Whether this is a bonus wave (port only, <see cref="BonusWaveTable" />). <paramref name="WaveNumber" /> is then the number of
 ///     the ordinary wave that comes after it.
 /// </param>
+/// <param name="EnableEvilOttos">
+///     Whether the EvilOttos come in to hurry the players up when few robots are left (port only, notes §167). Only a
+///     <see cref="GameStyle.Extended" /> wave can have it on.
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -119,7 +123,8 @@ public sealed record WaveParams(
     int TankReserveCount = 0,
     int BerzerkRobotReserveCount = 0,
     int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
-    bool IsBonusWave = false)
+    bool IsBonusWave = false,
+    bool EnableEvilOttos = false)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
@@ -163,6 +168,7 @@ public sealed record WaveParams(
             QuarkReserveCount: waveTableRow.QuarkReserveCount,
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
-            EnableGorfSpeak: waveTableRow.GorfSpeak);
+            EnableGorfSpeak: waveTableRow.GorfSpeak,
+            EnableEvilOttos: waveTableRow.EvilOttos);
     }
 }
