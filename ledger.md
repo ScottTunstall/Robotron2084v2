@@ -115,6 +115,7 @@ Companion to `plan.md`. Rules:
 | D-111 | 2026-12-20 | **The EvilOttos come when no grunt or brain is left, fewer than 3 killable enemies are left, and a random 3 to 15 seconds have gone by since the last robot was killed.** Changes D-108, where fewer than 4 killable enemies was enough. Each robot killed starts the wait again with a new random time. The hulks still do not count, and tanks do not keep it away. Wave 1 has nothing but grunts, so it never comes there. Notes §167. | Author: *"Otto should appear IF there's no grunts or brains left on the level AND the number of killable enemies is <3 AND a random time after killing the most recently enemy elapses - say from 3 to 15 seconds?"* |
 | D-112 | 2026-12-20 | **An EvilOtto gets a little faster the longer it has been on the playfield: from 25 to 50 port pixels a second over 27 seconds.** It works as the grunts' speed-up does, with a regular check that cuts the wait between steps down to a shortest wait, but in a class and with numbers of its own (`EvilOttoSpeedProgression`), so neither can change the other. Notes §167. | Author: *"Otto's move speed needs to get a litte faster, the longer he stays on screen. Can you make it so that he works like the grunts speed algorithm? I do not want Otto speed coupled to grunt speed calculation though - keep it orthoganal"* |
 | D-113 | 2026-12-20 | **An EvilOtto kills every electrode and every robot it touches, except the hulks, and nobody scores for it.** A spheroid or a quark it kills bursts without showing points. The family and the enemy shots are not harmed. Killing the last robot that has to die wins the wave. Notes §167. | Author: *"Evil Otto kills electrodes and other robots (except hulks)"*; *"You don't get a score if otto kills a robot though"* |
+| D-114 | 2026-12-20 | **When the EvilOttos arrive the robots say INTRUDER ALERT INTRUDER ALERT.** Changes D-108, where they said it once. It is the same line, with the same pause, as at the start of a game (D-050). Notes §167. | Author: *"When otto appears it should say INTRUDER ALERT INTRUDER ALERT"* |
 
 ## Open questions
 
@@ -298,3 +299,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-20 | **EVIL OTTO WAITS FOR THE LAST GRUNT AND BRAIN, FEWER THAN 3 KILLABLE ENEMIES, AND 3 TO 15 SECONDS WITHOUT A KILL** (D-111). |
 | 2026-12-20 | **EVIL OTTO GETS A LITTLE FASTER THE LONGER HE STAYS** (D-112). |
 | 2026-12-20 | **EVIL OTTO KILLS ELECTRODES AND EVERY ROBOT BUT THE HULKS, FOR NO SCORE** (D-113). |
+| 2026-12-20 | **THE ROBOTS SAY INTRUDER ALERT TWICE WHEN EVIL OTTO COMES** (D-114). |
