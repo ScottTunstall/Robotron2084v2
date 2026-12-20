@@ -22,6 +22,10 @@ internal sealed class GorfReturns
     /// <summary>Counts down to each Gorf that is to come back, and puts it on the playfield when its time is up.</summary>
     public void Update()
     {
+        // Nearly always nothing is waiting, and then nothing is made.
+        if (_waiting.Count == 0)
+            return;
+
         foreach (var gorfReturn in _waiting)
             gorfReturn.Tick();
 

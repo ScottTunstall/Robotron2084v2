@@ -7,8 +7,17 @@ public sealed class TankShellList : EntityList<TankShell>
 {
     /// <summary>Gets the shells that bounced off a wall in the last tick.</summary>
     /// <returns>Those shells, in the list's order.</returns>
-    public IEnumerable<TankShell> GetBouncedThisUpdate()
+    public IReadOnlyList<TankShell> GetBouncedThisUpdate()
     {
-        return this.Where(shell => shell.BouncedThisUpdate);
+        // A loop, not LINQ: this is asked on every tick, and a list is made only when a shell has bounced.
+        List<TankShell>? bounced = null;
+        foreach (var shell in this)
+            if (shell.BouncedThisUpdate)
+                (bounced ??= []).Add(shell);
+
+        if (bounced is null)
+            return [];
+
+        return bounced;
     }
 }

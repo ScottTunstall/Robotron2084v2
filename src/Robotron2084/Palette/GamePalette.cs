@@ -164,6 +164,12 @@ public sealed class GamePalette
         _suspendedPaletteIndices[paletteIndex] = true;
     }
 
+    /// <summary>The first palette entry the colour-cycle effect takes.</summary>
+    private const int FirstLivePaletteIndex = 10;
+
+    /// <summary>The effect's names for entries 10 to 15, kept so that drawing does not build them.</summary>
+    private static readonly string[] LiveColourParameterNames = ["Live10", "Live11", "Live12", "Live13", "Live14", "Live15"];
+
     /// <summary>Gives the colour-cycle effect the colours that entries 10 to 15 hold now.</summary>
     /// <param name="effect">The colour-cycle effect to give them to.</param>
     /// <remarks>
@@ -172,10 +178,10 @@ public sealed class GamePalette
     /// </remarks>
     public void UpdateEffectColours(Effect effect)
     {
-        for (var paletteIndex = 10; paletteIndex <= 15; paletteIndex++)
+        for (var i = 0; i < LiveColourParameterNames.Length; i++)
         {
-            var colour = GetColour(paletteIndex);
-            effect.Parameters[$"Live{paletteIndex}"]
+            var colour = GetColour(FirstLivePaletteIndex + i);
+            effect.Parameters[LiveColourParameterNames[i]]
                 .SetValue(new Vector4(colour.R / 255f, colour.G / 255f, colour.B / 255f, 1f));
         }
     }

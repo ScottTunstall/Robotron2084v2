@@ -36,7 +36,22 @@ public sealed class WallDoors
     }
 
     /// <summary>The doors that are not shut: opening, open or closing.</summary>
-    public IReadOnlyList<WallDoor> Doors => [.. _doors.Values.Where(door => !door.IsShut())];
+    public IReadOnlyList<WallDoor> Doors
+    {
+        get
+        {
+            // Asked on every tick and every draw, and nearly always with every door shut, when no list is made.
+            List<WallDoor>? notShut = null;
+            foreach (var door in _doors.Values)
+                if (!door.IsShut())
+                    (notShut ??= []).Add(door);
+
+            if (notShut is null)
+                return [];
+
+            return notShut;
+        }
+    }
 
     /// <summary>Moves the doors on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
     public void Update()

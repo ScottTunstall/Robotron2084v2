@@ -96,7 +96,11 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     /// <inheritdoc />
     public int CountRobotsWaiting()
     {
-        return _reserve.GetTotal() + _doorways.Sum(doorway => doorway.CountRobotsToCome());
+        var count = _reserve.GetTotal();
+        foreach (var doorway in _doorways)
+            count += doorway.CountRobotsToCome();
+
+        return count;
     }
 
     /// <inheritdoc />
@@ -114,7 +118,21 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
             LetTheNextRowThroughWhenDue(doorway);
         }
 
-        DoorwayBatch[] finished = [.. _doorways.Where(doorway => doorway.HasLetAllThrough())];
+        ReportFinishedDoorways();
+    }
+
+    /// <summary>Takes out the doorways that have let all their robots through, and then reports each, in order.</summary>
+    private void ReportFinishedDoorways()
+    {
+        // A loop, not LINQ: this is asked on every tick, and a list is made only when a doorway has finished.
+        List<DoorwayBatch>? finished = null;
+        foreach (var doorway in _doorways)
+            if (doorway.HasLetAllThrough())
+                (finished ??= []).Add(doorway);
+
+        if (finished is null)
+            return;
+
         _doorways.RemoveAll(doorway => doorway.HasLetAllThrough());
         foreach (var doorway in finished)
             _doorwayEvents.RaiseDoorwayFinished(doorway.Door);

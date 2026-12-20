@@ -46,13 +46,13 @@ public sealed class RobotReserve
     ///     Gets a batch of robots picked at random from the reserve, each kind as likely as its share of what is left. It does
     ///     not take them out (<see cref="Remove" />).
     /// </summary>
-    /// <param name="most">The most robots in the batch. There are fewer when the reserve holds fewer.</param>
+    /// <param name="maxCount">The most robots in the batch. There are fewer when the reserve holds fewer.</param>
     /// <param name="random">Where the random numbers come from.</param>
-    public IReadOnlyList<EnemyKind> GetRandomBatch(int most, Random random)
+    public IReadOnlyList<EnemyKind> GetRandomBatch(int maxCount, Random random)
     {
         var left = new Dictionary<EnemyKind, int>(_counts);
         var batch = new List<EnemyKind>();
-        while (batch.Count < most && left.Count > 0)
+        while (batch.Count < maxCount && left.Count > 0)
         {
             var kind = GetRandomKind(left, random);
             batch.Add(kind);

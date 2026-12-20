@@ -26,9 +26,7 @@ internal sealed class InterludeScene
     private readonly InterludeSprite[] _players;
     private readonly InterludeSpriteFactory _spriteFactory;
 
-    /// <summary>
-    /// 
-    /// </summary>
+    /// <summary>Makes the figures, set out for the flight.</summary>
     /// <param name="spriteFactory">Makes the figures.</param>
     /// <param name="playerCount">How many players give chase.</param>
     /// <param name="createPacingStrategy">Makes the pacing strategy, given how far the flight and the chase travel.</param>

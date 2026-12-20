@@ -20,13 +20,6 @@ public sealed class PlayerList : EntityList<Player>
         return [.. this.Where(player => player.IsAlive())];
     }
 
-    /// <summary>Lists the players who are alive, leaving one out.</summary>
-    /// <param name="playerLeftOut">The player not to list.</param>
-    public PlayerList GetAlivePlayersExcept(Player playerLeftOut)
-    {
-        return [.. GetAlive(player => player != playerLeftOut)];
-    }
-
     /// <summary>Lists the players, alive or not, leaving one out.</summary>
     /// <param name="playerLeftOut">The player not to list.</param>
     public PlayerList GetPlayersExcept(Player playerLeftOut)
@@ -77,6 +70,27 @@ public sealed class PlayerList : EntityList<Player>
     public PlayerList GetDeadPlayersWithNoLivesRemaining()
     {
         return [.. this.Where(player => player.IsDead() && player.Lives <= 0)];
+    }
+
+    /// <summary>Finds the living player nearest a point, in a straight line. The first in the list wins a tie.</summary>
+    /// <param name="from">The point to measure from.</param>
+    /// <param name="playerLeftOut">A player not to find, or null.</param>
+    /// <returns>The player, or null when no other player is alive.</returns>
+    public Player? FindNearestAlivePlayer(IntVector2 from, Player? playerLeftOut = null)
+    {
+        // A loop, not LINQ: robots ask this on every beat.
+        Player? nearest = null;
+        foreach (var player in this)
+        {
+            if (!player.IsAlive() || player == playerLeftOut)
+                continue;
+
+            if (nearest is null || IntVector2.ComputeDistanceSquared(player.Position, from) <
+                IntVector2.ComputeDistanceSquared(nearest.Position, from))
+                nearest = player;
+        }
+
+        return nearest;
     }
 
     /// <summary>Lists the players nearest a point. It holds more than one only when they are all the same distance away.</summary>

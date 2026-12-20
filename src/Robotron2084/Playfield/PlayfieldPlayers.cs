@@ -118,11 +118,7 @@ internal sealed class PlayfieldPlayers
         if (Players.Count == 1)
             return Players[0].Position;
 
-        var candidates = Players.GetAlivePlayers();
-        if (candidates.Count == 0)
-            candidates = Players;
-
-        return candidates.GetNearestPlayers(from)[0].Position;
+        return (Players.FindNearestAlivePlayer(from) ?? Players.GetNearestPlayers(from)[0]).Position;
     }
 
     /// <summary>
@@ -138,11 +134,7 @@ internal sealed class PlayfieldPlayers
         if (playerLeftOut is null)
             return GetNearestPlayerPosition(from);
 
-        PlayerList others = Players.GetAlivePlayersExcept(playerLeftOut);
-        if (others.Count == 0)
-            return GetNearestPlayerPosition(from);
-
-        return others.GetNearestPlayers(from)[0].Position;
+        return Players.FindNearestAlivePlayer(from, playerLeftOut)?.Position ?? GetNearestPlayerPosition(from);
     }
 
     /// <summary>Gets how many family members the players have rescued on this playfield, both players together.</summary>
@@ -171,7 +163,12 @@ internal sealed class PlayfieldPlayers
     /// <param name="player">The player.</param>
     public PlayerState GetState(Player player)
     {
-        return _playerStates.First(playerState => playerState.Player == player);
+        // A loop, not LINQ: this is asked on every tick, and a lambda would use player.
+        foreach (var playerState in _playerStates)
+            if (playerState.Player == player)
+                return playerState;
+
+        throw new ArgumentException("The player is not on this playfield.", nameof(player));
     }
 
     /// <summary>Fires one of a player's lasers, if one of their three slots is free.</summary>
@@ -202,7 +199,11 @@ internal sealed class PlayfieldPlayers
     /// <returns>The player who fired it.</returns>
     public Player GetLaserOwner(PlayerLaser laser)
     {
-        return _playerStates.First(playerState => playerState.OwnsLaser(laser)).Player;
+        foreach (var playerState in _playerStates)
+            if (playerState.OwnsLaser(laser))
+                return playerState.Player;
+
+        throw new ArgumentException("No player on this playfield fired the laser.", nameof(laser));
     }
 
     /// <summary>Finds what the players' lasers hit, kind by kind in <see cref="EnemyKinds.All" />'s order.</summary>

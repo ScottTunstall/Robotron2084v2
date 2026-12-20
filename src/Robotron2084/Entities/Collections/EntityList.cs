@@ -26,10 +26,9 @@ namespace Robotron2084.Entities.Collections;
 ///         </item>
 ///     </list>
 ///     <para>
-///         The questions asked on every tick are plain loops, not LINQ. A LINQ call makes a new iterator each time, and a
-///         new delegate whenever its lambda uses a variable from outside it, so at 60 ticks a second it leaves a steady
-///         stream of garbage for the collector. LINQ stays where it makes nothing: a lambda that uses nothing from outside
-///         itself, run over the list.
+///         The questions asked on every tick are plain loops, not LINQ. A LINQ call makes a new iterator or enumerator each
+///         time, and a new delegate whenever its lambda uses a variable from outside it, so at 60 ticks a second it leaves a
+///         steady stream of garbage for the collector.
 ///     </para>
 /// </remarks>
 /// <typeparam name="T">The kind of entity the list holds.</typeparam>
@@ -71,27 +70,45 @@ public abstract class EntityList<T> : IEntityList<T>
     /// <returns>True when at least one is alive.</returns>
     public bool AnyAlive()
     {
-        return _items.Any(entity => entity.IsAlive());
+        foreach (var entity in _items)
+            if (entity.IsAlive())
+                return true;
+
+        return false;
     }
 
     /// <inheritdoc />
     public bool AreAllDead()
     {
-        return _items.All(entity => entity.IsDead());
+        foreach (var entity in _items)
+            if (!entity.IsDead())
+                return false;
+
+        return true;
     }
 
     /// <summary>Counts the entities in the list that are still alive.</summary>
     /// <returns>How many are alive. One that has begun to die is not counted.</returns>
     public int CountAlive()
     {
-        return _items.Count(entity => entity.IsAlive());
+        var count = 0;
+        foreach (var entity in _items)
+            if (entity.IsAlive())
+                count++;
+
+        return count;
     }
 
     /// <summary>Counts the entities still on the field: alive, or still playing their death.</summary>
     /// <returns>How many are not yet dead.</returns>
     public int CountOnPlayfield()
     {
-        return _items.Count(entity => !entity.IsDead());
+        var count = 0;
+        foreach (var entity in _items)
+            if (!entity.IsDead())
+                count++;
+
+        return count;
     }
 
     /// <summary>Finds the first entity that is alive and matches a test.</summary>

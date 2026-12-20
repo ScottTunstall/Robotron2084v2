@@ -20,7 +20,11 @@ public sealed class GruntList : EntityList<Grunt>
     /// <returns>True when at least one grunt stepped.</returns>
     public bool HasAnyStepped()
     {
-        return this.Any(grunt => grunt.SteppedThisUpdate);
+        foreach (var grunt in this)
+            if (grunt.SteppedThisUpdate)
+                return true;
+
+        return false;
     }
 
     /// <summary>Makes every living grunt a little faster, as happens each time a grunt dies.</summary>

@@ -37,6 +37,9 @@ public sealed class PlayfieldWall
     /// <summary>True once the wall has been taken away (<see cref="Remove" />), so it is no longer drawn.</summary>
     private bool _isRemoved;
 
+    /// <summary>The rectangles being drawn. It is kept from draw to draw, so that drawing makes no new list.</summary>
+    private readonly List<Rectangle> _drawBuffer = [];
+
     /// <summary>Makes the wall for a play area.</summary>
     /// <param name="playfieldBounds">The play area inside the wall, in port pixels.</param>
     /// <param name="wallColourCycle">The colours the wall cycles through when it is not given one.</param>
@@ -66,12 +69,11 @@ public sealed class PlayfieldWall
         var colour = colourOverride ?? _wallColourCycle.CurrentColour;
         var doorList = doors ?? [];
 
-        foreach (var piece in GetWallPieces(doorList))
-            spriteBatch.Draw(wallPixelTexture, piece, colour);
+        FillWallPieces(_drawBuffer, doorList);
+        DrawRectangles(spriteBatch, wallPixelTexture, colour);
 
-        var panelColour = Color.Lerp(colour, Color.White, PanelBrightening);
-        foreach (var panel in GetDoorPanels(doorList))
-            spriteBatch.Draw(wallPixelTexture, panel, panelColour);
+        FillDoorPanels(_drawBuffer, doorList);
+        DrawRectangles(spriteBatch, wallPixelTexture, Color.Lerp(colour, Color.White, PanelBrightening));
     }
 
     /// <summary>Gets the rectangles of the two panels of each door: what is left of the shut door after it has slid open.</summary>
@@ -84,16 +86,37 @@ public sealed class PlayfieldWall
     public IReadOnlyList<Rectangle> GetDoorPanels(IReadOnlyList<WallDoor> doors)
     {
         var panels = new List<Rectangle>();
-        foreach (var door in doors)
+        FillDoorPanels(panels, doors);
+        return panels;
+    }
+
+    /// <summary>Puts the rectangles of <see cref="GetDoorPanels" /> into a list, in place of what it held.</summary>
+    /// <param name="panels">The list to fill.</param>
+    /// <param name="doors">The doors in the wall.</param>
+    private void FillDoorPanels(List<Rectangle> panels, IReadOnlyList<WallDoor> doors)
+    {
+        panels.Clear();
+
+        // By index: a foreach over the interface would make an enumerator on every draw.
+        for (var i = 0; i < doors.Count; i++)
         {
+            var door = doors[i];
             var strip = GetStrip(door.Side);
             var isAlongX = IsAlongX(door.Side);
             var panelLength = (door.GapLength - door.GetOpenLength()) / 2;
             AddPiece(panels, strip, isAlongX, door.GetStart(), door.GetStart() + panelLength);
             AddPiece(panels, strip, isAlongX, door.GetEnd() - panelLength, door.GetEnd());
         }
+    }
 
-        return panels;
+    /// <summary>Draws the rectangles in the draw buffer in one colour.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="wallPixelTexture">A single white pixel.</param>
+    /// <param name="colour">The colour.</param>
+    private void DrawRectangles(SpriteBatch spriteBatch, Texture2D wallPixelTexture, Color colour)
+    {
+        foreach (var rectangle in _drawBuffer)
+            spriteBatch.Draw(wallPixelTexture, rectangle, colour);
     }
 
     /// <summary>The play area and the wall around it, in port pixels.</summary>
@@ -107,7 +130,7 @@ public sealed class PlayfieldWall
     }
 
     /// <summary>Gets the rectangles of the wall itself: each of the four strips, cut where a door is.</summary>
-    /// <param name="doors">The doors in the wall.</param>
+    /// <param name="doors">The doors in the wall, no more than one to a side.</param>
     /// <returns>The rectangles, in port pixels.</returns>
     /// <remarks>
     ///     A door cuts out the whole length of its opening, whether it is shut or open. The door's own panels
@@ -116,22 +139,34 @@ public sealed class PlayfieldWall
     public IReadOnlyList<Rectangle> GetWallPieces(IReadOnlyList<WallDoor> doors)
     {
         var pieces = new List<Rectangle>();
+        FillWallPieces(pieces, doors);
+        return pieces;
+    }
+
+    /// <summary>Puts the rectangles of <see cref="GetWallPieces" /> into a list, in place of what it held.</summary>
+    /// <param name="pieces">The list to fill.</param>
+    /// <param name="doors">The doors in the wall, no more than one to a side.</param>
+    private void FillWallPieces(List<Rectangle> pieces, IReadOnlyList<WallDoor> doors)
+    {
+        pieces.Clear();
         foreach (var side in AllWallDoorSides)
         {
             var strip = GetStrip(side);
             var isAlongX = IsAlongX(side);
             var cursor = GetStart(strip, isAlongX);
             var stripEnd = GetEnd(strip, isAlongX);
-            foreach (var door in doors.Where(door => door.Side == side).OrderBy(door => door.GetStart()))
+            for (var i = 0; i < doors.Count; i++)
             {
+                var door = doors[i];
+                if (door.Side != side)
+                    continue;
+
                 AddPiece(pieces, strip, isAlongX, cursor, door.GetStart());
                 cursor = door.GetEnd();
             }
 
             AddPiece(pieces, strip, isAlongX, cursor, stripEnd);
         }
-
-        return pieces;
     }
 
     /// <summary>Says whether a box overlaps any part of the wall.</summary>

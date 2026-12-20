@@ -80,6 +80,9 @@ public sealed class StripEffect : IEntity
     /// </summary>
     private readonly IStripDrawer? _stripDrawer;
 
+    /// <summary>The strips being drawn. It is kept from draw to draw, so that drawing makes no new list.</summary>
+    private readonly List<Strip> _drawStrips = [];
+
     // notes §52, §67.4
     private int _arcadeFramesRemaining;
 
@@ -196,7 +199,8 @@ public sealed class StripEffect : IEntity
         var spriteWidth = animationFrameTexture.Width;
         var spriteRows = animationFrameTexture.Height;
 
-        foreach (var strip in GetStrips(spriteWidth, spriteRows))
+        FillStrips(_drawStrips, spriteWidth, spriteRows);
+        foreach (var strip in _drawStrips)
         {
             // Each strip is one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.
             var scale = ScreenSize.PortPixelsPerArcadePixel;
@@ -459,12 +463,26 @@ public sealed class StripEffect : IEntity
     /// </remarks>
     internal IReadOnlyList<Strip> GetStrips(int spriteWidth, int spriteRows)
     {
+        var strips = new List<Strip>();
+        FillStrips(strips, spriteWidth, spriteRows);
+        return strips;
+    }
+
+    /// <summary>
+    ///     Puts the strips of <see cref="GetStrips" /> into a list, in place of what it held, so that a caller that draws on
+    ///     every frame can keep one list.
+    /// </summary>
+    /// <param name="strips">The list to fill.</param>
+    /// <param name="spriteWidth">The sprite's width, in its own pixels.</param>
+    /// <param name="spriteRows">The sprite's height, in its own pixels.</param>
+    internal void FillStrips(List<Strip> strips, int spriteWidth, int spriteRows)
+    {
         var fansByRows = Axis == StripFanAxis.Rows;
         var extent = spriteWidth;
         if (fansByRows)
             extent = spriteRows;
 
-        var strips = new List<Strip>(extent);
+        strips.Clear();
         var spacing = _spacingAccumulator >> 8;
         if (spacing < 1)
             spacing = 1;
@@ -512,8 +530,6 @@ public sealed class StripEffect : IEntity
             if (IsInside(x, y, spriteWidth, spriteRows))
                 strips.Add(new Strip(i, x, y));
         }
-
-        return strips;
     }
 
     /// <summary>Says whether the effect has anything on the screen. An appear has nothing until its first step.</summary>

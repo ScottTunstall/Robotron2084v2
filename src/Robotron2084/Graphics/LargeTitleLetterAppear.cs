@@ -29,16 +29,19 @@ namespace Robotron2084.Graphics;
 public sealed class LargeTitleLetterAppear
 {
     /// <summary>
-    ///     fiftieths of a second the last letter is left to finish before whatever comes next (<c>NAP $20,LOGG2</c>). It
+    ///     How many fiftieths of a second the last letter is left to finish before whatever comes next (<c>NAP $20,LOGG2</c>). It
     ///     is added to the start time of the last letter to decide when <see cref="IsFinished" /> becomes true.
     /// </summary>
     private const int ArcadeFramesAfterLastLetter = 0x20;
 
-    /// <summary>fiftieths of a second between one letter starting to appear and the next (<c>WDONE0 NAP 8</c>).</summary>
+    /// <summary>How many fiftieths of a second pass between one letter starting to appear and the next (<c>WDONE0 NAP 8</c>).</summary>
     private const int ArcadeFramesBetweenLetters = 8;
 
     private readonly Rectangle _bounds;
     private readonly Texture2D _coreTexture;
+
+    /// <summary>The strips of the letter being drawn. It is kept from draw to draw, so that drawing makes no new list.</summary>
+    private readonly List<Strip> _drawStrips = [];
 
     private readonly StripEffect[] _effects;
     private readonly IReadOnlyList<LetterSpan> _letterSpans;
@@ -157,7 +160,8 @@ public sealed class LargeTitleLetterAppear
     private void DrawStrips(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int index, Color rimColour, Color coreColour)
     {
         var letter = _letterSpans[index];
-        foreach (var strip in _effects[index].GetStrips(letter.Width, _spriteHeight))
+        _effects[index].FillStrips(_drawStrips, letter.Width, _spriteHeight);
+        foreach (var strip in _drawStrips)
         {
             Rectangle source = new(letter.Start, strip.SourceIndex, letter.Width, 1);
             Rectangle destination = new(

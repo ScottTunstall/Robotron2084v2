@@ -86,8 +86,12 @@ public sealed class AttractObjectMachine
     public IReadOnlyList<MovieObject> Objects => _objects;
 
     /// <summary>Explosions the movie asked for since the last drain (the EXP opcode).</summary>
-    public List<MovieExplosion> DrainExplosions()
+    public IReadOnlyList<MovieExplosion> DrainExplosions()
     {
+        // Asked on every tick, and nearly always there are none.
+        if (_movieExplosions.Count == 0)
+            return [];
+
         var drained = new List<MovieExplosion>(_movieExplosions);
         _movieExplosions.Clear();
         return drained;

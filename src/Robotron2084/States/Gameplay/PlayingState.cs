@@ -454,6 +454,10 @@ public sealed class PlayingState : IGameState
     /// <summary>The players who show a white "GAME OVER" where their score is just now, or null when none do.</summary>
     private HashSet<int>? GetPlayerNumbersShowingGameOver()
     {
+        // Asked on every draw, and nearly always with no player out of the game.
+        if (_playerOutTicks.Count == 0)
+            return null;
+
         var playerNumbers = _playerOutTicks.Keys.Where(IsShowingGameOverInScore).ToHashSet();
         return playerNumbers.Count == 0 ? null : playerNumbers;
     }
