@@ -4,6 +4,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
@@ -111,6 +112,14 @@ public static class SpriteTestEntries
             {
                 WalkOn = new SpriteTestWalkOn([GorfTuning.StepPixels], ArcadeClock.ToClockUnits(GorfTuning.BeatIntervalArcadeFrames),
                     Gorf.GetHopRisePixels)
+            },
+            SpriteTestEntry.CreateUnsteerable("EVIL OTTO",
+                SpriteTestCycle.CreateFromArcadeFrames(textureSet.EvilOttoAnimationFrameTextures, EvilOttoTuning.AnimationIntervalArcadeFrames)) with
+            {
+                WalkOn = new SpriteTestWalkOn([EvilOttoTuning.StepPixels], ArcadeClock.ToClockUnits(EvilOttoTuning.BeatIntervalArcadeFrames),
+                    EvilOtto.GetHopRisePixels),
+                DrawStyle = SpriteTestDrawStyle.Solid,
+                ShapeColour = EvilOtto.DefaultColour
             }
         ];
         return entries;

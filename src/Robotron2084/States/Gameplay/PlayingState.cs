@@ -104,6 +104,7 @@ public sealed class PlayingState : IGameState
         _waveParamsFactory = new WaveParamsFactory(gameSession.GameSettings, gameSession.GameMode);
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         _gameEventHub.Subscribe(new HulkKilledFamilyMemberSpeechListener(gameSession));
+        _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
         _playField = BuildField();
