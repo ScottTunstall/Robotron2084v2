@@ -277,6 +277,8 @@ public static class TexturePaths
         "Sprites/Score_4000",
         "Sprites/Score_5000",
         "Sprites/Skull",
+        "Sprites/Snowflake",
+        "Sprites/Snowflake_Small",
         "Sprites/SpareLife",
         "Sprites/Spark_1",
         "Sprites/Spark_2",

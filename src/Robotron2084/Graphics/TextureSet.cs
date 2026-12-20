@@ -161,6 +161,8 @@ public sealed class TextureSet
         ]);
         SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
+        SnowflakeTexture = textureSource.Load("Sprites/Snowflake");
+        SmallSnowflakeTexture = textureSource.Load("Sprites/Snowflake_Small");
         RescueBonusAnimationFrameTextures = textureSource.LoadAll(
         [
             "Sprites/Score_1000",
@@ -363,6 +365,12 @@ public sealed class TextureSet
 
     /// <summary>Skull &amp; crossbones family-death marker (ROM: familydeath).</summary>
     public Texture2D SkullTexture { get; }
+
+    /// <summary>A flake of the snow that falls on the title page (port only, notes §169).</summary>
+    public Texture2D SnowflakeTexture { get; }
+
+    /// <summary>A far-away flake of that snow, too small to show the detail of <see cref="SnowflakeTexture" /> (port only, notes §169).</summary>
+    public Texture2D SmallSnowflakeTexture { get; }
 
     /// <summary>
     ///     The arcade's spare-life icon sprite — the LIVES icon (notes §58.2). ROM MNPIC

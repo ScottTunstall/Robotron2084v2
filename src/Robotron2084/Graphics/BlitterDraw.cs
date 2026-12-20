@@ -178,6 +178,31 @@ public sealed class BlitterDraw
         spriteBatch.Draw(texture, destination, tint);
     }
 
+    /// <summary>Draws a square sprite turned about its middle. Port only: the arcade cannot turn a sprite.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="texture">The sprite.</param>
+    /// <param name="centre">Where the middle of the sprite goes, in port pixels.</param>
+    /// <param name="size">How wide and tall to draw the sprite before it is turned, in port pixels.</param>
+    /// <param name="turnRadians">How far round to turn it, clockwise.</param>
+    /// <param name="tint">The colour to multiply the sprite's own colours by. White leaves them as they are.</param>
+    /// <remarks>
+    ///     It is smoothed, unlike every other sprite. Without that, shrinking it would leave out whole pixels, and thin lines
+    ///     would break up.
+    /// </remarks>
+    public void DrawSpriteTurned(SpriteBatch spriteBatch, Texture2D texture, Point centre, int size, float turnRadians, Color tint)
+    {
+        UsePassThrough();
+        var destination = new Rectangle(centre.X, centre.Y, size, size);
+        var middleOfTexture = new Vector2(texture.Width / 2f, texture.Height / 2f);
+
+        // The batch draws at once, so the smoothing is device state: it is put back straight away for the next sprite.
+        var samplerStates = spriteBatch.GraphicsDevice.SamplerStates;
+        var previousSamplerState = samplerStates[0];
+        samplerStates[0] = SamplerState.LinearClamp;
+        spriteBatch.Draw(texture, destination, null, tint, turnRadians, middleOfTexture, SpriteEffects.None, 0f);
+        samplerStates[0] = previousSamplerState;
+    }
+
     /// <summary>
     ///     Blitter op <c>$1A</c> — "SOLID + TRANSPARENT" (RRS22 <c>MPCTNV</c>,
     ///     "ON MONOCHROME PICT"; notes §47): draws the sprite's SHAPE in one
