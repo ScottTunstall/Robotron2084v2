@@ -128,8 +128,18 @@ public sealed class ArcadeFrameTimer
     /// </remarks>
     public bool Tick(int intervalArcadeFrames)
     {
+        return TickInClockUnits(ArcadeClock.ToClockUnits(intervalArcadeFrames));
+    }
+
+    /// <summary>
+    ///     Does the same as <see cref="Tick" />, for a wait that is not a whole number of
+    ///     <see cref="ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see>.
+    /// </summary>
+    /// <param name="intervalClockUnits">How long the wait is, in <see cref="ArcadeClock.ClockUnitsPerSecond">clock units</see>.</param>
+    /// <returns>True if the wait is over on this <see cref="ArcadeClock.PortTicksPerSecond">tick</see>.</returns>
+    public bool TickInClockUnits(int intervalClockUnits)
+    {
         _clockUnits += ArcadeClock.UnitsPerPortTick;
-        var intervalClockUnits = ArcadeClock.ToClockUnits(intervalArcadeFrames);
         if (_clockUnits < intervalClockUnits)
             return false;
 
