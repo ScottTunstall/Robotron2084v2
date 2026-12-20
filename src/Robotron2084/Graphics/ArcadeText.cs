@@ -20,6 +20,9 @@ public sealed class ArcadeText
     /// </summary>
     public const int RubGlyphIndex = 39;
 
+    /// <summary>The gap between a line of text and the edge of the black backing under it, in port pixels.</summary>
+    private const int TextBackingPadding = 2;
+
     private readonly BlitterDraw _blitterDraw;
     private readonly Texture2D[] _fontLargeTextures;
     private readonly Texture2D[] _fontSmallTextures;
@@ -192,6 +195,27 @@ public sealed class ArcadeText
         }
 
         return x;
+    }
+
+    /// <summary>
+    ///     Draws a black box under a line of text that is about to be drawn, a little bigger than the text on every side, so
+    ///     that nothing behind it crosses a letter. Port only.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="left">Where the text starts, in port pixels.</param>
+    /// <param name="right">Where the text ends, in port pixels.</param>
+    /// <param name="top">The top of the text, in port pixels.</param>
+    /// <param name="isLarge">True for the large font, false for the small one.</param>
+    public void DrawTextBacking(SpriteBatch spriteBatch, int left, int right, int top, bool isLarge)
+    {
+        var glyphTextures = _fontSmallTextures;
+        if (isLarge)
+            glyphTextures = _fontLargeTextures;
+
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[0].Height);
+        var bounds = new Rectangle(left, top, right - left, height);
+        bounds.Inflate(TextBackingPadding, TextBackingPadding);
+        _blitterDraw.DrawSolidRectangle(spriteBatch, bounds, Color.Black);
     }
 
     /// <summary>The same measurement for the LARGE font (the score's own advance rule).</summary>
