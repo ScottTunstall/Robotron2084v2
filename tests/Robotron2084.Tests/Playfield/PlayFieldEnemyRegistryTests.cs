@@ -1,5 +1,6 @@
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
@@ -53,7 +54,8 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.Spark, typeof(Spark)),
         (EnemyKind.TankShell, typeof(TankShell)),
         (EnemyKind.CruiseMissile, typeof(CruiseMissile)),
-        (EnemyKind.BerzerkRobot, typeof(BerzerkRobot))
+        (EnemyKind.BerzerkRobot, typeof(BerzerkRobot)),
+        (EnemyKind.EvilOtto, typeof(EvilOtto))
     ];
 
     /// <summary>
@@ -74,7 +76,8 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.Spark, ScoreValues.Spark),
         (EnemyKind.TankShell, ScoreValues.TankShell),
         (EnemyKind.CruiseMissile, ScoreValues.CruiseMissile),
-        (EnemyKind.BerzerkRobot, ScoreValues.BerzerkRobot)
+        (EnemyKind.BerzerkRobot, ScoreValues.BerzerkRobot),
+        (EnemyKind.EvilOtto, 0)
     ];
 
     /// <summary>
@@ -90,7 +93,8 @@ public sealed class PlayFieldEnemyRegistryTests
         EnemyKind.Spark,
         EnemyKind.TankShell,
         EnemyKind.CruiseMissile,
-        EnemyKind.BerzerkRobot
+        EnemyKind.BerzerkRobot,
+        EnemyKind.EvilOtto
     ];
 
     /// <summary>

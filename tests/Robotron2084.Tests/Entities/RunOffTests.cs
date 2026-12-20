@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Enforcers;
@@ -36,7 +37,7 @@ public sealed class RunOffTests
             new HashSet<Type>
             {
                 typeof(Grunt), typeof(BerzerkRobot), typeof(Hulk), typeof(Spheroid), typeof(Enforcer), typeof(Quark),
-                typeof(Tank), typeof(Brain), typeof(Prog), typeof(FamilyMember)
+                typeof(Tank), typeof(Brain), typeof(Prog), typeof(EvilOtto), typeof(FamilyMember)
             },
             kinds);
     }
@@ -173,6 +174,7 @@ public sealed class RunOffTests
         playField.SkipWaveStart();
         playField.MidWaveSpawners.EnforcerSpawner.Spawn(new IntVector2(300, 200));
         playField.PlayfieldEntities.Progs.Add(new Prog(playField.EntityParams, new IntVector2(320, 220), FamilyMemberKind.Mikey));
+        playField.PlayfieldEntities.EvilOttos.Add(new EvilOtto(playField.EntityParams, new IntVector2(120, 120), playField.Player));
         playField.Update(new GameTime());
         return playField;
     }

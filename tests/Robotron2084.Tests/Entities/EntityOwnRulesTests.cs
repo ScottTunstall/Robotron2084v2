@@ -114,11 +114,11 @@ public sealed class EntityOwnRulesTests
     }
 
     [Fact]
-    public void TheDemosPlayerChasesEveryKind_ExceptTheElectrodesAndTheShotsItDodges()
+    public void TheDemosPlayerChasesEveryKind_ExceptTheElectrodesTheShotsItDodgesAndTheEvilOtto()
     {
         var notChased = EnemyKinds.All.Where(kind => !kind.IsChasedByDemoPlayer).Select(kind => kind.Kind).ToArray();
 
-        Assert.Equal([EnemyKind.Electrode, EnemyKind.Spark, EnemyKind.TankShell], notChased);
+        Assert.Equal([EnemyKind.Electrode, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.EvilOtto], notChased);
     }
 
     [Fact]

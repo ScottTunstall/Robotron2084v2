@@ -8,7 +8,7 @@ namespace Robotron2084.Tests.Playfield;
 public sealed class EnemyKindsTests
 {
     [Fact]
-    public void TheKindsThatDieTouchingAInvinciblePlayer_AreEveryKindButTheHulkAndTheShots_InTheArcadesOrder()
+    public void TheKindsThatDieTouchingAInvinciblePlayer_AreEveryKindButTheHulkTheEvilOttoAndTheShots_InTheArcadesOrder()
     {
         Assert.Equal(
             [
@@ -24,13 +24,13 @@ public sealed class EnemyKindsTests
         Assert.Equal(
             [
                 EnemyKind.Grunt, EnemyKind.Hulk, EnemyKind.Brain, EnemyKind.Prog, EnemyKind.Spark, EnemyKind.TankShell,
-                EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot
+                EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot, EnemyKind.EvilOtto
             ],
             EnemyKinds.KindsThatKillPlayerOnContact.Select(kind => kind.Kind));
     }
 
     [Fact]
-    public void TheDemoPlayer_ChasesEveryKindButTheElectrodesTheSparksAndTheTankShells()
+    public void TheDemoPlayer_ChasesEveryKindButTheElectrodesTheSparksTheTankShellsAndTheEvilOtto()
     {
         Assert.Equal(
             [

@@ -48,6 +48,20 @@ public sealed class WaveTableReaderTests
         }
     }
 
+    [Theory]
+    [InlineData(GameStyle.Classic, GameMode.OnePlayer, false)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate, false)]
+    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous, false)]
+    [InlineData(GameStyle.Extended, GameMode.OnePlayer, true)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate, true)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, true)]
+    public void EveryExtendedWaveHasEvilOttos_AndNoClassicWaveDoes(GameStyle gameStyle, GameMode gameMode, bool isExpected)
+    {
+        var waveTableReader = new WaveTableReader();
+        for (var waveNumber = 1; waveNumber <= 60; waveNumber++)
+            Assert.Equal(isExpected, waveTableReader.ReadWave(waveNumber, gameStyle, gameMode).EnableEvilOttos);
+    }
+
     [Fact]
     public void ExtendedWavesHaveGorfSpeakOff()
     {

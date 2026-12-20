@@ -1,6 +1,7 @@
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
 using Robotron2084.States.SpriteTest;
@@ -62,9 +63,9 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
-    public void ThePortOnlyRobots_TheBerzerkRobotAndGorf_AreLast()
+    public void ThePortOnlyRobots_TheBerzerkRobotGorfAndTheEvilOtto_AreLast()
     {
-        Assert.Equal(["BERZERK ROBOT", "GORF"], Entries.TakeLast(2).Select(entry => entry.Name));
+        Assert.Equal(["BERZERK ROBOT", "GORF", "EVIL OTTO"], Entries.TakeLast(3).Select(entry => entry.Name));
     }
 
     [Fact]
@@ -74,6 +75,15 @@ public sealed class SpriteTestEntriesTests
 
         Assert.Equal(SpriteTestDrawStyle.Solid, berzerkRobot.DrawStyle);
         Assert.Equal(BerzerkRobot.DefaultColour, berzerkRobot.ShapeColour);
+    }
+
+    [Fact]
+    public void TheEvilOttoIsDrawnInItsOwnColour_AsInTheGame()
+    {
+        var evilOtto = GetEntry("EVIL OTTO");
+
+        Assert.Equal(SpriteTestDrawStyle.Solid, evilOtto.DrawStyle);
+        Assert.Equal(EvilOtto.DefaultColour, evilOtto.ShapeColour);
     }
 
     [Fact]
