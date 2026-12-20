@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Progs;
@@ -8,10 +9,10 @@ using Robotron2084.Entities.Missiles.TankShells;
 
 namespace Robotron2084.Playfield.Spawning;
 
-/// <summary>The spawners of the things that robots make during a wave: one for each kind.</summary>
+/// <summary>The spawners of the things that robots make during a wave, and of the EvilOttos: one for each kind.</summary>
 /// <remarks>
 ///     The wave-start spawn strategies (<see cref="IWaveStartSpawnStrategy" />) fill the playfield once. These are asked by the
-///     robots themselves, for one thing at a time. Where the ROM plays a sound when the thing is made, its spawner plays it
+///     robots themselves, for one thing at a time; only the EvilOttos are asked for by the doorways. Where the ROM plays a sound when the thing is made, its spawner plays it
 ///     too.
 /// </remarks>
 internal sealed class MidWaveSpawners
@@ -28,6 +29,7 @@ internal sealed class MidWaveSpawners
         TankShellSpawner = new TankShellSpawner(playField, playfieldEntities.TankShells);
         CruiseMissileSpawner = new CruiseMissileSpawner(playField, playfieldEntities.CruiseMissiles);
         ProgSpawner = new ProgSpawner(playField.EntityParams, playfieldEntities.Progs);
+        EvilOttoSpawner = new EvilOttoSpawner(playField, playfieldEntities.EvilOttos);
     }
 
     /// <summary>Makes the grunts that Gorf drops.</summary>
@@ -50,4 +52,7 @@ internal sealed class MidWaveSpawners
 
     /// <summary>Makes the progs that brains make.</summary>
     public ProgSpawner ProgSpawner { get; }
+
+    /// <summary>Makes the EvilOttos that come in through a door.</summary>
+    public EvilOttoSpawner EvilOttoSpawner { get; }
 }

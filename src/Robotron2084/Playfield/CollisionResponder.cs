@@ -41,7 +41,8 @@ internal sealed class CollisionResponder
             [typeof(HulkKilledFamilyMemberResult)] = collisionResult => RespondToHulkKillingFamilyMember((HulkKilledFamilyMemberResult)collisionResult),
             [typeof(PlayerRescuedFamilyMemberResult)] = collisionResult => RespondToPlayerRescuingFamilyMember((PlayerRescuedFamilyMemberResult)collisionResult),
             [typeof(EnemyTouchedInvinciblePlayerResult)] = collisionResult =>
-                RespondToEnemyTouchingInvinciblePlayer((EnemyTouchedInvinciblePlayerResult)collisionResult)
+                RespondToEnemyTouchingInvinciblePlayer((EnemyTouchedInvinciblePlayerResult)collisionResult),
+            [typeof(EvilOttoTouchedEnemyResult)] = collisionResult => RespondToEvilOttoTouchingEnemy((EvilOttoTouchedEnemyResult)collisionResult)
         };
     }
 
@@ -204,10 +205,31 @@ internal sealed class CollisionResponder
     /// <param name="entity">What touched them.</param>
     private static Direction8 GetDirectionAwayFrom(Player player, IEntity entity)
     {
-        var entityCentre = entity.GetBounds().Center;
-        var playerCentre = player.GetBounds().Center;
-        return Direction8Extensions.CreateFromDelta(new IntVector2(entityCentre.X - playerCentre.X, entityCentre.Y - playerCentre.Y)) ??
-               player.FacingDirection;
+        return GetDirectionBetween(player, entity) ?? player.FacingDirection;
+    }
+
+    /// <summary>The way from the middle of one entity to the middle of another, or null when they overlap exactly.</summary>
+    /// <param name="from">The entity the way starts at.</param>
+    /// <param name="to">The entity it leads to.</param>
+    private static Direction8? GetDirectionBetween(IEntity from, IEntity to)
+    {
+        var fromCentre = from.GetBounds().Center;
+        var toCentre = to.GetBounds().Center;
+        return Direction8Extensions.CreateFromDelta(new IntVector2(toCentre.X - fromCentre.X, toCentre.Y - fromCentre.Y));
+    }
+
+    /// <summary>The enemy dies with its own sound, blown away from the EvilOtto. Nobody scores for it, so no points are shown.</summary>
+    /// <param name="evilOttoTouchedEnemyResult">The contact.</param>
+    /// <remarks>Port only.</remarks>
+    private void RespondToEvilOttoTouchingEnemy(EvilOttoTouchedEnemyResult evilOttoTouchedEnemyResult)
+    {
+        var enemy = evilOttoTouchedEnemyResult.Enemy;
+        var enemyKindRow = evilOttoTouchedEnemyResult.EnemyKindRow;
+        var enemyBounds = enemy.GetBounds();
+        var direction = GetDirectionBetween(evilOttoTouchedEnemyResult.EvilOtto, enemy) ?? Direction8.Down;
+
+        enemyKindRow.KillUnscored(_playField, enemy, direction);
+        _playField.PlaySoundFrom(enemyKindRow.LaserHitSound, enemyBounds);
     }
 
     /// <summary>

@@ -61,6 +61,7 @@ internal sealed class PlayfieldCollisions
             players.GetElectrodeHits(electrodes),
             players.GetEnemiesTouchingInvinciblePlayers(entities),
             players.GetDeadlyTouches(entities),
+            entities.EvilOttos.GetEnemiesTouched(entities),
             entities.Brains.GetVictimsLost(),
             entities.Brains.GetCatches(_playField),
             entities.Hulks.GetFamilyMembersStomped(entities.FamilyList, _playField),

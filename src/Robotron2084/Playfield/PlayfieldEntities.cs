@@ -5,6 +5,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
@@ -45,6 +46,9 @@ public sealed class PlayfieldEntities
     /// <summary>The lists of the enemies who must die to clear the wave (<see cref="AreEnemiesWhoMustDieGone" />).</summary>
     private readonly ImmutableArray<IEntityList<IEntity>> _listsOfEnemiesWhoMustDie;
 
+    /// <summary>The lists of the robots that can be killed (<see cref="CountAliveRobotsThatCanBeKilled" />).</summary>
+    private readonly ImmutableArray<IEntityList<IEntity>> _listsOfRobotsThatCanBeKilled;
+
     /// <summary>
     ///     The lists of the robots and the family, who run off the screen when the last life of an EXTENDED game played one player at a time
     ///     is lost (<see cref="GetAliveRunners" />).
@@ -64,14 +68,14 @@ public sealed class PlayfieldEntities
         _entityUpdateAndDraw = entityUpdateAndDraw;
         _updateOrder =
         [
-            Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs,
+            Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs, EvilOttos,
             Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
         ];
 
         _drawOrderBehindShots =
         [
             Electrodes, Skulls, RescueBonusMarkers, FamilyList, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers,
-            Quarks, Tanks, Brains, Progs
+            Quarks, Tanks, Brains, Progs, EvilOttos
         ];
 
         _drawOrderInFrontOfShots =
@@ -80,7 +84,8 @@ public sealed class PlayfieldEntities
         ];
         
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
-        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, FamilyList];
+        _listsOfRobotsThatCanBeKilled = [.. _listsOfEnemiesWhoMustDie, Progs];
+        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, FamilyList];
     }
 
     /// <summary>The electrodes.</summary>
@@ -115,6 +120,9 @@ public sealed class PlayfieldEntities
 
     /// <summary>The Gorfs.</summary>
     public GorfList Gorfs { get; } = [];
+
+    /// <summary>The EvilOttos, who hurry the players up. Port only.</summary>
+    public EvilOttoList EvilOttos { get; } = [];
 
     /// <summary>The sparks the enforcers have fired.</summary>
     public SparkList Sparks { get; } = [];
@@ -257,6 +265,20 @@ public sealed class PlayfieldEntities
         return aliveEnemiesWhoMustDie;
     }
 
+    /// <summary>
+    ///     Counts the living robots that can be killed: the enemies who must die and the progs, but not the hulks or the EvilOttos.
+    ///     The electrodes and the enemy shots are not robots.
+    /// </summary>
+    public int CountAliveRobotsThatCanBeKilled()
+    {
+        // A loop, not LINQ: Sum would box the immutable array and make an enumerator on every call.
+        var aliveRobots = 0;
+        foreach (var list in _listsOfRobotsThatCanBeKilled)
+            aliveRobots += list.CountAlive();
+
+        return aliveRobots;
+    }
+
     /// <summary>Gets a wave's parameters with only what is still on the playfield, for the next life to start with.</summary>
     /// <param name="waveParams">The wave.</param>
     /// <remarks>
@@ -346,6 +368,7 @@ public sealed class PlayfieldEntities
             EnemyKind.Electrode => Electrodes,
             EnemyKind.Grunt => Grunts,
             EnemyKind.BerzerkRobot => BerzerkRobots,
+            EnemyKind.EvilOtto => EvilOttos,
             EnemyKind.Hulk => Hulks,
             EnemyKind.Spheroid => Spheroids,
             EnemyKind.Enforcer => Enforcers,

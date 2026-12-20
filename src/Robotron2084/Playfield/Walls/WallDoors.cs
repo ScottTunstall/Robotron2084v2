@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
+using Robotron2084.Core.Models;
 using Robotron2084.Playfield.Walls.Models;
 using Robotron2084.Tuning;
 
@@ -64,6 +65,20 @@ public sealed class WallDoors
     {
         if (_doors.TryGetValue(side, out var door))
             door.Close();
+    }
+
+    /// <summary>Gets the point in a wall, in port pixels, where the middle of its door is, whether or not it has ever opened.</summary>
+    /// <param name="side">The wall.</param>
+    public IntVector2 GetDoorCentre(WallDoorSide side)
+    {
+        return side switch
+        {
+            WallDoorSide.North => new IntVector2(GetCentre(side), _playfieldBounds.Top),
+            WallDoorSide.South => new IntVector2(GetCentre(side), _playfieldBounds.Bottom),
+            WallDoorSide.West => new IntVector2(_playfieldBounds.Left, GetCentre(side)),
+            WallDoorSide.East => new IntVector2(_playfieldBounds.Right, GetCentre(side)),
+            _ => throw new ArgumentOutOfRangeException(nameof(side), side, "Not a wall.")
+        };
     }
 
     /// <summary>Gets the middle of a wall, where its door's opening is centred.</summary>

@@ -12,6 +12,7 @@ using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Missiles.TankShells;
 using Robotron2084.Entities.Players;
 using Robotron2084.Events;
+using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Palette;
 using Robotron2084.Playfield.Models;
@@ -60,8 +61,11 @@ namespace Robotron2084.Playfield;
 ///         is the entity's own business, and is described on the entity (CMT-16).
 ///     </para>
 /// </remarks>
-public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
+public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 {
+    /// <summary>Where the playfield passes on what happens on it, for the rest of the game.</summary>
+    private readonly IGameEvents _gameEvents;
+
     /// <summary>Finds and deals with everything that touches.</summary>
     private readonly PlayfieldCollisions _playfieldCollisions;
 
@@ -88,7 +92,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
         var innerBounds = display.InnerBounds;
         IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
 
-        EntityParams = entityParams;
+        // The entities announce what happens to them to the playfield, which passes it on.
+        _gameEvents = entityParams.GameEvents;
+        EntityParams = new EntityParams(entityParams.TextureSet, this, random, entityParams.ContactTestStrategy);
         WaveParams = waveParams;
         GamePalette = display.GamePalette;
         PlayfieldWall = new PlayfieldWall(innerBounds, display.WallColourCycle);
@@ -138,7 +144,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
     /// <summary>What every entity on this playfield shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
     internal EntityParams EntityParams { get; }
 
-    /// <summary>Where the player and the playfield's entities announce what happens to them.</summary>
+    /// <summary>Where the player and the playfield's entities announce what happens to them: the playfield itself, which passes it on.</summary>
     internal IGameEvents GameEvents => EntityParams.GameEvents;
 
     /// <summary>The live palette, or null in a test. The player's death fade writes to it (notes §66).</summary>
@@ -448,6 +454,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw
             // R5 $30EF (KILL_PLAYER): the death sound ($26D9, p238).
             PlaySoundFrom(SoundTables.PlayerDeath, player.GetBounds());
         }
+    }
+
+    /// <summary>Passes on something that has happened on the playfield to the rest of the game, and then to the doorways.</summary>
+    /// <param name="gameEvent">What happened and where.</param>
+    void IGameEvents.Raise(GameEvent gameEvent)
+    {
+        _gameEvents.Raise(gameEvent);
+        _wallDoorways.Handle(gameEvent);
     }
 
     /// <summary>

@@ -50,6 +50,14 @@ namespace Robotron2084.Playfield.Models;
 ///     True when one of them dies, as if a laser had hit it, on touching a player who is protected after a death.
 ///     Port only: it is every kind apart from the hulk and the enemy shots.
 /// </param>
+/// <param name="DiesTouchingEvilOtto">
+///     True when one of them dies on touching an EvilOtto, and nobody scores for it. Port only: it is the electrodes and every
+///     robot apart from the hulk and the EvilOtto.
+/// </param>
+/// <param name="UnscoredKill">
+///     What killing one of them does when nobody scores for it, for a kind whose <paramref name="LaserHit" /> shows the points. Null for
+///     a kind that dies the same way whether it is scored or not.
+/// </param>
 public sealed record EnemyKindRow(
     EnemyKind Kind,
     Func<WaveParams, int>? WaveCount,
@@ -60,8 +68,20 @@ public sealed record EnemyKindRow(
     IWaveStartSpawnStrategy? Spawn = null,
     bool IsChasedByDemoPlayer = true,
     int? RobotListSetUpOrder = null,
-    bool DiesTouchingInvinciblePlayer = false)
+    bool DiesTouchingInvinciblePlayer = false,
+    bool DiesTouchingEvilOtto = false,
+    Action<PlayField, IEntity, Direction8>? UnscoredKill = null)
 {
+    /// <summary>Kills one of them without showing any points.</summary>
+    /// <param name="playField">The playfield it is on.</param>
+    /// <param name="targetEntity">The one to kill.</param>
+    /// <param name="direction">The way it is blown.</param>
+    public void KillUnscored(PlayField playField, IEntity targetEntity, Direction8 direction)
+    {
+        var kill = UnscoredKill ?? LaserHit;
+        kill(playField, targetEntity, direction);
+    }
+
     /// <summary>
     ///     Says whether the arcade keeps this kind on its robot list, which is the list its appear loop walks at the
     ///     start of a wave.
