@@ -37,7 +37,7 @@ Historical: `plan.md` = the original rebuild plan, `ledger.md` = its decision lo
   size for months (notes §54).
 
 - **EXCEPT WHERE THE AUTHOR HAS DECIDED OTHERWISE.** The author's own departures from the arcade in CLASSIC are listed in
-  `docs/coding-standards.md` FID-1b (sparks, tank shells, the enforcers' rate of fire; `ledger.md` D-076 and D-077).
+  `docs/coding-standards.md` FID-1b (sparks, tank shells, the enforcers' rate of fire, the December Christmas trees; `ledger.md` D-076, D-077 and D-115).
   They are final. Never put the arcade's value back; only the author may change one.
 
 - **BEEP only when the author is actually needed** (narrowed 2026-09-16 — author:

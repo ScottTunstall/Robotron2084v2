@@ -11444,3 +11444,16 @@ The author did not say the following, so they can be changed:
 - It bounces over the family and the enemy shots and does nothing to them.
 - A robot or an electrode it kills dies with its usual explosion and sound. Killing the last robot that has to die wins the wave.
 - A player who is protected after a death is not hurt by it, and does not hurt it.
+
+## §168 — CHRISTMAS TREE ELECTRODES ON WAVE 1 IN DECEMBER, BEYOND THE ARCADE (author, 2026-12-20)
+
+**Author:** *"Add this image as electrode_xmastree. This electrode should be shown on level 1 IF the current month is December."* Then: *"Ah, this electrode should show for classic too."* (`ledger.md` D-115).
+
+This is a deliberate departure in CLASSIC as well as in EXTENDED. Do not revert it without asking (`docs/coding-standards.md` FID-1b).
+
+- **When:** the month is December by the computer's own clock and time zone, and the wave is 1. The month is read when the wave is made (`XmasTreeSeason`), so a life after a death keeps what the wave began with.
+- **Which games:** all of them, in both styles. The `XmasTreeElectrodes` column of every wave table is on for wave 1. The attract demo plays CLASSIC waves, so its wave 1 has the trees in December too.
+- **What changes:** every electrode of the wave is a tree (`XmasTreeElectrode`), drawn in its own colours instead of the wave's one colour. Their number, places, size (10 by 9 arcade pixels) and rules are the ordinary electrode's. Something touches an electrode when their visible pixels meet, so what counts as a touch follows the tree's shape.
+- **Dying:** the tree shrinks as the other electrodes do, for the same lengths of time: its full shape, then two smaller trees (`Electrode_XmasTree_2` and `_3`), in its own colours (author, 2026-12-20: *"I need shrink animation for the tree, like the others do"*). The two smaller ones were drawn for the port, following the arcade's shrivel frames: each closes in on the middle of the 10 by 9 canvas, 7 rows and then 3.
+- **The picture:** the file supplied was shifted by three pixels: its first three stored pixels were a bitmap file's colour masks (pure red, green and blue), which pushed the tree to the right and wrapped its edge round to the left. `Electrode_XmasTree.png` has the three removed and the rest moved back, with the black made transparent.
+- **The decorations:** the six white pixels are now the colour of player 1's spectacles, the marker colour (144, 208, 240) (author, 2026-12-20: *"I'd like the white pixels of the tree replaced with the same colour used for player 1's spectacles"*). The pixel shader turns that marker into palette colour B, which keeps changing, so they change colour in step with the spectacles.

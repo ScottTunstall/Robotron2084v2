@@ -116,6 +116,7 @@ Companion to `plan.md`. Rules:
 | D-112 | 2026-12-20 | **An EvilOtto gets a little faster the longer it has been on the playfield: from 25 to 50 port pixels a second over 27 seconds.** It works as the grunts' speed-up does, with a regular check that cuts the wait between steps down to a shortest wait, but in a class and with numbers of its own (`EvilOttoSpeedProgression`), so neither can change the other. Notes §167. | Author: *"Otto's move speed needs to get a litte faster, the longer he stays on screen. Can you make it so that he works like the grunts speed algorithm? I do not want Otto speed coupled to grunt speed calculation though - keep it orthoganal"* |
 | D-113 | 2026-12-20 | **An EvilOtto kills every electrode and every robot it touches, except the hulks, and nobody scores for it.** A spheroid or a quark it kills bursts without showing points. The family and the enemy shots are not harmed. Killing the last robot that has to die wins the wave. Notes §167. | Author: *"Evil Otto kills electrodes and other robots (except hulks)"*; *"You don't get a score if otto kills a robot though"* |
 | D-114 | 2026-12-20 | **When the EvilOttos arrive the robots say INTRUDER ALERT INTRUDER ALERT.** Changes D-108, where they said it once. It is the same line, with the same pause, as at the start of a game (D-050). Notes §167. | Author: *"When otto appears it should say INTRUDER ALERT INTRUDER ALERT"* |
+| D-115 | 2026-12-20 | **In December, the electrodes of wave 1 are Christmas trees, in CLASSIC and EXTENDED alike.** Only their look changes. The tree's decorations are the colour of player 1's spectacles, and change with them. It has shrink frames of its own. A deliberate departure in CLASSIC (`docs/coding-standards.md` FID-1b): never put the arcade's electrode back without asking. Notes §168. | Author: *"Add this image as electrode_xmastree. This electrode should be shown on level 1 IF the current month is December."*; *"Ah, this electrode should show for classic too."* |
 
 ## Open questions
 
@@ -300,3 +301,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-20 | **EVIL OTTO GETS A LITTLE FASTER THE LONGER HE STAYS** (D-112). |
 | 2026-12-20 | **EVIL OTTO KILLS ELECTRODES AND EVERY ROBOT BUT THE HULKS, FOR NO SCORE** (D-113). |
 | 2026-12-20 | **THE ROBOTS SAY INTRUDER ALERT TWICE WHEN EVIL OTTO COMES** (D-114). |
+| 2026-12-20 | **WAVE 1 HAS CHRISTMAS TREE ELECTRODES IN DECEMBER, IN CLASSIC TOO** (D-115). |
