@@ -88,7 +88,7 @@ session = ns(965, 710, 255, 190, "Robotron2084.Session", "session", [
 hud = ns(1270, 520, 270, 180, "Robotron2084.Hud", "host", [
     "ArcadeHud: scores, spare lives", "ScoreFormatter: how a score is", "shown"])
 platform = ns(1270, 750, 270, 150, "Robotron2084.Platform", "host", [
-    "DisplayInfo: asks Windows for the", "size of the desktop"])
+    "DisplayInfo: asks SDL for the", "size of the desktop"])
 
 ents = ns(380, 950, 420, 140, "Robotron2084.Entities", "entities", [
     "Player, PlayerLaser, the robots (Grunt, Hulk, Brain, …),",

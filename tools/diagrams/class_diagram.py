@@ -33,7 +33,7 @@ s.note(440, 140, 340, [
     "Program.cs is top-level code (no namespace):",
     "it makes and runs RobotronGame. On a file it",
     "cannot read, or a crash, it shows a message",
-    "box (NativeMessageBox, user32) and writes",
+    "box (NativeMessageBox, SDL) and writes",
     "CrashLog."], size=11)
 
 # =============== Column 1: States ===============
