@@ -5,6 +5,12 @@
     <File Path="docs/terminology-ledger.md" />
     <File Path="docs/arcade-fidelity-notes.md" />
   </Folder>
+  <Folder Name="/installer/">
+    <File Path="docs/installer.md" />
+    <Project Path="installer/Robotron2084.Installer/Robotron2084.Installer.csproj">
+      <Build Solution="Debug|*" Project="false" />
+    </Project>
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Robotron2084/Robotron2084.csproj" />
   </Folder>
