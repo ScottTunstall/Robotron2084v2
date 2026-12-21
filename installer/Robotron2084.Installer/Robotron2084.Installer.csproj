@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.134">
+
+  <!-- Builds the installer: publishes the game, then packs it into one setup program with Inno Setup.
+       dotnet build installer/Robotron2084.Installer -c Release
+       The setup program is written to this project's bin folder. See docs/installer.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <GameProject>$(MSBuildThisFileDirectory)..\..\src\Robotron2084\Robotron2084.csproj</GameProject>
+    <InstallerScript>$(MSBuildThisFileDirectory)Robotron2084.iss</InstallerScript>
+  </PropertyGroup>
+
+  <!-- The Inno Setup compiler, so that nothing has to be installed to build this project. -->
+  <ItemGroup>
+    <PackageReference Include="Tools.InnoSetup" Version="7.1.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Only for the order: a solution build finishes the game before this project publishes it, so that the two
+       never write the same files at once. -->
+  <ItemGroup>
+    <ProjectReference Include="$(GameProject)" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Robotron2084.iss" />
+    <None Include="Images\TitleImage.png" />
+  </ItemGroup>
+
+  <Target Name="BuildInstaller" AfterTargets="Build">
+    <PropertyGroup>
+      <GamePublishFolder>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)game</GamePublishFolder>
+      <InstallerOutputFolder>$(MSBuildProjectDirectory)\bin\$(Configuration)</InstallerOutputFolder>
+    </PropertyGroup>
+
+    <!-- Emptied first, so that a file the game no longer has is not packed. -->
+    <RemoveDir Directories="$(GamePublishFolder)" />
+    <Exec Command="dotnet publish &quot;$(GameProject)&quot; --configuration Release --runtime win-x64 --self-contained false --output &quot;$(GamePublishFolder)&quot; -p:DebugType=none" />
+    <Exec Command="&quot;$(InnoSetupCompiler)&quot; --quiet &quot;--output-dir=$(InstallerOutputFolder)&quot; &quot;/DGamePublishFolder=$(GamePublishFolder)&quot; &quot;$(InstallerScript)&quot;" />
+    <Message Importance="high" Text="The installer is in $(InstallerOutputFolder)" />
+  </Target>
+
+</Project>
