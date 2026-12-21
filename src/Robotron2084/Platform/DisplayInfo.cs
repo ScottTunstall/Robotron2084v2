@@ -1,41 +1,32 @@
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
-using Robotron2084.Platform.Models;
 
 namespace Robotron2084.Platform;
 
 /// <summary>The desktop's geometry in pixels: the work area and the monitor's resolution.</summary>
 /// <remarks>
-///     Port-only. MonoGame 3.8.5 exposes no screen-bounds API, so both are queried from Windows;
-///     the work area excludes the taskbar.
+///     Port-only. MonoGame 3.8.5 exposes no screen-bounds API, so both are asked of SDL. SDL can answer only once
+///     the game object has been made, because that is what starts it.
 /// </remarks>
 public static class DisplayInfo
 {
-    private const int SmCxScreen = 0;
-    private const int SmCyScreen = 1;
-    private const int SpiGetWorkArea = 48;
-
     /// <summary>The primary monitor's resolution in pixels.</summary>
+    /// <returns>The resolution, or 1 by 1 when it cannot be read.</returns>
     /// <remarks>Full screen sets the backbuffer to this, so the game runs at the desktop's own mode.</remarks>
     public static Point GetDesktopResolution()
     {
-        return new Point(Math.Max(1, GetSystemMetrics(SmCxScreen)), Math.Max(1, GetSystemMetrics(SmCyScreen)));
+        if (Sdl.GetDesktopDisplayMode(Sdl.PrimaryDisplayIndex, out var sdlDisplayMode) != Sdl.Success)
+            return new Point(1, 1);
+
+        return new Point(sdlDisplayMode.Width, sdlDisplayMode.Height);
     }
 
-    /// <summary>Available desktop area (work area) as width/height in pixels.</summary>
+    /// <summary>Available desktop area (work area) as width/height in pixels. It leaves out the taskbar.</summary>
+    /// <returns>The work area, or the whole monitor when it cannot be read.</returns>
     public static Point GetWorkArea()
     {
-        if (SystemParametersInfo(SpiGetWorkArea, 0, out var workArea, 0) && workArea.GetWidth() > 0 &&
-            workArea.GetHeight() > 0)
-            return new Point(workArea.GetWidth(), workArea.GetHeight());
+        if (Sdl.GetDisplayUsableBounds(Sdl.PrimaryDisplayIndex, out var sdlRect) != Sdl.Success)
+            return GetDesktopResolution();
 
-        return GetDesktopResolution();
+        return new Point(sdlRect.Width, sdlRect.Height);
     }
-
-    [DllImport("user32.dll")]
-    private static extern int GetSystemMetrics(int index);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SystemParametersInfo(int uiAction, int uiParam, out Win32Rect pvParam, int fWinIni);
 }

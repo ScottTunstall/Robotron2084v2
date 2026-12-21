@@ -1,0 +1,73 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Robotron2084.Platform.Models;
+
+namespace Robotron2084.Platform;
+
+/// <summary>The parts of SDL the game calls for itself. SDL is the library that talks to the desktop on each kind of computer.</summary>
+/// <remarks>
+///     MonoGame ships SDL with the game, and starts it when the game is made. These calls go to that same copy, so
+///     they work alike on Windows and Linux.
+/// </remarks>
+internal static class Sdl
+{
+    /// <summary>SDL's number for the main monitor.</summary>
+    public const int PrimaryDisplayIndex = 0;
+
+    /// <summary>What SDL returns when a call has worked.</summary>
+    public const int Success = 0;
+
+    /// <summary>The flag that gives a message box its error icon.</summary>
+    public const uint MessageBoxError = 0x00000010;
+
+    /// <summary>The library's name on Windows, without its extension.</summary>
+    private const string LibraryName = "SDL2";
+
+    /// <summary>The library's file name on Linux, which .NET cannot work out from <see cref="LibraryName" />.</summary>
+    private const string LinuxLibraryFileName = "libSDL2-2.0.so.0";
+
+    static Sdl()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(Sdl).Assembly, GetLibraryHandle);
+    }
+
+    /// <summary>Gets how a monitor is set up on the desktop.</summary>
+    /// <param name="displayIndex">SDL's number for the monitor.</param>
+    /// <param name="sdlDisplayMode">The monitor's set-up.</param>
+    /// <returns><see cref="Success" />, or a negative number when it could not be read.</returns>
+    [DllImport(LibraryName, EntryPoint = "SDL_GetDesktopDisplayMode", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int GetDesktopDisplayMode(int displayIndex, out SdlDisplayMode sdlDisplayMode);
+
+    /// <summary>Gets the part of a monitor that windows can use, which leaves out things like the taskbar.</summary>
+    /// <param name="displayIndex">SDL's number for the monitor.</param>
+    /// <param name="sdlRect">The usable part.</param>
+    /// <returns><see cref="Success" />, or a negative number when it could not be read.</returns>
+    [DllImport(LibraryName, EntryPoint = "SDL_GetDisplayUsableBounds", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int GetDisplayUsableBounds(int displayIndex, out SdlRect sdlRect);
+
+    /// <summary>Shows a message with an OK button, and waits for it to be closed.</summary>
+    /// <param name="flags">Which icon to show.</param>
+    /// <param name="title">The words in the title bar.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="parentWindow">The window it belongs to, or zero for none.</param>
+    /// <returns><see cref="Success" />, or a negative number when it could not be shown.</returns>
+    [DllImport(LibraryName, EntryPoint = "SDL_ShowSimpleMessageBox", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int ShowSimpleMessageBox(
+        uint flags,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string title,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string message,
+        IntPtr parentWindow);
+
+    /// <summary>Finds the library under its Linux name.</summary>
+    /// <param name="libraryName">The name of the library being loaded.</param>
+    /// <param name="assembly">The code that is loading it.</param>
+    /// <param name="dllImportSearchPath">Where to look for it.</param>
+    /// <returns>The loaded library, or zero to let .NET find it in its usual way.</returns>
+    private static IntPtr GetLibraryHandle(string libraryName, Assembly assembly, DllImportSearchPath? dllImportSearchPath)
+    {
+        if (libraryName == LibraryName && OperatingSystem.IsLinux())
+            return NativeLibrary.Load(LinuxLibraryFileName, assembly, dllImportSearchPath);
+
+        return IntPtr.Zero;
+    }
+}
