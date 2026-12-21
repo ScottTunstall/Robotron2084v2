@@ -7,6 +7,7 @@ using Robotron2084.Entities.Extensions;
 using Robotron2084.Events.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.Tests.Events;
@@ -30,7 +31,7 @@ public sealed class PlayFieldEvilOttoTests
 
     private static readonly GameTime OneTick = new(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / 60.0));
 
-    [Fact]
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void TheyComeARandomTimeAfterTheWaveStarts_FromThreeToFifteenSeconds()
     {
         var ticks = Enumerable.Range(1, 20).Select(seed => UpdateUntilEvilOttosArrive(CreateField(HulkWave, seed: seed))).ToArray();
@@ -39,7 +40,7 @@ public sealed class PlayFieldEvilOttoTests
         Assert.True(ticks.Distinct().Count() > 1);
     }
 
-    [Fact]
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void KillingARobotStartsTheWaitAgain()
     {
         var waveParams = new WaveParams(2, TankCount: 2, EnableEvilOttos: true);
@@ -54,7 +55,7 @@ public sealed class PlayFieldEvilOttoTests
         UpdateUntilEvilOttosArrive(playField);
     }
 
-    [Fact]
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void TheyNeverCome_WhenTheWaveDoesNotHaveThem()
     {
         var playField = CreateField(new WaveParams(2, HulkCount: 1));
@@ -64,7 +65,22 @@ public sealed class PlayFieldEvilOttoTests
         Assert.Empty(playField.PlayfieldEntities.EvilOttos);
     }
 
-    [Fact]
+    [Fact(Skip = OttoFlag.DefinedReason, SkipWhen = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
+    public void TheyNeverCome_AndNoDoorOpens_WhenOttoIsNotDefined()
+    {
+        var playField = CreateField(HulkWave);
+        var wallDoorways = new WallDoorways(playField, new Random(1));
+
+        for (var tick = 0; tick < MaxTicksToArrive; tick++)
+        {
+            wallDoorways.Update();
+            Assert.Empty(wallDoorways.Doors);
+        }
+
+        Assert.Empty(playField.PlayfieldEntities.EvilOttos);
+    }
+
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void TheyWaitForEveryRobotHeldBackToComeIn()
     {
         var playField = CreateField(new WaveParams(2, HulkCount: 1, GruntReserveCount: 5, EnableEvilOttos: true));
@@ -74,7 +90,7 @@ public sealed class PlayFieldEvilOttoTests
         Assert.Empty(playField.PlayfieldEntities.EvilOttos);
     }
 
-    [Fact]
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void TheyComeOnce_AndAreAnnouncedOnce_WithOneForEachPlayer()
     {
         var recording = new RecordingGameEvents();
@@ -86,7 +102,7 @@ public sealed class PlayFieldEvilOttoTests
         Assert.Single(recording.Events, gameEvent => gameEvent.Kind == GameEventKind.EvilOttosArrived);
     }
 
-    [Fact]
+    [Fact(Skip = OttoFlag.NotDefinedReason, SkipUnless = nameof(OttoFlag.IsDefined), SkipType = typeof(OttoFlag))]
     public void TheWaveIsWonWithoutKillingThem_EvenWhileTheirDoorIsOpen()
     {
         var playField = CreateField(new WaveParams(2, TankCount: 1, EnableEvilOttos: true));
@@ -102,8 +118,8 @@ public sealed class PlayFieldEvilOttoTests
     public void ALaserIsSpentOnOne_WhichIsNeitherHurtNorMovedNorWorthAnything()
     {
         var playField = CreateField(HulkWave);
-        UpdateUntilEvilOttosArrive(playField);
-        var evilOtto = Assert.Single(playField.PlayfieldEntities.EvilOttos);
+        var evilOtto = new EvilOtto(playField.EntityParams, new IntVector2(120, 120), playField.Player);
+        playField.PlayfieldEntities.EvilOttos.Add(evilOtto);
         var position = evilOtto.Position;
         var enemyKindRow = EnemyKinds.GetInfo(EnemyKind.EvilOtto);
 
