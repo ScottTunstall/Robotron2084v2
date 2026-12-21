@@ -122,6 +122,7 @@ Companion to `plan.md`. Rules:
 | D-118 | 2026-12-21 | **The installer project is `installer/Robotron2084.Installer.Windows`** (it was `Robotron2084.Installer`, D-117), so that a Linux one can sit beside it as `Robotron2084.Installer.Linux`. The Linux one will be a Flatpak, and is not being built yet. A `.tar.gz` with an install script was offered and turned down. | Author: *"Go ahead with the rename and the SDL change. Hang fire on the tar.gz, I'd much rather a Flatpak, but thats not possible just now."* |
 | D-119 | 2026-12-21 | **The game asks SDL, not Windows, for the size of the desktop, and shows its error box through SDL.** Nothing in `src/` calls Windows any more, which is what stopped the game from starting on Linux. SDL comes with MonoGame. On Windows it gives the same sizes as before. **Not yet run on Linux.** | As D-118 |
 | D-120 | 2026-12-21 | **The EvilOttos only come in through a door when the game is built with the `OTTO` compilation flag, and it is not defined for now.** Switches off D-108 and D-111 to D-114 without removing them. How to define it is in `docs/technical/technical-details.md`. | Author: *"add the Evil Otto "come through door" code to a conditional compilation flag - OTTO. So if OTTO is defined Otto will come through the door, otherwise he won't. Don't define OTTO just now, I'm not happy with it."* |
+| D-121 | 2026-12-21 | **Two hulks carry the stretcher, whichever player is on it.** They were two paramedics. They walk with the hulk's walking right legs, one stepping while the other stands, and each has an arm hanging straight down to the handle that does not swing. | Author: *"I'd rather the brains carry the right hand side of the stretcher, and a hulk carry the left hand side."*; *"Both their arms should be hanging straight down, not back or diagonal."*; then *"Replace the brain with another hulk"* |
 
 ## Open questions
 
@@ -312,3 +313,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-21 | **THE INSTALLER PROJECT IS `Robotron2084.Installer.Windows`** (D-118). |
 | 2026-12-21 | **THE GAME CALLS SDL INSTEAD OF WINDOWS** (D-119). |
 | 2026-12-21 | **EVIL OTTO IS SWITCHED OFF BY THE `OTTO` COMPILATION FLAG** (D-120). |
+| 2026-12-21 | **TWO HULKS CARRY THE STRETCHER** (D-121). |
