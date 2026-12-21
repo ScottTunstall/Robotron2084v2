@@ -7,7 +7,7 @@
   </Folder>
   <Folder Name="/installer/">
     <File Path="docs/installer.md" />
-    <Project Path="installer/Robotron2084.Installer/Robotron2084.Installer.csproj">
+    <Project Path="installer/Robotron2084.Installer.Windows/Robotron2084.Installer.Windows.csproj">
       <Build Solution="Debug|*" Project="false" />
     </Project>
   </Folder>
