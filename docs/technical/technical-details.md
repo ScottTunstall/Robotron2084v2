@@ -81,7 +81,7 @@ The method that works: read the routine, distrust the port, find a second witnes
 
 | Path | What it is |
 |---|---|
-| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Core/`, `Entities/` (with `Collisions/`: what touches what), `Events/`, `Graphics/`, `Hud/`, `Input/`, `Palette/`, `Persistence/`, `Platform/` (asks Windows about the desktop), `Playfield/` (where a wave is played), `Session/` (the game in progress: players, lives, score), `States/` (in feature folders: `Attract/`, `Gameplay/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`), `Tuning/` and `Waves/` (what each wave contains) |
+| `src/Robotron2084/` | The game: `AttractMode/`, `Audio/`, `Core/`, `Entities/` (with `Collisions/`: what touches what), `Events/`, `Graphics/`, `Hud/`, `Input/`, `Palette/`, `Persistence/`, `Platform/` (asks the desktop about itself, through SDL), `Playfield/` (where a wave is played), `Session/` (the game in progress: players, lives, score), `States/` (in feature folders: `Attract/`, `Gameplay/`, `Menus/`, `ScoreEntry/`, `DeveloperTools/`, `SpriteTest/`), `Tuning/` and `Waves/` (what each wave contains) |
 | `tests/Robotron2084.Tests/` | Around 900 tests: ROM contracts (timings, counts, layouts), not smoke checks |
 | `docs/arcade-fidelity-notes.md` | The master decode log (ROM versus port, with retractions) |
 | `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, an early statement of the project's state (`status.md` dates from September 2026) and the per-checkpoint ledger |
@@ -91,7 +91,7 @@ The method that works: read the routine, distrust the port, find a second witnes
 | `tools/RobotronSoundPlayer/` | The Robotron sound player: plays any game sound or sound number on an emulated sound board running the real sound ROM, to the speakers or a WAV file. The only home of the 6800 emulator; the game itself reads no ROM |
 | `tests/RobotronSoundPlayer.Tests/` | The emulator's tests, and the fidelity tests that hold the game's native sound board to the real ROM (they skip without the ROM) |
 | `tools/*.py` | Render gates and helpers (`verify-playfield`, `verify-fonts`, `extract-fonts`, `generate-mgcb`, `screenshot-map`, and `replace-png-colour`: see [Recolouring a sprite](#recolouring-a-sprite)) |
-| `installer/Robotron2084.Installer/` | Builds the setup program that installs the game: see [The installer](../installer.md) |
+| `installer/Robotron2084.Installer.Windows/` | Builds the setup program that installs the game on Windows: see [The Windows installer](../installer.md) |
 | `ref/` | Committed research notes (palette, MAME, wave tables, the sprite list). `ref/rom/` and `ref/original-source/` are git-ignored: supply your own ROM image and listings to regenerate assets |
 
 ## Recolouring a sprite

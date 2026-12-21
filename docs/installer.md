@@ -1,14 +1,16 @@
-# The installer
+# The Windows installer
 
-`installer/Robotron2084.Installer` builds one setup program that installs the game on Windows (64-bit, Windows 10 or later).
+`installer/Robotron2084.Installer.Windows` builds one setup program that installs the game on Windows (64-bit, Windows 10 or later).
+
+There is no Linux installer yet. The plan is a Flatpak, in a project of its own beside this one: `Robotron2084.Installer.Linux`.
 
 ## Build it
 
 ```
-dotnet build installer/Robotron2084.Installer -c Release
+dotnet build installer/Robotron2084.Installer.Windows -c Release
 ```
 
-The setup program is `installer/Robotron2084.Installer/bin/Release/Robotron2084-Setup-<version>.exe`. The build publishes
+The setup program is `installer/Robotron2084.Installer.Windows/bin/Release/Robotron2084-Setup-<version>.exe`. The build publishes
 the game itself, and gets the Inno Setup compiler from NuGet, so nothing else has to be installed first.
 
 Building the whole solution in the Release configuration builds the installer too. A Debug build leaves it out, to stay quick.
