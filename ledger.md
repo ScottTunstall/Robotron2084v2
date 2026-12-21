@@ -121,6 +121,7 @@ Companion to `plan.md`. Rules:
 | D-117 | 2026-12-21 | **There is an installer project, `installer/Robotron2084.Installer`, which builds one setup program with Inno Setup.** The compiler comes from NuGet, so nothing has to be installed to build it, and building the solution in Release builds it too (Debug leaves it out). .NET 11 or later counts as having .NET, because the game rolls forward to it. The title image is a placeholder until the author supplies one. See `docs/installer.md`. | Author: *"I want you to create an installer project which will install the game. It must offer to install .NET 10 for you, if you don't have it installed. In addition, it must have a title screen with an image (to be supplied) and some text, allow you to install for single user or all users, and let you choose where to install, and whether you want to create a desktop shortcut"* |
 | D-118 | 2026-12-21 | **The installer project is `installer/Robotron2084.Installer.Windows`** (it was `Robotron2084.Installer`, D-117), so that a Linux one can sit beside it as `Robotron2084.Installer.Linux`. The Linux one will be a Flatpak, and is not being built yet. A `.tar.gz` with an install script was offered and turned down. | Author: *"Go ahead with the rename and the SDL change. Hang fire on the tar.gz, I'd much rather a Flatpak, but thats not possible just now."* |
 | D-119 | 2026-12-21 | **The game asks SDL, not Windows, for the size of the desktop, and shows its error box through SDL.** Nothing in `src/` calls Windows any more, which is what stopped the game from starting on Linux. SDL comes with MonoGame. On Windows it gives the same sizes as before. **Not yet run on Linux.** | As D-118 |
+| D-120 | 2026-12-21 | **The EvilOttos only come in through a door when the game is built with the `OTTO` compilation flag, and it is not defined for now.** Switches off D-108 and D-111 to D-114 without removing them. How to define it is in `docs/technical/technical-details.md`. | Author: *"add the Evil Otto "come through door" code to a conditional compilation flag - OTTO. So if OTTO is defined Otto will come through the door, otherwise he won't. Don't define OTTO just now, I'm not happy with it."* |
 
 ## Open questions
 
@@ -310,3 +311,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-21 | **THERE IS AN INSTALLER PROJECT** (D-117). |
 | 2026-12-21 | **THE INSTALLER PROJECT IS `Robotron2084.Installer.Windows`** (D-118). |
 | 2026-12-21 | **THE GAME CALLS SDL INSTEAD OF WINDOWS** (D-119). |
+| 2026-12-21 | **EVIL OTTO IS SWITCHED OFF BY THE `OTTO` COMPILATION FLAG** (D-120). |

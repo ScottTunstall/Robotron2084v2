@@ -122,6 +122,23 @@ Port-only keys for inspecting the attract sequence (notes §97/§98):
 
 These work on the attract screens only. In a game, `Ins` skips a wave.
 
+## Compilation flags
+
+A compilation flag switches a piece of code on when the game is built. None is defined at the moment.
+
+| Flag | When it is defined | When it is not |
+|---|---|---|
+| `OTTO` | In EXTENDED games, the EvilOttos come in through a door to hurry the players up (notes §167) | No EvilOtto comes in, no door opens for one, and the robots do not say INTRUDER ALERT for one. **This is how the game is built now** |
+
+To define `OTTO`, add this line to the `<PropertyGroup>` in `Directory.Build.props` and build again. That file covers every project, so the game, the installer and the tests all follow it:
+
+```xml
+<DefineConstants>$(DefineConstants);OTTO</DefineConstants>
+```
+
+- The flag only leaves out the call that lets the EvilOttos in (`WallDoorways.ReleaseEvilOttosWhenDue`). The rest of their code is always built, and the sprite test page still shows one.
+- The tests that need an EvilOtto to come in are skipped while the flag is not defined.
+
 ## Checks run before every checkpoint
 
 ```bash

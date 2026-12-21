@@ -11416,6 +11416,8 @@ The author did not say the following, so they can be changed:
 
 ## §167 — EVIL OTTO HURRIES THE PLAYERS UP, BEYOND THE ARCADE (author, 2026-12-19)
 
+**Switched off since 2026-12-21:** the EvilOttos only come in when the game is built with the `OTTO` compilation flag, which is not defined at the moment (`ledger.md` D-120; how to define it is in `docs/technical/technical-details.md`). Everything below is what happens when it is.
+
 **Author:** *"I want Otto to be added as an enemy. Otto is indestructible. He absorbs lasers no problem. In the EXTENDED game (any number of players). A door will open and and Otto will appear for each player on screen, and exclusively chase that player, IF there's no grunts, tanks or brains on screen AND there's less than 4 enemies total on screen. When he appears say "INTRUDER ALERT". He is used to "hurry up" players."* Then: *"Otto, or Ottos, should spawn at a door furthest away from players. Don't spawn him close to players, thats not fair."* and *"He should also appear in ONE PLAYER EXTENDED"* (`ledger.md` D-108).
 
 The character in the game is the **EvilOtto**. It does everything asked for above. It has one animation frame (`EvilOtto_1`), 8 by 8 arcade pixels (author, 2026-12-20: *"way too big now. I think I'd like him to be resized by 50%"*; it was 16 by 16).
