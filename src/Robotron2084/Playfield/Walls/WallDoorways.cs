@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Robotron2084.Entities;
 using Robotron2084.Events;
 using Robotron2084.Events.Models;
@@ -113,6 +114,11 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
     ///     Opens the door furthest from the players for the EvilOttos, when their schedule says they are due. They wait until every robot
     ///     held back has come in and every door has shut.
     /// </summary>
+    /// <remarks>
+    ///     The game only does this when it is built with the <c>OTTO</c> compilation flag (D-120). Without the flag, the compiler leaves
+    ///     out the call, and no EvilOtto comes in.
+    /// </remarks>
+    [Conditional("OTTO")]
     private void ReleaseEvilOttosWhenDue()
     {
         if (_wallDoors.Doors.Count > 0)
