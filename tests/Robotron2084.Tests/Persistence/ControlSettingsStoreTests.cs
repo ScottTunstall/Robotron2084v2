@@ -163,10 +163,10 @@ public sealed class ControlSettingsStoreTests
     }
 
     [Theory]
-    [InlineData(Keys.N, true)]
     [InlineData(Keys.Enter, true)]
+    [InlineData(Keys.N, false)]
     [InlineData(Keys.Insert, false)]
-    public void NOrEnterSkipsTheWave_AndSpaceDoesNotFire(Keys key, bool isSkipWaveHeld)
+    public void OnlyEnterSkipsTheWave_AndSpaceDoesNotFire(Keys key, bool isSkipWaveHeld)
     {
         var controlSettings = ControlSettings.CreateDefaults();
 

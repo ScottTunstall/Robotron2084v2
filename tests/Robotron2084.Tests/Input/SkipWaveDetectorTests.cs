@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.Input;
 
-/// <summary>One press of a skip-wave key skips one wave, and the menu's Enter and Alt+Enter skip none.</summary>
+/// <summary>One press of the skip-wave key skips one wave, and the menu's Enter and Alt+Enter skip none.</summary>
 public sealed class SkipWaveDetectorTests
 {
     [Fact]
