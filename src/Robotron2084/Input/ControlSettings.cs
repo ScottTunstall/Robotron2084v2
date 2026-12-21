@@ -25,12 +25,9 @@ public sealed class ControlSettings
     private const float FireTriggerThreshold = 0.5f;
 
     /// <summary>
-    ///     The port's skip-wave test keys: either one skips the wave. Fixed, like the other port-only keys in this block.
+    ///     The port's skip-wave test key. Fixed, like the other port-only keys in this block.
     /// </summary>
-    private const Keys SkipWaveKey = Keys.N;
-
-    /// <inheritdoc cref="SkipWaveKey" />
-    private const Keys SkipWaveEnterKey = Keys.Enter;
+    private const Keys SkipWaveKey = Keys.Enter;
 
     /// <summary>The first pad's button that starts player 1's game, like <see cref="StartOneKey" />.</summary>
     private const Buttons StartOneButton = Buttons.Start;
@@ -82,8 +79,8 @@ public sealed class ControlSettings
     ///     Reads one player's controls into the state the game consumes. The start buttons
     ///     are NOT bindable (the arcade's START 1 / START 2 have their own keys), so they stay
     ///     hardwired here, as do the two
-    ///     long-standing port aliases: Space as a fire button and <c>N</c> or <c>Enter</c> as the
-    ///     skip-wave test keys (<c>P</c> is PAUSE, not skip-wave).
+    ///     long-standing port aliases: Space as a fire button and <c>Enter</c> as the
+    ///     skip-wave test key (<c>P</c> is PAUSE, not skip-wave).
     /// </summary>
     public PlayerInputState ReadPlayer(int playerIndex, KeyboardState keyboardState, GamePadState playerOneGamePadState, GamePadState playerTwoGamePadState)
     {
@@ -98,7 +95,7 @@ public sealed class ControlSettings
                    || ownPad.IsButtonDown(FireAliasButton)
                    || ownPad.Triggers.Right > FireTriggerThreshold;
 
-        var isSkipWaveHeld = keyboardState.IsKeyDown(SkipWaveKey) || keyboardState.IsKeyDown(SkipWaveEnterKey);
+        var isSkipWaveHeld = keyboardState.IsKeyDown(SkipWaveKey);
         var isStartOneHeld = IsStartOneHeld(keyboardState, playerOneGamePadState);
         var isStartTwoHeld = IsStartTwoHeld(keyboardState, playerOneGamePadState);
         return new PlayerInputState(move, shoot, fire, isSkipWaveHeld, isStartOneHeld, isStartTwoHeld);
