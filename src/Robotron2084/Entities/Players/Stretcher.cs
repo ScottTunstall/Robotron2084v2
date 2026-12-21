@@ -9,7 +9,7 @@ namespace Robotron2084.Entities.Players;
 
 /// <summary>
 ///     The stretcher that comes for a dead player when the last life of an EXTENDED game played one player at a time is lost (port only):
-///     two players, in the other player's colours, carry it on from the left, empty, pick the dead player up and carry
+///     two hulks carry it on from the left, empty, pick the dead player up and carry
 ///     them off to the right.
 /// </summary>
 public sealed class Stretcher
@@ -18,16 +18,16 @@ public sealed class Stretcher
     ///     How far from the stretcher's left edge the body on it starts, in arcade pixels. The stretcher picks the dead
     ///     player up when the body on it is over the body on the ground.
     /// </summary>
-    internal const int BodyOffsetXArcadePixels = 6;
+    internal const int BodyOffsetXArcadePixels = 13;
 
     /// <summary>How far below the stretcher's top the carriers' feet end, in arcade pixels: the bottom of their feet is on the ground.</summary>
-    internal const int FeetBottomArcadePixels = 11;
+    internal const int FeetBottomArcadePixels = 14;
 
     /// <summary>How tall the stretcher's sprite is, in arcade pixels.</summary>
-    internal const int HeightArcadePixels = 12;
+    internal const int HeightArcadePixels = 16;
 
     /// <summary>How wide the stretcher's sprite is, in arcade pixels.</summary>
-    internal const int WidthArcadePixels = 24;
+    internal const int WidthArcadePixels = 38;
 
     private readonly ArcadeFrameTimer _walkArcadeFrameTimer = new();
     private readonly Texture2D[] _emptyAnimationFrameTextures;
@@ -41,7 +41,7 @@ public sealed class Stretcher
 
     /// <summary>Puts the empty stretcher just off the left of the screen, its carriers' feet on the ground the dead player lies on.</summary>
     /// <param name="textureSet">The sprites.</param>
-    /// <param name="deadPlayerNumber">Which player died: 1 or 2. The carriers are in the other player's colours.</param>
+    /// <param name="deadPlayerNumber">Which player died, and lies on the stretcher once it has picked them up: 1 or 2.</param>
     /// <param name="groundY">How far down the screen the ground is, in port pixels.</param>
     public Stretcher(TextureSet textureSet, int deadPlayerNumber, int groundY)
     {
