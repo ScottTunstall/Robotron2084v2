@@ -218,8 +218,8 @@ public sealed class PlayingState : IGameState
         var isAltHeld = snapshot.KeyboardState.IsKeyDown(Keys.LeftAlt) || snapshot.KeyboardState.IsKeyDown(Keys.RightAlt);
         var isSkipWavePressed = _skipWaveDetector.WasSkipWavePressed(playerInputState.SkipWaveHeld, isAltHeld);
 
-        // Wave clear — checked before the death check. The port's skip-wave test keys
-        // (N or Enter) take the same path.
+        // Wave clear — checked before the death check. The port's skip-wave test key
+        // (Enter) takes the same path.
         if (_playField.IsWaveCleared() || isSkipWavePressed)
         {
             HandleWaveCleared(gameStateManager);
