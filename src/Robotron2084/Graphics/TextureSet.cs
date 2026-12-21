@@ -386,26 +386,22 @@ public sealed class TextureSet
     public Texture2D[] SpheroidAnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 1's stretcher with no one on it yet, carried to the right by two player 2s: two walk frames. Port only,
-    ///     drawn by the author; so far only the sprite test shows them.
+    ///     Player 1's stretcher with no one on it yet, carried to the right by two hulks: two walk frames. Port only.
     /// </summary>
     public Texture2D[] StretcherPlayer1OffAnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 1 dead on a stretcher, carried off to the right by two player 2s: two walk frames. Port only, drawn by the
-    ///     author; so far only the sprite test shows them.
+    ///     Player 1 dead on a stretcher, carried off to the right by two hulks: two walk frames. Port only.
     /// </summary>
     public Texture2D[] StretcherPlayer1OnAnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 2's stretcher with no one on it yet, carried to the right by two player 1s: two walk frames. Port only,
-    ///     drawn by the author; so far only the sprite test shows them.
+    ///     Player 2's stretcher with no one on it yet, carried to the right by two hulks: two walk frames. Port only.
     /// </summary>
     public Texture2D[] StretcherPlayer2OffAnimationFrameTextures { get; }
 
     /// <summary>
-    ///     Player 2 dead on a stretcher, carried off to the right by two player 1s: two walk frames. Port only, drawn by the
-    ///     author; so far only the sprite test shows them.
+    ///     Player 2 dead on a stretcher, carried off to the right by two hulks: two walk frames. Port only.
     /// </summary>
     public Texture2D[] StretcherPlayer2OnAnimationFrameTextures { get; }
 
