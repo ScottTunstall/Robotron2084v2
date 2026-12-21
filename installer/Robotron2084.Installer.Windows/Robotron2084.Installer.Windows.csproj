@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.Build.NoTargets/3.7.134">
 
   <!-- Builds the installer: publishes the game, then packs it into one setup program with Inno Setup.
-       dotnet build installer/Robotron2084.Installer -c Release
+       dotnet build installer/Robotron2084.Installer.Windows -c Release
        The setup program is written to this project's bin folder. See docs/installer.md. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

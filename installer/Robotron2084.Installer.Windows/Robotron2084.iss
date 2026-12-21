@@ -1,8 +1,8 @@
-; The installer for Robotron: 2084. Robotron2084.Installer.csproj publishes the game and then compiles this
+; The installer for Robotron: 2084. Robotron2084.Installer.Windows.csproj publishes the game and then compiles this
 ; script with Inno Setup. See docs/installer.md.
 
 #ifndef GamePublishFolder
-  #error Build this script with Robotron2084.Installer.csproj, which publishes the game first.
+  #error Build this script with Robotron2084.Installer.Windows.csproj, which publishes the game first.
 #endif
 
 #define GameName "Robotron 2084"
