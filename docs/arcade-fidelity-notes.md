@@ -8524,7 +8524,7 @@ banner via `ArcadeHud.DrawMessageText`.
 so it moved to **`Insert`** — noted in the README, in `ControlSettings.ReadPlayer`'s comment and
 in §101.7, because a playtester who reaches for `P` will now pause the game.
 
-**Since changed (2026-11-28):** skip-wave is now **`N` or `Enter`**, and `Insert` no longer skips. It acts once for each
+**Since changed (2026-11-28, 2026-12-21):** skip-wave is now **`Enter`** only; `Insert` and `N` no longer skip. It acts once for each
 press (`SkipWaveDetector`), and a key already down when the wave starts must be let go first, so the menu's `Enter` does
 not skip wave 1. A press made with Alt down is ignored, so Alt+Enter only changes full screen.
 
