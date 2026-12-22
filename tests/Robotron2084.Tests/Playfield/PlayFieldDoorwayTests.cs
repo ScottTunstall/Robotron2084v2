@@ -11,6 +11,16 @@ namespace Robotron2084.Tests.Playfield;
 /// </summary>
 public sealed class PlayFieldDoorwayTests
 {
+    [Fact]
+    public void TheRobotsLeftToKill_CountThoseHeldBack_ButNotTheHulks()
+    {
+        var waveParams = new WaveParams(2, GruntCount: 4, HulkCount: 3, Openings: 1, GruntReserveCount: 6);
+        var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(1).Build();
+
+        Assert.Equal(10, playField.RobotsThatCanBeKilledAtStart);
+        Assert.Equal(10, playField.CountRobotsThatCanBeKilledLeft());
+    }
+
     private const int TicksLimit = 20_000;
 
     private static readonly GameTime OneTick = new(TimeSpan.Zero, TimeSpan.FromSeconds(1.0 / 60.0));

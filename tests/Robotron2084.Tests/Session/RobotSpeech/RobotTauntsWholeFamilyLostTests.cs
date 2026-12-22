@@ -12,16 +12,15 @@ using static Robotron2084.Audio.Models.BerzerkWord;
 namespace Robotron2084.Tests.Session.RobotSpeech;
 
 /// <summary>
-///     The robots call the players chickens during the wave once the whole family is dead and none of it was rescued, and tell
-///     them to fight like a robot once few robots are left.
+///     The robots call the players chickens during the wave once the whole family is dead and none of it was rescued.
 /// </summary>
 public sealed class RobotTauntsWholeFamilyLostTests
 {
     /// <summary>The family on each field.</summary>
     private const int FamilyCount = 2;
 
-    /// <summary>More robots than there can be for CHICKEN, FIGHT LIKE A ROBOT.</summary>
-    private const int ManyRobots = RobotTaunts.FewRobotsLeft + 1;
+    /// <summary>The robots on each field.</summary>
+    private const int GruntCount = 4;
 
     /// <summary>How many taunts each test picks: enough for the shares to settle.</summary>
     private const int Taunts = 2000;
@@ -30,9 +29,9 @@ public sealed class RobotTauntsWholeFamilyLostTests
     [InlineData(GameMode.OnePlayer, Chicken)]
     [InlineData(GameMode.TwoPlayerAlternate, Chicken)]
     [InlineData(GameMode.TwoPlayerSimultaneous, Chickens)]
-    public void WithManyRobotsLeft_AboutHalfTheTauntsCallThemChickens(GameMode gameMode, BerzerkWord expectedWord)
+    public void AboutHalfTheTauntsCallThemChickens(GameMode gameMode, BerzerkWord expectedWord)
     {
-        var playField = CreateField(ManyRobots);
+        var playField = CreateField();
         KillFamily(playField, FamilyCount);
 
         var sentences = PickSentences(CreateGame(gameMode), playField);
@@ -43,41 +42,19 @@ public sealed class RobotTauntsWholeFamilyLostTests
         Assert.DoesNotContain(sentences, sentence => sentence.Contains(Fight));
     }
 
-    [Theory]
-    [InlineData(GameMode.OnePlayer, Chicken, 0)]
-    [InlineData(GameMode.TwoPlayerAlternate, Chicken, 0)]
-    [InlineData(GameMode.TwoPlayerSimultaneous, Chickens, 0)]
-    [InlineData(GameMode.OnePlayer, Chicken, 9)]
-    public void WithFewRobotsLeft_AboutHalfTheTauntsAreFightLikeARobot_HoweverManyHulksThereAre(GameMode gameMode, BerzerkWord expectedWord, int hulkCount)
+    [Fact]
+    public void WithSomeoneStillAlive_NobodyIsAChicken()
     {
-        var playField = CreateField(RobotTaunts.FewRobotsLeft, hulkCount);
-        KillFamily(playField, FamilyCount);
-
-        var sentences = PickSentences(CreateGame(gameMode), playField);
-
-        var fightLikeARobotCount = sentences.Count(sentence => sentence.SequenceEqual([expectedWord, Pause, Fight, Like, A, Robot]));
-        Assert.InRange(fightLikeARobotCount, Taunts * 45 / 100, Taunts * 55 / 100);
-        Assert.Contains(sentences, sentence => RobotTaunts.IsChickenCall(sentence) && !sentence.Contains(Fight));
-        Assert.Contains(sentences, sentence => !RobotTaunts.IsChickenCall(sentence));
-    }
-
-    [Theory]
-    [InlineData(ManyRobots)]
-    [InlineData(RobotTaunts.FewRobotsLeft)]
-    public void WithSomeoneStillAlive_NobodyIsAChicken(int gruntCount)
-    {
-        var playField = CreateField(gruntCount);
+        var playField = CreateField();
         KillFamily(playField, 1);
 
         Assert.DoesNotContain(PickSentences(CreateGame(), playField), RobotTaunts.IsChickenCall);
     }
 
-    [Theory]
-    [InlineData(ManyRobots)]
-    [InlineData(RobotTaunts.FewRobotsLeft)]
-    public void WithOneRescuedAndTheOtherDead_NobodyIsAChicken(int gruntCount)
+    [Fact]
+    public void WithOneRescuedAndTheOtherDead_NobodyIsAChicken()
     {
-        var playField = CreateField(gruntCount);
+        var playField = CreateField();
         playField.PlayfieldEntities.FamilyList[0].Rescue();
         playField.PlayfieldPlayers.GetState(playField.Player).CountRescuedFamilyMembers();
         KillFamily(playField, 1);
@@ -88,7 +65,7 @@ public sealed class RobotTauntsWholeFamilyLostTests
     [Fact]
     public void ARescueOnAnEarlierLife_Counts()
     {
-        var playField = CreateField(RobotTaunts.FewRobotsLeft);
+        var playField = CreateField();
         KillFamily(playField, FamilyCount);
         var gameSession = CreateGame();
         gameSession.GetCurrent().RecordFamilyOnField(FamilyCount + 1, 1);
@@ -101,7 +78,7 @@ public sealed class RobotTauntsWholeFamilyLostTests
     [InlineData(true)]
     public void OnAFieldWithNoFamily_OnlyAFamilyLostOnAnEarlierLife_MakesAChicken(bool hadFamilyOnEarlierLife)
     {
-        var playField = new PlayFieldBuilder().WithParameters(new WaveParams(1, ManyRobots, EnableBerzerkSpeak: true)).WithSeed(1).Build();
+        var playField = new PlayFieldBuilder().WithParameters(new WaveParams(1, GruntCount, EnableBerzerkSpeak: true)).WithSeed(1).Build();
         var gameSession = CreateGame();
         if (hadFamilyOnEarlierLife)
             gameSession.GetCurrent().RecordFamilyOnField(FamilyCount, 0);
@@ -109,9 +86,9 @@ public sealed class RobotTauntsWholeFamilyLostTests
         Assert.Equal(hadFamilyOnEarlierLife, PickSentences(gameSession, playField).Any(RobotTaunts.IsChickenCall));
     }
 
-    private static PlayField CreateField(int gruntCount, int hulkCount = 0)
+    private static PlayField CreateField()
     {
-        var waveParams = new WaveParams(1, gruntCount, MommyCount: FamilyCount, HulkCount: hulkCount, EnableBerzerkSpeak: true);
+        var waveParams = new WaveParams(1, GruntCount, MommyCount: FamilyCount, EnableBerzerkSpeak: true);
         return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(1).Build();
     }
 

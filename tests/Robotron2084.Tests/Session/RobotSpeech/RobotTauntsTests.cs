@@ -91,7 +91,7 @@ public sealed class RobotTauntsTests
 
         for (var tick = 1; tick <= 200 * LongestTalkTimerTicks; tick++)
         {
-            robotTaunts.Tick(gameSession, playField);
+            TickWithABusyPlayer(robotTaunts, gameSession, playField);
             if (_saidSentences.Count > tauntTicks.Count)
                 tauntTicks.Add(tick);
         }
@@ -313,19 +313,19 @@ public sealed class RobotTauntsTests
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame();
         for (var tick = 0; tick < TicksPerSecond; tick++)
-            robotTaunts.Tick(gameSession, playField);
+            TickWithABusyPlayer(robotTaunts, gameSession, playField);
         Assert.Single(_saidSentences);
 
         _isSpeechBusy = true;
         for (var tick = 0; tick < 3 * LongestTalkTimerTicks; tick++)
-            robotTaunts.Tick(gameSession, playField);
+            TickWithABusyPlayer(robotTaunts, gameSession, playField);
         Assert.Single(_saidSentences);
 
         _isSpeechBusy = false;
         var quietTicks = 0;
         while (_saidSentences.Count == 1 && quietTicks <= LongestTalkTimerTicks)
         {
-            robotTaunts.Tick(gameSession, playField);
+            TickWithABusyPlayer(robotTaunts, gameSession, playField);
             quietTicks++;
         }
 
@@ -372,5 +372,15 @@ public sealed class RobotTauntsTests
     {
         for (var tick = 0; tick <= LongestTalkTimerTicks && _saidSentences.Count == 0; tick++)
             robotTaunts.Tick(gameSession, playField);
+    }
+
+    /// <summary>
+    ///     Moves the taunts on by one tick with a player who is always doing something useful, so the robots never say CHICKEN, FIGHT
+    ///     LIKE A ROBOT, which does not wait for the talk timer.
+    /// </summary>
+    private static void TickWithABusyPlayer(RobotTaunts robotTaunts, GameSession gameSession, PlayField playField)
+    {
+        robotTaunts.RecordPlayerAction();
+        robotTaunts.Tick(gameSession, playField);
     }
 }
