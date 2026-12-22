@@ -45,8 +45,8 @@ public sealed class RobotTauntsTests
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
 
-        Assert.All(sentences, sentence => Assert.Contains(sentence, RobotTauntSentences.OnePlayerChickenSentences));
-        Assert.Equal(RobotTauntSentences.OnePlayerChickenSentences.Count, sentences.Distinct().Count());
+        Assert.All(sentences, sentence => Assert.Contains(sentence, BerzerkSpeech.OnePlayerChickenSentences));
+        Assert.Equal(BerzerkSpeech.OnePlayerChickenSentences.Count, sentences.Distinct().Count());
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class RobotTauntsTests
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField));
 
-        Assert.All(sentences, sentence => Assert.Contains(sentence, RobotTauntSentences.OnePlayerSentences));
+        Assert.All(sentences, sentence => Assert.Contains(sentence, BerzerkSpeech.OnePlayerSentences));
     }
 
     [Fact]
@@ -124,8 +124,8 @@ public sealed class RobotTauntsTests
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
 
-        Assert.All(sentences, sentence => Assert.Contains(sentence, RobotTauntSentences.OnePlayerSentences));
-        Assert.Equal(RobotTauntSentences.OnePlayerSentences.Count, sentences.Distinct().Count());
+        Assert.All(sentences, sentence => Assert.Contains(sentence, BerzerkSpeech.OnePlayerSentences));
+        Assert.Equal(BerzerkSpeech.OnePlayerSentences.Count, sentences.Distinct().Count());
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public sealed class RobotTauntsTests
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField));
 
-        Assert.All(sentences, sentence => Assert.Contains(sentence, RobotTauntSentences.OnePlayerSentences));
+        Assert.All(sentences, sentence => Assert.Contains(sentence, BerzerkSpeech.OnePlayerSentences));
     }
 
     [Theory]
@@ -184,8 +184,8 @@ public sealed class RobotTauntsTests
         gameSession.PlayerSlots[0].RecordWaveCleared(isPlayerOneChicken);
         gameSession.PlayerSlots[1].RecordWaveCleared(isPlayerTwoChicken);
         var expectedSentences = isPlayerOneChicken || isPlayerTwoChicken
-            ? RobotTauntSentences.TwoPlayersChickenSentences
-            : RobotTauntSentences.TwoPlayersSentences;
+            ? BerzerkSpeech.TwoPlayersChickenSentences
+            : BerzerkSpeech.TwoPlayersSentences;
 
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
@@ -219,7 +219,7 @@ public sealed class RobotTauntsTests
         var gameSession = CreateGame(GameMode.TwoPlayerSimultaneous);
         gameSession.PlayerSlots[0].RecordWaveCleared(isChicken);
         gameSession.PlayerSlots[1].LivesCounter.SetLives(0);
-        var expectedSentences = isChicken ? RobotTauntSentences.OnePlayerChickenSentences : RobotTauntSentences.OnePlayerSentences;
+        var expectedSentences = isChicken ? BerzerkSpeech.OnePlayerChickenSentences : BerzerkSpeech.OnePlayerSentences;
 
         var sentences = Enumerable.Range(0, SentencesPicked).Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
 
@@ -234,7 +234,7 @@ public sealed class RobotTauntsTests
         var robotTaunts = CreateRobotTaunts();
         var gameSession = CreateGame();
         IReadOnlyList<BerzerkWord>[] expectedSentences =
-            [.. RobotTauntSentences.OnePlayerSentences, .. RobotTauntSentences.FamilyWithHulksOrBrainsSentences];
+            [.. BerzerkSpeech.OnePlayerSentences, .. BerzerkSpeech.FamilyWithHulksOrBrainsSentences];
 
         var sentences = Enumerable.Range(0, SentencesPicked)
             .Select(_ => robotTaunts.GetRandomSentence(gameSession, playField)).ToList();
