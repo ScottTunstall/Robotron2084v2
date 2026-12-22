@@ -105,6 +105,7 @@ public sealed class PlayingState : IGameState
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         _gameEventHub.Subscribe(new HulkKilledFamilyMemberSpeechListener(gameSession));
         _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
+        _gameEventHub.Subscribe(new PlayerActionSpeechListener(gameSession.RobotTaunts));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
         _playField = BuildField();
@@ -345,6 +346,7 @@ public sealed class PlayingState : IGameState
         NoteFamilySlotsLeftOver();
         deadPlayerSlot.SavedWaveParams = _playField.GetWaveParamsForNextLife();
         deadPlayerSlot.RecordFamilyOnField(_playField.FamilyCountAtStart, _playField.GetRescuedFamilyCount());
+        deadPlayerSlot.RecordRobotsOnField(_playField.RobotsThatCanBeKilledAtStart);
 
         if (_gameSession.IsTwoPlayer())
             // ROM PLE1B: the turn passes to the other player while they have lives.
