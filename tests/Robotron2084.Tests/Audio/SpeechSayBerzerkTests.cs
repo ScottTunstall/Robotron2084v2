@@ -7,7 +7,7 @@ namespace Robotron2084.Tests.Audio;
 
 /// <summary>The speech service saying the Berzerk robot's words: in order, at their pitch, with pauses between.</summary>
 [Collection("SoundFacade")]
-public sealed class BerzerkSpeechTests : IDisposable
+public sealed class SpeechSayBerzerkTests : IDisposable
 {
     [Fact]
     public void APauseIsASilence_NotALine()
