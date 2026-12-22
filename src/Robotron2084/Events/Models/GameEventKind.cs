@@ -52,5 +52,11 @@ public enum GameEventKind
     HulkKilledFamilyMember = 12,
 
     /// <summary>The EvilOttos have come in through a door. It is announced once, however many came. Port only.</summary>
-    EvilOttosArrived = 13
+    EvilOttosArrived = 13,
+
+    /// <summary>
+    ///     A player has killed an enemy, with a laser or by touching it while invincible. It comes after that enemy's
+    ///     <see cref="EnemyKilled" />, which is for every killer. <see cref="GameEvent.Enemy" /> says which kind it was. Port only.
+    /// </summary>
+    PlayerKilledEnemy = 14
 }

@@ -10,6 +10,7 @@ namespace Robotron2084.Events.Models;
 ///     place, such as <see cref="GameEventKind.WaveStarted" />.
 /// </param>
 /// <param name="Enemy">
-///     Which kind of enemy it happened to, for <see cref="GameEventKind.EnemyKilled" />. Null for every other kind.
+///     Which kind of enemy it happened to, for <see cref="GameEventKind.EnemyKilled" /> and <see cref="GameEventKind.PlayerKilledEnemy" />.
+///     Null for every other kind.
 /// </param>
 public readonly record struct GameEvent(GameEventKind Kind, IntVector2 Position, EnemyKind? Enemy = null);
