@@ -45,6 +45,12 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     /// <summary>How many family members have been rescued on the fields the player has been on this wave, on every life.</summary>
     private int _rescuedCountThisWave;
 
+    /// <summary>
+    ///     How many robots that can be killed the wave started with, on the player's first life in it. It is null until that life is
+    ///     over.
+    /// </summary>
+    private int? _robotsThatCanBeKilledAtStartOfWave;
+
     /// <summary>The wave the player is on. Only they move it on.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -115,6 +121,28 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     }
 
     /// <summary>
+    ///     Records how many robots that can be killed there were at the start of a field that is over, because the player died. Only
+    ///     the first life's field in a wave counts: a later life starts with what is left.
+    /// </summary>
+    /// <param name="robotsAtStartOfField">How many the field started with.</param>
+    public void RecordRobotsOnField(int robotsAtStartOfField)
+    {
+        _robotsThatCanBeKilledAtStartOfWave ??= robotsAtStartOfField;
+    }
+
+    /// <summary>
+    ///     Says whether at least half of the robots that can be killed are gone, out of those the wave started with on the player's
+    ///     first life in it.
+    /// </summary>
+    /// <param name="robotsAtStartOfField">How many the field being played started with.</param>
+    /// <param name="robotsLeft">How many are still to be killed.</param>
+    public bool IsHalfTheWaveKilled(int robotsAtStartOfField, int robotsLeft)
+    {
+        var robotsAtStartOfWave = _robotsThatCanBeKilledAtStartOfWave ?? robotsAtStartOfField;
+        return robotsLeft * 2 <= robotsAtStartOfWave;
+    }
+
+    /// <summary>
     ///     Says whether the wave had a family and none of it has been rescued so far, on this field or on an earlier life's. With no
     ///     one left alive to rescue, the player is then sure to be a chicken when the wave ends (<see cref="IsChicken" />).
     /// </summary>
@@ -152,6 +180,7 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
 
         _familyCountThisWave = 0;
         _rescuedCountThisWave = 0;
+        _robotsThatCanBeKilledAtStartOfWave = null;
     }
 
     /// <summary>True while the player can still be given a turn.</summary>
