@@ -4,6 +4,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Enemies.Brains;
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Players;
 using Robotron2084.Events.Models;
 using Robotron2084.Session;
@@ -147,6 +148,7 @@ internal sealed class CollisionResponder
         laserHitResult.EnemyKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
         _playField.PlaySoundFrom(laserHitResult.EnemyKindRow.LaserHitSound, hitBounds);
         AwardScore(shooter, laserHitResult.EnemyKindRow.Score);
+        AnnounceIfPlayerKilled(laserHitResult.TargetEntity, laserHitResult.EnemyKindRow.Kind);
         laserHitResult.PlayerLaser.Kill();
     }
 
@@ -248,6 +250,16 @@ internal sealed class CollisionResponder
         enemyKindRow.LaserHit(_playField, enemy, GetDirectionAwayFrom(player, enemy));
         _playField.PlaySoundFrom(enemyKindRow.LaserHitSound, enemyBounds);
         AwardScore(player, enemyKindRow.Score);
+        AnnounceIfPlayerKilled(enemy, enemyKindRow.Kind);
+    }
+
+    /// <summary>Announces that a player has killed an enemy, if what they did killed it. A laser does not kill a hulk or an EvilOtto.</summary>
+    /// <param name="enemy">The enemy the player hit or touched.</param>
+    /// <param name="enemyKind">Which kind of enemy it is.</param>
+    private void AnnounceIfPlayerKilled(IEntity enemy, EnemyKind enemyKind)
+    {
+        if (!enemy.IsAlive())
+            _playField.GameEvents.Raise(new GameEvent(GameEventKind.PlayerKilledEnemy, enemy.Position, enemyKind));
     }
 
     /// <summary>Adds to a player's score, and gives them a spare life with its sound if the score has earned one.</summary>

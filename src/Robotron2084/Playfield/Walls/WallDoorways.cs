@@ -73,6 +73,12 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
         return _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.All(door => door.Side == _evilOttoDoorSide);
     }
 
+    /// <summary>Counts the robots still waiting to come through the doors, even those a door has taken.</summary>
+    public int CountRobotsWaiting()
+    {
+        return _doorwaySpawnStrategy.CountRobotsWaiting();
+    }
+
     /// <summary>
     ///     Gets a wave's parameters with the robots still waiting to come through the doors, even those a door had taken,
     ///     held back again.

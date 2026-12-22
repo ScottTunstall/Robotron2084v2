@@ -118,6 +118,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         // The family is put on last, after every robot (ROM HUMSTV).
         new WaveStartFamilySpawnStrategy().Spawn(waveStartSpawnParams);
         FamilyCountAtStart = PlayfieldEntities.FamilyList.CountAlive();
+        RobotsThatCanBeKilledAtStart = CountRobotsThatCanBeKilledLeft();
 
         WaveStartPhase = new WaveStartPhase(this, random);
 
@@ -128,6 +129,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
     /// <summary>How many family members the playfield started with.</summary>
     public int FamilyCountAtStart { get; }
+
+    /// <summary>How many robots that can be killed the playfield started with, counting those held back for the doors.</summary>
+    public int RobotsThatCanBeKilledAtStart { get; }
 
     /// <summary>Player 1, who is on every playfield. In a two-player simultaneous game, <see cref="Players" /> holds both.</summary>
     public Player Player => Players[0];
@@ -353,6 +357,15 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     {
         var waveOfSurvivors = PlayfieldEntities.GetWaveParamsForSurvivors(WaveParams);
         return _wallDoorways.GetWaveParamsWithRobotsHeldBack(waveOfSurvivors);
+    }
+
+    /// <summary>
+    ///     Counts the robots that can be killed and are still to be killed: those alive on the playfield
+    ///     (<see cref="PlayfieldEntities.CountAliveRobotsThatCanBeKilled" />), and those waiting to come through the doors.
+    /// </summary>
+    public int CountRobotsThatCanBeKilledLeft()
+    {
+        return PlayfieldEntities.CountAliveRobotsThatCanBeKilled() + _wallDoorways.CountRobotsWaiting();
     }
 
     /// <summary>Gets how many family members the players have rescued on this playfield, both players together.</summary>
