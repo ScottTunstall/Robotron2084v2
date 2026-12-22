@@ -1,8 +1,6 @@
 using Robotron2084.Audio;
 using Robotron2084.Waves.Models;
 
-using static Robotron2084.Audio.Models.BerzerkWord;
-
 namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
@@ -24,6 +22,6 @@ public static class WaveStartSpeech
             return;
 
         gameSession.HasSaidIntruderAlert = true;
-        Speech.SayBerzerk(Intruder, Alert, Pause, Intruder, Alert);
+        Speech.SayBerzerk([.. BerzerkSpeech.IntruderAlertIntruderAlert]);
     }
 }

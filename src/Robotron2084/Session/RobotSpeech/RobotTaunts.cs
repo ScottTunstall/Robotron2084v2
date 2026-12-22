@@ -30,7 +30,7 @@ namespace Robotron2084.Session.RobotSpeech;
 ///         <item>
 ///             What they say depends on whether a player is a chicken (<see cref="PlayerSlot.IsChicken" />), on the
 ///             <see cref="Models.GameMode" />, and on whether there is a family member on the field with a hulk or a brain
-///             (<see cref="RobotTauntSentences" />). A chicken is called one in about every other taunt
+///             (<see cref="BerzerkSpeech" />). A chicken is called one in about every other taunt
 ///             (<see cref="ChickenCallRandomRange" />).
 ///         </item>
 ///         <item>
@@ -109,25 +109,6 @@ public sealed class RobotTaunts
     /// </summary>
     private const int TauntControlByteRandomRange = 0x20;
 
-    /// <summary>"GOT THE HUMANOID": the first of the two sentences the robots say when a player is killed.</summary>
-    private static readonly BerzerkWord[] GotTheHumanoid = [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Humanoid];
-
-    /// <summary>"GOT THE HUMANOIDS": said when every player is killed.</summary>
-    private static readonly BerzerkWord[] GotTheHumanoids = [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Humanoids];
-
-    /// <summary>"GOT THE INTRUDER": the second of the two sentences the robots say when a player is killed.</summary>
-    private static readonly BerzerkWord[] GotTheIntruder = [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Intruder];
-
-    /// <summary>"GOT THE INTRUDERS": said when every player is killed.</summary>
-    private static readonly BerzerkWord[] GotTheIntruders = [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Intruders];
-
-    /// <summary>"GOT THE HUMAN" and "GOT IT": one of them is said when a hulk kills a family member. Port only.</summary>
-    private static readonly BerzerkWord[][] HulkKilledFamilyMemberSentences =
-    [
-        [BerzerkWord.Got, BerzerkWord.The, BerzerkWord.Human],
-        [BerzerkWord.Got, BerzerkWord.It]
-    ];
-
     /// <summary>The voice of "GOT THE HUMANOID": Berzerk's own control byte for it, <c>$7B</c> (pitch 3, volume 7).</summary>
     /// <remarks>
     ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c>
@@ -138,10 +119,6 @@ public sealed class RobotTaunts
     /// <summary>The voice of "GOT THE INTRUDER": Berzerk's own control byte for it, <c>$7D</c> (pitch 5, volume 7).</summary>
     /// <remarks>The same routine as <see cref="HumanoidVoiceSetting" />, at <c>$2C45</c>.</remarks>
     private static readonly BerzerkVoiceSetting IntruderVoiceSetting = BerzerkVoiceSetting.CreateFromControlByte(0x7D);
-
-    /// <summary>"INTRUDER ALERT INTRUDER ALERT": said when the EvilOttos arrive. Port only.</summary>
-    private static readonly BerzerkWord[] IntruderAlertIntruderAlert =
-        [BerzerkWord.Intruder, BerzerkWord.Alert, BerzerkWord.Pause, BerzerkWord.Intruder, BerzerkWord.Alert];
 
     private readonly Func<bool> _isSpeechBusy;
     private readonly Func<bool> _isWaveEndMusicPlaying;
@@ -215,7 +192,7 @@ public sealed class RobotTaunts
     /// </remarks>
     public IReadOnlyList<BerzerkWord> GetRandomSentence(GameSession gameSession, PlayField playField)
     {
-        IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences = IsFamilyWithHulksOrBrains(playField) ? RobotTauntSentences.FamilyWithHulksOrBrainsSentences : [];
+        IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences = IsFamilyWithHulksOrBrains(playField) ? BerzerkSpeech.FamilyWithHulksOrBrainsSentences : [];
         IReadOnlyList<IReadOnlyList<BerzerkWord>> sentences = [.. GetPlayerSentences(gameSession, playField), .. familySentences];
         if (IsChickenTaunted(gameSession, playField))
         {
@@ -285,7 +262,7 @@ public sealed class RobotTaunts
     /// </remarks>
     public void SayEvilOttosArrived()
     {
-        _sayBerzerkWords(BerzerkVoiceSetting.Sample, SpeechPriority.Important, IntruderAlertIntruderAlert);
+        _sayBerzerkWords(BerzerkVoiceSetting.Sample, SpeechPriority.Important, BerzerkSpeech.IntruderAlertIntruderAlert);
     }
 
     /// <summary>
@@ -307,7 +284,7 @@ public sealed class RobotTaunts
         if (_random.Next(HulkKilledFamilyMemberRandomRange) != 0)
             return;
 
-        var sentence = HulkKilledFamilyMemberSentences[_random.Next(HulkKilledFamilyMemberSentences.Length)];
+        var sentence = BerzerkSpeech.HulkKilledFamilyMemberSentences[_random.Next(BerzerkSpeech.HulkKilledFamilyMemberSentences.Count)];
         _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Normal, sentence);
     }
 
@@ -336,8 +313,8 @@ public sealed class RobotTaunts
             return;
 
         var isEveryPlayerOut = gameSession.IsTwoPlayer() && !gameSession.AnyPlayerSlotHasLives();
-        _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Important, isEveryPlayerOut ? GotTheHumanoids : GotTheHumanoid);
-        _sayBerzerkWords(IntruderVoiceSetting, SpeechPriority.Important, isEveryPlayerOut ? GotTheIntruders : GotTheIntruder);
+        _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Important, isEveryPlayerOut ? BerzerkSpeech.GotTheHumanoids : BerzerkSpeech.GotTheHumanoid);
+        _sayBerzerkWords(IntruderVoiceSetting, SpeechPriority.Important, isEveryPlayerOut ? BerzerkSpeech.GotTheIntruders : BerzerkSpeech.GotTheIntruder);
     }
 
     /// <summary>
@@ -358,7 +335,7 @@ public sealed class RobotTaunts
         if (IsFightLikeARobotDue(gameSession, playField))
         {
             _playerIdleTimer.RecordTaunt();
-            SayTaunt(IsTwoPlayersOnPlayfield(gameSession) ? RobotTauntSentences.ChickensFightLikeARobot : RobotTauntSentences.ChickenFightLikeARobot);
+            SayTaunt(IsTwoPlayersOnPlayfield(gameSession) ? BerzerkSpeech.ChickensFightLikeARobot : BerzerkSpeech.ChickenFightLikeARobot);
         }
 
         if (++_ticksSinceSecond < ArcadeClock.PortTicksPerSecond)
@@ -412,9 +389,9 @@ public sealed class RobotTaunts
     {
         var isChickenTaunted = IsChickenTaunted(gameSession, playField);
         if (IsTwoPlayersOnPlayfield(gameSession))
-            return isChickenTaunted ? RobotTauntSentences.TwoPlayersChickenSentences : RobotTauntSentences.TwoPlayersSentences;
+            return isChickenTaunted ? BerzerkSpeech.TwoPlayersChickenSentences : BerzerkSpeech.TwoPlayersSentences;
 
-        return isChickenTaunted ? RobotTauntSentences.OnePlayerChickenSentences : RobotTauntSentences.OnePlayerSentences;
+        return isChickenTaunted ? BerzerkSpeech.OnePlayerChickenSentences : BerzerkSpeech.OnePlayerSentences;
     }
 
     /// <summary>

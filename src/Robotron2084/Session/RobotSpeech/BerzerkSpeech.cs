@@ -4,13 +4,13 @@ using static Robotron2084.Audio.Models.BerzerkWord;
 namespace Robotron2084.Session.RobotSpeech;
 
 /// <summary>
-///     Every sentence the Berzerk robot can taunt with during a wave, in one list for each kind of game and player. Port
-///     only.
+///     Every sentence the Berzerk robots say during a game. Their taunts are in one list for each kind of game and player.
+///     <see cref="RobotTaunts" /> and <see cref="WaveStartSpeech" /> pick what to say, and when. Port only.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
-///             There are two kinds of sentence. An order sentence is an order word followed by a target, such as GET THE
+///             There are two kinds of sentence in the lists of taunts. An order sentence is an order word followed by a target, such as GET THE
 ///             INTRUDER. A must-not-escape sentence says who must not get away, such as THE HUMANOID MUST NOT ESCAPE.
 ///         </item>
 ///         <item>
@@ -18,7 +18,7 @@ namespace Robotron2084.Session.RobotSpeech;
 ///             (<c>berzerk.asm</c> <c>ROBOT_FIRST_WORD_SPEECH_TABLE</c>, <c>$2C2C</c>).
 ///         </item>
 ///         <item>
-///             Each list is made by putting every order word in front of every target that list allows, then adding one
+///             Each list of taunts is made by putting every order word in front of every target that list allows, then adding one
 ///             must-not-escape sentence for each of the people who list says must not get away. With 6 order words and
 ///             3 targets, that is 18 order sentences, plus the must-not-escape sentences.
 ///         </item>
@@ -27,12 +27,12 @@ namespace Robotron2084.Session.RobotSpeech;
 ///             a player is a chicken, or family members with a hulk or a brain around (these are the only robots that can harm the family)
 ///         </item>
 ///         <item>
-///             Each list holds every whole sentence once, so a sentence picked from a list at random is as likely as any
+///             Each list of taunts holds every whole sentence once, so a sentence picked from a list at random is as likely as any
 ///             other in it.
 ///         </item>
 ///     </list>
 /// </remarks>
-public static class RobotTauntSentences
+public static class BerzerkSpeech
 {
     /// <summary>The words that start an order: GET, CHARGE, ATTACK, DESTROY, SHOOT and KILL.</summary>
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
@@ -57,6 +57,24 @@ public static class RobotTauntSentences
     /// </summary>
     public static IReadOnlyList<IReadOnlyList<BerzerkWord>> FamilyWithHulksOrBrainsSentences { get; } =
         CreateSentences([[It], [The, Intruders], [The, Humans]], [Humans]);
+
+    /// <summary>"GOT THE HUMANOID": the first of the two sentences the robots say when a player is killed.</summary>
+    public static IReadOnlyList<BerzerkWord> GotTheHumanoid { get; } = [Got, The, Humanoid];
+
+    /// <summary>"GOT THE HUMANOIDS": the first of the two they say when every player is killed.</summary>
+    public static IReadOnlyList<BerzerkWord> GotTheHumanoids { get; } = [Got, The, Humanoids];
+
+    /// <summary>"GOT THE INTRUDER": the second of the two sentences the robots say when a player is killed.</summary>
+    public static IReadOnlyList<BerzerkWord> GotTheIntruder { get; } = [Got, The, Intruder];
+
+    /// <summary>"GOT THE INTRUDERS": the second of the two they say when every player is killed.</summary>
+    public static IReadOnlyList<BerzerkWord> GotTheIntruders { get; } = [Got, The, Intruders];
+
+    /// <summary>"GOT THE HUMAN" and "GOT IT": one of them is said when a hulk kills a family member.</summary>
+    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> HulkKilledFamilyMemberSentences { get; } = [[Got, The, Human], [Got, It]];
+
+    /// <summary>"INTRUDER ALERT INTRUDER ALERT": said at the start of a game, and when the EvilOttos arrive.</summary>
+    public static IReadOnlyList<BerzerkWord> IntruderAlertIntruderAlert { get; } = [Intruder, Alert, Pause, Intruder, Alert];
 
     /// <summary>
     ///     One player on the field, in a one-player game or a two-player game where the players take turns, who is not a
