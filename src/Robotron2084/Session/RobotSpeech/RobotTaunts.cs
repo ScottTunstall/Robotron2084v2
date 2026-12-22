@@ -35,8 +35,15 @@ namespace Robotron2084.Session.RobotSpeech;
 ///         </item>
 ///         <item>
 ///             Once the whole family is dead and none of it was rescued, the players are called chickens in the same way, without
-///             waiting for the wave to end. With <see cref="FewRobotsLeft" /> robots or fewer left to kill, they often hear
-///             CHICKEN, FIGHT LIKE A ROBOT (<see cref="FightLikeARobotRandomRange" />).
+///             waiting for the wave to end.
+///         </item>
+///         <item>
+///             Once at least half of the wave's robots that can be killed are gone, players who do nothing useful for
+///             <see cref="PlayerIdleTimer.IdleSeconds" /> seconds hear CHICKEN, FIGHT LIKE A ROBOT, without waiting for the talk timer,
+///             whether or not there is anyone left to rescue.
+///             Only the other taunts are said for a while after it: a time picked at random from
+///             <see cref="PlayerIdleTimer.ShortestSecondsBetweenTaunts" /> to
+///             <see cref="PlayerIdleTimer.LongestSecondsBetweenTaunts" /> seconds.
 ///         </item>
 ///         <item>
 ///             Each sentence is said at a random pitch and volume, the same for all its words, as the Berzerk robots'
@@ -56,18 +63,6 @@ public sealed class RobotTaunts
     ///     regularly.
     /// </summary>
     public const int ChickenCallRandomRange = 2;
-
-    /// <summary>
-    ///     The most robots there can be left to kill for the robots to say CHICKEN, FIGHT LIKE A ROBOT. Hulks do not count, as
-    ///     they cannot be killed. Port only.
-    /// </summary>
-    public const int FewRobotsLeft = 3;
-
-    /// <summary>
-    ///     How rarely the robots say CHICKEN, FIGHT LIKE A ROBOT once the whole family is lost and few robots are left: one taunt in
-    ///     this many, on average. Port only.
-    /// </summary>
-    public const int FightLikeARobotRandomRange = 2;
 
     /// <summary>
     ///     How rarely the robots speak when a hulk kills a family member: one kill in this many, on average. Port only.
@@ -150,6 +145,7 @@ public sealed class RobotTaunts
 
     private readonly Func<bool> _isSpeechBusy;
     private readonly Func<bool> _isWaveEndMusicPlaying;
+    private readonly PlayerIdleTimer _playerIdleTimer;
     private readonly Random _random;
     private readonly Action<BerzerkVoiceSetting, SpeechPriority, IReadOnlyList<BerzerkWord>> _sayBerzerkWords;
 
@@ -184,6 +180,7 @@ public sealed class RobotTaunts
         Action<BerzerkVoiceSetting, SpeechPriority, IReadOnlyList<BerzerkWord>> sayBerzerkWords)
     {
         _random = random;
+        _playerIdleTimer = new PlayerIdleTimer(random);
         _isSpeechBusy = isSpeechBusy;
         _isWaveEndMusicPlaying = isWaveEndMusicPlaying;
         _sayBerzerkWords = sayBerzerkWords;
@@ -212,17 +209,12 @@ public sealed class RobotTaunts
     /// <param name="playField">The field being played, which says how the family and the robots are doing.</param>
     /// <returns>The sentence's words, in order.</returns>
     /// <remarks>
-    ///     When the whole family is dead, none of it was rescued and few robots are left, one taunt in
-    ///     <see cref="FightLikeARobotRandomRange" /> on average is CHICKEN, FIGHT LIKE A ROBOT, or CHICKENS for two players on the
-    ///     field. Otherwise, when a player is a chicken, one taunt in <see cref="ChickenCallRandomRange" /> on average calls them a chicken,
+    ///     When a player is a chicken, one taunt in <see cref="ChickenCallRandomRange" /> on average calls them a chicken,
     ///     picked from the sentences that do; the rest are picked from the sentences that do not. If no sentence fits that
     ///     pick, the sentence is picked from all of them.
     /// </remarks>
     public IReadOnlyList<BerzerkWord> GetRandomSentence(GameSession gameSession, PlayField playField)
     {
-        if (IsFightLikeARobotPicked(gameSession, playField))
-            return IsTwoPlayersOnPlayfield(gameSession) ? RobotTauntSentences.ChickensFightLikeARobot : RobotTauntSentences.ChickenFightLikeARobot;
-
         IReadOnlyList<IReadOnlyList<BerzerkWord>> familySentences = IsFamilyWithHulksOrBrains(playField) ? RobotTauntSentences.FamilyWithHulksOrBrainsSentences : [];
         IReadOnlyList<IReadOnlyList<BerzerkWord>> sentences = [.. GetPlayerSentences(gameSession, playField), .. familySentences];
         if (IsChickenTaunted(gameSession, playField))
@@ -275,6 +267,15 @@ public sealed class RobotTaunts
     {
         return playField.WaveParams.EnableBerzerkSpeak && !playField.RobotsFrozen() && !_isWaveEndMusicPlaying() &&
                !_isSpeechBusy();
+    }
+
+    /// <summary>
+    ///     Records that a player has killed a robot, destroyed an electrode or rescued a family member, so the robots wait another
+    ///     <see cref="PlayerIdleTimer.IdleSeconds" /> seconds before they say CHICKEN, FIGHT LIKE A ROBOT. Port only.
+    /// </summary>
+    public void RecordPlayerAction()
+    {
+        _playerIdleTimer.Restart();
     }
 
     /// <summary>Has the robots say "INTRUDER ALERT INTRUDER ALERT" as the EvilOttos arrive. Port only.</summary>
@@ -340,8 +341,9 @@ public sealed class RobotTaunts
     }
 
     /// <summary>
-    ///     Moves the taunts on by one tick. On each whole second, while the robots are allowed to taunt, counts the talk
-    ///     timer down; when it reaches 0, starts it again and says a sentence at a random pitch and volume.
+    ///     Moves the taunts on by one tick. Says CHICKEN, FIGHT LIKE A ROBOT when half the robots are gone and the players have been
+    ///     idle for long enough. On each whole second, while the robots are allowed to taunt, counts the talk timer down; when it reaches 0, starts it again and
+    ///     says a sentence at a random pitch and volume.
     /// </summary>
     /// <param name="gameSession">The game, which says the game mode and who is a chicken.</param>
     /// <param name="playField">The field being played.</param>
@@ -352,6 +354,13 @@ public sealed class RobotTaunts
     /// </remarks>
     public void Tick(GameSession gameSession, PlayField playField)
     {
+        CountIdleTick(playField);
+        if (IsFightLikeARobotDue(gameSession, playField))
+        {
+            _playerIdleTimer.RecordTaunt();
+            SayTaunt(IsTwoPlayersOnPlayfield(gameSession) ? RobotTauntSentences.ChickensFightLikeARobot : RobotTauntSentences.ChickenFightLikeARobot);
+        }
+
         if (++_ticksSinceSecond < ArcadeClock.PortTicksPerSecond)
             return;
 
@@ -362,8 +371,38 @@ public sealed class RobotTaunts
         if (--_talkTimerSeconds > 0)
             return;
 
+        SayTaunt(GetRandomSentence(gameSession, playField));
+    }
+
+    /// <summary>Counts a tick towards the players being idle. The count starts again whenever the robots may not move, as at the start of a life.</summary>
+    /// <param name="playField">The field being played.</param>
+    private void CountIdleTick(PlayField playField)
+    {
+        if (playField.RobotsFrozen())
+            _playerIdleTimer.Restart();
+        else
+            _playerIdleTimer.Tick();
+    }
+
+    /// <summary>
+    ///     Says whether it is time for CHICKEN, FIGHT LIKE A ROBOT: the players have been idle for long enough, at least half of
+    ///     the wave's robots that can be killed are gone, and the robots are allowed to taunt.
+    /// </summary>
+    /// <param name="gameSession">The game, which remembers how many robots the wave started with.</param>
+    /// <param name="playField">The field being played.</param>
+    private bool IsFightLikeARobotDue(GameSession gameSession, PlayField playField)
+    {
+        return _playerIdleTimer.IsTauntDue() &&
+               gameSession.GetCurrent().IsHalfTheWaveKilled(playField.RobotsThatCanBeKilledAtStart, playField.CountRobotsThatCanBeKilledLeft()) &&
+               IsAllowedToTaunt(playField);
+    }
+
+    /// <summary>Says a taunt at a random pitch and volume, and starts the talk timer again for the next one.</summary>
+    /// <param name="sentence">The taunt's words.</param>
+    private void SayTaunt(IReadOnlyList<BerzerkWord> sentence)
+    {
         _talkTimerSeconds = GetRandomTalkTimerSeconds();
-        _sayBerzerkWords(GetRandomVoiceSetting(), SpeechPriority.Normal, GetRandomSentence(gameSession, playField));
+        _sayBerzerkWords(GetRandomVoiceSetting(), SpeechPriority.Normal, sentence);
     }
 
     /// <summary>Gets the sentences about the players: for one player or two on the field, and for a chicken or not.</summary>
@@ -393,19 +432,6 @@ public sealed class RobotTaunts
             return gameSession.PlayerSlots.Any(playerSlot => playerSlot.IsChicken);
 
         return gameSession.GetCurrent().IsChicken;
-    }
-
-    /// <summary>
-    ///     Says whether this taunt is CHICKEN, FIGHT LIKE A ROBOT: the whole family has been lost, few robots are left, and the pick
-    ///     at random comes up.
-    /// </summary>
-    /// <param name="gameSession">The game.</param>
-    /// <param name="playField">The field being played.</param>
-    private bool IsFightLikeARobotPicked(GameSession gameSession, PlayField playField)
-    {
-        return IsWholeFamilyLost(gameSession, playField) &&
-               playField.PlayfieldEntities.CountAliveEnemiesWhoMustDie() <= FewRobotsLeft &&
-               _random.Next(FightLikeARobotRandomRange) == 0;
     }
 
     /// <summary>

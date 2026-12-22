@@ -38,8 +38,8 @@ public static class RobotTauntSentences
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
 
     /// <summary>
-    ///     "CHICKEN, FIGHT LIKE A ROBOT": one player on the field, whose family is all dead with none rescued, and few robots left
-    ///     (<see cref="RobotTaunts.FewRobotsLeft" />).
+    ///     "CHICKEN, FIGHT LIKE A ROBOT": one player on the field, who has done nothing useful for a while
+    ///     late in a wave (<see cref="PlayerIdleTimer" />).
     /// </summary>
     /// <remarks>
     ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c>
