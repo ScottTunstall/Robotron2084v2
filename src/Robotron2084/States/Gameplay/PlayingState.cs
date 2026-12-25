@@ -164,12 +164,11 @@ public sealed class PlayingState : IGameState
         if (_pauseToggle.IsPaused)
             // Port-only banner, in the wave's own message colour so it reads as part of
             // the cabinet's vocabulary rather than a debug overlay.
-            ArcadeHud.DrawMessageText(
+            ArcadeHud.DrawLargeTextInMiddle(
                 spriteBatch,
                 _textureSet,
                 "PAUSED",
-                HudLayout.PausedMessageColumn,
-                HudLayout.PausedMessageRow,
+                PlayfieldLayout.GetInnerBounds(),
                 WavePaletteTables.GetElectrodePaletteIndex(_gameSession.GetCurrent().Wave));
 
         if (_playerOutMessageTicks > 0)
