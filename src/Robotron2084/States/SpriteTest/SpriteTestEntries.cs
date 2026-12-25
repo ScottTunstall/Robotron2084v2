@@ -265,7 +265,7 @@ public static class SpriteTestEntries
                 .Select(step => animationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
             Player.WalkAnimationIntervalArcadeFrames)) with
         {
-            WalkOn = new SpriteTestWalkOn([PlayerTuning.PlayerSpeedX], ArcadeClock.UnitsPerPortTick)
+            WalkOn = new SpriteTestWalkOn([PlayerTuning.PlayerStepPixels], ArcadeClock.ToClockUnits(ArcadeClock.MoveIntervalArcadeFrames))
         };
     }
 
