@@ -166,8 +166,8 @@ public sealed class LastLifeLostSequenceTests
             steps.Add(stretcher.Position.X - before);
         }
 
-        Assert.Equal(PlayerTuning.PlayerSpeedX * ArcadeClock.PortTicksPerSecond * 3 / 4, stretcher.Position.X - startX);
-        Assert.All(steps, step => Assert.InRange(step, 1, PlayerTuning.PlayerSpeedX));
+        Assert.Equal(PlayerTuning.PlayerPixelsPerSecond * 3 / 4, stretcher.Position.X - startX);
+        Assert.All(steps, step => Assert.InRange(step, 1, PlayerTuning.PlayerStepPixels));
     }
 
     [Fact]
