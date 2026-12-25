@@ -7,7 +7,7 @@ using Robotron2084.Tuning;
 namespace Robotron2084.Entities.Enemies.Hulks;
 
 /// <summary>
-///     Puts the wave's hulks on the field, not too near where the player starts, and gives each one something to head
+///     Puts the wave's hulks on the field, outside the <see cref="PlayerClearArea" />, and gives each one something to head
 ///     for.
 /// </summary>
 /// <remarks>
@@ -51,10 +51,11 @@ public sealed class WaveStartHulkSpawnStrategy : IWaveStartSpawnStrategy
     {
         var playField = waveStartSpawnParams.PlayField;
         var phantomTargetPosition = Hulk.GetPhantomTargetPosition(playField.GetPlayfieldBounds());
+        var playerClearArea = PlayerClearArea.GetForWave(playField.WaveParams.WaveNumber).IncludingRightEdge();
         var nextSlotToSearch = FamilyList.FirstSlot;
         for (var i = 0; i < playField.WaveParams.HulkCount; i++)
         {
-            var position = waveStartSpawnParams.SpawnPlacement.FindSpawnPointAwayFrom(waveStartSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
+            var position = waveStartSpawnParams.SpawnPlacement.FindPosition(CollisionSizes.HulkCollisionSize, playerClearArea);
             int? slot = FamilyList.LastSlot;
             var isSearchingFamilyList = waveStartSpawnParams.Random.Next(TargetMaxExclusive) <= SearchFamilyListThreshold;
             if (isSearchingFamilyList)

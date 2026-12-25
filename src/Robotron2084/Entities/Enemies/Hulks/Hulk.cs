@@ -14,6 +14,7 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Hulks;
@@ -55,7 +56,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///         </item>
     ///     </list>
     /// </remarks>
-    private const int DestinationWrapColumnsPastRightWall = 0xCF - 0x8F;
+    private const int DestinationWrapColumnsPastRightWall = 0xCF - 0x90;
 
     /// <summary>
     ///     How far above the top wall, in rows, the spot a hulk heads for can be before it wraps round to the bottom wall.
@@ -98,10 +99,10 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKND</c>, which follows the hulk's target pointer without checking it.</item>
-    ///         <item>Disassembly: the byte <c>$C8</c> at <c>$7E05</c>, read as a column. The right wall is at column <c>$8F</c>.</item>
+    ///         <item>Disassembly: the byte <c>$C8</c> at <c>$7E05</c>, read as a column. The right wall is drawn at column <c>$90</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int PhantomColumnsPastRightWall = 0xC8 - 0x8F;
+    private const int PhantomColumnsPastRightWall = 0xC8 - 0x90;
 
     /// <summary>How many rows above the top wall the phantom target is (see <see cref="GetPhantomTargetPosition" />).</summary>
     /// <remarks>
@@ -112,56 +113,9 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// </remarks>
     private const int PhantomRowsAboveTopWall = 0x18 - 0x13;
 
-    /// <summary>
-    ///     A laser shoves a hulk sideways by one arcade pixel. Some shoves are this many times bigger (see
-    ///     <see cref="ShoveSidewaysDoubleRandomRange" />).
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int ShoveSidewaysDoubleFactor = 2;
-
-    /// <summary>The range of the random number that makes some sideways shoves bigger. That is half the time.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int ShoveSidewaysDoubleRandomRange = 2;
-
-    /// <summary>
-    ///     A laser shoves a hulk up or down by one arcade pixel. Some shoves are this many times bigger (see
-    ///     <see cref="ShoveVerticalQuadrupleRandomRange" />).
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int ShoveVerticalQuadrupleFactor = 4;
-
-    /// <summary>How often a shove up or down is made bigger: three quarters of the time.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int ShoveVerticalQuadrupleRandomBelow = 3;
-
-    /// <summary>The range of the random number that makes some shoves up or down bigger.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int ShoveVerticalQuadrupleRandomRange = 4;
+    /// <summary>How many times further than usual a hard shove sends the hulk.</summary>
+    /// <remarks>Disassembly: <c>$00C1</c>, <c>ASLA</c>, and <c>$00CE</c>, <c>ASLB</c>.</remarks>
+    private const int ShoveDoubleFactor = 2;
 
     /// <summary>How far the longer sideways step goes, in arcade pixels. It is the second and fourth step of the walk pattern.</summary>
     private const int SidewaysLongStepArcadePixels = 4;
@@ -174,6 +128,10 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///     </list>
     /// </remarks>
     private const int SidewaysShortStepArcadePixels = 3;
+
+    /// <summary>One sideways shove in this many is a hard one.</summary>
+    /// <remarks>Disassembly: <c>$00BD</c>, <c>TST $84 / BMI</c>.</remarks>
+    private const int SidewaysShoveRandomRange = 2;
 
     /// <summary>
     ///     The hulk does not head exactly for its target. The spot it heads for can be off to the right or below by up to one less than
@@ -202,6 +160,13 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///     </list>
     /// </remarks>
     private const int TargetOffsetMin = -16;
+
+    /// <summary>A shove up or down is a hard one when its random number is below this.</summary>
+    /// <remarks>Disassembly: <c>$00CA</c>, <c>CMPA #$C0 / BCC</c>.</remarks>
+    private const int VerticalShoveDoubledBelow = 0xC0;
+
+    /// <summary>The random number for a shove up or down is from 0 up to one less than this.</summary>
+    private const int VerticalShoveRandomRange = 256;
 
     /// <summary>How far every step up or down goes, in arcade pixels.</summary>
     private const int VerticalStepArcadePixels = 2;
@@ -358,40 +323,33 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, GetCurrentAnimationFrameTexture(), GetBounds(), Color.White);
     }
 
-    /// <summary>Shoves the hulk the way the laser that hit it was going. The hulk stops at the wall.</summary>
+    /// <summary>Shoves the hulk the way the laser that hit it was going. A shove that would put any of it in the wall does not move it at all.</summary>
     /// <param name="direction">The way the laser was going, as one of the eight directions.</param>
     /// <remarks>
+    ///     A sideways shove is 1 column, and 2 about half the time. A shove up or down is 1 row, and 2 about three quarters of the
+    ///     time.
     ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRH11.ASM</c> <c>HULKIL</c>. A sideways shove is 1 arcade pixel, and 2 about half
-    ///             the time. A shove up or down is 1 arcade pixel, and 4 about three quarters of the time.
-    ///         </item>
-    ///         <item>Disassembly: <c>HULK_CHANGE_DIRECTION</c> (<c>$0106</c>).</item>
+    ///         <item>Original source: <c>RRH11.ASM</c> <c>HULKIL</c>.</item>
+    ///         <item>Disassembly: <c>HULK_BULLET_COLLISION_HANDLER</c> (<c>$00B6</c>).</item>
     ///     </list>
     /// </remarks>
     public void ApplyKnockback(Direction8 direction)
     {
         var unitVector = direction.ToIntVector();
-        var shouldShoveSidewaysDouble = unitVector.X != 0 && _random.Next(ShoveSidewaysDoubleRandomRange) == 0;
+        var columns = unitVector.X;
+        var isSidewaysShoveDoubled = _random.Next(SidewaysShoveRandomRange) == 0;
+        if (isSidewaysShoveDoubled)
+            columns *= ShoveDoubleFactor;
 
-        var dx = unitVector.X;
-        if (shouldShoveSidewaysDouble)
-            dx = unitVector.X * ShoveSidewaysDoubleFactor;
+        var rows = unitVector.Y;
+        var isVerticalShoveDoubled = _random.Next(VerticalShoveRandomRange) < VerticalShoveDoubledBelow;
+        if (isVerticalShoveDoubled)
+            rows *= ShoveDoubleFactor;
 
-        var dy = unitVector.Y;
-        var shouldShoveVerticalQuadruple = unitVector.Y != 0 &&
-                                           _random.Next(ShoveVerticalQuadrupleRandomRange) < ShoveVerticalQuadrupleRandomBelow;
-        if (shouldShoveVerticalQuadruple)
-            dy = unitVector.Y * ShoveVerticalQuadrupleFactor;
-
-        _position += new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(dx),
-            ScreenSize.ToPortPixelsFromArcadePixels(dy));
-        if (_playfieldBounds is { } bounds)
-        {
-            var x = Math.Clamp(_position.X, bounds.X, bounds.Right - CollisionSize.Width);
-            var y = Math.Clamp(_position.Y, bounds.Top, bounds.Bottom - CollisionSize.Height);
-            _position = new IntVector2(x, y);
-        }
+        var position = _position + new IntVector2(ScreenSize.ToPortPixelsFromColumns(columns), ScreenSize.ToPortPixelsFromArcadePixels(rows));
+        var shovedBox = new Rectangle(position.X, position.Y, CollisionSize.Width, CollisionSize.Height);
+        if (_playfieldBounds is not { } bounds || WallLimits.IsClearOfWall(bounds, shovedBox))
+            _position = position;
 
         _gameEvents.Raise(new GameEvent(GameEventKind.HulkKnockedBack, Position));
     }
@@ -567,7 +525,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
 
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
         var next = _position + (Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels));
-        if (playField.HitsWall(new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
         {
             // The step would go into the wall, so the hulk stays where it is and picks a new direction.
             TurnToNewDirection(playField);
