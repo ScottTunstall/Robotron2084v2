@@ -13,6 +13,7 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.FamilyMembers;
@@ -36,17 +37,14 @@ namespace Robotron2084.Entities.FamilyMembers;
 /// </remarks>
 public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, IBrainVictim, IRunsOff
 {
-    /// <summary>
-    ///     How long a family member waits between steps. This number is different from the arcade's on purpose. Do not
-    ///     change it back.
-    /// </summary>
+    /// <summary>How long it is from one of a family member's steps to the next.</summary>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>HUMAN</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>INITIALISE_FAMILY_MEMBERS</c> (<c>$02B2</c>).</item>
+    ///         <item>Original source: <c>RRH11.ASM</c> <c>HUMAN</c>, <c>NAP 8,HUMAN</c>.</item>
+    ///         <item>Disassembly: <c>$02AA</c>, <c>LDA #$08</c>.</item>
     ///     </list>
     /// </remarks>
-    internal const int BeatIntervalArcadeFrames = 16;
+    internal const int BeatIntervalArcadeFrames = 8;
 
     /// <summary>How many steps each direction block of the walk table has.</summary>
     internal const int SubStepsPerDirection = 4;
@@ -54,11 +52,9 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     /// <summary>How many animation frames are in each of a family member's walk sets.</summary>
     private const int AnimationFramesPerSet = 3;
 
-    /// <summary>
-    ///     The most <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> a family member waits before
-    ///     its first step, so that a group of family members does not all start together.
-    /// </summary>
-    private const int FirstStepMaxTicks = 8;
+    /// <summary>The most arcade frames a family member waits before its first step. The fewest is 1.</summary>
+    /// <remarks>Disassembly: <c>$02FD</c>, <c>ANDA #$07 / INCA</c>.</remarks>
+    private const int FirstStepMaxArcadeFrames = 8;
 
     /// <summary>The most steps a family member takes before it picks a new direction.</summary>
     private const int NewDirectionMaxSteps = 128;
@@ -102,11 +98,11 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         // Walking down and to the right.
         (2, 1, 0), (1, 1, 1), (2, 1, 0), (1, 1, 2),
         // Walking down and to the left.
-        (-2, 1, 0), (-1, 1, 1), (-2, 1, 0), (-1, 1, 1)
+        (-2, 1, 0), (-1, 1, 1), (-2, 1, 0), (-1, 1, 2)
     };
 
     /// <summary>Times the family member's <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see>.</summary>
-    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
+    private readonly ArcadeFrameTimer _beatArcadeFrameTimer;
 
     private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
@@ -118,12 +114,6 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
 
     /// <summary>Which direction block of the walk table (see <see cref="Steps" />) the family member is using.</summary>
     private int _directionBlock;
-
-    /// <summary>
-    ///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">Ticks</see> left before the family member takes its first step. Each family member gets its own number, so a group
-    ///     does not all step together.
-    /// </summary>
-    private int _firstStepTicksRemaining;
 
     /// <summary>Steps left before the family member picks a new direction.</summary>
     private int _newDirectionStepsRemaining;
@@ -158,7 +148,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         _random = entityParams.Random;
         _directionBlock = entityParams.Random.Next(PossibleDirections);
         _newDirectionStepsRemaining = 1 + entityParams.Random.Next(NewDirectionMaxSteps);
-        _firstStepTicksRemaining = 1 + entityParams.Random.Next(FirstStepMaxTicks);
+        var firstStepArcadeFrames = 1 + entityParams.Random.Next(FirstStepMaxArcadeFrames);
+        _beatArcadeFrameTimer = new ArcadeFrameTimer(ArcadeClock.ToClockUnits(BeatIntervalArcadeFrames - firstStepArcadeFrames));
     }
 
     /// <summary>
@@ -223,18 +214,8 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         if (!this.IsAlive() || IsBeingReprogrammed)
             return;
 
-        if (_firstStepTicksRemaining > 0)
-        {
-            // When this wait is over, the family member has its first beat on this tick.
-            if (--_firstStepTicksRemaining > 0)
-                return;
-        }
-        else if (!_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
-        {
-            return;
-        }
-
-        ActOnBeat(playField);
+        if (_beatArcadeFrameTimer.Tick(BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
     }
 
     /// <summary>
@@ -359,18 +340,6 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     internal static int GetSidewaysStepArcadePixels(int directionBlock, int subStep)
     {
         return Steps[(directionBlock * SubStepsPerDirection) + subStep].Dx;
-    }
-
-    /// <summary>
-    ///     The longer side of the family member's box, in port pixels. When a family member is put on the field, a square
-    ///     this big is kept clear for it.
-    /// </summary>
-    /// <param name="kind">Which family member.</param>
-    /// <returns>The length of the square's side, in port pixels.</returns>
-    internal static int GetSpawnSquarePortPixels(FamilyMemberKind kind)
-    {
-        var (width, height) = kind.GetArcadeCollisionSize();
-        return ScreenSize.ToPortPixelsFromArcadePixels(Math.Max(width, height));
     }
 
     /// <summary>
@@ -504,7 +473,7 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         // The walk table is in arcade pixels, so the step is changed to port pixels.
         var possibleNextPosition = _position + (new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1));
         var nextPosition = GetBounds() with { X = possibleNextPosition.X, Y = possibleNextPosition.Y };
-        if (playField.HitsWall(nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField))
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField))
         {
             // The step would go into the wall or a live electrode, so the family member stays where it is and picks a new direction.
             PickNewDirection();

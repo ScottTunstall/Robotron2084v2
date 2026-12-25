@@ -1,16 +1,16 @@
+using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
 
 namespace Robotron2084.Entities.FamilyMembers;
 
-/// <summary>Puts the wave's family on the field, off the electrodes: the Mikeys first, then the Mommies, then the Daddies.</summary>
+/// <summary>Puts the wave's family anywhere on the field: the Mikeys first, then the Mommies, then the Daddies.</summary>
 /// <remarks>
 ///     Original source: <c>RRH11.ASM</c> <c>HUMSTV</c>, which places them at random. The order matters, because it decides
 ///     who
 ///     holds which place in the <see cref="FamilyList" />. A family member will not step onto an electrode, so one put on top of
-///     an
-///     electrode would be stuck for the whole wave; each is therefore placed with its own box clear of them (notes §77,
-///     §88). Do not revert this without asking: notes §88.2 records it as a deliberate departure.
+///     an electrode would be stuck for the whole wave. The electrodes are put down after the family and keep clear of them, so
+///     none starts on one (notes §88.2).
 /// </remarks>
 public sealed class WaveStartFamilySpawnStrategy : IWaveStartSpawnStrategy
 {
@@ -34,7 +34,7 @@ public sealed class WaveStartFamilySpawnStrategy : IWaveStartSpawnStrategy
         var placement = waveStartSpawnParams.SpawnPlacement;
         for (var i = 0; i < count; i++)
         {
-            var position = placement.FindSpawnPoint(playField.PlayfieldEntities.Electrodes.IsClearOf, FamilyMember.GetSpawnSquarePortPixels(kind));
+            var position = placement.PickRandomPosition(kind.GetArcadeCollisionSize());
             playfieldEntities.FamilyList.Add(new FamilyMember(playField.EntityParams, position, kind));
         }
     }
