@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemies.HunterKillers;
 
 namespace Robotron2084.States.SpriteTest.Models;
 
@@ -30,6 +31,9 @@ public sealed record SpriteTestEntry(string Name, Func<Direction8?, SpriteTestCy
 
     /// <summary>The palette index of the box behind the shape, for <see cref="SpriteTestDrawStyle.SolidWithBackground" />.</summary>
     public int BackgroundPaletteIndex { get; init; }
+
+    /// <summary>The flames drawn behind the sprite, for the hunter killer; null for every other sprite.</summary>
+    public HunterKillerFlames? HunterKillerFlames { get; init; }
 
     /// <summary>How the sprite walks to the left in the game, or null for a sprite that does not walk.</summary>
     public SpriteTestWalkOn? WalkOn { get; init; }

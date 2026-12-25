@@ -11,6 +11,7 @@ using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Gorfs;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Hulks;
+using Robotron2084.Entities.Enemies.HunterKillers;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Enemies.Tanks;
@@ -258,7 +259,8 @@ public static class SpriteTestEntries
 
     /// <summary>
     ///     Makes the hunter killer: it has one frame for each of up, down, left and right, and shows the left or right one
-    ///     when it goes diagonally. It has no walk on, as it is not in the game yet and so has no speed.
+    ///     when it goes diagonally. It has no walk on, as it is not in the game yet and so has no speed. Its
+    ///     flames burn whether or not a way is held.
     /// </summary>
     private static SpriteTestEntry CreateHunterKiller(TextureSet textureSet)
     {
@@ -268,7 +270,10 @@ public static class SpriteTestEntries
             WalkSequence.Right => textureSet.HunterKillerRightTexture,
             WalkSequence.Up => textureSet.HunterKillerUpTexture,
             _ => textureSet.HunterKillerDownTexture
-        }));
+        })) with
+        {
+            HunterKillerFlames = new HunterKillerFlames(textureSet)
+        };
     }
 
     /// <summary>Makes a player: player 1, or player 2, who walks the same with recoloured frames.</summary>

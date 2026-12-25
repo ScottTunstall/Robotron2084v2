@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
@@ -131,6 +132,10 @@ public sealed class SpriteTestState : IClosableGameState
     private readonly TextureSet _textureSet;
     private SpriteTestAnimator _animator;
     private Direction8? _heldDirection;
+
+    /// <summary>The last way held since the sprite came up, which a sprite that stays on its frame is still facing. It starts facing down.</summary>
+    private Direction8 _facingDirection = Direction8.Down;
+
     private int _idleTicks;
     private InputSnapshot _previousSnapshot;
     private SpriteTestWalkOnRun? _walkOnRun;
@@ -214,6 +219,7 @@ public sealed class SpriteTestState : IClosableGameState
             _animator.Tick(_heldDirection);
         }
 
+        TickHunterKillerFlames();
         _previousSnapshot = now;
     }
 
@@ -224,6 +230,7 @@ public sealed class SpriteTestState : IClosableGameState
         var count = _entries.Count;
         Index = ((index % count) + count) % count;
         _animator = new SpriteTestAnimator(_entries[Index], _random);
+        _facingDirection = Direction8.Down;
         _walkOnRun = null;
     }
 
@@ -347,6 +354,8 @@ public sealed class SpriteTestState : IClosableGameState
         if (_walkOnRun is { } walkOnRun)
             bounds = bounds with { X = walkOnRun.X, Y = bounds.Y - walkOnRun.Rise };
 
+        entry.HunterKillerFlames?.Draw(spriteBatch, new IntVector2(bounds.X, bounds.Y), Player.GetWalkSequence(_facingDirection));
+
         var blitterDraw = _textureSet.BlitterDraw;
         switch (entry.DrawStyle)
         {
@@ -413,6 +422,15 @@ public sealed class SpriteTestState : IClosableGameState
 
         _animator = new SpriteTestAnimator(_entries[Index], _random);
         _walkOnRun = new SpriteTestWalkOnRun(walkOn, ScreenSize.Width, _animator);
+    }
+
+    /// <summary>Turns the hunter killer's flames to the way held, if there is one, and makes them flicker. It does nothing for any other sprite.</summary>
+    private void TickHunterKillerFlames()
+    {
+        if (_heldDirection is { } heldDirection)
+            _facingDirection = heldDirection;
+
+        _entries[Index].HunterKillerFlames?.Tick();
     }
 
     /// <summary>Moves the walk on by one tick: the sprite walks left, and stops when it reaches its place.</summary>
