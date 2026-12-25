@@ -55,6 +55,12 @@ public sealed class TextureSet
     private const int HulkAnimationFrameCount = 9;
 
     /// <summary>
+    ///     Animation frames of the flame under a hunter killer's engine. It is the number of animation frames loaded into
+    ///     <see cref="HunterKillerFlameAnimationFrameTextures" />.
+    /// </summary>
+    private const int HunterKillerFlameAnimationFrameCount = 4;
+
+    /// <summary>
     ///     Animation frames in the player's walk cycle: 4 directions × 3 frames. It is the number of animation frames
     ///     loaded into <see cref="PlayerAnimationFrameTextures" />.
     /// </summary>
@@ -153,6 +159,8 @@ public sealed class TextureSet
         BerzerkRobotWalkUpAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkUp", 3));
         BerzerkRobotWalkDownAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkDown", 3));
         HulkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Hulk", HulkAnimationFrameCount));
+        HunterKillerFlameAnimationFrameTextures =
+            textureSource.LoadAll(GetFrameNames("Sprites/HunterKiller_Flame", HunterKillerFlameAnimationFrameCount));
         HunterKillerDownTexture = textureSource.Load("Sprites/HunterKiller_Down");
         HunterKillerLeftTexture = textureSource.Load("Sprites/HunterKiller_Left");
         HunterKillerRightTexture = textureSource.Load("Sprites/HunterKiller_Right");
@@ -306,6 +314,12 @@ public sealed class TextureSet
 
     /// <summary>The hunter killer flying down the screen, seen from the front. Port only: the arcade has no hunter killer.</summary>
     public Texture2D HunterKillerDownTexture { get; }
+
+    /// <summary>
+    ///     The flame under one of the hunter killer's engines. It is not part of the hunter killer's own sprites, so that it
+    ///     cannot hurt a player who touches it.
+    /// </summary>
+    public Texture2D[] HunterKillerFlameAnimationFrameTextures { get; }
 
     /// <summary>The hunter killer flying left, seen from its left side.</summary>
     public Texture2D HunterKillerLeftTexture { get; }
