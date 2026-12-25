@@ -11489,3 +11489,14 @@ Port only: the arcade has no snow.
 - **Shades:** each size has its own shade, greyer the smaller it is, and only the biggest are white (author, 2026-12-25: *"The snowflakes should be grayer the further away they are. Closest = whitest"*). This replaced three shades shared out evenly among the flakes behind the logos (author, 2026-12-20: *"for the background snowflakes, some of them could be a lighter shade of white. I don't want all the snowflakes to be the same colour"*).
 - **Smoothing:** the flakes are the only sprite drawn smoothed (`BlitterDraw.DrawSpriteTurned`). Shrunk without it, the sprite's thin arms break up as it turns.
 - **The sprite:** `Snowflake.png`, 16 by 16, made from the author's image one pixel to each of its blocks, in the grunt's white. The flakes of 1 to 3 pixels use `Snowflake_Small.png`, 5 by 5, drawn for the port, because the big sprite loses its shape that small.
+
+## §170 — AN ARCADE BUG, KEPT: A BRAIN CANNOT CATCH MIKEY AT THE BOTTOM WALL (author, 2026-12-25)
+
+**Do not fix this, in CLASSIC or EXTENDED.** Author: *"When the brain gets close to mikey, he didn't prog him. The brain was at the very bottom of the playfield."*, then, told that the arcade does the same: *"No, keep it like the arcade. Make a note of it that it's an arcade bug and shouldn't be fixed"* (`ledger.md` D-126).
+
+- **What is seen:** a brain stands beside Mikey at the bottom wall and does not reprogram him. It catches him once he walks up a little.
+- **Why:** the catch compares top-left corners, which must be within 3 rows of each other (`$1C48` to `$1C4E`). A brain is 16 rows tall (`$2141` onwards, `07 10`) and Mikey 11 (`$0B3B`, `03 0B`). The arcade's bounds check (`$009E`) stops each of them with their feet on the same row, `$EA`. With both on the wall their corners are 5 rows apart, and the brain can go no lower.
+- **Who it affects:** only Mikey. Daddy is 13 rows tall and Mommy 14, so their corners are 3 and 2 rows from the brain's, which is within reach.
+- **Measured in the port:** with the brain on the bottom wall, Mikey is not caught when his feet are 0 or 1 rows from the wall, and is caught from 2 rows up.
+- **The right wall:** the sums are the same sideways. The brain is 7 columns wide and Mikey 3, so flush against it they are 4 columns apart and the reach is 3. His walk soon brings him within reach. That is the arcade's too, and stays.
+- **Where:** `Brain.GetCatchableTarget`.

@@ -127,6 +127,7 @@ Companion to `plan.md`. Rules:
 | D-123 | 2026-12-25 | **Pausing the game pauses the sound and the speech, and both carry on from the same place afterwards.** Before, a sound that the board plays until the next one arrives went on for as long as the pause. Port only: the arcade has no pause. Notes §101.4. | Author: *"If I hit "P" while a sound is playing, the sound will loop. I don't want that."* |
 | D-124 | 2026-12-25 | **Opening the DEVELOPER TOOLS page stops every sound and all the speech at once, and drops whatever was waiting to be played or said.** It is so however the page is reached. Port only. Notes §101.4. | Author: *"When you go to developer tools, all sounds and speech that were playing, should immediately be halted and removed from any queues."* |
 | D-125 | 2026-12-25 | **PAUSED is in the large font, in the exact middle of the playfield.** Port only. Notes §101.4. | Author: *"the PAUSED message isn't dead centre of the playfield"*; *"PAUSED should be in the big robotron font"* |
+| D-126 | 2026-12-25 | **An arcade bug is kept: a brain on the bottom wall cannot catch a Mikey who is there too. Do not fix it, in CLASSIC or EXTENDED.** He is 5 rows shorter than a brain, and the arcade only counts a catch when their top-left corners are within 3 rows. Notes §170. | Author: *"No, keep it like the arcade. Make a note of it that it's an arcade bug and shouldn't be fixed"* |
 
 ## Open questions
 
@@ -322,3 +323,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **PAUSING THE GAME PAUSES THE SOUND AND THE SPEECH** (D-123). |
 | 2026-12-25 | **DEVELOPER TOOLS OPENS IN SILENCE** (D-124). |
 | 2026-12-25 | **PAUSED IS IN THE LARGE FONT, IN THE MIDDLE OF THE PLAYFIELD** (D-125). |
+| 2026-12-25 | **A BRAIN CANNOT CATCH MIKEY AT THE BOTTOM WALL, AS IN THE ARCADE: NOT TO BE FIXED** (D-126). |
