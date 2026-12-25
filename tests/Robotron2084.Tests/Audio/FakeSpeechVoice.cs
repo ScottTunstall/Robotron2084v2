@@ -8,6 +8,9 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
 {
     private int _ticksLeft;
 
+    /// <summary>True from <see cref="Pause" /> until <see cref="Resume" />.</summary>
+    public bool IsHeld { get; private set; }
+
     /// <summary>The lines it was asked to speak, in order.</summary>
     public List<string> SpokenLineNames { get; } = [];
 
@@ -36,6 +39,18 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
     }
 
     /// <inheritdoc />
+    public void Pause()
+    {
+        IsHeld = true;
+    }
+
+    /// <inheritdoc />
+    public void Resume()
+    {
+        IsHeld = false;
+    }
+
+    /// <inheritdoc />
     public void Speak(string lineName, float pitchOctaves, float volumeShare)
     {
         Assert.Equal(0, _ticksLeft); // the channel must never start a line over a line being spoken
@@ -58,10 +73,10 @@ internal sealed class FakeSpeechVoice : ISpeechVoice
         _ticksLeft = 1;
     }
 
-    /// <summary>Lets one tick of the line pass.</summary>
+    /// <summary>Lets one tick of the line pass, unless the voice is held.</summary>
     public void Tick()
     {
-        if (_ticksLeft > 0)
+        if (!IsHeld && _ticksLeft > 0)
             _ticksLeft--;
     }
 }

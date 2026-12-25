@@ -10,11 +10,24 @@ internal sealed class RecordingSink : IAudioSink
     /// <summary>Every sound number sent, in order, with its pan and the tick (counting from 1) it was sent on.</summary>
     public List<(int SoundNumber, float Pan, int Tick)> Sends { get; } = [];
 
+    /// <summary>True from <see cref="Pause" /> until <see cref="Resume" />.</summary>
+    public bool IsHeld { get; private set; }
+
     /// <summary>How many times active audio was stopped.</summary>
     public int StopCount { get; private set; }
 
     /// <summary>Always false: this sink only records, and plays nothing.</summary>
     public bool IsPlaying() => false;
+
+    public void Pause()
+    {
+        IsHeld = true;
+    }
+
+    public void Resume()
+    {
+        IsHeld = false;
+    }
 
     public void SendSoundNumber(int soundNumber, float pan)
     {
@@ -25,6 +38,9 @@ internal sealed class RecordingSink : IAudioSink
     {
         StopCount++;
     }
+
+    /// <summary>How many ticks the sink has been moved on by.</summary>
+    public int TickCount => _tick;
 
     /// <summary>The ticks the sound numbers went out on, in order.</summary>
     public List<int> SendTicks()
