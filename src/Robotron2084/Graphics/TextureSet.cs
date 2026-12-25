@@ -153,6 +153,10 @@ public sealed class TextureSet
         BerzerkRobotWalkUpAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkUp", 3));
         BerzerkRobotWalkDownAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/BerzerkRobot_WalkDown", 3));
         HulkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Hulk", HulkAnimationFrameCount));
+        HunterKillerDownTexture = textureSource.Load("Sprites/HunterKiller_Down");
+        HunterKillerLeftTexture = textureSource.Load("Sprites/HunterKiller_Left");
+        HunterKillerRightTexture = textureSource.Load("Sprites/HunterKiller_Right");
+        HunterKillerUpTexture = textureSource.Load("Sprites/HunterKiller_Up");
         SpheroidAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spheroid", SpheroidAnimationFrameCount));
         EnforcerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Enforcer", EnforcerAnimationFrameCount));
         EnforcerTexture = EnforcerAnimationFrameTextures[0];
@@ -299,6 +303,18 @@ public sealed class TextureSet
 
     public Texture2D[] GruntAnimationFrameTextures { get; }
     public Texture2D[] HulkAnimationFrameTextures { get; }
+
+    /// <summary>The hunter killer flying down the screen, seen from the front. Port only: the arcade has no hunter killer.</summary>
+    public Texture2D HunterKillerDownTexture { get; }
+
+    /// <summary>The hunter killer flying left, seen from its left side.</summary>
+    public Texture2D HunterKillerLeftTexture { get; }
+
+    /// <summary>The hunter killer flying right, seen from its right side.</summary>
+    public Texture2D HunterKillerRightTexture { get; }
+
+    /// <summary>The hunter killer flying up the screen, seen from behind.</summary>
+    public Texture2D HunterKillerUpTexture { get; }
 
     /// <summary>
     ///     The attract page's large title letters — "ROBOTRON:" — as two WHITE MASKS at 1x arcade pixels,
