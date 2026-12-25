@@ -47,6 +47,33 @@ public static class ArcadeHud
         textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, paletteIndex);
     }
 
+    /// <summary>Draws a line in the large font in the exact middle of an area, both across and down. Port only.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="textureSet">The texture set, which holds the font.</param>
+    /// <param name="text">The line.</param>
+    /// <param name="bounds">The area, in port pixels.</param>
+    /// <param name="paletteIndex">The palette index of the text.</param>
+    public static void DrawLargeTextInMiddle(SpriteBatch spriteBatch, TextureSet textureSet, string text, Rectangle bounds, int paletteIndex)
+    {
+        var position = GetLargeTextPositionInMiddle(bounds, textureSet.ArcadeText.MeasureLargeText(text), textureSet.FontLargeTextures[0].Height);
+        textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, position.X, position.Y, paletteIndex);
+    }
+
+    /// <summary>
+    ///     Gets where a line in the large font starts for its letters to be in the exact middle of an area. The blank at the
+    ///     line's right-hand end is not counted, because it would push the letters to the left.
+    /// </summary>
+    /// <param name="bounds">The area, in port pixels.</param>
+    /// <param name="textWidthArcadePixels">The line's measured width (<see cref="ArcadeText.MeasureLargeText" />).</param>
+    /// <param name="textHeightArcadePixels">How tall the font's letters are.</param>
+    /// <returns>The top left of the line, in port pixels.</returns>
+    internal static Point GetLargeTextPositionInMiddle(Rectangle bounds, int textWidthArcadePixels, int textHeightArcadePixels)
+    {
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(textWidthArcadePixels - HudLayout.LargeFontTrailingBlankPixels);
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(textHeightArcadePixels);
+        return new Point(bounds.X + ((bounds.Width - width) / 2), bounds.Y + ((bounds.Height - height) / 2));
+    }
+
     /// <summary>Draws one of the ROM's message strings at its own cursor column/row.</summary>
     public static void DrawMessageText(SpriteBatch spriteBatch, TextureSet textureSet, string text, int arcadeColumn,
         int arcadeRow, int paletteIndex)
