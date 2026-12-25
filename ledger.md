@@ -332,3 +332,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **PLAYER 2 HAS TAPPING FRAMES TOO, ON THE SPRITE TEST PAGE** (D-128). |
 | 2026-12-25 | **THE PLAYER'S DEATH FLASHES WHITE BETWEEN THE RANDOM COLOURS, AS IN THE ARCADE** (notes §66). Only the first white flash was shown, and there was one coloured flash too many at the end. |
 | 2026-12-25 | **THE PLAYER GOES AT THE ARCADE'S SPEED** (D-129, notes §171). |
+| 2026-12-25 | **THE HUNTER KILLER HAS SPRITES, ON THE SPRITE TEST PAGE**: one each for up, down, left and right, 42 by 32 arcade pixels. It is not in the game yet. |
