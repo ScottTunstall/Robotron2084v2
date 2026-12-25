@@ -11,6 +11,7 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Progs;
@@ -72,19 +73,19 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRB10.ASM</c> <c>PRGKIL</c>, <c>LDA #XMAX-5 / CMPA OBJX,X</c> ("CHECK YOUR LIMITS").</item>
-    ///         <item>Disassembly: <c>$1F45</c>, <c>LDA #$8A / CMPA $0004,X</c>. The right wall is at column <c>$8F</c>.</item>
+    ///         <item>Disassembly: <c>$1F45</c>, <c>LDA #$8A / CMPA $0004,X</c>. The right wall is drawn at column <c>$90</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int ExplosionColumnsFromRightWallMin = 0x8F - 0x8A;
+    private const int ExplosionColumnsFromRightWallMin = 0x90 - 0x8A;
 
     /// <summary>The nearest to the bottom wall, in rows, that the top-left corner of a prog's explosion may be.</summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRB10.ASM</c> <c>PRGKIL</c>, <c>LDA #YMAX-15 / CMPA OBJY,X</c>.</item>
-    ///         <item>Disassembly: <c>$1F4D</c>, <c>LDA #$DB / CMPA $0005,X</c>. The bottom wall is at row <c>$EA</c>.</item>
+    ///         <item>Disassembly: <c>$1F4D</c>, <c>LDA #$DB / CMPA $0005,X</c>. The bottom wall is drawn at row <c>$EB</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int ExplosionRowsFromBottomWallMin = 0xEA - 0xDB;
+    private const int ExplosionRowsFromBottomWallMin = 0xEB - 0xDB;
 
     /// <summary>
     ///     A prog heads for a spot a little to the left or right of the player. This, with <see cref="OffsetXRandomMax" />, sets how far
@@ -170,17 +171,20 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_PROG</c> (<c>$1EAB</c>).</item>
     ///     </list>
     /// </remarks>
-    private const int WrapMarginXColumns = 0x30;
+    private const int WrapMarginXColumns = 0xBF - 0x90;
 
     /// <summary>
     ///     How far below the bottom wall, in rows, the spot a prog heads for can be before it wraps round to the top wall.
     /// </summary>
-    private const int WrapMarginYRows = 18;
+    private const int WrapMarginYRows = 0xFC - 0xEB;
 
     // The order the walk animation frames are shown in. Family members walk in the same order.
     private static readonly int[] WalkCycle = { 0, 1, 0, 2 };
 
-    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
+    /// <summary>Times the prog's beats. The first is due at once.</summary>
+    /// <remarks>Disassembly: <c>$D26F</c>, <c>LDA #$01</c>, the delay every new task starts with.</remarks>
+    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = ArcadeFrameTimer.CreateDue(BeatIntervalArcadeFrames);
+
     private readonly (int Width, int Height) _collisionSize;
 
     private readonly IGameEvents _gameEvents;
@@ -194,8 +198,15 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     private readonly Random _random;
     private readonly TextureSet _textureSet;
 
-    // The way the prog is walking: up, down, left or right. A new prog walks down until it picks a direction.
+    // The way the prog is walking: up, down, left or right.
     private Direction8 _direction = Direction8.Down;
+
+    /// <summary>Which walk animation frame is showing. It does not change until the next beat, even when the prog turns.</summary>
+    private int _animationFrameIndex = GetWalkAnimationFrameIndex(WalkSequence.Down, 0);
+
+    /// <summary>True once the prog has picked its first direction, which it does as it is made.</summary>
+    /// <remarks>Disassembly: <c>$1E4D</c>.</remarks>
+    private bool _hasPickedFirstDirection;
 
     // How far to the left or right of the Player the spot is that the prog heads for, in columns.
     private int _offsetX;
@@ -296,6 +307,12 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
         _playfieldBounds = playField.PlayfieldWall.PlayfieldBounds;
         if (!this.IsAlive())
             return;
+
+        if (!_hasPickedFirstDirection)
+        {
+            _hasPickedFirstDirection = true;
+            TurnToNewDirection(playField);
+        }
 
         if (playField.RobotsFrozen())
             return;
@@ -443,6 +460,7 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
             _ => way
         };
         _walkCycleIndex = 0;
+        ShowWalkAnimationFrame();
     }
 
     /// <inheritdoc />
@@ -464,6 +482,7 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
             return;
 
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
+        ShowWalkAnimationFrame();
         _ghosts.Insert(0, new ProgGhost(_position, GetWalkAnimationFrameIndex()));
         if (_ghosts.Count > ProgTuning.GhostCount)
             _ghosts.RemoveAt(_ghosts.Count - 1);
@@ -521,77 +540,80 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
     /// </summary>
     internal int GetWalkAnimationFrameIndex()
     {
-        return GetWalkAnimationFrameIndex(GetWalkSequence(_direction), _walkCycleIndex);
+        return _animationFrameIndex;
     }
 
     /// <summary>
-    ///     Says whether a box is wholly inside the playfield. If the prog's next step would not be, the prog does not
-    ///     take it.
-    /// </summary>
-    /// <param name="outerBounds">The inside of the playfield wall.</param>
-    /// <param name="innerBounds">The box to check.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>CKLIMV</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_PROG</c> (<c>$1EAB</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private static bool IsInside(Rectangle outerBounds, Rectangle innerBounds)
-    {
-        return innerBounds.X >= outerBounds.X
-               && innerBounds.Y >= outerBounds.Y
-               && innerBounds.Right <= outerBounds.Right
-               && innerBounds.Bottom <= outerBounds.Bottom;
-    }
-
-    /// <summary>
-    ///     What the prog does on its <see cref="ArcadeFrameTimer">beat</see>. It shows its next walk animation frame, may change its offset or its direction,
-    ///     leaves a ghost, and takes a step.
+    ///     What the prog does on its <see cref="ArcadeFrameTimer">beat</see>. It shows its next walk animation frame, takes a step, may change its offset
+    ///     or its direction, and leaves a ghost where it was.
     /// </summary>
     /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>PROG</c> to <c>PROG3</c>.</item>
+    ///         <item>
+    ///             Disassembly: <c>ANIMATE_PROG</c> (<c>$1EAB</c>). When a step would leave the playfield, it is not taken and the
+    ///             prog picks a new direction, but not a new offset.
+    ///         </item>
+    ///     </list>
+    /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
         // The walk animation moves on at every beat, even when the prog cannot take its step.
         _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
+        ShowWalkAnimationFrame();
 
-        // Now and then the prog changes how far off the Player the spot is that it heads for. This comes before picking a direction, because the direction depends on it.
-        if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256)
-            SetRandomOffsets();
-
-        if (_random.Next(ThresholdRandomRange) > ReDirectionThreshold256)
+        var positionBeforeStep = _position;
+        var candidate = _position + GetStep();
+        if (WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, GetBoundsAt(candidate)))
         {
-            _direction = GetRandomDirection(playField);
-            _walkCycleIndex = 0;
+            _position = candidate;
+
+            // Now and then the prog changes how far off the player the spot is that it heads for. This comes before picking a direction, because the direction depends on it.
+            if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256)
+                SetRandomOffsets();
+            if (_random.Next(ThresholdRandomRange) > ReDirectionThreshold256)
+                TurnToNewDirection(playField);
+        }
+        else
+        {
+            TurnToNewDirection(playField);
         }
 
-        // Leave a ghost where the prog is standing, even if it then cannot take its step. Only the newest ghosts are kept (ROM: PROG3).
-        _ghosts.Insert(0, new ProgGhost(_position, GetWalkAnimationFrameIndex()));
+        // The ghost stands where the prog was, even if it did not take its step. Only the newest ghosts are kept.
+        _ghosts.Insert(0, new ProgGhost(positionBeforeStep, _animationFrameIndex));
         if (_ghosts.Count > ProgTuning.GhostCount)
             _ghosts.RemoveAt(_ghosts.Count - 1);
+    }
 
-        // A step goes left, right, up or down. It never goes diagonally.
+    /// <summary>Gets the step the prog takes the way it is walking: left, right, up or down, never diagonally.</summary>
+    /// <remarks>Disassembly: <c>PROG_ANIMATION_TABLES</c> (<c>$1FCC</c>).</remarks>
+    private IntVector2 GetStep()
+    {
         var stepX = ScreenSize.ToPortPixelsFromColumns(StepXColumns);
         var stepY = ScreenSize.ToPortPixelsFromArcadePixels(StepYRows);
-        var step = _direction switch
+        return _direction switch
         {
             Direction8.Left => new IntVector2(-stepX, 0),
             Direction8.Right => new IntVector2(stepX, 0),
             Direction8.Up => new IntVector2(0, -stepY),
             _ => new IntVector2(0, stepY)
         };
+    }
 
-        var candidate = _position + step;
-        Rectangle next = new(candidate.X, candidate.Y, _collisionSize.Width, _collisionSize.Height);
-        if (IsInside(playField.PlayfieldWall.PlayfieldBounds, next))
-        {
-            _position = candidate;
-        }
-        else
-        {
-            // The step would leave the playfield, so it is not taken and the prog picks a new direction (ROM: CKLIM fails, then GPDIR).
-            _direction = GetRandomDirection(playField);
-            _walkCycleIndex = 0;
-        }
+    /// <summary>Shows the animation frame for the way the prog is walking and how far through the walk it is.</summary>
+    private void ShowWalkAnimationFrame()
+    {
+        _animationFrameIndex = GetWalkAnimationFrameIndex(GetWalkSequence(_direction), _walkCycleIndex);
+    }
+
+    /// <summary>Picks a new direction. The walk starts again from its first animation frame on the next <see cref="ArcadeFrameTimer">beat</see>.</summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>Disassembly: <c>CHANGE_PROG_DIRECTION</c> (<c>$1E71</c>), <c>LDA #$FD</c> at <c>$1EA5</c>.</remarks>
+    private void TurnToNewDirection(PlayField playField)
+    {
+        _direction = GetRandomDirection(playField);
+        _walkCycleIndex = WalkCycle.Length - 1;
     }
 
     /// <summary>The prog's box, as it would be at another place. It is used to draw the ghosts.</summary>
@@ -625,8 +647,9 @@ public sealed class Prog : IExplodable, IRemovable, IRunsOff
 
         if (_random.Next(AxisFlipSides) == 0)
         {
-            // _offsetX is in columns, so it is changed to pixels.
-            var destinationX = playerPosition.X + ScreenSize.ToPortPixelsFromColumns(_offsetX);
+            // The player can be half a column along, but the arcade only looks at whole columns.
+            var playerColumn = ScreenSize.ToWholeColumns(playerPosition.X - bounds.X);
+            var destinationX = bounds.X + ScreenSize.ToPortPixelsFromColumns(playerColumn + _offsetX);
             if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(WrapMarginXColumns))
                 destinationX = bounds.Left;
 
