@@ -49,6 +49,7 @@ namespace Robotron2084.States.Menus;
 ///             goes up in its own colours once they have settled. The row the cursor is on strobes, as on the DEVELOPER
 ///             TOOLS page.
 ///         </item>
+///         <item>The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />).</item>
 ///     </list>
 /// </remarks>
 public sealed class MainMenuState : IClosableGameState
@@ -57,8 +58,8 @@ public sealed class MainMenuState : IClosableGameState
 
     private const int ChooseLineRow = 348;
 
-    /// <summary>The gap between the cursor and the start of its row, in port pixels.</summary>
-    private const int CursorGap = 18;
+    /// <summary>The gap between the cursor and the start of the rows, in port pixels.</summary>
+    private const int CursorGap = 8;
 
     /// <summary>Where the first row of the menu is, in port pixels from the top.</summary>
     private const int FirstLineRow = 190;
@@ -94,7 +95,7 @@ public sealed class MainMenuState : IClosableGameState
     private const int SelectSoundNumber = 0x0C;
 
     /// <summary>
-    ///     The palette index of the rows, the cursor and the instructions: white. The page puts it back on its usual value
+    ///     The palette index of the rows and the instructions: white. The page puts it back on its usual value
     ///     when it opens, since the screen it came from may have left it holding anything.
     /// </summary>
     private const int TextPaletteIndex = 9;
@@ -151,6 +152,7 @@ public sealed class MainMenuState : IClosableGameState
     private readonly DefineInputsHighlight _defineInputsHighlight = new();
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
+    private readonly PlayerMenuCursor _playerMenuCursor = new(GetRowY(0));
     private readonly TimeSpan _idleDuration = TimeSpan.FromSeconds(IdleSeconds);
     private readonly TextureSet _textureSet;
     private GameMode _gameMode = GameMode.OnePlayer;
@@ -185,6 +187,9 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>The place in the menu of the row the cursor is on, counting from 0.</summary>
     internal int Line { get; private set; }
 
+    /// <summary>The player who runs to the row the cursor is on (test hook).</summary>
+    internal PlayerMenuCursor PlayerMenuCursor => _playerMenuCursor;
+
     /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
@@ -192,15 +197,14 @@ public sealed class MainMenuState : IClosableGameState
 
         var labelColumn = GetLabelColumn();
         var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ValueGap;
+        _playerMenuCursor.Draw(spriteBatch, _textureSet, labelColumn - GetCursorWidth(),
+            ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.FontSmallTextures[0].Height));
         for (var index = 0; index < Lines.Length; index++)
         {
-            var y = FirstLineRow + (index * LineStep);
+            var y = GetRowY(index);
             var paletteIndex = TextPaletteIndex;
             if (index == Line)
-            {
-                DrawCursor(spriteBatch, labelColumn - CursorGap, y);
                 paletteIndex = DefineInputsHighlight.PaletteIndex;
-            }
 
             _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, GetLabel(Lines[index]), labelColumn, y, paletteIndex);
             _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, GetValue(Lines[index], _gameMode, _gameStateParams.GameSettings.GameStyle),
@@ -241,6 +245,7 @@ public sealed class MainMenuState : IClosableGameState
         if (isLeaving)
             return;
 
+        _playerMenuCursor.Update(GetRowY(Line));
         if (_idleElapsed >= _idleDuration)
             gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
     }
@@ -357,6 +362,19 @@ public sealed class MainMenuState : IClosableGameState
         Line = (Line + step + Lines.Length) % Lines.Length;
     }
 
+    /// <summary>Gets where a row's words are, in port pixels from the top of the screen.</summary>
+    /// <param name="line">The row's place in the menu, counting from 0.</param>
+    internal static int GetRowY(int line)
+    {
+        return FirstLineRow + (line * LineStep);
+    }
+
+    /// <summary>Gets how much room the cursor takes at the left of the rows, with the gap after it, in port pixels.</summary>
+    private static int GetCursorWidth()
+    {
+        return PlayerMenuCursor.Size.X + CursorGap;
+    }
+
     /// <summary>Gets where a logo goes so that it is in the middle of the screen, at the port's sprite scale.</summary>
     /// <param name="texture">The logo, in arcade pixels.</param>
     /// <param name="y">The top of the logo, in port pixels from the top.</param>
@@ -383,12 +401,6 @@ public sealed class MainMenuState : IClosableGameState
     private void DrawCentredSmallText(SpriteBatch spriteBatch, string text, int y)
     {
         _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), y, TextPaletteIndex);
-    }
-
-    /// <summary>Draws the cursor at the left of the line it is on: the arcade's own "->".</summary>
-    private void DrawCursor(SpriteBatch spriteBatch, int x, int y)
-    {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, x, y, TextPaletteIndex);
     }
 
     /// <summary>
@@ -431,8 +443,8 @@ public sealed class MainMenuState : IClosableGameState
     {
         var widestLabel = ScreenSize.ToPortPixelsFromArcadePixels(Lines.Max(line => _textureSet.ArcadeText.MeasureSmallText(GetLabel(line))));
         var valueRowsWidth = GetWidestValueRowLabelWidth() + ValueGap + GetWidestValueWidth();
-        var width = CursorGap + Math.Max(widestLabel, valueRowsWidth);
-        return ((ScreenSize.Width - width) / 2) + CursorGap;
+        var width = GetCursorWidth() + Math.Max(widestLabel, valueRowsWidth);
+        return ((ScreenSize.Width - width) / 2) + GetCursorWidth();
     }
 
     /// <summary>Gets the width of the longest label of a row that has a value, in port pixels: the values start after it.</summary>
