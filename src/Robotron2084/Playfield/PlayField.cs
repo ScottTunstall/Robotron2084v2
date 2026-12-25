@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Core;
 using Robotron2084.Audio;
 using Robotron2084.Audio.Models;
 using Robotron2084.Core.Models;
@@ -90,7 +91,10 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         var waveParams = waveStart.WaveParams;
         var random = entityParams.Random;
         var innerBounds = display.InnerBounds;
-        IntVector2 playerStart = new(innerBounds.X + (innerBounds.Width / 2), innerBounds.Y + (innerBounds.Height / 2));
+        var playerStart = new IntVector2(innerBounds.Center.X, innerBounds.Center.Y) +
+                          new IntVector2(
+                              ScreenSize.ToPortPixelsFromColumns(PlayerTuning.StartColumnsFromMiddle),
+                              ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.StartRowsFromMiddle));
 
         // The entities announce what happens to them to the playfield, which passes it on.
         _gameEvents = entityParams.GameEvents;
@@ -109,14 +113,17 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         _wallDoorways = new WallDoorways(this, random);
         GruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
 
-        // Each kind's spawn strategy is in its registry row, so a new kind needs no edit here (notes §119).
-        var waveStartSpawnParams = new WaveStartSpawnParams(this, PlayfieldEntities, new SpawnPlacement(random, innerBounds), random,
-            playerStart, waveStart.FamilySlotsLeftOver ?? []);
-        foreach (var enemyKindRow in EnemyKinds.All)
-            enemyKindRow.Spawn?.Spawn(waveStartSpawnParams);
+        // Each kind's spawn strategy is in its registry row, so a new kind needs no edit here (notes §119). The family goes on after
+        // the hulks, the brains and the tanks, and the electrodes and the grunts keep clear of all of them (ROM $2831 to $2858).
+        var spawnPlacement = new SpawnPlacement(random, innerBounds, [.. Players.Select(player => player.Position)]);
+        var waveStartSpawnParams = new WaveStartSpawnParams(this, PlayfieldEntities, spawnPlacement, random, waveStart.FamilySlotsLeftOver ?? []);
+        foreach (var enemyKindRow in EnemyKinds.KindsPutDownBeforeFamily)
+            enemyKindRow.Spawn!.Spawn(waveStartSpawnParams);
 
-        // The family is put on last, after every robot (ROM HUMSTV).
         new WaveStartFamilySpawnStrategy().Spawn(waveStartSpawnParams);
+        foreach (var enemyKindRow in EnemyKinds.KindsPutDownAfterFamily)
+            enemyKindRow.Spawn!.Spawn(waveStartSpawnParams);
+
         FamilyCountAtStart = PlayfieldEntities.FamilyList.CountAlive();
         RobotsThatCanBeKilledAtStart = CountRobotsThatCanBeKilledLeft();
 

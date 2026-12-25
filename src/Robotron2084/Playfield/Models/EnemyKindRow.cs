@@ -58,6 +58,11 @@ namespace Robotron2084.Playfield.Models;
 ///     What killing one of them does when nobody scores for it, for a kind whose <paramref name="LaserHit" /> shows the points. Null for
 ///     a kind that dies the same way whether it is scored or not.
 /// </param>
+/// <param name="WaveStartSpawnOrder">
+///     Where this kind comes in the order things are put on the field as a wave is set up: the lowest number is first. Null for a kind
+///     with no <paramref name="Spawn" />. The family goes on between the tanks and the electrodes.
+///     Disassembly: <c>$2831</c> to <c>$2858</c>.
+/// </param>
 public sealed record EnemyKindRow(
     EnemyKind Kind,
     Func<WaveParams, int>? WaveCount,
@@ -70,7 +75,8 @@ public sealed record EnemyKindRow(
     int? RobotListSetUpOrder = null,
     bool DiesTouchingInvinciblePlayer = false,
     bool DiesTouchingEvilOtto = false,
-    Action<PlayField, IEntity, Direction8>? UnscoredKill = null)
+    Action<PlayField, IEntity, Direction8>? UnscoredKill = null,
+    int? WaveStartSpawnOrder = null)
 {
     /// <summary>Kills one of them without showing any points.</summary>
     /// <param name="playField">The playfield it is on.</param>

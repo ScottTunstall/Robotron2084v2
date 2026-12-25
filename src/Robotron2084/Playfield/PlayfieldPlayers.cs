@@ -171,7 +171,7 @@ internal sealed class PlayfieldPlayers
         throw new ArgumentException("The player is not on this playfield.", nameof(player));
     }
 
-    /// <summary>Fires one of a player's lasers, if one of their three slots is free.</summary>
+    /// <summary>Fires one of a player's lasers, if one of their four slots is free.</summary>
     /// <param name="player">The player firing.</param>
     /// <param name="position">Where the laser starts.</param>
     /// <param name="direction">The way it flies.</param>

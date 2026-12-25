@@ -40,6 +40,9 @@ namespace Robotron2084.Playfield;
 /// </remarks>
 public static class EnemyKinds
 {
+    /// <summary>The place of the tanks in the order things are put on the field. The family comes straight after them.</summary>
+    private const int LastSpawnOrderBeforeFamily = 3;
+
     // RobotListSetUpOrder below is the order the arcade sets the kinds up in at the start of a wave: the hulks, the brains,
     // the tanks and then the grunts (ROM: RRG23.ASM PLS0A, JSR HULKST / BRNST / TANKST ... RINIT; disassembly $2831 onwards).
     // The author's own BerzerkRobot is put after the grunts, since it is a grunt in all but looks.
@@ -53,6 +56,7 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.PostKill,
             Spawn: new WaveStartElectrodeSpawnStrategy(),
+            WaveStartSpawnOrder: 4,
             IsChasedByDemoPlayer: false,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true),
@@ -70,6 +74,7 @@ public static class EnemyKinds
             true,
             new WaveStartGruntSpawnStrategy(),
             RobotListSetUpOrder: 4,
+            WaveStartSpawnOrder: 5,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true),
 
@@ -82,7 +87,8 @@ public static class EnemyKinds
             SoundTables.HulkHit,
             true,
             new WaveStartHulkSpawnStrategy(),
-            RobotListSetUpOrder: 1),
+            RobotListSetUpOrder: 1,
+            WaveStartSpawnOrder: 1),
 
         // A spheroid and a quark play their OWN burst instead of the strip explosion (CIRKP/SQKIL, notes §64).
         new(EnemyKind.Spheroid,
@@ -92,6 +98,7 @@ public static class EnemyKinds
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
             Spawn: new WaveStartSpheroidSpawnStrategy(),
+            WaveStartSpawnOrder: 7,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true,
             UnscoredKill: static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
@@ -112,6 +119,7 @@ public static class EnemyKinds
                 playField.PlayfieldEffects.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
             Spawn: new WaveStartQuarkSpawnStrategy(),
+            WaveStartSpawnOrder: 8,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true,
             UnscoredKill: static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
@@ -125,6 +133,7 @@ public static class EnemyKinds
             SoundTables.TankKill,
             Spawn: new WaveStartTankSpawnStrategy(),
             RobotListSetUpOrder: 3,
+            WaveStartSpawnOrder: 3,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true),
 
@@ -137,6 +146,7 @@ public static class EnemyKinds
             true,
             new WaveStartBrainSpawnStrategy(),
             RobotListSetUpOrder: 2,
+            WaveStartSpawnOrder: 2,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true),
 
@@ -193,6 +203,7 @@ public static class EnemyKinds
             true,
             new WaveStartBerzerkRobotSpawnStrategy(),
             RobotListSetUpOrder: 5,
+            WaveStartSpawnOrder: 6,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true),
 
@@ -221,6 +232,14 @@ public static class EnemyKinds
 
     /// <summary>The kinds the attract demo's player chases.</summary>
     public static ImmutableArray<EnemyKindRow> KindsChasedByDemoPlayer { get; } = [.. All.Where(kind => kind.IsChasedByDemoPlayer)];
+
+    /// <summary>The kinds put on the field before the family as a wave is set up, in the arcade's order.</summary>
+    public static ImmutableArray<EnemyKindRow> KindsPutDownBeforeFamily { get; } =
+        [.. All.Where(kind => kind.WaveStartSpawnOrder <= LastSpawnOrderBeforeFamily).OrderBy(kind => kind.WaveStartSpawnOrder)];
+
+    /// <summary>The kinds put on the field after the family as a wave is set up, in the arcade's order.</summary>
+    public static ImmutableArray<EnemyKindRow> KindsPutDownAfterFamily { get; } =
+        [.. All.Where(kind => kind.WaveStartSpawnOrder > LastSpawnOrderBeforeFamily).OrderBy(kind => kind.WaveStartSpawnOrder)];
 
     /// <summary>
     ///     The kinds on the arcade's robot list, in the order its appear loop meets them: the kind set up last comes first.

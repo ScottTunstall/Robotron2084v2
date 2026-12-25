@@ -56,6 +56,10 @@ public sealed class PlayfieldEntities
     private readonly ImmutableArray<IEntityList<IRunsOff>> _listsOfRunners;
 
     private readonly IEntityUpdateAndDraw _entityUpdateAndDraw;
+
+    /// <summary>What an electrode or a grunt may not be put on top of as the wave is set up.</summary>
+    private readonly ImmutableArray<IEntityList<IEntity>> _listsInTheWayAtWaveStart;
+
     private readonly ImmutableArray<IEntityList<IEntity>> _updateOrder;
 
     /// <summary>Makes the empty lists and sets the orders they are walked in.</summary>
@@ -85,6 +89,7 @@ public sealed class PlayfieldEntities
         
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
         _listsOfRobotsThatCanBeKilled = [.. _listsOfEnemiesWhoMustDie, Progs];
+        _listsInTheWayAtWaveStart = [Hulks, Brains, Tanks, FamilyList, Electrodes, Grunts, BerzerkRobots];
         _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, FamilyList];
     }
 
@@ -163,6 +168,22 @@ public sealed class PlayfieldEntities
 
     /// <summary>The lists drawn in front of the player's lasers, in order: the enemy shots, the explosions, then the bursts.</summary>
     public ImmutableArray<IEntityList<IEntity>> DrawOrderInFrontOfShots => _drawOrderInFrontOfShots;
+
+    /// <summary>Says whether a box touches nothing that has been put down so far as the wave is set up.</summary>
+    /// <param name="bounds">The box, in port pixels.</param>
+    /// <remarks>
+    ///     The electrodes and the grunts are only put where there is nothing. The arcade looks at the pixels in the box; this looks at
+    ///     the other things' boxes. Disassembly: <c>TEST_FOR_PIXELS_WITHIN_RECTANGLE</c> (<c>$DE0F</c>).
+    /// </remarks>
+    public bool IsClearAtWaveStart(Rectangle bounds)
+    {
+        foreach (var list in _listsInTheWayAtWaveStart)
+            for (var i = 0; i < list.Count; i++)
+                if (list[i].GetBounds().Intersects(bounds))
+                    return false;
+
+        return true;
+    }
 
     /// <summary>Moves every list on by one tick, in the order the arcade does them.</summary>
     /// <param name="gameTime">The time for this tick.</param>

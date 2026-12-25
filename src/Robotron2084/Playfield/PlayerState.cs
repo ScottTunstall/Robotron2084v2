@@ -17,7 +17,7 @@ namespace Robotron2084.Playfield;
 /// </summary>
 /// <param name="player">The player.</param>
 /// <param name="playerStateParams">The player's controls, lives and score.</param>
-/// <param name="laserSlots">The player's lasers in flight. Each player has their own three.</param>
+/// <param name="laserSlots">The player's lasers in flight. Each player has their own four.</param>
 /// <param name="startPosition">Where the player starts the wave, and where they come back after a death.</param>
 internal sealed class PlayerState(
     Player player,
@@ -114,7 +114,7 @@ internal sealed class PlayerState(
         return RescuesThisLife;
     }
 
-    /// <summary>Fires one of the player's lasers, if one of their three slots is free.</summary>
+    /// <summary>Fires one of the player's lasers, if one of their four slots is free.</summary>
     /// <param name="position">Where the laser starts.</param>
     /// <param name="direction">The way it flies.</param>
     /// <returns>True when a laser was fired.</returns>
