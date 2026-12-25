@@ -49,7 +49,7 @@ namespace Robotron2084.States.Menus;
 ///             goes up in its own colours once they have settled. The row the cursor is on strobes, as on the DEVELOPER
 ///             TOOLS page.
 ///         </item>
-///         <item>The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />).</item>
+///         <item>The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />). Left alone for <see cref="TapIdleSeconds" />, he taps his foot.</item>
 ///     </list>
 /// </remarks>
 public sealed class MainMenuState : IClosableGameState
@@ -99,6 +99,10 @@ public sealed class MainMenuState : IClosableGameState
     ///     when it opens, since the screen it came from may have left it holding anything.
     /// </summary>
     private const int TextPaletteIndex = 9;
+
+    /// <summary>How long the page waits with no key or button pressed before player 1 taps his foot, in seconds.</summary>
+    /// <remarks>Port only.</remarks>
+    private const int TapIdleSeconds = 5;
 
     /// <summary>The gap between the longest label of a row that has a value and the values, in port pixels.</summary>
     private const int ValueGap = 24;
@@ -245,7 +249,7 @@ public sealed class MainMenuState : IClosableGameState
         if (isLeaving)
             return;
 
-        _playerMenuCursor.Update(GetRowY(Line));
+        _playerMenuCursor.Update(GetRowY(Line), _idleElapsed >= TimeSpan.FromSeconds(TapIdleSeconds));
         if (_idleElapsed >= _idleDuration)
             gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
     }
@@ -511,7 +515,10 @@ public sealed class MainMenuState : IClosableGameState
         return false;
     }
 
-    /// <summary>Says whether any key, or any button on either controller, went down this tick.</summary>
+    /// <summary>
+    ///     Says whether any key, or any button on either controller, went down this tick, or a left stick was pushed up or
+    ///     down, which moves the cursor.
+    /// </summary>
     private bool IsAnyKeyOrButtonPressed(InputSnapshot now)
     {
         var isKeyPressed = now.KeyboardState.GetPressedKeys().Any(key => !_previousSnapshot.KeyboardState.IsKeyDown(key));
@@ -519,7 +526,19 @@ public sealed class MainMenuState : IClosableGameState
                               now.PlayerOneGamePadState.DPad != _previousSnapshot.PlayerOneGamePadState.DPad;
         var isPadTwoPressed = now.PlayerTwoGamePadState.Buttons != _previousSnapshot.PlayerTwoGamePadState.Buttons ||
                               now.PlayerTwoGamePadState.DPad != _previousSnapshot.PlayerTwoGamePadState.DPad;
-        return isKeyPressed || isPadOnePressed || isPadTwoPressed;
+        return isKeyPressed || isPadOnePressed || isPadTwoPressed
+               || WasStickPushed(now.PlayerOneGamePadState, _previousSnapshot.PlayerOneGamePadState)
+               || WasStickPushed(now.PlayerTwoGamePadState, _previousSnapshot.PlayerTwoGamePadState);
+    }
+
+    /// <summary>Says whether a controller's left stick has just been pushed up or down. MonoGame does not count that as a button.</summary>
+    /// <param name="now">The controller on this tick.</param>
+    /// <param name="previous">The controller on the tick before.</param>
+    internal static bool WasStickPushed(GamePadState now, GamePadState previous)
+    {
+        var isPushedUp = now.IsButtonDown(Buttons.LeftThumbstickUp) && !previous.IsButtonDown(Buttons.LeftThumbstickUp);
+        var isPushedDown = now.IsButtonDown(Buttons.LeftThumbstickDown) && !previous.IsButtonDown(Buttons.LeftThumbstickDown);
+        return isPushedUp || isPushedDown;
     }
 
     /// <summary>

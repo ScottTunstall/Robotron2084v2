@@ -10,7 +10,7 @@ namespace Robotron2084.States.Menus;
 
 /// <summary>
 ///     The menu page's cursor: player 1, who runs up or down to the row that is selected, and stands still there facing the front.
-///     Port only.
+///     When the page is left alone he puts his hands on his hips and taps a foot. Port only.
 /// </summary>
 /// <remarks>
 ///     He runs at the speed he has in the game, with the same walk. The row is selected at once, so he may still be on his
@@ -18,6 +18,9 @@ namespace Robotron2084.States.Menus;
 /// </remarks>
 internal sealed class PlayerMenuCursor
 {
+    /// <summary>How many animation frames the tapping has: the toes up, and the toes down.</summary>
+    private const int TappingAnimationFrameCount = 2;
+
     /// <summary>The walk whose first animation frame shows him standing still: down, as when he appears at the start of a wave.</summary>
     private const WalkSequence StandingWalkSequence = WalkSequence.Down;
 
@@ -26,6 +29,7 @@ internal sealed class PlayerMenuCursor
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.PlayerCollisionSize.Width),
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.PlayerCollisionSize.Height));
 
+    private readonly ArcadeFrameTimer _tapArcadeFrameTimer = new();
     private readonly ArcadeFrameTimer _walkArcadeFrameTimer = new();
     private int _walkCycleIndex;
     private WalkSequence _walkSequence = StandingWalkSequence;
@@ -37,19 +41,36 @@ internal sealed class PlayerMenuCursor
         Y = rowY;
     }
 
+    /// <summary>True while he stands with his hands on his hips, tapping a foot.</summary>
+    public bool IsTapping { get; private set; }
+
+    /// <summary>
+    ///     Which animation frame of the tapping shows him now, while he <see cref="IsTapping" />, as a place in
+    ///     <see cref="TextureSet.PlayerTappingAnimationFrameTextures" />.
+    /// </summary>
+    public int TappingAnimationFrameIndex { get; private set; }
+
     /// <summary>Where he is: the top of the words of a row he would be level with, in port pixels from the top of the screen.</summary>
     public int Y { get; private set; }
 
-    /// <summary>Which of player 1's animation frames shows him now, as a place in <see cref="TextureSet.PlayerAnimationFrameTextures" />.</summary>
+    /// <summary>Which of player 1's animation frames shows him now, while he is not tapping his foot, as a place in <see cref="TextureSet.PlayerAnimationFrameTextures" />.</summary>
     public int GetAnimationFrameIndex()
     {
         return Player.GetWalkAnimationFrameIndex(_walkSequence, _walkCycleIndex);
     }
 
-    /// <summary>Runs one tick's way towards a row, or stands still if he is there.</summary>
+    /// <summary>Runs one tick's way towards a row. If he is there, he stands still, or taps his foot when the page is left alone.</summary>
     /// <param name="rowY">The top of the words of the row that is selected, in port pixels from the top of the screen.</param>
-    public void Update(int rowY)
+    /// <param name="isLeftAlone">True once the player has not touched the page for long enough that he is tired of waiting.</param>
+    public void Update(int rowY, bool isLeftAlone)
     {
+        if (Y == rowY && isLeftAlone)
+        {
+            Tap();
+            return;
+        }
+
+        IsTapping = false;
         if (Y == rowY)
         {
             StartWalk(StandingWalkSequence);
@@ -73,8 +94,10 @@ internal sealed class PlayerMenuCursor
     public void Draw(SpriteBatch spriteBatch, TextureSet textureSet, int x, int textHeight)
     {
         var top = Y + ((textHeight - Size.Y) / 2);
-        textureSet.BlitterDraw.DrawSprite(spriteBatch, textureSet.PlayerAnimationFrameTextures[GetAnimationFrameIndex()],
-            new Rectangle(new Point(x, top), Size), Color.White);
+        var texture = IsTapping
+            ? textureSet.PlayerTappingAnimationFrameTextures[TappingAnimationFrameIndex]
+            : textureSet.PlayerAnimationFrameTextures[GetAnimationFrameIndex()];
+        textureSet.BlitterDraw.DrawSprite(spriteBatch, texture, new Rectangle(new Point(x, top), Size), Color.White);
     }
 
     /// <summary>Shows the first animation frame of a walk.</summary>
@@ -84,5 +107,21 @@ internal sealed class PlayerMenuCursor
         _walkSequence = walkSequence;
         _walkCycleIndex = 0;
         _walkArcadeFrameTimer.Restart();
+    }
+
+    /// <summary>Runs one tick of tapping his foot. It starts with the toes up.</summary>
+    private void Tap()
+    {
+        if (!IsTapping)
+        {
+            IsTapping = true;
+            TappingAnimationFrameIndex = 0;
+            StartWalk(StandingWalkSequence);
+            _tapArcadeFrameTimer.Restart();
+            return;
+        }
+
+        if (_tapArcadeFrameTimer.Tick(PlayerTuning.TapIntervalArcadeFrames))
+            TappingAnimationFrameIndex = (TappingAnimationFrameIndex + 1) % TappingAnimationFrameCount;
     }
 }
