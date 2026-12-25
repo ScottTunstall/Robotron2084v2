@@ -14,7 +14,7 @@ The main menu is the page from which a game is started. It shows the "ROBOTRON: 
 
 ## Controls
 
-- `Up` / `Down` (or a controller's pad or left stick) move the cursor. The cursor is player 1, who runs up or down to the row you select. The row is selected at once, so there is no need to wait for him.
+- `Up` / `Down` (or a controller's pad or left stick) move the cursor. The cursor is player 1, who runs up or down to the row you select. The row is selected at once, so there is no need to wait for him. If you press nothing for 5 seconds, he puts his hands on his hips and taps his foot.
 - `Left` / `Right` change the value of the row the cursor is on.
 - `Enter` (or the controller's A button) does what the row says.
 - `F1`, `F2` and `F3` start a one player, two player alternate or two player simultaneous game immediately, without moving the cursor.

@@ -129,6 +129,7 @@ Companion to `plan.md`. Rules:
 | D-125 | 2026-12-25 | **PAUSED is in the large font, in the exact middle of the playfield.** Port only. Notes §101.4. | Author: *"the PAUSED message isn't dead centre of the playfield"*; *"PAUSED should be in the big robotron font"* |
 | D-126 | 2026-12-25 | **An arcade bug is kept: a brain on the bottom wall cannot catch a Mikey who is there too. Do not fix it, in CLASSIC or EXTENDED.** He is 5 rows shorter than a brain, and the arcade only counts a catch when their top-left corners are within 3 rows. Notes §170. | Author: *"No, keep it like the arcade. Make a note of it that it's an arcade bug and shouldn't be fixed"* |
 | D-127 | 2026-12-25 | **The main menu's cursor is player 1, who runs up or down to the row that is selected** (`PlayerMenuCursor`), in place of the arcade's "->". He runs at his speed in the game, and when he stops he stands still facing the front, as at the start of a wave. The row is selected at once, without waiting for him. The other pages keep the "->". Port only. | Author: *"On the robotron 2084 main menu I don't want the -> as the cursor. I'd like the player 1 sprite positioned to the left of the text, running up and down as you use the cursor keys."*; *"When he is not running the stand still animation should be played. Not looking right."* |
+| D-128 | 2026-12-25 | **On the main menu, after 5 seconds with nothing pressed, player 1 stands with his hands on his hips and his elbows out, tapping his foot, until something is pressed.** It is the foot on the right of the screen: the heel stays on the floor and only the toes lift. In both game styles. Two new frames, `Player_1_Tapping_1` and `Player_1_Tapping_2`, in his own colours, in the pose of a picture the author gave. Port only. | Author: *"On the main menu page, if no user input for 5 seconds, make the player sprite stand like the attached picture. Foot tapping, arms out."*, then *"the heel should be to the floor for a foot tap"* and *"it should be the right foot tapping not the left"* |
 
 ## Open questions
 
@@ -326,3 +327,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **PAUSED IS IN THE LARGE FONT, IN THE MIDDLE OF THE PLAYFIELD** (D-125). |
 | 2026-12-25 | **A BRAIN CANNOT CATCH MIKEY AT THE BOTTOM WALL, AS IN THE ARCADE: NOT TO BE FIXED** (D-126). |
 | 2026-12-25 | **PLAYER 1 IS THE MAIN MENU'S CURSOR, AND RUNS FROM ROW TO ROW** (D-127). |
+| 2026-12-25 | **PLAYER 1 TAPS HIS FOOT WHEN THE MAIN MENU IS LEFT ALONE** (D-128). |
