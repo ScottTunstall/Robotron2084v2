@@ -11,7 +11,7 @@ The developer tools are a port-only page for jumping to any screen in the game a
 
 ## Opening and closing
 
-- Press `F10` from any screen, including in the middle of a game, to open the **DEVELOPER TOOLS** page. It is also a row on the [main menu](main-menu.md).
+- Press `F10` from any screen, including in the middle of a game, to open the **DEVELOPER TOOLS** page. It is also a row on the [main menu](main-menu.md). Any sound or speech that was playing, or waiting to play, stops when the page opens.
 - On the page, press `F10` again to go back to the title.
 - The settings, define inputs, sound test and speech test pages also close with `F10`, which takes you back to the developer tools page. The settings and the control definitions are saved on the way out, and the sound test silences the sound board.
 

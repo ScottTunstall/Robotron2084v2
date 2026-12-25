@@ -8520,6 +8520,20 @@ game is not running cannot re-pause the next one. `PlayingState.Update` returns 
 paused (the field does not tick, the HUD still draws) and the screen shows the port's PAUSE
 banner via `ArcadeHud.DrawMessageText`.
 
+**The sound pauses too (author, 2026-12-25:** *"If I hit "P" while a sound is playing, the sound will loop. I don't want
+that."* **).** Some of the board's sounds play until another number arrives: an enforcer being dropped (`$18`), a tank firing
+(`$04`) and the wave-end music (`$0E`). A paused game sends no numbers, so they went on for as long as the pause. Now the shell
+holds the board and the speech while `PlayingState.IsPaused` (`Sound.SetPaused`, `Speech.SetPaused`), and both carry on from the
+same place afterwards.
+
+**DEVELOPER TOOLS is silent when it opens (author, 2026-12-25:** *"When you go to developer tools, all sounds and speech that were
+playing, should immediately be halted and removed from any queues"* **).** However the page is reached, opening it stops the board
+and the speech and drops whatever was waiting, so nothing from a game that was left, paused or not, is heard on it.
+
+**The PAUSED banner is in the large font, in the exact middle of the playfield (author, 2026-12-25:** *"the PAUSED message isn't
+dead centre of the playfield"*, *"PAUSED should be in the big robotron font"* **).** It was in the small font at a fixed place, up
+and to the left of the middle. `ArcadeHud.DrawLargeTextInMiddle` measures the letters and leaves out the blank after the last one.
+
 **The knock-on:** the port's long-standing skip-level test key was `P` (notes §97's dev keys),
 so it moved to **`Insert`** — noted in the README, in `ControlSettings.ReadPlayer`'s comment and
 in §101.7, because a playtester who reaches for `P` will now pause the game.
