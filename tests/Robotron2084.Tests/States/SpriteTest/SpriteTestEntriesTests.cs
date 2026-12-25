@@ -64,9 +64,9 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
-    public void ThePortOnlyRobots_TheBerzerkRobotGorfTheEvilOttoTheHunterKillerAndTheEndoskeleton_AreLast()
+    public void ThePortOnlyRobots_TheBerzerkRobotGorfTheEvilOttoTheHunterKillerAndTheTerminator_AreLast()
     {
-        Assert.Equal(["BERZERK ROBOT", "GORF", "EVIL OTTO", "HUNTER KILLER", "ENDOSKELETON"], Entries.TakeLast(5).Select(entry => entry.Name));
+        Assert.Equal(["BERZERK ROBOT", "GORF", "EVIL OTTO", "HUNTER KILLER", "TERMINATOR"], Entries.TakeLast(5).Select(entry => entry.Name));
     }
 
     [Fact]
@@ -251,16 +251,16 @@ public sealed class SpriteTestEntriesTests
     [InlineData(Direction8.DownRight, 3)]
     [InlineData(Direction8.Down, 6)]
     [InlineData(Direction8.Up, 9)]
-    public void TheEndoskeletonStandsBetweenItsTwoSteps_InTheWalkForTheWayHeld(Direction8 direction, int standFrame)
+    public void TheTerminatorStandsBetweenItsTwoSteps_InTheWalkForTheWayHeld(Direction8 direction, int standFrame)
     {
         TextureSet textureSet = new(new DistinctTextureSource());
-        var endoskeleton = SpriteTestEntries.Create(textureSet).Single(entry => entry.Name == "ENDOSKELETON");
-        var walk = textureSet.EndoskeletonAnimationFrameTextures[standFrame..(standFrame + 3)];
+        var terminator = SpriteTestEntries.Create(textureSet).Single(entry => entry.Name == "TERMINATOR");
+        var walk = textureSet.TerminatorAnimationFrameTextures[standFrame..(standFrame + 3)];
 
-        var frames = endoskeleton.GetCycle(direction)!.Frames;
+        var frames = terminator.GetCycle(direction)!.Frames;
         Assert.Equal([walk[0], walk[1], walk[0], walk[2]], frames.Select(frame => frame.Texture));
         Assert.All(frames,
-            frame => Assert.Equal(ArcadeClock.ToClockUnits(EndoskeletonTuning.WalkAnimationIntervalArcadeFrames), frame.HoldClockUnits));
+            frame => Assert.Equal(ArcadeClock.ToClockUnits(TerminatorTuning.WalkAnimationIntervalArcadeFrames), frame.HoldClockUnits));
     }
 
     [Fact]

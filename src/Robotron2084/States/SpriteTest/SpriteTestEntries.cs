@@ -127,7 +127,7 @@ public static class SpriteTestEntries
                 ShapeColour = EvilOtto.DefaultColour
             },
             CreateHunterKiller(textureSet),
-            CreateEndoskeleton(textureSet)
+            CreateTerminator(textureSet)
         ];
         return entries;
     }
@@ -207,15 +207,15 @@ public static class SpriteTestEntries
     }
 
     /// <summary>
-    ///     Makes the endoskeleton: it has a walk for each of left, right, down and up, laid out as the player's are.
+    ///     Makes the Terminator: it has a walk for each of left, right, down and up, laid out as the player's are.
     ///     It has no walk on, as it is not in the game yet and so has no speed.
     /// </summary>
-    private static SpriteTestEntry CreateEndoskeleton(TextureSet textureSet)
+    private static SpriteTestEntry CreateTerminator(TextureSet textureSet)
     {
-        return CreateSteerable("ENDOSKELETON", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
+        return CreateSteerable("TERMINATOR", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
             Enumerable.Range(0, Player.WalkCycleLength)
-                .Select(step => textureSet.EndoskeletonAnimationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
-            EndoskeletonTuning.WalkAnimationIntervalArcadeFrames));
+                .Select(step => textureSet.TerminatorAnimationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
+            TerminatorTuning.WalkAnimationIntervalArcadeFrames));
     }
 
     private static SpriteTestEntry CreateFamilyMember(string name, Texture2D[] animationFrameTextures)
