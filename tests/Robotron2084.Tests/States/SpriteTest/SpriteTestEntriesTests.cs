@@ -245,6 +245,12 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
+    public void OnlyTheHunterKillerHasFlames()
+    {
+        Assert.Equal("HUNTER KILLER", Assert.Single(Entries, entry => entry.HunterKillerFlames is not null).Name);
+    }
+
+    [Fact]
     public void TheTanksTreadsRunBackwardsWhileItGoesLeft_AndForwardsOtherwise()
     {
         var tank = GetEntry("TANK");
