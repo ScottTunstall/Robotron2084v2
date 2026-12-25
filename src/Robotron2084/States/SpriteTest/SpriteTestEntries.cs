@@ -126,7 +126,8 @@ public static class SpriteTestEntries
                 DrawStyle = SpriteTestDrawStyle.Solid,
                 ShapeColour = EvilOtto.DefaultColour
             },
-            CreateHunterKiller(textureSet)
+            CreateHunterKiller(textureSet),
+            CreateEndoskeleton(textureSet)
         ];
         return entries;
     }
@@ -203,6 +204,18 @@ public static class SpriteTestEntries
             return new SpriteTestFrame(animationFrameTextures[shrivelStep], ArcadeClock.ToClockUnits(standArcadeFrames + holdArcadeFrames));
         });
         return new SpriteTestCycle([.. frames]);
+    }
+
+    /// <summary>
+    ///     Makes the endoskeleton: it has a walk for each of left, right, down and up, laid out as the player's are.
+    ///     It has no walk on, as it is not in the game yet and so has no speed.
+    /// </summary>
+    private static SpriteTestEntry CreateEndoskeleton(TextureSet textureSet)
+    {
+        return CreateSteerable("ENDOSKELETON", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
+            Enumerable.Range(0, Player.WalkCycleLength)
+                .Select(step => textureSet.EndoskeletonAnimationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
+            EndoskeletonTuning.WalkAnimationIntervalArcadeFrames));
     }
 
     private static SpriteTestEntry CreateFamilyMember(string name, Texture2D[] animationFrameTextures)
