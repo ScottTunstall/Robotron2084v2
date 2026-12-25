@@ -125,6 +125,13 @@ public static class PlayerTuning
     /// <remarks>See <see cref="PlayerSpeedX" />.</remarks>
     public const int PlayerSpeedY = 3;
 
+    /// <summary>
+    ///     How long the player's toes are up, and then down, while they tap a foot, in arcade frames: a little under
+    ///     a fifth of a second each.
+    /// </summary>
+    /// <remarks>Port only: the arcade's player never taps a foot.</remarks>
+    public const int TapIntervalArcadeFrames = 9;
+
     /// <summary>The wave the first game starts at.</summary>
     /// <remarks>The arcade spec says "assigned level 1".</remarks>
     public const int StartingWaveNumber = 1;
