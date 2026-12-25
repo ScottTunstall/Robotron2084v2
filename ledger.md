@@ -336,3 +336,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **THE PLAYER GOES AT THE ARCADE'S SPEED** (D-129, notes §171). |
 | 2026-12-25 | **THE HUNTER KILLER HAS SPRITES, ON THE SPRITE TEST PAGE**: one each for up, down, left and right, 42 by 32 arcade pixels. It is not in the game yet. |
 | 2026-12-25 | **THE HUNTER KILLER HOVERS ON FLICKERING FLAMES, ON THE SPRITE TEST PAGE** (D-133), and is redrawn from behind. |
+| 2026-12-25 | **THE ENDOSKELETON HAS SPRITES, ON THE SPRITE TEST PAGE**: a robot of the grunt's type, 14 by 16 arcade pixels like the brain and the hulk, with three walk frames each for left, right, down and up, as the player has. Its eyes cycle between red and gold (palette entry 15). It is not in the game yet. |
