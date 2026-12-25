@@ -128,6 +128,7 @@ Companion to `plan.md`. Rules:
 | D-124 | 2026-12-25 | **Opening the DEVELOPER TOOLS page stops every sound and all the speech at once, and drops whatever was waiting to be played or said.** It is so however the page is reached. Port only. Notes §101.4. | Author: *"When you go to developer tools, all sounds and speech that were playing, should immediately be halted and removed from any queues."* |
 | D-125 | 2026-12-25 | **PAUSED is in the large font, in the exact middle of the playfield.** Port only. Notes §101.4. | Author: *"the PAUSED message isn't dead centre of the playfield"*; *"PAUSED should be in the big robotron font"* |
 | D-126 | 2026-12-25 | **An arcade bug is kept: a brain on the bottom wall cannot catch a Mikey who is there too. Do not fix it, in CLASSIC or EXTENDED.** He is 5 rows shorter than a brain, and the arcade only counts a catch when their top-left corners are within 3 rows. Notes §170. | Author: *"No, keep it like the arcade. Make a note of it that it's an arcade bug and shouldn't be fixed"* |
+| D-127 | 2026-12-25 | **The main menu's cursor is player 1, who runs up or down to the row that is selected** (`PlayerMenuCursor`), in place of the arcade's "->". He runs at his speed in the game, and when he stops he stands still facing the front, as at the start of a wave. The row is selected at once, without waiting for him. The other pages keep the "->". Port only. | Author: *"On the robotron 2084 main menu I don't want the -> as the cursor. I'd like the player 1 sprite positioned to the left of the text, running up and down as you use the cursor keys."*; *"When he is not running the stand still animation should be played. Not looking right."* |
 
 ## Open questions
 
@@ -324,3 +325,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **DEVELOPER TOOLS OPENS IN SILENCE** (D-124). |
 | 2026-12-25 | **PAUSED IS IN THE LARGE FONT, IN THE MIDDLE OF THE PLAYFIELD** (D-125). |
 | 2026-12-25 | **A BRAIN CANNOT CATCH MIKEY AT THE BOTTOM WALL, AS IN THE ARCADE: NOT TO BE FIXED** (D-126). |
+| 2026-12-25 | **PLAYER 1 IS THE MAIN MENU'S CURSOR, AND RUNS FROM ROW TO ROW** (D-127). |
