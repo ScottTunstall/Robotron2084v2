@@ -583,6 +583,13 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         switch (_deathStage)
         {
             case PlayerDeathPhase.White:
+                // The last white flash has no coloured flash after it (ROM: PDTH1, DEC PD,U / BEQ PDTH2).
+                if (--_deathFlashIterationsRemaining <= 0)
+                {
+                    BeginDeathFade(playField);
+                    break;
+                }
+
                 // After the white flash, pick a random palette index for the coloured flash.
                 _deathFlashPaletteIndex =
                     PlayerTuning.PlayerDeathFlashPaletteIndices[_random.Next(PlayerTuning.PlayerDeathFlashPaletteIndices.Count)];
@@ -590,11 +597,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
                 break;
 
             case PlayerDeathPhase.Colour:
-                if (--_deathFlashIterationsRemaining <= 0)
-                    BeginDeathFade(playField);
-                else
-                    _deathStage = PlayerDeathPhase.White;
-
+                _deathFlashPaletteIndex = PlayerTuning.PlayerDeathWhitePaletteIndex;
+                _deathStage = PlayerDeathPhase.White;
                 break;
 
             default:
