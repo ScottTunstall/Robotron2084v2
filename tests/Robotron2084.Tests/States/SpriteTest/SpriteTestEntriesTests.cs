@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
@@ -63,9 +64,9 @@ public sealed class SpriteTestEntriesTests
     }
 
     [Fact]
-    public void ThePortOnlyRobots_TheBerzerkRobotGorfAndTheEvilOtto_AreLast()
+    public void ThePortOnlyRobots_TheBerzerkRobotGorfTheEvilOttoAndTheHunterKiller_AreLast()
     {
-        Assert.Equal(["BERZERK ROBOT", "GORF", "EVIL OTTO"], Entries.TakeLast(3).Select(entry => entry.Name));
+        Assert.Equal(["BERZERK ROBOT", "GORF", "EVIL OTTO", "HUNTER KILLER"], Entries.TakeLast(4).Select(entry => entry.Name));
     }
 
     [Fact]
@@ -221,6 +222,26 @@ public sealed class SpriteTestEntriesTests
         Assert.Equal(2, cycle.Frames.Count);
         Assert.All(cycle.Frames,
             frame => Assert.Equal(ArcadeClock.ToClockUnits(StretcherTuning.AnimationIntervalArcadeFrames), frame.HoldClockUnits));
+    }
+
+    [Fact]
+    public void TheHunterKillerShowsTheSpriteForTheWayHeld_AndASidewaysOneOnADiagonal()
+    {
+        TextureSet textureSet = new(new DistinctTextureSource());
+        var hunterKiller = SpriteTestEntries.Create(textureSet).Single(entry => entry.Name == "HUNTER KILLER");
+
+        Assert.True(hunterKiller.IsSteerable);
+        Assert.Null(hunterKiller.GetCycle(null));
+        AssertShows(textureSet.HunterKillerUpTexture, Direction8.Up);
+        AssertShows(textureSet.HunterKillerDownTexture, Direction8.Down);
+        AssertShows(textureSet.HunterKillerLeftTexture, Direction8.Left, Direction8.UpLeft, Direction8.DownLeft);
+        AssertShows(textureSet.HunterKillerRightTexture, Direction8.Right, Direction8.UpRight, Direction8.DownRight);
+
+        void AssertShows(Texture2D expectedTexture, params Direction8[] directions)
+        {
+            Assert.All(directions, direction =>
+                Assert.Same(expectedTexture, Assert.Single(hunterKiller.GetCycle(direction)!.Frames).Texture));
+        }
     }
 
     [Fact]
