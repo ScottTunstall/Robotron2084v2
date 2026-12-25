@@ -123,7 +123,7 @@ public sealed class DeveloperToolsState : IClosableGameState
     private InputSnapshot _previousSnapshot;
 
     /// <summary>
-    ///     Opens the page.
+    ///     Opens the page, and stops every sound and all the speech at once, with anything waiting to be played or said.
     /// </summary>
     /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
     /// <param name="controlSettingsStore">
@@ -143,6 +143,8 @@ public sealed class DeveloperToolsState : IClosableGameState
         _gameSettingsStore = gameSettingsStore ?? new GameSettingsStore();
         _previousSnapshot = InputSnapshot.Read();
         RestorePalette();
+        Sound.StopRobotronSounds();
+        Speech.Stop();
 
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Start(palette);
