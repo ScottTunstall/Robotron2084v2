@@ -58,12 +58,9 @@ public sealed class PlayFieldFamilyMemberTests
     [Fact]
     public void FamilyMember_StepCadence_RunsOnTheClockUnitAccumulator()
     {
-        // 16 fiftieths of a second = 19.2 port ticks (the period is a deliberate override of the
-        // ROM's NAP 8 — see FamilyMember.BeatIntervalArcadeFrames and notes §70), so the clock-unit
-        // clock fires ceil(19.2k) ticks after the FIRST step: 20, 39, 58, 77, 96 … The
-        // truncated PortTicks(16) = 19 fired every 19 — a tick further ahead every five
-        // steps. The first step itself is the stagger's last tick (notes §88), which is
-        // why the grid is measured from it rather than from the object's creation.
+        // ROM HUMAN ends each step with NAP 8 ($02AA, LDA #$08). 8 fiftieths of a second = 9.6 port
+        // ticks, and a whole number of ticks would drift. The first step comes 1 to 8 frames after the wave goes live
+        // ($02FD), so step k is on the tick that frame n + 8k ends on, for one n from 1 to 8.
         // The family member is driven directly so a wave change cannot swap the object out.
         var playField = CreateField(FamilyMemberWave(0, 0, 4));
         for (var tick = 0; tick < 130; tick++)
@@ -85,8 +82,8 @@ public sealed class PlayFieldFamilyMemberTests
         }
 
         Assert.Equal(10, starts.Count);
-        int[] expected = { 0, 20, 39, 58, 77, 96, 116, 135, 154, 173 }; // ceil(19.2k)
-        Assert.Equal(expected, starts.Select(t => t - starts[0]));
+        Assert.Contains(Enumerable.Range(1, 8), firstFrame => starts.SequenceEqual(
+            Enumerable.Range(0, 10).Select(step => ArcadeClock.ToPortTicksRoundedUp(firstFrame + 8 * step))));
     }
 
     [Fact]

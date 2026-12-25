@@ -121,6 +121,9 @@ public sealed class WaveStartSequenceTests
 
         Assert.True(playField.IsLive());
         Assert.NotEqual(start, playField.Player.Position);
+
+        Tick(playField, 3); // the count from $31C1 reaches 2 on the third arcade frame
+
         Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
     }
 

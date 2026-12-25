@@ -21,8 +21,8 @@ namespace Robotron2084.Tests.Playfield;
 /// </summary>
 public sealed class PlayerProgTests
 {
-    /// <summary>Long enough for a brain to finish reprogramming: 20 rounds of two shakes, 3 arcade frames each.</summary>
-    private const int ReprogrammingTicks = 200;
+    /// <summary>Long enough for a brain to finish reprogramming: 20 rounds of two shakes, 2 arcade frames each, and 2 more.</summary>
+    private const int ReprogrammingTicks = 105;
 
     private static readonly GameTime TickGameTime = new(TimeSpan.FromMilliseconds(16), TimeSpan.FromMilliseconds(16));
 
@@ -230,7 +230,7 @@ public sealed class PlayerProgTests
 
     private static Brain CreateBrain(IntVector2 position)
     {
-        return new Brain(TestEntityParams.Create(new Random(5)), position, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        return new Brain(TestEntityParams.Create(new Random(5)), position, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
     }
 
     private static (Player PlayerTwo, Brain Brain) PutBrainOnPlayerTwo(PlayField playField)

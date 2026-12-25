@@ -38,7 +38,7 @@ public sealed class EvilOttoKillsTests
         [EnemyKind.Enforcer] = static (entities, entityParams) => entities.Enforcers.Add(new Enforcer(entityParams, Spot, 24)),
         [EnemyKind.Quark] = static (entities, entityParams) => entities.Quarks.Add(new Quark(entityParams, Spot, new QuarkWaveParams(10, 1))),
         [EnemyKind.Tank] = static (entities, entityParams) => entities.Tanks.Add(new Tank(entityParams, Spot, 10, true)),
-        [EnemyKind.Brain] = static (entities, entityParams) => entities.Brains.Add(new Brain(entityParams, Spot, new BrainWaveParams(0, 40), 0)),
+        [EnemyKind.Brain] = static (entities, entityParams) => entities.Brains.Add(new Brain(entityParams, Spot, new BrainWaveParams(1, 40), 0)),
         [EnemyKind.Prog] = static (entities, entityParams) => entities.Progs.Add(new Prog(entityParams, Spot, FamilyMemberKind.Daddy))
     };
 

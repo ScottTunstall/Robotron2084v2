@@ -15,18 +15,96 @@ public sealed class PlayFieldSpawnTests
 {
     public static readonly Rectangle InnerBounds = PlayFieldBuilder.DefaultBounds;
 
-    [Fact]
-    public void Constructor_InitialSpawnsRespectMinimumDistancesFromPlayer()
+    /// <summary>
+    ///     ROM <c>$38FE</c>, the boxes at <c>$3924</c>, and the player at column <c>$4A</c>, row <c>$7C</c>. The row and column
+    ///     limits below are each box's distance from the player.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0x40, 0xB0, 0x1A, 0x7A)]
+    [InlineData(2, 0x48, 0xA8, 0x1A, 0x7A)]
+    [InlineData(3, 0x50, 0xA0, 0x2A, 0x6A)]
+    [InlineData(4, 0x54, 0x9D, 0x30, 0x60)]
+    [InlineData(5, 0x5D, 0x96, 0x35, 0x59)]
+    [InlineData(9, 0x5D, 0x96, 0x35, 0x59)]
+    [InlineData(10, 0x62, 0x94, 0x38, 0x5C)]
+    [InlineData(40, 0x62, 0x94, 0x38, 0x5C)]
+    public void NoGruntHulkTankOrElectrodeStartsInsideTheArcadesClearArea(int wave, int top, int bottom, int left, int right)
     {
-        var playField = CreateField(4, 2, 2, 1, 6);
-        var playerStart = playField.Player.Position;
+        for (var seed = 1; seed <= 30; seed++)
+        {
+            var waveParams = new WaveParams(wave, 12, HulkCount: 6, TankCount: 3, ElectrodeCount: 8);
+            var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(seed).Build();
+            var entities = playField.PlayfieldEntities;
+            foreach (var grunt in entities.Grunts)
+                Assert.False(IsInside(grunt, 0, 0), $"wave {wave} seed {seed}: a grunt");
+            foreach (var hulk in entities.Hulks)
+                Assert.False(IsInside(hulk, 0, 1), $"wave {wave} seed {seed}: a hulk");
+            foreach (var tank in entities.Tanks)
+                Assert.False(IsInside(tank, 0, 1), $"wave {wave} seed {seed}: a tank");
+            foreach (var electrode in entities.Electrodes)
+                Assert.False(IsInside(electrode, 4, -3), $"wave {wave} seed {seed}: an electrode");
 
-        AssertAllAreFartherThan(playField.PlayfieldEntities.Electrodes, playerStart, SpawnTuning.ElectrodeMinDistanceFromPlayer);
-        AssertAllAreFartherThan(playField.PlayfieldEntities.Grunts, playerStart, SpawnTuning.GruntMinDistanceFromPlayer);
-        AssertAllAreFartherThan(playField.PlayfieldEntities.Hulks, playerStart, SpawnTuning.HulkMinDistanceFromPlayer);
-        AssertAllAreFartherThan(playField.PlayfieldEntities.Spheroids, playerStart, SpheroidTuning.MinDistanceFromPlayer);
-        // Quarks are EXCLUDED: the ROM ($4B48-4B5A) spawns them on the top or
-        // bottom wall with a uniform X — no minimum-distance rule (notes 28).
+            bool IsInside(IEntity entity, int rowsSmaller, int rightColumnsWider)
+            {
+                var column = 0x4A + ((entity.Position.X - playField.Player.Position.X) / (double)ScreenSize.ToPortPixelsFromColumns(1));
+                var row = 0x7C + ((entity.Position.Y - playField.Player.Position.Y) / (double)ScreenSize.ToPortPixelsFromArcadePixels(1));
+                var leftColumnsSmaller = Math.Max(0, -rightColumnsWider);
+                return row > top + rowsSmaller && row < bottom - rowsSmaller && column > left + leftColumnsSmaller && column < right + rightColumnsWider;
+            }
+        }
+    }
+
+    /// <summary>ROM <c>$38DC</c> and <c>$399F</c>: a grunt or an electrode is only put where there is nothing.</summary>
+    [Fact]
+    public void NothingIsUnderAGruntOrAnElectrodeAsAWaveStarts()
+    {
+        for (var seed = 1; seed <= 30; seed++)
+        {
+            var waveParams = new WaveParams(5, 15, HulkCount: 6, ElectrodeCount: 12, MommyCount: 5);
+            var entities = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(seed).Build().PlayfieldEntities;
+            IEntity[] laid = [.. entities.Grunts, .. entities.Electrodes];
+            IEntity[] others = [.. entities.Hulks, .. entities.FamilyList];
+            for (var i = 0; i < laid.Length; i++)
+                foreach (var other in laid.Skip(i + 1).Concat(others))
+                    Assert.False(laid[i].GetBounds().Intersects(other.GetBounds()), $"seed {seed}: {laid[i]} is on {other}");
+        }
+    }
+
+    /// <summary>ROM <c>$1B57</c>: 1 to 16 columns from a side wall, or 1 to 32 rows from the top or the bottom.</summary>
+    [Fact]
+    public void EveryBrainStartsNearAWall()
+    {
+        for (var seed = 1; seed <= 30; seed++)
+            foreach (var brain in new PlayFieldBuilder().WithParameters(new WaveParams(5, BrainCount: 10)).WithSeed(seed).Build().PlayfieldEntities.Brains)
+            {
+                var bounds = brain.GetBounds();
+                var columns = Math.Min(bounds.X - InnerBounds.X, InnerBounds.Right - bounds.Right) / ScreenSize.ToPortPixelsFromColumns(1);
+                var rows = Math.Min(bounds.Y - InnerBounds.Y, InnerBounds.Bottom - bounds.Bottom) / ScreenSize.ToPortPixelsFromArcadePixels(1);
+                Assert.True(columns is >= 1 and <= 16 || rows is >= 1 and <= 32, $"seed {seed}: a brain {columns} columns and {rows} rows from the walls");
+            }
+    }
+
+    /// <summary>ROM <c>$117D</c>: column <c>$09</c> or <c>$87</c>. The field starts at <c>$07</c>, and the right wall is <c>$90</c>.</summary>
+    [Fact]
+    public void EverySpheroidStartsBesideASideWall()
+    {
+        var columns = new HashSet<int>();
+        for (var seed = 1; seed <= 30; seed++)
+            foreach (var spheroid in new PlayFieldBuilder().WithParameters(new WaveParams(2, SpheroidCount: 3)).WithSeed(seed).Build().PlayfieldEntities.Spheroids)
+                columns.Add((spheroid.Position.X - InnerBounds.X) / ScreenSize.ToPortPixelsFromColumns(1));
+
+        var playfieldColumns = InnerBounds.Width / ScreenSize.ToPortPixelsFromColumns(1);
+        Assert.Equal([2, playfieldColumns - 9], columns.Order());
+    }
+
+    /// <summary>ROM <c>$2FA0</c>, <c>LDD #$4A7C</c>: 1 column left of the middle and 5 rows above it.</summary>
+    [Fact]
+    public void ThePlayerStartsWithTheirBodyInTheMiddle()
+    {
+        var player = new PlayFieldBuilder().Build().Player;
+
+        Assert.Equal(InnerBounds.Center.X - ScreenSize.ToPortPixelsFromColumns(1), player.Position.X);
+        Assert.Equal(InnerBounds.Center.Y - ScreenSize.ToPortPixelsFromArcadePixels(5), player.Position.Y);
     }
 
     [Fact]
@@ -50,22 +128,6 @@ public sealed class PlayFieldSpawnTests
     }
 
     [Fact]
-    public void Constructor_QuarksSpawnOnTheTopOrBottomWall()
-    {
-        var playField = CreateField(0, 0, 0, 3, 0);
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-
-        Assert.Equal(3, playField.PlayfieldEntities.Quarks.Count(entity => !entity.IsDead()));
-        foreach (var quark in playField.PlayfieldEntities.Quarks)
-        {
-            var bottomEdgeY = bounds.Bottom - quark.GetBounds().Height;
-            Assert.True(quark.GetBounds().Y == bounds.Y || quark.GetBounds().Y == bottomEdgeY,
-                $"quark at y {quark.GetBounds().Y} is not on a wall edge (top {bounds.Y}, bottom {bottomEdgeY})");
-            Assert.InRange(quark.GetBounds().X, bounds.X, bounds.Right - quark.GetBounds().Width);
-        }
-    }
-
-    [Fact]
     public void Constructor_SpawnsExactlyTheParameterCounts()
     {
         var playField = CreateField(4, 2, 2, 1, 6);
@@ -77,17 +139,6 @@ public sealed class PlayFieldSpawnTests
         Assert.Equal(1, playField.PlayfieldEntities.Quarks.Count(entity => !entity.IsDead()));
         Assert.Equal(0, playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead())); // only dropped by spheroids later
         Assert.Equal(0, playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead())); // only dropped by quarks later
-    }
-
-    private static void AssertAllAreFartherThan<T>(IReadOnlyList<T> entities, IntVector2 playerStart,
-        int minArcadePixels)
-        where T : IEntity
-    {
-        var minSquared = ScreenSize.ToPortPixelsFromArcadePixels(minArcadePixels) *
-                         (long)ScreenSize.ToPortPixelsFromArcadePixels(minArcadePixels);
-        foreach (var entity in entities)
-            Assert.True(IntVector2.ComputeDistanceSquared(entity.Position, playerStart) > minSquared,
-                $"{typeof(T).Name} spawned too close to the player start");
     }
 
     private static void AssertEveryEntityIsFullyInsidePlayArea<T>(Func<T, Rectangle> bounds, IReadOnlyList<T> entities)

@@ -66,7 +66,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
         var (playField, _) = CreateField(secondInput: new FakeInputSource(new PlayerInputState(IntVector2.Zero, new IntVector2(0, -1), true)));
         playField.SkipWaveStart();
 
-        RunTicks(playField, 3);
+        RunTicks(playField, 4); // the first laser is due two arcade frames after the press is seen ($31D9)
 
         var lasers = playField.PlayfieldPlayers.GetActiveLasers().ToList();
         Assert.NotEmpty(lasers);

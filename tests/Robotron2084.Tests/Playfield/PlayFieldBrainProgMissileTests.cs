@@ -45,7 +45,7 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         // Corners coincident — well inside the ROM's ±3px catch reach.
-        var brain = new Brain(TestEntityParams.Create(new Random(5)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(5)), familyMemberSpot, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
@@ -68,19 +68,17 @@ public sealed class PlayFieldBrainProgMissileTests
         // LEFT — BRLP1 is BRNAL's frame 0, i.e. the left base's first frame.
         Assert.Equal(0, brain.GetWalkAnimationFrameIndex());
 
-        // The animation is 20 iterations x 2 redraws x 3 fiftieths of a second = 144 ticks
-        // on the clock-unit clock (notes §52; PortTicks(3) = 3 would have made it
-        // 120). Through it the brain must not move (it is a solid block, not a
-        // chaser).
+        // The animation is 20 iterations x 2 redraws x 2 fiftieths of a second, and the prog is made 2 fiftieths after the
+        // last: 82 in all, which is 99 ticks. Through it the brain must not move (it is a solid block, not a chaser).
         var brainSpot = brain.Position;
-        for (var tick = 0; tick < 130; tick++)
+        for (var tick = 0; tick < 90; tick++)
             playField.Update(OneTick());
 
         Assert.True(brain.IsReprogramming());
         Assert.Equal(brainSpot, brain.Position);
         Assert.Equal(0, playField.PlayfieldEntities.Progs.Count(entity => !entity.IsDead()));
 
-        for (var tick = 0; tick < 25; tick++)
+        for (var tick = 0; tick < 15; tick++)
             playField.Update(OneTick());
 
         // Done: the family member is gone, a PROG stands at its last position and keeps
@@ -107,7 +105,7 @@ public sealed class PlayFieldBrainProgMissileTests
         // Boxes overlap (the family member is well inside the brain's frame) but the
         // corners are 20px apart → the ROM's reach does not cover it.
         IntVector2 offset = new(ScreenSize.ToPortPixelsFromArcadePixels(20), 0);
-        var brain = new Brain(TestEntityParams.Create(new Random(15)), familyMemberSpot - offset, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(15)), familyMemberSpot - offset, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
@@ -130,7 +128,7 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
         IntVector2 offset = new(ScreenSize.ToPortPixelsFromArcadePixels(4), 0);
-        var brain = new Brain(TestEntityParams.Create(new Random(42)), familyMemberSpot - offset, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(42)), familyMemberSpot - offset, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
@@ -139,33 +137,35 @@ public sealed class PlayFieldBrainProgMissileTests
     }
 
     [Fact]
-    public void Brain_DoesNotDeadlockOnAWall_SlidesAlongItInstead()
+    public void Brain_AgainstAWall_StandsStillWhileItsStepGoesIntoTheWall_AndWalksWhenItDoesNot()
     {
+        // ROM $1C2F to $1C3C: the brain works out its whole step, and CHECK_OBJECT_OUT_OF_BOUNDS ($009E) refuses all of it when
+        // either half is out. So a brain in the last column does not walk down the wall to a player who is lower and further
+        // right.
         var playField = CreateField(new WaveParams(1));
         var inner = playField.PlayfieldWall.PlayfieldBounds;
 
         WarmUp(playField);
 
-        // Player below and to the RIGHT of where the brain will sit.
         playField.Player.MoveTo(new IntVector2(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(5),
             inner.Y + ScreenSize.ToPortPixelsFromArcadePixels(130)));
 
-        // Brain flush against the RIGHT wall, so its +X step is out of bounds.
-        // The Gospel's CKLIM undoes BOTH axes on failure, which pins it there
-        // for good (its Y step is unconditional, so it could never even move
-        // down). The port rejects per axis, like the ROM's own generic mover
-        // (RRS22 OPB80), so the brain creeps down the wall instead.
-        IntVector2 brainSpot =
-            new(inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Width),
-                inner.Y + ScreenSize.ToPortPixelsFromArcadePixels(80));
+        IntVector2 brainSpot = new(
+            inner.Right - ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Width) - ScreenSize.ToPortPixelsFromColumns(1),
+            inner.Y + ScreenSize.ToPortPixelsFromArcadePixels(80));
         var brain = new Brain(TestEntityParams.Create(new Random(22)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicks(12); tick++)
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(40); tick++)
             playField.Update(OneTick());
 
-        Assert.Equal(brainSpot.X, brain.Position.X); // the wall still holds
-        Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y); // but it is not stuck
+        Assert.Equal(brainSpot, brain.Position);
+
+        playField.Player.MoveTo(new IntVector2(inner.X + 20, inner.Y + ScreenSize.ToPortPixelsFromArcadePixels(130)));
+        for (var tick = 0; tick < ArcadeClock.ToPortTicks(40); tick++)
+            playField.Update(OneTick());
+
+        Assert.True(brain.Position.X < brainSpot.X && brain.Position.Y > brainSpot.Y, "the brain did not leave the wall");
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class PlayFieldBrainProgMissileTests
         IntVector2 familyMemberSpot = new(inner.X + 200, inner.Y + 200);
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(31)), familyMemberSpot, FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.FamilyList.Add(familyMember);
-        var brain = new Brain(TestEntityParams.Create(new Random(32)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(32)), familyMemberSpot, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
@@ -211,7 +211,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var familyMember = new FamilyMember(TestEntityParams.Create(new Random(7)), familyMemberSpot, FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.FamilyList.Add(familyMember);
 
-        var brain = new Brain(TestEntityParams.Create(new Random(8)), familyMemberSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(8)), familyMemberSpot, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
         RunFirstBeat(playField);
@@ -239,8 +239,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var brain = new Brain(TestEntityParams.Create(new Random(2)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
-        // Beat period = PortTicks(1 + BRNSPD) = PortTicks(9) = 11 ticks
-        // (notes 26: SLEEP(BRNSPD) + one beat-execution arcade frame). In the
+        // The beats are 8 arcade frames = 9.6 ticks apart, so they land on ticks 10 and 20. In the
         // 19-tick window exactly one beat runs = 1 column sideways (RRB10 BRNL1
         // steps XTEMP = 1 in column units) and 1 row up or down toward the target.
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++)
@@ -248,6 +247,37 @@ public sealed class PlayFieldBrainProgMissileTests
 
         Assert.Equal(brainSpot.X + ScreenSize.ToPortPixelsFromColumns(1), brain.Position.X);
         Assert.Equal(brainSpot.Y + ScreenSize.ToPortPixelsFromArcadePixels(1), brain.Position.Y);
+    }
+
+    /// <summary>
+    ///     ROM <c>BRAIN_AI</c> (<c>$1BEE</c>) ends each beat with the wait in <c>$BE63</c>, and the task loop
+    ///     (<c>$D1DA</c>) runs the next beat on the frame that wait reaches 0. So the beats are exactly that many arcade
+    ///     frames apart: 8 on waves 1 to 5, 7 to wave 15, then 6 (<c>$2D4D</c>).
+    /// </summary>
+    [Theory]
+    [InlineData(5, 8, new[] { 10, 20, 29, 39, 48 })] // 9.6 ticks
+    [InlineData(10, 7, new[] { 9, 17, 26, 34, 42 })] // 8.4 ticks
+    [InlineData(20, 6, new[] { 8, 15, 22, 29, 36 })] // 7.2 ticks
+    public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int beatWaitArcadeFrames, int[] expectedTicks)
+    {
+        Assert.Equal(beatWaitArcadeFrames, ClassicWaveTable.Table.GetParameters(wave).BrainBeatWaitArcadeFrames);
+
+        var playField = CreateField(new WaveParams(1));
+        WarmUp(playField);
+        var brain = new Brain(TestEntityParams.Create(new Random(3)),
+            playField.Player.Position + new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(60), 0),
+            new BrainWaveParams(beatWaitArcadeFrames, 40), FamilyList.FirstSlot);
+
+        List<int> beatTicks = [];
+        for (var tick = 1; tick <= expectedTicks[^1]; tick++)
+        {
+            var position = brain.Position;
+            brain.Update(OneTick(), playField);
+            if (brain.Position != position)
+                beatTicks.Add(tick);
+        }
+
+        Assert.Equal(expectedTicks, beatTicks);
     }
 
     [Fact]
@@ -267,7 +297,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var brain = new Brain(TestEntityParams.Create(new Random(3)), brainSpot, new BrainWaveParams(8, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
 
-        // One beat in the 19-tick window (period PortTicks(9) = 10, notes 26).
+        // One beat in the 19-tick window: the beats land on ticks 10 and 20.
         for (var tick = 0; tick < ArcadeClock.ToPortTicks(16); tick++)
             playField.Update(OneTick());
 
@@ -308,7 +338,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_AllChaseMikey_EvenWhenAnotherFamilyMemberIsNearer()
     {
-        WaveParams waveParams = new(1, BrainCount: 2, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 0);
+        WaveParams waveParams = new(1, BrainCount: 2, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -363,7 +393,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_TargetTheNearestMember_OnceMikeysSlotIsFree()
     {
-        WaveParams waveParams = new(1, BrainCount: 1, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 0);
+        WaveParams waveParams = new(1, BrainCount: 1, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -410,8 +440,8 @@ public sealed class PlayFieldBrainProgMissileTests
         playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
         // Two beats = 4 CMMOVs = 4 marks (the missile flies on while the
-        // start of the wave holds the robots). Beats land on ticks 4 and 8.
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 2; tick++)
+        // start of the wave holds the robots). The first beat is at once and the next 2 frames later, on ticks 1 and 3.
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(2); tick++)
             playField.Update(OneTick());
 
         var trail = cruiseMissile.GetTrail();
@@ -449,11 +479,8 @@ public sealed class PlayFieldBrainProgMissileTests
         var cruiseMissile = new CruiseMissile(TestEntityParams.Create(new Random(7)), spot, playField.Player.Position);
         playField.PlayfieldEntities.CruiseMissiles.Add(cruiseMissile);
 
-        // The first beat (2 x 1px CMMOV) lands on tick 4 (3 fiftieths of a second = 3.6),
-        // and the re-aim timer cannot fire that early (RND(1..7) >= 1 decrement
-        // per beat, re-aim on reaching 0).
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++)
-            playField.Update(OneTick());
+        // The first beat, two CMMOVs, is on the first tick.
+        playField.Update(OneTick());
 
         var dx = Math.Abs(cruiseMissile.Position.X - spot.X);
         var dy = Math.Abs(cruiseMissile.Position.Y - spot.Y);
@@ -517,7 +544,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         Assert.True(playField.IsWaveCleared()); // empty wave
 
-        var brain = new Brain(TestEntityParams.Create(new Random(11)), new IntVector2(inner.X + 100, inner.Y + 100), new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(11)), new IntVector2(inner.X + 100, inner.Y + 100), new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
         var prog = new Prog(TestEntityParams.Create(new Random(12)), new IntVector2(inner.X + 200, inner.Y + 100), FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.Progs.Add(prog);
@@ -544,7 +571,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
 
         IntVector2 brainSpot = new(inner.X + 150, inner.Y + 120);
-        var brain = new Brain(TestEntityParams.Create(new Random(9)), brainSpot, new BrainWaveParams(0, 40), FamilyList.FirstSlot);
+        var brain = new Brain(TestEntityParams.Create(new Random(9)), brainSpot, new BrainWaveParams(1, 40), FamilyList.FirstSlot);
         playField.PlayfieldEntities.Brains.Add(brain);
         playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(brainSpot.X + 7, brainSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
@@ -554,6 +581,8 @@ public sealed class PlayFieldBrainProgMissileTests
         IntVector2 progSpot = new(inner.X + 300, inner.Y + 120);
         var prog = new Prog(TestEntityParams.Create(new Random(10)), progSpot, FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.Progs.Add(prog);
+        playField.Update(new GameTime()); // its first beat, so that it stands still while it is shot
+        progSpot = prog.Position;
         playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(progSpot.X + 5, progSpot.Y - 12), Direction8.Down);
         playField.Update(new GameTime());
 
@@ -591,7 +620,7 @@ public sealed class PlayFieldBrainProgMissileTests
     }
 
     [Fact]
-    public void Player_HoldingFire_AutoReFires_AfterTheCooldown_AndCapsAtThreeLasers()
+    public void Player_HoldingFire_AutoReFires_AndCapsAtFourLasers()
     {
         var playerInputSource = new PhaseInput { State = new PlayerInputState(IntVector2.Zero, IntVector2.Zero, true) };
         var playField = CreateField(new WaveParams(1), playerInputSource);
@@ -637,13 +666,12 @@ public sealed class PlayFieldBrainProgMissileTests
             var prog = new Prog(TestEntityParams.Create(new Random(seed)), spot, FamilyMemberKind.Daddy);
             playField.PlayfieldEntities.Progs.Add(prog);
 
-            for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3); tick++)
-                playField.Update(OneTick());
+            playField.Update(OneTick());
 
             var dx = Math.Abs(prog.Position.X - spot.X);
             var dy = Math.Abs(prog.Position.Y - spot.Y);
 
-            // NAP 3 beat (3.6 ticks): exactly one step per beat, one axis only, 4 px either way.
+            // The first beat is on the first tick: one step, one axis only, 4 px either way.
             Assert.True(dx == 0 || dy == 0, $"seed {seed}: diagonal step {dx},{dy}");
             Assert.Equal(ScreenSize.ToPortPixelsFromArcadePixels(4), dx + dy);
 
@@ -675,7 +703,8 @@ public sealed class PlayFieldBrainProgMissileTests
         var prog = new Prog(TestEntityParams.Create(new Random(6)), spot, FamilyMemberKind.Daddy);
         playField.PlayfieldEntities.Progs.Add(prog);
 
-        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(3) * 3; tick++)
+        // The first beat is at once, and the others are 3 frames apart.
+        for (var tick = 0; tick < ArcadeClock.ToPortTicksRoundedUp(2 * 3); tick++)
             playField.Update(OneTick());
 
         Assert.Equal(3, prog.GetGhostTrail().Count); // one per beat
@@ -740,6 +769,7 @@ public sealed class PlayFieldBrainProgMissileTests
         var inner = playField.PlayfieldWall.PlayfieldBounds;
         var prog = new Prog(TestEntityParams.Create(new Random(21)), new IntVector2(inner.X + 120, inner.Y + 120), FamilyMemberKind.Mommy);
         playField.PlayfieldEntities.Progs.Add(prog);
+        playField.Update(new GameTime()); // its first beat, so that it stands still while it is shot
         var spot = prog.Position;
 
         playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.Fire(new IntVector2(spot.X + 3, spot.Y - 12), Direction8.Down);
@@ -817,7 +847,7 @@ public sealed class PlayFieldBrainProgMissileTests
     /// <summary>
     ///     Ticks past the brain's first beat. ROM <c>BRAIN_AI</c> resolves its target — and tests its catch
     ///     reach — inside its body, so a brain that has not had a beat yet has no target at all. With
-    ///     <c>beatWaitArcadeFrames: 0</c> the period is one fiftieth of a second (6 clock units) and a tick adds 5, so the
+    ///     <c>beatWaitArcadeFrames: 1</c> the period is one fiftieth of a second (6 clock units) and a tick adds 5, so the
     ///     SECOND tick is the beat (notes §18.8).
     /// </summary>
     private static void RunFirstBeat(PlayField playField)
