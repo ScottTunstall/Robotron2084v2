@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Robotron2084.Session.Models;
 using Robotron2084.States;
 using Robotron2084.States.Menus;
@@ -32,5 +33,35 @@ public sealed class MainMenuStateCursorTests
             menu.Update(new GameTime(), gameStateManager);
 
         Assert.Equal(MainMenuState.GetRowY(expectedLine), menu.PlayerMenuCursor.Y);
+    }
+
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(5, true)]
+    [InlineData(29, true)]
+    public void HeTapsHisFoot_OnceThePageHasBeenLeftAloneForFiveSeconds(int seconds, bool isTapping)
+    {
+        var menu = new MainMenuState(HighScorePagesTests.CreateGameStateParams(TestHighScorePages.Create(), GameStyle.Classic));
+        var gameStateManager = new GameStateManager(menu);
+
+        for (var second = 0; second < seconds; second++)
+            menu.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(1)), gameStateManager);
+
+        Assert.Equal(isTapping, menu.PlayerMenuCursor.IsTapping);
+    }
+
+    [Theory]
+    [InlineData(0f, 1f, true)]
+    [InlineData(0f, -1f, true)]
+    [InlineData(0f, 0f, false)]
+    [InlineData(1f, 1f, false)]
+    public void PushingAStickUpOrDown_CountsAsUsingThePage(float previousStickY, float stickY, bool isPushed)
+    {
+        Assert.Equal(isPushed, MainMenuState.WasStickPushed(CreateGamePadState(stickY), CreateGamePadState(previousStickY)));
+    }
+
+    private static GamePadState CreateGamePadState(float stickY)
+    {
+        return new GamePadState(new Vector2(0f, stickY), Vector2.Zero, 0f, 0f, []);
     }
 }

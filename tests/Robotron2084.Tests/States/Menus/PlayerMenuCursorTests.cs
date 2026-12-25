@@ -19,7 +19,7 @@ public sealed class PlayerMenuCursorTests
     {
         var cursor = new PlayerMenuCursor(TopRow);
 
-        cursor.Update(TopRow);
+        cursor.Update(TopRow, isLeftAlone: false);
 
         Assert.Equal(TopRow, cursor.Y);
         Assert.Equal(GetFirstFrame(WalkSequence.Down), cursor.GetAnimationFrameIndex());
@@ -35,7 +35,7 @@ public sealed class PlayerMenuCursorTests
         HashSet<int> framesOnTheWay = [];
         for (var tick = 0; tick < TicksToArrive && cursor.Y != toRow; tick++)
         {
-            cursor.Update(toRow);
+            cursor.Update(toRow, isLeftAlone: false);
             places.Add(cursor.Y);
             framesOnTheWay.Add(cursor.GetAnimationFrameIndex());
         }
@@ -46,7 +46,7 @@ public sealed class PlayerMenuCursorTests
         Assert.True(framesOnTheWay.Count > 1, "his legs must move");
         Assert.All(framesOnTheWay, frame => Assert.Contains(frame, GetFrames(walkSequence)));
 
-        cursor.Update(toRow);
+        cursor.Update(toRow, isLeftAlone: false);
 
         Assert.Equal(toRow, cursor.Y);
         Assert.Equal(GetFirstFrame(WalkSequence.Down), cursor.GetAnimationFrameIndex());
@@ -56,14 +56,53 @@ public sealed class PlayerMenuCursorTests
     public void WhenTheSelectionGoesBackBeforeHeArrives_HeTurnsRound()
     {
         var cursor = new PlayerMenuCursor(TopRow);
-        cursor.Update(NextRow);
-        cursor.Update(NextRow);
+        cursor.Update(NextRow, isLeftAlone: false);
+        cursor.Update(NextRow, isLeftAlone: false);
         var turningPlace = cursor.Y;
 
-        cursor.Update(TopRow);
+        cursor.Update(TopRow, isLeftAlone: false);
 
         Assert.True(cursor.Y < turningPlace);
         Assert.Equal(GetFirstFrame(WalkSequence.Up), cursor.GetAnimationFrameIndex());
+    }
+
+    [Fact]
+    public void LeftAlone_HeTapsHisFoot_UpThenDown_AgainAndAgain()
+    {
+        var cursor = new PlayerMenuCursor(TopRow);
+        List<int> frames = [];
+        for (var tick = 0; tick < TicksToArrive; tick++)
+        {
+            cursor.Update(TopRow, isLeftAlone: true);
+            Assert.True(cursor.IsTapping);
+            if (frames.Count == 0 || frames[^1] != cursor.TappingAnimationFrameIndex)
+                frames.Add(cursor.TappingAnimationFrameIndex);
+        }
+
+        Assert.Equal([0, 1, 0, 1], frames.Take(4));
+    }
+
+    [Fact]
+    public void WhenThePageIsUsedAgain_HeStopsTapping()
+    {
+        var cursor = new PlayerMenuCursor(TopRow);
+        cursor.Update(TopRow, isLeftAlone: true);
+
+        cursor.Update(TopRow, isLeftAlone: false);
+
+        Assert.False(cursor.IsTapping);
+        Assert.Equal(GetFirstFrame(WalkSequence.Down), cursor.GetAnimationFrameIndex());
+    }
+
+    [Fact]
+    public void OnHisWayToARow_HeDoesNotTap()
+    {
+        var cursor = new PlayerMenuCursor(TopRow);
+
+        cursor.Update(NextRow, isLeftAlone: true);
+
+        Assert.False(cursor.IsTapping);
+        Assert.True(cursor.Y > TopRow);
     }
 
     private static int GetFirstFrame(WalkSequence walkSequence)
