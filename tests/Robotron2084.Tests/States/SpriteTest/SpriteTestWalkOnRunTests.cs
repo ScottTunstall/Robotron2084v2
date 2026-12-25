@@ -104,19 +104,19 @@ public sealed class SpriteTestWalkOnRunTests
     }
 
     [Fact]
-    public void ThePlayerWalksOnAtItsSpeedInTheGame_OneStepEveryTick()
+    public void ThePlayerWalksOnAtItsSpeedInTheGame_OneStepEveryArcadeFrame()
     {
         var player = SpriteTestEntries.Create(TestTextures.SharedTextureSet).Single(entry => entry.Name == "PLAYER 1");
         var animator = new SpriteTestAnimator(player, new Random(1));
         var run = new SpriteTestWalkOnRun(player.WalkOn!, StartX, animator);
 
-        for (var tick = 0; tick < 10; tick++)
+        for (var tick = 0; tick < ArcadeClock.PortTicksPerSecond; tick++)
         {
             animator.Tick(Direction8.Left);
             run.Tick(animator);
         }
 
-        Assert.Equal(StartX - 10 * PlayerTuning.PlayerSpeedX, run.X);
+        Assert.Equal(StartX - PlayerTuning.PlayerPixelsPerSecond, run.X);
         Assert.Equal(0, run.Rise);
     }
 }

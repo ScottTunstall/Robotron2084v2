@@ -12,7 +12,7 @@ namespace Robotron2084.Tests.States.Menus;
 public sealed class MainMenuStateCursorTests
 {
     /// <summary>More ticks than he needs to get from any row to any other.</summary>
-    private const int TicksToArrive = 60;
+    private const int TicksToArrive = 90;
 
     [Theory]
     [InlineData(new[] { 1 }, 1)]
