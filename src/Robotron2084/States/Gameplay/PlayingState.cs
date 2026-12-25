@@ -145,6 +145,9 @@ public sealed class PlayingState : IGameState
             GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
     }
 
+    /// <summary>True while the player has paused the game (port only, notes §101).</summary>
+    public bool IsPaused => _pauseToggle.IsPaused;
+
     /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
