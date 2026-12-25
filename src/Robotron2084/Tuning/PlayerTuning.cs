@@ -69,7 +69,7 @@ public static class PlayerTuning
     /// </remarks>
     public const int PlayerDeathFadePaletteIndex = 0x0C;
 
-    /// <summary>How many times the flash of the death is repeated.</summary>
+    /// <summary>How many white flashes the death has. There is a coloured flash after each of them but the last.</summary>
     /// <remarks>Original source: <c>RRX7.ASM</c> <c>PDTHV</c>, <c>LDA #10</c> (notes §66).</remarks>
     public const int PlayerDeathFlashIterations = 10;
 
