@@ -212,6 +212,12 @@ public sealed class RobotronGame : Game
 
         _paletteAnimator.Update();
         _gameStateManager.Update(gameTime);
+
+        // Asked after the update, so the sound stops on the tick the game does, and is not left held when a paused game is left.
+        var isGamePaused = _gameStateManager.CurrentGameState is PlayingState { IsPaused: true };
+        Sound.SetPaused(isGamePaused);
+        Speech.SetPaused(isGamePaused);
+
         Sound.SetFamilyChaseMusicVolume(_gameSettings.GetEffectsVolumeShare());
         Sound.Tick();
         Speech.Tick();
