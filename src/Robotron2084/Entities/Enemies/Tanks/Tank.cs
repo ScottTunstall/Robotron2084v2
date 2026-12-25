@@ -10,6 +10,8 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Spawning;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Tanks;
@@ -67,26 +69,14 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private const int LivePollArcadeFrames = 15;
 
-    /// <summary>
-    ///     One more than the most <see cref="ArcadeFrameTimer">beats</see> a tank waits before it picks a
-    ///     new place to go.
-    /// </summary>
+    /// <summary>The most <see cref="ArcadeFrameTimer">beats</see> a tank waits before it picks a new place to go. The fewest is 1.</summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKND</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
+    ///         <item>Disassembly: <c>$4E40</c>, <c>ANDA #$1F / INCA</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int NewDestinationBeatsMaxExclusive = 32;
-
-    /// <summary>The fewest <see cref="ArcadeFrameTimer">beats</see> a tank waits before it picks a new place to go.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKND</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private const int NewDestinationBeatsMin = 1;
+    private const int NewDestinationBeatsMax = 32;
 
     /// <summary>How often a tank goes for the player when it picks where to go: about 38 times in 100.</summary>
     /// <remarks>
@@ -97,16 +87,14 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private const int PlayerDestinationRandomAtMost = 96;
 
-    /// <summary>
-    ///     A tank only goes up or down when the place it is going to is more than this many arcade pixels above or below it.
-    /// </summary>
+    /// <summary>A tank only goes up or down when the place it is going to is at least this many rows above or below it.</summary>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANK</c> (ROM <c>$4E11</c>).</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
+    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKND</c>.</item>
+    ///         <item>Disassembly: <c>$4E25</c>, <c>CMPB #$10 / BCC</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int VerticalMoveThresholdArcadePixels = 16;
+    private const int UpOrDownRowsMin = 16;
 
     /// <summary>
     ///     How big the tank is, in port pixels. It is the size of the tank's sprite.
@@ -115,9 +103,6 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         (ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Height));
 
-    private static readonly int VerticalMoveThreshold =
-        ScreenSize.ToPortPixelsFromArcadePixels(VerticalMoveThresholdArcadePixels);
-
     private readonly int _fireIntervalBeats;
     private readonly IGameEvents _gameEvents;
     private readonly ArcadeFrameTimer _growArcadeFrameTimer = new();
@@ -125,7 +110,9 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     private readonly TextureSet _textureSet;
     private ArcadeFrameTimer _beatArcadeFrameTimer = new();
 
-    private IntVector2 _destination;
+    /// <summary>True once the tank has picked where to go for the first time, which it does as it is made.</summary>
+    /// <remarks>Disassembly: <c>$4CE4</c> for a tank a quark drops, and <c>$4D4E</c> for one that starts the wave.</remarks>
+    private bool _hasPickedDestination;
     private int _fireBeatsRemaining;
 
     /// <summary>Which of the growing animation frames is showing, counting from 0.</summary>
@@ -143,17 +130,11 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <summary>How the tank runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
     private RunOffMotion? _runOff;
 
-    private IntVector2
-        _stepDirection; // Which way the tank steps on each beat: left or right (or neither), and up or down (or neither).
+    /// <summary>Which way the tank steps on each beat: always left or right, and sometimes up or down as well.</summary>
+    private IntVector2 _stepDirection;
 
-    /// <summary>How many <see cref="ArcadeFrameTimer">beats</see> the tank has had.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANK3</c>, which moves the animation on once a <see cref="ArcadeFrameTimer">beat</see>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private int _treadAnimationFrameCounter;
+    /// <summary>Which animation frame of the treads is showing.</summary>
+    private int _treadAnimationFrameIndex;
 
     /// <summary>
     ///     Makes a tank at <paramref name="position" />. Unless it starts fully grown, it has to grow before it can move
@@ -190,11 +171,10 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         _position = position;
         _random = entityParams.Random;
         _fireIntervalBeats = fireIntervalBeats;
-        _destination = position;
-        // The tank picks where to go at the end of its first beat (ROM: TANKL).
-        _newDestinationBeatsRemaining = 0;
-        // The first shot waits this wave's gap between shots, plus a random number of extra beats.
-        _fireBeatsRemaining = fireIntervalBeats + entityParams.Random.Next(0, FirstShotExtraBeatsMaxExclusive);
+        // The first shot waits this wave's gap between shots. A tank that starts the wave waits a random number of beats more (ROM: $4CE7 and $4D51).
+        _fireBeatsRemaining = fireIntervalBeats;
+        if (startFullyGrown)
+            _fireBeatsRemaining += entityParams.Random.Next(0, FirstShotExtraBeatsMaxExclusive);
     }
 
     /// <summary>Alive until it is killed. It is never Dying, because it has no death animation (see <see cref="Kill" />).</summary>
@@ -219,8 +199,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
     ///     </list>
     /// </remarks>
-    internal int TreadFrameIndex =>
-        GetTreadFrameIndex(_treadAnimationFrameCounter, _textureSet.TankAnimationFrameTextures.Length, _stepDirection.X < 0);
+    internal int TreadFrameIndex => _treadAnimationFrameIndex;
 
     /// <summary>
     ///     Runs one <see cref="ArcadeClock.PortTicksPerSecond">tick</see>. A growing tank only grows;
@@ -234,14 +213,20 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         if (!this.IsAlive())
             return;
 
+        if (!_hasPickedDestination)
+            PickDestination(playField);
+
         if (playField.RobotsFrozen())
             return;
 
-        // A growing tank cannot move or fire. It may finish growing on this tick, and then it can have a beat at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
-            TakeGrowStep();
+        // A growing tank cannot move or fire. It may finish growing on this tick, and then it has a beat at once.
         if (IsGrowing())
-            return;
+        {
+            if (_growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
+                TakeGrowStep();
+            if (IsGrowing())
+                return;
+        }
 
         if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
@@ -370,7 +355,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 
         _position += _runOff.Step;
         if (_runOff.IsNextFrameDue())
-            _treadAnimationFrameCounter++;
+            AdvanceTreads();
     }
 
     /// <summary>Moves a spot so that a tank standing on it is wholly inside the playfield.</summary>
@@ -401,42 +386,49 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         return _growStep < TankTuning.GrowSteps;
     }
 
-    /// <summary>Picks at random how many <see cref="ArcadeFrameTimer">beats</see> the tank waits before it picks a new place to go.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKND</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
-    ///     </list>
-    /// </remarks>
+    /// <summary>Picks at random how many <see cref="ArcadeFrameTimer">beats</see> pass before the tank picks a new place to go.</summary>
+    /// <param name="random">The random numbers.</param>
     private static int GetRandomNewDestinationBeats(Random random)
     {
-        return random.Next(NewDestinationBeatsMin, NewDestinationBeatsMaxExclusive);
+        return 1 + random.Next(NewDestinationBeatsMax);
     }
 
     /// <summary>
-    ///     What the tank does on its <see cref="ArcadeFrameTimer">beat</see>. It fires, if it is time to,
-    ///     then steps or bounces, and may pick a new place to go.
+    ///     What the tank does on its <see cref="ArcadeFrameTimer">beat</see>. It fires if it is time to, and takes a step. When it cannot take the step,
+    ///     or its countdown runs out, it picks a new place to go.
     /// </summary>
     /// <param name="playField">The playfield.</param>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c>, the <c>TANK</c> process</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> at <c>ANIMATE_TANK</c> (<c>$4D99</c>)</item>
+    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKL</c>, <c>TANK1</c> to <c>TANK3</c>.</item>
+    ///         <item>Disassembly: <c>ANIMATE_TANK</c> (<c>$4D99</c>). The treads only turn when the tank takes its step.</item>
     ///     </list>
     /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
         FireIfDue(playField);
-        StepOrBounce(playField);
 
-        _treadAnimationFrameCounter++; // The treads show their next animation frame on each beat (ROM: TANK3).
-
-        // When the new-destination countdown runs out, the tank picks a new place to go. Sometimes it is where the Player is, and otherwise it is a random place (ROM: TANKND).
-        if (--_newDestinationBeatsRemaining <= 0)
+        var next = _position + (_stepDirection * ScreenSize.ToPortPixelsFromArcadePixels(TankTuning.StepArcadePixels));
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds,
+                new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
         {
-            _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
             PickDestination(playField);
+            return;
         }
+
+        _position = next;
+        AdvanceTreads();
+        if (--_newDestinationBeatsRemaining <= 0)
+            PickDestination(playField);
+    }
+
+    /// <summary>Shows the next animation frame of the treads, or the one before it when the tank is going left.</summary>
+    /// <remarks>Disassembly: <c>$4DBE</c> to <c>$4DDE</c>.</remarks>
+    private void AdvanceTreads()
+    {
+        var frameCount = _textureSet.TankAnimationFrameTextures.Length;
+        var isGoingLeft = _stepDirection.X < 0;
+        _treadAnimationFrameIndex = (_treadAnimationFrameIndex + (isGoingLeft ? frameCount - 1 : 1)) % frameCount;
     }
 
     /// <summary>
@@ -456,76 +448,40 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         _fireBeatsRemaining = _fireIntervalBeats;
     }
 
-    /// <summary>Picks a random place inside the playfield, at least a tank's size away from every wall.</summary>
-    /// <param name="playField">The playfield, whose walls the place is inside.</param>
-    private IntVector2 GetRandomPointIn(PlayField playField)
-    {
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        return new IntVector2(
-            _random.Next(bounds.X + CollisionSize.Width, bounds.Right - CollisionSize.Width + 1),
-            _random.Next(bounds.Y + CollisionSize.Height, bounds.Bottom - CollisionSize.Height + 1));
-    }
-
-    /// <summary>Picks the place the tank goes next: sometimes where the player is, and otherwise a random place.</summary>
-    /// <param name="playField">The playfield, which says where the player and the walls are.</param>
+    /// <summary>
+    ///     Picks where the tank goes next, and how long until it picks again. Sometimes it is where the player is, and
+    ///     otherwise it is a random place.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
     /// <remarks>
-    ///     How often it is where the player is, is set by <see cref="PlayerDestinationRandomAtMost" />.
+    ///     The tank always goes left or right. It goes up or down as well only when the place is far enough above or below it.
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TNKND</c>, <c>CMPA #$60 / BLS TNKND0</c> (a seed up to <c>$60</c> seeks the player).</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
+    ///         <item>Original source: <c>RRTK4.ASM</c> <c>TANKND</c> and <c>TNKND</c>.</item>
+    ///         <item>
+    ///             Disassembly: <c>PICK_DESTINATION_TO_MOVE_TANK_TO</c> (<c>$4E11</c>). It goes right, or down, when the place is
+    ///             level with it. The random place is one that something the size of the picture showing would fit in.
+    ///         </item>
     ///     </list>
     /// </remarks>
     private void PickDestination(PlayField playField)
     {
+        _hasPickedDestination = true;
+        _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
+
+        var bounds = playField.PlayfieldWall.PlayfieldBounds;
+        IntVector2 destination;
         var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
         if (isHeadingForPlayer)
-            _destination = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
+            destination = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
         else
-            _destination = GetRandomPointIn(playField);
+            destination = SpawnPlacement.PickRandomPosition(_random, bounds,
+                IsGrowing() ? TankTuning.GrowSizes[_growStep] : CollisionSizes.TankCollisionSize);
 
-        var dx = Math.Sign(_destination.X - _position.X);
-        var dy = 0;
-        var isFarEnoughAwayVertically = Math.Abs(_destination.Y - _position.Y) > VerticalMoveThreshold;
-        if (isFarEnoughAwayVertically)
-            dy = Math.Sign(_destination.Y - _position.Y);
-
+        var columnsToGo = ScreenSize.ToWholeColumns(destination.X - bounds.X) - ScreenSize.ToWholeColumns(_position.X - bounds.X);
+        var rowsToGo = ScreenSize.ToWholeRows(destination.Y - bounds.Y) - ScreenSize.ToWholeRows(_position.Y - bounds.Y);
+        var dx = columnsToGo >= 0 ? 1 : -1;
+        var dy = Math.Abs(rowsToGo) >= UpOrDownRowsMin ? Math.Sign(rowsToGo) : 0;
         _stepDirection = new IntVector2(dx, dy);
-    }
-
-    /// <summary>
-    ///     Takes one step. If the step would hit the wall, the tank does not take it and turns round instead.
-    /// </summary>
-    /// <param name="playField">The playfield.</param>
-    /// <remarks>
-    ///     A wall to its left or right turns it round sideways, and a wall above or below it turns it round up-and-down.
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRTK4.ASM</c>, the <c>TANK1</c> step. On each <see cref="ArcadeFrameTimer">beat</see> the tank goes one arcade pixel
-    ///             sideways, one arcade pixel up or down, or both.
-    ///         </item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_TANK</c> (<c>$4D99</c>).</item>
-    ///     </list>
-    /// </remarks>
-    private void StepOrBounce(PlayField playField)
-    {
-        var stepPixels = ScreenSize.ToPortPixelsFromArcadePixels(TankTuning.StepArcadePixels);
-        IntVector2 step = new(_stepDirection.X * stepPixels, _stepDirection.Y * stepPixels);
-        var next = _position + step;
-        if (!playField.HitsWall(new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
-        {
-            _position = next;
-            return;
-        }
-
-        // The tank bounces off the wall. A wall to its left or right turns its left-or-right direction round. A wall above or below it turns its up-or-down direction round.
-        if (playField.HitsWall(new Rectangle(_position.X + step.X, _position.Y, CollisionSize.Width, CollisionSize.Height)))
-        {
-            _stepDirection = new IntVector2(-_stepDirection.X, _stepDirection.Y);
-            step = new IntVector2(-step.X, step.Y);
-        }
-
-        if (playField.HitsWall(new Rectangle(_position.X, _position.Y + step.Y, CollisionSize.Width, CollisionSize.Height)))
-            _stepDirection = new IntVector2(_stepDirection.X, -_stepDirection.Y);
     }
 
     /// <summary>Shows the next growing animation frame.</summary>
@@ -546,5 +502,7 @@ public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             ScreenSize.ToPortPixelsFromArcadePixels(rows));
 
         _growStep++;
+        if (!IsGrowing())
+            _beatArcadeFrameTimer = ArcadeFrameTimer.CreateDue(TankTuning.BeatIntervalArcadeFrames);
     }
 }
