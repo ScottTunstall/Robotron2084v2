@@ -9,25 +9,25 @@ using Robotron2084.Playfield.Models;
 
 namespace Robotron2084.Entities.Players;
 
-/// <summary>Keeps track of the player's laser shots on screen, and stops there ever being more than three at once.</summary>
+/// <summary>Keeps track of the player's laser shots on screen, and stops there ever being more than four at once.</summary>
 /// <remarks>
 ///     Going through the slots gives the lasers that are in flight, in slot order. An empty slot, or one whose laser has
 ///     gone, is passed over.
 ///     <list type="bullet">
 ///         <item>
-///             Original source: <c>RRG23.ASM</c>, routine <c>LSPROC</c> (checks <c>LCNT</c> against the limit of
-///             3 before creating a new laser), drawn by <c>RRS22.ASM</c>'s <c>LASER</c>
+///             Original source: <c>RRG23.ASM</c>, routine <c>LSPROC</c> (checks <c>LCNT</c> against the limit
+///             before creating a new laser), drawn by <c>RRS22.ASM</c>'s <c>LASER</c>
 ///         </item>
 ///         <item>
-///             Disassembly: <c>asm/robomame.asm</c> at <c>$31D5</c>-<c>$31E5</c> (checks how many player lasers
-///             have been fired before allowing another)
+///             Disassembly: <c>asm/robomame.asm</c> at <c>$31D5</c>-<c>$31E5</c> (<c>CMPB #$04 / BCC</c>: no
+///             new laser when 4 are in flight)
 ///         </item>
 ///     </list>
 /// </remarks>
 public sealed class LaserSlots : IEnumerable<PlayerLaser>
 {
     /// <summary>How many lasers the player can have in flight at once.</summary>
-    public const int Capacity = 3;
+    public const int Capacity = 4;
 
     private readonly EntityParams _entityParams;
     private readonly PlayerLaser?[] _slots = new PlayerLaser?[Capacity];

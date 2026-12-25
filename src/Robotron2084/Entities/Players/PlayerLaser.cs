@@ -35,6 +35,10 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.MissileSizeArcadePixels);
     private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
+
+    /// <summary>Times the laser's moves.</summary>
+    private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
+
     private readonly TextureSet _textureSet;
     private IntVector2 _position;
 
@@ -63,8 +67,8 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>Where the top-left corner of the laser's box is.</summary>
     public IntVector2 Position => _position;
 
-    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The laser flies one step the way it is going, and dies if it reaches the wall.</summary>
-    /// <param name="gameTime">Not used. The laser goes the same distance on every <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
+    /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The laser flies one step the way it is going when it is time to, and dies if it reaches the wall.</summary>
+    /// <param name="gameTime">Not used. The laser counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
     /// <param name="playField">The playfield. It tells the laser when it has reached the wall, and makes the flash there.</param>
     /// <remarks>
     ///     <list type="bullet">
@@ -74,7 +78,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     public void Update(GameTime gameTime, PlayField playField)
     {
-        if (!this.IsAlive())
+        if (!this.IsAlive() || !_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
             return;
 
         // The wall is checked along the whole of this move, not just where the laser ends up. Otherwise a laser could jump right over the wall.

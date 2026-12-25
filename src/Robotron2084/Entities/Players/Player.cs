@@ -80,14 +80,13 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private readonly ArcadeFrameTimer _deathArcadeFrameTimer = new();
     private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
+    private readonly LaserFireTimer _laserFireTimer = new();
     private readonly LivesCounter _livesCounter;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
 
     /// <summary>Times the arcade frames. The player moves, and the walk animation counts, once on each.</summary>
     private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
-
-    private int _autoFireTicksRemaining;
 
     private int _deathFadeIndex;
 
@@ -114,8 +113,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 
     // The Player starts on the first animation frame for walking down.
     private WalkSequence _walkSequence = GetWalkSequence(Direction8.Down);
-
-    private bool _wasFiring;
 
     /// <summary>Makes the player at <paramref name="startPosition" />.</summary>
     /// <param name="entityParams">
@@ -504,7 +501,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         _walkCycleIndex = 0;
         _walkAnimationCountUp = 1;
         _moveArcadeFrameTimer.Restart();
-        _wasFiring = false;
+        _laserFireTimer.Restart();
         FiredLaserThisUpdate = false;
     }
 
@@ -560,7 +557,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     {
         var stepped = from + delta;
         Rectangle steppedBounds = new(stepped.X, stepped.Y, CollisionSize.Width, CollisionSize.Height);
-        return playfieldWall.Intersects(steppedBounds) ? from : stepped;
+        return WallLimits.IsInsideWall(playfieldWall.PlayfieldBounds, steppedBounds) ? stepped : from;
     }
 
     /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the death animation: the flashes, then the fade.</summary>
@@ -740,40 +737,25 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         _gameEvents.Raise(new GameEvent(GameEventKind.PlayerKilled, Position));
     }
 
-    /// <summary>Fires a laser when the fire control is used. A new press fires at once.</summary>
+    /// <summary>Fires a laser when the fire control is held. The first comes two arcade frames after the press.</summary>
     /// <param name="playerInputState">The controls as they are on this <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</param>
     /// <param name="aimDirection">The way the shoot stick is pushed, or null when it is not pushed.</param>
     /// <param name="playField">The playfield, which holds the lasers.</param>
     /// <remarks>
-    ///     Holding it down keeps firing, with a set wait between shots.
-    ///     A held control fires again every <see cref="PlayerTuning.PlayerAutoFireTicks" /> <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>. No laser is fired
-    ///     when the player already has as many lasers in flight as are allowed.
+    ///     Holding it down keeps firing, as often as <see cref="LaserFireTimer" /> says. When the player already has as many
+    ///     lasers in flight as are allowed, the shot waits until one of them has gone.
     /// </remarks>
     private void UpdateFiring(PlayerInputState playerInputState, Direction8? aimDirection, PlayField playField)
     {
-        var isFireHeld = playerInputState.FireHeld;
-        var isFireStillHeld = isFireHeld && _wasFiring;
-        var isAutoFireDue = false;
-        if (isFireStillHeld)
-        {
-            _autoFireTicksRemaining--;
-            isAutoFireDue = _autoFireTicksRemaining <= 0;
-        }
+        FiredLaserThisUpdate = false;
+        var fireDirection = aimDirection ?? FacingDirection;
+        if (!_laserFireTimer.Tick(playerInputState.FireHeld ? fireDirection : null))
+            return;
 
-        var isFreshPress = isFireHeld && !_wasFiring;
-        if (isFreshPress || isAutoFireDue)
-        {
-            var fireDirection = aimDirection ?? FacingDirection;
-            var muzzle = _position + GetMuzzleOffset(fireDirection);
-            FiredLaserThisUpdate = playField.PlayfieldPlayers.TryFireLaser(this, muzzle, fireDirection);
-            _autoFireTicksRemaining = PlayerTuning.PlayerAutoFireTicks;
-        }
-        else
-        {
-            FiredLaserThisUpdate = false;
-        }
-
-        _wasFiring = isFireHeld;
+        var muzzle = _position + GetMuzzleOffset(fireDirection);
+        FiredLaserThisUpdate = playField.PlayfieldPlayers.TryFireLaser(this, muzzle, fireDirection);
+        if (!FiredLaserThisUpdate)
+            _laserFireTimer.TryAgainOnNextArcadeFrame();
     }
 
     /// <summary>Sets the fade palette index to the next colour of the fade.</summary>
