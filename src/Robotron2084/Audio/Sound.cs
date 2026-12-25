@@ -25,6 +25,7 @@ public static class Sound
     private static IAudioSink? _audioSink;
     private static SoundEffectInstance? _familyChaseMusic;
     private static TimeSpan? _familyChaseMusicDuration;
+    private static bool _isPaused;
     private static SoundEngine? _soundEngine;
     private static TransporterSound _transporterSound = new();
 
@@ -43,6 +44,24 @@ public static class Sound
 
     /// <summary>The family chase music's duration, or null when it is unavailable.</summary>
     public static TimeSpan? FamilyChaseMusicDuration => _familyChaseMusicDuration;
+
+    /// <summary>Holds every board sound where it is while the game is paused, and carries on from there afterwards. Port only.</summary>
+    /// <param name="isPaused">True while the game is paused. The app shell says so every tick.</param>
+    /// <remarks>
+    ///     Some of the board's sounds play until another number arrives. While the game is paused none does, so if the board
+    ///     were left running such a sound would go on for as long as the pause.
+    /// </remarks>
+    public static void SetPaused(bool isPaused)
+    {
+        if (isPaused == _isPaused)
+            return;
+
+        _isPaused = isPaused;
+        if (isPaused)
+            _soundEngine?.Pause();
+        else
+            _soundEngine?.Resume();
+    }
 
     /// <summary>Sets how loud the family chase music plays. Until the music is set up, this does nothing.</summary>
     /// <param name="volumeShare">The share of full volume, from 0 (silent) to 1.</param>
@@ -224,6 +243,7 @@ public static class Sound
         (_audioSink as IDisposable)?.Dispose();
         _audioSink = null;
         _soundEngine = null;
+        _isPaused = false;
     }
 
     /// <summary>Stops the transporter's sends where they are, so that they do not cut across the next sound.</summary>
@@ -232,10 +252,10 @@ public static class Sound
         _transporterSound.Stop();
     }
 
-    /// <summary>Moves the sound on by one port tick.</summary>
+    /// <summary>Moves the sound on by one port tick, unless it is paused (<see cref="SetPaused" />).</summary>
     public static void Tick()
     {
-        if (!Enabled || AttractMuted || _soundEngine is null)
+        if (!Enabled || AttractMuted || _isPaused || _soundEngine is null)
             return;
 
         _soundEngine.Tick();

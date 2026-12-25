@@ -106,6 +106,20 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
         return _soundBoard.IsPlaying();
     }
 
+    /// <inheritdoc />
+    public void Pause()
+    {
+        if (_dynamicSoundEffectInstance.State == SoundState.Playing)
+            _dynamicSoundEffectInstance.Pause();
+    }
+
+    /// <inheritdoc />
+    public void Resume()
+    {
+        if (_dynamicSoundEffectInstance.State == SoundState.Paused)
+            _dynamicSoundEffectInstance.Resume();
+    }
+
     /// <summary>Sends a sound number to the board and moves the sound to where it is heard.</summary>
     /// <param name="soundNumber">The sound number (the original source's <c>SND#</c>), 0 to 63.</param>
     /// <param name="pan">Where the sound is heard: -1 is wholly left, 0 the middle, 1 wholly right.</param>

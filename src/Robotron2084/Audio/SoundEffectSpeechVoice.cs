@@ -75,7 +75,21 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     /// <inheritdoc />
     public bool IsSpeaking()
     {
-        return _soundEffectInstance?.State == SoundState.Playing;
+        return _soundEffectInstance?.State is SoundState.Playing or SoundState.Paused;
+    }
+
+    /// <inheritdoc />
+    public void Pause()
+    {
+        if (_soundEffectInstance?.State == SoundState.Playing)
+            _soundEffectInstance.Pause();
+    }
+
+    /// <inheritdoc />
+    public void Resume()
+    {
+        if (_soundEffectInstance?.State == SoundState.Paused)
+            _soundEffectInstance.Resume();
     }
 
     /// <inheritdoc />

@@ -88,6 +88,18 @@ public sealed class SoundEngine
         _ticksLeftInSend = 1;
     }
 
+    /// <summary>Holds the board where it is, in silence. The caller stops calling <see cref="Tick" /> until <see cref="Resume" />.</summary>
+    public void Pause()
+    {
+        _audioSink.Pause();
+    }
+
+    /// <summary>Lets the board carry on from where <see cref="Pause" /> held it.</summary>
+    public void Resume()
+    {
+        _audioSink.Resume();
+    }
+
     /// <summary>
     ///     Sends a sound number straight to the board, skipping the priority check and the tables (the
     ///     original's <c>SDOUT</c> vector). For routines that time their own sounds, such as the transporter.

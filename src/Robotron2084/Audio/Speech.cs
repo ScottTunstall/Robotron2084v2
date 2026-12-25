@@ -21,6 +21,7 @@ namespace Robotron2084.Audio;
 /// </remarks>
 public static class Speech
 {
+    private static bool _isPaused;
     private static SpeechChannel? _speechChannel;
     private static ISpeechVoice? _speechVoice;
 
@@ -125,6 +126,23 @@ public static class Speech
         _speechChannel?.Say(GorfVoice.GetLineName(gorfLine), pitchOctaves);
     }
 
+    /// <summary>
+    ///     Holds the speech where it is while the game is paused, even in the middle of a word, and carries on from there
+    ///     afterwards.
+    /// </summary>
+    /// <param name="isPaused">True while the game is paused. The app shell says so every tick.</param>
+    public static void SetPaused(bool isPaused)
+    {
+        if (isPaused == _isPaused)
+            return;
+
+        _isPaused = isPaused;
+        if (isPaused)
+            _speechVoice?.Pause();
+        else
+            _speechVoice?.Resume();
+    }
+
     /// <summary>Stops Berzerk or Gorf speech and drops anything waiting to be spoken.</summary>
     public static void Stop()
     {
@@ -140,12 +158,16 @@ public static class Speech
         (_speechVoice as IDisposable)?.Dispose();
         _speechVoice = null;
         _speechChannel = null;
+        _isPaused = false;
     }
 
-    /// <summary>Moves the speech on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
+    /// <summary>
+    ///     Moves the speech on by one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, unless it is
+    ///     paused (<see cref="SetPaused" />).
+    /// </summary>
     public static void Tick()
     {
-        if (AttractMuted)
+        if (AttractMuted || _isPaused)
             return;
 
         _speechChannel?.Tick();

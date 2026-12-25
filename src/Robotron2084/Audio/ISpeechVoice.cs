@@ -3,8 +3,14 @@ namespace Robotron2084.Audio;
 /// <summary>One voice that speaks one line at a time, and keeps going until the line is finished.</summary>
 public interface ISpeechVoice
 {
-    /// <summary>Gets whether the voice is still speaking a line.</summary>
+    /// <summary>Gets whether the voice is still speaking a line. A line held by <see cref="Pause" /> is still being spoken.</summary>
     bool IsSpeaking();
+
+    /// <summary>Holds the line being spoken where it is, in silence, until <see cref="Resume" />. A voice that is not speaking is left as it is.</summary>
+    void Pause();
+
+    /// <summary>Carries on with a line held by <see cref="Pause" />. A voice that is not held is left as it is.</summary>
+    void Resume();
 
     /// <summary>
     ///     Starts speaking a line, raised or lowered by a number of octaves, at a share of the speech's volume. The caller
