@@ -109,6 +109,20 @@ public static class ScreenSize
         return arcadePixels * PortPixelsPerArcadePixel;
     }
 
+    /// <summary>Works out how many whole columns there are in a distance sideways. What is left over is dropped, always to the left.</summary>
+    /// <param name="portPixels">The distance, in port pixels. It may be negative.</param>
+    public static int ToWholeColumns(int portPixels)
+    {
+        return (int)Math.Floor(portPixels / (double)ToPortPixelsFromColumns(1));
+    }
+
+    /// <summary>Works out how many whole rows there are in a distance up or down. What is left over is dropped, always upwards.</summary>
+    /// <param name="portPixels">The distance, in port pixels. It may be negative.</param>
+    public static int ToWholeRows(int portPixels)
+    {
+        return (int)Math.Floor(portPixels / (double)ToPortPixelsFromArcadePixels(1));
+    }
+
     /// <summary>
     ///     Changes a number of the arcade's columns into port pixels. A column is one byte of video memory across, which
     ///     is <see cref="ArcadePixelsPerByte" /> arcade pixels wide, and an arcade pixel is
