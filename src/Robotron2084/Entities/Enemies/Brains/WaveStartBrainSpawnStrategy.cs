@@ -1,12 +1,11 @@
 using Robotron2084.Audio;
 using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
-using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Brains;
 
 /// <summary>
-///     Puts the wave's brains on the field, not too near where the player starts, and plays the transporter sound if
+///     Puts the wave's brains on the field, each near a wall, and plays the transporter sound if
 ///     there are any.
 /// </summary>
 /// <remarks>
@@ -29,7 +28,7 @@ public sealed class WaveStartBrainSpawnStrategy : IWaveStartSpawnStrategy
         var placement = waveStartSpawnParams.SpawnPlacement;
         for (var i = 0; i < playField.WaveParams.BrainCount; i++)
         {
-            var position = placement.FindSpawnPointAwayFrom(waveStartSpawnParams.PlayerStart, SpawnTuning.HulkMinDistanceFromPlayer);
+            var position = Brain.GetStartPosition(playField.GetPlayfieldBounds(), placement, waveStartSpawnParams.Random);
             var brain = new Brain(
                 playField.EntityParams,
                 position,

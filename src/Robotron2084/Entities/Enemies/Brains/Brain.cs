@@ -11,6 +11,8 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Spawning;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Brains;
@@ -57,21 +59,6 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     internal static readonly int StepXPixels = ScreenSize.ToPortPixelsFromColumns(1);
 
-    /// <summary>How long one <see cref="ArcadeFrameTimer">beat</see> takes to run. The time from one <see cref="ArcadeFrameTimer">beat</see> to the next.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRB10.ASM</c> <c>BRNSLP</c>, the sleep of <c>BRNSPD</c> frames at the end
-    ///             of each <see cref="ArcadeFrameTimer">beat</see>.
-    ///         </item>
-    ///         <item>
-    ///             Disassembly: <c>BRAIN_AI</c> (<c>$1BEE</c>), the wait loaded from <c>$BE63</c> at
-    ///             <c>$1C9C</c>.
-    ///         </item>
-    ///     </list>
-    /// </remarks>
-    private const int BeatExecutionArcadeFrames = 1;
-
     /// <summary>How long the arcade's routine sleeps after the look that finds the game live, before the first <see cref="ArcadeFrameTimer">beat</see>.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -108,6 +95,18 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private const int MissileMuzzleYRows = 4;
 
+    /// <summary>The furthest from a side wall a brain starts, in columns, when it starts by one.</summary>
+    /// <remarks>Disassembly: <c>$1B67</c>, <c>LDA #$10</c>.</remarks>
+    private const int StartColumnsFromSideWall = 0x10;
+
+    /// <summary>The furthest from the top or the bottom wall a brain starts, in rows, when it starts by one.</summary>
+    /// <remarks>Disassembly: <c>$1B7E</c>, <c>LDA #$20</c>.</remarks>
+    private const int StartRowsFromTopOrBottomWall = 0x20;
+
+    /// <summary>The nearest to the bottom wall the top of the shaking victim may be, in rows, however tall it is.</summary>
+    /// <remarks>Disassembly: <c>$1D3D</c>, <c>CMPB #$DC</c>, where the wall is drawn at <c>$EB</c>.</remarks>
+    private const int ShakeRowsFromBottomWallMin = 0xEB - 0xDC;
+
     /// <summary>How many rows below the brain's top-left corner the victim stands while being reprogrammed.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -127,7 +126,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     private const int VictimGapColumns = 1;
 
     /// <summary>
-    ///     How far to the right of the brain's top-left corner the victim stands when there is no room on the left, in
+    ///     How far to the right of the brain's top-left corner the victim stands when they are put on the brain's right, in
     ///     columns.
     /// </summary>
     /// <remarks>
@@ -145,35 +144,23 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// <summary>How close to the right wall the victim may stand, in columns.</summary>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRB10.ASM</c> <c>BMUT10</c>, <c>CMPA #XMAX-4</c> on the sideways position, 4 columns.</item>
-    ///         <item>Disassembly: <c>BEGIN_PROGRAMMING_FAMILY_MEMBER</c> (<c>$1CC2</c>) at <c>$1CDE</c>.</item>
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>BMUT10</c>, <c>CMPA #XMAX-4</c> on the sideways position.</item>
+    ///         <item>Disassembly: <c>BEGIN_PROGRAMMING_FAMILY_MEMBER</c> (<c>$1CC2</c>) at <c>$1CDE</c>, where the wall is drawn at <c>$90</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int VictimRightWallMarginColumns = 4;
+    private const int VictimRightWallMarginColumns = 0x90 - 0x8B;
 
     /// <summary>
-    ///     How close sideways the brain gets to its target before it stops moving sideways, in port pixels. Up and down
-    ///     has no such gap.
+    ///     How close sideways the brain gets to its target before it stops moving sideways, in columns. Up and down has no
+    ///     such gap.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRB10.ASM</c> <c>BRNL1</c>, <c>ADDA #2 / CMPA #4 / BLS</c> on the sideways position, 2
-    ///             columns.
-    ///         </item>
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>BRNL1</c>, <c>ADDA #2 / CMPA #4 / BLS</c> on the sideways position.</item>
     ///         <item>Disassembly: <c>ANIMATE_BRAIN</c> (<c>$1C0F</c>) at <c>$1C11</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly int ApproachDeadZonePixels = ScreenSize.ToPortPixelsFromColumns(2);
-
-    /// <summary>How close sideways the brain's and the family member's top-left corners must be for a catch, in port pixels.</summary>
-    private static readonly int CatchReachX = ScreenSize.ToPortPixelsFromColumns(ReprogramTuning.CatchReachColumns);
-
-    /// <summary>
-    ///     How close up and down the brain's and the family member's top-left corners must be for a catch, in port
-    ///     pixels.
-    /// </summary>
-    private static readonly int CatchReachY = ScreenSize.ToPortPixelsFromArcadePixels(ReprogramTuning.CatchReachRows);
+    private const int ApproachDeadZoneColumns = 2;
 
     /// <summary>
     ///     How big the brain is, in port pixels. It is the size of the brain's sprite.
@@ -225,6 +212,9 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 
     /// <summary><see cref="ArcadeFrameTimer">Beats</see> left before the brain fires its next cruise missile.</summary>
     private int _fireBeatsRemaining;
+
+    /// <summary>True when the brain got close enough to its target to catch them on its last beat.</summary>
+    private bool _hasReachedTarget;
 
     private IntVector2 _position;
 
@@ -291,7 +281,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         _random = entityParams.Random;
         _fireIntervalBeats = settings.FireIntervalBeats;
         _targetSlot = targetFamilySlot;
-        _beatIntervalArcadeFrames = GetBeatIntervalArcadeFrames(settings.BeatWaitArcadeFrames);
+        _beatIntervalArcadeFrames = settings.BeatWaitArcadeFrames;
         _fireBeatsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, settings.FireIntervalBeats);
     }
 
@@ -479,14 +469,6 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
     }
 
-    /// <summary>Works out the time from one of a brain's beats to the next.</summary>
-    /// <param name="beatWaitArcadeFrames">The wave's wait between beats, in arcade frames.</param>
-    /// <returns>The time from one beat to the next, in arcade frames: the wait, plus the frame the beat itself takes.</returns>
-    internal static int GetBeatIntervalArcadeFrames(int beatWaitArcadeFrames)
-    {
-        return BeatExecutionArcadeFrames + beatWaitArcadeFrames;
-    }
-
     /// <summary>
     ///     Works out which animation frame a walk shows at a step of its cycle, as a place in
     ///     <see cref="TextureSet.BrainAnimationFrameTextures" />.
@@ -544,19 +526,15 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         _reprogramMovingDown = true;
         _reprogramArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ReprogramTuning.StepIntervalArcadeFrames);
 
-        var victimWidth = victim.GetBounds().Width;
-        var x = _position.X - victimWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
-        var walkSequence = WalkSequence.Left;
-        if (x < playfieldBounds.X)
-        {
-            x = _position.X + ScreenSize.ToPortPixelsFromColumns(VictimRightOffsetColumns);
-            walkSequence = WalkSequence.Right;
-            if (x >= playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(VictimRightWallMarginColumns))
-            {
-                x = _position.X - victimWidth - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
-                walkSequence = WalkSequence.Left;
-            }
-        }
+        // The victim goes on the side of the brain they are on already, or on the other side if there is no room there.
+        var xOnLeft = _position.X - victim.GetBounds().Width - ScreenSize.ToPortPixelsFromColumns(VictimGapColumns);
+        var xOnRight = _position.X + ScreenSize.ToPortPixelsFromColumns(VictimRightOffsetColumns);
+        var isRoomOnLeft = xOnLeft >= playfieldBounds.X;
+        var isRoomOnRight = xOnRight < playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(VictimRightWallMarginColumns);
+        var isVictimOnRight = GetColumnsFrom(_position, victim.GetBounds()) > 0;
+        var goesOnRight = isVictimOnRight ? isRoomOnRight : !isRoomOnLeft;
+        var x = goesOnRight ? xOnRight : xOnLeft;
+        var walkSequence = goesOnRight ? WalkSequence.Right : WalkSequence.Left;
 
         _walkSequence = walkSequence;
         _walkCycleIndex = 0;
@@ -565,7 +543,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         victim.MoveTo(new IntVector2(x, _victimRestingY));
     }
 
-    /// <summary>Finds the family member the brain could catch right now: the one it is chasing, if it is close enough.</summary>
+    /// <summary>Finds the family member the brain has caught: the one it is chasing, if its last beat brought it close enough.</summary>
     /// <returns>The family member, or null when the brain cannot catch anyone.</returns>
     /// <remarks>
     ///     <list type="bullet">
@@ -591,9 +569,7 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         if (TargetFamilyMember is not { } familyMember || !familyMember.IsGraspable())
             return null;
 
-        var inReach = Math.Abs(_position.X - familyMember.Position.X) <= CatchReachX
-                      && Math.Abs(_position.Y - familyMember.Position.Y) <= CatchReachY;
-        return inReach ? familyMember : null;
+        return _hasReachedTarget ? familyMember : null;
     }
 
     /// <summary>The family member or player being reprogrammed, or null if the brain is not reprogramming anyone.</summary>
@@ -647,20 +623,41 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         _targetSlot = targetFamilySlot;
     }
 
-    /// <summary>Says whether the brain would still be inside the playfield if its left edge were at <paramref name="x" />.</summary>
-    /// <param name="bounds">The inside of the playfield wall.</param>
-    /// <param name="x">Where the brain's left edge would be.</param>
-    private static bool IsInsideX(Rectangle bounds, int x)
+    /// <summary>Gets how many whole columns to the right of a position a box's left side is. It is negative when the box is to the left.</summary>
+    /// <param name="position">The position.</param>
+    /// <param name="box">The box.</param>
+    private static int GetColumnsFrom(IntVector2 position, Rectangle box)
     {
-        return x >= bounds.X && x + CollisionSize.Width <= bounds.Right;
+        return ScreenSize.ToWholeColumns(box.X) - ScreenSize.ToWholeColumns(position.X);
     }
 
-    /// <summary>Says whether the brain would still be inside the playfield if its top edge were at <paramref name="y" />.</summary>
-    /// <param name="bounds">The inside of the playfield wall.</param>
-    /// <param name="y">Where the brain's top edge would be.</param>
-    private static bool IsInsideY(Rectangle bounds, int y)
+    /// <summary>Picks where a brain starts a wave: near one of the four walls.</summary>
+    /// <param name="playfieldBounds">The inside of the playfield wall.</param>
+    /// <param name="spawnPlacement">Picks the place along the wall and the distance from it.</param>
+    /// <param name="random">Picks which wall.</param>
+    /// <remarks>
+    ///     The arcade does not keep it away from the player, or from anything else.
+    ///     Disassembly: <c>SET_BRAIN_INITIAL_POSITION</c> (<c>$1B57</c>).
+    /// </remarks>
+    internal static IntVector2 GetStartPosition(Rectangle playfieldBounds, SpawnPlacement spawnPlacement, Random random)
     {
-        return y >= bounds.Y && y + CollisionSize.Height <= bounds.Bottom;
+        var position = spawnPlacement.PickRandomPosition(CollisionSizes.BrainCollisionSize);
+        var isBySideWall = random.Next(2) == 0;
+        var isByLeftOrTopWall = random.Next(2) == 0;
+        if (isBySideWall)
+        {
+            var distance = ScreenSize.ToPortPixelsFromColumns(spawnPlacement.PickRandomPart(StartColumnsFromSideWall) + 1);
+            if (isByLeftOrTopWall)
+                return position with { X = playfieldBounds.X + distance };
+
+            return position with { X = playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(1) - CollisionSize.Width - distance };
+        }
+
+        var rowsDistance = ScreenSize.ToPortPixelsFromArcadePixels(spawnPlacement.PickRandomPart(StartRowsFromTopOrBottomWall) + 1);
+        if (isByLeftOrTopWall)
+            return position with { Y = playfieldBounds.Y + rowsDistance };
+
+        return position with { Y = playfieldBounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(1) - CollisionSize.Height - rowsDistance };
     }
 
     /// <summary>
@@ -674,6 +671,12 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
         TargetFamilyMember = GetTarget(playField);
         var step = GetStepTowardTarget(TargetFamilyMember?.Position ?? playField.PlayfieldPlayers.GetNearestPlayerPosition(_position));
         TakeStep(playField, step);
+
+        // A brain that has reached its target starts on them at once. It does not turn, and its wait to fire does not count down.
+        _hasReachedTarget = TargetFamilyMember is { } familyMember && IsWithinReach(familyMember);
+        if (_hasReachedTarget)
+            return;
+
         AdvanceWalkAnimation(step);
 
         if (--_fireBeatsRemaining <= 0)
@@ -743,10 +746,10 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private IntVector2 GetStepTowardTarget(IntVector2 target)
     {
+        var columnsToGo = ScreenSize.ToWholeColumns(target.X) - ScreenSize.ToWholeColumns(_position.X);
         var dx = 0;
-        var targetDeltaX = target.X - _position.X;
-        if (Math.Abs(targetDeltaX) > ApproachDeadZonePixels)
-            dx = Math.Sign(targetDeltaX) * StepXPixels;
+        if (Math.Abs(columnsToGo) > ApproachDeadZoneColumns)
+            dx = Math.Sign(columnsToGo) * StepXPixels;
 
         var dy = -StepYPixels;
         var isTargetBelowOrLevel = target.Y >= _position.Y;
@@ -754,6 +757,16 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
             dy = StepYPixels;
 
         return new IntVector2(dx, dy);
+    }
+
+    /// <summary>Says whether a family member is close enough to be caught. The two top-left corners are compared.</summary>
+    /// <param name="familyMember">The family member the brain is chasing.</param>
+    /// <remarks>Disassembly: <c>$1C48</c> to <c>$1C56</c>. It is only asked on the brain's <see cref="ArcadeFrameTimer">beat</see>.</remarks>
+    private bool IsWithinReach(FamilyMember familyMember)
+    {
+        var rows = ScreenSize.ToWholeRows(familyMember.Position.Y) - ScreenSize.ToWholeRows(_position.Y);
+        return Math.Abs(GetColumnsFrom(_position, familyMember.GetBounds())) <= ReprogramTuning.CatchReachColumns
+               && Math.Abs(rows) <= ReprogramTuning.CatchReachRows;
     }
 
     /// <summary>The family member the brain is chasing, or null if the brain is chasing the player.</summary>
@@ -784,48 +797,59 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     /// </remarks>
     private void TakeReprogramStep(PlayField playField, IBrainVictim victim)
     {
+        if (_reprogramRedrawsRemaining <= 0)
+        {
+            FinishReprogrammingVictim(playField, victim);
+            return;
+        }
+
+        _reprogramRedrawsRemaining--;
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var jitter = _random.Next(ReprogramTuning.JitterPixels);
-        var height = victim.GetBounds().Height;
+        var jitter = ScreenSize.ToPortPixelsFromArcadePixels(_random.Next(ReprogramTuning.JitterPixels));
         var y = Math.Max(_victimRestingY - jitter, bounds.Y);
         if (_reprogramMovingDown)
-            y = Math.Min(_victimRestingY + jitter, bounds.Bottom - height);
+            y = Math.Min(_victimRestingY + jitter, bounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(ShakeRowsFromBottomWallMin));
 
         victim.MoveTo(new IntVector2(victim.Position.X, y));
 
         if (_reprogramMovingDown)
             playField.PlaySoundFrom(SoundTables.Programming, victim.GetBounds());
 
-        if (--_reprogramRedrawsRemaining > 0)
-        {
-            _reprogramMovingDown = !_reprogramMovingDown;
-            return;
-        }
+        _reprogramMovingDown = !_reprogramMovingDown;
+    }
 
+    /// <summary>
+    ///     Turns the victim into a prog, once the shaking has gone on long enough. The brain then looks for someone else, and
+    ///     has a <see cref="ArcadeFrameTimer">beat</see> at once.
+    /// </summary>
+    /// <param name="playField">The playfield the brain is on.</param>
+    /// <param name="victim">The family member or player being reprogrammed.</param>
+    /// <remarks>Disassembly: <c>$1D7E</c> to <c>$1DAC</c>, which ends with <c>JMP $1BEE</c>.</remarks>
+    private void FinishReprogrammingVictim(PlayField playField, IBrainVictim victim)
+    {
         playField.PlaySoundFrom(SoundTables.FamilyMemberProgFinalConversion, victim.GetBounds());
         victim.FinishReprogramming();
         if (victim is FamilyMember)
             _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammed, victim.Position));
         playField.MidWaveSpawners.ProgSpawner.Spawn(victim);
         _victim = null;
+        _beatArcadeFrameTimer = new ArcadeFrameTimer();
+        ActOnBeat(playField);
     }
 
     /// <summary>Takes a step, as long as the step stays inside the playfield.</summary>
     /// <param name="playField">The playfield, whose walls the brain must stay inside.</param>
     /// <param name="step">The step to take (see <see cref="GetStepTowardTarget" />).</param>
     /// <remarks>
-    ///     The ROM undoes both steps if either would leave the playfield, which pins a brain against a wall for good.
-    ///     This game checks each step by itself on purpose, so a brain against a wall slides along it: a deliberate
-    ///     departure (notes §132).
+    ///     Disassembly: <c>$1C2F</c> to <c>$1C3C</c>. When either half of the step would leave the playfield, neither half is
+    ///     taken. So a brain on the bottom wall, whose target is level with it or lower, stands still until the target goes up.
     /// </remarks>
     private void TakeStep(PlayField playField, IntVector2 step)
     {
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        if (step.X != 0 && IsInsideX(bounds, _position.X + step.X))
-            _position = _position with { X = _position.X + step.X };
-
-        if (IsInsideY(bounds, _position.Y + step.Y))
-            _position = _position with { Y = _position.Y + step.Y };
+        var next = _position + step;
+        if (WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds,
+                new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
+            _position = next;
     }
 
     /// <summary>
