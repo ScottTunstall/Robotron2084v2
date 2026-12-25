@@ -343,3 +343,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-25 | **EVERYTHING MOVES AND BEHAVES AS IN THE ARCADE** (D-132, notes §174). A brain against a wall stands still again. |
 | 2026-12-25 | **THE HUNTER KILLER HOVERS ON FLICKERING FLAMES, ON THE SPRITE TEST PAGE** (D-133), and is redrawn from behind. |
 | 2026-12-25 | **THE ENDOSKELETON HAS SPRITES, ON THE SPRITE TEST PAGE**: a robot of the grunt's type, 14 by 16 arcade pixels like the brain and the hulk, with three walk frames each for left, right, down and up, as the player has. Its eyes cycle between red and gold (palette entry 15). It is not in the game yet. |
+| 2026-12-25 | **THE ENDOSKELETON IS NOW CALLED THE TERMINATOR, AND CARRIES A RIFLE**: in both hands from the side, and in its right hand from the front and the back. Its legs are redrawn so that it marches: one foot stays planted while the other lifts straight up. It is still only on the sprite test page. |
