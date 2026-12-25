@@ -35,7 +35,7 @@ public sealed class SnowflakeTests
     public void MostFlakes_AreTinyOnesInTheBackground()
     {
         var tinyFlakeCount = Snowstorm.SizeRows
-            .Where(row => row is { SizeArcadePixels: 2 or 3, IsBehindLogos: true })
+            .Where(row => row is { SizeArcadePixels: 1 or 2, IsBehindLogos: true })
             .Sum(row => row.FlakeCount);
 
         Assert.True(tinyFlakeCount * 2 > Snowstorm.SizeRows.Sum(row => row.FlakeCount));
@@ -78,7 +78,7 @@ public sealed class SnowflakeTests
     public void AFlake_SwingsBothWays_AndTurns()
     {
         // A fall speed of 1 leaves no wind, so every sideways move is the swing.
-        var snowflake = new Snowflake(new SnowflakeSizeRow(8, 1, 1, 1, false), Color.White, new Random(7));
+        var snowflake = new Snowflake(new SnowflakeSizeRow(8, 1, 1, 1, Color.White, false), new Random(7));
         var moves = new List<int>();
         var turns = new HashSet<int>();
         for (var tick = 0; tick < 600; tick++)
@@ -111,18 +111,20 @@ public sealed class SnowflakeTests
     }
 
     [Fact]
-    public void TheBackgroundShades_AreAllDifferent_AndAllWhiteOrGrey()
+    public void TheFurtherAwayAFlakeIs_TheGreyerItIs_AndTheNearestAreWhite()
     {
-        Assert.True(Snowstorm.BackgroundShades.Count > 1);
-        Assert.Distinct(Snowstorm.BackgroundShades);
-        Assert.All(Snowstorm.BackgroundShades, shade => Assert.True(shade.R == shade.G && shade.G == shade.B));
+        var shades = Snowstorm.SizeRows.OrderBy(row => row.SizeArcadePixels).Select(row => row.Shade).ToList();
+
+        Assert.All(shades, shade => Assert.True(shade.R == shade.G && shade.G == shade.B));
+        Assert.All(shades.Zip(shades.Skip(1)), pair => Assert.True(pair.First.R < pair.Second.R));
+        Assert.Equal(Color.White, shades[^1]);
     }
 
     /// <summary>Makes a flake of each size in the snowstorm.</summary>
     private static List<Snowflake> CreateOneOfEachSize()
     {
         var random = new Random(7);
-        return [.. Snowstorm.SizeRows.Select(snowflakeSizeRow => new Snowflake(snowflakeSizeRow, Color.White, random))];
+        return [.. Snowstorm.SizeRows.Select(snowflakeSizeRow => new Snowflake(snowflakeSizeRow, random))];
     }
 
     /// <summary>Gets a flake's size in 256ths of an arcade pixel.</summary>
