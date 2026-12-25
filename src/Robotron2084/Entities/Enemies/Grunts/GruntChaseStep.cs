@@ -50,7 +50,13 @@ internal static class GruntChaseStep
     /// </remarks>
     private const int StepRows = 4;
 
-    /// <summary>One column, in port pixels.</summary>
+    /// <summary>A grunt always leaves this many columns empty next to the right wall. It can touch the other three walls.</summary>
+    /// <remarks>
+    ///     Disassembly: <c>$3A21</c>, <c>CMPB #$8A</c> for a grunt 5 columns wide, where the wall is drawn at <c>$90</c>. Down, the
+    ///     limit is <c>$DE</c> (<c>$3A05</c>) for one 13 rows tall, where the wall is drawn at <c>$EB</c>.
+    /// </remarks>
+    private const int ColumnsFromRightWallMin = 0x90 - 0x8A - 5;
+
     private static readonly int ColumnPixels = ScreenSize.ToPortPixelsFromColumns(1);
 
     /// <summary>One row, in port pixels.</summary>
@@ -91,7 +97,8 @@ internal static class GruntChaseStep
             position = position with { Y = y };
 
         var x = position.X + dx;
-        if (x >= playfieldBounds.X && x + size.Width <= playfieldBounds.Right)
+        var lastX = playfieldBounds.Right - size.Width - (ColumnsFromRightWallMin * ColumnPixels);
+        if (x >= playfieldBounds.X && x <= lastX)
             position = position with { X = x };
 
         return position;
