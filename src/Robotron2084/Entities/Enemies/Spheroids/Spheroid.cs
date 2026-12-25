@@ -9,6 +9,7 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Spawning;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Enemies.Spheroids;
@@ -97,6 +98,14 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
     /// </remarks>
     private const int AccelYOffset = 32;
 
+    /// <summary>How many columns from the left wall a spheroid's left edge is when it starts there.</summary>
+    /// <remarks>Disassembly: <c>$117D</c>, <c>LDA #$09</c>, where the wall is at <c>$07</c>.</remarks>
+    private const int StartColumnsFromLeftWall = 2;
+
+    /// <summary>How many columns from the right wall a spheroid's left edge is when it starts there.</summary>
+    /// <remarks>Disassembly: <c>$1183</c>, <c>LDA #$87</c>, where the wall is drawn at <c>$90</c>.</remarks>
+    private const int StartColumnsFromRightWall = 0x90 - 0x87;
+
     /// <summary>
     ///     How many different amounts a spheroid's up-and-down push can be. It is twice the sideways number, because a
     ///     column is 2 pixels wide and a row is 1 pixel tall.
@@ -109,23 +118,29 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
     /// </remarks>
     private const int AccelYRandomRange = 64;
 
-    /// <summary>A small extra slowing of a spheroid, on top of <see cref="DampingPer256" />.</summary>
+    /// <summary>How much a spheroid slows down sideways: this many 256ths of its speed.</summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRGO</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
+    ///         <item>Disassembly: <c>UPDATE_SPHEROID_MOVEMENT_DELTAS</c> (<c>$1279</c>), the two <c>ASLB / ROLA</c> pairs at <c>$1294</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int DampingBias = 4;
+    internal const int DampingSidewaysPer256 = 4;
 
-    /// <summary>How much a spheroid slows down: this many 256ths of its speed.</summary>
+    /// <summary>How much a spheroid slows down going up or down: this many 256ths of its speed, half as much as sideways.</summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRGO</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
+    ///         <item>Disassembly: <c>UPDATE_SPHEROID_MOVEMENT_DELTAS</c> (<c>$1279</c>), the one <c>ASLB / ROLA</c> pair at <c>$12BC</c>.</item>
     ///     </list>
     /// </remarks>
-    private const int DampingPer256 = 4;
+    internal const int DampingUpAndDownPer256 = 2;
+
+    /// <summary>
+    ///     The most times in one <see cref="ArcadeFrameTimer">beat</see> the spheroid tries again to drop an enforcer. The
+    ///     arcade has no limit, but there a wait of one spin every time could never happen.
+    /// </summary>
+    private const int DropTriesPerBeatMax = 256;
 
     /// <summary>The last animation frame the spheroid shows while it is dropping enforcers, counting from 0.</summary>
     /// <remarks>
@@ -152,7 +167,10 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
         (ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SpheroidCollisionSize.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SpheroidCollisionSize.Height));
 
-    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
+    /// <summary>Times the spheroid's beats. The first is due at once.</summary>
+    /// <remarks>Disassembly: <c>$D26F</c>, <c>LDA #$01</c>, the delay every new task starts with.</remarks>
+    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = ArcadeFrameTimer.CreateDue(SpheroidTuning.BeatIntervalArcadeFrames);
+
     private readonly int _dropDelayRotations;
 
     /// <summary>Which way the spheroid goes when it escapes: <see cref="DirectionSigns.Left" /> or <see cref="DirectionSigns.Right" />.</summary>
@@ -194,13 +212,14 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
 
     /// <summary>How the spheroid runs off the screen, once it has been told to (<see cref="RunOff" />); null until then.</summary>
     private RunOffMotion? _runOff;
-    private int _remainderXSubpixels;
-    private int _remainderYSubpixels;
 
-    /// <summary>How far the spheroid goes sideways on each move, in 256ths of a pixel. A negative number is to the left.</summary>
+    /// <summary>The fraction of a pixel left over from the last move, in 256ths of a pixel.</summary>
+    private IntVector2 _remainderSubpixels;
+
+    /// <summary>How far the spheroid goes sideways on each move, in 256ths of a column. A negative number is to the left.</summary>
     private int _velocityXSubpixels;
 
-    /// <summary>How far the spheroid goes up or down on each move, in 256ths of a pixel. A negative number is up.</summary>
+    /// <summary>How far the spheroid goes up or down on each move, in 256ths of a row. A negative number is up.</summary>
     private int _velocityYSubpixels;
 
     /// <summary>
@@ -296,7 +315,11 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
         if (!this.IsAlive())
             return;
 
-        // The spheroid does not move while the robots are frozen, before the wave has started, and while the Player is dying (ROM: RRS22.ASM OPRC80; STATUS bit 3).
+        // Everything stops when the player dies (ROM: $30F9, which ends every task).
+        if (playField.IsLive() && playField.RobotsFrozen())
+            return;
+
+        // Before the wave has started, the spheroid spins but does not move (ROM: RRS22.ASM OPRC80; STATUS bit 3).
         if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
             MoveOnce(playField);
 
@@ -382,209 +405,196 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
             _animationFrameIndex = (_animationFrameIndex + 1) % (SpinLastAnimationFrame + 1);
     }
 
-    /// <summary>
-    ///     Works out one move, either sideways or up-and-down, by whole pixels. The fraction of a pixel left over is kept
-    ///     for the next move.
-    /// </summary>
-    /// <param name="position">Where the spheroid is, measured sideways or up-and-down.</param>
-    /// <param name="velocitySubpixels">How far it goes on each move, in 256ths of a pixel.</param>
-    /// <param name="remainderSubpixels">The fraction of a pixel left over from the last move.</param>
-    /// <param name="min">The lowest place the spheroid may be.</param>
-    /// <param name="max">The highest place the spheroid may be.</param>
-    /// <returns>Where the spheroid is after the move, and the fraction of a pixel left over from it.</returns>
-    /// <remarks>
-    ///     The move is not made if it would take the spheroid out of the playfield.
-    /// </remarks>
-    private static (int Position, int RemainderSubpixels) GetAxisAfterMove(
-        int position, int velocitySubpixels, int remainderSubpixels, int min, int max)
-    {
-        var nextRemainder = remainderSubpixels + velocitySubpixels;
-        var step = nextRemainder >> ScreenSize.SubpixelBits;
-        var next = position + step;
-        // The move would leave the playfield, so it is not made.
-        if (next < min || next > max)
-            return (position, remainderSubpixels);
-
-        return (next, nextRemainder - (step << ScreenSize.SubpixelBits));
-    }
-
     /// <summary>Keeps a speed within the top speed, and then slows it down a little.</summary>
-    /// <param name="velocitySubpixels">The speed, in 256ths of a pixel for each move.</param>
+    /// <param name="velocitySubpixels">The speed for each move, in 256ths of a column sideways or of a row up and down.</param>
     /// <param name="limitSubpixels">The top speed, measured the same way.</param>
+    /// <param name="dampingPer256">How much it slows down, in 256ths of the speed.</param>
     /// <returns>The new speed.</returns>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
-    ///             Original source: <c>RRC11.ASM</c>, the second half of <c>CIRGO</c>. The speed is pushed the same way on
-    ///             every <see cref="ArcadeFrameTimer">beat</see> and slowed a little on every <see cref="ArcadeFrameTimer">beat</see>, so it settles at about 64 times the push. That is usually
-    ///             more than the top speed, so the spheroid usually ends up going at its top speed.
+    ///             Original source: <c>RRC11.ASM</c>, the second half of <c>CIRGO</c>.
     ///         </item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
+    ///         <item>
+    ///             Disassembly: <c>UPDATE_SPHEROID_MOVEMENT_DELTAS</c> (<c>$1279</c>). <c>COMA / COMB</c> turns the speed round
+    ///             and makes it one lower before it is multiplied.
+    ///         </item>
     ///     </list>
     /// </remarks>
-    private static int GetClampedAndDampedVelocity(int velocitySubpixels, int limitSubpixels)
+    internal static int GetClampedAndDampedVelocity(int velocitySubpixels, int limitSubpixels, int dampingPer256)
     {
         velocitySubpixels = Math.Clamp(velocitySubpixels, -limitSubpixels, limitSubpixels);
-        return velocitySubpixels + (((-DampingPer256 * velocitySubpixels) - DampingBias) >> ScreenSize.SubpixelBits);
+        return velocitySubpixels + ((~velocitySubpixels * dampingPer256) >> ScreenSize.SubpixelBits);
     }
 
     /// <summary>
-    ///     Changes the spheroid's speed for one <see cref="ArcadeFrameTimer">beat</see>. It adds the push, keeps the speed within the top speed, and then
-    ///     slows it down a little.
+    ///     Changes the spheroid's speed for one <see cref="ArcadeFrameTimer">beat</see>. When its countdown runs out, it first
+    ///     picks a new push at random. Then it adds the push, keeps the speed within the top speed, and slows it down a little.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRGO</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
+    ///         <item>Disassembly: <c>$11C9</c> to <c>$11D0</c>, then <c>UPDATE_SPHEROID_MOVEMENT_DELTAS</c> (<c>$1279</c>).</item>
     ///     </list>
     /// </remarks>
-    private void AccelerateAndDamp()
+    private void ChangeSpeed()
     {
-        _velocityXSubpixels = GetClampedAndDampedVelocity(_velocityXSubpixels + _accelX, SpheroidTuning.MaxVelocityXSubpixels);
-        _velocityYSubpixels = GetClampedAndDampedVelocity(_velocityYSubpixels + _accelY, SpheroidTuning.MaxVelocityYSubpixels);
-    }
-
-    /// <summary>
-    ///     What the spheroid does on its <see cref="ArcadeFrameTimer">beat</see>. Its speed changes, and it spins, drops an enforcer or escapes.
-    /// </summary>
-    /// <param name="playField">The playfield.</param>
-    private void ActOnBeat(PlayField playField)
-    {
-        // wrapPass is true when the animation is on its last animation frame. The count of spins left before a drop only goes down on those beats.
-        var lastAnimationFrame = SpinLastAnimationFrame;
-        var isDroppingAnEnforcer = _isDropping && !_isEscaping;
-        if (isDroppingAnEnforcer)
-            lastAnimationFrame = DropLastAnimationFrame;
-
-        var wrapPass = _animationFrameIndex >= lastAnimationFrame;
-
-        if (_isEscaping)
-        {
-            ActOnEscapeBeat(playField, wrapPass);
-            return;
-        }
-
-        // On every beat the spheroid's speed changes. When its countdown runs out, it picks a new random amount for the speed to change by.
-        AccelerateAndDamp();
         if (--_accelBeatsRemaining <= 0)
             SetRandomAccelerations();
 
-        if (!wrapPass)
-        {
-            _animationFrameIndex++;
-            return;
-        }
+        _velocityXSubpixels = GetClampedAndDampedVelocity(_velocityXSubpixels + _accelX, SpheroidTuning.MaxVelocityXSubpixels,
+            DampingSidewaysPer256);
+        _velocityYSubpixels = GetClampedAndDampedVelocity(_velocityYSubpixels + _accelY, SpheroidTuning.MaxVelocityYSubpixels,
+            DampingUpAndDownPer256);
+    }
 
-        ActOnSpinEndBeat(playField);
+    /// <summary>Picks where a spheroid starts a wave: beside the left wall or the right wall, at any height.</summary>
+    /// <param name="playfieldBounds">The inside of the playfield wall.</param>
+    /// <param name="spawnPlacement">Picks the height.</param>
+    /// <param name="random">Picks which wall.</param>
+    /// <remarks>Disassembly: <c>INITIALISE_ALL_SPHEROIDS</c> (<c>$1168</c>), <c>$117D</c> to <c>$1189</c>.</remarks>
+    internal static IntVector2 GetStartPosition(Rectangle playfieldBounds, SpawnPlacement spawnPlacement, Random random)
+    {
+        var position = spawnPlacement.PickRandomPosition(CollisionSizes.SpheroidCollisionSize);
+        var isByLeftWall = random.Next(2) == 0;
+        if (isByLeftWall)
+            return position with { X = playfieldBounds.X + ScreenSize.ToPortPixelsFromColumns(StartColumnsFromLeftWall) };
+
+        return position with { X = playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(StartColumnsFromRightWall) };
     }
 
     /// <summary>
-    ///     Runs one <see cref="ArcadeFrameTimer">beat</see> of the escape. The spheroid shows its next
-    ///     animation frame.
+    ///     What the spheroid does on its <see cref="ArcadeFrameTimer">beat</see>. It spins, drops enforcers or escapes, and its speed changes.
     /// </summary>
-    /// <param name="playField">The playfield, whose left and right edges the spheroid escapes to.</param>
-    /// <param name="wrapPass">True on the <see cref="ArcadeFrameTimer">beat</see> when the last animation frame of the spin is showing.</param>
+    /// <param name="playField">The playfield.</param>
     /// <remarks>
-    ///     At the end of each spin, it is taken off the field if it has reached the edge.
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>. The check for the edge is made only at the end of a
-    ///             spin.
-    ///         </item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
-    ///     </list>
+    ///     Disassembly: <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>). It runs straight on from spinning to dropping
+    ///     (<c>DROP_ENFORCER</c>, <c>$11DB</c>), and from the last drop to escaping
+    ///     (<c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c>, <c>$1222</c>), in the same <see cref="ArcadeFrameTimer">beat</see>.
     /// </remarks>
-    private void ActOnEscapeBeat(PlayField playField, bool wrapPass)
+    private void ActOnBeat(PlayField playField)
     {
-        if (!wrapPass)
+        if (!_isEscaping)
         {
-            _animationFrameIndex++;
-            return;
-        }
-
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var leftExit = bounds.X + ScreenSize.ToPortPixelsFromColumns(SpheroidTuning.EscapeExitLeftColumn);
-        var rightExit = ScreenSize.ToPortPixelsFromColumns(SpheroidTuning.EscapeExitRightColumn);
-        if (_position.X <= leftExit || _position.X >= rightExit)
-        {
-            LifeState = EntityLifeState
-                .Dead; // The spheroid has reached the edge. It vanishes at once, with no death burst (ROM: CIR4).
-            return;
-        }
-
-        _animationFrameIndex = 0;
-    }
-
-    /// <summary>
-    ///     Runs the <see cref="ArcadeFrameTimer">beat</see> that ends a spin. The spheroid counts down
-    ///     its spins.
-    /// </summary>
-    /// <param name="playField">
-    ///     The playfield. It says whether there is room for another enforcer, and the new enforcer is put on
-    ///     it.
-    /// </param>
-    /// <remarks>
-    ///     When the count runs out, it drops an enforcer if the playfield has room for one.
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRC2</c>.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_SPHEROID</c> (<c>$11AF</c>).</item>
-    ///     </list>
-    ///     While the robots are frozen, a spinning spheroid goes back to its first animation frame but does not count
-    ///     down. A spheroid that is dropping or escaping is not held up like this, because the arcade only makes this
-    ///     check in its spinning routine.
-    /// </remarks>
-    private void ActOnSpinEndBeat(PlayField playField)
-    {
-        if (!_isDropping && playField.RobotsFrozen())
-        {
-            _animationFrameIndex = 0;
-            return;
-        }
-
-        if (--_dropRotationsRemaining > 0)
-        {
-            _animationFrameIndex = 0;
-            return;
-        }
-
-        if (!_isDropping)
-        {
-            // When the spheroid changes from spinning to dropping, the animation does not start again. It carries on from the animation frame it is on.
-            _isDropping = true;
-            SetRandomDropCountdown();
-            return;
-        }
-
-        // If there are already too many enforcers on the field, none is dropped this time. The spheroid picks a new wait and tries again after it.
-        if (playField.MidWaveSpawners.EnforcerSpawner.CanSpawn())
-        {
-            playField.MidWaveSpawners.EnforcerSpawner.Spawn(_position);
-            if (--_enforcersRemaining <= 0)
+            if (!_isDropping && IsSpinCountdownOver(playField))
             {
-                StartEscape(); // The animation frame does not change until the first beat of the escape.
-                return;
+                _isDropping = true;
+                SetRandomDropCountdown();
+                AdvanceDropping(playField);
+            }
+            else if (_isDropping)
+            {
+                AdvanceDropping(playField);
             }
         }
 
-        SetRandomDropCountdown();
+        if (_isEscaping)
+            ActOnEscapeBeat(playField);
+        else
+            ChangeSpeed();
+    }
+
+    /// <summary>
+    ///     Shows the next animation frame of the spin. At the end of each spin it counts down to the first drop.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    /// <returns>True when the countdown has run out. The animation frame is then left as it is.</returns>
+    /// <remarks>Disassembly: <c>$11B1</c> to <c>$11C7</c>. The countdown waits for the wave to start.</remarks>
+    private bool IsSpinCountdownOver(PlayField playField)
+    {
+        if (_animationFrameIndex < SpinLastAnimationFrame)
+        {
+            _animationFrameIndex++;
+            return false;
+        }
+
+        if (!playField.RobotsFrozen() && --_dropRotationsRemaining <= 0)
+            return true;
+
+        _animationFrameIndex = 0;
+        return false;
+    }
+
+    /// <summary>
+    ///     Shows the next animation frame of a spheroid that is dropping enforcers. At the end of each spin it counts down, and
+    ///     drops an enforcer when the count runs out, if there is room for one.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRC2</c>.</item>
+    ///         <item>
+    ///             Disassembly: <c>$11E5</c> to <c>$120E</c>. After a drop, or when there is no room, it picks a new countdown and
+    ///             takes 1 off it at once, so a countdown of 1 drops another enforcer in the same
+    ///             <see cref="ArcadeFrameTimer">beat</see>.
+    ///         </item>
+    ///     </list>
+    /// </remarks>
+    private void AdvanceDropping(PlayField playField)
+    {
+        if (_animationFrameIndex < DropLastAnimationFrame)
+        {
+            _animationFrameIndex++;
+            return;
+        }
+
+        for (var tries = 0; tries < DropTriesPerBeatMax && --_dropRotationsRemaining <= 0; tries++)
+        {
+            if (playField.MidWaveSpawners.EnforcerSpawner.CanSpawn())
+            {
+                playField.MidWaveSpawners.EnforcerSpawner.Spawn(_position);
+                if (--_enforcersRemaining <= 0)
+                {
+                    StartEscape(); // The animation carries on from the frame it is on.
+                    return;
+                }
+            }
+
+            SetRandomDropCountdown();
+        }
+
         _animationFrameIndex = 0;
     }
 
     /// <summary>
-    ///     Makes one move. The sideways part is made only if it keeps the spheroid inside the playfield, and the same
-    ///     goes for the up-or-down part.
+    ///     Runs one <see cref="ArcadeFrameTimer">beat</see> of the escape. The spheroid shows its next animation frame. At the
+    ///     end of each spin, it is taken off the field if it is close enough to a side wall.
     /// </summary>
+    /// <param name="playField">The playfield, whose left and right edges the spheroid escapes to.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>.</item>
+    ///         <item>Disassembly: <c>$1232</c> to <c>$1259</c>.</item>
+    ///     </list>
+    /// </remarks>
+    private void ActOnEscapeBeat(PlayField playField)
+    {
+        if (_animationFrameIndex < SpinLastAnimationFrame)
+        {
+            _animationFrameIndex++;
+            return;
+        }
+
+        var bounds = playField.PlayfieldWall.PlayfieldBounds;
+        var isAtLeftExit = ScreenSize.ToWholeColumns(_position.X - bounds.X) <= SpheroidTuning.EscapeExitColumnsFromLeftWall;
+        var isAtRightExit = ScreenSize.ToWholeColumns(_position.X - bounds.Right) >= -SpheroidTuning.EscapeExitColumnsFromRightWall;
+        if (isAtLeftExit || isAtRightExit)
+        {
+            LifeState = EntityLifeState.Dead; // It vanishes at once, with no death burst (ROM: CIR4).
+            return;
+        }
+
+        _animationFrameIndex = 0;
+    }
+
+    /// <summary>Makes one move, as long as it stays inside the wall (see <see cref="ObjectMover" />).</summary>
     /// <param name="playField">The playfield, whose walls the spheroid stays inside.</param>
     private void MoveOnce(PlayField playField)
     {
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        var x = GetAxisAfterMove(_position.X, _velocityXSubpixels, _remainderXSubpixels, bounds.X,
-            bounds.Right - CollisionSize.Width);
-        var y = GetAxisAfterMove(_position.Y, _velocityYSubpixels, _remainderYSubpixels, bounds.Y,
-            bounds.Bottom - CollisionSize.Height);
-        _position = new IntVector2(x.Position, y.Position);
-        _remainderXSubpixels = x.RemainderSubpixels;
-        _remainderYSubpixels = y.RemainderSubpixels;
+        var velocity = new IntVector2(_velocityXSubpixels * ScreenSize.ToPortPixelsFromColumns(1),
+            _velocityYSubpixels * ScreenSize.ToPortPixelsFromArcadePixels(1));
+        (_position, _remainderSubpixels) = ObjectMover.Move(_position, _remainderSubpixels, velocity, CollisionSize,
+            playField.PlayfieldWall.PlayfieldBounds);
     }
 
     /// <summary>
@@ -617,7 +627,5 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
         _isEscaping = true;
         _velocityXSubpixels = _escapeDirectionSignX * SpheroidTuning.MaxVelocityXSubpixels;
         _velocityYSubpixels = 0;
-        _remainderXSubpixels = 0;
-        _remainderYSubpixels = 0;
     }
 }
