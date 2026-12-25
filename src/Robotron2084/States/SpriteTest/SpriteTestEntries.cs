@@ -124,7 +124,8 @@ public static class SpriteTestEntries
                     EvilOtto.GetHopRisePixels),
                 DrawStyle = SpriteTestDrawStyle.Solid,
                 ShapeColour = EvilOtto.DefaultColour
-            }
+            },
+            CreateHunterKiller(textureSet)
         ];
         return entries;
     }
@@ -253,6 +254,21 @@ public static class SpriteTestEntries
                     .Select(step => ScreenSize.ToPortPixelsFromArcadePixels(Hulk.GetSidewaysStepArcadePixels(step)))
             ])
         };
+    }
+
+    /// <summary>
+    ///     Makes the hunter killer: it has one frame for each of up, down, left and right, and shows the left or right one
+    ///     when it goes diagonally. It has no walk on, as it is not in the game yet and so has no speed.
+    /// </summary>
+    private static SpriteTestEntry CreateHunterKiller(TextureSet textureSet)
+    {
+        return CreateSteerable("HUNTER KILLER", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateStill(walkSequence switch
+        {
+            WalkSequence.Left => textureSet.HunterKillerLeftTexture,
+            WalkSequence.Right => textureSet.HunterKillerRightTexture,
+            WalkSequence.Up => textureSet.HunterKillerUpTexture,
+            _ => textureSet.HunterKillerDownTexture
+        }));
     }
 
     /// <summary>Makes a player: player 1, or player 2, who walks the same with recoloured frames.</summary>
