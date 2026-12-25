@@ -48,15 +48,12 @@ public sealed class WaveTable
     public required IReadOnlyList<bool> BerzerkSpeak { get; init; }
 
     /// <summary>
-    ///     How many fiftieths of a second a brain waits after each beat, for each wave. A smaller number is a faster
-    ///     brain.
+    ///     How many fiftieths of a second there are from one of a brain's beats to the next, for each wave. A smaller
+    ///     number is a faster brain.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>
-    ///             The interval between beats is this plus the frame the beat itself takes. Original source:
-    ///             <c>RRB10.ASM</c> <c>BRNSPD</c>.
-    ///         </item>
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>BRNSPD</c>.</item>
     ///         <item>Disassembly: <c>$BE63</c>.</item>
     ///     </list>
     /// </remarks>

@@ -40,7 +40,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="SpheroidDropDelay">The most beats a spheroid waits before it drops an enforcer.</param>
 /// <param name="HulkBeatIntervalArcadeFrames">How many arcade frames a hulk waits between steps.</param>
 /// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
-/// <param name="BrainBeatWaitArcadeFrames">How long a brain waits after each beat, in arcade frames.</param>
+/// <param name="BrainBeatWaitArcadeFrames">How long it is from one of a brain's beats to the next, in arcade frames.</param>
 /// <param name="TankFireDelay">How many beats a tank waits between shots.</param>
 /// <param name="ShellSpeed">The wave's shell setting. A bigger number is a faster shell.</param>
 /// <param name="QuarkDropDelay">The most beats a quark waits between tank drops.</param>

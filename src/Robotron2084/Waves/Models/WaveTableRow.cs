@@ -42,7 +42,7 @@ namespace Robotron2084.Waves.Models;
 /// </param>
 /// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
 /// <param name="BrainBeatWaitArcadeFrames">
-///     How many fiftieths of a second a brain waits after each beat. A smaller number is
+///     How many fiftieths of a second there are from one of a brain's beats to the next. A smaller number is
 ///     a faster brain.
 /// </param>
 /// <param name="TankFireDelay">How many beats a tank waits between shells. A smaller number is faster fire.</param>
