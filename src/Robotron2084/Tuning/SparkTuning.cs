@@ -94,11 +94,4 @@ public static class SparkTuning
     ///     <c>ADDA #$14</c> at <c>$1477</c>.
     /// </remarks>
     public const int SparkLifeMinArcadeFrames = 80;
-
-    /// <summary>The fastest a spark may go on either axis, in port pixels for each move.</summary>
-    /// <remarks>
-    ///     Port only: the arcade has no such limit. It is a safety cap that keeps a spark from jumping a long way in a
-    ///     single move.
-    /// </remarks>
-    public const int SparkMaxSpeed = 8;
 }

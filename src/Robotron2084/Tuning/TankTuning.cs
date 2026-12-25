@@ -19,10 +19,10 @@ public static class TankTuning
     /// <remarks>
     ///     Original source: <c>RRTK4.ASM</c> <c>TANK6</c>, <c>LDA TNKSPD / LDX #TANKL / JMP SLEEP</c>. <c>TNKSPD</c> is 2
     ///     and is a constant, not a wave value: <c>LDA #2 / STA TNKSPD</c> in the per-wave reset (<c>RRG23.ASM</c> line
-    ///     677). The tank's process therefore runs again every <c>TNKSPD</c> vertical blanks, which is a wait of 2 plus the
-    ///     frame it runs in. Disassembly: <c>ANIMATE_TANK</c> (<c>$4D99</c>), <c>LDA $EF</c> at <c>$4DEA</c>.
+    ///     677). The tank's process therefore runs again every <c>TNKSPD</c> vertical blanks. Disassembly:
+    ///     <c>ANIMATE_TANK</c> (<c>$4D99</c>), <c>LDA $EF</c> at <c>$4DEA</c>, set to 2 at <c>$2FBB</c>.
     /// </remarks>
-    public const int BeatIntervalArcadeFrames = 3;
+    public const int BeatIntervalArcadeFrames = 2;
 
     /// <summary>How far right of the quark that dropped it the tank is born, in columns.</summary>
     /// <remarks>

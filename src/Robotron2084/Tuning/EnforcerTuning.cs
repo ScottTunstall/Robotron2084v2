@@ -12,11 +12,10 @@ public static class EnforcerTuning
     ///         <item>Original source: <c>RRC11.ASM</c> <c>ENFR1B</c>, <c>NAP 3</c></item>
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ENFORCER_AI</c> (<c>$139D</c>), <c>LDA #$03</c> at <c>$13AD</c></item>
     ///     </list>
-    ///     A <c>NAP n</c> waits one more frame than its number, so this is one more than the number in the instruction.
     ///     The enforcer's timer for choosing a new place to go counts these beats. In the arcade its timer for firing a spark
     ///     counts them too, but in the port that has a beat of its own (<see cref="FireBeatIntervalTicks" />).
     /// </remarks>
-    public const int BeatIntervalArcadeFrames = 4;
+    public const int BeatIntervalArcadeFrames = 3;
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> pass between one fire beat of an
@@ -41,9 +40,8 @@ public static class EnforcerTuning
     ///             <c>$1390</c>
     ///         </item>
     ///     </list>
-    ///     A <c>NAP n</c> waits one more frame than its number, as it does for the quark.
     /// </remarks>
-    public const int GrowIntervalArcadeFrames = 9;
+    public const int GrowIntervalArcadeFrames = 8;
 
     /// <summary>How many animation frames the enforcer shows while it grows.</summary>
     /// <remarks>

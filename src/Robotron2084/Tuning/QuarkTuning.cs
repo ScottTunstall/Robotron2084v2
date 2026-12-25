@@ -23,14 +23,14 @@ public static class QuarkTuning
     ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> of a quark and the next.
     /// </summary>
     /// <remarks>
-    ///     Original source: <c>RRTK4.ASM</c> <c>SQUARE</c>, <c>NAP 3</c>. A <c>NAP n</c> waits one more frame than its
-    ///     number. Disassembly: <c>ANIMATE_QUARK</c> (<c>$4BFB</c>), <c>LDA #$03</c> at <c>$4C1C</c>.
+    ///     Original source: <c>RRTK4.ASM</c> <c>SQUARE</c>, <c>NAP 3</c>. Disassembly: <c>ANIMATE_QUARK</c>
+    ///     (<c>$4BFB</c>), <c>LDA #$03</c> at <c>$4C1C</c>.
     /// </remarks>
-    public const int BeatIntervalArcadeFrames = 4;
+    public const int BeatIntervalArcadeFrames = 3;
 
     /// <summary>How far above the bottom edge, in rows, a fleeing quark is counted as gone.</summary>
-    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQ3L</c>, <c>YMAX-16</c>.</remarks>
-    public const int FleeExitHighRows = 16;
+    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQ3L</c>, <c>YMAX-16</c>. Disassembly: <c>$4C92</c>, with the wall drawn at row <c>$EB</c>.</remarks>
+    public const int FleeExitHighRows = 0xEB - 0xDA;
 
     /// <summary>How far below the top edge, in rows, a fleeing quark is counted as gone.</summary>
     /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQ3L</c>, <c>YMIN+2</c>.</remarks>
@@ -73,16 +73,16 @@ public static class QuarkTuning
     public const int VelocityYScale = 8;
 
     /// <summary>How close to the bottom edge, in rows, a quark must be before it is turned back up.</summary>
-    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>YMAX-20</c>.</remarks>
-    public const int WallMarginBottomRows = 20;
+    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>YMAX-20</c>. Disassembly: <c>$4BAC</c>, with the wall drawn at row <c>$EB</c>.</remarks>
+    public const int WallMarginBottomRows = 0xEB - 0xD6;
 
     /// <summary>How close to the left edge, in columns, a quark must be before it is turned back right.</summary>
     /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>XMIN+5</c> (columns, so 10 arcade pixels).</remarks>
     public const int WallMarginLeftColumns = 5;
 
     /// <summary>How close to the right edge, in columns, a quark must be before it is turned back left.</summary>
-    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>XMAX-12</c> (columns, so 24 arcade pixels).</remarks>
-    public const int WallMarginRightColumns = 12;
+    /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>XMAX-12</c>. Disassembly: <c>$4B8E</c>, with the wall drawn at column <c>$90</c>.</remarks>
+    public const int WallMarginRightColumns = 0x90 - 0x83;
 
     /// <summary>How close to the top edge, in rows, a quark must be before it is turned back down.</summary>
     /// <remarks>Original source: <c>RRTK4.ASM</c> <c>SQVEL</c>, <c>YMIN+5</c>.</remarks>

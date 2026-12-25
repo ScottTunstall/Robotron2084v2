@@ -72,6 +72,6 @@ public static class ReprogramTuning
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see> pass between one
     ///     redraw of the shaking family member and the next.
     /// </summary>
-    /// <remarks>Original source: <c>RRB10.ASM</c>, <c>NAP 2</c>. A <c>NAP n</c> waits one more frame than its number.</remarks>
-    public const int StepIntervalArcadeFrames = 3;
+    /// <remarks>Original source: <c>RRB10.ASM</c>, <c>NAP 2</c>. Disassembly: <c>$1D4A</c> and <c>$1D72</c>, <c>LDA #$02</c>.</remarks>
+    public const int StepIntervalArcadeFrames = 2;
 }

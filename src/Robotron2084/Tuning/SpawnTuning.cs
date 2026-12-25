@@ -3,24 +3,9 @@ namespace Robotron2084.Tuning;
 /// <summary>Where the wave places its entities, how the wave generator scales them, and how many may exist at once.</summary>
 public static class SpawnTuning
 {
-    /// <summary>How far from the player an electrode must start, in arcade pixels.</summary>
-    /// <remarks>The distance comes from the arcade spec, not from a ROM instruction the port has traced.</remarks>
-    public const int ElectrodeMinDistanceFromPlayer = 40;
-
     /// <summary>The most speed bonus that wave numbers can add to the robots of a wave.</summary>
     /// <remarks>Port only: the wave generator's own limit.</remarks>
     public const int EnemySpeedBonusMaxPerWave = 5;
-
-    /// <summary>How far from the player a grunt must start, in arcade pixels.</summary>
-    /// <remarks>The distance comes from the arcade spec, not from a ROM instruction the port has traced.</remarks>
-    public const int GruntMinDistanceFromPlayer = 20;
-
-    /// <summary>How far from the player a hulk must start, in arcade pixels.</summary>
-    /// <remarks>
-    ///     The arcade spec gives a range of 30 to 40, and this is the middle of it. It is not from a ROM instruction the
-    ///     port has traced.
-    /// </remarks>
-    public const int HulkMinDistanceFromPlayer = 35;
 
     /// <summary>The most enforcers dropped by spheroids that may be alive at once.</summary>
     /// <remarks>
@@ -48,5 +33,5 @@ public static class SpawnTuning
 
     /// <summary>How many random spots are tried for one entity before the whole playfield is searched for a free one.</summary>
     /// <remarks>Port only: the arcade has no such search.</remarks>
-    public const int SpawnPlacementMaxAttempts = 100;
+    public const int SpawnPlacementMaxAttempts = 10_000;
 }

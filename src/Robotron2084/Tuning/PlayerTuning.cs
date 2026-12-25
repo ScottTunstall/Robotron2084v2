@@ -35,19 +35,16 @@ public static class PlayerTuning
     /// </remarks>
     public const int LaserPaletteIndex = 10;
 
-    /// <summary>How far a laser goes on each tick, in port pixels.</summary>
-    /// <remarks>Port only.</remarks>
-    public const int LaserSpeed = 12;
-
     /// <summary>
-    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> pass between one laser and the next
-    ///     while the fire control is held down.
+    ///     How far a laser goes on each move, in port pixels: 6 arcade pixels, sideways and up or down alike. It moves once
+    ///     every <see cref="Robotron2084.Core.ArcadeClock.MoveIntervalArcadeFrames">arcade frame</see>.
     /// </summary>
     /// <remarks>
-    ///     Port only. A press fires at once, as the arcade does on the rising edge of the control. The limit that really
-    ///     binds is the number of laser slots (<c>LaserSlots</c>).
+    ///     Disassembly: <c>MOVE_PLAYER_LASER_RIGHT</c> (<c>$3279</c>), 3 columns (<c>ADDA #$03</c> at <c>$327D</c>), and
+    ///     <c>MOVE_PLAYER_LASER_UP</c> (<c>$32AD</c>), 6 rows (<c>ADDA #$FA</c> at <c>$32B1</c>), each once a frame. A
+    ///     diagonal laser takes both steps.
     /// </remarks>
-    public const int PlayerAutoFireTicks = 12;
+    public const int LaserSpeed = 6 * Robotron2084.Core.ScreenSize.PortPixelsPerArcadePixel;
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see> the player is drawn in
@@ -110,6 +107,14 @@ public static class PlayerTuning
     /// </summary>
     /// <remarks>Port only: the arcade has no simultaneous game.</remarks>
     public const int SimultaneousStartOffsetArcadePixels = 8;
+
+    /// <summary>How many columns right of the middle of the playfield the player's left edge is at the start of a wave.</summary>
+    /// <remarks>Disassembly: <c>$2FA0</c>, <c>LDD #$4A7C</c>, where the middle column is <c>$4B</c>.</remarks>
+    public const int StartColumnsFromMiddle = -1;
+
+    /// <summary>How many rows below the middle of the playfield the player's top edge is at the start of a wave.</summary>
+    /// <remarks>Disassembly: <c>$2FA0</c>, <c>LDD #$4A7C</c>, where the middle row is <c>$81</c>.</remarks>
+    public const int StartRowsFromMiddle = -5;
 
     /// <summary>
     ///     How far the player goes on each <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frame</see>, in

@@ -19,26 +19,26 @@ public static class SpheroidTuning
     ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> of a spheroid and the next.
     /// </summary>
     /// <remarks>
-    ///     Original source: <c>RRC11.ASM</c> <c>CIRCLE</c>, <c>NAP 2</c>. A <c>NAP n</c> waits one more frame than its
-    ///     number. Disassembly: <c>ANIMATE_SPHEROID</c> (<c>$11AD</c>).
+    ///     Original source: <c>RRC11.ASM</c> <c>CIRCLE</c>, <c>NAP 2</c>. Disassembly: <c>ANIMATE_SPHEROID</c>
+    ///     (<c>$11AD</c>), <c>LDA #$02</c> at <c>$11D3</c>.
     /// </remarks>
-    public const int BeatIntervalArcadeFrames = 3;
+    public const int BeatIntervalArcadeFrames = 2;
 
-    /// <summary>The column at the left of the screen where a leaving spheroid disappears.</summary>
+    /// <summary>A leaving spheroid disappears when it is this many columns or fewer from the left wall.</summary>
     /// <remarks>
-    ///     Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>, <c>CMPA #XMIN+3</c>, where <c>XMIN</c> is 7
-    ///     (<c>RRF.ASM</c> lines 69 and 70). Disassembly: <c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c> (<c>$1222</c>),
-    ///     <c>CMPA #$0A</c> at <c>$1241</c>.
+    ///     Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>, <c>CMPA #XMIN+3</c>. Disassembly:
+    ///     <c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c> (<c>$1222</c>), <c>CMPA #$0A</c> at <c>$1241</c>, with the inside of the
+    ///     wall at column <c>$07</c>.
     /// </remarks>
-    public const int EscapeExitLeftColumn = 10;
+    public const int EscapeExitColumnsFromLeftWall = 0x0A - 0x07;
 
-    /// <summary>The column at the right of the screen where a leaving spheroid disappears.</summary>
+    /// <summary>A leaving spheroid disappears when its left side is this many columns or fewer from the right wall.</summary>
     /// <remarks>
-    ///     Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>, <c>CMPA #XMAX-10</c>, where <c>XMAX</c> is <c>$8F</c>
-    ///     (<c>RRF.ASM</c> lines 69 and 70). Disassembly: <c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c> (<c>$1222</c>),
-    ///     <c>CMPA #$85</c> at <c>$1245</c>.
+    ///     Original source: <c>RRC11.ASM</c> <c>CIRC3L</c>, <c>CMPA #XMAX-10</c>. Disassembly:
+    ///     <c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c> (<c>$1222</c>), <c>CMPA #$85</c> at <c>$1245</c>, with the wall drawn at
+    ///     column <c>$90</c>.
     /// </remarks>
-    public const int EscapeExitRightColumn = 133;
+    public const int EscapeExitColumnsFromRightWall = 0x90 - 0x85;
 
     /// <summary>The fastest a spheroid may go sideways, in 256ths of a column for each frame.</summary>
     /// <remarks>
@@ -55,16 +55,4 @@ public static class SpheroidTuning
     ///     <c>UPDATE_SPHEROID_MOVEMENT_DELTAS</c> (<c>$1279</c>), <c>CMPD #$0200</c> at <c>$12A5</c>.
     /// </remarks>
     public const int MaxVelocityYSubpixels = 0x0200;
-
-    /// <summary>How far from the player a spheroid must start, in arcade pixels.</summary>
-    /// <remarks>The distance comes from the arcade spec, not from a ROM instruction the port has traced.</remarks>
-    public const int MinDistanceFromPlayer = 100;
-
-    /// <summary>How close to a wall a spot counts as "near the wall" for the spheroid's start, in arcade pixels.</summary>
-    /// <remarks>The distance comes from the arcade spec, not from a ROM instruction the port has traced.</remarks>
-    public const int NearWallBiasDistance = 30;
-
-    /// <summary>The share of spheroid start spots that are chosen near a wall, as a percentage.</summary>
-    /// <remarks>The share comes from the arcade spec, not from a ROM instruction the port has traced.</remarks>
-    public const int NearWallBiasPercent = 70;
 }
