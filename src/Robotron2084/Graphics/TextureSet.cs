@@ -62,7 +62,8 @@ public sealed class TextureSet
 
     /// <summary>
     ///     Animation frames of the player tapping a foot: the toes up, then down. It is the number of animation frames
-    ///     loaded into <see cref="PlayerTappingAnimationFrameTextures" />.
+    ///     loaded into <see cref="PlayerTappingAnimationFrameTextures" /> and
+    ///     <see cref="Player2TappingAnimationFrameTextures" />.
     /// </summary>
     private const int TappingPlayerAnimationFrameCount = 2;
 
@@ -133,6 +134,7 @@ public sealed class TextureSet
         Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
         PlayerDeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Dead", DeadPlayerAnimationFrameCount));
         PlayerTappingAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Tapping", TappingPlayerAnimationFrameCount));
+        Player2TappingAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Tapping", TappingPlayerAnimationFrameCount));
         Player2DeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Dead", DeadPlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
         StretcherPlayer1OnAnimationFrameTextures =
@@ -364,6 +366,12 @@ public sealed class TextureSet
     ///     down. Port only: the main menu page shows them.
     /// </summary>
     public Texture2D[] PlayerTappingAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 2 tired of waiting: <see cref="PlayerTappingAnimationFrameTextures" /> in player 2's colours. Port only;
+    ///     so far only the sprite test shows them.
+    /// </summary>
+    public Texture2D[] Player2TappingAnimationFrameTextures { get; }
 
     public Texture2D ProgBurstTexture { get; }
 

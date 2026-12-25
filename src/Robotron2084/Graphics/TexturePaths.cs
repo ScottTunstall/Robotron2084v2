@@ -263,6 +263,8 @@ public static class TexturePaths
         "Sprites/Player_2_Stretcher_Off_2",
         "Sprites/Player_2_Stretcher_On_1",
         "Sprites/Player_2_Stretcher_On_2",
+        "Sprites/Player_2_Tapping_1",
+        "Sprites/Player_2_Tapping_2",
         "Sprites/ProgBurst",
         "Sprites/Quark_1",
         "Sprites/Quark_2",
