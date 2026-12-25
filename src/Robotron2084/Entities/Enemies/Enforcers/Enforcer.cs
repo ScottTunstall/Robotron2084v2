@@ -40,28 +40,61 @@ namespace Robotron2084.Entities.Enemies.Enforcers;
 public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
 {
     /// <summary>
-    ///     How much slower the enforcer goes than the gap to the spot it is heading for. The bigger this is, the slower it
-    ///     goes.
+    ///     How fast the enforcer goes for each pixel of the gap to the spot it is heading for, in 256ths of a pixel a move. So
+    ///     it covers a 128th of the gap on each move.
     /// </summary>
-    private const int ApproachDivisor = 2;
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRC11.ASM</c> <c>ENFNV</c>.</item>
+    ///         <item>
+    ///             Disassembly: <c>PICK_ENFORCER_DESTINATION</c> (<c>$13B5</c>), <c>ASLB / ROLA</c> at <c>$13DA</c> and
+    ///             <c>$13FE</c>, which doubles the gap.
+    ///         </item>
+    ///     </list>
+    /// </remarks>
+    private const int ApproachSubpixelsPerPixel = 2;
 
     /// <summary>
-    ///     The enforcer heads for a random spot in an area below and to the right of the player. This is how many columns
-    ///     wide that area is.
+    ///     The arcade keeps a column in one byte. A spot this many columns or more to the left of the left wall is below 0
+    ///     there, so it comes out as one far to the right.
     /// </summary>
-    /// <remarks>ROM: <c>ENFR1</c>.</remarks>
+    /// <remarks>Disassembly: <c>$13C0</c>, <c>ADDB $5E</c>, with the left wall at column <c>$07</c>.</remarks>
+    private const int ColumnsLeftOfWallBeforeWrap = 8;
+
+    /// <summary>How many different columns the arcade's one byte can hold.</summary>
+    private const int ColumnByteValues = 256;
+
+    /// <summary>
+    ///     The enforcer heads for a random spot near the player. This is how many columns wide the area is that the spot is
+    ///     picked from, with the player in the middle of it.
+    /// </summary>
+    /// <remarks>Disassembly: <c>$13BD</c> to <c>$13BF</c>, which makes a random number from -16 to 15.</remarks>
     private const int DestinationZoneColumns = 32;
 
     /// <summary>How many rows tall the area the enforcer heads for is (see <see cref="DestinationZoneColumns" />).</summary>
-    /// <remarks>ROM: <c>ENFR1</c>.</remarks>
+    /// <remarks>Disassembly: <c>$13E1</c> to <c>$13E3</c>.</remarks>
     private const int DestinationZoneRows = 32;
 
     /// <summary>
-    ///     One more than the most <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> the enforcer waits before it
-    ///     picks a new spot to head for. The fewest is 0.
+    ///     A spot up to this many rows above the top wall is moved down to the top row. A spot higher than that is moved to the
+    ///     bottom row.
     /// </summary>
-    /// <remarks>ROM: <c>ENFR1</c>.</remarks>
+    /// <remarks>Disassembly: <c>$13F0</c>, <c>CMPB #$0C</c>, with the top wall at row <c>$18</c>.</remarks>
+    private const int RowsAboveTopWallKeptAtTop = 0x18 - 0x0C;
+
+    /// <summary>
+    ///     How many different waits there are before the enforcer picks a new spot to head for: from 0 up to one less than this
+    ///     many <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see>, where 0 means <see cref="BeatsWhenCountdownIsZero" />.
+    /// </summary>
+    /// <remarks>Disassembly: <c>$13B8</c>, <c>ANDA #$1F</c>.</remarks>
     private const int NewDestinationBeatsMaxExclusive = 32;
+
+    /// <summary>
+    ///     How many <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> a countdown that starts at 0 takes. The arcade
+    ///     takes 1 off before it looks, so 0 becomes 255 and counts all the way down.
+    /// </summary>
+    /// <remarks>Disassembly: <c>$139F</c>, <c>DEC $000E,U / BNE</c>.</remarks>
+    private const int BeatsWhenCountdownIsZero = 256;
 
     /// <summary>
     ///     How big the enforcer is, in port pixels. It is the size of the enforcer's sprite.
@@ -69,8 +102,6 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     private static readonly (int Width, int Height) CollisionSize =
         (ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EnforcerCollisionSize.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.EnforcerCollisionSize.Height));
-
-    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
 
     private readonly int _fireIntervalBeats;
     private readonly IGameEvents _gameEvents;
@@ -81,6 +112,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
 
     private readonly Random _random;
     private readonly TextureSet _textureSet;
+    private ArcadeFrameTimer _beatArcadeFrameTimer = new();
     private int _fireBeatsRemaining;
 
     /// <summary>Which of the growing animation frames is showing, counting from 0.</summary>
@@ -122,8 +154,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
         _position = position;
         _random = entityParams.Random;
         _fireIntervalBeats = fireIntervalBeats;
-        // The enforcer picks where to go on its first beat. Its first shot comes after a random number of fire beats.
-        _newDestinationBeatsRemaining = 0;
+        // The first shot comes after a random number of fire beats.
         _fireBeatsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, _fireIntervalBeats);
     }
 
@@ -149,10 +180,13 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             return;
 
         // A growing enforcer cannot move or shoot. It may finish growing on this tick, and then it moves at once.
-        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
-            TakeGrowStep();
         if (IsGrowing())
-            return;
+        {
+            if (_growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
+                TakeGrowStep(playField);
+            if (IsGrowing())
+                return;
+        }
 
         if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
             MoveOnce(playField);
@@ -256,10 +290,11 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
         return IsGrowing() ? _growStep : -1;
     }
 
-    /// <summary>Picks at random how many <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> the enforcer waits before it picks a new spot to head for.</summary>
+    /// <summary>Picks at random how many <see cref="Robotron2084.Core.ArcadeFrameTimer">beats</see> pass before the enforcer picks a new spot.</summary>
     private static int GetRandomNewDestinationBeats(Random random)
     {
-        return random.Next(0, NewDestinationBeatsMaxExclusive);
+        var beats = random.Next(NewDestinationBeatsMaxExclusive);
+        return beats == 0 ? BeatsWhenCountdownIsZero : beats;
     }
 
     /// <summary>
@@ -276,10 +311,7 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     private void ActOnBeat(PlayField playField)
     {
         if (--_newDestinationBeatsRemaining <= 0)
-        {
-            _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
-            SetRandomVelocity(playField);
-        }
+            PickDestination(playField);
     }
 
     /// <summary>
@@ -322,65 +354,82 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
         return _growStep < EnforcerTuning.GrowSteps;
     }
 
-    /// <summary>
-    ///     Makes one move. The sideways part of the move is made only if it keeps the enforcer inside the playfield, and
-    ///     the same goes for the up-and-down part.
-    /// </summary>
+    /// <summary>Makes one move, as long as it stays inside the wall (see <see cref="ObjectMover" />).</summary>
     /// <param name="playField">The playfield, whose walls the enforcer stays inside.</param>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRS22.ASM</c>, routine <c>OPB80</c>, which moves every moving object</item>
-    ///         <item>
-    ///             Disassembly: <c>asm/robomame.asm</c> at
-    ///             <c>MOVE_ALL_SPHEROIDS_ENFORCERS_SPARKS_AND_DRAW_IF_ABOVE_RASTER_BEAM</c> (<c>$DCFF</c>), and its twin
-    ///             for the lower half of the screen,
-    ///             <c>MOVE_ALL_SPHEROIDS_ENFORCERS_SPARKS_AND_DRAW_IF_BELOW_RASTER_BEAM</c> (<c>$DD90</c>)
-    ///         </item>
-    ///     </list>
-    /// </remarks>
     private void MoveOnce(PlayField playField)
     {
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        _remainderSubpixels += _velocitySubpixels;
-        var stepX = _remainderSubpixels.X / ScreenSize.SubpixelsPerPixel;
-        var stepY = _remainderSubpixels.Y / ScreenSize.SubpixelsPerPixel;
-        _remainderSubpixels -=
-            new IntVector2(stepX * ScreenSize.SubpixelsPerPixel, stepY * ScreenSize.SubpixelsPerPixel);
-
-        var x = _position.X + stepX;
-        if (stepX != 0 && x >= bounds.X && x + CollisionSize.Width <= bounds.Right)
-            _position = _position with { X = x };
-
-        var y = _position.Y + stepY;
-        if (stepY != 0 && y >= bounds.Y && y + CollisionSize.Height <= bounds.Bottom)
-            _position = _position with { Y = y };
+        (_position, _remainderSubpixels) = ObjectMover.Move(_position, _remainderSubpixels, _velocitySubpixels, CollisionSize,
+            playField.PlayfieldWall.PlayfieldBounds);
     }
 
     /// <summary>
-    ///     Picks the next spot to head for, which is a random distance below and to the right of the player, and sets the
-    ///     enforcer's speed to get there.
+    ///     Picks a random spot near the player for the enforcer to head for, and how long until it picks again. The further
+    ///     away the spot is, the faster the enforcer goes.
     /// </summary>
-    /// <param name="playField">The playfield. It says where the player is, and its walls limit where the spot can be.</param>
-    private void SetRandomVelocity(PlayField playField)
+    /// <param name="playField">The playfield, which says where the player and the walls are.</param>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRC11.ASM</c> <c>ENFNV</c>.</item>
+    ///         <item>Disassembly: <c>PICK_ENFORCER_DESTINATION</c> (<c>$13B5</c>). Distances are whole columns and rows.</item>
+    ///     </list>
+    /// </remarks>
+    private void PickDestination(PlayField playField)
     {
+        _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
+
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         var playerPosition = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
-        var targetX = playerPosition.X + ScreenSize.ToPortPixelsFromColumns(_random.Next(0, DestinationZoneColumns));
-        var targetY = playerPosition.Y +
-                      ScreenSize.ToPortPixelsFromArcadePixels(_random.Next(0, DestinationZoneRows));
-        targetX = Math.Clamp(targetX, bounds.X, bounds.Right - CollisionSize.Width);
-        targetY = Math.Clamp(targetY, bounds.Y, bounds.Bottom - CollisionSize.Height);
+        var column = GetDestinationColumn(ScreenSize.ToWholeColumns(playerPosition.X - bounds.X)
+                                          + _random.Next(DestinationZoneColumns) - (DestinationZoneColumns / 2));
+        var row = GetDestinationRow(ScreenSize.ToWholeRows(playerPosition.Y - bounds.Y)
+                                    + _random.Next(DestinationZoneRows) - (DestinationZoneRows / 2),
+            ScreenSize.ToWholeRows(bounds.Height) - 1);
 
-        IntVector2 delta = new(targetX - _position.X, targetY - _position.Y);
-
-        // The further the enforcer is from the spot it is heading for, the faster it goes.
-        _velocitySubpixels = new IntVector2(delta.X / ApproachDivisor, delta.Y / ApproachDivisor);
+        var columnsToGo = column - ScreenSize.ToWholeColumns(_position.X - bounds.X);
+        var rowsToGo = row - ScreenSize.ToWholeRows(_position.Y - bounds.Y);
+        _velocitySubpixels = new IntVector2(ScreenSize.ToPortPixelsFromColumns(columnsToGo),
+            ScreenSize.ToPortPixelsFromArcadePixels(rowsToGo)) * ApproachSubpixelsPerPixel;
     }
 
-    /// <summary>Shows the next growing animation frame.</summary>
-    /// <remarks>ROM: <c>ENFR0</c> and <c>ENFRCE</c>.</remarks>
-    private void TakeGrowStep()
+    /// <summary>Keeps the spot the enforcer heads for from being just past the left wall. Nothing stops it being past the right wall.</summary>
+    /// <param name="column">The spot's column, counting from 0 at the left wall.</param>
+    /// <remarks>
+    ///     Disassembly: <c>$13C2</c> to <c>$13D4</c>. The test for the right wall looks at a register that is always 0, so it
+    ///     never does anything.
+    /// </remarks>
+    internal static int GetDestinationColumn(int column)
+    {
+        if (column <= -ColumnsLeftOfWallBeforeWrap)
+            return column + ColumnByteValues;
+
+        return Math.Max(column, 0);
+    }
+
+    /// <summary>Keeps the spot the enforcer heads for between the top row and the bottom row.</summary>
+    /// <param name="row">The spot's row, counting from 0 at the top wall.</param>
+    /// <param name="lastRow">The row next to the bottom wall.</param>
+    /// <remarks>Disassembly: <c>$13E6</c> to <c>$13F8</c>.</remarks>
+    internal static int GetDestinationRow(int row, int lastRow)
+    {
+        if (row > lastRow || row < -RowsAboveTopWallKeptAtTop)
+            return lastRow;
+
+        return Math.Max(row, 0);
+    }
+
+    /// <summary>
+    ///     Shows the next animation frame of the growing. When there are no more, the enforcer picks where to go and is due a
+    ///     <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> at once.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>Disassembly: <c>ENFORCER_SPAWN_COMPLETE</c> (<c>$1398</c>), which runs straight on into <c>ENFORCER_AI</c>.</remarks>
+    private void TakeGrowStep(PlayField playField)
     {
         _growStep++;
+        if (IsGrowing())
+            return;
+
+        PickDestination(playField);
+        _beatArcadeFrameTimer = ArcadeFrameTimer.CreateDue(EnforcerTuning.BeatIntervalArcadeFrames);
     }
 }
