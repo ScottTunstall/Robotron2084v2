@@ -24,6 +24,16 @@ internal sealed class TickedBoardRecorder(ISoundBoard soundBoard) : IAudioSink
     /// <summary>Always false: these tests read <see cref="Runs" />, not whether a sound is still playing.</summary>
     public bool IsPlaying() => false;
 
+    /// <summary>Does nothing: these recordings are never paused.</summary>
+    public void Pause()
+    {
+    }
+
+    /// <summary>Does nothing, as <see cref="Pause" /> does.</summary>
+    public void Resume()
+    {
+    }
+
     /// <summary>Sends a sound number to the board; where it is heard does not matter here.</summary>
     /// <param name="soundNumber">The sound number.</param>
     /// <param name="pan">Not used.</param>
