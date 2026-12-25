@@ -122,6 +122,7 @@ public sealed class DemoPlayerInputSourceTests
 
         IntVector2 centre = new(playField.PlayfieldWall.PlayfieldBounds.X + playField.PlayfieldWall.PlayfieldBounds.Width / 2,
             playField.PlayfieldWall.PlayfieldBounds.Y + playField.PlayfieldWall.PlayfieldBounds.Height / 2);
+        playField.Player.MoveTo(new IntVector2(playField.Player.Position.X, centre.Y));
         playField.MidWaveSpawners.EnforcerSpawner.Spawn(new IntVector2(centre.X + ScreenSize.ToPortPixelsFromArcadePixels(120),
             centre.Y)); // well past the fire range
 
@@ -138,7 +139,9 @@ public sealed class DemoPlayerInputSourceTests
     [Fact]
     public void Poll_WithNoRobots_IsIdleAndNotFiring()
     {
-        var playField = EmptyField(FullBounds); // the player starts exactly at the centre
+        var playField = EmptyField(FullBounds);
+        var centre = playField.PlayfieldWall.PlayfieldBounds.Center;
+        playField.Player.MoveTo(new IntVector2(centre.X, centre.Y));
 
         var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7));
         demoPlayerInputSource.Bind(playField);
