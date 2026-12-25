@@ -147,11 +147,12 @@ public sealed class RunOffTests
     }
 
     [Fact]
-    public void TheRunOffStepIsTenTimesThePlayersSpeedEachWay()
+    public void TheRunOffStepIsTenTimesThePlayersSpeedEachWay_ToTheNearestPixel()
     {
         var step = new RunOffMotion(Direction8.DownLeft).Step;
 
-        Assert.Equal(new IntVector2(-PlayerTuning.PlayerSpeedX * 10, PlayerTuning.PlayerSpeedY * 10), step);
+        // 1000 port pixels a second is 16.7 a tick.
+        Assert.Equal(new IntVector2(-17, 17), step);
     }
 
     [Fact]

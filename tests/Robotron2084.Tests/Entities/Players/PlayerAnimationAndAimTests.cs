@@ -143,9 +143,9 @@ public sealed class PlayerAnimationAndAimTests
         var playField = CreateField(new FakeInputSource(new PlayerInputState(new IntVector2(-1, 0), false)));
         playField.SkipWaveStart();
 
-        // Two seconds of walking left: 100 arcade frames, so 100 runs of MOVE_PLAYER.
+        // Two seconds of walking left: 100 arcade frames after the one on the first tick, so 101 runs of MOVE_PLAYER.
         var ticks = 2 * ArcadeClock.PortTicksPerSecond;
-        var arcadeFrames = 2 * ArcadeClock.ArcadeFramesPerSecond;
+        var arcadeFrames = 1 + (2 * ArcadeClock.ArcadeFramesPerSecond);
         List<int> runs = [playField.Player.GetWalkAnimationFrameIndex()];
         for (var tick = 0; tick < ticks; tick++)
         {
@@ -159,6 +159,31 @@ public sealed class PlayerAnimationAndAimTests
         // PlayerAnimationFrames indices 0,1,0,2; after the turn the next frame shows every second arcade frame.
         Assert.Equal([6, 0, 1, 0, 2, 0], runs.Take(6));
         Assert.Equal(1 + 1 + (arcadeFrames - 1) / Player.WalkAnimationIntervalArcadeFrames, runs.Count);
+    }
+
+    /// <summary>
+    ///     ROM MOVE_PLAYER ($2FD0) runs once each arcade frame. It adds one row up or down, or half a column sideways,
+    ///     which is one arcade pixel either way, and a diagonal adds both.
+    /// </summary>
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(1, 0)]
+    [InlineData(0, -1)]
+    [InlineData(0, 1)]
+    [InlineData(-1, -1)]
+    [InlineData(1, 1)]
+    public void ThePlayerGoesOneArcadePixelEachArcadeFrame_SidewaysAndUpAndDownAlike(int x, int y)
+    {
+        var playField = CreateField(new FakeInputSource(new PlayerInputState(new IntVector2(x, y), false)));
+        playField.SkipWaveStart();
+        playField.Update(new GameTime()); // the first arcade frame falls on the first tick
+        var start = playField.Player.Position;
+
+        for (var tick = 0; tick < ArcadeClock.PortTicksPerSecond; tick++)
+            playField.Update(new GameTime());
+
+        var pixels = ScreenSize.ToPortPixelsFromArcadePixels(ArcadeClock.ArcadeFramesPerSecond);
+        Assert.Equal(start + new IntVector2(x * pixels, y * pixels), playField.Player.Position);
     }
 
     private static PlayField CreateField(IPlayerInputSource playerInputSource)

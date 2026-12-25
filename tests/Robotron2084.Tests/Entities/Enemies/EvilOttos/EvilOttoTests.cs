@@ -95,7 +95,7 @@ public sealed class EvilOttoTests
     {
         var pixelsPerSecond = EvilOttoTuning.StepPixels * ArcadeClock.ClockUnitsPerSecond / EvilOttoTuning.MinStepIntervalClockUnits;
 
-        Assert.True(pixelsPerSecond < Math.Min(PlayerTuning.PlayerSpeedX, PlayerTuning.PlayerSpeedY) * ArcadeClock.PortTicksPerSecond);
+        Assert.True(pixelsPerSecond < PlayerTuning.PlayerPixelsPerSecond);
     }
 
     [Fact]
