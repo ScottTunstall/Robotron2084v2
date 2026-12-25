@@ -8,6 +8,7 @@ using Robotron2084.Events;
 using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Entities.Missiles.TankShells;
@@ -276,14 +277,14 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     private void ActOnBeat()
     {
         var next = GetNextPosition();
-        if (!IsInsideX(next.X))
+        if (!WallLimits.IsClearOfWall(_playfieldBounds, new Rectangle(next.X, _playfieldBounds.Y, BoxWidth, BoxHeight)))
         {
             _velocity = new IntVector2(~_velocity.X, _velocity.Y);
             BouncedThisUpdate = true;
             return;
         }
 
-        if (!IsInsideY(next.Y))
+        if (!WallLimits.IsClearOfWall(_playfieldBounds, new Rectangle(_playfieldBounds.X, next.Y, BoxWidth, BoxHeight)))
         {
             _velocity = new IntVector2(_velocity.X, ~_velocity.Y);
             BouncedThisUpdate = true;
@@ -381,7 +382,7 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             var aimsAtBottomRow = playerInBottomHalf != farSide;
             targetRow = topRow;
             if (aimsAtBottomRow)
-                targetRow = bottomRow;
+                targetRow = bottomRow - 1; // The last row inside the wall (ROM: $4F1E).
         }
         else
         {
@@ -392,57 +393,16 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
             var aimsAtRightColumn = playerInRightHalf != farSide;
             targetColumn = leftColumn;
             if (aimsAtRightColumn)
-                targetColumn = rightColumn;
+                targetColumn = rightColumn - 1; // The last column inside the wall (ROM: $4EF5).
         }
 
         return GetBoostedVelocity(new IntVector2(targetColumn - shellColumn, targetRow - shellRow), shellSpeed);
     }
 
-    /// <summary>Says whether the shell, put at this sideways position, would be inside the playfield.</summary>
-    /// <param name="x">The sideways position of the shell's left side.</param>
-    private bool IsInsideX(int x)
-    {
-        return x >= _playfieldBounds.X && x + BoxWidth <= _playfieldBounds.Right;
-    }
-
-    /// <summary>Says whether the shell, put at this up-and-down position, would be inside the playfield.</summary>
-    /// <param name="y">The up-and-down position of the shell's top.</param>
-    private bool IsInsideY(int y)
-    {
-        return y >= _playfieldBounds.Y && y + BoxHeight <= _playfieldBounds.Bottom;
-    }
-
-    /// <summary>Makes one move. A move that would take the shell out of the playfield is not made.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRS22.ASM</c> <c>OPB80</c>, the routine that moves every moving object.</item>
-    ///         <item>Disassembly: the object lists are moved and drawn by <c>MOVE_ALL_SPHEROIDS_ENFORCERS_SPARKS_AND_DRAW_IF_BELOW_RASTER_BEAM</c> ($DD90) and by the unlabelled copy of it at $DCFF.</item>
-    ///     </list>
-    /// </remarks>
+    /// <summary>Makes one move, as long as it stays inside the wall (see <see cref="ObjectMover" />).</summary>
     private void MoveOnce()
     {
-        var subpixels = GetNextMoveSubpixels();
-        var stepX = GetQuotientRoundedDown(subpixels.X, ScreenSize.SubpixelsPerPixel);
-        var stepY = GetQuotientRoundedDown(subpixels.Y, ScreenSize.SubpixelsPerPixel);
-
-        // The sideways move is made only if it keeps the shell inside the playfield. The same goes for the up-or-down move. A move that is not made changes nothing.
-        var x = _position.X;
-        var remainderX = _remainderSubpixels.X;
-        if (IsInsideX(_position.X + stepX))
-        {
-            x += stepX;
-            remainderX = subpixels.X - (stepX * ScreenSize.SubpixelsPerPixel);
-        }
-
-        var y = _position.Y;
-        var remainderY = _remainderSubpixels.Y;
-        if (IsInsideY(_position.Y + stepY))
-        {
-            y += stepY;
-            remainderY = subpixels.Y - (stepY * ScreenSize.SubpixelsPerPixel);
-        }
-
-        _position = new IntVector2(x, y);
-        _remainderSubpixels = new IntVector2(remainderX, remainderY);
+        var velocity = new IntVector2(_velocity.X * ColumnPixels, _velocity.Y * RowPixels);
+        (_position, _remainderSubpixels) = ObjectMover.Move(_position, _remainderSubpixels, velocity, (BoxWidth, BoxHeight), _playfieldBounds);
     }
 }

@@ -208,46 +208,15 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
         _animationFrameIndex = (_animationFrameIndex + 1) % TextureSet.SparkAnimationFrameCount;
     }
 
-    /// <summary>
-    ///     Makes one move. The sideways part is made only if it keeps the spark's sprite inside the playfield, and the same
-    ///     goes for the up-or-down part.
-    /// </summary>
-    /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
-    /// <param name="stepX">How many pixels to go left or right on this move.</param>
-    /// <param name="stepY">How many pixels to go up or down on this move.</param>
-    private void MoveBy(PlayField playField, int stepX, int stepY)
-    {
-        // A safety limit on how far the spark can go in one move.
-        stepX = Math.Clamp(stepX, -SparkTuning.SparkMaxSpeed, SparkTuning.SparkMaxSpeed);
-        stepY = Math.Clamp(stepY, -SparkTuning.SparkMaxSpeed, SparkTuning.SparkMaxSpeed);
-
-        // The sideways move is made only if it keeps the whole sprite inside the playfield. The same goes for the up-or-down move. The spark does not bounce.
-        var inner = playField.PlayfieldWall.PlayfieldBounds;
-        var x = _position.X;
-        var y = _position.Y;
-        if (x + stepX - OverhangX >= inner.X && x + stepX + Size + OverhangX <= inner.Right)
-            x += stepX;
-
-        if (y + stepY - OverhangY >= inner.Y && y + stepY + Size + OverhangY <= inner.Bottom)
-            y += stepY;
-
-        _position = new IntVector2(x, y);
-    }
-
-    /// <summary>Makes one move, by whole pixels. The fraction of a pixel left over is kept for the next move.</summary>
+    /// <summary>Makes one move, as long as it keeps the spark's sprite inside the wall (see <see cref="ObjectMover" />). The spark does not bounce.</summary>
     /// <param name="playField">The playfield, whose walls the spark stays inside.</param>
     private void MoveOnce(PlayField playField)
     {
-        _positionRemainderSubpixels = new IntVector2(
-            _positionRemainderSubpixels.X + _velocitySubpixels.X,
-            _positionRemainderSubpixels.Y + _velocitySubpixels.Y);
-
-        var stepX = _positionRemainderSubpixels.X / ScreenSize.SubpixelsPerPixel;
-        var stepY = _positionRemainderSubpixels.Y / ScreenSize.SubpixelsPerPixel;
-        _positionRemainderSubpixels = new IntVector2(
-            _positionRemainderSubpixels.X - (stepX * ScreenSize.SubpixelsPerPixel),
-            _positionRemainderSubpixels.Y - (stepY * ScreenSize.SubpixelsPerPixel));
-
-        MoveBy(playField, stepX, stepY);
+        // The spark's box is in the middle of its sprite, and it is the sprite that must fit.
+        var overhang = new IntVector2(OverhangX, OverhangY);
+        var (spritePosition, remainder) = ObjectMover.Move(_position - overhang, _positionRemainderSubpixels, _velocitySubpixels,
+            (Size + (2 * OverhangX), Size + (2 * OverhangY)), playField.PlayfieldWall.PlayfieldBounds);
+        _position = spritePosition + overhang;
+        _positionRemainderSubpixels = remainder;
     }
 }

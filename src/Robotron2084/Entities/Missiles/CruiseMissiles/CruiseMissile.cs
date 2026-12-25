@@ -35,16 +35,23 @@ namespace Robotron2084.Entities.Missiles.CruiseMissiles;
 public sealed class CruiseMissile : IEntity, IRemovable
 {
     /// <summary>How long one <see cref="ArcadeFrameTimer">beat</see> lasts.</summary>
-    /// <remarks>ROM: <c>NAP 2</c>, plus the one the routine runs in.</remarks>
-    private const int BeatIntervalArcadeFrames = 3;
+    /// <remarks>Original source: <c>RRB10.ASM</c> <c>CMISL</c>, <c>NAP 2</c>. Disassembly: <c>LDA #$02</c> at <c>$20BF</c>.</remarks>
+    private const int BeatIntervalArcadeFrames = 2;
 
     /// <summary>
-    ///     How far to the left of the player, or above the player, the spot the missile heads for can be moved, in port pixels.
+    ///     How far to the left of the player, in columns, or above the player, in rows, the spot the missile heads for can be
+    ///     moved.
     /// </summary>
+    /// <remarks>Disassembly: <c>$2086</c> and <c>$209B</c>, <c>ADDA #$FA</c>.</remarks>
     private const int DirectionNoiseBase = 6;
 
-    /// <summary>How wide the range is that the spot the missile heads for can be moved across, in port pixels.</summary>
+    /// <summary>How wide the range is that the spot can be moved across, in columns sideways and in rows up and down.</summary>
+    /// <remarks>Disassembly: <c>$2084</c> and <c>$2099</c>, <c>ANDA #$0F</c>.</remarks>
     private const int DirectionNoiseRange = 16;
+
+    /// <summary>How far the missile's left side stays from the right wall, in columns.</summary>
+    /// <remarks>Disassembly: <c>$20D5</c>, <c>CMPA #$8E</c>, where the wall is drawn at <c>$90</c>.</remarks>
+    private const int ColumnsFromRightWallMin = 0x90 - 0x8E;
 
     /// <summary>How many moves the missile makes on each <see cref="ArcadeFrameTimer">beat</see>.</summary>
     private const int MovesPerBeat = 2;
@@ -73,7 +80,10 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// <summary>How far the missile goes up or down on each move, in port pixels. It is one row.</summary>
     private static readonly int StepYPortPixels = ScreenSize.ToPortPixelsFromArcadePixels(1);
 
-    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
+    /// <summary>Times the missile's beats. The first is due at once.</summary>
+    /// <remarks>Disassembly: <c>$D26F</c>, <c>LDA #$01</c>, the delay every new task starts with.</remarks>
+    private readonly ArcadeFrameTimer _beatArcadeFrameTimer = ArcadeFrameTimer.CreateDue(BeatIntervalArcadeFrames);
+
     private readonly IGameEvents _gameEvents;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
@@ -223,14 +233,18 @@ public sealed class CruiseMissile : IEntity, IRemovable
     /// </remarks>
     private IntVector2 GetRandomDirection(IntVector2 playerPosition)
     {
+        var playerColumn = ScreenSize.ToWholeColumns(playerPosition.X);
+        var playerRow = ScreenSize.ToWholeRows(playerPosition.Y);
+        var column = ScreenSize.ToWholeColumns(_position.X);
+        var row = ScreenSize.ToWholeRows(_position.Y);
         if (_random.Next(2) != 0)
-            return new IntVector2(0, GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels);
+            return new IntVector2(0, GetRandomDirectionSign(playerRow, row) * StepYPortPixels);
 
-        var dx = GetRandomDirectionSign(playerPosition.X, _position.X) * StepXPortPixels;
+        var dx = GetRandomDirectionSign(playerColumn, column) * StepXPortPixels;
         var dy = 0;
         var isMovingDiagonally = _random.Next(2) == 0;
         if (isMovingDiagonally)
-            dy = GetRandomDirectionSign(playerPosition.Y, _position.Y) * StepYPortPixels;
+            dy = GetRandomDirectionSign(playerRow, row) * StepYPortPixels;
 
         return new IntVector2(dx, dy);
     }
@@ -239,7 +253,7 @@ public sealed class CruiseMissile : IEntity, IRemovable
     ///     Works out which way to go to get nearer the player, either sideways or up-and-down. The spot it heads for is
     ///     moved a little at random.
     /// </summary>
-    /// <param name="target">Where the player is, measured sideways or up-and-down.</param>
+    /// <param name="target">Where the player is, in columns sideways or in rows up and down.</param>
     /// <param name="mine">Where the missile is, measured the same way.</param>
     /// <returns>1 to go right or down, or -1 to go left or up.</returns>
     private int GetRandomDirectionSign(int target, int mine)
@@ -259,19 +273,19 @@ public sealed class CruiseMissile : IEntity, IRemovable
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         var positionBeforeMove = _position;
-        var columnPixels = ScreenSize.ToPortPixelsFromColumns(1);
+        var lastX = bounds.Right - ScreenSize.ToPortPixelsFromColumns(ColumnsFromRightWallMin);
         var rowPixels = ScreenSize.ToPortPixelsFromArcadePixels(1);
 
         if (_velocity.X != 0)
         {
             var x = _position.X + _velocity.X;
-            if (x < bounds.X || x > bounds.Right - columnPixels)
+            if (x < bounds.X || x > lastX)
             {
                 _velocity = _velocity with { X = -_velocity.X };
                 x = _position.X + _velocity.X;
             }
 
-            _position = _position with { X = Math.Clamp(x, bounds.X, bounds.Right - columnPixels) };
+            _position = _position with { X = Math.Clamp(x, bounds.X, lastX) };
         }
 
         if (_velocity.Y != 0)
