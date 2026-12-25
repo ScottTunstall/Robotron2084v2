@@ -149,16 +149,11 @@ public static class HudLayout
     /// <remarks>Original source: string 104, cursor <c>$3EEE</c>.</remarks>
     public const int HudWaveTextRow = 238;
 
-    /// <summary>The column of the PAUSE banner, in arcade pixels.</summary>
-    /// <remarks>
-    ///     Port only (notes §101). The banner sits on the same centre line the ROM's own messages use, so it looks like
-    ///     one of them.
-    /// </remarks>
-    public const int PausedMessageColumn = 62;
-
-    /// <summary>The row of the PAUSE banner, in arcade pixels.</summary>
-    /// <remarks>Port only (notes §101). See <see cref="PausedMessageColumn" />.</remarks>
-    public const int PausedMessageRow = 120;
+    /// <summary>
+    ///     How much of a large font line's measured width is blank at its right-hand end, in arcade pixels: the last column
+    ///     of the last letter's sprite, and the gap after it.
+    /// </summary>
+    public const int LargeFontTrailingBlankPixels = 2;
 
     /// <summary>The row of the "PLAYER n GAME OVER" message, in arcade pixels.</summary>
     /// <remarks>Original source: string 75, cursor <c>$3E86</c>.</remarks>
