@@ -22,23 +22,14 @@ public sealed class Snowstorm
     /// </remarks>
     private const int MaxSmallSpriteSizeArcadePixels = 3;
 
-    /// <summary>The shades of white of the flakes behind the logos, brightest first. Each size of flake is shared out evenly between them.</summary>
-    internal static readonly IReadOnlyList<Color> BackgroundShades =
-    [
-        Color.White,
-        new(205, 205, 205),
-        new(160, 160, 160)
-    ];
-
-    /// <summary>The sizes of flake, smallest first. The bigger ones look nearer, so there are fewer of them, they fall faster and they are in front of the logos.</summary>
+    /// <summary>The sizes of flake, smallest first. The bigger ones look nearer, so they are whiter, they fall faster, and only the biggest are in front of the logos.</summary>
     internal static readonly IReadOnlyList<SnowflakeSizeRow> SizeRows =
     [
-        new(2, 63, 35, 55, IsBehindLogos: true),
-        new(3, 45, 50, 75, IsBehindLogos: true),
-        new(4, 17, 70, 95, IsBehindLogos: true),
-        new(5, 15, 85, 115, IsBehindLogos: true),
-        new(6, 20, 100, 150, IsBehindLogos: false),
-        new(7, 17, 140, 195, IsBehindLogos: false)
+        new(1, 63, 35, 55, new Color(125, 125, 125), IsBehindLogos: true),
+        new(2, 45, 50, 75, new Color(150, 150, 150), IsBehindLogos: true),
+        new(3, 17, 70, 95, new Color(180, 180, 180), IsBehindLogos: true),
+        new(4, 15, 85, 115, new Color(215, 215, 215), IsBehindLogos: true),
+        new(5, 37, 100, 195, Color.White, IsBehindLogos: false)
     ];
 
     private readonly Texture2D _smallSnowflakeTexture;
@@ -60,7 +51,7 @@ public sealed class Snowstorm
         _smallSnowflakeTexture = smallSnowflakeTexture;
         foreach (var snowflakeSizeRow in SizeRows)
             for (var i = 0; i < snowflakeSizeRow.FlakeCount; i++)
-                _snowflakes.Add(new Snowflake(snowflakeSizeRow, GetShade(snowflakeSizeRow, i), random));
+                _snowflakes.Add(new Snowflake(snowflakeSizeRow, random));
     }
 
     /// <summary>Moves every flake on by one port tick.</summary>
@@ -112,17 +103,6 @@ public sealed class Snowstorm
             return _smallSnowflakeTexture;
 
         return _snowflakeTexture;
-    }
-
-    /// <summary>Gets a flake's shade of white. The flakes in front of the logos are all the brightest one, because they look nearest.</summary>
-    /// <param name="snowflakeSizeRow">The flake's size.</param>
-    /// <param name="flakeNumber">Which flake of that size it is, counted from 0.</param>
-    private static Color GetShade(SnowflakeSizeRow snowflakeSizeRow, int flakeNumber)
-    {
-        if (snowflakeSizeRow.IsBehindLogos)
-            return BackgroundShades[flakeNumber % BackgroundShades.Count];
-
-        return Color.White;
     }
 
     /// <summary>Changes a place in 256ths of an arcade pixel into whole port pixels.</summary>

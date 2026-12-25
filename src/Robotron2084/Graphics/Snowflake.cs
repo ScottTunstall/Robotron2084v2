@@ -55,12 +55,10 @@ internal sealed class Snowflake
     ///     Makes a flake. One behind the logos starts anywhere on the screen. One in front starts above it, up to a screen's
     ///     height up, so that a storm of them arrives bit by bit.
     /// </summary>
-    /// <param name="snowflakeSizeRow">The flake's size, and how fast flakes of that size fall.</param>
-    /// <param name="shade">The flake's shade of white.</param>
+    /// <param name="snowflakeSizeRow">The flake's size, and the shade and falling speeds of flakes of that size.</param>
     /// <param name="random">Where the flake's random numbers come from.</param>
-    public Snowflake(SnowflakeSizeRow snowflakeSizeRow, Color shade, Random random)
+    public Snowflake(SnowflakeSizeRow snowflakeSizeRow, Random random)
     {
-        Shade = shade;
         _snowflakeSizeRow = snowflakeSizeRow;
         _random = random;
         StartAboveScreen();
@@ -75,7 +73,7 @@ internal sealed class Snowflake
     public bool IsBehindLogos => _snowflakeSizeRow.IsBehindLogos;
 
     /// <summary>The flake's shade of white: the colour its sprite's own white is multiplied by.</summary>
-    public Color Shade { get; }
+    public Color Shade => _snowflakeSizeRow.Shade;
 
     /// <summary>How wide and tall the flake's sprite is drawn, in arcade pixels.</summary>
     public int SizeArcadePixels => _snowflakeSizeRow.SizeArcadePixels;
