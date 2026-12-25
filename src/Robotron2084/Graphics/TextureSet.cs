@@ -61,6 +61,12 @@ public sealed class TextureSet
     private const int PlayerAnimationFrameCount = 12;
 
     /// <summary>
+    ///     Animation frames of the player tapping a foot: the toes up, then down. It is the number of animation frames
+    ///     loaded into <see cref="PlayerTappingAnimationFrameTextures" />.
+    /// </summary>
+    private const int TappingPlayerAnimationFrameCount = 2;
+
+    /// <summary>
     ///     Animation frames in the quark's spin/drop cycle. It is the number of animation frames loaded into
     ///     <see cref="QuarkAnimationFrameTextures" />.
     /// </summary>
@@ -126,6 +132,7 @@ public sealed class TextureSet
         PlayerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1", PlayerAnimationFrameCount));
         Player2AnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2", PlayerAnimationFrameCount));
         PlayerDeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Dead", DeadPlayerAnimationFrameCount));
+        PlayerTappingAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_1_Tapping", TappingPlayerAnimationFrameCount));
         Player2DeadAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Player_2_Dead", DeadPlayerAnimationFrameCount));
         GruntAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Grunt", GruntAnimationFrameCount));
         StretcherPlayer1OnAnimationFrameTextures =
@@ -351,6 +358,12 @@ public sealed class TextureSet
     ///     flies. Port only; so far only the sprite test shows them.
     /// </summary>
     public Texture2D[] Player2DeadAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     Player 1 tired of waiting: hands on hips with the elbows out, tapping a foot. Two frames, the toes up and then
+    ///     down. Port only: the main menu page shows them.
+    /// </summary>
+    public Texture2D[] PlayerTappingAnimationFrameTextures { get; }
 
     public Texture2D ProgBurstTexture { get; }
 

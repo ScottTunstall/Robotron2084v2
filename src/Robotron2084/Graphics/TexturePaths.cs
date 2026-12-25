@@ -241,6 +241,8 @@ public static class TexturePaths
         "Sprites/Player_1_Stretcher_Off_2",
         "Sprites/Player_1_Stretcher_On_1",
         "Sprites/Player_1_Stretcher_On_2",
+        "Sprites/Player_1_Tapping_1",
+        "Sprites/Player_1_Tapping_2",
         "Sprites/Player_2_1",
         "Sprites/Player_2_10",
         "Sprites/Player_2_11",
