@@ -73,7 +73,7 @@ public sealed class PlayerAnimationAndAimTests
             new FakeInputSource(new PlayerInputState(IntVector2.Zero, direction.ToIntVector(), true)));
         playField.SkipWaveStart();
         var start = playField.Player.Position;
-        playField.Update(new GameTime());
+        RunUntilTheFirstShot(playField);
 
         var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
         Assert.Equal(direction, laser.Direction);
@@ -92,7 +92,7 @@ public sealed class PlayerAnimationAndAimTests
         var playField = CreateField(playerInputSource);
         playField.SkipWaveStart();
 
-        playField.Update(new GameTime());
+        RunUntilTheFirstShot(playField);
 
         Assert.Equal(Direction8.Left, playField.Player.FacingDirection);
         var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
@@ -109,7 +109,7 @@ public sealed class PlayerAnimationAndAimTests
         // the walking animation").
         var playField = CreateField(new FakeInputSource(new PlayerInputState(IntVector2.Zero, new IntVector2(1, 0), true)));
         playField.SkipWaveStart();
-        playField.Update(new GameTime());
+        RunUntilTheFirstShot(playField);
 
         Assert.Equal(Direction8.Up, playField.Player.FacingDirection); // the initial facing, untouched
         var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
@@ -122,7 +122,7 @@ public sealed class PlayerAnimationAndAimTests
     {
         var playField = CreateField(new FakeInputSource(new PlayerInputState(new IntVector2(1, 1), IntVector2.Zero, true)));
         playField.SkipWaveStart();
-        playField.Update(new GameTime());
+        RunUntilTheFirstShot(playField);
 
         Assert.Equal(Direction8.DownRight, playField.Player.FacingDirection);
         var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
@@ -184,6 +184,13 @@ public sealed class PlayerAnimationAndAimTests
 
         var pixels = ScreenSize.ToPortPixelsFromArcadePixels(ArcadeClock.ArcadeFramesPerSecond);
         Assert.Equal(start + new IntVector2(x * pixels, y * pixels), playField.Player.Position);
+    }
+
+    /// <summary>Runs the game until the player's first laser is in flight, which is a few ticks after the press.</summary>
+    private static void RunUntilTheFirstShot(PlayField playField)
+    {
+        for (var tick = 0; tick < 10 && !playField.PlayfieldPlayers.GetActiveLasers().Any(); tick++)
+            playField.Update(new GameTime());
     }
 
     private static PlayField CreateField(IPlayerInputSource playerInputSource)

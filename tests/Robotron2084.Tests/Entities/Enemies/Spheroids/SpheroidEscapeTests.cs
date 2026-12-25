@@ -10,51 +10,44 @@ using Xunit;
 namespace Robotron2084.Tests.Entities.Enemies.Spheroids;
 
 /// <summary>
-///     Pins where the spheroid's escape gives up (ROM <c>CIRC3L</c>: <c>CMPA #XMIN+3</c> /
-///     <c>CMPA #XMAX-10</c>, i.e. column 10 and column 133 of the video buffer). The exit is
-///     only tested on the beat that wraps an animation frame cycle, so a spheroid leaves on the first
-///     wrap beat past the line, never exactly on it.
+///     Pins where an escaping spheroid disappears (<c>TIME_FOR_SPHEROID_TO_EXIT_PRONTO</c>, <c>$1222</c>). It is only
+///     tested at the end of a spin, so a spheroid leaves at the end of the first spin that has taken it past the line.
 /// </summary>
-/// <remarks>
-///     This class exists because the two exits are measured from DIFFERENT origins
-///     in the port and one of them must be wrong; the test pins today's behaviour so that a
-///     change to it is deliberate. See the open question in the code review's A03.
-/// </remarks>
 public sealed class SpheroidEscapeTests
 {
     private static readonly TimeSpan OneTickSpan = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
 
-    [Fact]
-    public void TheRightEscapeExitIsMeasuredFromTheScreenOrigin()
+    /// <summary><c>$1241</c>, <c>CMPA #$0A</c> and <c>$1245</c>, <c>CMPA #$85</c>, inside walls drawn at <c>$06</c> and <c>$90</c>.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnEscapingSpheroidDisappearsNextToTheSideWall(bool escapesRight)
     {
-        var rightExit = ScreenSize.ToPortPixelsFromArcadePixels(2 * SpheroidTuning.EscapeExitRightColumn);
-
-        // The left exit is `bounds.X + Scaled(2 * 10)` = 80 (40 of playfield + 40 of
-        // margin); the right exit is Scaled(2 * 133) = 532 with NO playfield term, so
-        // it is anchored to the screen's origin instead of the playfield's. The two
-        // cannot both be right. This test pins the right one as it stands today: the
-        // spheroid leaves on the first wrap beat past 532, i.e. BEFORE
-        // bounds.X + 532 = 572. It does not endorse the line, only freezes it.
-        for (var seed = 1; seed <= 40; seed++)
+        var escapesFollowed = 0;
+        for (var seed = 1; seed <= 60; seed++)
         {
             var playField = CreateField(seed);
+            var bounds = playField.GetPlayfieldBounds();
             var spheroid = playField.PlayfieldEntities.Spheroids[0];
-
-            if (!StartEscape(playField, spheroid) || FollowRightwardEscape(playField, spheroid) is not { } escape)
+            if (!StartEscape(playField, spheroid) || FollowEscape(playField, spheroid, escapesRight) is not { } escape)
                 continue;
 
-            // The line sits between the last wrap beat that did not trigger the exit and
-            // the one that did.
-            Assert.True(
-                escape.LastWrapBeatX < rightExit,
-                $"seed {seed}: a wrap beat at x {escape.LastWrapBeatX} was already past the exit line {rightExit}");
-            Assert.True(
-                escape.DeathX >= rightExit,
-                $"seed {seed}: the spheroid left at x {escape.DeathX}, short of the exit line {rightExit}");
-            return;
+            escapesFollowed++;
+            if (escapesRight)
+            {
+                var exit = bounds.Right - ScreenSize.ToPortPixelsFromColumns(0x90 - 0x85);
+                Assert.True(escape.LastWrapBeatX < exit, $"seed {seed}: still there at x {escape.LastWrapBeatX}, past {exit}");
+                Assert.True(escape.DeathX >= exit, $"seed {seed}: left at x {escape.DeathX}, short of {exit}");
+            }
+            else
+            {
+                var firstPixelInsideExit = bounds.X + ScreenSize.ToPortPixelsFromColumns(0x0A - 0x07 + 1);
+                Assert.True(escape.LastWrapBeatX >= firstPixelInsideExit, $"seed {seed}: still there at x {escape.LastWrapBeatX}");
+                Assert.True(escape.DeathX < firstPixelInsideExit, $"seed {seed}: left at x {escape.DeathX}");
+            }
         }
 
-        Assert.Fail("no seed escaped to the right");
+        Assert.True(escapesFollowed >= 5, $"only {escapesFollowed} escapes were followed");
     }
 
     private static PlayField CreateField(int seed)
@@ -66,23 +59,23 @@ public sealed class SpheroidEscapeTests
             SpheroidDropDelay: 3)).WithRandom(new Random(seed)).Build();
     }
 
-    /// <summary>Follows an escape to its end, recording the last animation-frame wrap beat and where the spheroid left.</summary>
-    /// <returns>The two X positions, or null when the spheroid went left or never left the field.</returns>
-    private static (int LastWrapBeatX, int DeathX)? FollowRightwardEscape(PlayField playField, Spheroid spheroid)
+    /// <summary>Follows an escape to its end, recording where the spheroid was at the end of its last whole spin and where it left.</summary>
+    /// <returns>The two X positions, or null when the spheroid went the other way or never finished a spin on the way.</returns>
+    private static (int LastWrapBeatX, int DeathX)? FollowEscape(PlayField playField, Spheroid spheroid, bool escapesRight)
     {
         var startX = spheroid.Position.X;
-        var lastWrapBeatX = startX;
+        int? lastWrapBeatX = null;
         var previousAnimationFrame = spheroid.AnimationFrameIndex;
 
         for (var tick = 0; tick < 900; tick++)
         {
             spheroid.Update(OneTick(), playField);
 
-            if (spheroid.Position.X < startX)
-                return null; // this seed escaped leftwards
+            if (spheroid.Position.X != startX && spheroid.Position.X > startX != escapesRight)
+                return null;
 
             if (spheroid.IsDead())
-                return (lastWrapBeatX, spheroid.Position.X);
+                return lastWrapBeatX is { } x ? (x, spheroid.Position.X) : null;
 
             if (spheroid.AnimationFrameIndex < previousAnimationFrame)
                 lastWrapBeatX = spheroid.Position.X;

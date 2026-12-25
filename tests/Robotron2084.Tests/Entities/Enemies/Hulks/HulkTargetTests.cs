@@ -127,8 +127,8 @@ public sealed class HulkTargetTests
 
         var phantom = Hulk.GetPhantomTargetPosition(bounds);
 
-        // Disassembly: the bytes $C8 and $13 at $7E05/$7E06, against the right wall at column $8F and the top wall at row $18.
-        Assert.Equal(bounds.Right + ScreenSize.ToPortPixelsFromColumns(0xC8 - 0x8F), phantom.X);
+        // Disassembly: the bytes $C8 and $13 at $7E05/$7E06, against the right wall at column $90 and the top wall at row $18.
+        Assert.Equal(bounds.Right + ScreenSize.ToPortPixelsFromColumns(0xC8 - 0x90), phantom.X);
         Assert.Equal(bounds.Y - ScreenSize.ToPortPixelsFromArcadePixels(0x18 - 0x13), phantom.Y);
     }
 

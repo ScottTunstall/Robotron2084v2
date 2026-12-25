@@ -13,15 +13,15 @@ namespace Robotron2084.Tests.Entities.Enemies.Hulks;
 /// <summary>
 ///     Hulk laser knockback (ROM RRH11 HULKIL): the hulk is
 ///     indestructible and is pushed along the laser's direction PER AXIS at ROM
-///     magnitudes — X = ±1 arcade px, doubled to ±2 by SEED's sign bit (50%);
-///     Y = ±1, quadrupled to ±4 when LSEED &gt;= $C0 (75%) — then clamped at the
-///     wall.
+///     magnitudes (<c>$00B6</c>): X = ±1 column, doubled to ±2 by a sign bit (50%);
+///     Y = ±1 row, doubled to ±2 when a random byte is below $C0 (75%). A shove
+///     that would put it in the wall does not move it.
 ///     All magnitudes here are in internal px (1 arcade px = ScreenSize.ToPortPixelsFromArcadePixels(1)).
 /// </summary>
 public sealed class HulkKnockbackTests
 {
     [Fact]
-    public void Hulk_Knockback_IsClampedAtTheWall()
+    public void Hulk_Knockback_DoesNotMoveItIntoTheWall()
     {
         var playField = CreateField();
         var b = playField.PlayfieldWall.PlayfieldBounds;
@@ -68,13 +68,13 @@ public sealed class HulkKnockbackTests
                 observed.Add(hulk.Position - spot);
             }
 
-            var oneX = ScreenSize.ToPortPixelsFromArcadePixels(1);
-            var twoX = ScreenSize.ToPortPixelsFromArcadePixels(2);
+            var oneX = ScreenSize.ToPortPixelsFromColumns(1);
+            var twoX = ScreenSize.ToPortPixelsFromColumns(2);
             var oneY = ScreenSize.ToPortPixelsFromArcadePixels(1);
-            var fourY = ScreenSize.ToPortPixelsFromArcadePixels(4);
+            var twoY = ScreenSize.ToPortPixelsFromArcadePixels(2);
 
-            // ROM HULKIL: each active axis moves by exactly ±1 or ±2 (X) /
-            // ±1 or ±4 (Y) arcade px; the inactive axis never moves.
+            // ROM HULKIL: each active axis moves by exactly ±1 or ±2 columns (X) /
+            // ±1 or ±2 rows (Y); the inactive axis never moves.
             Assert.All(
                 observed,
                 d =>
@@ -85,7 +85,7 @@ public sealed class HulkKnockbackTests
                         unit.X == 0 ? ax == 0 : ax == oneX || ax == twoX,
                         $"dx {d.X} for {direction}");
                     Assert.True(
-                        unit.Y == 0 ? ay == 0 : ay == oneY || ay == fourY,
+                        unit.Y == 0 ? ay == 0 : ay == oneY || ay == twoY,
                         $"dy {d.Y} for {direction}");
                 });
 
@@ -100,7 +100,7 @@ public sealed class HulkKnockbackTests
             if (unit.Y != 0)
             {
                 Assert.Contains(unit.Y * oneY, observed.Select(d => d.Y));
-                Assert.Contains(unit.Y * fourY, observed.Select(d => d.Y));
+                Assert.Contains(unit.Y * twoY, observed.Select(d => d.Y));
             }
         }
     }

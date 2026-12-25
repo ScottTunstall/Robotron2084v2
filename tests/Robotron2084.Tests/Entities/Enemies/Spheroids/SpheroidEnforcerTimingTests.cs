@@ -20,7 +20,7 @@ namespace Robotron2084.Tests.Entities.Enemies.Spheroids;
 ///     - spheroids always drop 1..5 enforcers (ENFNUM random number, ceil(v/2));
 ///     - enforcers have a 40-ROM-tick grow-up (immobile), a 3-tick AI pass with
 ///     a re-aim (RND(1..31)) countdown, and swoop at
-///     ~1.5 arcade pixels/tick toward a 32x32 zone down-right of the player;
+///     ~1.5 arcade pixels/tick toward a zone of 32 columns by 32 rows around the player;
 ///     - the fire countdown (RND(1..ENSTIM)) is NOT the arcade's speed: it counts a beat of its own (notes §164).
 ///     All tests are seeded — the assertions pin the deterministic ROM contract.
 /// </summary>
@@ -99,20 +99,18 @@ public sealed class SpheroidEnforcerTimingTests
     }
 
     [Fact]
-    public void Enforcer_GrowFrames_ChangeOnTheRomsNineFrameBoundaries()
+    public void Enforcer_GrowFrames_ChangeOnTheRomsEightFrameBoundaries()
     {
-        // FIVE grow animation frames over 45 fiftieths of a second = 9 frames each, on the clock-unit
-        // clock, so animation frame n starts on the first tick where 5t >= 9n x 6 — i.e.
-        // ticks 1, 11, 22, 33, 44. The old PortTicks(9) = 10 switched every 10 ticks
-        // and ran out early inside a correctly-timed growth (notes §65.3).
+        // ROM $1387 to $139A: five pictures, 8 arcade frames each. So picture n starts on the tick that frame 8n ends on:
+        // ticks 10, 20, 29 and 39.
         var playField = CreateField(7);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(42)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);
 
         for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
 
-        int[] expectedStarts = { 1, 11, 22, 33, 44 };
-        var growTicks = ArcadeClock.ToPortTicksRoundedUp(EnforcerTuning.GrowSteps * EnforcerTuning.GrowIntervalArcadeFrames); // 54
+        int[] expectedStarts = { 1, 10, 20, 29, 39 };
+        var growTicks = ArcadeClock.ToPortTicksRoundedUp(EnforcerTuning.GrowSteps * EnforcerTuning.GrowIntervalArcadeFrames); // 48
 
         for (var tick = 1; tick < growTicks; tick++)
         {
@@ -121,7 +119,7 @@ public sealed class SpheroidEnforcerTimingTests
             Assert.Equal(expected, enforcer.GetGrowAnimationFrameIndex());
         }
 
-        enforcer.Update(OneTick(), playField); // tick 54: the grow-up ends, ENFR10 runs
+        enforcer.Update(OneTick(), playField); // tick 48: the grow-up ends, ENFR10 runs
         Assert.Equal(-1, enforcer.GetGrowAnimationFrameIndex());
     }
 
@@ -136,9 +134,8 @@ public sealed class SpheroidEnforcerTimingTests
         for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
 
-        // The ROM grow-up is 45 frames = 54 port ticks (notes §65; the old model said
-        // 40 frames, which is why this used to stop at PortTicks(40) = 48). The last
-        // of those ticks is the one ENFR10 runs on, so immobility covers 1..53.
+        // The ROM grow-up is 40 frames = 48 port ticks. The last of those ticks is the one ENFR10 runs on, so immobility
+        // covers 1..47.
         for (var tick = 1; tick < ArcadeClock.ToPortTicksRoundedUp(EnforcerTuning.GrowSteps * EnforcerTuning.GrowIntervalArcadeFrames); tick++)
         {
             enforcer.Update(OneTick(), playField);
@@ -155,8 +152,8 @@ public sealed class SpheroidEnforcerTimingTests
     [Fact]
     public void Enforcer_LoiterCirclesNearThePlayer()
     {
-        // The destination zone is a 32x32 arcade pixel (64 port pixel) box
-        // down-right of the player; over a long run the enforcer must
+        // The destination zone is a box from 16 columns and rows before the player to 15
+        // after; over a long run the enforcer must
         // spend time close to the player, not wander the whole field.
         var playField = CreateField(11);
         Enforcer enforcer = new(TestEntityParams.Create(new Random(1234)), new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(30), ScreenSize.ToPortPixelsFromArcadePixels(30)), 30);

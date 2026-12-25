@@ -188,10 +188,17 @@ public sealed class GruntSpeedProgressTests
         Assert.Equal(5, grunt.MoveIntervalMaxBeats); // 9 − 4, floor 1
     }
 
+    /// <summary>
+    ///     Makes a field for a wave, with no family. A family member who walks into the player is rescued, which scores, and a
+    ///     score changes the next pass.
+    /// </summary>
     private static PlayField CreateField(int wave = 1)
     {
-        return new PlayFieldBuilder()
-            .WithParameters(WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave))).WithSeed(1).Build();
+        var waveParams = WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave)) with
+        {
+            MommyCount = 0, DaddyCount = 0, MikeyCount = 0
+        };
+        return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(1).Build();
     }
 
     private static Grunt CreateGruntAt(PlayField playField, int x, int y, int seed)

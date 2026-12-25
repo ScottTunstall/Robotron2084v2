@@ -11,6 +11,7 @@ using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.StripEffects;
 using Robotron2084.Events;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Spawning;
 using Robotron2084.Tuning;
 using Xunit;
 
@@ -67,22 +68,24 @@ public sealed class EntityOwnRulesTests
     }
 
     [Fact]
-    public void AQuarkStartsOnTheTopOrBottomWall_AndInsideTheSideWalls()
+    public void AQuarkStarts2RowsBelowTheTopWall_Or15AboveTheBottom()
     {
         var bounds = new Rectangle(20, 30, 400, 300);
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.QuarkCollisionSize.Width);
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.QuarkCollisionSize.Height);
+        // ROM $4B48 to $4B5A: row $1A or $DC, where the field starts at $18 and the bottom wall is $EB, and up to 126 of the 137 columns.
+        var top = bounds.Y + ScreenSize.ToPortPixelsFromArcadePixels(2);
+        var bottom = bounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(15);
         var random = new Random(5);
+        var spawnPlacement = new SpawnPlacement(random, bounds, []);
         var sawTop = false;
         var sawBottom = false;
 
         for (var i = 0; i < 100; i++)
         {
-            var start = Quark.GetStartPosition(bounds, random);
-            Assert.InRange(start.X, bounds.X, bounds.Right - width);
-            Assert.True(start.Y == bounds.Y || start.Y == bounds.Bottom - height, $"a quark started at row {start.Y}");
-            sawTop |= start.Y == bounds.Y;
-            sawBottom |= start.Y == bounds.Bottom - height;
+            var start = Quark.GetStartPosition(bounds, spawnPlacement, random);
+            Assert.InRange(start.X, bounds.X, bounds.Right - ScreenSize.ToPortPixelsFromColumns(11));
+            Assert.True(start.Y == top || start.Y == bottom, $"a quark started at row {start.Y}");
+            sawTop |= start.Y == top;
+            sawBottom |= start.Y == bottom;
         }
 
         Assert.True(sawTop && sawBottom);

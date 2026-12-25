@@ -85,7 +85,7 @@ public sealed class BrainListTests
 
     private static Brain CreateBrain(IntVector2 position, int targetFamilySlot = FamilyList.FirstSlot)
     {
-        return new Brain(TestEntityParams.Create(new Random(5)), position, new BrainWaveParams(0, 40), targetFamilySlot);
+        return new Brain(TestEntityParams.Create(new Random(5)), position, new BrainWaveParams(1, 40), targetFamilySlot);
     }
 
     private static FamilyMember CreateFamilyMember(IntVector2 position, FamilyMemberKind kind = FamilyMemberKind.Mommy)

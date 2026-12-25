@@ -45,8 +45,8 @@ public sealed class ProgExplosionBoundsTests
 
         var explosion = prog.GetExplosionBounds();
 
-        // Disassembly: the corner is held at column $8A and row $DB, against walls at $8F and $EA.
-        Assert.Equal(bounds.Right - ScreenSize.ToPortPixelsFromColumns(0x8F - 0x8A), explosion.X);
-        Assert.Equal(bounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(0xEA - 0xDB), explosion.Y);
+        // Disassembly: the corner is held at column $8A and row $DB, against walls at $90 and $EB.
+        Assert.Equal(bounds.Right - ScreenSize.ToPortPixelsFromColumns(0x90 - 0x8A), explosion.X);
+        Assert.Equal(bounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(0xEB - 0xDB), explosion.Y);
     }
 }

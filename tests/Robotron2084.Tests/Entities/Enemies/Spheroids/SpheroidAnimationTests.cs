@@ -64,10 +64,10 @@ public sealed class SpheroidAnimationTests
                 if (spheroid.AnimationFrameIndex == previous)
                     continue;
 
-                // One animation frame per `NAP 2` beat: 3.6 port ticks each, which the
-                // clock-unit clock lands 3 and 4 ticks apart. The per-tick strobe was 1.
+                // One animation frame per `NAP 2` beat: 2.4 port ticks each, which the
+                // clock-unit clock lands 2 and 3 ticks apart. The per-tick strobe was 1.
                 Assert.True(
-                    tick - lastChangeTick >= 3,
+                    tick - lastChangeTick >= 2,
                     $"seed {seed}: animation frame changed {tick - lastChangeTick} tick(s) after the last one");
 
                 // The chain only ever advances one entry (`ADDD #4`) or wraps to CIRP0.

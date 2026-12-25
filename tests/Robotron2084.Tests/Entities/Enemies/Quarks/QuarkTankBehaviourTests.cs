@@ -221,8 +221,13 @@ public sealed class QuarkTankBehaviourTests
         while (tank.IsGrowing())
         {
             playField.Update(OneTick());
-            Assert.Equal(treadAtSpawn, tank.TreadFrameIndex);
+            if (tank.IsGrowing())
+                Assert.Equal(treadAtSpawn, tank.TreadFrameIndex);
         }
+
+        // The tank's own routine takes over in the same pass, so its first beat is at once.
+        Assert.NotEqual(treadAtSpawn, tank.TreadFrameIndex);
+        treadAtSpawn = tank.TreadFrameIndex;
 
         // ROM TANK3 advances the tread animation frame on a BEAT, and a beat lands every 3rd
         // or 4th tick (TNKSPD 2 + 1 = 18 timer units, earned 5 a tick), so the
