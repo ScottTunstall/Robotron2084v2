@@ -578,6 +578,10 @@ public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
     ///     The check compares the two top-left corners, not the sprites. Only the family member the brain is chasing
     ///     can be caught. This method only answers the question. It does not start the reprogramming (see
     ///     <see cref="BeginReprogramming" />).
+    ///     <para>
+    ///         An arcade bug, kept on purpose: do not fix it (notes §170). A brain on the bottom wall cannot catch a Mikey
+    ///         who is there too. He is 5 rows shorter than the brain, so their top-left corners cannot come within 3 rows.
+    ///     </para>
     /// </remarks>
     internal FamilyMember? GetCatchableTarget()
     {
