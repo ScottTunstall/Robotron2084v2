@@ -72,6 +72,8 @@ public static class SpriteTestEntries
             CreateStretcher("PLAYER 2 STRETCHER (OFF)", textureSet.StretcherPlayer2OffAnimationFrameTextures),
             SpriteTestEntry.CreateUnsteerable("PLAYER 1 TAPPING", SpriteTestCycle.CreateFromArcadeFrames(
                 textureSet.PlayerTappingAnimationFrameTextures, PlayerTuning.TapIntervalArcadeFrames)),
+            SpriteTestEntry.CreateUnsteerable("PLAYER 2 TAPPING", SpriteTestCycle.CreateFromArcadeFrames(
+                textureSet.Player2TappingAnimationFrameTextures, PlayerTuning.TapIntervalArcadeFrames)),
             CreateFamilyMember("MOMMY", textureSet.MommyAnimationFrameTextures),
             CreateFamilyMember("DADDY", textureSet.DaddyAnimationFrameTextures),
             CreateFamilyMember("MIKEY", textureSet.MikeyAnimationFrameTextures),
