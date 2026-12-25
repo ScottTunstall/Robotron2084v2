@@ -1,3 +1,4 @@
+using Robotron2084.Core;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.States.Interlude;
@@ -5,10 +6,13 @@ namespace Robotron2084.States.Interlude;
 /// <summary>Paces the interlude without music: fixed speeds, each phase lasting until its figures have gone.</summary>
 internal sealed class FixedSpeedPacingStrategy : IInterludePacingStrategy
 {
-    private const int FlightSpeed = PlayerTuning.PlayerSpeedX * 2;
-    private const int ChaseSpeed = PlayerTuning.PlayerSpeedX;
+    private const int FlightPixelsPerSecond = PlayerTuning.PlayerPixelsPerSecond * 2;
+    private const int ChasePixelsPerSecond = PlayerTuning.PlayerPixelsPerSecond;
 
-    private int _speed = FlightSpeed;
+    private int _pixelsPerSecond = FlightPixelsPerSecond;
+
+    /// <summary>What is left over from the last step, which was a whole number of pixels, to add to the next.</summary>
+    private int _stepRemainder;
 
     public void CoverEntryStep(int pixels)
     {
@@ -22,11 +26,14 @@ internal sealed class FixedSpeedPacingStrategy : IInterludePacingStrategy
 
     public void StartChasePhase()
     {
-        _speed = ChaseSpeed;
+        _pixelsPerSecond = ChasePixelsPerSecond;
     }
 
     public int TakeStep()
     {
-        return _speed;
+        _stepRemainder += _pixelsPerSecond;
+        var step = _stepRemainder / ArcadeClock.PortTicksPerSecond;
+        _stepRemainder %= ArcadeClock.PortTicksPerSecond;
+        return step;
     }
 }
