@@ -512,8 +512,8 @@ it a period, delay, rate, sleep or step, and never call a beat a "step" or a "tu
 (a hulk's or a human's beat is a beat; its steps are the moves inside it). The same word names any other repeating
 gap: a move, a grow step, an animation frame (`MoveIntervalArcadeFrames`, `GrowIntervalArcadeFrames`,
 `AnimationIntervalArcadeFrames`), a flash, a cycle (`CycleIntervalClockUnits`), and a gap counted in beats
-(`fireIntervalBeats`). Where the ROM supplies only part of the interval, such as the frames a brain sleeps after its
-beat, that value is a **wait** (`beatWaitArcadeFrames`), and the interval is the wait plus the frame the beat takes.
+(`fireIntervalBeats`). The frames a ROM routine sleeps after its beat may be called its **wait**
+(`beatWaitArcadeFrames`). It is the same length as the interval: the beat itself takes no extra frame (notes §172).
 
 **NAM-17. A class is named for what it holds.** A class that holds rules is `...Rules`, and one rule is
 `...Rule`, never "phases", "passes" or "steps". In the

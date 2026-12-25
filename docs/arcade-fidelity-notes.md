@@ -1536,6 +1536,8 @@ Called via KIDKIL/MOMKIL/DADKIL (DEC KIDCNT/MOMCNT/DADCNT first).
   (author playtest of the (21) build: "the hulk, when shot, is jumping too
   far"; "the enforcers are going too fast" — the latter a repeat of the (17)
   complaint, so the 4→3 retune was not slow enough).
+  **WRONG in part, corrected in §174:** the sideways shove is 1 or 2 COLUMNS (2 or 4 arcade px), and the one
+  up and down is 1 or 2 rows, not 1 or 4.
   (1) **Hulk laser knockback — ROM HULKIL now IMPLEMENTED** (the (21)
   "recorded, not applied" item). The fixed 20-spec-px push (40 internal px —
   more than the hulk's own 32-px width per hit) is replaced by the ROM's
@@ -1648,7 +1650,7 @@ done and the PHASE E checklist from (18) is implemented on top.
    nothing jams). The arcade fire button is rising-edge-per-shot; the port
    fired once per press and did nothing while held. Fix: press fires
    immediately; HOLDING re-fires every `PlayerAutoFireTicks = 12`
-   (~200 ms). The 3-laser slot cap is the binding limit (a no-op when all
+   (~200 ms). (Both numbers were wrong: §173.) The 3-laser slot cap is the binding limit (a no-op when all
    three are out) — verified by `Player_HoldingFire_AutoReFires_...`.
 2. **Spheroids/enforcers too fast** — `SpheroidSpeed` 3 → 2,
    `EnforcerSpeed` 2 → 1 internal px/tick. The ROM spheroid away-speed is
@@ -1827,6 +1829,7 @@ in Content already are the real frames. `Enforcer.Draw` now plays
 `EnforcerFrames[0]` = ENFD0). No extraction changes needed.
 
 **d. "Not 100% sure the brains are moving at the right speed."**
+(The extra body-execution vblank below is wrong: §172.)
 They were ~3.6× too SLOW. The (18) note's "16 + BRNSPD" miscounted: the RRB10 BRAIN
 entry `NAP 12` runs only once (first body) and `NAP 4` is the FROZEN-status branch
 (`BITA #$7F` — robots halted); the steady-state loop is `BRNL body → SLEEP(BRNSPD) →
@@ -3770,6 +3773,8 @@ content cleanup.
 
 ### ⚠ DELIBERATE DEVIATION: the brain's wall check is PER AXIS
 
+**No longer so (§174).** The brain again refuses its whole step, as in the arcade.
+
 The author, straight after the §46 movement change: *"the brains seem to get
 stuck at the bottom wall."* They are right, and my Gospel reading is what
 caused it.
@@ -5689,6 +5694,8 @@ The stale 40-frames/8-each spawn model is gone from `Enforcer` entirely (a dead
 
 ### 70.1 The ONE deliberate deviation left in the game
 
+**No longer so (§172): the family steps every 8 frames, as in the arcade.**
+
 `RRH11.ASM`'s `HUMAN` process is unambiguous: the body ends `NAP 8,HUMAN`, and it
 stores its new position on **every** pass —
 
@@ -6934,6 +6941,9 @@ robot may touch the family. Without that gate the newly-walking humans were grab
 
 ### 88.2 The electrodes — the ROM allows it, the port does not (deliberate, on request)
 
+**WRONG. Corrected in §174:** the arcade puts the electrodes down after the family and keeps them clear of it (`$2831` to
+`$2858`), so no family member starts on one there either. The port now does it the same way.
+
 `HUMSTV` places each member with a bare `JSR RANDXY / STD OBJX,X / STA OX16,X / STB OY16,X` —
 **no retry and no obstacle test**, unlike the hulk (`HLKST0`: `JSR SAFTY` then `CMPB XTEMP … BLS
 HKST0A TRY AGAIN` until it is outside the player's safety zone). And a human refuses to step into
@@ -7008,9 +7018,9 @@ each with its own `rebuild-ledger.md` row; the per-item detail lives there and i
 
 ### 89.2 The port's deliberate deviations from the Gospel — exactly two, both author-requested
 
-1. **The human walk period is 16 ROM frames, not the Gospel's `NAP 8`** (§70.1, playtest round 8:
+1. (No longer so, §172.) **The human walk period is 16 ROM frames, not the Gospel's `NAP 8`** (§70.1, playtest round 8:
    *"the mommies are walking too fast"*). `Human.StepPeriodRomTicks`.
-2. **Humans never spawn on an electrode** (§88.2). `HUMSTV` places them with a bare `RANDXY` and no
+2. (Not a deviation after all, §174.) **Humans never spawn on an electrode** (§88.2). `HUMSTV` places them with a bare `RANDXY` and no
    retry (contrast the hulk's `SAFTY`/`TRY AGAIN` loop), so the arcade CAN leave a human stuck
    inside a post; the author asked for it not to happen. `PlayField.SpawnHumanKind` +
    `Human.SpawnSquarePortPixels`.
@@ -7285,6 +7295,8 @@ integrates between moves as the ROM does).
 
 ### 93.2 The enforcer's aim: `ASLB / ROLA` HALVES, it does not double
 
+**WRONG. Corrected in §172:** `ASLB / ROLA` shifts left, so it doubles, as §56.3 says.
+
 Re-checked the aim constant against the Gospel while sweeping: ENFNV's
 `SUBB OX16,X / SBCA #0 / ASLB / ROLA / STD OXV,X` is a signed SHIFT RIGHT —
 `OXV = (target − pos)/2` in 1/256 column/frame. The port's comment had read the
@@ -7294,6 +7306,8 @@ glided 4x the arcade speed. `_velocityFp = delta / 2` (fp units per frame) =
 (target − pos)/128 per frame").
 
 ### 93.3 Measured: the spheroid's escape is the ROM's $100
+
+**WRONG. Corrected in §172:** `$0100` is a whole column a frame, not a quarter of one.
 
 The §91 status text called the escape's OXV "a fixed ±1 column/frame" — the
 Gospel says otherwise: RRC11 `CIRC3` does `LDD #$100 / TST SEED / (BPL|NEGA) /
@@ -10590,7 +10604,8 @@ margin (4 columns) are all now in columns on X. Both halves of the dead-zone and
 together, as §125 required. The reprogramming shake is measured from the human's resting row, as `BMUTL`
 does (it writes only `OBJX`/`OBJY`, never `OX16`/`OY16`). **Kept as a deliberate deviation:** the ROM undoes
 both axes when `CKLIM` fails, which pins a brain against a wall; the port checks each axis alone (the
-author's earlier decision, recorded in `Brain_DoesNotDeadlockOnAWall_SlidesAlongItInstead`).
+author's earlier decision, recorded in `Brain_DoesNotDeadlockOnAWall_SlidesAlongItInstead`). **No longer so (§174):** the brain
+refuses the whole step, as in the arcade.
 
 **Quark.** `SQVEL`'s `XMIN+5` and `XMAX-12` are columns, so the sideways wall margins are 10 and 24
 arcade pixels, not 5 and 12. The up-and-down margins and the flee exits were already rows.
@@ -11023,7 +11038,7 @@ mistakes in that reading.
    taken by a brain, the place is empty and the hulk hunts the player. It never searches again.
 6. **A target of 0 is the phantom.** `LDY [$09,U]` then reads the word at `$0000`, which is `7E 01` (the `JMP $016D`
    there). `$7E01` is not zero, so it is used as an object. Its "column" and "row" are the bytes at `$7E05` and `$7E06`:
-   `$C8` and `$13`. That is 57 columns past the right wall (`$8F`) and 5 rows above the top wall (`$18`).
+   `$C8` and `$13`. That is 56 columns past the right wall, which is drawn at `$90` (§174; `$8F` is the last column inside it) and 5 rows above the top wall (`$18`).
    - Sideways (`$0125`): the aim is `$C8` plus -16 to +15. It is always past `$8F`. Up to `$CF` it is kept, so the hulk
      goes right (24 times in 32). Above `$CF` it becomes 7, the left wall, so the hulk goes left (8 in 32).
    - Up and down (`$0145`): the aim is `$13` plus -16 to +15. Below 6 it becomes `$EA`, the bottom wall (3 in 32).
@@ -11514,3 +11529,111 @@ Author: *"the player speed should ALWAYS match the arcades"* (`ledger.md` D-129)
 - **The port, now:** `PlayerTuning.PlayerStepPixels` (2 port pixels) on each arcade frame. The walk animation counts on the same frames, and was right already.
 - **What follows the player's speed:** the main menu's cursor and the sprite test; and, port only, the stretcher (three quarters of it) and the robots and the family running off (ten times it, to the nearest pixel a tick).
 - **What does not:** the lasers, and every robot and family member, are as they were.
+
+## §172 — EVERYTHING MOVES AT THE ARCADE'S SPEED (author, 2026-12-25)
+
+Author: *"All the entities need to be arcade perfect in movement speed. If they're too fast in the game thats our fault for not replicating the game perfectly"* (`ledger.md` D-130). In CLASSIC and EXTENDED. Every mover was read again from the disassembly.
+
+**A sleep of n frames is n frames.** The task loop (`$D1DA`) takes one off each task's countdown a frame and runs the task when it reaches 0, and the beat itself takes no frame of its own. Six robots and shots had an extra frame.
+
+| Mover | ROM | Frames | Before | Now |
+|---|---|---|---|---|
+| Brain | `$1C9C`, `$BE63` | 8, 7 or 6 by wave | one more | the wave's |
+| Family | `$02AA` | 8 | 16 | 8 |
+| Spheroid | `$11D3` | 2 | 3 | 2 |
+| Enforcer | `$13AD` | 3 | 4 | 3 |
+| Quark | `$4C1C` | 3 | 4 | 3 |
+| Tank | `$4DEA`, `$EF`, set to 2 at `$2FBB` | 2 | 3 | 2 |
+| Cruise missile | `$20BF`, two moves each time | 2 | 3 | 2 |
+
+**The units of a speed.** The object mover (`$DCFF`, `$DD90`) adds a 16-bit speed to a 16-bit position once a frame. The high byte of the position is a column (4 port pixels) sideways, or a row (2 port pixels) up and down.
+
+- **The spheroid's top speed** is `$0100` sideways and `$0200` up and down (`$1279`): a whole column and two rows, so 4 port pixels a frame either way. The port read both as 256ths of a port pixel, so it went 1 pixel sideways and 2 up or down. §93.3 was wrong.
+- **The enforcer's speed** is twice the gap to the spot it heads for (`ASLB / ROLA` at `$13DA` and `$13FE`), so it covers a 128th of the gap a frame. `ASLB / ROLA` shifts left, so it doubles; the pair that halves is `ASRA / RORB`. The port halved the gap, so the enforcer went at a quarter of the speed. §93.2 was wrong and §56.3 was right.
+- **The spark** had a top speed of the port's own, 8 port pixels a move. The arcade has none, so it is gone.
+- **The laser** goes 3 columns or 6 rows, 6 arcade pixels, a frame (`$3279`, `$32AD`). The port moved it that far on every tick, a fifth too fast. It now moves on each arcade frame.
+
+**Checked and already right:** the grunt (`$39CD`), the hulk (`$003E`, table `$01CC`), the prog (`$1EAB`, table `$1FCC`), the spark's beat (`$14CC`), the tank shell (`$4F94`), the quark's drift (`$4B82`) and the player (§171).
+
+**What comes with it.** The arcade counts some other waits in the same beats, so they are shorter too: a brain's wait between cruise missiles, a tank's between shells, a spheroid's between enforcers and a quark's between tanks. The author's limits on sparks and shells and the enforcer's slower fire (§156, §163, §164) are unchanged.
+
+**Not changed here, but since made the arcade's (§174):** the enforcer's growth (9 frames a picture; the arcade's is 8, `$1390`) and the reprogramming shake (3 frames; the arcade's is 2, `$1D4A`).
+
+**The clock is still 50 arcade frames a second.** Every speed here is right for each arcade frame. The arcade's screen is reckoned to run at about 60 frames a second, which would make everything a fifth faster again. The author has not decided to change that (D-039).
+
+**Tests:** `ArcadeMovementSpeedTests`, `Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame` and `FamilyMember_StepCadence_RunsOnTheClockUnitAccumulator`.
+
+## §173 — THE PLAYER FIRES AS OFTEN AS IN THE ARCADE (author, 2026-12-25)
+
+Author: *"Anything speed wise that disadvantages the player or family needs to be addressed"* (`ledger.md` D-131). In CLASSIC and EXTENDED. Everything timed was looked at again for a hostile thing faster than the arcade's, or a player or family thing slower. The player's firing was the only one found.
+
+`READ_PLAYER_FIRE_JOYSTICK` (`$31C1`) runs once a frame. It counts the frames the fire stick has been held one way (`$31D5`).
+
+| | The arcade | Before | Now |
+|---|---|---|---|
+| Held one way | every 8 frames (`$31DD`) | every 12 ticks, which is 10 frames | every 8 frames |
+| Turned while firing | fires the new way 2 frames later (`$31D9`) | waited out the 12 ticks | 2 frames later |
+| Every laser in flight | tries again on the next frame (`$322D`) | waited 12 ticks more | the next frame |
+| Most lasers in flight | 4 (`CMPB #$04 / BCC` at `$31E3`) | 3 | 4 |
+
+- **Port only, kept** (no longer, §174)**:** a new press fires at once, where the arcade takes 2 frames.
+- **The port:** `LaserFireTimer`, and `LaserSlots.Capacity`.
+- **The wave tables** were compared with the ROM on all 40 waves, in all four tables. Every speed and wait matches except the grunts' on wave 40, where the ROM's last byte is 3 (`$2C4A`) and the port has 12. The port's grunts are slower there, so it does not disadvantage the player and was left. (It is 3 now, §174.)
+- **The clock** stays at 50 arcade frames a second (§172). At 60 the robots would be faster too.
+
+## §174 — EVERYTHING MOVES AND BEHAVES AS IN THE ARCADE (author, 2026-12-25)
+
+Author: *"Match the arcade on everything. Its not a question. It needs to be arcade accurate as far as entity movement and behaviour goes"* (`ledger.md` D-132). In CLASSIC and EXTENDED. It began with *"It seems the hulks are ruthless. Are they meant to be?"* Each robot, shot and family member was read again from the disassembly, and every difference found was fixed.
+
+**What stays different:** the author's final departures (coding-standards FID-1b), the clock of 50 arcade frames a second (D-039), and Gorf, the Berzerk robot and EvilOtto, which the arcade does not have. The arcade's limit on how many objects there are at once (`$42`, `$11`) is not modelled.
+
+### Where the walls are
+
+The arcade draws its walls at columns `$06` and `$90` and at rows `$16-$17` and `$EB` (`$3526`). So the inside is columns `$07` to `$8F` and rows `$18` to `$EA`, and the port's `PlayfieldBounds.Right` and `Bottom` stand for `$90` and `$EB`. Some earlier notes took `$8F` and `$EA` for the walls and are one out.
+
+| Who | How near | ROM |
+|---|---|---|
+| Hulk, brain, prog, tank, family | one column short of the right wall and one row short of the bottom one; if either half of the step is out, the whole step is refused | `$009E` |
+| Grunt | one column short of the right wall; right up to the bottom one | `$3A21`, `$3A05` |
+| Spheroid, enforcer, quark, spark, tank shell | right up to every wall; sideways and up and down are refused apart, so they slide | `$DCFF`, `$DD90` |
+| Player | right up to every wall | `$2FE3` |
+
+`WallLimits` holds the first and the last, and `ObjectMover` the third. **Port only:** the arcade tests whole columns, so a drifting sprite could be drawn over the wall by part of a column. The port tests its own pixels, so it is not.
+
+### The brain against a wall
+
+A brain works out its step in both directions and `$009E` refuses all of it (`$1C2F` to `$1C3C`). It always steps up or down, and steps down when its target is level (`$1C28`). So **a brain at the bottom wall whose target is level with it or lower stands still**, even if the target is far to one side, until the target goes higher. This is the arcade's. The port had let brains slide along a wall since the author said *"the brains seem to get stuck at the bottom wall"* (§46). The instruction above replaces that.
+
+### Where everything starts
+
+- **Order** (`$2831` to `$2858`): hulks, brains and tanks, then the family, then the electrodes and the grunts, which keep clear of all that is there.
+- **Clear of the player** (`$38FE`, boxes at `$3924`): hulks, tanks, grunts and electrodes may not start inside a box round the player, which shrinks up to wave 10. The port had a much smaller distance of its own. Share that started inside the box, over 200 starts of each wave (none do now):
+
+| Wave | 1 | 2 | 3 | 4 | 6 | 7 | 11 |
+|---|---|---|---|---|---|---|---|
+| Hulks | none on the wave | 47% | 19% | 9% | 2% | 2% | 1% |
+| Grunts | 54% | 45% | 28% | 19% | 10% | none on the wave | 8% |
+
+- **Beside the walls:** brains 1 to 16 columns or 1 to 32 rows from one (`$1B57`); spheroids at column `$09` or `$87` (`$117D`); quarks at row `$1A` or `$DC` (`$4B48`).
+- **The player** starts at column `$4A`, row `$7C` (`$2FA0`): 1 column left of the middle and 5 rows above it.
+
+### When each first acts
+
+A routine that starts another gives it a delay of 1 (`$D26F`) and puts it next in the list, so it runs in the same pass. Spheroids, progs and cruise missiles therefore act at once, and so do an enforcer and a tank as they finish growing. A family member waits 1 to 8 frames (`$02FD`).
+
+### One by one
+
+- **Hulk.** A laser shoves it 1 or 2 columns sideways (evens) and 1 or 2 rows up or down (three times in four, 2) (`$00B6`). The port's shoves were half as far sideways and nearly twice as far up and down. A shove into the wall is refused whole.
+- **Enforcer.** It grows for 5 pictures of 8 frames, 40 in all (`$1390`). It heads for a spot 16 columns or rows before the player to 15 past (`$13BD`). The arcade's check on the right wall reads a register that is always 0, so a spot left of the screen wraps to far on the right (`$13C2`). A countdown of 0 is 256 beats.
+- **Spheroid.** It loses speed half as fast up and down as sideways (`$1294`, `$12BC`). After a drop it counts down again in the same beat, so with a countdown of 1 the next enforcer is out at once (`$1209`). It leaves within 3 columns of the left wall and 11 of the right (`$1241`, `$1245`).
+- **Quark.** Its first countdown only starts the dropping (`$4C11`, `$4C24`), and it drops again in the same beat as a spheroid does (`$4C4E`). While it flees, it looks for the way out only when its animation goes round (`$4C7F`).
+- **Tank.** It does not bounce. A step into the wall is refused, the treads stay, and it picks somewhere new (`$4DB6`, `$4DE7`). It always goes left or right, and up or down only for 16 rows or more (`$4E11`). Only a tank that starts the wave waits up to 31 beats more for its first shot (`$4D51`).
+- **Prog.** It takes its step before it thinks of turning (`$1EAB`). When the step is refused it turns, but keeps its offset.
+- **Cruise missile.** It aims 6 short of the player to 9 past, in columns and rows (`$2084`, `$2099`), where the port used its own pixels. It turns at column `$8E` (`$20D5`).
+- **Brain.** It looks for a catch only on its own beat (`$1C48`). It puts the victim on the side they are on already (`$1CC2`). The shake is 0 to 7 rows (the port used its own pixels), every 2 frames, no lower than row `$DC` (`$1D39` to `$1D4A`). The prog appears 2 frames after the last shake.
+- **Family.** The last picture of the walk down and to the left is the third (`$0433`).
+- **Player.** A new press of fire is a change of way like any other, so the laser comes 2 frames later (`$31CD` to `$31D9`).
+- **Player's death.** Every task ends (`$30F9`), so spheroids and quarks stop too.
+- **Wave 40.** The grunts' longest wait is 3 beats (`$2C4A`). All four tables had 12.
+
+**Tests:** `ArcadeBehaviourTests`, `ArcadeMovementSpeedTests`, `WallLimitsTests`, `ObjectMoverTests`, `EnforcerDestinationTests`, `LaserFireTimerTests`, `HulkKnockbackTests`, `PlayFieldSpawnTests`, and `Brain_AgainstAWall_StandsStillWhileItsStepGoesIntoTheWall_AndWalksWhenItDoesNot`.

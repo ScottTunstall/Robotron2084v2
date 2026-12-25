@@ -15,7 +15,7 @@ For the rule that keeps this list to one word per idea, see [coding-standards.md
 | **clock unit** | A small counting unit that lets a port tick and an arcade frame both be whole numbers: a port tick is 5 units and an arcade frame is 6, so one unit is 1/300 of a second. Nothing runs 300 times a second; it is only a way of counting. `ArcadeFrameTimer` uses it inside, and entities never see it. | `...ClockUnits` |
 | **beat** | A character's turn to move or act. It comes every few arcade frames. The character's `_beatArcadeFrameTimer` (an `ArcadeFrameTimer`) says when it is due, and then the character calls its `ActOnBeat`; the playfield does not count beats. | `...Beats` |
 | **interval** | The gap from one beat to the next, or from one move, grow step, animation frame, flash or other repeat to the next. A slower character has a longer interval. | `...IntervalArcadeFrames`, `...IntervalBeats` |
-| **wait** | The part of an interval the ROM sets by itself, such as the frames a brain sleeps after a beat. The interval is the wait plus the frame the beat takes. | `...WaitArcadeFrames` |
+| **wait** | The frames a ROM routine sleeps after a beat, such as a brain's. It is the same length as the interval, because the beat itself takes no extra frame. | `...WaitArcadeFrames` |
 | **freeze** | The short stop of the whole game, `HitStopTicks` ticks long, just after the player is killed. The playfield calls nobody's `Update` while it lasts. Not the same as the robots being frozen. | `...HitStop...` |
 | **robots frozen** | The robots stand still until the start of a wave is over, and while the player is dying (`PlayField.RobotsFrozen()`). The playfield still calls their `Update`, and each robot checks for itself. | `RobotsFrozen` |
 
