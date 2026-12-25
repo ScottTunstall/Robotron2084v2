@@ -1345,6 +1345,7 @@ Called via KIDKIL/MOMKIL/DADKIL (DEC KIDCNT/MOMCNT/DADCNT first).
   integers (+20%); keeps the 1:2 X:Y ratio and arcade-like crossing times
   (X 5.3s vs 6.4s, Y 2.2s vs 2.7s). Chose integers over a sub-pixel
   accumulator for simplicity; re-add the X /2 if it still feels fast.
+  **Superseded by §171 (2026-12-25): the sideways step is half a COLUMN, which is one arcade pixel, not half a pixel.**
   (2) **LASER ART verified in the R5 ROM @ $35BE–$35DC** (the 33 bytes right
   before the player-frame metadata @ $35EB); byte-for-byte equal to old source
   RRG23 LLPC/ULPC/DLLPC/ULLPC (lines 1367-1380). Four 4bpp pics, 2 px/byte
@@ -5397,13 +5398,16 @@ PD2TAB FCB $FF,$F6,$AD,$A4,$5B,$52,$09,$00
 - **The flash**: ten iterations of 2 frames in `$99` (slot 9) + 6 frames in a
   RANDOM `PDCTAB` colour. `PDCTAB` is in the doubled-nibble form, so its slots are
   **0, 1, 3 and 7** (black, red, magenta-ish, blue) for 6 frames each. Total 80
-  frames.
+  frames. (Corrected 2026-12-25: it is 74 frames, not 80. The tenth white goes straight on to the fade, as
+  `DEC PD,U / BEQ PDTH2` comes before the `NAP 6`.)
 - **The fade**: the DECAY process is killed off, the player keeps being drawn as a
   solid silhouette in **slot 12**, and `FF F6 AD A4 5B 52 09 00` is written into
   slot 12 a byte per 4 frames — the trailing `$00` is written too and ends the
   death, so the player is drawn in BLACK for its last frame and then erased (that
   is the fade-to-black you see). Total 28 frames.
-- Whole death: **108 ROM frames = 129.6 port ticks** (Dead on tick 130).
+- Whole death: **102 ROM frames = 122.4 port ticks** (Dead on tick 123).
+- **The port left out every white flash but the first** until 2026-12-25: it went back to the white stage without
+  going back to slot 9, so one random colour ran into the next.
 
 Port changes:
 
@@ -11500,3 +11504,13 @@ Port only: the arcade has no snow.
 - **Measured in the port:** with the brain on the bottom wall, Mikey is not caught when his feet are 0 or 1 rows from the wall, and is caught from 2 rows up.
 - **The right wall:** the sums are the same sideways. The brain is 7 columns wide and Mikey 3, so flush against it they are 4 columns apart and the reach is 3. His walk soon brings him within reach. That is the arcade's too, and stays.
 - **Where:** `Brain.GetCatchableTarget`.
+
+## §171 — THE PLAYER GOES AT THE ARCADE'S SPEED, ALWAYS (author, 2026-12-25)
+
+Author: *"the player speed should ALWAYS match the arcades"* (`ledger.md` D-129). In CLASSIC and EXTENDED.
+
+- **The arcade:** `MOVE_PLAYER` (`$2FD0`) runs once a frame, called by the interrupt at `$DC72`. Up and down it adds `$FF` or `$01` to the row. Sideways, `ASRA / RORB` turns the same byte into half a column (`$0080`). A column is two arcade pixels (§132), and the blitter draws the half as one pixel to the right (`$DE02` to `$DE09`). So the player goes **one arcade pixel a frame, sideways and up or down alike**, and a diagonal is both.
+- **What was wrong:** the port went 2 port pixels a tick sideways and 3 up or down: 120 and 180 a second, against the arcade's 100 and 100. The older note read half a column as half a pixel, and rounded both up.
+- **The port, now:** `PlayerTuning.PlayerStepPixels` (2 port pixels) on each arcade frame. The walk animation counts on the same frames, and was right already.
+- **What follows the player's speed:** the main menu's cursor and the sprite test; and, port only, the stretcher (three quarters of it) and the robots and the family running off (ten times it, to the nearest pixel a tick).
+- **What does not:** the lasers, and every robot and family member, are as they were.
