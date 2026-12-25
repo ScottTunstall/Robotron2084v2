@@ -84,8 +84,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private readonly Random _random;
     private readonly TextureSet _textureSet;
 
-    /// <summary>Times the arcade frames the walk animation counts.</summary>
-    private readonly ArcadeFrameTimer _walkAnimationArcadeFrameTimer = new();
+    /// <summary>Times the arcade frames. The player moves, and the walk animation counts, once on each.</summary>
+    private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
 
     private int _autoFireTicksRemaining;
 
@@ -226,9 +226,14 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         // The shoot stick only picks which way the Player fires. It does not change which way the Player faces.
         var aimDirection = Direction8Extensions.CreateFromDelta(playerInputState.ShootDirection);
 
-        MoveFromInput(move, playField);
+        FacingDirection = Direction8Extensions.CreateFromDelta(move) ?? FacingDirection;
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+        {
+            MoveOnce(move, playField);
+            AdvanceWalkAnimation(move);
+        }
+
         UpdateFiring(playerInputState, aimDirection, playField);
-        AdvanceWalkAnimation(move);
     }
 
     /// <summary>Draws the walk animation frame. A dying player is drawn as the same shape, filled with one colour.</summary>
@@ -498,7 +503,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         _walkSequence = GetWalkSequence(Direction8.Down);
         _walkCycleIndex = 0;
         _walkAnimationCountUp = 1;
-        _walkAnimationArcadeFrameTimer.Restart();
+        _moveArcadeFrameTimer.Restart();
         _wasFiring = false;
         FiredLaserThisUpdate = false;
     }
@@ -627,8 +632,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
-    ///     Moves the walk animation on, once each arcade frame, as the arcade does. When the move stick is not being
-    ///     pushed, the animation frame stays as it is and the count stops.
+    ///     Moves the walk animation on by one arcade frame. When the move stick is not being pushed, the animation frame
+    ///     stays as it is and the count stops.
     /// </summary>
     /// <param name="move">The way the move stick is pushed: left, right or neither, and up, down or neither.</param>
     /// <remarks>
@@ -640,8 +645,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private void AdvanceWalkAnimation(IntVector2 move)
     {
         if (move == IntVector2.Zero)
-            return;
-        if (!_walkAnimationArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
             return;
 
         var walkSequence = GetWalkSequence(FacingDirection);
@@ -695,25 +698,20 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
-    ///     Moves the player the way the move stick is pushed, for one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The player turns to face that way, and cannot
-    ///     go into the wall.
+    ///     Moves the player the way the move stick is pushed, for one
+    ///     <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frame</see>. The player cannot go into the wall.
     /// </summary>
     /// <param name="move">The way the move stick is pushed: left, right or neither, and up, down or neither.</param>
     /// <param name="playField">The playfield, whose wall the player cannot go into.</param>
-    private void MoveFromInput(IntVector2 move, PlayField playField)
+    private void MoveOnce(IntVector2 move, PlayField playField)
     {
-        if (move == IntVector2.Zero)
-            return;
-
-        FacingDirection = Direction8Extensions.CreateFromDelta(move)!.Value;
-
         // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall is not made.
         var candidate = _position;
-        var dx = move.X * PlayerTuning.PlayerSpeedX;
+        var dx = move.X * PlayerTuning.PlayerStepPixels;
         if (dx != 0)
             candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField.PlayfieldWall);
 
-        var dy = move.Y * PlayerTuning.PlayerSpeedY;
+        var dy = move.Y * PlayerTuning.PlayerStepPixels;
         if (dy != 0)
             candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField.PlayfieldWall);
 

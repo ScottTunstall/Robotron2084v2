@@ -18,7 +18,7 @@ public sealed class RunOffMotion
     {
         Way = way;
         var unit = way.ToIntVector();
-        Step = new IntVector2(unit.X * LastLifeLostTuning.RunOffStepXPixels, unit.Y * LastLifeLostTuning.RunOffStepYPixels);
+        Step = new IntVector2(unit.X * LastLifeLostTuning.RunOffStepPixels, unit.Y * LastLifeLostTuning.RunOffStepPixels);
     }
 
     /// <summary>How far the runner goes on each <see cref="Core.ArcadeClock.PortTicksPerSecond">tick</see>, in port pixels.</summary>
