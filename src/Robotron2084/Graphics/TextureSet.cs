@@ -166,6 +166,7 @@ public sealed class TextureSet
         HunterKillerRightTexture = textureSource.Load("Sprites/HunterKiller_Right");
         HunterKillerUpTexture = textureSource.Load("Sprites/HunterKiller_Up");
         SpheroidAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spheroid", SpheroidAnimationFrameCount));
+        EndoskeletonAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Endoskeleton", WalkCycleAnimationFrameCount));
         EnforcerAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Enforcer", EnforcerAnimationFrameCount));
         EnforcerTexture = EnforcerAnimationFrameTextures[0];
         QuarkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Quark", QuarkAnimationFrameCount));
@@ -289,6 +290,12 @@ public sealed class TextureSet
 
     /// <summary>The electrode that looks like a Christmas tree, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
     public Texture2D[] XmasTreeElectrodeAnimationFrameTextures { get; }
+
+    /// <summary>
+    ///     The endoskeleton's twelve walk frames: three each for left, right, down and up, in the order of
+    ///     <see cref="Robotron2084.Entities.WalkSequence" />. Port only: the arcade has no endoskeleton.
+    /// </summary>
+    public Texture2D[] EndoskeletonAnimationFrameTextures { get; }
 
     public Texture2D[] EnforcerAnimationFrameTextures { get; }
     public Texture2D EnforcerTexture { get; }
