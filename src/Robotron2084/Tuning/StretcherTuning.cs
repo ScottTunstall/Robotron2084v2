@@ -14,5 +14,5 @@ public static class StretcherTuning
     ///     It moves on by whole pixels each <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, carrying
     ///     what is left over to the next.
     /// </summary>
-    public const int PixelsPerSecond = PlayerTuning.PlayerSpeedX * Robotron2084.Core.ArcadeClock.PortTicksPerSecond * 3 / 4;
+    public const int PixelsPerSecond = PlayerTuning.PlayerPixelsPerSecond * 3 / 4;
 }

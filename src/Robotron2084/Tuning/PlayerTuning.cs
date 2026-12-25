@@ -111,19 +111,24 @@ public static class PlayerTuning
     /// <remarks>Port only: the arcade has no simultaneous game.</remarks>
     public const int SimultaneousStartOffsetArcadePixels = 8;
 
-    /// <summary>How far the player goes sideways on each tick, in port pixels.</summary>
+    /// <summary>
+    ///     How far the player goes on each <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frame</see>, in
+    ///     port pixels: one arcade pixel, sideways and up or down alike. A diagonal is both at once.
+    /// </summary>
     /// <remarks>
-    ///     Original source: <c>RRF.ASM</c> <c>PLAYER</c>. Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER</c>
-    ///     (<c>$2FD0</c>). The arcade's sideways step is half its up-and-down step (X is held with one fractional bit, so
-    ///     <c>FF</c> and <c>01</c> go through <c>ASRA / RORB</c> to a half step), and diagonals apply both steps
-    ///     unchanged. The port scales the arcade's steps to its own screen and rounds, so that the player takes about the
-    ///     same time to cross the field as in the arcade.
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRF.ASM</c> <c>PLAYER</c>.</item>
+    ///         <item>
+    ///             Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER</c> (<c>$2FD0</c>), run once a frame by the interrupt
+    ///             at <c>$DC72</c>. Up and down it adds <c>FF</c> or <c>01</c> to the row. Sideways <c>ASRA / RORB</c>
+    ///             makes that half a column, and a column is two arcade pixels.
+    ///         </item>
+    ///     </list>
     /// </remarks>
-    public const int PlayerSpeedX = 2;
+    public const int PlayerStepPixels = Robotron2084.Core.ScreenSize.PortPixelsPerArcadePixel;
 
-    /// <summary>How far the player goes up or down on each tick, in port pixels.</summary>
-    /// <remarks>See <see cref="PlayerSpeedX" />.</remarks>
-    public const int PlayerSpeedY = 3;
+    /// <summary>How far the player goes in a second, in port pixels, sideways and up or down alike.</summary>
+    public const int PlayerPixelsPerSecond = PlayerStepPixels * Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond;
 
     /// <summary>
     ///     How long the player's toes are up, and then down, while they tap a foot, in arcade frames: a little under
