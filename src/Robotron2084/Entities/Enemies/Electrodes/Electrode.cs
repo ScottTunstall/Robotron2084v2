@@ -134,10 +134,16 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     ///         </item>
     ///     </list>
     /// </remarks>
-    internal static (int Width, int Height) GetCollisionSize(int wave)
+    internal static (int Width, int Height) GetArcadeCollisionSize(int wave)
     {
-        var (width, height) =
-            CollisionSizes.ElectrodeCollisionSizeByVariant[WavePaletteTables.GetElectrodeVariant(wave)];
+        return CollisionSizes.ElectrodeCollisionSizeByVariant[WavePaletteTables.GetElectrodeVariant(wave)];
+    }
+
+    /// <summary>Gets how big an electrode is on a wave, in port pixels.</summary>
+    /// <param name="wave">The wave, counting from 1.</param>
+    private static (int Width, int Height) GetCollisionSize(int wave)
+    {
+        var (width, height) = GetArcadeCollisionSize(wave);
         return (ScreenSize.ToPortPixelsFromArcadePixels(width), ScreenSize.ToPortPixelsFromArcadePixels(height));
     }
 
