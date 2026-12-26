@@ -151,6 +151,7 @@ Companion to `plan.md`. Rules:
 | D-147 | 2026-12-26 | **In a two player simultaneous game every enemy stays on the screen when a player dies, Terminators and hunter killers too, and a player who comes back is always protected for 3 seconds.** The protection used to depend on the other player being on the field (notes §160). D-137 is for one player, and two players taken in turns, who are still not protected. | Author: *"in a two player simultaneous game the terminators should stay on screen. All enemies should stay on screen in a two player game, just make sure temporary invincibility is granted when required"* |
 | D-148 | 2026-12-26 | **The Terminator is grey, not white.** Its body is (144, 144, 160) and its shading (96, 96, 112); white (240, 240, 240) is only for the edges the light catches: the top of the skull, the shoulders, the top of the ribs or spine, the hips and the toes. The shapes are those of D-144 and D-145, and it still flashes white when it is hit. | Author: *"I think the terminators should be grey, not white. I don't mind white bas-relief to show lighting though"* |
 | D-149 | 2026-12-26 | **From the side, the Terminator's head is a pixel narrower at the front, 5 pixels wide.** The author drew it on `Terminator_1`; the other frames of the walks left and right have the same head. | Author, with an edited `Terminator_1`: *"I have updated terminator_1 to have a thinner head. Propagate to other left and right animation frames"* |
+| D-150 | 2026-12-26 | **The menu page's robot no longer says "NO COINS DETECTED IN POCKET"; the page is silent when left alone, in EXTENDED as in CLASSIC.** This supersedes D-057. The words themselves stay in the Berzerk robot's vocabulary. | Author: *"Get rid of the "NO COINS DETECTED IN POCKET" speech. Thats just annoying."* |
 
 ## Open questions
 
@@ -372,3 +373,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **THE TERMINATOR IS SLIMMER FROM THE SIDE** (D-146). |
 | 2026-12-26 | **A PLAYER WHO COMES BACK IN A TWO PLAYER SIMULTANEOUS GAME IS ALWAYS PROTECTED** (D-147). |
 | 2026-12-26 | **THE TERMINATOR IS GREY, WITH WHITE ONLY WHERE THE LIGHT CATCHES IT** (D-148). |
+| 2026-12-26 | **THE MENU PAGE'S ROBOT NO LONGER SAYS "NO COINS DETECTED IN POCKET"** (D-150). |

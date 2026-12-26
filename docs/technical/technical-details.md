@@ -17,7 +17,6 @@ The game has two styles, chosen on the [main menu](../main-menu.md) and saved as
 | **Berzerk robot's speech** | Never | On a wave with grunts and no brains or quarks. Also says "INTRUDER ALERT INTRUDER ALERT" once per game, and a line when a player is killed |
 | **Gorf's speech** | Never | Off on every wave, for now |
 | **Game start** | Plays the arcade's start sound | Starts without it, so nothing plays over the Berzerk robot's speech |
-| **Main menu** | Silent | If left alone for a while, the Berzerk robot says "NO COINS DETECTED IN POCKET", once per spell of being left alone |
 | **High score table** | Its own table, kept in `%LocalAppData%\Robotron2084\highscores.json`, on a page titled "CLASSIC MODE", starting with the arcade's top entry, WILLY ELKTRIX | Its own table, kept in `highscores-extended.json` beside it, on a page titled "EXTENDED MODE", starting with SCOTTY T as the top entry, with fireworks behind the table when it comes up after a game that put a score into it |
 
 The EXTENDED changes are kept separate from the arcade logic: a CLASSIC game never reaches them (`WaveTableReader.ReadWave` returns the arcade's wave untouched for CLASSIC), so nothing in EXTENDED can disturb the arcade behaviour that the ROM tests pin down.
