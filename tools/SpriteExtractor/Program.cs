@@ -51,7 +51,7 @@ internal static class Program
 {
     private const string Usage = "usage: SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]";
 
-    static int Main(string[] args)
+    private static int Main(string[] args)
     {
         if (!TryReadArguments(args, out List<string> spriteNames, out bool quiet))
         {
@@ -85,7 +85,7 @@ internal static class Program
     /// <param name="spriteNames">The sprites named after <c>--sprite</c>.</param>
     /// <param name="quiet">Whether <c>--quiet</c> was given.</param>
     /// <returns>False when the command line is not understood.</returns>
-    static bool TryReadArguments(string[] args, out List<string> spriteNames, out bool quiet)
+    private static bool TryReadArguments(string[] args, out List<string> spriteNames, out bool quiet)
     {
         spriteNames = new List<string>();
         quiet = false;
@@ -120,7 +120,7 @@ internal static class Program
     /// <summary>Splits a row of the sprite list into its name and the fields after it.</summary>
     /// <param name="rawLine">The row.</param>
     /// <returns>The name and the fields, or null for a blank row.</returns>
-    static (string Name, string[] Fields)? SplitListRow(string rawLine)
+    private static (string Name, string[] Fields)? SplitListRow(string rawLine)
     {
         string line = rawLine.TrimEnd();
         if (line.Length == 0)
@@ -145,7 +145,7 @@ internal static class Program
     /// <param name="widthBytes">The width, in bytes.</param>
     /// <param name="height">The height, in pixels.</param>
     /// <returns>False when there are too few fields or they are not numbers.</returns>
-    static bool TryReadNumbers(string[] fields, out int offset, out int widthBytes, out int height)
+    private static bool TryReadNumbers(string[] fields, out int offset, out int widthBytes, out int height)
     {
         offset = 0;
         widthBytes = 0;
@@ -161,14 +161,14 @@ internal static class Program
     /// <param name="offset">The ROM offset.</param>
     /// <param name="widthBytes">The width, in bytes.</param>
     /// <param name="height">The height, in pixels.</param>
-    static bool IsInsideRom(byte[] rom, int offset, int widthBytes, int height)
+    private static bool IsInsideRom(byte[] rom, int offset, int widthBytes, int height)
     {
         long size = (long)widthBytes * height;
         return widthBytes >= 1 && height >= 1 && offset >= 0 && size <= rom.Length && offset + size <= rom.Length;
     }
 
     /// <summary>The state of a full extraction: the sprites written, the map of them and the warnings.</summary>
-    sealed class Extraction
+    private sealed class Extraction
     {
         private readonly byte[] _rom;
         private readonly string _pngDir;
@@ -370,7 +370,7 @@ internal static class Program
         }
     }
 
-    static readonly (string Name, int Off, int W, int H, byte[]? Inline)[] Extras =
+    private static readonly (string Name, int Off, int W, int H, byte[]? Inline)[] Extras =
         {
             // Tank shell — raw pixel data at $4FF2,
             // 7 bytes wide x 16 rows = 14x16 px (notes §11.5). The sprite metadata
@@ -433,7 +433,7 @@ internal static class Program
     // list, write their PNGs, and print ASCII previews so a human can
     // validate them (--quiet: summary lines only).
 
-    static int RunSprites(byte[] rom, string listPath, string pngDir, List<string> names, bool quiet)
+    private static int RunSprites(byte[] rom, string listPath, string pngDir, List<string> names, bool quiet)
     {
         string[] listLines = File.ReadAllLines(listPath);
         int missing = 0;
@@ -449,7 +449,7 @@ internal static class Program
         return missing == 0 ? 0 : 1;
     }
 
-    static bool ExtractOne(byte[] rom, string[] listLines, string pngDir, string name, bool quiet)
+    private static bool ExtractOne(byte[] rom, string[] listLines, string pngDir, string name, bool quiet)
     {
         foreach (string raw in listLines)
         {
@@ -469,12 +469,12 @@ internal static class Program
     }
 
     /// <summary>Says whether a list row is the one asked for, by its list name or by its PNG name.</summary>
-    static bool IsRowFor(string rowName, string name) =>
+    private static bool IsRowFor(string rowName, string name) =>
         rowName.Equals(name, StringComparison.OrdinalIgnoreCase) || MapNameA(rowName).Equals(name, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Writes one sprite's PNG and says what was written.</summary>
     /// <returns>False when the sprite is out of range or is a font glyph, which another tool owns.</returns>
-    static bool WriteSprite(byte[] rom, string pngDir, string rowName, int off, int w, int h, bool quiet)
+    private static bool WriteSprite(byte[] rom, string pngDir, string rowName, int off, int w, int h, bool quiet)
     {
         if (!IsInsideRom(rom, off, w, h))
         {
@@ -508,7 +508,7 @@ internal static class Program
     }
 
     /// <summary>Prints a sprite as rows of characters, one per palette index, and the legend.</summary>
-    static void PrintPreview(byte[] data, int widthBytes, int height)
+    private static void PrintPreview(byte[] data, int widthBytes, int height)
     {
         Console.WriteLine("  ASCII (each char = palette index; high nibble = left pixel):");
         for (int y = 0; y < height; y++)
@@ -532,7 +532,7 @@ internal static class Program
     // Credit to Sean Riddle for the byte→RGB conversion
     // (https://www.seanriddle.com/ripper.html).
 
-    static class GamePalette
+    private static class GamePalette
     {
         // Robotron ROM colour bytes per 16-index palette. 0-9 = ROM defaults
         // ($DA51); 10-15 = the service's de-duplicated values for the
@@ -584,11 +584,11 @@ internal static class Program
     // 6-byte animated descriptors (it reported "could not collect 8 bytes" /
     // "NOT FOUND in ROM"), and their frame data IS in the ROM: Pass C carries
     // `MTNKD1..4` at $5036/$503E/$505A/$507A. Ask for them there, not here.
-    static bool WantedB(string label) =>
+    private static bool WantedB(string label) =>
         label is "SHLP1"
             or "CMPIC" or "CMP1" or "MNPIC" or "NULLP" or "CRUSB"; // PGXPIC: pass C (R5 re-drew it)
 
-    static (int Width, int Height, string Label)? TryParseHeader(string line)
+    private static (int Width, int Height, string Label)? TryParseHeader(string line)
     {
         Match m = Regex.Match(line, @"^\s*([A-Z][A-Z0-9]{0,9})\s+FCB\s+([0-9]{1,2}),([0-9]{1,2})(?=\s|$)");
         if (!m.Success)
@@ -608,7 +608,7 @@ internal static class Program
 
     /// <summary>Collects w*h bytes for a header at lines[hi]. Handles the optional
     /// `FDB symbol` pointer (+ delta line) then data from the symbol definition.</summary>
-    static byte[]? CollectData(string[] lines, int hi, int expected)
+    private static byte[]? CollectData(string[] lines, int hi, int expected)
     {
         int? start = FindDataStart(lines, hi);
         if (start is null)
@@ -637,7 +637,7 @@ internal static class Program
 
     /// <summary>Finds the line where a header's data starts: the next line, or the definition of the symbol the next line points at.</summary>
     /// <returns>The line, or null when the symbol is never defined.</returns>
-    static int? FindDataStart(string[] lines, int hi)
+    private static int? FindDataStart(string[] lines, int hi)
     {
         int j = hi + 1;
         string[] t = j < lines.Length ? Tokenize(lines[j]) : Array.Empty<string>();
@@ -660,7 +660,7 @@ internal static class Program
 
     /// <summary>Adds a line's values to the bytes collected so far.</summary>
     /// <returns>True when the bytes reach the count wanted.</returns>
-    static bool AppendValues(List<byte> bytes, int[] values, bool isFdb, int expected)
+    private static bool AppendValues(List<byte> bytes, int[] values, bool isFdb, int expected)
     {
         foreach (int v in values)
         {
@@ -679,7 +679,7 @@ internal static class Program
         return false;
     }
 
-    static int[]? DataValues(string line, out bool isFdb)
+    private static int[]? DataValues(string line, out bool isFdb)
     {
         isFdb = false;
         string[] t = Tokenize(line);
@@ -722,20 +722,20 @@ internal static class Program
         return values.Count > 0 ? values.ToArray() : null;
     }
 
-    static string[] Tokenize(string line) =>
+    private static string[] Tokenize(string line) =>
         line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    static bool IsSymbol(string token) =>
+    private static bool IsSymbol(string token) =>
         token.Length > 0 && token.Length <= 10 && char.IsUpper(token[0]) && token.All(c => char.IsUpper(c) || char.IsDigit(c));
 
-    static bool IsHex(string token) =>
+    private static bool IsHex(string token) =>
         token.Length >= 2 && token[0] == '$' && token.Skip(1).All(c => c is >= '0' and <= '9' or >= 'A' and <= 'F' or >= 'a' and <= 'f');
 
-    static bool IsDecimal(string token) => token.Length >= 1 && token.All(char.IsDigit);
+    private static bool IsDecimal(string token) => token.Length >= 1 && token.All(char.IsDigit);
 
-    static int ParseValue(string token) => token[0] == '$' ? Convert.ToInt32(token[1..], 16) : int.Parse(token);
+    private static int ParseValue(string token) => token[0] == '$' ? Convert.ToInt32(token[1..], 16) : int.Parse(token);
 
-    static int FindBytes(byte[] haystack, byte[] needle)
+    private static int FindBytes(byte[] haystack, byte[] needle)
     {
         if (needle.Length == 0 || needle.Length > haystack.Length)
         {
@@ -772,7 +772,7 @@ internal static class Program
     // ------------------------------------------------------------------
     // Naming.
 
-    static string MapNameA(string name)
+    private static string MapNameA(string name)
     {
         if (name == "familydeath")
         {
@@ -817,7 +817,7 @@ internal static class Program
     // (palette index 0 = opaque black) — currently only the prog's phony-burst
     // sprite (PGXPIC, RRB10). Everything else is transparent-blit (palette index 0
     // = no pixel).
-    static readonly HashSet<string> SolidNames = new() { "ProgBurst" };
+    private static readonly HashSet<string> SolidNames = new() { "ProgBurst" };
 
     /// <summary>
     /// Font glyphs are NOT this tool's output. <c>tools/extract-fonts.py</c>
@@ -829,10 +829,10 @@ internal static class Program
     /// script had the two pixels of every byte swapped (notes §60) while a run
     /// of this one was "reverted" as the suspicious change.
     /// </summary>
-    static bool IsFontGlyph(string png) => png.StartsWith("Font_L_", StringComparison.Ordinal)
+    private static bool IsFontGlyph(string png) => png.StartsWith("Font_L_", StringComparison.Ordinal)
         || png.StartsWith("Font_S_", StringComparison.Ordinal);
 
-    static string MapNameB(string label) => label switch
+    private static string MapNameB(string label) => label switch
     {
         "SHLP1" => "TankShell",
         "PGXPIC" => "ProgBurst",
@@ -851,7 +851,7 @@ internal static class Program
     // ------------------------------------------------------------------
     // ASCII preview.
 
-    static char AsciiGlyph(int paletteIndex)
+    private static char AsciiGlyph(int paletteIndex)
     {
         // '0'-'9' then 'A'-'F' — matches the hex nibble notation used in the
         // notes, so rows can be cross-checked against byte dumps.
@@ -863,7 +863,7 @@ internal static class Program
     // (alpha 0) unless <paramref name="solid"/> (solid blit: palette index 0 = opaque
     // black) — see SolidNames.
 
-    static void WritePng(string path, int width, int height, byte[] data, int bytesPerRow, bool solid)
+    private static void WritePng(string path, int width, int height, byte[] data, int bytesPerRow, bool solid)
     {
         byte[] raw = new byte[height * (1 + width * 4)];
         for (int y = 0; y < height; y++)
@@ -889,14 +889,14 @@ internal static class Program
         WriteChunk(fs, "IEND", Array.Empty<byte>());
     }
 
-    static byte[] Ihdr(int w, int h) => new byte[]
+    private static byte[] Ihdr(int w, int h) => new byte[]
     {
         (byte)(w >> 24), (byte)(w >> 16), (byte)(w >> 8), (byte)w,
         (byte)(h >> 24), (byte)(h >> 16), (byte)(h >> 8), (byte)h,
         8, 6, 0, 0, 0, // bit depth 8, colour type 6 (truecolour RGBA), compression 0, filter 0, interlace 0
     };
 
-    static byte[] ZlibCompress(byte[] data)
+    private static byte[] ZlibCompress(byte[] data)
     {
         using MemoryStream ms = new();
         using (ZLibStream zs = new(ms, CompressionLevel.Optimal, leaveOpen: true))
@@ -907,7 +907,7 @@ internal static class Program
         return ms.ToArray();
     }
 
-    static void WriteChunk(Stream s, string type, byte[] data)
+    private static void WriteChunk(Stream s, string type, byte[] data)
     {
         Span<byte> len = stackalloc byte[4];
         len[0] = (byte)(data.Length >> 24);
@@ -932,7 +932,7 @@ internal static class Program
         s.Write(crc);
     }
 
-    static uint Crc32(ReadOnlySpan<byte> data)
+    private static uint Crc32(ReadOnlySpan<byte> data)
     {
         uint[] table = new uint[256];
         for (uint n = 0; n < 256; n++)
@@ -955,7 +955,7 @@ internal static class Program
         return crc ^ 0xFFFFFFFF;
     }
 
-    static string FindRepoRoot()
+    private static string FindRepoRoot()
     {
         DirectoryInfo? dir = new DirectoryInfo(Environment.CurrentDirectory);
         while (dir is not null)
