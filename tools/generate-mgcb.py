@@ -2,7 +2,7 @@
 """Generates the MonoGame content pipeline entries for the extracted sprites.
 
 Reads src/Robotron2084/Content/Sprites/*.png, Content/Effects/*.fx,
-Content/Speech/**/*.ogg (the GORF and Berzerk folders) and
+Content/Speech/**/*.ogg (the GORF, Berzerk and Game folders) and
 Content/Interludes/*.ogg and emits:
   1. src/Robotron2084/Content/Content.mgcb  (font entry + effect entries +
      one PNG entry per sprite + one sound effect entry per speech file)
