@@ -35,7 +35,7 @@ internal readonly record struct FilteredNoiseParams(
     private static int RequireNotNegative(int setUpCycles)
     {
         if (setUpCycles < 0)
-            throw new ArgumentOutOfRangeException(nameof(SetUpCycles), setUpCycles, "The set-up time cannot be below 0.");
+            throw new ArgumentOutOfRangeException(nameof(setUpCycles), setUpCycles, "The set-up time cannot be below 0.");
 
         return setUpCycles;
     }

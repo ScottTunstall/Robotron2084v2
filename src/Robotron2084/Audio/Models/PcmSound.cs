@@ -101,7 +101,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
         ArgumentNullException.ThrowIfNull(samples, nameof(Samples));
         var bytesPerFrame = BytesPerSample * (int)RequireDefined(channels);
         if (samples.Length % bytesPerFrame != 0)
-            throw new ArgumentException("The samples do not fill whole frames.", nameof(Samples));
+            throw new ArgumentException("The samples do not fill whole frames.", nameof(samples));
 
         return samples;
     }
@@ -115,7 +115,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
     private static AudioChannels RequireDefined(AudioChannels channels)
     {
         if (!Enum.IsDefined(channels))
-            throw new ArgumentOutOfRangeException(nameof(Channels), channels, "A sound has one channel or two.");
+            throw new ArgumentOutOfRangeException(nameof(channels), channels, "A sound has one channel or two.");
 
         return channels;
     }
@@ -129,7 +129,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
     {
         for (var offset = 0; offset < bytesPerFrame; offset += BytesPerSample)
         {
-            var sample = BitConverter.ToInt16(Samples, (frame * bytesPerFrame) + offset);
+            var sample = BinaryPrimitives.ReadInt16LittleEndian(Samples.AsSpan((frame * bytesPerFrame) + offset, BytesPerSample));
             if (Math.Abs((int)sample) > silenceLevel)
                 return true;
         }
