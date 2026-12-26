@@ -105,6 +105,7 @@ public sealed class PlayingState : IGameState
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         _gameEventHub.Subscribe(new HulkKilledFamilyMemberSpeechListener(gameSession));
         _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
+        _gameEventHub.Subscribe(new TimeLimitCountdownSpeechListener(gameSession));
         _gameEventHub.Subscribe(new PlayerActionSpeechListener(gameSession.RobotTaunts));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);
@@ -422,8 +423,7 @@ public sealed class PlayingState : IGameState
 
         foreach (var playerSlot in playerSlotsOnWave)
         {
-            playerSlot.RecordFamilyOnField(_playField.FamilyCountAtStart, _playField.GetRescuedFamilyCount());
-            playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
+            RecordWaveOver(playerSlot);
             playerSlot.SavedWaveParams = null;
 
             if (isBonusWave)
@@ -434,6 +434,23 @@ public sealed class PlayingState : IGameState
 
         _gameEventHub.Raise(new GameEvent(GameEventKind.WaveCompleted, IntVector2.Zero));
         gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession));
+    }
+
+    /// <summary>
+    ///     Records how a player did on the wave that has just ended. A special wave (port only) has no penalty for the family
+    ///     members left behind, so it is recorded in its own way.
+    /// </summary>
+    /// <param name="playerSlot">The player.</param>
+    private void RecordWaveOver(PlayerSlot playerSlot)
+    {
+        if (_playField.WaveParams.IsSpecialWave)
+        {
+            playerSlot.RecordSpecialWaveOver();
+            return;
+        }
+
+        playerSlot.RecordFamilyOnField(_playField.FamilyCountAtStart, _playField.GetRescuedFamilyCount());
+        playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
     }
 
     /// <summary>
