@@ -122,8 +122,8 @@ public sealed class RobotTaunts
     /// </summary>
     private const int TauntControlByteRandomRange = 0x20;
 
-    /// <summary>The voice of "BONUS WAVE": two of Berzerk's pitches deeper than the samples, at full volume. Port only.</summary>
-    private static readonly BerzerkVoiceSetting BonusWaveVoiceSetting = new(1, BerzerkVoice.MaximumVolume);
+    /// <summary>The voice of "BONUS WAVE": deeper than the samples, at full volume. Port only.</summary>
+    private static readonly BerzerkVoiceSetting BonusWaveVoiceSetting = new(BerzerkVoice.BonusWavePitch, BerzerkVoice.MaximumVolume);
 
     /// <summary>The voice of "GOT THE HUMANOID": Berzerk's own control byte for it, <c>$7B</c> (pitch 3, volume 7).</summary>
     /// <remarks>
