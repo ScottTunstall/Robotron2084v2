@@ -9,9 +9,9 @@ namespace Robotron2084.Audio.Models;
 ///         </item>
 ///         <item>
 ///             <see cref="Humanoids" />, <see cref="Humans" />, <see cref="Intruders" />, <see cref="Chickens" />,
-///             <see cref="Human" />, the numbers from <see cref="One" /> to <see cref="Ten" /> and <see cref="Pause" /> are not on
-///             the chip. They are port additions: samples of their own, and a short silence between two words
-///             (<see cref="BerzerkVoice.PauseTicks" />). <c>tools/encode-berzerk-word.py</c> made the numbers.
+///             <see cref="Human" />, the numbers from <see cref="One" /> to <see cref="Ten" />, <see cref="Bonus" />,
+///             <see cref="Wave" /> and <see cref="Pause" /> are not on the chip. They are port additions: samples of their own, and a short silence between two words
+///             (<see cref="BerzerkVoice.PauseTicks" />). <c>tools/encode-berzerk-word.py</c> made the numbers, "BONUS" and "WAVE".
 ///         </item>
 ///         <item>"THERE" is also the robot's "THEIR": the chip has one word for both.</item>
 ///     </list>
@@ -155,6 +155,12 @@ public enum BerzerkWord
 
     /// <summary>"TEN". Not on the chip: a port addition.</summary>
     Ten = 0x2F,
+
+    /// <summary>"BONUS". Not on the chip: a port addition.</summary>
+    Bonus = 0x30,
+
+    /// <summary>"WAVE". Not on the chip: a port addition.</summary>
+    Wave = 0x31,
 
     /// <summary>A short silence between two words. Not on the chip: a port addition.</summary>
     Pause = 0x40
