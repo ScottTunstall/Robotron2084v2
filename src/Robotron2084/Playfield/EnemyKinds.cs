@@ -24,7 +24,9 @@ namespace Robotron2084.Playfield;
 ///     <para>
 ///         The order of <see cref="All" /> matters. It is the order the arcade's own collision code deals with lasers in,
 ///         and a laser is used up by the first thing it
-///         meets, so it cannot hit two things in one tick. The electrode's row is first for that reason (notes §61).
+///         meets, so it cannot hit two things in one tick. The electrode's row is first for that reason (notes §61). The
+///         indestructible electrode's row is last instead: robots walk through one, so a laser hits a robot standing on it
+///         first, and a block never shields a robot (notes §177).
 ///     </para>
 ///     <para>
 ///         To add a kind of enemy: write its class, add its animation frames, add a <see cref="EnemyKind" /> value and a

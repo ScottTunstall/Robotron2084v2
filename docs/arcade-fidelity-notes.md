@@ -11743,7 +11743,7 @@ They all work on their own, so a frightening wave can have robots, a time limit,
 - They are big square blocks, 16 by 16 arcade pixels, that change colour all the time (`Electrode_Block.png`). Author, 2026-12-26: *"Just use a big square colour cycling block, for now"* (`ledger.md` D-163). The whole sprite is the marker colour of the LASER process (palette entry 13). They were blocks of bricks at first, and then Christmas presents (D-160).
 - A player who walks into one is stopped and is not killed. Pushing diagonally slides along it. One the player is already touching does not stop them, so nobody can be stuck inside one.
 - The family turn away from them, as they do from the arcade's electrodes.
-- A laser that hits one is used up, and scores nothing.
+- A laser that hits one is used up, and scores nothing. A robot standing on one is hit first, so a block never shields a robot.
 - Robots and their shots go through them. No wave has both yet.
 
 ### The countdown

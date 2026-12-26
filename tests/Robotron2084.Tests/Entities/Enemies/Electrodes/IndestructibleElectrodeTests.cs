@@ -4,6 +4,7 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Electrodes.Models;
+using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
@@ -93,6 +94,22 @@ public sealed class IndestructibleElectrodeTests
         Assert.True(electrode.IsAlive());
         Assert.Contains(electrode, playField.PlayfieldEntities.IndestructibleElectrodes);
         Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score);
+    }
+
+    [Fact]
+    public void ALaserThatMeetsARobotStandingOnOne_HitsTheRobot()
+    {
+        var playField = CreateField(default);
+        var position = playField.Player.Position + new IntVector2(80, 0);
+        AddElectrode(playField, position);
+        var grunt = new Grunt(playField.EntityParams, position, 15);
+        playField.PlayfieldEntities.Grunts.Add(grunt);
+        Assert.True(playField.PlayfieldPlayers.TryFireLaser(playField.Player, playField.Player.Position + new IntVector2(0, 8), Direction8.Right));
+
+        for (var tick = 0; tick < 60; tick++)
+            playField.Update(Tick);
+
+        Assert.False(grunt.IsAlive());
     }
 
     [Fact]
