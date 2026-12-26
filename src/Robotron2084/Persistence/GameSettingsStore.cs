@@ -127,6 +127,7 @@ public sealed class GameSettingsStore
         text.AppendLine($"effectsvolume={gameSettings.EffectsVolume}");
         text.AppendLine($"berzerkvolume={gameSettings.BerzerkSpeechVolume}");
         text.AppendLine($"gorfvolume={gameSettings.GorfSpeechVolume}");
+        text.AppendLine($"generalvolume={gameSettings.GeneralSpeechVolume}");
         text.AppendLine($"gamestyle={(int)gameSettings.GameStyle}");
         text.AppendLine($"playerprogchance={(int)gameSettings.PlayerProgChance}");
         return text.ToString();
@@ -261,6 +262,10 @@ public sealed class GameSettingsStore
 
             case "gorfvolume":
                 gameSettings.GorfSpeechVolume = value;
+                break;
+
+            case "generalvolume":
+                gameSettings.GeneralSpeechVolume = value;
                 break;
         }
     }

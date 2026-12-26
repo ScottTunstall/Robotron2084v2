@@ -35,8 +35,8 @@ namespace Robotron2084.Persistence;
 ///             of it;
 ///         </item>
 ///         <item>
-///             <b>GAME EFFECTS VOLUME</b>, <b>BERZERK SPEECH VOLUME</b> and <b>GORF SPEECH VOLUME</b> — PORT-ONLY, from
-///             silent to as loud as MASTER VOLUME.
+///             <b>GAME EFFECTS VOLUME</b>, <b>BERZERK SPEECH VOLUME</b>, <b>GORF SPEECH VOLUME</b> and
+///             <b>GENERAL SPEECH VOLUME</b> — PORT-ONLY, from silent to as loud as MASTER VOLUME.
 ///         </item>
 ///         <item>
 ///             <b>PLAYER PROG CHANCE</b> — PORT-ONLY: in a two-player simultaneous game, how likely it is that a brain
@@ -131,6 +131,12 @@ public sealed class GameSettings
     public const int FactoryEffectsVolume = 3;
 
     /// <summary>
+    ///     Factory GENERAL SPEECH VOLUME: as loud as it goes. It is the starting value of <see cref="GeneralSpeechVolume" />,
+    ///     and the value it is set back to when the settings are restored.
+    /// </summary>
+    public const int FactoryGeneralSpeechVolume = MaxVolume;
+
+    /// <summary>
     ///     Factory GORF SPEECH VOLUME: the same as the Berzerk speech. It is the starting value of
     ///     <see cref="GorfSpeechVolume" />, and the value it is set back to when the settings are restored.
     /// </summary>
@@ -192,6 +198,12 @@ public sealed class GameSettings
     ///     <see cref="MaxVolume" />.
     /// </summary>
     public int EffectsVolume { get; set; } = FactoryEffectsVolume;
+
+    /// <summary>
+    ///     How loud the general speech, the game's own, plays (port only), from <see cref="MinimumVolume" /> to
+    ///     <see cref="MaxVolume" />.
+    /// </summary>
+    public int GeneralSpeechVolume { get; set; } = FactoryGeneralSpeechVolume;
 
     /// <summary>How loud the GORF speech plays (port only), from <see cref="MinimumVolume" /> to <see cref="MaxVolume" />.</summary>
     public int GorfSpeechVolume { get; set; } = FactoryGorfSpeechVolume;
@@ -308,6 +320,12 @@ public sealed class GameSettings
         ExtraLifeEvery = ExtraLifeEveryValues[Math.Clamp(index + direction, 0, ExtraLifeEveryValues.Length - 1)];
     }
 
+    /// <summary>Moves GENERAL SPEECH VOLUME one step, clamped to its range.</summary>
+    public void BumpGeneralSpeechVolume(int direction)
+    {
+        GeneralSpeechVolume = GetSteppedVolume(GeneralSpeechVolume, direction);
+    }
+
     /// <summary>Moves GORF SPEECH VOLUME one step, clamped to its range.</summary>
     public void BumpGorfSpeechVolume(int direction)
     {
@@ -351,6 +369,12 @@ public sealed class GameSettings
         return GetVolumeShare(EffectsVolume);
     }
 
+    /// <summary>How loud the general speech is set to play, from 0 to 1: GENERAL SPEECH VOLUME's share of MASTER VOLUME.</summary>
+    public float GetGeneralSpeechVolumeShare()
+    {
+        return GetVolumeShare(GeneralSpeechVolume);
+    }
+
     /// <summary>How loud the GORF speech is set to play, from 0 to 1: GORF SPEECH VOLUME's share of MASTER VOLUME.</summary>
     public float GetGorfSpeechVolumeShare()
     {
@@ -387,6 +411,7 @@ public sealed class GameSettings
         EffectsVolume = FactoryEffectsVolume;
         BerzerkSpeechVolume = FactoryBerzerkSpeechVolume;
         GorfSpeechVolume = FactoryGorfSpeechVolume;
+        GeneralSpeechVolume = FactoryGeneralSpeechVolume;
         PlayerProgChance = FactoryPlayerProgChance;
     }
 
