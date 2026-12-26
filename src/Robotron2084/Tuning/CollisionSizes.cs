@@ -142,5 +142,5 @@ public static class CollisionSizes
 
     /// <summary>The Terminator's collision box, in arcade pixels. It is the size of its animation frames.</summary>
     /// <remarks>Port only: the arcade has no Terminator, so this has no ROM source.</remarks>
-    public static readonly (int Width, int Height) TerminatorCollisionSize = (14, 16);
+    public static readonly (int Width, int Height) TerminatorCollisionSize = (14, 14);
 }
