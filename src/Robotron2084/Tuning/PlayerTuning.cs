@@ -44,7 +44,7 @@ public static class PlayerTuning
     ///     <c>MOVE_PLAYER_LASER_UP</c> (<c>$32AD</c>), 6 rows (<c>ADDA #$FA</c> at <c>$32B1</c>), each once a frame. A
     ///     diagonal laser takes both steps.
     /// </remarks>
-    public const int LaserSpeed = 6 * Robotron2084.Core.ScreenSize.PortPixelsPerArcadePixel;
+    public const int LaserSpeed = 6 * Core.ScreenSize.PortPixelsPerArcadePixel;
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see> the player is drawn in
@@ -87,7 +87,7 @@ public static class PlayerTuning
     ///     protected player dies, apart from a hulk.
     /// </summary>
     /// <remarks>Port only: only in a two-player simultaneous game, each time a player comes back.</remarks>
-    public const int PlayerInvincibilityTicks = PlayerInvincibilitySeconds * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+    public const int PlayerInvincibilityTicks = PlayerInvincibilitySeconds * Core.ArcadeClock.PortTicksPerSecond;
 
     /// <summary>How many seconds the player is protected for after coming back from a death.</summary>
     /// <remarks>Port only.</remarks>
@@ -130,10 +130,10 @@ public static class PlayerTuning
     ///         </item>
     ///     </list>
     /// </remarks>
-    public const int PlayerStepPixels = Robotron2084.Core.ScreenSize.PortPixelsPerArcadePixel;
+    public const int PlayerStepPixels = Core.ScreenSize.PortPixelsPerArcadePixel;
 
     /// <summary>How far the player goes in a second, in port pixels, sideways and up or down alike.</summary>
-    public const int PlayerPixelsPerSecond = PlayerStepPixels * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+    public const int PlayerPixelsPerSecond = PlayerStepPixels * Core.ArcadeClock.PortTicksPerSecond;
 
     /// <summary>
     ///     How long the player's toes are up, and then down, while they tap a foot, in arcade frames: a little under

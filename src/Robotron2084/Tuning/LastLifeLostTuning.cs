@@ -13,20 +13,20 @@ public static class LastLifeLostTuning
     /// </summary>
     public const int RunOffAnimationIntervalTicks = 2;
 
-    /// <summary>How many times faster than the player the robots and the family run off the screen.</summary>
-    public const int RunOffSpeedTimesPlayers = 10;
-
     /// <summary>
     ///     How far a runner goes on each <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, in port pixels,
     ///     sideways and up or down alike: ten times the player's speed, to the nearest whole pixel.
     /// </summary>
     public const int RunOffStepPixels =
-        ((PlayerTuning.PlayerPixelsPerSecond * RunOffSpeedTimesPlayers) + (Robotron2084.Core.ArcadeClock.PortTicksPerSecond / 2)) /
-        Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+        ((PlayerTuning.PlayerPixelsPerSecond * RunOffSpeedTimesPlayers) + (Core.ArcadeClock.PortTicksPerSecond / 2)) /
+        Core.ArcadeClock.PortTicksPerSecond;
 
     /// <summary>
     ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> the robots and the family
     ///     stand still, looking at the dead player, before they run off: two seconds.
     /// </summary>
-    public const int WaitBeforeRunningOffTicks = 2 * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+    public const int WaitBeforeRunningOffTicks = 2 * Core.ArcadeClock.PortTicksPerSecond;
+
+    /// <summary>How many times faster than the player the robots and the family run off the screen.</summary>
+    private const int RunOffSpeedTimesPlayers = 10;
 }
