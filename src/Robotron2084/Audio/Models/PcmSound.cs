@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Microsoft.Xna.Framework.Audio;
 
 namespace Robotron2084.Audio.Models;
@@ -13,6 +14,34 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
 
     /// <summary>The milliseconds in a second.</summary>
     private const int MillisecondsPerSecond = 1000;
+
+    /// <summary>The share of the loudest a sample can be, above which <see cref="GetAmplified" /> raises it by less and less.</summary>
+    private const float SofteningLevel = 0.6f;
+
+    /// <summary>
+    ///     Gets the sound made louder. A sample that would come out louder than <see cref="SofteningLevel" /> is raised by less
+    ///     and less, so that it never goes past the loudest a sample can be, which would crackle.
+    /// </summary>
+    /// <param name="gain">How many times louder, 1 or more.</param>
+    /// <returns>The louder sound.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="gain" /> is less than 1.</exception>
+    public PcmSound GetAmplified(float gain)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(gain, 1f);
+
+        var amplifiedSamples = new byte[Samples.Length];
+        for (var offset = 0; offset + BytesPerSample <= Samples.Length; offset += BytesPerSample)
+        {
+            var sample = BinaryPrimitives.ReadInt16LittleEndian(Samples.AsSpan(offset));
+            var level = MathF.Abs(sample * gain) / short.MaxValue;
+            if (level > SofteningLevel)
+                level = SofteningLevel + ((1f - SofteningLevel) * MathF.Tanh((level - SofteningLevel) / (1f - SofteningLevel)));
+            var amplified = (short)MathF.Round(MathF.Sign(sample) * level * short.MaxValue);
+            BinaryPrimitives.WriteInt16LittleEndian(amplifiedSamples.AsSpan(offset), amplified);
+        }
+
+        return this with { Samples = amplifiedSamples };
+    }
 
     /// <summary>
     ///     Gets the sound with the silence at its start and end cut off. A little of the silence is kept at each end, so

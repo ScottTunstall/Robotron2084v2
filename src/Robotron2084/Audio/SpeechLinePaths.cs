@@ -65,5 +65,6 @@ public static class SpeechLinePaths
         "Speech/GORF/iamthegorfianempire",
         "Speech/GORF/longlivegorf",
         "Speech/GORF/prepareyourself",
+        "Speech/Game/DENIED",
     ];
 }

@@ -10,6 +10,10 @@ namespace Robotron2084.Audio;
 ///     <list type="bullet">
 ///         <item>Port only: the arcade has no speech sound chip, so this is not in the arcade game.</item>
 ///         <item>
+///             The general speech (<see cref="SayGeneral" />) has a voice to itself, so it is heard at once and does not
+///             hold up what the robots are saying.
+///         </item>
+///         <item>
 ///             It is separate from <see cref="Sound" />. Speech is never cut off by a sound effect, and a line is never
 ///             cut off by the next line. Sound effects cut each other off, as on the arcade's sound board.
 ///         </item>
@@ -21,6 +25,8 @@ namespace Robotron2084.Audio;
 /// </remarks>
 public static class Speech
 {
+    private static SpeechChannel? _generalSpeechChannel;
+    private static ISpeechVoice? _generalSpeechVoice;
     private static bool _isPaused;
     private static SpeechChannel? _speechChannel;
     private static ISpeechVoice? _speechVoice;
@@ -32,19 +38,23 @@ public static class Speech
     /// </summary>
     public static bool AttractMuted { get; set; }
 
-    /// <summary>Sets up the speech service with the voice that will speak the lines.</summary>
-    /// <param name="speechVoice">The voice.</param>
-    public static void Initialise(ISpeechVoice speechVoice)
+    /// <summary>Sets up the speech service with the voices that will speak the lines.</summary>
+    /// <param name="speechVoice">The robots' voice.</param>
+    /// <param name="generalSpeechVoice">The voice of the general speech, or null for none.</param>
+    public static void Initialise(ISpeechVoice speechVoice, ISpeechVoice? generalSpeechVoice = null)
     {
         Shutdown();
         _speechVoice = speechVoice;
         _speechChannel = new SpeechChannel(speechVoice);
+        _generalSpeechVoice = generalSpeechVoice;
+        if (generalSpeechVoice is not null)
+            _generalSpeechChannel = new SpeechChannel(generalSpeechVoice);
     }
 
     /// <summary>Gets whether a line is being spoken or waiting to be spoken.</summary>
     public static bool IsBusy()
     {
-        return _speechChannel?.IsBusy() ?? false;
+        return _speechChannel?.IsBusy() == true || _generalSpeechChannel?.IsBusy() == true;
     }
 
     /// <summary>Asks for a line to be spoken after any lines already waiting.</summary>
@@ -108,6 +118,19 @@ public static class Speech
         }
     }
 
+    /// <summary>
+    ///     Asks for a line of the general speech, the game's own. It is said at once, whatever the robots are saying. Nothing
+    ///     is said if the game is still saying its last line.
+    /// </summary>
+    /// <param name="generalLine">The line.</param>
+    public static void SayGeneral(GeneralLine generalLine)
+    {
+        if (AttractMuted || _generalSpeechChannel is not { } generalSpeechChannel || generalSpeechChannel.IsBusy())
+            return;
+
+        generalSpeechChannel.Say(generalLine.ToString().ToUpperInvariant());
+    }
+
     /// <summary>Asks for Gorf to say a line, raised or lowered if asked, after anything already waiting.</summary>
     /// <param name="gorfLine">The line.</param>
     /// <param name="pitchOctaves">
@@ -138,26 +161,35 @@ public static class Speech
 
         _isPaused = isPaused;
         if (isPaused)
+        {
             _speechVoice?.Pause();
-        else
-            _speechVoice?.Resume();
+            _generalSpeechVoice?.Pause();
+            return;
+        }
+
+        _speechVoice?.Resume();
+        _generalSpeechVoice?.Resume();
     }
 
-    /// <summary>Stops Berzerk or Gorf speech and drops anything waiting to be spoken.</summary>
+    /// <summary>Stops all speech and drops anything waiting to be spoken.</summary>
     public static void Stop()
     {
         _speechChannel?.Stop();
+        _generalSpeechChannel?.Stop();
     }
 
     /// <summary>
-    ///     Switches the speech service off and frees what the voice holds, if it holds anything that needs freeing. Asking
+    ///     Switches the speech service off and frees what the voices hold, if they hold anything that needs freeing. Asking
     ///     for a line afterwards does nothing, until <see cref="Initialise" /> runs again.
     /// </summary>
     public static void Shutdown()
     {
         (_speechVoice as IDisposable)?.Dispose();
+        (_generalSpeechVoice as IDisposable)?.Dispose();
         _speechVoice = null;
         _speechChannel = null;
+        _generalSpeechVoice = null;
+        _generalSpeechChannel = null;
         _isPaused = false;
     }
 
@@ -171,6 +203,7 @@ public static class Speech
             return;
 
         _speechChannel?.Tick();
+        _generalSpeechChannel?.Tick();
     }
 
     /// <summary>Puts the speech service back as it is before <see cref="Initialise" />: no voice, and nothing muted (test hook).</summary>
