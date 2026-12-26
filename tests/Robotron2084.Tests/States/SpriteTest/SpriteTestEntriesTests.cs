@@ -123,7 +123,7 @@ public sealed class SpriteTestEntriesTests
     [InlineData("TANK")]
     [InlineData("BERZERK ROBOT")]
     [InlineData("GORF")]
-    [InlineData("BRICKS ELECTRODE")]
+    [InlineData("XMAS PRESENT ELECTRODE")]
     public void TheListHasEveryCharacter(string name)
     {
         Assert.Contains(Entries, entry => entry.Name == name);
