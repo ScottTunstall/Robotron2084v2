@@ -11673,7 +11673,7 @@ A group is shared between two doors, in walls no player is near. The hunter kill
 
 ### The Terminator (`Terminator`)
 
-It stalks the nearest player: it walks as a hulk does, stepping as often but half as far, so at half the speed (D-142). The walk is written in its own class, because the author said it is temporary and that no two entities may share movement code without permission (D-139). It takes 6 hits and flashes white at each. It scores 300. It kills a player it touches, leaves the family alone, and does not fire yet.
+It stalks the nearest player: it walks as a hulk does, stepping as often but half as far, so at half the speed (D-142). The walk is written in its own class, because the author said it is temporary and that no two entities may share movement code without permission (D-139). It is grey, with white only where the light catches it (D-148). It takes 6 hits and flashes white at each. It scores 300. It kills a player it touches, leaves the family alone, and does not fire yet.
 
 ### The hunter killer (`HunterKiller`)
 

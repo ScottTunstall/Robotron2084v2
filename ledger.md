@@ -149,6 +149,8 @@ Companion to `plan.md`. Rules:
 | D-145 | 2026-12-26 | **From the front and the back, the Terminator's torso narrows to a V:** the ribs come in to a waist 3 pixels wide, with the white spine below it and a gap between the hips. The author drew it on `Terminator_8`; the other frames of the walks up and down follow it, at the height in D-144. | Author, with an edited `Terminator_8`: *"Thats how I want my robots to look walking up and down - note the torso change"* |
 | D-146 | 2026-12-26 | **From the side, the Terminator is slim:** its chest is 2 pixels thick and its waist 1, and the rifle's stock is tucked in against its back. The head, the arms and the barrel stay as the author drew them (D-138). | Author: *"He's fat in the torso moving horizontally"* |
 | D-147 | 2026-12-26 | **In a two player simultaneous game every enemy stays on the screen when a player dies, Terminators and hunter killers too, and a player who comes back is always protected for 3 seconds.** The protection used to depend on the other player being on the field (notes §160). D-137 is for one player, and two players taken in turns, who are still not protected. | Author: *"in a two player simultaneous game the terminators should stay on screen. All enemies should stay on screen in a two player game, just make sure temporary invincibility is granted when required"* |
+| D-148 | 2026-12-26 | **The Terminator is grey, not white.** Its body is (144, 144, 160) and its shading (96, 96, 112); white (240, 240, 240) is only for the edges the light catches: the top of the skull, the shoulders, the top of the ribs or spine, the hips and the toes. The shapes are those of D-144 and D-145, and it still flashes white when it is hit. | Author: *"I think the terminators should be grey, not white. I don't mind white bas-relief to show lighting though"* |
+| D-149 | 2026-12-26 | **From the side, the Terminator's head is a pixel narrower at the front, 5 pixels wide.** The author drew it on `Terminator_1`; the other frames of the walks left and right have the same head. | Author, with an edited `Terminator_1`: *"I have updated terminator_1 to have a thinner head. Propagate to other left and right animation frames"* |
 
 ## Open questions
 
@@ -369,3 +371,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **THE TERMINATOR HAS A V-SHAPED TORSO** from the front and the back (D-145). |
 | 2026-12-26 | **THE TERMINATOR IS SLIMMER FROM THE SIDE** (D-146). |
 | 2026-12-26 | **A PLAYER WHO COMES BACK IN A TWO PLAYER SIMULTANEOUS GAME IS ALWAYS PROTECTED** (D-147). |
+| 2026-12-26 | **THE TERMINATOR IS GREY, WITH WHITE ONLY WHERE THE LIGHT CATCHES IT** (D-148). |
