@@ -90,10 +90,9 @@ public sealed class AttractMovie
     {
         var pageToReach = AttractPageMachine.PagesStarted + 1;
         var framesRun = 0;
-        while (framesRun < SkipFrameLimit && !IsFinished() && AttractPageMachine.PagesStarted < pageToReach)
+        for (; framesRun < SkipFrameLimit && !IsFinished() && AttractPageMachine.PagesStarted < pageToReach; framesRun++)
         {
             RunArcadeFrame();
-            framesRun++;
         }
 
         AttractObjectMachine.DrainExplosions();
