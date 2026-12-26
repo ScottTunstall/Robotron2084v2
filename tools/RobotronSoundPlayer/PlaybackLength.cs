@@ -38,7 +38,7 @@ internal sealed class PlaybackLength
     public bool IsOver => FellSilent || ReachedLimit;
 
     /// <summary>True when the sound stopped because its time ran out.</summary>
-    public bool ReachedLimit => _ticks >= _limitTicks;
+    private bool ReachedLimit => _ticks >= _limitTicks;
 
     /// <summary>Counts one more port tick of sound.</summary>
     /// <param name="samples">What was heard during it.</param>

@@ -55,7 +55,7 @@ public sealed class Mc6800Cpu
     public byte B { get; internal set; }
 
     /// <summary>The flags left by the last instruction.</summary>
-    public Mc6800ConditionCodes ConditionCodes { get; internal set; }
+    public Mc6800ConditionCodes ConditionCodes { get; private set; }
 
     /// <summary>True while a chip is asking the processor to stop and answer it.</summary>
     public bool IsInterruptRequested { get; set; }
