@@ -170,7 +170,7 @@ internal sealed class WaveStartPhase
         return EnemyKinds.KindsOnRobotListInAppearOrder.SelectMany(kind => _playField.PlayfieldEntities.GetEntitiesLastFirst(kind.Kind));
     }
 
-    /// <summary>Announces that the wave has started, on the first tick and never again.</summary>
+    /// <summary>Announces that the wave has started, and that it is a bonus wave if it is one to announce, on the first tick and never again.</summary>
     private void RaiseWaveStartedOnce()
     {
         if (_hasRaisedWaveStarted)
@@ -178,6 +178,8 @@ internal sealed class WaveStartPhase
 
         _hasRaisedWaveStarted = true;
         _playField.GameEvents.Raise(new GameEvent(GameEventKind.WaveStarted, IntVector2.Zero));
+        if (_playField.WaveParams.SayBonusWave)
+            _playField.GameEvents.Raise(new GameEvent(GameEventKind.BonusWaveStarted, IntVector2.Zero));
     }
 
     /// <summary>

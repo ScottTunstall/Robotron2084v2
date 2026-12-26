@@ -133,6 +133,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         WaveStartPhase = new WaveStartPhase(this, random);
         if (waveParams.TimeLimitInSeconds > 0)
             TimeLimit = new WaveTimeLimit(this);
+        if (waveParams.SayBonusWave)
+            BonusWaveMessage = new BonusWaveMessage(this);
 
         // With the bug switched off, each brain picks again now that there is a family to pick from.
         if (!waveStart.ArcadeBugs.BrainsChaseMikeyBugEnabled)
@@ -159,6 +161,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
     /// <summary>The wave's time limit, or null when it has none.</summary>
     internal WaveTimeLimit? TimeLimit { get; }
+
+    /// <summary>The message at the start of a bonus wave, or null on any other wave.</summary>
+    internal BonusWaveMessage? BonusWaveMessage { get; }
 
     /// <summary>What every entity on this playfield shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
     internal EntityParams EntityParams { get; }
@@ -222,6 +227,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
             _arcadeSlowdown.Update();
 
         WaveStartPhase.Update();
+        BonusWaveMessage?.Update();
 
         // The arcade times the grunt speed checks from when the game goes live (ROM: RRG23.ASM PLS2, CLR STATUS).
         if (IsLive() && !IsRobotsTickMissed)
@@ -254,7 +260,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         PlayfieldEntities.PruneDead();
     }
 
-    /// <summary>Draws the playfield: the wall, then everything on it from the back to the front, with the player last.</summary>
+    /// <summary>Draws the playfield: the wall, then everything on it from the back to the front, with the player last but for the bonus wave message.</summary>
     /// <param name="spriteBatch">The batch to draw into.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
@@ -273,9 +279,12 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         PlayfieldPlayers.DrawLasers(spriteBatch);
         PlayfieldEntities.DrawInFrontOfShots(spriteBatch);
 
-        // The player is ALWAYS last (spec states this explicitly twice).
+        // Of everything on the playfield, the player is ALWAYS last (spec states this explicitly twice).
         if (IsPlayerVisible())
             PlayfieldPlayers.Draw(spriteBatch);
+
+        // The message is in front of everything.
+        BonusWaveMessage?.Draw(spriteBatch);
     }
 
     /// <summary>
@@ -384,12 +393,12 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     ///     <para>
     ///         A robot or a family member that was killed, or rescued, stays gone. The robots still waiting to come through
     ///         the doors, even those a door had taken, are held back again (notes §157). A time limit goes on from where it
-    ///         was.
+    ///         was. A bonus wave is not announced again.
     ///     </para>
     /// </remarks>
     public WaveParams GetWaveParamsForNextLife()
     {
-        var waveOfSurvivors = PlayfieldEntities.GetWaveParamsForSurvivors(WaveParams) with { TimeLimitInSeconds = TimeLimit?.SecondsLeft ?? 0 };
+        var waveOfSurvivors = PlayfieldEntities.GetWaveParamsForSurvivors(WaveParams) with { TimeLimitInSeconds = TimeLimit?.SecondsLeft ?? 0, SayBonusWave = false };
         return _wallDoorways.GetWaveParamsWithRobotsHeldBack(waveOfSurvivors);
     }
 
