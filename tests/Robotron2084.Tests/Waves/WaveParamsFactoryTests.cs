@@ -63,14 +63,35 @@ public sealed class WaveParamsFactoryTests
     }
 
     [Theory]
-    [InlineData(GameStyle.Classic)]
-    [InlineData(GameStyle.Extended)]
-    public void NoOtherWaveHasChristmasTrees_EvenInDecember(GameStyle gameStyle)
+    [InlineData(GameMode.OnePlayer)]
+    [InlineData(GameMode.TwoPlayerAlternate)]
+    [InlineData(GameMode.TwoPlayerSimultaneous)]
+    public void NoOtherClassicWaveHasChristmasTrees_AndNoneHasPresents_EvenInDecember(GameMode gameMode)
     {
-        for (var wave = 2; wave <= 60; wave++)
+        for (var wave = 1; wave <= 60; wave++)
         {
             _playerSlot.Wave = wave;
-            Assert.False(GetWaveParams(gameStyle, GameMode.OnePlayer, 12).EnableXmasTreeElectrodes, $"wave {wave}");
+            var waveParams = GetWaveParams(GameStyle.Classic, gameMode, 12);
+            Assert.True(waveParams.EnableXmasTreeElectrodes == (wave == 1), $"wave {wave}");
+            Assert.False(waveParams.EnableXmasPresentElectrodes, $"wave {wave}");
+        }
+    }
+
+    [Theory]
+    [InlineData(GameMode.OnePlayer)]
+    [InlineData(GameMode.TwoPlayerAlternate)]
+    [InlineData(GameMode.TwoPlayerSimultaneous)]
+    public void ExtendedWavesOneToSeven_HaveTreesAndPresents_InDecemberOnly(GameMode gameMode)
+    {
+        for (var wave = 1; wave <= 60; wave++)
+        {
+            _playerSlot.Wave = wave;
+            var december = GetWaveParams(GameStyle.Extended, gameMode, 12);
+            var november = GetWaveParams(GameStyle.Extended, gameMode, 11);
+            Assert.True(december.EnableXmasTreeElectrodes == wave <= 7, $"wave {wave}");
+            Assert.True(december.EnableXmasPresentElectrodes == wave <= 7, $"wave {wave}");
+            Assert.Equal(november, december with { EnableXmasTreeElectrodes = false, EnableXmasPresentElectrodes = false });
+            Assert.False(november.EnableXmasTreeElectrodes || november.EnableXmasPresentElectrodes, $"wave {wave}");
         }
     }
 

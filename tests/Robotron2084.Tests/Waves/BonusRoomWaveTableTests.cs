@@ -56,6 +56,7 @@ public sealed class BonusRoomWaveTableTests
             Assert.Equal(30, wave.TimeLimitInSeconds);
             Assert.True(wave.ElectrodeCount > 0);
             Assert.NotNull(IndestructibleElectrodeTypes.Find(wave.ElectrodeType));
+            Assert.False(wave.XmasTreeElectrodes || wave.XmasPresentElectrodes);
             Assert.Equal(0, wave.GruntCount + wave.HulkCount + wave.BrainCount + wave.SpheroidCount + wave.QuarkCount + wave.BerzerkRobotCount);
             Assert.Equal(0, wave.GruntReserveCount + wave.SpheroidReserveCount + wave.QuarkReserveCount + wave.BerzerkRobotReserveCount);
             Assert.False(wave.BerzerkSpeak || wave.GorfSpeak || wave.EvilOttos);
@@ -113,7 +114,7 @@ public sealed class BonusRoomWaveTableTests
     /// <summary>Takes away what the arcade's table does not have: the wave's own number and the port's own switches.</summary>
     private static WaveTableRow GetArcadeValues(WaveTableRow wave)
     {
-        return wave with { ResolvedWave = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false, XmasTreeElectrodes = false };
+        return wave with { ResolvedWave = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false, XmasTreeElectrodes = false, XmasPresentElectrodes = false };
     }
 
     private static WaveTableRow[] GetBonusRooms(GameMode gameMode)
