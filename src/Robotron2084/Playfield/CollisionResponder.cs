@@ -189,16 +189,20 @@ internal sealed class CollisionResponder
 
     /// <summary>
     ///     The family member is saved, the rescue is counted and shown, and the bonus is scored, all for the player who
-    ///     made it.
+    ///     made it. It is announced if that denies another player (port only, <see cref="DeniedRescues" />).
     /// </summary>
     /// <param name="playerRescuedFamilyMemberResult">The rescue.</param>
     private void RespondToPlayerRescuingFamilyMember(PlayerRescuedFamilyMemberResult playerRescuedFamilyMemberResult)
     {
         var rescuer = playerRescuedFamilyMemberResult.Player;
-        playerRescuedFamilyMemberResult.FamilyMember.Rescue();
+        var familyMember = playerRescuedFamilyMemberResult.FamilyMember;
+        if (DeniedRescues.IsAnyoneDenied(familyMember, rescuer, _playField))
+            _playField.GameEvents.Raise(new GameEvent(GameEventKind.RescueDenied, familyMember.Position));
+
+        familyMember.Rescue();
         var rescues = _playField.PlayfieldPlayers.GetState(rescuer).CountRescuedFamilyMembers();
-        _playField.PlayfieldEffects.ShowRescueBonus(playerRescuedFamilyMemberResult.FamilyMember.Position, rescues);
-        _playField.PlaySoundFrom(SoundTables.SaveAHuman, playerRescuedFamilyMemberResult.FamilyMember.GetBounds());
+        _playField.PlayfieldEffects.ShowRescueBonus(familyMember.Position, rescues);
+        _playField.PlaySoundFrom(SoundTables.SaveAHuman, familyMember.GetBounds());
         AwardRescueBonus(rescuer, rescues);
     }
 
