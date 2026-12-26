@@ -11425,7 +11425,7 @@ With many enforcers the limit of 10 sparks on the screen (§156) was already hol
 
 - **How it is earned:** every family member the wave started with is rescued, in three waves in a row. One killed by a hulk, turned into a prog or left on the field starts the count again. A rescue on an earlier life in the same wave counts, so a death does not spoil it.
 - **Any three waves in a row will do**, such as 1 to 3, 4 to 6 or 20 to 22. After the bonus wave the count goes back to 0, whether or not its family was rescued, so it takes three more waves to earn another. Author: *"It doesn't matter what level it is, 1..3, 4..6, 20..22, if you rescue humans 3 levels in a row the BONUS LEVEL appears. Note, after the bonus level, the "in a row" counter resets to 0"*
-- **What is in it:** one grunt and the family, with no other robots, no electrodes, no doors and no robot speech. Its numbers are in a table of their own (`BonusWaveTable`, FID-6), with a row for each difficulty setting: 20 family members at 0, 30 at the recommended 5 and 40 at 10. The family list has 40 places, so that is the most there can be. The grunt is faster at a harder setting too.
+- **What is in it:** one grunt and the family, with no other robots, no electrodes, no doors and no robot speech but BONUS WAVE as it starts (§177). Its numbers are in a table of their own (`BonusWaveTable`, FID-6), with a row for each difficulty setting: 20 family members at 0, 30 at the recommended 5 and 40 at 10. The family list has 40 places, so that is the most there can be. The grunt is faster at a harder setting too.
 - **Which game styles:** each wave table says how many waves must be rescued (`WaveTable.WholeFamilyRescuesForBonusWave`). The two EXTENDED tables say 3. The CLASSIC ones say nothing, so CLASSIC has no bonus waves.
 - **What chooses it:** `WaveParamsFactory` reads the player's `PlayerStatistics`, so other things can be made to depend on how a player is doing.
 
@@ -11700,7 +11700,7 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 ### The rooms
 
 - **They are waves of the two EXTENDED tables**, so their numbers can be changed there: *"You might want to add the bonus waves as waves so I can tweak the number of family members and number of electrodes, and electrode type"*. They are waves 8, 14, 20, 26, 32, 38 and 44, one after each wave of quarks with no grunts. The arcade's 40 waves are all still there, in order, moved along. EXTENDED has 47 waves, and 24 to 47 repeat for ever (`WaveCount`, `RepeatedCount`), which are the arcade's 21 to 40 with their bonus rooms.
-- **What is in one:** 20 indestructible electrodes, no robots, no speech but the countdown, no doors and no EvilOttos. The family is 20 for one player or two taking turns, and 40 for two players together. 40 is as many as the family list has places for (`FamilyList.SlotCount`), so a bigger number in the table stops the game.
+- **What is in one:** 20 indestructible electrodes, no robots, no speech but BONUS WAVE and the countdown, no doors and no EvilOttos. The family is 20 for one player or two taking turns, and 40 for two players together. 40 is as many as the family list has places for (`FamilyList.SlotCount`), so a bigger number in the table stops the game.
 
 ### The columns
 
@@ -11708,9 +11708,10 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 |---|---|
 | `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Bricks`. `IndestructibleElectrodeTypes` says how to add another |
 | `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
+| `SayBonusWave` | The Berzerk robot says BONUS WAVE as the wave starts, with the words on the playfield |
 | `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
 
-The three work on their own, so a frightening wave can have robots, a time limit, both or neither. A wave with a time limit ends when its time is up. It ends sooner if no robots are left to kill and nobody is left to rescue.
+They all work on their own, so a frightening wave can have robots, a time limit, both or neither. A wave with a time limit ends when its time is up. It ends sooner if no robots are left to kill and nobody is left to rescue.
 
 ### The electrodes (`IndestructibleElectrode`)
 
@@ -11725,10 +11726,21 @@ The three work on their own, so a frightening wave can have robots, a time limit
 - The last ten seconds are shown in the middle of the playfield, in the large font 12 times its size, behind everything. Author: *"dead centre of playfield. Make it so the players and entities can walk over it"* and *"The countdown timer should only show when it gets to 10"*.
 - The Berzerk robot says each of them, TEN down to ONE. The chip has no numbers, so `tools/encode-berzerk-word.py` made them. The longest lasts just over half a second.
 
+### BONUS WAVE
+
+Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"* (`ledger.md` D-156).
+
+- The Berzerk robot says it on the wave's first tick, in the bonus rooms and in the bonus wave of §165, whose message at the bottom of the screen says the same.
+- It has a column of its own and does not go by `IsSpecialWave`, because a special wave may be there to frighten the players.
+- The wave-end music is still playing then. The game turns it down while the robot speaks, so the words do not wait for it.
+- The words are on the playfield too, in white, in the large font at its usual size. They fade to nothing in five seconds from the moment the robot starts to speak (`BonusWaveMessage`). Author: *"print BONUS WAVE dead centre of the playfield in WHITE as it speaks. Doesn't need to be double size, just use the normal large font. Fade out the text to transparent in about 2 seconds."*, then *"bonus wave disappears too quickly. Can you change the fade time to be 5 seconds?"* They are in front of everything, unlike the countdown, and just below where the players start. Author: *"I'd rather have the words over the top. BONUS WAVE must be frontmost. It only lasts for 2 seconds. If you want to put BONUS WAVE beneath where the player(s) start thats fine"*
+- Neither is repeated when a player comes back to the wave after a death.
+- BONUS and WAVE are recordings, as every Berzerk word is. The chip does not have them, so `tools/encode-berzerk-word.py` made them, with `--slower 1.13`. They are said at Berzerk's pitch 1, two below the samples' own, which is deeper and also slower, so in the game they take about 1.3 times as long as the tool's usual speed. Author: *"Bonus wave is spoken too quickly. Reduce its speed a little so that its clear."* and *"Would like the pitch of BONUS WAVE to be a little lower, so it sounds more "manly""*
+
 ### Decided without the author, so they can be changed
 
 - A room ends early when everyone is rescued.
 - A player who was a chicken after the tank wave is not one after the room.
 - The time and the family that are left carry on after a death, if a room is ever given something that can kill.
 
-**Tests:** `BonusRoomWaveTableTests`, `WaveTimeLimitTests`, `IndestructibleElectrodeTests`, `PlayingStateSpecialWaveTests`, `TimeLimitCountdownSpeechListenerTests`.
+**Tests:** `BonusRoomWaveTableTests`, `WaveTimeLimitTests`, `IndestructibleElectrodeTests`, `PlayingStateSpecialWaveTests`, `TimeLimitCountdownSpeechListenerTests`, `BonusWaveMessageTests`, `BonusWaveStartedSpeechListenerTests`, `WaveStartedEventTests`.
