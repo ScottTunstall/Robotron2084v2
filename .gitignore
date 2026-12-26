@@ -437,5 +437,8 @@ attract-story.png
 attract-demo.png
 attract-back-to-title.png
 
+# sprites laid out for editing (tools/sprite-sheet.py), with its backups
+/sprite-sheet/
+
 # Local MCP server configuration
 .pi/
