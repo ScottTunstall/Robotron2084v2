@@ -107,7 +107,7 @@ public sealed class WaveTimeLimitTests
         var waveParams = playField.GetWaveParamsForNextLife();
 
         Assert.Equal(Seconds - 12, waveParams.TimeLimitInSeconds);
-        Assert.Equal(ElectrodeType.Bricks, waveParams.ElectrodeType);
+        Assert.Equal(ElectrodeType.Present, waveParams.ElectrodeType);
         Assert.Equal(6, waveParams.ElectrodeCount);
     }
 
@@ -146,7 +146,7 @@ public sealed class WaveTimeLimitTests
     private static PlayField CreateRoom(IGameEvents gameEvents)
     {
         // The player starts well away from everyone and does not move, but the family walk about, so there are plenty.
-        var waveParams = new WaveParams(8, ElectrodeCount: 6, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, ElectrodeType: ElectrodeType.Bricks,
+        var waveParams = new WaveParams(8, ElectrodeCount: 6, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, ElectrodeType: ElectrodeType.Present,
             IsSpecialWave: true, TimeLimitInSeconds: Seconds);
         return new PlayFieldBuilder().WithParameters(waveParams).WithGameEvents(gameEvents).Build();
     }
