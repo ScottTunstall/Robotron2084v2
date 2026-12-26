@@ -56,10 +56,16 @@ public sealed class WaveTable
     public required IReadOnlyList<bool> EvilOttos { get; init; }
 
     /// <summary>
-    ///     Whether the electrodes are Christmas trees in December, for each wave (port only, notes §168). Every table has
-    ///     it on for wave 1 only.
+    ///     Whether the electrodes are Christmas trees in December, for each wave (port only, notes §168). The CLASSIC tables have
+    ///     it on for wave 1 only, and the EXTENDED ones for waves 1 to 7.
     /// </summary>
     public required IReadOnlyList<bool> XmasTreeElectrodes { get; init; }
+
+    /// <summary>
+    ///     Whether some of the Christmas trees are presents instead, at random, for each wave (port only, notes §168). A wave
+    ///     needs <see cref="XmasTreeElectrodes" /> on as well. Null when the table has none, as in CLASSIC.
+    /// </summary>
+    public IReadOnlyList<bool>? XmasPresentElectrodes { get; init; }
 
     /// <summary>
     ///     Whether the Berzerk robots' speech is on, for each wave (port only, notes §149). The EXTENDED tables have it on
@@ -318,15 +324,16 @@ public sealed class WaveTable
             QuarkDropDelay[i],
             QuarkMaxSpeed[i],
             ElectrodeTypes?[i] ?? ElectrodeType.Ordinary,
-            IsSpecialWave?[i] ?? false,
-            SayBonusWave?[i] ?? false,
-            TimeLimitInSeconds?[i] ?? 0);
+            IsOn(IsSpecialWave, i),
+            IsOn(SayBonusWave, i),
+            TimeLimitInSeconds?[i] ?? 0,
+            IsOn(XmasPresentElectrodes, i));
     }
 
     /// <summary>Says whether every column the table has holds exactly one value for each wave.</summary>
     public bool IsComplete()
     {
-        IReadOnlyList<bool>?[] switches = [BerzerkSpeak, GorfSpeak, EvilOttos, XmasTreeElectrodes, IsSpecialWave, SayBonusWave];
+        IReadOnlyList<bool>?[] switches = [BerzerkSpeak, GorfSpeak, EvilOttos, XmasTreeElectrodes, IsSpecialWave, SayBonusWave, XmasPresentElectrodes];
         return switches.All(IsAbsentOrComplete) && IsAbsentOrComplete(ElectrodeTypes) && IsAbsentOrComplete(TimeLimitInSeconds) &&
                GetColumns().All(IsAbsentOrComplete);
     }
@@ -354,6 +361,14 @@ public sealed class WaveTable
     private bool IsAbsentOrComplete<T>(IReadOnlyList<T>? column)
     {
         return column is null || column.Count == WaveCount;
+    }
+
+    /// <summary>Says whether a switch is on for a wave. One the table leaves out is off for all of them.</summary>
+    /// <param name="column">The switch's column, or null when the table leaves it out.</param>
+    /// <param name="index">The wave's place in the column, counting from 0.</param>
+    private static bool IsOn(IReadOnlyList<bool>? column, int index)
+    {
+        return column is not null && column[index];
     }
 
     /// <summary>Gets every column of numbers that all tables have, so they can be checked together.</summary>

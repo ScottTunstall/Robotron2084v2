@@ -88,7 +88,7 @@ namespace Robotron2084.Waves.Models;
 ///     <see cref="GameStyle.Extended" /> wave can have it on.
 /// </param>
 /// <param name="EnableXmasTreeElectrodes">
-///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasTreeSeason" /> switches it off
+///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasElectrodeSeason" /> switches it off
 ///     outside December.
 /// </param>
 /// <param name="ElectrodeType">
@@ -104,6 +104,10 @@ namespace Robotron2084.Waves.Models;
 ///     §177). A player who comes back to the wave after a death does not get it again.
 /// </param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
+/// <param name="EnableXmasPresentElectrodes">
+///     Whether some of the Christmas trees are presents instead, at random (port only, notes §168). Only a
+///     <see cref="GameStyle.Extended" /> wave can have it on. <see cref="XmasElectrodeSeason" /> switches it off outside December.
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -147,7 +151,8 @@ public sealed record WaveParams(
     ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
     bool IsSpecialWave = false,
     bool SayBonusWave = false,
-    int TimeLimitInSeconds = 0)
+    int TimeLimitInSeconds = 0,
+    bool EnableXmasPresentElectrodes = false)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
@@ -197,6 +202,7 @@ public sealed record WaveParams(
             ElectrodeType: waveTableRow.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
             SayBonusWave: waveTableRow.SayBonusWave,
-            TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);
+            TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds,
+            EnableXmasPresentElectrodes: waveTableRow.XmasPresentElectrodes);
     }
 }

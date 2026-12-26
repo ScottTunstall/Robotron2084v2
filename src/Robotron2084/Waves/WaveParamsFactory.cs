@@ -37,7 +37,7 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
         var waveParams = ApplyBozoMode(_waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode), playerSlot);
         var adjusted = DifficultyTuning.Apply(waveParams, gameSettings.Difficulty, playerSlot.Lives);
-        return XmasTreeSeason.Apply(DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty), timeProvider);
+        return XmasElectrodeSeason.Apply(DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty), timeProvider);
     }
 
     /// <summary>Says whether a player has earned a bonus wave, which comes before their next ordinary one.</summary>

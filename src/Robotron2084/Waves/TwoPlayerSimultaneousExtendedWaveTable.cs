@@ -45,11 +45,11 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         ElectrodeTypes =
         [
-            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary,
-            Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present,
-            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary,
-            Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary,
-            Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary
+            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Block, Ordinary, Ordinary,
+            Ordinary, Ordinary, Ordinary, Block, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Block,
+            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Block, Ordinary, Ordinary, Ordinary, Ordinary,
+            Ordinary, Block, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Block, Ordinary, Ordinary,
+            Ordinary, Ordinary, Ordinary, Block, Ordinary, Ordinary, Ordinary
         ],
         IsSpecialWave =
         [
@@ -197,7 +197,15 @@ public static class TwoPlayerSimultaneousExtendedWaveTable
         ],
         XmasTreeElectrodes =
         [
-            true, false, false, false, false, false, false, false, false, false,
+            true, true, true, true, true, true, true, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false
+        ],
+        XmasPresentElectrodes =
+        [
+            true, true, true, true, true, true, true, false, false, false,
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false,

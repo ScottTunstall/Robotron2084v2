@@ -55,6 +55,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177).</param>
 /// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177).</param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
+/// <param name="XmasPresentElectrodes">Whether some of the Christmas trees are presents instead, at random (port only, notes §168).</param>
 public sealed record WaveTableRow(
     int ResolvedWave,
     int GruntCount,
@@ -91,4 +92,5 @@ public sealed record WaveTableRow(
     ElectrodeType ElectrodeType,
     bool IsSpecialWave,
     bool SayBonusWave,
-    int TimeLimitInSeconds);
+    int TimeLimitInSeconds,
+    bool XmasPresentElectrodes);
