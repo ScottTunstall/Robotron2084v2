@@ -35,8 +35,6 @@ internal sealed class DistinctTextureSource : ITextureSource
     /// <summary>Makes a texture object with no graphics device behind it.</summary>
     private static Texture2D CreateTexture()
     {
-        var texture = (Texture2D)RuntimeHelpers.GetUninitializedObject(typeof(Texture2D));
-        GC.SuppressFinalize(texture);
-        return texture;
+        return (Texture2D)RuntimeHelpers.GetUninitializedObject(typeof(Texture2D));
     }
 }
