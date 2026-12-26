@@ -18,7 +18,7 @@ public sealed class ArcadeText
     ///     no other screen prints that character. Its file keeps the sprite editor's name,
     ///     <c>Font_L_arrowleft</c>, which is the only "arrow" in the ROM's large font.
     /// </summary>
-    public const int RubGlyphIndex = 39;
+    private const int RubGlyphIndex = 39;
 
     /// <summary>The gap between a line of text and the edge of the black backing under it, in port pixels.</summary>
     private const int TextBackingPadding = 2;
@@ -237,28 +237,6 @@ public sealed class ArcadeText
     }
 
     /// <summary>
-    ///     The high score table's number printer (notes §98.5, from a photo
-    ///     of the arcade): the SIGNIFICANT digits only, packed from the cursor — the
-    ///     table does NOT use the in-play score display's blanked-leading-zero field
-    ///     (a row reads "1) DRJ 52127", not "1) DRJ   52127"), which is what makes the
-    ///     rows' digits line up. Returns the X after the number.
-    /// </summary>
-    public int DrawTableNumber(SpriteBatch spriteBatch, Texture2D[] glyphTextures, int value, int x, int y, int paletteIndex)
-    {
-        foreach (var digit in ScoreFormatter.GetDigits(value))
-        {
-            if (digit.Suppressed)
-                continue;
-
-            _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, glyphTextures, digit.Value, x, y, paletteIndex);
-            x += ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[digit.Value].Width +
-                                                         HudLayout.HudSmallFontGlyphGapPixels);
-        }
-
-        return x;
-    }
-
-    /// <summary>
     ///     Draws a black box under a line of text that is about to be drawn, a little bigger than the text on every side, so
     ///     that nothing behind it crosses a letter. Port only.
     /// </summary>
@@ -298,6 +276,28 @@ public sealed class ArcadeText
             width += GetSmallFontAdvance(character);
 
         return width;
+    }
+
+    /// <summary>
+    ///     The high score table's number printer (notes §98.5, from a photo
+    ///     of the arcade): the SIGNIFICANT digits only, packed from the cursor — the
+    ///     table does NOT use the in-play score display's blanked-leading-zero field
+    ///     (a row reads "1) DRJ 52127", not "1) DRJ   52127"), which is what makes the
+    ///     rows' digits line up. Returns the X after the number.
+    /// </summary>
+    private int DrawTableNumber(SpriteBatch spriteBatch, Texture2D[] glyphTextures, int value, int x, int y, int paletteIndex)
+    {
+        foreach (var digit in ScoreFormatter.GetDigits(value))
+        {
+            if (digit.Suppressed)
+                continue;
+
+            _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, glyphTextures, digit.Value, x, y, paletteIndex);
+            x += ScreenSize.ToPortPixelsFromArcadePixels(glyphTextures[digit.Value].Width +
+                                                         HudLayout.HudSmallFontGlyphGapPixels);
+        }
+
+        return x;
     }
 
     /// <summary>

@@ -79,37 +79,6 @@ public sealed class BlitterDraw
     }
 
     /// <summary>
-    ///     Draws a font glyph in a COLOUR-CYCLING palette index (10-15): the white master
-    ///     through the colour-cycle effect's <c>GlyphCycle</c> pass (notes §92) —
-    ///     the pass alpha-clips the master and paints every pixel with the palette index's
-    ///     LIVE colour (the same blitter semantics as §39's marker-baked variants,
-    ///     which the pass makes unnecessary). Without the effect it falls
-    ///     back to a CPU tint of the palette index's live colour, so the glyph still cycles
-    ///     with the palette.
-    /// </summary>
-    public void DrawGlyphCycling(SpriteBatch spriteBatch, Texture2D glyphTexture, int x, int y, int paletteIndex)
-    {
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Width);
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Height);
-        if (ColourCycleEffect is { } effect &&
-            effect.Techniques[GlyphCycleTechnique] is { } technique)
-        {
-            GamePalette?.UpdateEffectColours(effect);
-            effect.Parameters[GlyphPaletteIndexParameter].SetValue((float)(paletteIndex - FontPaletteIndices.FirstCyclingPaletteIndex));
-            technique.Passes[0].Apply();
-        }
-
-        // Without the effect the draw degrades to a CPU tint of the palette index's live
-        // colour (exact for the white master, and it cycles with the palette).
-        var tint = ColourCycleEffect is null ? GamePalette?.GetColour(paletteIndex) ?? Color.White : Color.White;
-        spriteBatch.Draw(glyphTexture, new Rectangle(x, y, width, height), tint);
-
-        // Hand the pass-through back immediately: this pass is DEVICE state, and
-        // the caller's next draw is not a glyph-cycle (same as DrawSpriteSolid).
-        UsePassThrough();
-    }
-
-    /// <summary>
     ///     Draws one arcade-font glyph in palette SLOT <paramref name="paletteIndex" />,
     ///     picking the right path (notes §58.1, §92): a static palette index (0-9) tints the
     ///     white master glyph with the palette index's live colour; a cycling palette index (10-15)
@@ -290,6 +259,37 @@ public sealed class BlitterDraw
             GamePalette?.UpdateEffectColours(effect);
             effect.Techniques[PassThroughTechnique].Passes[0].Apply();
         }
+    }
+
+    /// <summary>
+    ///     Draws a font glyph in a COLOUR-CYCLING palette index (10-15): the white master
+    ///     through the colour-cycle effect's <c>GlyphCycle</c> pass (notes §92) —
+    ///     the pass alpha-clips the master and paints every pixel with the palette index's
+    ///     LIVE colour (the same blitter semantics as §39's marker-baked variants,
+    ///     which the pass makes unnecessary). Without the effect it falls
+    ///     back to a CPU tint of the palette index's live colour, so the glyph still cycles
+    ///     with the palette.
+    /// </summary>
+    private void DrawGlyphCycling(SpriteBatch spriteBatch, Texture2D glyphTexture, int x, int y, int paletteIndex)
+    {
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Width);
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Height);
+        if (ColourCycleEffect is { } effect &&
+            effect.Techniques[GlyphCycleTechnique] is { } technique)
+        {
+            GamePalette?.UpdateEffectColours(effect);
+            effect.Parameters[GlyphPaletteIndexParameter].SetValue((float)(paletteIndex - FontPaletteIndices.FirstCyclingPaletteIndex));
+            technique.Passes[0].Apply();
+        }
+
+        // Without the effect the draw degrades to a CPU tint of the palette index's live
+        // colour (exact for the white master, and it cycles with the palette).
+        var tint = ColourCycleEffect is null ? GamePalette?.GetColour(paletteIndex) ?? Color.White : Color.White;
+        spriteBatch.Draw(glyphTexture, new Rectangle(x, y, width, height), tint);
+
+        // Hand the pass-through back immediately: this pass is DEVICE state, and
+        // the caller's next draw is not a glyph-cycle (same as DrawSpriteSolid).
+        UsePassThrough();
     }
 
     /// <summary>Binds the remap that draws a sprite's shape in one colour, when the effect is there to do it.</summary>

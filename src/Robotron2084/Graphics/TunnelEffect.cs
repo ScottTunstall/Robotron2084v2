@@ -47,13 +47,6 @@ namespace Robotron2084.Graphics;
 /// </summary>
 public sealed class TunnelEffect
 {
-    /// <summary><see cref="_leftColumn" /> is compared with this to tell whether the tunnel has reached its last ring.</summary>
-    internal const int EndLeftColumn = 0x06;
-
-    // $0616 — the last ring's top-left
-    /// <summary><see cref="_topRow" /> is compared with this to tell whether the tunnel has reached its last ring.</summary>
-    internal const int EndTopRow = 0x16;
-
     /// <summary>
     ///     How long a task pass lasts, in clock units (notes §83, §128).
     ///     `ALLOCATE_TASK` ($D1E3) documents its delay as *"A x 16 Millisec"* and `$571E` passes
@@ -75,20 +68,27 @@ public sealed class TunnelEffect
     /// </summary>
     internal const int RingsPerPass = 2;
 
+    /// <summary><see cref="_leftColumn" /> is compared with this to tell whether the tunnel has reached its last ring.</summary>
+    private const int EndLeftColumn = 0x06;
+
+    // $0616 — the last ring's top-left
+    /// <summary><see cref="_topRow" /> is compared with this to tell whether the tunnel has reached its last ring.</summary>
+    private const int EndTopRow = 0x16;
+
     /// <summary>It is the starting value of <see cref="_bottomRow" />.</summary>
-    internal const int StartBottomRow = 0x82;
+    private const int StartBottomRow = 0x82;
 
     // The walk is kept in the ROM's own SCREEN coordinates (X = column, Y = row; its screen
     // addresses are column*256 + row) so the numbers in the code are the ROM's, and only the
     // drawing maps them onto the port's grid.
     /// <summary>It is the starting value of <see cref="_leftColumn" />.</summary>
-    internal const int StartLeftColumn = 0x3B; // $3B80
+    private const int StartLeftColumn = 0x3B; // $3B80
 
     /// <summary>It is the starting value of <see cref="_rightColumn" />.</summary>
-    internal const int StartRightColumn = 0x5A; // $5A82
+    private const int StartRightColumn = 0x5A; // $5A82
 
     /// <summary>It is the starting value of <see cref="_topRow" />.</summary>
-    internal const int StartTopRow = 0x80;
+    private const int StartTopRow = 0x80;
 
     /// <summary>
     ///     The ROM's screen is 304 px (152 columns) by 256 rows, and the port's SCREEN is

@@ -27,16 +27,16 @@ namespace Robotron2084.Graphics;
 public sealed class WilliamsLogoBorder
 {
     /// <summary>
-    ///     The screen's height in arcade pixels. It is multiplied by <see cref="Width" /> to give the size of
-    ///     <see cref="_paletteIndices" />.
-    /// </summary>
-    public const int Height = HudLayout.ArcadeScreenHeight;
-
-    /// <summary>
     ///     The screen the W is blitted into, in arcade pixels: the ROM's 304x256. It is multiplied by
     ///     <see cref="Height" /> to give the size of <see cref="_paletteIndices" />.
     /// </summary>
     public const int Width = HudLayout.ArcadeScreenWidth;
+
+    /// <summary>
+    ///     The screen's height in arcade pixels. It is multiplied by <see cref="Width" /> to give the size of
+    ///     <see cref="_paletteIndices" />.
+    /// </summary>
+    private const int Height = HudLayout.ArcadeScreenHeight;
 
     /// <summary>
     ///     ROM <c>$87E9</c>: the first phase draws a W every this many fiftieths of a second. One less than this is the

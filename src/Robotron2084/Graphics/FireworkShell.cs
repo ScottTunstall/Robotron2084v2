@@ -33,9 +33,6 @@ internal sealed class FireworkShell
     /// <summary>Which of the display's colours it and its sparks are drawn in.</summary>
     public int ColourIndex { get; }
 
-    /// <summary>How much faster it falls each tick, in 256ths of an arcade pixel a tick.</summary>
-    public int Gravity { get; }
-
     /// <summary>How fast it moves across, in 256ths of an arcade pixel a tick: below 0 is to the left.</summary>
     public int VelocityX { get; }
 
@@ -47,6 +44,9 @@ internal sealed class FireworkShell
 
     /// <summary>Where it is down, in 256ths of an arcade pixel.</summary>
     public int Y { get; private set; }
+
+    /// <summary>How much faster it falls each tick, in 256ths of an arcade pixel a tick.</summary>
+    private int Gravity { get; }
 
     /// <summary>Says whether it has reached the top of its arc, where it bursts: it has stopped rising.</summary>
     public bool HasReachedBurstPoint()
