@@ -25,7 +25,7 @@ public sealed class WaveClearState : IClosableGameState
     private const int InterludeBeforeWave = 4;
 
     /// <summary>Temporarily off: the Extended-mode interlude (after wave 3) isn't ready to ship yet.</summary>
-    internal static readonly bool InterludeEnabled = false;
+    private static readonly bool InterludeEnabled = false;
 
     private readonly GameSession _gameSession;
     private readonly GameStateParams _gameStateParams;

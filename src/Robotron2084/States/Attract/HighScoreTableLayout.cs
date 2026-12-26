@@ -25,21 +25,11 @@ namespace Robotron2084.States.Attract;
 /// </summary>
 public static class HighScoreTableLayout
 {
-    public const int AllTimeColumn = 20;
-
-    public const int AllTimeColumns = 3;
-
-    public const int AllTimeColumnStep = 40;
-
     public const int AllTimeHeaderRow = 110;
-
-    public const int AllTimePerColumn = 12;
 
     public const int AllTimeRow = 136;
 
     public const int AllTimeRows = AllTimePerColumn * AllTimeColumns;
-
-    public const int AllTimeRowStep = 7;
 
     public const int AllTimeScoreOffsetColumns = 12;
 
@@ -49,21 +39,7 @@ public static class HighScoreTableLayout
 
     public const int FrameFirstStroke = 0;
 
-    public const int FrameHalfWidthColumns = 27;
-
     public const int FrameLastStroke = 56;
-
-    // ---- the frame (`FRAMER` → `MARQ`, notes §98.5) -------------------------------
-    // FRAMER hands MARQ two inclusive corners and walks them apart, two strokes a ROM
-    // frame: stroke 0 is (col 62, row 125)-(col 89, row 127), and every step takes the
-    // upper-left up-left by one column and two rows while the lower-right goes the same
-    // way out, so a stroke is always 28 columns wide and 3 rows tall. Pass 1 stops when
-    // the upper-left reaches the terminal point `$060D` = (col 6, row 13); the erase pass
-    // restarts at stroke 0 with flavour 0 (black) and stops at `$0E1D` = (col 14, row 29).
-    // What is left visible is the band between those two — 8 columns and 16 rows thick.
-    public const int FrameStartColumn = 62;
-
-    public const int FrameStartRow = 125;
 
     // (col 6, row 13)
     // (col 14, row 29)
@@ -81,21 +57,46 @@ public static class HighScoreTableLayout
     /// </summary>
     public const int TitleRow = 4;
 
-    public const int TodayColumn = 26;
-
-    public const int TodayColumns = 2;
-    public const int TodayColumnStep = 52;
     public const int TodayHeaderRow = 37;
-    public const int TodayPerColumn = 5;
     public const int TodayRow = 53;
 
     /// <summary>Rows the screen has room for (the ROM prints exactly these many).</summary>
     public const int TodayRows = TodayPerColumn * TodayColumns;
 
-    public const int TodayRowStep = 9;
     public const int TodayScoreOffsetColumns = 11;
     public const int TopColumn = 21;
     public const int TopRow = 122;
+
+    private const int AllTimeColumn = 20;
+
+    private const int AllTimeColumns = 3;
+
+    private const int AllTimeColumnStep = 40;
+
+    private const int AllTimePerColumn = 12;
+
+    private const int AllTimeRowStep = 7;
+
+    private const int FrameHalfWidthColumns = 27;
+
+    // ---- the frame (`FRAMER` → `MARQ`, notes §98.5) -------------------------------
+    // FRAMER hands MARQ two inclusive corners and walks them apart, two strokes a ROM
+    // frame: stroke 0 is (col 62, row 125)-(col 89, row 127), and every step takes the
+    // upper-left up-left by one column and two rows while the lower-right goes the same
+    // way out, so a stroke is always 28 columns wide and 3 rows tall. Pass 1 stops when
+    // the upper-left reaches the terminal point `$060D` = (col 6, row 13); the erase pass
+    // restarts at stroke 0 with flavour 0 (black) and stops at `$0E1D` = (col 14, row 29).
+    // What is left visible is the band between those two — 8 columns and 16 rows thick.
+    private const int FrameStartColumn = 62;
+
+    private const int FrameStartRow = 125;
+
+    private const int TodayColumn = 26;
+
+    private const int TodayColumns = 2;
+    private const int TodayColumnStep = 52;
+    private const int TodayPerColumn = 5;
+    private const int TodayRowStep = 9;
 
     /// <summary>
     ///     The (column, row) of the ROM's cursor for all-time rank <paramref name="index" /> (1-based; rank 1 is the top

@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Audio;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
-using Robotron2084.Palette;
 using Robotron2084.Session.Models;
 using Robotron2084.States.Models;
 using Robotron2084.Tuning;

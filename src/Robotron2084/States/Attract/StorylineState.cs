@@ -38,7 +38,7 @@ namespace Robotron2084.States.Attract;
 public sealed class StorylineState : IGameState, IAttractState
 {
     /// <summary>ROM string 128, printed by `SPGSUB` and never cleared by the page script.</summary>
-    internal const string TitleText = "ROBOTRON 2084";
+    private const string TitleText = "ROBOTRON 2084";
 
     private readonly AttractMovie _attractMovie;
     private readonly ButtonEdgeDetector _buttonEdgeDetector = new();

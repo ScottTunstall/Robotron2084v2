@@ -231,7 +231,7 @@ public sealed class SpriteTestState : IClosableGameState
 
     /// <summary>Moves to a sprite, wrapping at either end of the list, and starts its animation from the beginning.</summary>
     /// <param name="index">The place in the list.</param>
-    internal void MoveTo(int index)
+    private void MoveTo(int index)
     {
         var count = _entries.Count;
         Index = (index % count + count) % count;

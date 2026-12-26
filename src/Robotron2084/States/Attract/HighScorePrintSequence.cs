@@ -40,7 +40,7 @@ public sealed class HighScorePrintSequence
     ///     The ROM's <c>LDA #4</c>: four entries per sleep. It is added to <see cref="TodayRows" /> each time a group of
     ///     rows is printed.
     /// </summary>
-    public const int RowsPerGroup = 4;
+    private const int RowsPerGroup = 4;
 
     private int _clockUnits;
 

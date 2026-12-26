@@ -30,7 +30,7 @@ public sealed class GameOverState : IGameState
     /// <summary>Builds the screen for a finished game's scores.</summary>
     /// <param name="gameStateParams">What every screen needs, which the screens that follow use too.</param>
     /// <param name="scores">Every player's final score, highest first — the ROM's <c>EGSUB</c> runs once per player.</param>
-    public GameOverState(GameStateParams gameStateParams, IReadOnlyList<FinalScore> scores)
+    private GameOverState(GameStateParams gameStateParams, IReadOnlyList<FinalScore> scores)
     {
         _gameStateParams = gameStateParams;
         _scores = scores;

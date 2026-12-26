@@ -259,26 +259,6 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         return MenuPageKind.MainMenu;
     }
 
-    /// <summary>Gets the name of a game, as the first row shows it.</summary>
-    internal static string GetGameModeName(GameMode gameMode)
-    {
-        return gameMode switch
-        {
-            GameMode.OnePlayer => "START ONE PLAYER GAME (F1)",
-            GameMode.TwoPlayerAlternate => "START TWO PLAYER ALTERNATE (F2)",
-            _ => "START TWO PLAYER SIMULTANEOUS (F3)"
-        };
-    }
-
-    /// <summary>Gets the name of a game style, as the second row shows it.</summary>
-    internal static string GetGameStyleName(GameStyle gameStyle)
-    {
-        if (gameStyle == GameStyle.Extended)
-            return "EXTENDED";
-
-        return "CLASSIC";
-    }
-
     /// <summary>Gets the words at the left of a row: what it is, and the function keys that are its shortcuts.</summary>
     /// <param name="line">The row.</param>
     /// <returns>The words, in characters the small font has.</returns>
@@ -554,6 +534,26 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         var isPushedDown = now.IsButtonDown(Buttons.LeftThumbstickDown) &&
                            !previous.IsButtonDown(Buttons.LeftThumbstickDown);
         return isPushedUp || isPushedDown;
+    }
+
+    /// <summary>Gets the name of a game, as the first row shows it.</summary>
+    private static string GetGameModeName(GameMode gameMode)
+    {
+        return gameMode switch
+        {
+            GameMode.OnePlayer => "START ONE PLAYER GAME (F1)",
+            GameMode.TwoPlayerAlternate => "START TWO PLAYER ALTERNATE (F2)",
+            _ => "START TWO PLAYER SIMULTANEOUS (F3)"
+        };
+    }
+
+    /// <summary>Gets the name of a game style, as the second row shows it.</summary>
+    private static string GetGameStyleName(GameStyle gameStyle)
+    {
+        if (gameStyle == GameStyle.Extended)
+            return "EXTENDED";
+
+        return "CLASSIC";
     }
 
     /// <summary>Switches between CLASSIC and EXTENDED, and saves the choice at once.</summary>

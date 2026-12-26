@@ -19,13 +19,6 @@ namespace Robotron2084.States.ScoreEntry;
 /// </remarks>
 public static class InitialsEntryLayout
 {
-    // ---- the echo region and its cells -------------------------------------------
-    /// <summary>The echo region's column (ROM <c>$4680</c> = column 70, row 128).</summary>
-    public const int EchoColumn = 70;
-
-    /// <summary>The echo region's row (ROM <c>$4680</c> = column 70, row 128).</summary>
-    public const int EchoRow = 128;
-
     public const int FireColumn = 50;
 
     public const int FireRow = 204;
@@ -40,9 +33,6 @@ public static class InitialsEntryLayout
     /// <summary>TELSUB's <c>COLOR $99</c>: white for the instructions and the frob markers.</summary>
     public const int InstructionPaletteIndex = 9;
 
-    /// <summary>Rows below the echo cursor of <c>G0SUB</c>'s frob marker (`STA 8,X`).</summary>
-    public const int MarkerRowOffset = 8;
-
     // ---- CONGP's three large-font lines ------------------------------------------
     public const int PlayerColumn = 64;
 
@@ -55,16 +45,15 @@ public static class InitialsEntryLayout
 
     public const int SelectRow = 192;
 
-    /// <summary>
-    ///     One cell's width: the port's own large-font advance — a glyph plus the ROM's one-pixel gap
-    ///     (<c>$6009</c>, the HUD's 7 arcade pixels). The ROM advances its echo pointer one COLUMN (two
-    ///     pixels) per letter, which cannot hold a six-pixel glyph, so the port spaces the cells by an
-    ///     advance wide enough to print one — the deviation notes §116 records.
-    /// </summary>
-    public static int GetCellAdvancePixels()
-    {
-        return ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudScoreDigitAdvancePixels);
-    }
+    // ---- the echo region and its cells -------------------------------------------
+    /// <summary>The echo region's column (ROM <c>$4680</c> = column 70, row 128).</summary>
+    private const int EchoColumn = 70;
+
+    /// <summary>The echo region's row (ROM <c>$4680</c> = column 70, row 128).</summary>
+    private const int EchoRow = 128;
+
+    /// <summary>Rows below the echo cursor of <c>G0SUB</c>'s frob marker (`STA 8,X`).</summary>
+    private const int MarkerRowOffset = 8;
 
     /// <summary>The X of cell <paramref name="index" /> (0-based), in port pixels.</summary>
     public static int GetCellX(int index)
@@ -94,5 +83,16 @@ public static class InitialsEntryLayout
     public static int GetMarkerY()
     {
         return HudLayout.ToPortY(EchoRow + MarkerRowOffset);
+    }
+
+    /// <summary>
+    ///     One cell's width: the port's own large-font advance — a glyph plus the ROM's one-pixel gap
+    ///     (<c>$6009</c>, the HUD's 7 arcade pixels). The ROM advances its echo pointer one COLUMN (two
+    ///     pixels) per letter, which cannot hold a six-pixel glyph, so the port spaces the cells by an
+    ///     advance wide enough to print one — the deviation notes §116 records.
+    /// </summary>
+    private static int GetCellAdvancePixels()
+    {
+        return ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudScoreDigitAdvancePixels);
     }
 }

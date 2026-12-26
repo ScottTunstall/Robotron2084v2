@@ -28,7 +28,6 @@ using Robotron2084.States.Models;
 using Robotron2084.States.ScoreEntry;
 using Robotron2084.Tuning;
 using Robotron2084.Waves;
-using Robotron2084.Waves.Models;
 
 namespace Robotron2084.States.Gameplay;
 
