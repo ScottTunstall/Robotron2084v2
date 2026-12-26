@@ -11500,12 +11500,23 @@ The author did not say the following, so they can be changed:
 
 This is a deliberate departure in CLASSIC as well as in EXTENDED. Do not revert it without asking (`docs/coding-standards.md` FID-1b).
 
-- **When:** the month is December by the computer's own clock and time zone, and the wave is 1. The month is read when the wave is made (`XmasTreeSeason`), so a life after a death keeps what the wave began with.
-- **Which games:** all of them, in both styles. The `XmasTreeElectrodes` column of every wave table is on for wave 1. The attract demo plays CLASSIC waves, so its wave 1 has the trees in December too.
+- **When:** the month is December by the computer's own clock and time zone, and the wave is 1. The month is read when the wave is made (`XmasElectrodeSeason`), so a life after a death keeps what the wave began with.
+- **Which games:** all of them, in both styles. The `XmasTreeElectrodes` column of every wave table is on for wave 1. EXTENDED has more, below. The attract demo plays CLASSIC waves, so its wave 1 has the trees in December too.
 - **What changes:** every electrode of the wave is a tree (`XmasTreeElectrode`), drawn in its own colours instead of the wave's one colour. Their number, places, size (10 by 9 arcade pixels) and rules are the ordinary electrode's. Something touches an electrode when their visible pixels meet, so what counts as a touch follows the tree's shape.
 - **Dying:** the tree shrinks as the other electrodes do, for the same lengths of time: its full shape, then two smaller trees (`Electrode_XmasTree_2` and `_3`), in its own colours (author, 2026-12-20: *"I need shrink animation for the tree, like the others do"*). The two smaller ones were drawn for the port, following the arcade's shrivel frames: each closes in on the middle of the 10 by 9 canvas, 7 rows and then 3.
 - **The picture:** the file supplied was shifted by three pixels: its first three stored pixels were a bitmap file's colour masks (pure red, green and blue), which pushed the tree to the right and wrapped its edge round to the left. `Electrode_XmasTree.png` has the three removed and the rest moved back, with the black made transparent. The author has since redrawn the full tree on the same canvas, wider and with snow on it.
 - **The decorations:** the six white pixels are now the colour of player 1's spectacles, the marker colour (144, 208, 240) (author, 2026-12-20: *"I'd like the white pixels of the tree replaced with the same colour used for player 1's spectacles"*). The pixel shader turns that marker into palette colour B, which keeps changing, so they change colour in step with the spectacles.
+
+### EXTENDED: trees and presents on waves 1 to 7 (author, 2026-12-26)
+
+**Author:** *"So for levels 1-8, if the month is december, make the electrodes a random mix of xmas trees and xmas presents"* (`ledger.md` D-162). EXTENDED only, by the author's choice. CLASSIC keeps its trees on wave 1 and nothing else. Wave 8 is a bonus room, and had them at first. Then: *"I dont think the xmas electrodes should be in the bonus waves"* (D-163).
+
+- **When:** December, as above. `XmasElectrodeSeason` puts both away in the other months.
+- **The columns:** the EXTENDED tables have `XmasTreeElectrodes` and `XmasPresentElectrodes` on for waves 1 to 7. The CLASSIC tables do not have the second one.
+- **The mix:** each electrode is a tree or a present, with an even chance of each, so a wave with few electrodes can have all of one kind.
+- **What changes:** only the look changes. A present (`XmasPresentElectrode`) kills a player who touches it, and a laser destroys it, like a tree. It shrinks through two smaller presents (`Electrode_XmasPresent_2` and `_3`), drawn for the port. Wave 7 has no electrodes.
+- **The bow** on the present changes colour all the time, through the colours of the LASER process (palette entry 13). Its pixels are that entry's marker colour (32, 0, 160), so no code is involved. They must be fully solid, or the effect does not find the marker. The ribbon round the box stays yellow (D-161).
+- **Size:** both are 10 by 9 arcade pixels on every wave (`XmasElectrodeCollisionSize`). The arcade's electrode on wave 5 is only 6 wide, so wave 5's are wider in December.
 
 ## §169 — SNOW ON THE TITLE PAGE, BEYOND THE ARCADE (author, 2026-12-20)
 
@@ -11720,7 +11731,7 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 
 | Column | What it does |
 |---|---|
-| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Present`. `IndestructibleElectrodeTypes` says how to add another |
+| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Block`. `IndestructibleElectrodeTypes` says how to add another |
 | `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
 | `SayBonusWave` | The Berzerk robot says BONUS WAVE as the wave starts, with the words on the playfield |
 | `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
@@ -11729,8 +11740,7 @@ They all work on their own, so a frightening wave can have robots, a time limit,
 
 ### The electrodes (`IndestructibleElectrode`)
 
-- They look like Christmas presents, all year round (`Electrode_XmasPresent.png`). They were blocks of bricks at first (`ledger.md` D-160).
-- The bow on top changes colour all the time, through the colours of the LASER process (palette entry 13). Its pixels are that entry's marker colour (32, 0, 160), so no code is involved. They must be fully solid, or the effect does not find the marker. The ribbon round the box stays yellow (`ledger.md` D-161).
+- They are big square blocks, 16 by 16 arcade pixels, that change colour all the time (`Electrode_Block.png`). Author, 2026-12-26: *"Just use a big square colour cycling block, for now"* (`ledger.md` D-163). The whole sprite is the marker colour of the LASER process (palette entry 13). They were blocks of bricks at first, and then Christmas presents (D-160).
 - A player who walks into one is stopped and is not killed. Pushing diagonally slides along it. One the player is already touching does not stop them, so nobody can be stuck inside one.
 - The family turn away from them, as they do from the arcade's electrodes.
 - A laser that hits one is used up, and scores nothing.

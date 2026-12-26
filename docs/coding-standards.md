@@ -100,7 +100,7 @@ difficulty setting, and each game's wave table says how many whole family rescue
 picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
-mode, the putting away of wave 1's Christmas trees in every month but December (`XmasTreeSeason`, port only, §168), and what a life leaves for the next
+mode, the putting away of the Christmas electrodes in every month but December (`XmasElectrodeSeason`, port only, §168), and what a life leaves for the next
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
 ## 1. Vocabulary: one word per concept
