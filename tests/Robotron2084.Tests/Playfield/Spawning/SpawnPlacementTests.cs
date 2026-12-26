@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Playfield.Spawning;
-using Robotron2084.Playfield.Spawning.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Playfield.Spawning;

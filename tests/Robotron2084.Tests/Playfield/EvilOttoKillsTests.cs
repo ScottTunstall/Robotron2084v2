@@ -16,7 +16,6 @@ using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Events;
 using Robotron2084.Playfield;
-using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Playfield;

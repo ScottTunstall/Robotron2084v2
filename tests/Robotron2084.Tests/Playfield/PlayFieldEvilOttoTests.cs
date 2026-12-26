@@ -9,7 +9,6 @@ using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
 using Robotron2084.Playfield.Walls;
 using Robotron2084.Session;
-using Robotron2084.Session.Models;
 using Robotron2084.Tests.Events;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;

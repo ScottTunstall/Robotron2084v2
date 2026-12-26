@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Robotron2084.Core;
 using Robotron2084.Palette;
 using Robotron2084.Playfield.Walls;
 using Robotron2084.Playfield.Walls.Models;
