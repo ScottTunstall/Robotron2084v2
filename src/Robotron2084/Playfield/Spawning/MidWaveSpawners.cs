@@ -1,5 +1,5 @@
-using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.Enforcers;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Tanks;
