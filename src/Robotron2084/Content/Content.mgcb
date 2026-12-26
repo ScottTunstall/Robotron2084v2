@@ -946,6 +946,18 @@
 /processorParam:TextureFormat=Color
 /build:Sprites/Electrode_9.png
 
+#begin Sprites/Electrode_Bricks.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Sprites/Electrode_Bricks.png
+
 #begin Sprites/Electrode_XmasTree.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -3916,6 +3928,12 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/detected.ogg
 
+#begin Speech/Berzerk/eight.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/eight.ogg
+
 #begin Speech/Berzerk/escape.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -3927,6 +3945,18 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Speech/Berzerk/fight.ogg
+
+#begin Speech/Berzerk/five.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/five.ogg
+
+#begin Speech/Berzerk/four.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/four.ogg
 
 #begin Speech/Berzerk/get.ogg
 /importer:OggImporter
@@ -4018,6 +4048,12 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/must.ogg
 
+#begin Speech/Berzerk/nine.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/nine.ogg
+
 #begin Speech/Berzerk/no.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -4029,6 +4065,12 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Speech/Berzerk/not.ogg
+
+#begin Speech/Berzerk/one.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/one.ogg
 
 #begin Speech/Berzerk/pocket.ogg
 /importer:OggImporter
@@ -4042,11 +4084,29 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/robot.ogg
 
+#begin Speech/Berzerk/seven.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/seven.ogg
+
 #begin Speech/Berzerk/shoot.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Speech/Berzerk/shoot.ogg
+
+#begin Speech/Berzerk/six.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/six.ogg
+
+#begin Speech/Berzerk/ten.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/ten.ogg
 
 #begin Speech/Berzerk/the.ogg
 /importer:OggImporter
@@ -4059,6 +4119,18 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Speech/Berzerk/there.ogg
+
+#begin Speech/Berzerk/three.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/three.ogg
+
+#begin Speech/Berzerk/two.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/two.ogg
 
 #begin Speech/Berzerk/where.ogg
 /importer:OggImporter
