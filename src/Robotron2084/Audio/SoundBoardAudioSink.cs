@@ -52,7 +52,7 @@ public sealed class SoundBoardAudioSink : IAudioSink, IDisposable
     ///     <see cref="_monoSamples" />, and it is multiplied by <see cref="ChannelsPerFrame" /> to give the size of
     ///     <see cref="_stereoSamples" />.
     /// </summary>
-    private const int SamplesPerPortTick = SampleRate / Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
+    private const int SamplesPerPortTick = SampleRate / Core.ArcadeClock.PortTicksPerSecond;
 
     private readonly BoardVolumeDuringSpeech _boardVolumeDuringSpeech = new();
     private DynamicSoundEffectInstance _dynamicSoundEffectInstance;
