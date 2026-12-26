@@ -15,6 +15,11 @@ public sealed class ControlSettings
     public const int PlayerCount = 2;
 
     /// <summary>
+    ///     The key that pauses as well as <see cref="Pause" />. Fixed, not rebindable, so there is always a key that pauses.
+    /// </summary>
+    private const Keys FixedPauseKey = Keys.Escape;
+
+    /// <summary>
     ///     The port's fire alias: the pad's A button, on top of the bound SHOOT directions.
     ///     Fixed, not rebindable — the DEFINITIONS page binds the eight stick directions and the pause
     ///     line, and this is the fallback a player expects without setting anything up.
@@ -69,10 +74,12 @@ public sealed class ControlSettings
         return controlSettings;
     }
 
-    /// <summary>True while the pause binding is held.</summary>
-    public bool IsPauseHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState, GamePadState playerTwoGamePadState)
+    /// <summary>True while the pause binding, or the fixed pause key, is held.</summary>
+    public bool IsPauseHeld(KeyboardState keyboardState, GamePadState playerOneGamePadState,
+        GamePadState playerTwoGamePadState)
     {
-        return Pause.IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState);
+        return keyboardState.IsKeyDown(FixedPauseKey)
+               || Pause.IsHeld(keyboardState, playerOneGamePadState, playerTwoGamePadState);
     }
 
     /// <summary>
@@ -82,7 +89,8 @@ public sealed class ControlSettings
     ///     long-standing port aliases: Space as a fire button and <c>Enter</c> as the
     ///     skip-wave test key (<c>P</c> is PAUSE, not skip-wave).
     /// </summary>
-    public PlayerInputState ReadPlayer(int playerIndex, KeyboardState keyboardState, GamePadState playerOneGamePadState, GamePadState playerTwoGamePadState)
+    public PlayerInputState ReadPlayer(int playerIndex, KeyboardState keyboardState, GamePadState playerOneGamePadState,
+        GamePadState playerTwoGamePadState)
     {
         var controls = _players[playerIndex];
         var move = controls.GetMoveDirection(keyboardState, playerOneGamePadState, playerTwoGamePadState);
