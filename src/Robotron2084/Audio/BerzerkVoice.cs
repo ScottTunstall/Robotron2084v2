@@ -23,6 +23,12 @@ namespace Robotron2084.Audio;
 /// </remarks>
 public static class BerzerkVoice
 {
+    /// <summary>
+    ///     The pitch "BONUS WAVE" is said at, from <see cref="MinimumPitch" /> to <see cref="MaximumPitch" />. It is deeper and
+    ///     slower than <see cref="SamplePitch" />, which its samples are recorded at.
+    /// </summary>
+    public const int BonusWavePitch = 1;
+
     /// <summary>The highest pitch: the quickest and highest voice.</summary>
     public const int MaximumPitch = 7;
 
