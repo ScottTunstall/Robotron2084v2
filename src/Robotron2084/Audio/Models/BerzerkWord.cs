@@ -9,8 +9,9 @@ namespace Robotron2084.Audio.Models;
 ///         </item>
 ///         <item>
 ///             <see cref="Humanoids" />, <see cref="Humans" />, <see cref="Intruders" />, <see cref="Chickens" />,
-///             <see cref="Human" /> and <see cref="Pause" /> are not on the chip. They are port
-///             additions: five samples of their own, and a short silence between two words (<see cref="BerzerkVoice.PauseTicks" />).
+///             <see cref="Human" />, the numbers from <see cref="One" /> to <see cref="Ten" /> and <see cref="Pause" /> are not on
+///             the chip. They are port additions: samples of their own, and a short silence between two words
+///             (<see cref="BerzerkVoice.PauseTicks" />). <c>tools/encode-berzerk-word.py</c> made the numbers.
 ///         </item>
 ///         <item>"THERE" is also the robot's "THEIR": the chip has one word for both.</item>
 ///     </list>
@@ -124,6 +125,36 @@ public enum BerzerkWord
 
     /// <summary>"HUMAN". Not on the chip: a port addition, the chip's own "HUMANOID" cut short after its "N".</summary>
     Human = 0x25,
+
+    /// <summary>"ONE". Not on the chip: a port addition.</summary>
+    One = 0x26,
+
+    /// <summary>"TWO". Not on the chip: a port addition.</summary>
+    Two = 0x27,
+
+    /// <summary>"THREE". Not on the chip: a port addition.</summary>
+    Three = 0x28,
+
+    /// <summary>"FOUR". Not on the chip: a port addition.</summary>
+    Four = 0x29,
+
+    /// <summary>"FIVE". Not on the chip: a port addition.</summary>
+    Five = 0x2A,
+
+    /// <summary>"SIX". Not on the chip: a port addition.</summary>
+    Six = 0x2B,
+
+    /// <summary>"SEVEN". Not on the chip: a port addition.</summary>
+    Seven = 0x2C,
+
+    /// <summary>"EIGHT". Not on the chip: a port addition.</summary>
+    Eight = 0x2D,
+
+    /// <summary>"NINE". Not on the chip: a port addition.</summary>
+    Nine = 0x2E,
+
+    /// <summary>"TEN". Not on the chip: a port addition.</summary>
+    Ten = 0x2F,
 
     /// <summary>A short silence between two words. Not on the chip: a port addition.</summary>
     Pause = 0x40
