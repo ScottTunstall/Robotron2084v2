@@ -60,8 +60,8 @@ public sealed class PlayingStateBonusWaveTests
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    [InlineData(4)]
-    [InlineData(20)]
+    [InlineData(8)]
+    [InlineData(21)]
     [InlineData(39)]
     public void AnyThreeWavesInARow_EarnABonusWave_AndThenItTakesThreeMore(int firstWave)
     {
@@ -69,15 +69,17 @@ public sealed class PlayingStateBonusWaveTests
         gameSession.GetCurrent().Wave = firstWave;
         List<bool> areBonusWaves = [];
 
-        for (var played = 0; played < 8; played++)
+        while (areBonusWaves.Count < 8)
             PlayWave(gameSession, playField =>
             {
-                areBonusWaves.Add(playField.WaveParams.IsBonusWave);
+                // A bonus room does not count as one of the waves in a row.
+                if (!playField.WaveParams.IsSpecialWave)
+                    areBonusWaves.Add(playField.WaveParams.IsBonusWave);
+
                 RescueEveryone(playField);
             });
 
         Assert.Equal([false, false, false, true, false, false, false, true], areBonusWaves);
-        Assert.Equal(firstWave + 6, gameSession.GetCurrent().Wave);
     }
 
     [Theory]
