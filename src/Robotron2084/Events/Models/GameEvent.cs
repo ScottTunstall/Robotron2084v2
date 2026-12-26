@@ -13,4 +13,5 @@ namespace Robotron2084.Events.Models;
 ///     Which kind of enemy it happened to, for <see cref="GameEventKind.EnemyKilled" /> and <see cref="GameEventKind.PlayerKilledEnemy" />.
 ///     Null for every other kind.
 /// </param>
-public readonly record struct GameEvent(GameEventKind Kind, IntVector2 Position, EnemyKind? Enemy = null);
+/// <param name="SecondsLeft">How many seconds are left, for <see cref="GameEventKind.TimeLimitSecondStarted" />. Null for every other kind.</param>
+public readonly record struct GameEvent(GameEventKind Kind, IntVector2 Position, EnemyKind? Enemy = null, int? SecondsLeft = null);

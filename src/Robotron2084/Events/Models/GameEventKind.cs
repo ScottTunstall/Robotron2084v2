@@ -58,5 +58,8 @@ public enum GameEventKind
     ///     A player has killed an enemy, with a laser or by touching it while invincible. It comes after that enemy's
     ///     <see cref="EnemyKilled" />, which is for every killer. <see cref="GameEvent.Enemy" /> says which kind it was. Port only.
     /// </summary>
-    PlayerKilledEnemy = 14
+    PlayerKilledEnemy = 14,
+
+    /// <summary>A second of a wave's time limit has begun. <see cref="GameEvent.SecondsLeft" /> says how many are left, counting it. Port only.</summary>
+    TimeLimitSecondStarted = 15
 }
