@@ -70,6 +70,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <summary>Finds and deals with everything that touches.</summary>
     private readonly PlayfieldCollisions _playfieldCollisions;
 
+    private readonly ArcadeSlowdown _arcadeSlowdown;
+
     /// <summary>The doors in the walls, and the robots that come through them (notes §157).</summary>
     private readonly WallDoorways _wallDoorways;
 
@@ -104,6 +106,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         PlayfieldWall = new PlayfieldWall(innerBounds, display.WallColourCycle);
 
         PlayfieldEntities = new PlayfieldEntities(this);
+        _arcadeSlowdown = new ArcadeSlowdown(PlayfieldEntities);
         PlayfieldPlayers = new PlayfieldPlayers(this, playerStart, players);
         PlayfieldEffects = new PlayfieldEffects(this);
         TankShellLimit = new TankShellLimit(PlayfieldEntities.TankShells, waveStart.ArcadeBugs.TankShellBugEnabled);
@@ -170,6 +173,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <summary>What says the Gorfs' lines.</summary>
     internal GorfLineSayer GorfLineSayer { get; } = new();
 
+    /// <summary>True when the robots, their shots and the family miss this tick, as <see cref="ArcadeSlowdown" /> decides.</summary>
+    internal bool IsRobotsTickMissed => _arcadeSlowdown.IsRobotsTickMissed;
+
     /// <summary>Speeds the grunts up as the wave goes on.</summary>
     internal GruntSpeedProgression GruntSpeedProgression { get; }
 
@@ -206,10 +212,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
             return;
         }
 
+        // Asked before the start of the wave moves on, so the robots never miss the tick the game goes live on.
+        if (IsLive())
+            _arcadeSlowdown.Update();
+
         WaveStartPhase.Update();
 
         // The arcade times the grunt speed checks from when the game goes live (ROM: RRG23.ASM PLS2, CLR STATUS).
-        if (IsLive())
+        if (IsLive() && !IsRobotsTickMissed)
             GruntSpeedProgression.Update(PlayfieldEntities.Grunts, WaveStartPhase.GetLiveClockUnitsThisTick());
 
         WaveStartPhase.BringEveryoneOn();
@@ -226,9 +236,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         if (IsLive())
             PlayfieldPlayers.BringBackDeadPlayers();
 
-        PlayfieldEntities.UpdateAll(gameTime);
-        PlayShellReboundSounds();
-        PlayGruntMovementSound();
+        UpdateEntities(gameTime);
 
         // Nothing collides until the game is live (ROM: RRG23.ASM PLS2 makes the collision process, COLCHK, as the game goes live; $2895).
         if (IsLive())
@@ -443,6 +451,21 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     {
         WaveStartPhase.SkipToLive();
         PlayfieldPlayers.SkipAppear();
+    }
+
+    /// <summary>Moves on everything but the players, or only what is not slowed down when the robots miss this tick.</summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    private void UpdateEntities(GameTime gameTime)
+    {
+        if (IsRobotsTickMissed)
+        {
+            PlayfieldEntities.UpdateAllThatAreNeverSlowed(gameTime);
+            return;
+        }
+
+        PlayfieldEntities.UpdateAll(gameTime);
+        PlayShellReboundSounds();
+        PlayGruntMovementSound();
     }
 
     /// <summary>Plays one step for all the grunts together, if any of them moved.</summary>

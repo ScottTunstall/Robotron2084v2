@@ -60,6 +60,9 @@ public sealed class PlayfieldEntities
     /// <summary>What an electrode or a grunt may not be put on top of as the wave is set up.</summary>
     private readonly ImmutableArray<IEntityList<IEntity>> _listsInTheWayAtWaveStart;
 
+    /// <summary>The lists that move on even when the robots miss a tick (<see cref="UpdateAllThatAreNeverSlowed" />).</summary>
+    private readonly ImmutableArray<IEntityList<IEntity>> _listsNeverSlowed;
+
     private readonly ImmutableArray<IEntityList<IEntity>> _updateOrder;
 
     /// <summary>Makes the empty lists and sets the orders they are walked in.</summary>
@@ -75,6 +78,8 @@ public sealed class PlayfieldEntities
             Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs, EvilOttos,
             Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
         ];
+
+        _listsNeverSlowed = [Electrodes, Skulls, RescueBonusMarkers, Explosions, ScoreBursts];
 
         _drawOrderBehindShots =
         [
@@ -192,12 +197,18 @@ public sealed class PlayfieldEntities
         // By index, not foreach: the lists are held as interfaces, so a foreach would box each list's enumerator on every
         // tick.
         foreach (var list in _updateOrder)
-        {
-            for (var i = 0; i < list.Count; i++)
-            {
-                _entityUpdateAndDraw.UpdateEntity(list[i], gameTime);
-            }
-        }
+            UpdateList(list, gameTime);
+    }
+
+    /// <summary>
+    ///     Moves on only what stays put or is there for show: the electrodes, the markers, the explosions and the bursts. It
+    ///     is for a tick the robots miss.
+    /// </summary>
+    /// <param name="gameTime">The time for this tick.</param>
+    public void UpdateAllThatAreNeverSlowed(GameTime gameTime)
+    {
+        foreach (var list in _listsNeverSlowed)
+            UpdateList(list, gameTime);
     }
 
     /// <summary>Draws the lists that go behind the player's lasers.</summary>
@@ -414,5 +425,14 @@ public sealed class PlayfieldEntities
         foreach (var list in lists)
             for (var i = 0; i < list.Count; i++)
                 _entityUpdateAndDraw.DrawEntity(list[i], spriteBatch);
+    }
+
+    /// <summary>Moves every entity on one list on by one tick.</summary>
+    /// <param name="list">The list.</param>
+    /// <param name="gameTime">The time for this tick.</param>
+    private void UpdateList(IEntityList<IEntity> list, GameTime gameTime)
+    {
+        for (var i = 0; i < list.Count; i++)
+            _entityUpdateAndDraw.UpdateEntity(list[i], gameTime);
     }
 }
