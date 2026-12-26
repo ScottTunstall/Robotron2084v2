@@ -86,6 +86,43 @@ public sealed class GameSettingsStoreTests
     }
 
     [Fact]
+    public void AFileWithOnlyTheGeneralSpeechVolume_Loads()
+    {
+        var path = TempFile();
+        File.WriteAllText(path, "[game]\ngeneralvolume=4\n");
+        try
+        {
+            var loaded = GameSettingsStore.Load(path);
+
+            Assert.Equal(4, loaded.GeneralSpeechVolume);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void EverySettingWrittenIsOneThatLoadsOnItsOwn()
+    {
+        var lines = GameSettingsStore.Write(GameSettings.CreateFactoryDefaults()).ReplaceLineEndings("\n").Split('\n');
+        var path = TempFile();
+        try
+        {
+            foreach (var line in lines.Where(line => line.Contains('=') && !line.StartsWith(';')))
+            {
+                File.WriteAllText(path, $"[game]\n{line}\n");
+
+                Assert.Null(Record.Exception(() => GameSettingsStore.Load(path)));
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void EverythingSurvivesARoundTrip()
     {
         var path = TempFile();

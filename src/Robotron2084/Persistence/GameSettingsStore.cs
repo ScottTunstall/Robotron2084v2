@@ -21,6 +21,8 @@ namespace Robotron2084.Persistence;
 /// effectsvolume=3
 /// berzerkvolume=10
 /// gorfvolume=10
+/// generalvolume=10
+/// gamestyle=0
 /// playerprogchance=0
 /// </code>
 ///     A missing file yields the factory settings — the same "a fresh cabinet comes up with its
@@ -41,7 +43,8 @@ public sealed class GameSettingsStore
     private static readonly FrozenSet<string> KnownSettingNames = FrozenSet.ToFrozenSet(
     [
         "extramanevery", "turnsperplayer", "difficulty", "attractsound", "tankshellbug", "brainschasemikeybug", "bozomode",
-        "mastervolume", "effectsvolume", "berzerkvolume", "gorfvolume", "gamestyle", "playerprogchance"
+        "mastervolume", "effectsvolume", "berzerkvolume", "gorfvolume", "generalvolume",
+        "gamestyle", "playerprogchance"
     ]);
 
     /// <summary>Loads from a given file — the seam the tests use.</summary>
@@ -110,8 +113,8 @@ public sealed class GameSettingsStore
         text.AppendLine("; extramanevery in thousands of points: 0, 20, 25, 30 or 50. attractsound is 1 or 0.");
         text.AppendLine("; tankshellbug, brainschasemikeybug and bozomode are 1 (as the arcade) or 0.");
         text.AppendLine("; gamestyle is 0 for CLASSIC (the arcade's game) or 1 for EXTENDED, as chosen on the menu page.");
-        text.AppendLine("; mastervolume, effectsvolume, berzerkvolume and gorfvolume are 0 (silent) to 10.");
-        text.AppendLine("; mastervolume is how loud everything is. The other three are tenths of it.");
+        text.AppendLine("; mastervolume, effectsvolume, berzerkvolume, gorfvolume and generalvolume are 0 (silent) to 10.");
+        text.AppendLine("; mastervolume is how loud everything is. The other four are tenths of it.");
         text.AppendLine("; playerprogchance is how likely a brain is to turn a player into a prog in a two-player simultaneous game:");
         text.AppendLine("; 0 never, 1 unlikely, 2 fifty-fifty, 3 likely, 4 always.");
         text.AppendLine();
