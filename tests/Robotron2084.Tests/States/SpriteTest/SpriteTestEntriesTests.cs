@@ -124,9 +124,11 @@ public sealed class SpriteTestEntriesTests
     [InlineData("BERZERK ROBOT")]
     [InlineData("GORF")]
     [InlineData("XMAS PRESENT ELECTRODE")]
-    public void TheListHasEveryCharacter(string name)
+    [InlineData("XMAS TREE ELECTRODE")]
+    [InlineData("BLOCK ELECTRODE")]
+    public void TheListHasEveryCharacter_Once(string name)
     {
-        Assert.Contains(Entries, entry => entry.Name == name);
+        Assert.Single(Entries, entry => entry.Name == name);
     }
 
     [Fact]
