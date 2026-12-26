@@ -282,7 +282,9 @@ public sealed class WaveTable
     ///     repeat.
     /// </summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
-    /// <exception cref="InvalidOperationException">A column does not hold exactly one value for each wave.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     A column does not hold exactly one value for each wave, or <see cref="RepeatedCount" /> is not from 1 to <see cref="WaveCount" />.
+    /// </exception>
     public WaveTableRow GetParameters(int waveNumber)
     {
         if (!IsComplete())
@@ -341,6 +343,7 @@ public sealed class WaveTable
     /// <summary>Works out which row of the table a wave uses: its own up to the last, then the ones that repeat, over and over.</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
     /// <returns>The wave number, from 1 to <see cref="WaveCount" />.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="RepeatedCount" /> is not from 1 to <see cref="WaveCount" />.</exception>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRG23.ASM</c> <c>GETWV</c>, which subtracts 20 while the wave is over 40.</item>
@@ -349,6 +352,9 @@ public sealed class WaveTable
     /// </remarks>
     public int ResolveWave(int waveNumber)
     {
+        if (RepeatedCount < 1 || RepeatedCount > WaveCount)
+            throw new InvalidOperationException($"A wave table of {WaveCount} waves cannot repeat its last {RepeatedCount}.");
+
         var wave = Math.Max(1, waveNumber);
         while (wave > WaveCount)
             wave -= RepeatedCount;

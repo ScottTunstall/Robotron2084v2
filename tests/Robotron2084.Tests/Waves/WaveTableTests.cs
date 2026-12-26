@@ -40,4 +40,52 @@ public sealed class WaveTableTests
     {
         Assert.Equal(expected, ClassicWaveTable.Table.ResolveWave(wave));
     }
+
+    [Theory]
+    [InlineData(40, 0)]
+    [InlineData(40, -1)]
+    [InlineData(40, 41)]
+    [InlineData(0, 20)]
+    public void ResolveWave_RejectsARepeatCountTheTableCannotHave(int waveCount, int repeatedCount)
+    {
+        var classic = ClassicWaveTable.Table;
+        var table = new WaveTable
+        {
+            WaveCount = waveCount,
+            RepeatedCount = repeatedCount,
+            Grunts = classic.Grunts,
+            Electrodes = classic.Electrodes,
+            Mommies = classic.Mommies,
+            Daddies = classic.Daddies,
+            Mikeys = classic.Mikeys,
+            Hulks = classic.Hulks,
+            Brains = classic.Brains,
+            Spheroids = classic.Spheroids,
+            Quarks = classic.Quarks,
+            BerzerkRobots = classic.BerzerkRobots,
+            GruntsReserve = classic.GruntsReserve,
+            SpheroidsReserve = classic.SpheroidsReserve,
+            QuarksReserve = classic.QuarksReserve,
+            BerzerkRobotsReserve = classic.BerzerkRobotsReserve,
+            Openings = classic.Openings,
+            BerzerkSpeak = classic.BerzerkSpeak,
+            GorfSpeak = classic.GorfSpeak,
+            EvilOttos = classic.EvilOttos,
+            XmasTreeElectrodes = classic.XmasTreeElectrodes,
+            MaxDropsX2 = classic.MaxDropsX2,
+            GruntMoveDelay = classic.GruntMoveDelay,
+            GruntSpeedFloor = classic.GruntSpeedFloor,
+            EnforcerFireDelay = classic.EnforcerFireDelay,
+            SpheroidDropDelay = classic.SpheroidDropDelay,
+            HulkBeatIntervalArcadeFrames = classic.HulkBeatIntervalArcadeFrames,
+            BrainFireDelay = classic.BrainFireDelay,
+            BrainBeatWaitArcadeFrames = classic.BrainBeatWaitArcadeFrames,
+            TankFireDelay = classic.TankFireDelay,
+            ShellSpeed = classic.ShellSpeed,
+            QuarkDropDelay = classic.QuarkDropDelay,
+            QuarkMaxSpeed = classic.QuarkMaxSpeed
+        };
+
+        Assert.Throws<InvalidOperationException>(() => table.ResolveWave(41));
+    }
 }
