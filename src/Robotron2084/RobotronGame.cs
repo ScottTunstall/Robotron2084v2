@@ -31,7 +31,8 @@ namespace Robotron2084;
 ///     <see cref="ScreenSize.Height" /> canvas, which is blitted to the window at ONE uniform scale and centred
 ///     there, so the game screen is never stretched and the window may be any size. The canvas is the largest whole
 ///     multiple that fits. <b>Alt+Enter</b> toggles
-///     full screen, <b>Escape</b> exits. It also owns the shared instances every state passes onward:
+///     full screen, <b>Escape</b> goes back (<see cref="BackNavigation" />). It also owns the shared instances every state
+///     passes onward:
 ///     <see cref="TextureSet" />, the input source and the high score store, all created once in LoadContent.
 /// </remarks>
 /// <seealso cref="Presentation" />
@@ -63,17 +64,22 @@ public sealed class RobotronGame : Game
     private Rectangle _canvasBounds = new(0, 0, ScreenSize.Width, ScreenSize.Height);
     private ControlSettings _controlSettings = null!;
     private ControlSettingsStore _controlSettingsStore = null!;
+
     /// <summary>The font the game draws its text with.</summary>
     private SpriteFont _font = null!;
+
     private GameSettings _gameSettings = null!;
     private GameSettingsStore _gameSettingsStore = null!;
     private GameStateManager _gameStateManager = null!;
     private GameStateParams _gameStateParams = null!;
     private HighScorePages _highScorePages = null!;
+
     /// <summary>True while the game fills the whole desktop.</summary>
     private bool _isFullScreen;
+
     private PaletteAnimator _paletteAnimator = null!;
     private IPlayerInputSource _playerInputSource = null!;
+
     /// <summary>The keyboard as it stood on the previous tick, to tell a press from a hold.</summary>
     private KeyboardState _previousKeyboardState;
 
@@ -82,6 +88,7 @@ public sealed class RobotronGame : Game
 
     /// <summary>The second controller as it stood on the previous tick, to tell a press from a hold.</summary>
     private GamePadState _previousPadTwoState;
+
     private RenderTarget2D _renderTarget2D = null!;
     private SpriteBatch _spriteBatch = null!;
     private TextureSet _textureSet = null!;
@@ -101,7 +108,7 @@ public sealed class RobotronGame : Game
 
         // One tick, rounded to the nearest TimeSpan tick. This is exactly MonoGame's own default for 60 a second.
         TargetElapsedTime = TimeSpan.FromTicks(
-            (TimeSpan.TicksPerSecond + (ArcadeClock.PortTicksPerSecond / 2)) / ArcadeClock.PortTicksPerSecond);
+            (TimeSpan.TicksPerSecond + ArcadeClock.PortTicksPerSecond / 2) / ArcadeClock.PortTicksPerSecond);
     }
 
     protected override void Draw(GameTime gameTime)
@@ -177,7 +184,8 @@ public sealed class RobotronGame : Game
         _gameSettings = _gameSettingsStore.Load();
         _playerInputSource = new BoundPlayerInputSource(_controlSettings, 0);
         _highScorePages = _directStart is null ? HighScorePages.CreateDefault() : HighScorePages.CreateForDirectStart();
-        _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource, _gameSettings,
+        _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource,
+            _gameSettings,
             _random, TimeProvider.System);
         _gameStateManager = new GameStateManager(new TitleScreenState(_gameStateParams));
 
@@ -200,8 +208,8 @@ public sealed class RobotronGame : Game
     {
         var keyboardState = Keyboard.GetState();
 
-        if (keyboardState.IsKeyDown(Keys.Escape))
-            Exit();
+        if (WasKeyPressed(keyboardState, Keys.Escape))
+            BackNavigation.GoBack(_gameStateManager, () => new TitleScreenState(_gameStateParams), Exit);
 
         HandlePresentationKeys(keyboardState);
         HandleAttractDeveloperKeys(keyboardState);
@@ -218,7 +226,10 @@ public sealed class RobotronGame : Game
         // sound and speech. The demo's wave-clear tunnel is part of the attract sequence too: the phony player
         // clearing a wave asks for the wave-end music, and that must obey the setting as well.
         var isAttractSilent = _gameSettings.IsAttractSilent(_gameStateManager.CurrentGameState is IAttractState
-            || (_gameStateManager.CurrentGameState as WaveClearState)?.IsAttractMode == true);
+                                                            || _gameStateManager.CurrentGameState is WaveClearState
+                                                            {
+                                                                IsAttractMode: true
+                                                            });
         Sound.AttractMuted = isAttractSilent;
         Speech.AttractMuted = isAttractSilent;
 
@@ -243,7 +254,8 @@ public sealed class RobotronGame : Game
     {
         try
         {
-            Sound.Initialise(new SoundBoardAudioSink(new SoundBoard(), Speech.IsBusy, _gameSettings.GetEffectsVolumeShare));
+            Sound.Initialise(new SoundBoardAudioSink(new SoundBoard(), Speech.IsBusy,
+                _gameSettings.GetEffectsVolumeShare));
         }
         catch (NoAudioHardwareException exception)
         {
@@ -315,7 +327,8 @@ public sealed class RobotronGame : Game
     }
 
     /// <summary>
-    ///     Right (or a controller's pad right) goes on to the next screen of the attract sequence and Left (or pad left) back to
+    ///     Right (or a controller's pad right) goes on to the next screen of the attract sequence and Left (or pad left) back
+    ///     to
     ///     the one before (port only).
     ///     They are live on the attract screens, and on the demo game's wave-clear screen.
     /// </summary>
@@ -352,13 +365,18 @@ public sealed class RobotronGame : Game
             return;
 
         // The page's own F10 closes it, and the service pages handle their own way out.
-        if (_gameStateManager.CurrentGameState is DeveloperToolsState or SettingsState or DefineInputsState or SoundTestState or SpeechTestState)
+        if (_gameStateManager.CurrentGameState is DeveloperToolsState or SettingsState or DefineInputsState
+            or SoundTestState or SpeechTestState)
             return;
 
-        _gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, _controlSettingsStore, _gameSettingsStore));
+        _gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, _controlSettingsStore,
+            _gameSettingsStore));
     }
 
-    /// <summary>Gets the title of the window: the game's name, and a note while the player cannot be killed (TEMPORARY, with the Tab key).</summary>
+    /// <summary>
+    ///     Gets the title of the window: the game's name, and a note while the player cannot be killed (TEMPORARY, with
+    ///     the Tab key).
+    /// </summary>
     private static string GetWindowTitle()
     {
         return DeveloperKeys.PlayerInvincible ? WindowTitle + " - INVINCIBLE" : WindowTitle;
@@ -416,7 +434,8 @@ public sealed class RobotronGame : Game
             if (!WasKeyPressed(keyboardState, key))
                 continue;
 
-            _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode, _textureSet,
+            _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode,
+                _textureSet,
                 _highScorePages, _random));
             return;
         }
@@ -433,14 +452,16 @@ public sealed class RobotronGame : Game
     /// </remarks>
     private void StartEndOfGameFlow()
     {
-        var gameSession = GameSession.CreateNewGame(GameMode.OnePlayer, _playerInputSource, controlSettings: _controlSettings,
+        var gameSession = GameSession.CreateNewGame(GameMode.OnePlayer, _playerInputSource,
+            controlSettings: _controlSettings,
             gameSettings: _gameSettings);
         gameSession.GetCurrent().ScoreBoard.SetScore(DeveloperKeys.QualifyingScore);
         _gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameStateParams, gameSession));
     }
 
     /// <summary>
-    ///     Starts the game the program was asked to start with. It has settings of its own, so its game style is never saved over
+    ///     Starts the game the program was asked to start with. It has settings of its own, so its game style is never saved
+    ///     over
     ///     the one chosen on the menu page.
     /// </summary>
     /// <param name="directStart">The game.</param>
@@ -448,16 +469,21 @@ public sealed class RobotronGame : Game
     {
         var gameSettings = _gameSettingsStore.Load();
         gameSettings.GameStyle = directStart.GameStyle ?? gameSettings.GameStyle;
-        _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, gameSettings, directStart.GameMode, _textureSet,
+        _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, gameSettings, directStart.GameMode,
+            _textureSet,
             _highScorePages, _random, directStart.Wave));
     }
 
-    /// <summary>Switches the speech voices on. They are separate from the sound board, so nothing the board plays can stop them.</summary>
+    /// <summary>
+    ///     Switches the speech voices on. They are separate from the sound board, so nothing the board plays can stop
+    ///     them.
+    /// </summary>
     private void StartSpeech()
     {
         try
         {
-            Speech.Initialise(SpeechVoices.CreateRobotVoice(Content, _gameSettings), SpeechVoices.CreateGeneralVoice(Content, _gameSettings));
+            Speech.Initialise(SpeechVoices.CreateRobotVoice(Content, _gameSettings),
+                SpeechVoices.CreateGeneralVoice(Content, _gameSettings));
         }
         catch (NoAudioHardwareException exception)
         {
@@ -481,8 +507,10 @@ public sealed class RobotronGame : Game
     /// <summary>True on the tick a button goes down on either controller.</summary>
     private bool WasPadPressed(Buttons button)
     {
-        var isPadOnePressed = GamePad.GetState(PlayerIndex.One).IsButtonDown(button) && !_previousPadOneState.IsButtonDown(button);
-        var isPadTwoPressed = GamePad.GetState(PlayerIndex.Two).IsButtonDown(button) && !_previousPadTwoState.IsButtonDown(button);
+        var isPadOnePressed = GamePad.GetState(PlayerIndex.One).IsButtonDown(button) &&
+                              !_previousPadOneState.IsButtonDown(button);
+        var isPadTwoPressed = GamePad.GetState(PlayerIndex.Two).IsButtonDown(button) &&
+                              !_previousPadTwoState.IsButtonDown(button);
         return isPadOnePressed || isPadTwoPressed;
     }
 
