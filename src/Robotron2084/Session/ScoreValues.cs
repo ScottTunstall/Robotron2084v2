@@ -65,18 +65,6 @@ public static class ScoreValues
     /// </remarks>
     public const int RescueBonusMaxCount = 5;
 
-    /// <summary>
-    ///     The bonus for a life's first rescue, which each later rescue adds another of, up to
-    ///     <see cref="RescueBonusMaxCount" />.
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRH11.ASM</c> <c>SVITAB</c>.</item>
-    ///         <item>Disassembly: <c>RESCUE_FAMILY_POINTS_TABLE</c> ($03C5).</item>
-    ///     </list>
-    /// </remarks>
-    public const int RescueBonusMin = 1000;
-
     /// <summary>The points for shooting a spark.</summary>
     public const int Spark = 25;
 
@@ -88,6 +76,18 @@ public static class ScoreValues
 
     /// <summary>The points for shooting a tank shell.</summary>
     public const int TankShell = 25;
+
+    /// <summary>
+    ///     The bonus for a life's first rescue, which each later rescue adds another of, up to
+    ///     <see cref="RescueBonusMaxCount" />.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRH11.ASM</c> <c>SVITAB</c>.</item>
+    ///         <item>Disassembly: <c>RESCUE_FAMILY_POINTS_TABLE</c> ($03C5).</item>
+    ///     </list>
+    /// </remarks>
+    private const int RescueBonusMin = 1000;
 
     /// <summary>Works out the bonus for rescuing a family member. It grows with each rescue in a life.</summary>
     /// <param name="rescuesThisLife">

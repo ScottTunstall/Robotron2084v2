@@ -58,30 +58,6 @@ namespace Robotron2084.Session.RobotSpeech;
 /// </remarks>
 public sealed class RobotTaunts
 {
-    /// <summary>
-    ///     How rarely a chicken is called a chicken: one taunt in this many, on average. Port only: a chicken is called one
-    ///     regularly.
-    /// </summary>
-    public const int ChickenCallRandomRange = 2;
-
-    /// <summary>
-    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
-    ///     "GOT IT", on average. Port only.
-    /// </summary>
-    public const int GotItShare = 1;
-
-    /// <summary>
-    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
-    ///     "GOT THE HUMAN", on average. Port only.
-    /// </summary>
-    public const int GotTheHumanShare = 1;
-
-    /// <summary>
-    ///     How many family members killed by hulks <see cref="GotItShare" /> and <see cref="GotTheHumanShare" /> are out of. The
-    ///     robots say nothing for the rest. Port only.
-    /// </summary>
-    public const int HulkKilledFamilyMemberRandomRange = 16;
-
     /// <summary>The longest the talk timer starts again from after a taunt, in seconds.</summary>
     public const int LongestTalkTimerSeconds =
         ShortestTalkTimerSeconds + ((TalkTimerRandomRange - 1) * TalkTimerStepSeconds);
@@ -93,12 +69,36 @@ public sealed class RobotTaunts
     /// </remarks>
     public const int ShortestTalkTimerSeconds = 4;
 
+    /// <summary>
+    ///     How rarely a chicken is called a chicken: one taunt in this many, on average. Port only: a chicken is called one
+    ///     regularly.
+    /// </summary>
+    private const int ChickenCallRandomRange = 2;
+
+    /// <summary>
+    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
+    ///     "GOT IT", on average. Port only.
+    /// </summary>
+    private const int GotItShare = 1;
+
+    /// <summary>
+    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
+    ///     "GOT THE HUMAN", on average. Port only.
+    /// </summary>
+    private const int GotTheHumanShare = 1;
+
+    /// <summary>
+    ///     How many family members killed by hulks <see cref="GotItShare" /> and <see cref="GotTheHumanShare" /> are out of. The
+    ///     robots say nothing for the rest. Port only.
+    /// </summary>
+    private const int HulkKilledFamilyMemberRandomRange = 16;
+
     /// <summary>The talk timer when a game starts, in seconds: the robots may taunt on the game's first second.</summary>
     /// <remarks>
     ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c>, the game start code that sets
     ///     <c>TALK_TIMER</c> to 1 (<c>INC A / LD ($089B),A</c>). Disassembly: <c>$17E6</c>.
     /// </remarks>
-    public const int TalkTimerStartSeconds = 1;
+    private const int TalkTimerStartSeconds = 1;
 
     /// <summary>How many lengths of talk timer there are to pick from: the four values of two random bits.</summary>
     private const int TalkTimerRandomRange = 4;
@@ -229,26 +229,6 @@ public sealed class RobotTaunts
     public int GetRandomTalkTimerSeconds()
     {
         return ShortestTalkTimerSeconds + (_random.Next(TalkTimerRandomRange) * TalkTimerStepSeconds);
-    }
-
-    /// <summary>
-    ///     Gets the voice for a sentence, picked at random as Berzerk picks it: any pitch from
-    ///     <see cref="BerzerkVoice.MinimumPitch" /> (deepest and slowest) to <see cref="BerzerkVoice.MaximumPitch" /> (highest
-    ///     and quickest), and any volume from 4 to <see cref="BerzerkVoice.MaximumVolume" />, each as likely as the others.
-    /// </summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             Original source: the author's Berzerk disassembly, <c>berzerk.asm</c> <c>GENERATE_ROBOT_SPEECH</c>: the
-    ///             sentence's control byte is a random number <c>AND $1F / OR $60</c> (<see cref="BerzerkVoiceSetting" />).
-    ///         </item>
-    ///         <item>Disassembly: <c>$2BAF</c> to <c>$2BB6</c>.</item>
-    ///     </list>
-    /// </remarks>
-    public BerzerkVoiceSetting GetRandomVoiceSetting()
-    {
-        var controlByte = _random.Next(TauntControlByteRandomRange) | TauntControlByteFixedBits;
-        return BerzerkVoiceSetting.CreateFromControlByte(controlByte);
     }
 
     /// <summary>
@@ -388,6 +368,26 @@ public sealed class RobotTaunts
             return;
 
         SayTaunt(GetRandomSentence(gameSession, playField));
+    }
+
+    /// <summary>
+    ///     Gets the voice for a sentence, picked at random as Berzerk picks it: any pitch from
+    ///     <see cref="BerzerkVoice.MinimumPitch" /> (deepest and slowest) to <see cref="BerzerkVoice.MaximumPitch" /> (highest
+    ///     and quickest), and any volume from 4 to <see cref="BerzerkVoice.MaximumVolume" />, each as likely as the others.
+    /// </summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: the author's Berzerk disassembly, <c>berzerk.asm</c> <c>GENERATE_ROBOT_SPEECH</c>: the
+    ///             sentence's control byte is a random number <c>AND $1F / OR $60</c> (<see cref="BerzerkVoiceSetting" />).
+    ///         </item>
+    ///         <item>Disassembly: <c>$2BAF</c> to <c>$2BB6</c>.</item>
+    ///     </list>
+    /// </remarks>
+    private BerzerkVoiceSetting GetRandomVoiceSetting()
+    {
+        var controlByte = _random.Next(TauntControlByteRandomRange) | TauntControlByteFixedBits;
+        return BerzerkVoiceSetting.CreateFromControlByte(controlByte);
     }
 
     /// <summary>Counts a tick towards the players being idle. The count starts again whenever the robots may not move, as at the start of a life.</summary>

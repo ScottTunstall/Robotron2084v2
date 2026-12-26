@@ -38,15 +38,6 @@ public sealed class GameSession
     /// </summary>
     public ControlSettings ControlSettings { get; private init; } = ControlSettings.CreateDefaults();
 
-    /// <summary>The place in <see cref="PlayerSlots" /> of the player whose turn it is.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRF.ASM</c> <c>CURPLR</c>.</item>
-    ///         <item>Disassembly: <c>current_player</c>.</item>
-    ///     </list>
-    /// </remarks>
-    public int CurrentIndex { get; private set; }
-
     /// <summary>
     ///     The places in the family list that still held a family member when the last wave or life ended, lowest place
     ///     first. The next field's hulks pick what to stalk from these. A new game starts with none.
@@ -92,6 +83,15 @@ public sealed class GameSession
     ///     the next, as Berzerk's carries from room to room.
     /// </summary>
     public RobotTaunts RobotTaunts { get; } = RobotTaunts.CreateWithGameSpeech();
+
+    /// <summary>The place in <see cref="PlayerSlots" /> of the player whose turn it is.</summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRF.ASM</c> <c>CURPLR</c>.</item>
+    ///         <item>Disassembly: <c>current_player</c>.</item>
+    ///     </list>
+    /// </remarks>
+    private int CurrentIndex { get; set; }
 
     /// <summary>Starts a new game for one or two players, as the arcade's two start buttons do.</summary>
     /// <param name="playerInputSource">The first player's controls.</param>
