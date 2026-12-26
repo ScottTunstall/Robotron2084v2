@@ -47,6 +47,9 @@ A table's layout column ("5 per column") must be named something else, such as `
 | **score burst** | death burst | The flash and the floating score number left when a spheroid or quark dies (`ScoreBurst`, `ScoreBurstTuning`, `KillWithScoreBurst`). Decided by the author: the class keeps the name `ScoreBurst`. |
 | **electrode** | post | The spiky obstacle you must not touch. The original game calls it a "post"; this project calls it an electrode. |
 | **large title letters** | wordmark, logo (for these letters) | The big ROBOTRON letters on the title page, drawn in two masks, a core and a rim. Names use `LargeTitleLetters` (`LargeTitleLetterAppear`, `LargeTitleLettersCoreTexture`). The "2084" beneath them is a separate mark and is not part of this. |
+| **Indestructible electrode** (`IndestructibleElectrode`) | wall, block | An electrode of the port's own that nothing can destroy. It does not kill a player, it only stands in the way. The bonus rooms have them (notes §177). |
+| **Bonus room** | bonus wave | An EXTENDED wave after each tank wave, with a time limit, no robots and a big family to rescue (notes §177). A **bonus wave** is a different thing: the reward for rescuing three whole families in a row (notes §165). |
+| **Special wave** (`IsSpecialWave`) | | An EXTENDED wave there to reward the players or to frighten them, such as a bonus room. Nobody is a chicken after one (notes §177). |
 | **Christmas tree electrode** (`XmasTreeElectrode`) | tree, post | The port's own electrode that looks like a Christmas tree. Wave 1 has them in December (notes §168). |
 | **snowstorm**, **snowflake** (`Snowstorm`, `Snowflake`) | snow effect, particles | The port's own snow, which falls behind and in front of the title page's logos in December, and never over its text (notes §169). |
 | **reprogramming** | conversion, mutation | A brain turning a family member into a prog. |

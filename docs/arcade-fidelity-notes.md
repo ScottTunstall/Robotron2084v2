@@ -11646,7 +11646,7 @@ A routine that starts another gives it a delay of 1 (`$D26F`) and puts it next i
 
 ### The Terminator waves (removed)
 
-EXTENDED had seven Terminator waves, with a hunter killer, for less than a day (D-136). The author took them out because they did not look right in this game (D-151). EXTENDED has the arcade's 40 waves again, with the arcade's numbers, and repeats 21 to 40 after the last.
+EXTENDED had seven Terminator waves, with a hunter killer, for less than a day (D-136). The author took them out because they did not look right in this game (D-151). EXTENDED had the arcade's 40 waves again, until the bonus rooms (§177).
 
 The sprites of both are kept, and can be seen on the SPRITE TEST page. Everything else, with its rules and its tests, is in the git history: commit `711fb822` built it.
 
@@ -11692,3 +11692,43 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 - MAME's timing stands in for a real machine's, which was not measured.
 
 **Tests:** `ArcadeSlowdownTests` and `PlayerAnimationAndAimTests`. Tests that count the arcade's passes use `RobotTicks`, which counts only the ticks the robots take.
+
+## §177 — BONUS ROOMS AFTER THE TANK WAVES, SPECIAL WAVES AND TIME LIMITS, BEYOND THE ARCADE (author, 2026-12-26)
+
+**Author:** *"For EXTENDED mode, I want a bonus room after each tank wave, which has indestructible electrodes (I may create new electrode types) and is full of family members I, or in two player mode both of us, can rescue."* (`ledger.md` D-155). EXTENDED only. The CLASSIC tables have none of these columns, and a test checks that no CLASSIC wave has any of this.
+
+### The rooms
+
+- **They are waves of the two EXTENDED tables**, so their numbers can be changed there: *"You might want to add the bonus waves as waves so I can tweak the number of family members and number of electrodes, and electrode type"*. They are waves 8, 14, 20, 26, 32, 38 and 44, one after each wave of quarks with no grunts. The arcade's 40 waves are all still there, in order, moved along. EXTENDED has 47 waves, and 24 to 47 repeat for ever (`WaveCount`, `RepeatedCount`), which are the arcade's 21 to 40 with their bonus rooms.
+- **What is in one:** 20 indestructible electrodes, no robots, no speech but the countdown, no doors and no EvilOttos. The family is 20 for one player or two taking turns, and 40 for two players together. 40 is as many as the family list has places for (`FamilyList.SlotCount`), so a bigger number in the table stops the game.
+
+### The columns
+
+| Column | What it does |
+|---|---|
+| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Bricks`. `IndestructibleElectrodeTypes` says how to add another |
+| `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
+| `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
+
+The three work on their own, so a frightening wave can have robots, a time limit, both or neither. A wave with a time limit ends when its time is up. It ends sooner if no robots are left to kill and nobody is left to rescue.
+
+### The electrodes (`IndestructibleElectrode`)
+
+- A player who walks into one is stopped and is not killed. Pushing diagonally slides along it. One the player is already touching does not stop them, so nobody can be stuck inside one.
+- The family turn away from them, as they do from the arcade's electrodes.
+- A laser that hits one is used up, and scores nothing.
+- Robots and their shots go through them. No wave has both yet.
+
+### The countdown
+
+- The time starts when the wave goes live, and stops while the game is paused.
+- The last ten seconds are shown in the middle of the playfield, in the large font 12 times its size, behind everything. Author: *"dead centre of playfield. Make it so the players and entities can walk over it"* and *"The countdown timer should only show when it gets to 10"*.
+- The Berzerk robot says each of them, TEN down to ONE. The chip has no numbers, so `tools/encode-berzerk-word.py` made them. The longest lasts just over half a second.
+
+### Decided without the author, so they can be changed
+
+- A room ends early when everyone is rescued.
+- A player who was a chicken after the tank wave is not one after the room.
+- The time and the family that are left carry on after a death, if a room is ever given something that can kill.
+
+**Tests:** `BonusRoomWaveTableTests`, `WaveTimeLimitTests`, `IndestructibleElectrodeTests`, `PlayingStateSpecialWaveTests`, `TimeLimitCountdownSpeechListenerTests`.
