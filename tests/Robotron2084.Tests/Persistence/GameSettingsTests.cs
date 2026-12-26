@@ -111,12 +111,14 @@ public sealed class GameSettingsTests
         const float tolerance = 0.0001f;
         var gameSettings = new GameSettings
         {
-            MasterVolume = masterVolume, EffectsVolume = volume, BerzerkSpeechVolume = volume, GorfSpeechVolume = volume
+            MasterVolume = masterVolume, EffectsVolume = volume, BerzerkSpeechVolume = volume, GorfSpeechVolume = volume,
+            GeneralSpeechVolume = volume
         };
 
         Assert.Equal(expectedShare, gameSettings.GetEffectsVolumeShare(), tolerance);
         Assert.Equal(expectedShare, gameSettings.GetBerzerkSpeechVolumeShare(), tolerance);
         Assert.Equal(expectedShare, gameSettings.GetGorfSpeechVolumeShare(), tolerance);
+        Assert.Equal(expectedShare, gameSettings.GetGeneralSpeechVolumeShare(), tolerance);
     }
 
     [Fact]
@@ -135,6 +137,7 @@ public sealed class GameSettingsTests
             EffectsVolume = 10,
             BerzerkSpeechVolume = 0,
             GorfSpeechVolume = 0,
+            GeneralSpeechVolume = 0,
             PlayerProgChance = PlayerProgChance.Always
         };
 
@@ -151,6 +154,7 @@ public sealed class GameSettingsTests
         Assert.Equal(3, gameSettings.EffectsVolume);
         Assert.Equal(10, gameSettings.BerzerkSpeechVolume);
         Assert.Equal(10, gameSettings.GorfSpeechVolume);
+        Assert.Equal(10, gameSettings.GeneralSpeechVolume);
         Assert.Equal(PlayerProgChance.Never, gameSettings.PlayerProgChance);
     }
 

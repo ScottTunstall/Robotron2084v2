@@ -187,7 +187,10 @@ public sealed class GameSettingsStoreTests
     [Fact]
     public void TheVolumesSurviveARoundTrip()
     {
-        var gameSettings = new GameSettings { MasterVolume = 4, EffectsVolume = 0, BerzerkSpeechVolume = 7, GorfSpeechVolume = 2 };
+        var gameSettings = new GameSettings
+        {
+            MasterVolume = 4, EffectsVolume = 0, BerzerkSpeechVolume = 7, GorfSpeechVolume = 2, GeneralSpeechVolume = 9
+        };
 
         var loaded = GameSettingsStore.Parse(GameSettingsStore.Write(gameSettings).Split('\n'));
 
@@ -195,6 +198,7 @@ public sealed class GameSettingsStoreTests
         Assert.Equal(0, loaded.EffectsVolume);
         Assert.Equal(7, loaded.BerzerkSpeechVolume);
         Assert.Equal(2, loaded.GorfSpeechVolume);
+        Assert.Equal(9, loaded.GeneralSpeechVolume);
     }
 
     [Fact]
@@ -234,6 +238,7 @@ public sealed class GameSettingsStoreTests
     [InlineData("effectsvolume=11")]
     [InlineData("berzerkvolume=11")]
     [InlineData("gorfvolume=-1")]
+    [InlineData("generalvolume=11")]
     public void AVolumeOutsideItsRangeIsIgnored(string line)
     {
         var loaded = GameSettingsStore.Parse(["[game]", line]);
@@ -242,6 +247,7 @@ public sealed class GameSettingsStoreTests
         Assert.Equal(GameSettings.FactoryEffectsVolume, loaded.EffectsVolume);
         Assert.Equal(GameSettings.FactoryBerzerkSpeechVolume, loaded.BerzerkSpeechVolume);
         Assert.Equal(GameSettings.FactoryGorfSpeechVolume, loaded.GorfSpeechVolume);
+        Assert.Equal(GameSettings.FactoryGeneralSpeechVolume, loaded.GeneralSpeechVolume);
     }
 
     [Fact]
