@@ -60,6 +60,21 @@ public static class ArcadeHud
     }
 
     /// <summary>
+    ///     Draws a line in the large font, in the exact middle of an area, in a colour of its own that may be partly see-through.
+    ///     Port only.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="textureSet">The texture set, which holds the font.</param>
+    /// <param name="text">The line.</param>
+    /// <param name="bounds">The area, in port pixels.</param>
+    /// <param name="colour">The colour, already multiplied by how solid it is.</param>
+    public static void DrawLargeTextInMiddle(SpriteBatch spriteBatch, TextureSet textureSet, string text, Rectangle bounds, Color colour)
+    {
+        var position = GetLargeTextPositionInMiddle(bounds, textureSet.ArcadeText.MeasureLargeText(text), textureSet.FontLargeTextures[0].Height);
+        textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, position.X, position.Y, colour);
+    }
+
+    /// <summary>
     ///     Gets where a line in the large font starts for its letters to be in the exact middle of an area. The blank at the
     ///     line's right-hand end is not counted, because it would push the letters to the left.
     /// </summary>
