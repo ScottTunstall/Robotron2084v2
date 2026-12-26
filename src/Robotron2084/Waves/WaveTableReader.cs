@@ -18,7 +18,7 @@ namespace Robotron2084.Waves;
 ///     </list>
 ///     <para>
 ///         Each game style and game mode has its own wave table (<see cref="WaveTables" />, notes §11, §157), where the
-///         waves after the fortieth repeat the second half of the table. If a <c>CustomWaveTable.csv</c> file is found,
+///         waves after the last repeat the ones at the end of the table. If a <c>CustomWaveTable.csv</c> file is found,
 ///         either at a path it is given or in the game's <c>Content</c> folder, its rows are used instead of the one-player
 ///         CLASSIC table and start again from the top after the last row. A missing or damaged file is ignored. Port only:
 ///         the arcade has no custom table, so a custom table silently replaces the CLASSIC waves.

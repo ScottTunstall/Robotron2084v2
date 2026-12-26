@@ -1,3 +1,5 @@
+using Robotron2084.Entities.Enemies.Electrodes.Models;
+
 namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the arcade's wave table: how many of each robot a wave has, and how fast and how often they act.</summary>
@@ -5,7 +7,7 @@ namespace Robotron2084.Waves.Models;
 ///     The values are the ones the arcade stores for the recommended difficulty. <see cref="DifficultyTuning" />
 ///     moves them for other settings.
 /// </remarks>
-/// <param name="ResolvedWave">The wave this row is for, from 1 to 40. Later waves repeat the second half of the table.</param>
+/// <param name="ResolvedWave">The wave this row is for, from 1 to the table's last. Later waves repeat the ones at the end of the table.</param>
 /// <param name="GruntCount">How many grunts the wave starts with.</param>
 /// <param name="ElectrodeCount">How many electrodes the wave starts with.</param>
 /// <param name="MommyCount">How many Mommies the wave starts with.</param>
@@ -49,6 +51,9 @@ namespace Robotron2084.Waves.Models;
 /// <param name="ShellSpeed">How fast tank shells fly. A bigger number is a faster shell.</param>
 /// <param name="QuarkDropDelay">How long a quark waits before dropping a tank. A smaller number is a quicker drop.</param>
 /// <param name="QuarkMaxSpeed">How fast a quark may drift. A bigger number is a faster quark.</param>
+/// <param name="ElectrodeType">Which type of electrode the wave has (port only, notes §177).</param>
+/// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177).</param>
+/// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
 public sealed record WaveTableRow(
     int ResolvedWave,
     int GruntCount,
@@ -81,4 +86,7 @@ public sealed record WaveTableRow(
     int TankFireDelay,
     int ShellSpeed,
     int QuarkDropDelay,
-    int QuarkMaxSpeed);
+    int QuarkMaxSpeed,
+    ElectrodeType ElectrodeType,
+    bool IsSpecialWave,
+    int TimeLimitInSeconds);

@@ -1,27 +1,41 @@
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Waves;
 
 /// <summary>
-///     A table of waves: for each of the first forty, how many of each robot there are, and how fast and how often they
+///     A table of waves: for each of them, how many of each robot there are, and how fast and how often they
 ///     act. Each game style and game mode has its own (<see cref="WaveTables" />), so each can be changed without the
 ///     others.
 /// </summary>
 /// <remarks>
-///     A wave after the fortieth takes away twenty, again and again, until it is forty or less, so the second half of a
-///     table repeats for ever, as in the arcade (<see cref="ResolveWave" />). Every column holds one value for each of the
-///     forty waves.
+///     The arcade's table has forty waves, and the last twenty of them repeat for ever (<see cref="ResolveWave" />). A table
+///     with more waves says how many it has (<see cref="WaveCount" />) and how many repeat (<see cref="RepeatedCount" />).
+///     Every column holds one value for each wave.
 /// </remarks>
 public sealed class WaveTable
 {
-    /// <summary>How many waves a wave after the last one goes back by, each time it is too big for the table.</summary>
-    private const int RepeatedCount = 20;
+    /// <summary>How many waves at the end of the table repeat for ever after its last one. The arcade's number is 20.</summary>
+    public int RepeatedCount { get; init; } = 20;
 
-    /// <summary>How many waves a table has.</summary>
-    private const int WaveCount = 40;
+    /// <summary>How many waves the table has. The arcade's number is 40.</summary>
+    public int WaveCount { get; init; } = 40;
 
     /// <summary>How many of the author's own Berzerk robots each wave has (port only).</summary>
     public required IReadOnlyList<int> BerzerkRobots { get; init; }
+
+    /// <summary>
+    ///     How many seconds each wave lasts at the most, or 0 for as long as it takes. Null when no wave has a time limit (port
+    ///     only, notes §177). The last ten seconds are shown behind everything on the playfield, and spoken.
+    /// </summary>
+    public IReadOnlyList<int>? TimeLimitInSeconds { get; init; }
+
+    /// <summary>
+    ///     Whether each wave is a special one, there to reward the players or to frighten them (port only, notes §177). Nobody
+    ///     is a chicken for the family left behind on a special wave, and it does not count as one of the waves in a row that
+    ///     earn a bonus wave. Null when the table has none.
+    /// </summary>
+    public IReadOnlyList<bool>? IsSpecialWave { get; init; }
 
     /// <summary>
     ///     How many of the Berzerk robots each wave holds back, to come in later through the doors in the playfield's walls (port only,
@@ -79,6 +93,12 @@ public sealed class WaveTable
     /// <summary>How many electrodes each wave has.</summary>
     /// <remarks>Disassembly: the counts at <c>$2E24</c>.</remarks>
     public required IReadOnlyList<int> Electrodes { get; init; }
+
+    /// <summary>
+    ///     Which type of electrode each wave has (port only, notes §177). Null when every wave has the arcade's
+    ///     (<see cref="ElectrodeType.Ordinary" />).
+    /// </summary>
+    public IReadOnlyList<ElectrodeType>? ElectrodeTypes { get; init; }
 
     /// <summary>How long an enforcer waits between sparks, for each wave. A smaller number is faster fire.</summary>
     /// <remarks>
@@ -246,8 +266,8 @@ public sealed class WaveTable
     public required IReadOnlyList<int> TankFireDelay { get; init; }
 
     /// <summary>
-    ///     Gets the table's row for a wave. A wave after the fortieth gets the row of the matching wave in the second
-    ///     half.
+    ///     Gets the table's row for a wave. A wave after the table's last gets the row of the matching wave among those that
+    ///     repeat.
     /// </summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
     /// <exception cref="InvalidOperationException">A column does not hold exactly one value for each wave.</exception>
@@ -290,27 +310,30 @@ public sealed class WaveTable
             TankFireDelay[i],
             ShellSpeed[i],
             QuarkDropDelay[i],
-            QuarkMaxSpeed[i]);
+            QuarkMaxSpeed[i],
+            ElectrodeTypes?[i] ?? ElectrodeType.Ordinary,
+            IsSpecialWave?[i] ?? false,
+            TimeLimitInSeconds?[i] ?? 0);
     }
 
-    /// <summary>Says whether every column holds exactly one value for each wave.</summary>
+    /// <summary>Says whether every column the table has holds exactly one value for each wave.</summary>
     public bool IsComplete()
     {
-        var areSwitchesComplete = BerzerkSpeak.Count == WaveCount && GorfSpeak.Count == WaveCount && EvilOttos.Count == WaveCount &&
-                                   XmasTreeElectrodes.Count == WaveCount;
-        return areSwitchesComplete && GetColumns().All(column => column.Count == WaveCount);
+        IReadOnlyList<bool>?[] switches = [BerzerkSpeak, GorfSpeak, EvilOttos, XmasTreeElectrodes, IsSpecialWave];
+        return switches.All(IsAbsentOrComplete) && IsAbsentOrComplete(ElectrodeTypes) && IsAbsentOrComplete(TimeLimitInSeconds) &&
+               GetColumns().All(IsAbsentOrComplete);
     }
 
-    /// <summary>Works out which row of a table a wave uses: its own up to the fortieth, then the second half over and over.</summary>
+    /// <summary>Works out which row of the table a wave uses: its own up to the last, then the ones that repeat, over and over.</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
-    /// <returns>The wave number from 1 to 40.</returns>
+    /// <returns>The wave number, from 1 to <see cref="WaveCount" />.</returns>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRG23.ASM</c> <c>GETWV</c>, which subtracts 20 while the wave is over 40.</item>
     ///         <item>Disassembly: <c>$2B7C</c>.</item>
     ///     </list>
     /// </remarks>
-    public static int ResolveWave(int waveNumber)
+    public int ResolveWave(int waveNumber)
     {
         var wave = Math.Max(1, waveNumber);
         while (wave > WaveCount)
@@ -319,7 +342,14 @@ public sealed class WaveTable
         return wave;
     }
 
-    /// <summary>Gets every column of the table, so they can be checked together.</summary>
+    /// <summary>Says whether a column holds one value for each wave, or is one the table leaves out.</summary>
+    /// <param name="column">The column, or null when the table leaves it out.</param>
+    private bool IsAbsentOrComplete<T>(IReadOnlyList<T>? column)
+    {
+        return column is null || column.Count == WaveCount;
+    }
+
+    /// <summary>Gets every column of numbers that all tables have, so they can be checked together.</summary>
     private IReadOnlyList<int>[] GetColumns()
     {
         return

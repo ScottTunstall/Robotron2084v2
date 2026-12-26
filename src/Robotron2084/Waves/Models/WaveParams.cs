@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Session.Models;
 using Robotron2084.Tuning;
 
@@ -90,6 +91,15 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasTreeSeason" /> switches it off
 ///     outside December.
 /// </param>
+/// <param name="ElectrodeType">
+///     Which type of electrode the wave has (port only, notes §177). Only a <see cref="GameStyle.Extended" /> wave can have
+///     one that is not the arcade's.
+/// </param>
+/// <param name="IsSpecialWave">
+///     Whether the wave is a special one, there to reward the players or to frighten them (port only, notes §177). Nobody is a
+///     chicken for the family left behind on one. It is not the same as a bonus wave (<paramref name="IsBonusWave" />).
+/// </param>
+/// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -129,7 +139,10 @@ public sealed record WaveParams(
     int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
     bool IsBonusWave = false,
     bool EnableEvilOttos = false,
-    bool EnableXmasTreeElectrodes = false)
+    bool EnableXmasTreeElectrodes = false,
+    ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
+    bool IsSpecialWave = false,
+    int TimeLimitInSeconds = 0)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
@@ -175,6 +188,9 @@ public sealed record WaveParams(
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
             EnableGorfSpeak: waveTableRow.GorfSpeak,
             EnableEvilOttos: waveTableRow.EvilOttos,
-            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes);
+            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes,
+            ElectrodeType: waveTableRow.ElectrodeType,
+            IsSpecialWave: waveTableRow.IsSpecialWave,
+            TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);
     }
 }
