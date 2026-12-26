@@ -37,6 +37,9 @@ public static class BerzerkSpeech
     /// <summary>The words that start an order: GET, CHARGE, ATTACK, DESTROY, SHOOT and KILL.</summary>
     private static readonly BerzerkWord[] OrderWords = [Get, Charge, Attack, Destroy, Shoot, Kill];
 
+    /// <summary>"BONUS WAVE": said as a bonus wave starts.</summary>
+    public static IReadOnlyList<BerzerkWord> BonusWave { get; } = [Bonus, Wave];
+
     /// <summary>
     ///     "CHICKEN, FIGHT LIKE A ROBOT": one player on the field, who has done nothing useful for a while
     ///     late in a wave (<see cref="PlayerIdleTimer" />).

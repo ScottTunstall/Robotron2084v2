@@ -122,6 +122,9 @@ public sealed class RobotTaunts
     /// </summary>
     private const int TauntControlByteRandomRange = 0x20;
 
+    /// <summary>The voice of "BONUS WAVE": two of Berzerk's pitches deeper than the samples, at full volume. Port only.</summary>
+    private static readonly BerzerkVoiceSetting BonusWaveVoiceSetting = new(1, BerzerkVoice.MaximumVolume);
+
     /// <summary>The voice of "GOT THE HUMANOID": Berzerk's own control byte for it, <c>$7B</c> (pitch 3, volume 7).</summary>
     /// <remarks>
     ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c>
@@ -266,6 +269,16 @@ public sealed class RobotTaunts
     public void RecordPlayerAction()
     {
         _playerIdleTimer.Restart();
+    }
+
+    /// <summary>Has the robots say "BONUS WAVE" as a bonus wave starts. Port only.</summary>
+    /// <remarks>
+    ///     It is <see cref="SpeechPriority.Important" />, so a taunt left over from the wave before does not hold it up. It does not
+    ///     wait for the wave-end music, which is turned down while the robots speak.
+    /// </remarks>
+    public void SayBonusWaveStarted()
+    {
+        _sayBerzerkWords(BonusWaveVoiceSetting, SpeechPriority.Important, BerzerkSpeech.BonusWave);
     }
 
     /// <summary>Has the robots say "INTRUDER ALERT INTRUDER ALERT" as the EvilOttos arrive. Port only.</summary>
