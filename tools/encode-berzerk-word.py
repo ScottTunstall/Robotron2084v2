@@ -13,6 +13,9 @@ does the same to a new word:
   * The wave is drawn with the chip's own small steps up and down, on its 16 output levels.
   * Each beat is played three times, as the chip plays its own.
 
+Every Berzerk word is recorded on that one note, so never record a word higher or lower. To have the robot say something
+deeper or higher, give the sentence another pitch in the game's code (BerzerkVoiceSetting): it is changed as it plays.
+
 The tone and loudness settings live in tools/encode-berzerk-word.json. They were fitted so the new words match the
 chip's real words. --calibrate fits them again and replaces them, so words made afterwards will not sound quite the same
 as words made before.
