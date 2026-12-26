@@ -45,6 +45,17 @@ public static class SoundTuning
     public const float BoardVolume = 0.5f;
 
     /// <summary>
+    ///     How many times louder than it was recorded the general speech is made as it is loaded. Its loudest parts are
+    ///     softened so that they still fit (<see cref="Robotron2084.Audio.Models.PcmSound.GetAmplified" />).
+    /// </summary>
+    /// <remarks>
+    ///     Port only. The general speech is to be louder than the Berzerk speech at the same volume setting. Measured (the
+    ///     mean of the squared samples, in decibels below full scale): "DENIED" is at 17.6 as recorded and 10 at this gain.
+    ///     The Berzerk words are at 15.1 on average, and the loudest is at 12.4.
+    /// </remarks>
+    public const float GeneralSpeechGain = 2.5f;
+
+    /// <summary>
     ///     How loud the speech plays with its volume setting and MASTER VOLUME at full, from 0 (silent) to 1 (as loud as the output allows).
     ///     It is separate from the sound board's volume.
     /// </summary>
