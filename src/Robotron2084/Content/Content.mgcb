@@ -3892,6 +3892,12 @@
 /processorParam:Quality=Best
 /build:Speech/Berzerk/attack.ogg
 
+#begin Speech/Berzerk/bonus.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/bonus.ogg
+
 #begin Speech/Berzerk/charge.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -4131,6 +4137,12 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Speech/Berzerk/two.ogg
+
+#begin Speech/Berzerk/wave.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Berzerk/wave.ogg
 
 #begin Speech/Berzerk/where.ogg
 /importer:OggImporter
