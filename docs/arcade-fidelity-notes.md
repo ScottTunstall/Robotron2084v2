@@ -11522,6 +11522,8 @@ Port only: the arcade has no snow.
 
 ## §171 — THE PLAYER GOES AT THE ARCADE'S SPEED, ALWAYS (author, 2026-12-25)
 
+**The speed in seconds is replaced by §176:** the player moves on every redraw of the screen, 60 a second, not 50.
+
 Author: *"the player speed should ALWAYS match the arcades"* (`ledger.md` D-129). In CLASSIC and EXTENDED.
 
 - **The arcade:** `MOVE_PLAYER` (`$2FD0`) runs once a frame, called by the interrupt at `$DC72`. Up and down it adds `$FF` or `$01` to the row. Sideways, `ASRA / RORB` turns the same byte into half a column (`$0080`). A column is two arcade pixels (§132), and the blitter draws the half as one pixel to the right (`$DE02` to `$DE09`). So the player goes **one arcade pixel a frame, sideways and up or down alike**, and a diagonal is both.
@@ -11559,7 +11561,7 @@ Author: *"All the entities need to be arcade perfect in movement speed. If they'
 
 **Not changed here, but since made the arcade's (§174):** the enforcer's growth (9 frames a picture; the arcade's is 8, `$1390`) and the reprogramming shake (3 frames; the arcade's is 2, `$1D4A`).
 
-**The clock is still 50 arcade frames a second.** Every speed here is right for each arcade frame. The arcade's screen is reckoned to run at about 60 frames a second, which would make everything a fifth faster again. The author has not decided to change that (D-039).
+**(For the player, and for a crowded playfield, replaced by §176.) The clock is still 50 arcade frames a second.** Every speed here is right for each arcade frame. The arcade's screen is reckoned to run at about 60 frames a second, which would make everything a fifth faster again. The author has not decided to change that (D-039).
 
 **Tests:** `ArcadeMovementSpeedTests`, `Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame` and `FamilyMember_StepCadence_RunsOnTheClockUnitAccumulator`.
 
@@ -11653,3 +11655,40 @@ The sprites of both are kept, and can be seen on the SPRITE TEST page. Everythin
 `Robotron2084.exe --wave 8` starts a game at that wave (D-140). `Program` reads the options and `RobotronGame` starts the game as soon as its content is loaded. The game has its own copy of the settings and its own high score files, so it changes nothing of the players'. A mistake in the options is written to the error output, and the program ends with exit code 2.
 
 **Tests:** `DirectStartCommandLineTests`.
+
+## §176 — NO HARDER THAN THE ARCADE: THE PLAYER MOVES 60 TIMES A SECOND, AND THE ROBOTS SLOW DOWN IN A CROWD (author, 2026-12-26)
+
+Author: *"I feel the entities are moving WAY too fast in game. After the first tank wave the grunts ran at me very quickly, I had no time to escape"*, and then *"I want it no harder than the arcade"* (`ledger.md` D-154). In CLASSIC and EXTENDED.
+
+### What the arcade does
+
+The blue label ROM was run in MAME, and its RAM was read on every frame, on 16 waves from 2 to 24. The player walked in a square, first without firing and then firing.
+
+- **The player** is moved by the interrupt (`$DC72`), on every redraw of the screen. MAME redraws 60.1 times a second, and the player went 60 arcade pixels a second on every wave.
+- **Everything the main loop runs** (`$D196`) gets one turn a pass, and a pass waits for the next redraw. When there is a lot to do a pass takes longer than a redraw, so the robots get fewer turns. The player does not slow down with them.
+- **So a grunt at its fastest is slower than the player.** It goes 1 pixel a turn: about 46 pixels a second on wave 8 and 38 on wave 11, against the player's 60. In the port both went 50, so nobody could outrun one.
+
+### What the port does now
+
+- **The player** moves 1 arcade pixel, and counts its walk, on every tick (`PlayerTuning.PlayerStepPixels`). The menu page's cursor, the stretcher and the run-off take their speed from it.
+- **The robots, their shots and the family** still have at most 50 turns a second. `ArcadeSlowdown` works out how long the arcade's pass would take with what is on the playfield, and they miss a tick when it runs behind. The grunts' speed-up checks (`GruntSpeedProgression`) miss it too.
+- **Not slowed:** the player, the lasers, the electrodes, the markers and the explosions.
+- **The time each thing takes** was fitted to the measurements, and then checked by playing the same waves in the port. The times are a little long on purpose, so that any error makes the robots slower than the arcade's.
+
+Turns a second for the robots, on average, over up to 20 seconds of play:
+
+| Wave | 3 | 4 | 6 | 8 | 11 | 13 | 17 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| Arcade, not firing | 51.8 | 47.4 | 49.1 | 45.2 | 42.5 | 44.6 | 46.8 | 41.4 |
+| Port, not firing | 46.5 | 42.8 | 43.0 | 40.9 | 40.4 | 40.4 | 41.0 | 37.4 |
+| Arcade, firing | 56.8 | 54.4 | 55.1 | 54.1 | 49.6 | 51.8 | 46.8 | 50.3 |
+| Port, firing | 49.2 | 48.6 | 48.4 | 47.5 | 47.3 | 47.5 | 45.4 | 44.1 |
+
+### Still not the arcade
+
+- With little on the playfield the arcade's robots have 60 turns a second, and the port's have 50. The port is easier there.
+- The interrupt also moves spheroids, enforcers, quarks, sparks and tank shells on every redraw (`$DCFF`, `$DD90`), and the main loop only steers them. The port slows both, so they are slower than the arcade's.
+- The lasers and the rate of fire stay at 50 frames a second.
+- MAME's timing stands in for a real machine's, which was not measured.
+
+**Tests:** `ArcadeSlowdownTests` and `PlayerAnimationAndAimTests`. Tests that count the arcade's passes use `RobotTicks`, which counts only the ticks the robots take.
