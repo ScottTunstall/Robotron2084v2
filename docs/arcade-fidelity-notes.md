@@ -11637,3 +11637,50 @@ A routine that starts another gives it a delay of 1 (`$D26F`) and puts it next i
 - **Wave 40.** The grunts' longest wait is 3 beats (`$2C4A`). All four tables had 12.
 
 **Tests:** `ArcadeBehaviourTests`, `ArcadeMovementSpeedTests`, `WallLimitsTests`, `ObjectMoverTests`, `EnforcerDestinationTests`, `LaserFireTimerTests`, `HulkKnockbackTests`, `PlayFieldSpawnTests`, and `Brain_AgainstAWall_StandsStillWhileItsStepGoesIntoTheWall_AndWalksWhenItDoesNot`.
+
+---
+
+## §175 — TERMINATOR WAVES (author, 2026-12-26)
+
+Port only, EXTENDED only. The author asked for Terminator waves at 8, 13, 18, 23, 28, 33 and 38 (D-136 to D-138).
+
+### The waves
+
+The `TerminatorWaves` column of `ExtendedWaveTable` and `TwoPlayerSimultaneousExtendedWaveTable` marks them. The CLASSIC tables have the column with nothing in it. A Terminator wave has a family of 3 of each and nothing else on the playfield at the start: no electrodes and no other robots.
+
+They are put in between the arcade's waves, and every wave after one moves along by one. **No arcade wave is lost or changed:** the EXTENDED tables have 47 waves, which are the arcade's 40, in order and with their own speeds, and the 7 new ones.
+
+| Arcade wave | 1 to 7 | 8 to 11 | 12 to 15 | 16 to 19 | 20 to 23 | 24 to 27 | 28 to 31 | 32 to 40 |
+|---|---|---|---|---|---|---|---|---|
+| EXTENDED wave | 1 to 7 | 9 to 12 | 14 to 17 | 19 to 22 | 24 to 27 | 29 to 32 | 34 to 37 | 39 to 47 |
+
+So the brain waves are 5, 11, 17, 24, 30, 36, 42 and 47, and the tank waves 7, 14, 20, 26, 32, 39 and 44.
+
+After wave 40 the arcade repeats 21 to 40 for ever. After wave 47 EXTENDED repeats 25 to 47, which are those same waves with the Terminator waves among them (`WaveTable.WaveCount` and `RepeatedCount`).
+
+What goes by the number on the screen still does: the wall's colour, the electrodes' shape, the space kept clear round the player, and when a low difficulty stops helping.
+
+### Who comes in, and when (`TerminatorDoorways`)
+
+| Group | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Terminators | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| Seconds after the group before | at once | 2 | 4 | 6 | 10 | 16 | 26 |
+
+A group is shared between two doors, in walls no player is near. The hunter killer comes through the top wall after 30 seconds, or as soon as no Terminator is left. Nothing opens until every door is shut.
+
+**After a death** no Terminator and no hunter killer is put back on the playfield, unlike the survivors of other waves (§134). Everyone not destroyed comes in through the doors again, from the first small group, and the 30 seconds start again. In a two player simultaneous game this happens when a new playfield is made. While one player plays on, the robots stay.
+
+### The Terminator (`Terminator`)
+
+It stalks the nearest player: it walks as a hulk does, stepping as often but half as far, so at half the speed (D-142). The walk is written in its own class, because the author said it is temporary and that no two entities may share movement code without permission (D-139). It takes 6 hits and flashes white at each. It scores 300. It kills a player it touches, leaves the family alone, and does not fire yet.
+
+### The hunter killer (`HunterKiller`)
+
+It flies as an enforcer does, takes 20 hits and scores 5,000. It fires white lasers from its middle, at any angle, at half the speed of a player's. They can be shot down, for 25. Its flames never kill a player.
+
+### Starting at a wave (`DirectStartCommandLine`)
+
+`Robotron2084.exe --wave 8` starts a game at that wave (D-140). `Program` reads the options and `RobotronGame` starts the game as soon as its content is loaded. The game has its own copy of the settings and its own high score files, so it changes nothing of the players'. A mistake in the options is written to the error output, and the program ends with exit code 2.
+
+**Tests:** `TerminatorWaveTableTests`, `PlayFieldTerminatorWaveTests`, `TerminatorTests`, `HunterKillerTests`, `HunterKillerLaserTests`, `DirectStartCommandLineTests`.

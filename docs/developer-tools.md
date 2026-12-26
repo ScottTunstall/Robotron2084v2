@@ -62,6 +62,23 @@ The sound test and both speech tests play their lines one at a time:
 | Switch auto-up on and off | `A` | Y |
 | Go back to the developer tools page | `F10` | B |
 
+## Starting at a wave
+
+The program can be started straight into a game at any wave, without the menu or the waves before it. It is meant for whoever tests the game, an AI included:
+
+```
+Robotron2084.exe --wave 8 --style extended --invincible
+```
+
+| Option | What it does |
+|---|---|
+| `--wave <1-255>` | The wave to start at. The other options need it |
+| `--style classic` or `extended` | The game style. Without it, the one chosen on the main menu |
+| `--players one`, `alternate` or `simultaneous` | The player mode. Without it, one player |
+| `--invincible` | The players cannot be killed |
+
+A game started this way leaves your settings alone, and keeps its high scores in files of its own. If an option is wrong, the program writes what is wrong to its error output and ends with exit code 2.
+
 ## Attract sequence keys
 
 Keys for jumping around the attract sequence are listed in the [technical details](technical/technical-details.md#attract-dev-keys).
