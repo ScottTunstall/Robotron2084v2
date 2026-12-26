@@ -44,7 +44,8 @@ BERZERK = ROOT / "src/Robotron2084/Content/Speech/Berzerk"
 SETTINGS = pathlib.Path(__file__).with_suffix(".json")
 
 # Words in the Berzerk folder that the chip never said. They are left out when fitting the settings.
-NOT_FROM_THE_CHIP = {"humanoids", "human", "humans", "intruders", "chickens"}
+NOT_FROM_THE_CHIP = {"humanoids", "human", "humans", "intruders", "chickens",
+                     "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
 
 # Real chip words that the calibration has Windows say too, so the two can be compared.
 CALIBRATION_WORDS = ["humanoid", "kill", "fight", "help", "robot", "intruder", "alert", "chicken", "destroy", "escape",
