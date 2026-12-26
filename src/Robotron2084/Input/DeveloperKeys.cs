@@ -56,5 +56,5 @@ public static class DeveloperKeys
     ///     True while the player cannot be killed. TEMPORARY: it is switched by the Tab key and starts as
     ///     <see cref="Robotron2084.Tuning.PlayerTuning.PlayerInvincibleForTesting" />.
     /// </summary>
-    public static bool PlayerInvincible { get; set; } = Robotron2084.Tuning.PlayerTuning.PlayerInvincibleForTesting;
+    public static bool PlayerInvincible { get; set; } = Tuning.PlayerTuning.PlayerInvincibleForTesting;
 }

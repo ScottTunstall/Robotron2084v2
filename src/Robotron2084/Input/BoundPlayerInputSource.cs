@@ -28,7 +28,7 @@ public sealed class BoundPlayerInputSource : IPlayerInputSource
 
     /// <summary>Reads the player's input from a given snapshot — the seam the tests use.</summary>
     /// <param name="snapshot">The snapshot to read from.</param>
-    public PlayerInputState Poll(InputSnapshot snapshot)
+    private PlayerInputState Poll(InputSnapshot snapshot)
     {
         return _controlSettings.ReadPlayer(_playerIndex, snapshot.KeyboardState, snapshot.PlayerOneGamePadState, snapshot.PlayerTwoGamePadState);
     }
