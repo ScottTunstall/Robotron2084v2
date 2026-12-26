@@ -144,6 +144,10 @@ Companion to `plan.md`. Rules:
 | D-140 | 2026-12-26 | **The program can be started straight into any wave, for an AI to use:** `--wave 8`, with `--style`, `--players` and `--invincible`. Such a game never touches the players' settings or high scores. Notes §175. | Author: *"Going through all those levels is daft"* |
 | D-141 | 2026-12-26 | **When a hulk kills a family member, the robots say "GOT IT" for one kill in 16 and "GOT THE HUMAN" for one in 16, not one in 4 each.** They say nothing for the other 14. It changes the shares in D-103; the rest of D-103 stands. | Author: *"I don't like the AI saying "GOT IT" too often when a human family is killed."*; *"got the human should be one in 16 too"* |
 | D-142 | 2026-12-26 | **The Terminator walks at half a hulk's speed, to stalk the player, and takes 6 hits to destroy, twice what it did.** Its steps are half as long and as frequent as before, and its legs move half as fast to match. | Author: *"I'd like it to walk half slower. To stalk the player. They should take double the hits though."* |
+| D-143 | 2026-12-26 | **Electrodes never kill a Terminator.** They do not touch each other at all in the game now, and no Terminator wave has electrodes. | Author: *"Terminators do not get killed by electrodes. Just remember that."* |
+| D-144 | 2026-12-26 | **The Terminator is 14 arcade pixels tall, not 16.** From the front and the back it lost one row from the head, which is now 5 rows as it is from the side, and one from the legs. The side frames only filled 15 rows, and lost one from the legs. The widths are as in D-138. | Author: *"I think the terminators might be 2 pixels too tall"* |
+| D-145 | 2026-12-26 | **From the front and the back, the Terminator's torso narrows to a V:** the ribs come in to a waist 3 pixels wide, with the white spine below it and a gap between the hips. The author drew it on `Terminator_8`; the other frames of the walks up and down follow it, at the height in D-144. | Author, with an edited `Terminator_8`: *"Thats how I want my robots to look walking up and down - note the torso change"* |
+| D-146 | 2026-12-26 | **From the side, the Terminator is slim:** its chest is 2 pixels thick and its waist 1, and the rifle's stock is tucked in against its back. The head, the arms and the barrel stay as the author drew them (D-138). | Author: *"He's fat in the torso moving horizontally"* |
 
 ## Open questions
 
@@ -360,3 +364,6 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **THE TERMINATOR HAS A SLIMMER HEAD** (D-138), and **A GAME CAN BE STARTED AT ANY WAVE FROM THE COMMAND LINE** (D-140). |
 | 2026-12-26 | **THE ROBOTS SAY "GOT IT" AND "GOT THE HUMAN" A QUARTER AS OFTEN** when a hulk kills a family member (D-141). |
 | 2026-12-26 | **THE TERMINATOR STALKS**: half the speed and twice the hits (D-142). |
+| 2026-12-26 | **THE TERMINATOR IS 2 PIXELS SHORTER** (D-144). |
+| 2026-12-26 | **THE TERMINATOR HAS A V-SHAPED TORSO** from the front and the back (D-145). |
+| 2026-12-26 | **THE TERMINATOR IS SLIMMER FROM THE SIDE** (D-146). |
