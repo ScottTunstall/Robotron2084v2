@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Entities.Enemies.Grunts;
