@@ -8552,6 +8552,13 @@ and the speech and drops whatever was waiting, so nothing from a game that was l
 dead centre of the playfield"*, *"PAUSED should be in the big robotron font"* **).** It was in the small font at a fixed place, up
 and to the left of the middle. `ArcadeHud.DrawLargeTextInMiddle` measures the letters and leaves out the blank after the last one.
 
+**Escape goes back a page, and pauses a game (author, 2026-12-26:** *"I'd like a breadcrumb system in the pages so that, if I am on
+a menu or setting page and hit ESC, it will take me back to the previous page. However, if I'm in game, then the game should go
+into PAUSE mode."* `ledger.md` D-164 **).** It used to end the program from every screen. `PageTrail` holds the pages the player came
+through, each at most once, and `BackNavigation` says where Escape goes. In a game it is a second pause key that cannot be changed.
+Decided without the author, so they can be changed: it still ends the program on the attract screens; it does nothing on the short
+screens between waves, at the end of a game and on the initials page; and a game left with F10 is not gone back to.
+
 **The knock-on:** the port's long-standing skip-level test key was `P` (notes §97's dev keys),
 so it moved to **`Insert`** — noted in the README, in `ControlSettings.ReadPlayer`'s comment and
 in §101.7, because a playtester who reaches for `P` will now pause the game.

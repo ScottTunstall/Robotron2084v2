@@ -19,6 +19,7 @@ The main menu is the page from which a game is started. It shows the "ROBOTRON: 
 - `Enter` (or the controller's A button) does what the row says.
 - `F1`, `F2` and `F3` start a one player, two player alternate or two player simultaneous game immediately, without moving the cursor.
 - `F10` opens the developer tools from any screen.
+- `Esc` goes back to the page you came from, or to the title page if there is none. It does the same on every page opened from here. When you come back to a page, the cursor is where you left it. On the title page and the rest of the attract sequence `Esc` quits the program, and in a game it pauses.
 
 ## Player modes
 

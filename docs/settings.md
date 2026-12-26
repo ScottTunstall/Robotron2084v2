@@ -45,6 +45,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 - `Up` / `Down` select a row.
 - `Enter` edits the row: it switches an ON/OFF row over, moves a number on to its next value (going round to the first after the last), opens a sub page, or performs an action row once it reads `YES`. On a volume it plays a sample.
 - `Left` / `Right` step a value down or up. They are the way to change a volume.
+- `Esc` goes back to the page you came from. Every change has already been saved.
 - `F10` saves and returns: from a sub page to GAME ADJUSTMENT, and from GAME ADJUSTMENT to the developer tools.
 
 ## Where settings are stored

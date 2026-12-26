@@ -12,7 +12,8 @@ The developer tools are a port-only page for jumping to any screen in the game a
 ## Opening and closing
 
 - Press `F10` from any screen, including in the middle of a game, to open the **DEVELOPER TOOLS** page. It is also a row on the [main menu](main-menu.md). Any sound or speech that was playing, or waiting to play, stops when the page opens.
-- On the page, press `F10` again, or the controller's B button, to go back to the title.
+- On the page, press `F10` again, or the controller's B button, to go back to the title. `Esc` goes back to the page you came from instead, or to the title if you came from a game.
+- `Esc` on any screen opened from this page comes back here, with the cursor on the same line. That includes the title pages, the story, the demo and the high score tables.
 - The settings, define inputs, sound test and speech test pages also close with `F10`, which takes you back to the developer tools page. The sprite test closes with `F10` as well. On a controller, the B button closes the sprite, sound and speech test pages. The settings and the control definitions are saved on the way out, and the sound test silences the sound board.
 
 ## Choosing a page

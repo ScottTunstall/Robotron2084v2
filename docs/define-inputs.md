@@ -37,7 +37,7 @@ Setting an input takes two steps. This is deliberate, because otherwise the curs
 1. Move to the line and press `Enter`. The line shows **PRESS AN INPUT**.
 2. Press the key, controller button or stick direction to assign. It becomes the binding for that line, and the highlight moves on to the next line.
 
-While a line is waiting for an input, scrolling is switched off.
+While a line is waiting for an input, scrolling is switched off. Press `Esc` or `Backspace` to stop waiting and leave the line as it was.
 
 ## Controls on this page
 
@@ -47,7 +47,8 @@ While a line is waiting for an input, scrolling is switched off.
 | `Enter` | Arm the highlighted line for a new input |
 | `Del` | Clear the highlighted line (both its keyboard and its stick binding) |
 | `R` | Restore every line, for both players and for pause, to the factory scheme |
-| `F10` | Save and return |
+| `Esc` | Go back to the page you came from |
+| `F10` | Go to the developer tools |
 
 Changes are saved when they are made and again when the page is left.
 
@@ -55,6 +56,7 @@ Changes are saved when they are made and again when the page is left.
 
 These are fixed and are not listed on the page:
 
+- `Esc` always pauses a game, as well as the key or button on the pause line.
 - The controller's `A` button and right trigger also fire.
 - `1` and `2` (and `NumPad1` and `NumPad2`) start a one or two player game. On the controller these are the Start and Back buttons.
 - `Insert` skips the current wave.
