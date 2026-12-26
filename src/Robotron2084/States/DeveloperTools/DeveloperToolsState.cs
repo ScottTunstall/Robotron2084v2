@@ -31,19 +31,19 @@ namespace Robotron2084.States.DeveloperTools;
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
 ///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF SPEECH TEST and BERZERK SPEECH TEST pages (notes §149), which have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
-///     directly. F10 closes the page — back to the title, the one attract screen this page's options
+///     directly. F10 (or B) closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
 /// </summary>
 public sealed class DeveloperToolsState : IClosableGameState
 {
-    private const string ChooseLine = "UP DOWN - SELECT AN OPTION   ENTER - CHOOSE IT";
+    private const string ChooseLine = "UP DOWN - SELECT AN OPTION   ENTER OR JOYPAD A - CHOOSE IT";
 
     // The cursor sits just left of the label column, exactly where the arcade's GAME ADJUSTMENT page
     // prints its cursor (column $0C), and it is that page's own cursor glyph — the small font's "->".
     private const int CursorColumn = 57;
 
     private const string DirectLine = "1 TO 9 AND 0 - CHOOSE AN OPTION DIRECTLY";
-    private const string ExitLine = "F10 - CLOSE THIS PAGE";
+    private const string ExitLine = "F10 OR JOYPAD B - CLOSE THIS PAGE";
 
     /// <summary>How far the exit line is below the first instruction line, in port pixels.</summary>
     private const int ExitLineOffset = 48;
@@ -178,25 +178,34 @@ public sealed class DeveloperToolsState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Update(palette);
 
-        var now = InputSnapshot.Read();
+        HandleInput(InputSnapshot.Read(), gameStateManager);
+    }
 
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
+    /// <summary>Moves the cursor, opens a screen or closes the page, as this tick's input asks.</summary>
+    /// <param name="now">This tick's input.</param>
+    /// <param name="gameStateManager">The screens.</param>
+    internal void HandleInput(InputSnapshot now, GameStateManager gameStateManager)
+    {
+        var presses = new InputPresses(now, _previousSnapshot);
+        _previousSnapshot = now;
+
+        if (presses.WasPressed(Keys.Up, Buttons.DPadUp, Buttons.LeftThumbstickUp))
             _line = Move(_line, -1);
 
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
+        if (presses.WasPressed(Keys.Down, Buttons.DPadDown, Buttons.LeftThumbstickDown))
             _line = Move(_line, 1);
 
-        var chosen = WasPressed(now, Keys.Enter, Buttons.A);
+        var chosen = presses.WasPressed(Keys.Enter, Buttons.A);
         for (var key = 0; key < DirectKeys.Length; key++)
         {
-            if (!WasKeyPressed(now, DirectKeys[key]))
+            if (!presses.WasKeyPressed(DirectKeys[key]))
                 continue;
 
             _line = key;
             chosen = true;
         }
 
-        if (WasKeyPressed(now, Keys.F10))
+        if (WasClosePressed(presses))
         {
             gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
             return;
@@ -204,8 +213,6 @@ public sealed class DeveloperToolsState : IClosableGameState
 
         if (chosen)
             Choose(_line, gameStateManager);
-
-        _previousSnapshot = now;
     }
 
     /// <summary>Where the exit line is drawn, in port pixels down the screen (test hook).</summary>
@@ -231,6 +238,13 @@ public sealed class DeveloperToolsState : IClosableGameState
     internal static int GetOptionRow(int line)
     {
         return FirstLineRow + (line * LineStep);
+    }
+
+    /// <summary>Says whether the page was closed: F10, or a controller's B button.</summary>
+    /// <param name="presses">What went down this tick.</param>
+    internal static bool WasClosePressed(InputPresses presses)
+    {
+        return presses.WasPressed(Keys.F10, Buttons.B);
     }
 
     /// <summary>Makes the screen an option opens.</summary>
@@ -353,22 +367,5 @@ public sealed class DeveloperToolsState : IClosableGameState
             return;
 
         palette.ResetToDefault(OwnedPaletteIndices);
-    }
-
-    private bool WasKeyPressed(InputSnapshot now, Keys key)
-    {
-        return now.KeyboardState.IsKeyDown(key) && !_previousSnapshot.KeyboardState.IsKeyDown(key);
-    }
-
-    private bool WasPadPressed(InputSnapshot now, Buttons button)
-    {
-        return (now.PlayerOneGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button))
-               || (now.PlayerTwoGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button));
-    }
-
-    /// <summary>True on the tick the key or the pad button (either pad) goes down.</summary>
-    private bool WasPressed(InputSnapshot now, Keys key, Buttons button)
-    {
-        return WasKeyPressed(now, key) || WasPadPressed(now, button);
     }
 }

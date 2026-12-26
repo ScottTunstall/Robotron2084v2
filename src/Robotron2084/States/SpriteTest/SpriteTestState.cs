@@ -1,14 +1,13 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
-using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Palette;
+using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest.Models;
 
@@ -16,7 +15,7 @@ namespace Robotron2084.States.SpriteTest;
 
 /// <summary>
 ///     The SPRITE TEST page: every sprite in the game, one at a time, animating as it does in the game. The way held on
-///     the arrow keys or a controller is the way the sprite walks.
+///     a controller, or on the arrow keys with Ctrl, is the way the sprite walks.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
@@ -30,12 +29,7 @@ namespace Robotron2084.States.SpriteTest;
 ///             that walks in the game goes, then walks on from the right-hand edge of the screen to its place, stepping and
 ///             animating as it does when it walks left in the game. Gorf hops on. Touching any control stops the walk.
 ///         </item>
-///         <item>
-///             Keys: the arrow keys, a controller's pad or its left stick hold a way. Enter or a controller's right
-///             shoulder button moves to the next sprite, and Backspace or the left shoulder button to the one before.
-///             Page Down and Page Up, or the controller's right and left triggers, move <see cref="PageStep" /> at a
-///             time. The list wraps at either end.
-///         </item>
+///         <item>The controls are in <see cref="SpriteTestControls" />. The list wraps at either end.</item>
 ///         <item>
 ///             The page draws in the same colours as the DEVELOPER TOOLS page: white for the heading and the
 ///             instructions, green for the list, and the sprite the cursor is on strobing.
@@ -50,7 +44,7 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Where the way held and the frame showing are, in port pixels from the top.</summary>
     private const int DetailsRow = 230;
 
-    private const string ExitLine = "F10 - DEVELOPER TOOLS";
+    private const string ExitLine = "F10 OR JOYPAD B - DEVELOPER TOOLS";
 
     private const int ExitRow = 342;
 
@@ -67,6 +61,10 @@ public sealed class SpriteTestState : IClosableGameState
     /// </summary>
     private const int IdleTicksBeforeWalkOn = 10 * ArcadeClock.PortTicksPerSecond;
 
+    private const string JoypadLine = "JOYPAD STICK - WALK   SHOULDERS - SELECT   TRIGGERS - 5 AT A TIME";
+
+    private const int JoypadLineRow = 294;
+
     /// <summary>The palette index of the names in the list: green. It is one of <see cref="OwnedPaletteIndices" />.</summary>
     private const int ListPaletteIndex = 6;
 
@@ -79,12 +77,9 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Where the sprite's name is, in port pixels from the top.</summary>
     private const int NameRow = 58;
 
-    private const string PageLine = "PAGE DOWN - 5 ON   PAGE UP - 5 BACK";
+    private const string SelectLine = "UP DOWN - SELECT   PAGE UP PAGE DOWN - 5 AT A TIME";
 
-    private const int PageLineRow = 294;
-
-    /// <summary>How many sprites Page Up and Page Down move.</summary>
-    private const int PageStep = 5;
+    private const int SelectLineRow = 258;
 
     /// <summary>
     ///     Where the middle of the sprite is when it is in its place, and of its name and details, in port pixels from the
@@ -94,10 +89,6 @@ public sealed class SpriteTestState : IClosableGameState
 
     /// <summary>Where the middle of the sprite is, in port pixels from the top, when it is on the ground.</summary>
     private const int SpriteCentreRow = 140;
-
-    private const string StepLine = "ENTER - NEXT   BACKSPACE - BACK";
-
-    private const int StepLineRow = 276;
 
     /// <summary>
     ///     The palette index of the heading, the instructions, the cursor and the details: white. It is one of
@@ -111,14 +102,12 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Where the heading is, in port pixels from the top.</summary>
     private const int TitleRow = 12;
 
-    /// <summary>How far a controller's trigger must be pulled before it counts as touched, from 0 to 1.</summary>
-    private const float TriggerTouchedAt = 0.25f;
-
     /// <summary>How many names the list shows at once. The list scrolls to keep the cursor in it.</summary>
     private const int VisibleListRows = 11;
 
-    private const string WayLine = "ARROWS OR STICK - WALK THAT WAY";
-    private const int WayLineRow = 258;
+    private const string WayLine = "CTRL AND CURSOR KEYS - WALK THAT WAY";
+
+    private const int WayLineRow = 276;
 
     /// <summary>
     ///     The palette indices the page draws its words in, put back on their usual values when the page opens, since the
@@ -128,6 +117,7 @@ public sealed class SpriteTestState : IClosableGameState
 
     private readonly DefineInputsHighlight _defineInputsHighlight = new();
     private readonly IReadOnlyList<SpriteTestEntry> _entries;
+    private readonly GameStateParams _gameStateParams;
     private readonly Random _random = new();
     private readonly TextureSet _textureSet;
     private SpriteTestAnimator _animator;
@@ -144,6 +134,7 @@ public sealed class SpriteTestState : IClosableGameState
     /// <param name="gameStateParams">The attract screens' shared services.</param>
     public SpriteTestState(GameStateParams gameStateParams)
     {
+        _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _entries = SpriteTestEntries.Create(_textureSet);
         _animator = new SpriteTestAnimator(_entries[0], _random);
@@ -168,9 +159,9 @@ public sealed class SpriteTestState : IClosableGameState
         DrawSprite(spriteBatch, entry);
         DrawSmallCentred(spriteBatch, GetDetails(entry), SpriteCentreColumn, DetailsRow, TextPaletteIndex);
 
+        DrawSmallCentred(spriteBatch, SelectLine, ScreenSize.Width / 2, SelectLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, WayLine, ScreenSize.Width / 2, WayLineRow, TextPaletteIndex);
-        DrawSmallCentred(spriteBatch, StepLine, ScreenSize.Width / 2, StepLineRow, TextPaletteIndex);
-        DrawSmallCentred(spriteBatch, PageLine, ScreenSize.Width / 2, PageLineRow, TextPaletteIndex);
+        DrawSmallCentred(spriteBatch, JoypadLine, ScreenSize.Width / 2, JoypadLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, IdleLine, ScreenSize.Width / 2, IdleLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, ExitLine, ScreenSize.Width / 2, ExitRow, TextPaletteIndex);
     }
@@ -188,8 +179,23 @@ public sealed class SpriteTestState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Update(palette);
 
-        var now = InputSnapshot.Read();
-        if (IsAnyControlTouched(now))
+        HandleInput(InputSnapshot.Read(), gameStateManager);
+    }
+
+    /// <summary>Does what this tick's input asks, and moves the sprite on by one tick.</summary>
+    /// <param name="now">This tick's input.</param>
+    /// <param name="gameStateManager">The screens, for when the page is closed.</param>
+    internal void HandleInput(InputSnapshot now, GameStateManager gameStateManager)
+    {
+        var presses = new InputPresses(now, _previousSnapshot);
+        _previousSnapshot = now;
+        if (SpriteTestControls.WasClosePressed(presses))
+        {
+            gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams));
+            return;
+        }
+
+        if (SpriteTestControls.IsAnyControlTouched(now))
         {
             _idleTicks = 0;
             _walkOnRun = null;
@@ -199,14 +205,9 @@ public sealed class SpriteTestState : IClosableGameState
             _idleTicks++;
         }
 
-        if (WasPressed(now, Keys.Enter, Buttons.RightShoulder))
-            MoveTo(Index + 1);
-        else if (WasPressed(now, Keys.Back, Buttons.LeftShoulder))
-            MoveTo(Index - 1);
-        else if (WasPressed(now, Keys.PageDown, Buttons.RightTrigger))
-            MoveTo(Index + PageStep);
-        else if (WasPressed(now, Keys.PageUp, Buttons.LeftTrigger))
-            MoveTo(Index - PageStep);
+        var step = SpriteTestControls.GetStep(presses);
+        if (step != 0)
+            MoveTo(Index + step);
 
         if (_walkOnRun is null && _idleTicks >= IdleTicksBeforeWalkOn)
             StartWalkOn();
@@ -215,12 +216,11 @@ public sealed class SpriteTestState : IClosableGameState
             TickWalkOn(walkOnRun);
         else
         {
-            _heldDirection = ReadHeldDirection(now);
+            _heldDirection = SpriteTestControls.ReadHeldDirection(now);
             _animator.Tick(_heldDirection);
         }
 
         TickHunterKillerFlames();
-        _previousSnapshot = now;
     }
 
     /// <summary>Moves to a sprite, wrapping at either end of the list, and starts its animation from the beginning.</summary>
@@ -232,19 +232,6 @@ public sealed class SpriteTestState : IClosableGameState
         _animator = new SpriteTestAnimator(_entries[Index], _random);
         _facingDirection = Direction8.Down;
         _walkOnRun = null;
-    }
-
-    /// <summary>Adds what one control is holding to the sideways and up-and-down totals.</summary>
-    private static void AddHeld(bool isLeft, bool isRight, bool isUp, bool isDown, ref int x, ref int y)
-    {
-        if (isLeft)
-            x--;
-        if (isRight)
-            x++;
-        if (isUp)
-            y--;
-        if (isDown)
-            y++;
     }
 
     /// <summary>Gets the name of a way, in characters the small font has.</summary>
@@ -261,48 +248,6 @@ public sealed class SpriteTestState : IClosableGameState
             Direction8.Left => "LEFT",
             _ => "UP LEFT"
         };
-    }
-
-    /// <summary>Says whether any key is down, or any button, pad, stick or trigger on either controller is in use.</summary>
-    /// <param name="now">This tick's input.</param>
-    private static bool IsAnyControlTouched(InputSnapshot now)
-    {
-        if (now.KeyboardState.GetPressedKeyCount() > 0)
-            return true;
-
-        foreach (var pad in new[] { now.PlayerOneGamePadState, now.PlayerTwoGamePadState })
-        {
-            if (!pad.IsConnected)
-                continue;
-
-            var isButtonDown = pad.Buttons != new GamePadButtons() || pad.DPad != new GamePadDPad();
-            var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero || GamePadSticks.Read(pad, true) != IntVector2.Zero;
-            var isTriggerPulled = pad.Triggers.Left > TriggerTouchedAt || pad.Triggers.Right > TriggerTouchedAt;
-            if (isButtonDown || isStickPushed || isTriggerPulled)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>Reads the way held on the arrow keys, either controller's pad, or either controller's left stick.</summary>
-    /// <param name="now">This tick's input.</param>
-    /// <returns>The way held, or null when none is, or when opposite ways cancel out.</returns>
-    private static Direction8? ReadHeldDirection(InputSnapshot now)
-    {
-        var x = 0;
-        var y = 0;
-        AddHeld(now.KeyboardState.IsKeyDown(Keys.Left), now.KeyboardState.IsKeyDown(Keys.Right),
-            now.KeyboardState.IsKeyDown(Keys.Up), now.KeyboardState.IsKeyDown(Keys.Down), ref x, ref y);
-        foreach (var pad in new[] { now.PlayerOneGamePadState, now.PlayerTwoGamePadState })
-        {
-            AddHeld(pad.IsButtonDown(Buttons.DPadLeft), pad.IsButtonDown(Buttons.DPadRight), pad.IsButtonDown(Buttons.DPadUp),
-                pad.IsButtonDown(Buttons.DPadDown), ref x, ref y);
-            var stick = GamePadSticks.Read(pad, false);
-            AddHeld(stick.X < 0, stick.X > 0, stick.Y < 0, stick.Y > 0, ref x, ref y);
-        }
-
-        return Direction8Extensions.CreateFromDelta(new IntVector2(Math.Sign(x), Math.Sign(y)));
     }
 
     /// <summary>Draws a line in the large font, centred on a column.</summary>
@@ -446,21 +391,5 @@ public sealed class SpriteTestState : IClosableGameState
         // It has arrived. It stands in its place, and the wait for the next walk starts again.
         _walkOnRun = null;
         _idleTicks = 0;
-    }
-
-    /// <summary>True on the tick a key goes down.</summary>
-    private bool WasKeyPressed(InputSnapshot now, Keys key)
-    {
-        return now.KeyboardState.IsKeyDown(key) && !_previousSnapshot.KeyboardState.IsKeyDown(key);
-    }
-
-    /// <summary>True on the tick a key, or a button on either controller, goes down.</summary>
-    private bool WasPressed(InputSnapshot now, Keys key, Buttons button)
-    {
-        var isPadOnePressed = now.PlayerOneGamePadState.IsButtonDown(button) &&
-                              !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button);
-        var isPadTwoPressed = now.PlayerTwoGamePadState.IsButtonDown(button) &&
-                              !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button);
-        return WasKeyPressed(now, key) || isPadOnePressed || isPadTwoPressed;
     }
 }

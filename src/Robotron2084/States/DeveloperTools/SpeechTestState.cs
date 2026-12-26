@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
@@ -18,10 +17,7 @@ namespace Robotron2084.States.DeveloperTools;
 ///     <list type="bullet">
 ///         <item>Port only: the arcade has no speech sound chip, so this page is not in the arcade game (notes §149).</item>
 ///         <item>It works like the SOUND TEST page (<see cref="SoundTestState" />) and looks like it.</item>
-///         <item>
-///             The page's keys: Enter, Space, Right or Down is ADVANCE, Left or Up goes back one, A is AUTO UP, F10 closes
-///             the page.
-///         </item>
+///         <item>The page's controls are in <see cref="ListenPageControls" />.</item>
 ///         <item>
 ///             A line is spoken on the speech voice (<see cref="Speech" />), so moving to another line never cuts it off:
 ///             the new line waits until the one being spoken has finished.
@@ -34,19 +30,13 @@ namespace Robotron2084.States.DeveloperTools;
 /// </remarks>
 public sealed class SpeechTestState : IGameState
 {
-    private const string AdvanceLine = "ENTER SPACE RIGHT DOWN - ADVANCE   LEFT UP - BACK";
-
-    private const string AutoLine = "A - AUTO UP";
-
     private const int DescriptionRow = 170;
     private const string DescriptionWords = "SPEECH SAMPLE";
-    private const string ExitLine = "F10 - DEVELOPER TOOLS";
-
     private const int ExitRow = 342;
 
     private const string HeadingWord = "SPEECH ";
 
-    private const int InstructionsRow = 294;
+    private const int InstructionsRow = 276;
 
     private const int NameRow = 120;
 
@@ -57,7 +47,9 @@ public sealed class SpeechTestState : IGameState
     /// <summary>How many port ticks a line is left alone, after it has finished, before it is spoken again.</summary>
     private const int RepeatTicks = 64;
 
-    private const int SecondInstructionRow = 312;
+    private const int SecondInstructionRow = 294;
+
+    private const int ThirdInstructionRow = 312;
 
     /// <summary>The palette index the page draws in: the game's white, as the SOUND TEST page does.</summary>
     private const int TextPaletteIndex = 9;
@@ -103,34 +95,39 @@ public sealed class SpeechTestState : IGameState
             autoUpWord = "ON";
 
         DrawSmall(spriteBatch, $"{_index + 1} OF {_lineNames.Count}   AUTO UP {autoUpWord}", PositionRow);
-        DrawSmall(spriteBatch, AdvanceLine, InstructionsRow);
-        DrawSmall(spriteBatch, AutoLine, SecondInstructionRow);
-        DrawSmall(spriteBatch, ExitLine, ExitRow);
+        DrawSmall(spriteBatch, ListenPageControls.AdvanceLine, InstructionsRow);
+        DrawSmall(spriteBatch, ListenPageControls.AutoLine, SecondInstructionRow);
+        DrawSmall(spriteBatch, ListenPageControls.JoypadLine, ThirdInstructionRow);
+        DrawSmall(spriteBatch, ListenPageControls.ExitLine, ExitRow);
     }
 
     /// <inheritdoc />
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        var now = InputSnapshot.Read();
+        HandleInput(InputSnapshot.Read(), gameStateManager);
+    }
 
-        if (IsPressed(now, Keys.F10))
+    /// <summary>Does what this tick's input asks, or runs the page's timers when it asks for nothing.</summary>
+    /// <param name="now">This tick's input.</param>
+    /// <param name="gameStateManager">The screens, for when the page is closed.</param>
+    internal void HandleInput(InputSnapshot now, GameStateManager gameStateManager)
+    {
+        var presses = new InputPresses(now, _previousSnapshot);
+        _previousSnapshot = now;
+        if (ListenPageControls.WasClosePressed(presses))
         {
             gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams));
             return;
         }
 
-        if (IsPressed(now, Keys.A))
+        if (ListenPageControls.WasAutoUpPressed(presses))
             _isAutoUp = !_isAutoUp;
 
-        if (IsPressed(now, Keys.Enter) || IsPressed(now, Keys.Space) || IsPressed(now, Keys.Right) ||
-            IsPressed(now, Keys.Down))
-            MoveTo(_index + 1);
-        else if (IsPressed(now, Keys.Left) || IsPressed(now, Keys.Up))
-            MoveTo(_index - 1);
+        var step = ListenPageControls.GetStep(presses);
+        if (step != 0)
+            MoveTo(_index + step);
         else
             RunTimer();
-
-        _previousSnapshot = now;
     }
 
     /// <summary>Gets the name of the line the page is on, or an empty string when there are no lines.</summary>
@@ -152,12 +149,6 @@ public sealed class SpeechTestState : IGameState
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
         _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, TextPaletteIndex);
-    }
-
-    /// <summary>Gets whether a key went down on this tick.</summary>
-    private bool IsPressed(InputSnapshot now, Keys key)
-    {
-        return now.KeyboardState.IsKeyDown(key) && !_previousSnapshot.KeyboardState.IsKeyDown(key);
     }
 
     /// <summary>Moves to a line, wrapping at either end, and speaks it.</summary>
