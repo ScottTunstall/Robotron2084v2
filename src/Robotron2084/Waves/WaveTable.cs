@@ -38,6 +38,12 @@ public sealed class WaveTable
     public IReadOnlyList<bool>? IsSpecialWave { get; init; }
 
     /// <summary>
+    ///     Whether the Berzerk robot says "BONUS WAVE" as each wave starts, with the words on the playfield (port only, notes §177). It is said whether or not the
+    ///     wave has <see cref="BerzerkSpeak" /> on. Null when the table has no such wave.
+    /// </summary>
+    public IReadOnlyList<bool>? SayBonusWave { get; init; }
+
+    /// <summary>
     ///     How many of the Berzerk robots each wave holds back, to come in later through the doors in the playfield's walls (port only,
     ///     notes §157). The CLASSIC one-player table has none.
     /// </summary>
@@ -313,13 +319,14 @@ public sealed class WaveTable
             QuarkMaxSpeed[i],
             ElectrodeTypes?[i] ?? ElectrodeType.Ordinary,
             IsSpecialWave?[i] ?? false,
+            SayBonusWave?[i] ?? false,
             TimeLimitInSeconds?[i] ?? 0);
     }
 
     /// <summary>Says whether every column the table has holds exactly one value for each wave.</summary>
     public bool IsComplete()
     {
-        IReadOnlyList<bool>?[] switches = [BerzerkSpeak, GorfSpeak, EvilOttos, XmasTreeElectrodes, IsSpecialWave];
+        IReadOnlyList<bool>?[] switches = [BerzerkSpeak, GorfSpeak, EvilOttos, XmasTreeElectrodes, IsSpecialWave, SayBonusWave];
         return switches.All(IsAbsentOrComplete) && IsAbsentOrComplete(ElectrodeTypes) && IsAbsentOrComplete(TimeLimitInSeconds) &&
                GetColumns().All(IsAbsentOrComplete);
     }

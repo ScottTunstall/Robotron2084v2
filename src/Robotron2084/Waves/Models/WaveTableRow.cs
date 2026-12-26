@@ -53,6 +53,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="QuarkMaxSpeed">How fast a quark may drift. A bigger number is a faster quark.</param>
 /// <param name="ElectrodeType">Which type of electrode the wave has (port only, notes §177).</param>
 /// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177).</param>
+/// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177).</param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
 public sealed record WaveTableRow(
     int ResolvedWave,
@@ -89,4 +90,5 @@ public sealed record WaveTableRow(
     int QuarkMaxSpeed,
     ElectrodeType ElectrodeType,
     bool IsSpecialWave,
+    bool SayBonusWave,
     int TimeLimitInSeconds);

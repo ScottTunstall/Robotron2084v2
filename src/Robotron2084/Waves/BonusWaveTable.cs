@@ -10,7 +10,7 @@ namespace Robotron2084.Waves;
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
-///         <item>A bonus wave has no other robots, no electrodes, no doors and no robot speech.</item>
+///         <item>A bonus wave has no other robots, no electrodes, no doors and no robot speech but "BONUS WAVE" as it starts.</item>
 ///         <item>It is played between two ordinary waves and has no number of its own.</item>
 ///         <item>Like any wave, it ends when its robots are dead, so the player leaves the grunt alive until everyone is rescued.</item>
 ///     </list>
@@ -50,6 +50,7 @@ public static class BonusWaveTable
             MikeyCount: row.MikeyCount,
             GruntMoveDelay: row.GruntMoveDelay,
             GruntSpeedFloor: row.GruntSpeedFloor,
-            IsBonusWave: true);
+            IsBonusWave: true,
+            SayBonusWave: true);
     }
 }

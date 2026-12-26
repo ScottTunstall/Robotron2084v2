@@ -99,6 +99,10 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the wave is a special one, there to reward the players or to frighten them (port only, notes §177). Nobody is a
 ///     chicken for the family left behind on one. It is not the same as a bonus wave (<paramref name="IsBonusWave" />).
 /// </param>
+/// <param name="SayBonusWave">
+///     Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes
+///     §177). A player who comes back to the wave after a death does not get it again.
+/// </param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
 public sealed record WaveParams(
     int WaveNumber,
@@ -142,6 +146,7 @@ public sealed record WaveParams(
     bool EnableXmasTreeElectrodes = false,
     ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
     bool IsSpecialWave = false,
+    bool SayBonusWave = false,
     int TimeLimitInSeconds = 0)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
@@ -191,6 +196,7 @@ public sealed record WaveParams(
             EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes,
             ElectrodeType: waveTableRow.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
+            SayBonusWave: waveTableRow.SayBonusWave,
             TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);
     }
 }

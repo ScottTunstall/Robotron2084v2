@@ -59,6 +59,14 @@ public static class ExtendedWaveTable
             false, true, false, false, false, false, false, true, false, false,
             false, false, false, true, false, false, false
         ],
+        SayBonusWave =
+        [
+            false, false, false, false, false, false, false, true, false, false,
+            false, false, false, true, false, false, false, false, false, true,
+            false, false, false, false, false, true, false, false, false, false,
+            false, true, false, false, false, false, false, true, false, false,
+            false, false, false, true, false, false, false
+        ],
         TimeLimitInSeconds =
         [
             0, 0, 0, 0, 0, 0, 0, 30, 0, 0,
