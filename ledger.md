@@ -165,6 +165,7 @@ Companion to `plan.md`. Rules:
 | D-161 | 2026-12-26 | **The bow on top of the present electrode changes colour all the time.** It uses the LASER process (palette entry 13), whose colours are never the blue of the box, so the bow always shows. The ribbon round the box stays yellow, as the author painted it. The SPRITE TEST page calls it XMAS PRESENT ELECTRODE. Notes §177. | Author: *"Make the wrapping at the top of the xmas present electrode colour cycle"* |
 | D-162 | 2026-12-26 | **In December, the electrodes of EXTENDED waves 1 to 8 are a random mix of Christmas trees and presents.** CLASSIC is not changed: it has trees on wave 1 only (D-115). On waves 1 to 7 a present kills and can be destroyed, like a tree, and has shrink frames of its own. Wave 8 is a bonus room, so nothing there can be destroyed or hurts a player. Any new sprite the author makes is for EXTENDED only, unless the author says otherwise. Notes §168. | Author: *"So for levels 1-8, if the month is december, make the electrodes a random mix of xmas trees and xmas presents"*; *"Any new sprites I make - assume they are ALWAYS for EXTENDED mode unless I say different"* |
 | D-163 | 2026-12-26 | **The electrodes of the bonus rooms are big square blocks that change colour all the time, and no bonus room has Christmas electrodes.** For now. A block is 16 x 16 arcade pixels, in the colours of the LASER process. Nothing can destroy one, and it only stands in the way. Changes D-160, where they were presents, and D-162: the December mix of trees and presents is on EXTENDED waves 1 to 7. Notes §168, §177. | Author: *"I dont think the xmas electrodes should be in the bonus waves. Just use a big square colour cycling block, for now"* |
+| D-164 | 2026-12-26 | **Escape goes back to the previous page on a menu or settings page, and pauses in a game.** It used to end the program from every screen; now it does that only on the attract screens. Notes §101.4. | User |
 
 ## Open questions
 
@@ -400,3 +401,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **THE BOW ON THE PRESENT ELECTRODE CHANGES COLOUR ALL THE TIME** (D-161, notes §177). |
 | 2026-12-26 | **IN DECEMBER, EXTENDED WAVES 1 TO 8 HAVE A RANDOM MIX OF CHRISTMAS TREES AND PRESENTS** (D-162, notes §168). |
 | 2026-12-26 | **THE ELECTRODES OF THE BONUS ROOMS ARE BIG SQUARE BLOCKS THAT CHANGE COLOUR, AND THE CHRISTMAS ONES ARE ON EXTENDED WAVES 1 TO 7 ONLY** (D-163, notes §168, §177). |
+| 2026-12-26 | **ESCAPE GOES BACK A PAGE IN THE MENUS, AND PAUSES A GAME** (D-164, notes §101.4). |

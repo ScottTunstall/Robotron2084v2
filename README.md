@@ -47,7 +47,7 @@ No. I've kept an eye on the code. Check my [coding standards](docs/coding-standa
 
 - `WASD` moves.
 - `IJKL` aims and fires.
-- `P` pauses and `Esc` quits.
+- `P` or `Esc` pauses, and the same key carries on. On a menu page `Esc` goes back a page, and on the title page it quits.
 
 The keys, buttons and sticks can be changed on the [Define inputs](docs/define-inputs.md) page, which is a row on the [main menu](docs/main-menu.md).
 
