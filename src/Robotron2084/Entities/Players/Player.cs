@@ -541,16 +541,19 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
             ScreenSize.ToPortPixelsFromArcadePixels(offset.y));
     }
 
-    /// <summary>Makes a move either sideways or up-and-down, unless it would put the player in the wall.</summary>
+    /// <summary>Makes a move either sideways or up-and-down, unless the wall or an indestructible electrode is in the way.</summary>
     /// <param name="from">Where the player is before the move.</param>
     /// <param name="delta">The move: either sideways or up-and-down, never both.</param>
-    /// <param name="playfieldWall">The wall, which the player must not go into.</param>
-    /// <returns>Where the player is after the move, or <paramref name="from" /> when the wall is in the way.</returns>
-    private static IntVector2 GetPositionAfterStep(IntVector2 from, IntVector2 delta, PlayfieldWall playfieldWall)
+    /// <param name="playField">The playfield, whose wall and indestructible electrodes the player must not go into.</param>
+    /// <returns>Where the player is after the move, or <paramref name="from" /> when something is in the way.</returns>
+    private static IntVector2 GetPositionAfterStep(IntVector2 from, IntVector2 delta, PlayField playField)
     {
         var stepped = from + delta;
-        Rectangle steppedBounds = new(stepped.X, stepped.Y, CollisionSize.Width, CollisionSize.Height);
-        return WallLimits.IsInsideWall(playfieldWall.PlayfieldBounds, steppedBounds) ? stepped : from;
+        Rectangle bounds = new(from.X, from.Y, CollisionSize.Width, CollisionSize.Height);
+        var steppedBounds = bounds with { X = stepped.X, Y = stepped.Y };
+        var isFree = WallLimits.IsInsideWall(playField.PlayfieldWall.PlayfieldBounds, steppedBounds) &&
+                     !playField.PlayfieldEntities.IndestructibleElectrodes.IsInTheWay(bounds, steppedBounds);
+        return isFree ? stepped : from;
     }
 
     /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the death animation: the flashes, then the fade.</summary>
@@ -689,21 +692,21 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 
     /// <summary>
     ///     Moves the player the way the move stick is pushed, for one
-    ///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The player cannot go into the wall.
+    ///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The player cannot go into the wall or an indestructible electrode.
     /// </summary>
     /// <param name="move">The way the move stick is pushed: left, right or neither, and up, down or neither.</param>
-    /// <param name="playField">The playfield, whose wall the player cannot go into.</param>
+    /// <param name="playField">The playfield, whose wall and indestructible electrodes the player cannot go into.</param>
     private void MoveOnce(IntVector2 move, PlayField playField)
     {
-        // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall is not made.
+        // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall or an indestructible electrode is not made.
         var candidate = _position;
         var dx = move.X * PlayerTuning.PlayerStepPixels;
         if (dx != 0)
-            candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField.PlayfieldWall);
+            candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField);
 
         var dy = move.Y * PlayerTuning.PlayerStepPixels;
         if (dy != 0)
-            candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField.PlayfieldWall);
+            candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField);
 
         _position = candidate;
     }

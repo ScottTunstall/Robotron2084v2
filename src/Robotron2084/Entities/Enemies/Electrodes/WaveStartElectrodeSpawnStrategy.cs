@@ -1,4 +1,5 @@
 using Robotron2084.Core.Models;
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
@@ -17,6 +18,12 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
     public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
         var playField = waveStartSpawnParams.PlayField;
+        if (IndestructibleElectrodeTypes.Find(playField.WaveParams.ElectrodeType) is { } electrodeTypeRow)
+        {
+            SpawnIndestructible(waveStartSpawnParams, electrodeTypeRow);
+            return;
+        }
+
         var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
         var placement = waveStartSpawnParams.SpawnPlacement;
         var wave = playField.WaveParams.WaveNumber;
@@ -25,6 +32,22 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
         {
             var position = placement.FindPosition(Electrode.GetArcadeCollisionSize(wave), playerClearArea, playfieldEntities.IsClearAtWaveStart);
             playfieldEntities.Electrodes.Add(CreateElectrode(playField, position));
+        }
+    }
+
+    /// <summary>Puts the wave's electrodes on when nothing can destroy them.</summary>
+    /// <param name="waveStartSpawnParams">What the wave start gives every spawn strategy.</param>
+    /// <param name="electrodeTypeRow">The type of electrode the wave has.</param>
+    private static void SpawnIndestructible(WaveStartSpawnParams waveStartSpawnParams, IndestructibleElectrodeTypeRow electrodeTypeRow)
+    {
+        var playField = waveStartSpawnParams.PlayField;
+        var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
+        var playerClearArea = PlayerClearArea.GetForWave(playField.WaveParams.WaveNumber).ForElectrodes();
+        for (var i = 0; i < playField.WaveParams.ElectrodeCount; i++)
+        {
+            var position = waveStartSpawnParams.SpawnPlacement.FindPosition(electrodeTypeRow.CollisionSize, playerClearArea,
+                playfieldEntities.IsClearAtWaveStart);
+            playfieldEntities.IndestructibleElectrodes.Add(new IndestructibleElectrode(playField.TextureSet, position, electrodeTypeRow));
         }
     }
 

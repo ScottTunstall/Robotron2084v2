@@ -473,9 +473,10 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         // The walk table is in arcade pixels, so the step is changed to port pixels.
         var possibleNextPosition = _position + (new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1));
         var nextPosition = GetBounds() with { X = possibleNextPosition.X, Y = possibleNextPosition.Y };
-        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField))
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField) ||
+            playField.PlayfieldEntities.IndestructibleElectrodes.IsInTheWay(GetBounds(), nextPosition))
         {
-            // The step would go into the wall or a live electrode, so the family member stays where it is and picks a new direction.
+            // The step would go into the wall or an electrode, so the family member stays where it is and picks a new direction.
             PickNewDirection();
             return;
         }

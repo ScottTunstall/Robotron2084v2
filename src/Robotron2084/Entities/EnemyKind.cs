@@ -58,5 +58,8 @@ public enum EnemyKind
     BerzerkRobot,
 
     /// <summary>The robot that comes in to hurry the players up, and that nothing can destroy. The arcade has no such robot.</summary>
-    EvilOtto
+    EvilOtto,
+
+    /// <summary>A fixed obstacle that nothing can destroy and that hurts nobody. The arcade has no such electrode.</summary>
+    IndestructibleElectrode
 }
