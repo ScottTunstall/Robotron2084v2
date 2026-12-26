@@ -102,6 +102,28 @@ public sealed class PcmSoundTests
         Assert.Equal("gain", Assert.Throws<ArgumentOutOfRangeException>(() => CreateMono(500).GetAmplified(0.5f)).ParamName);
     }
 
+    [Theory]
+    [InlineData(3, AudioChannels.Mono)]
+    [InlineData(2, AudioChannels.Stereo)]
+    public void RejectsSamplesThatDoNotFillWholeFrames(int byteCount, AudioChannels channels)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new PcmSound(new byte[byteCount], OneSamplePerMillisecond, channels));
+
+        Assert.Equal("Samples", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData(0, AudioChannels.Mono, "SampleRate")]
+    [InlineData(-1, AudioChannels.Mono, "SampleRate")]
+    [InlineData(1000, (AudioChannels)0, "Channels")]
+    [InlineData(1000, (AudioChannels)3, "Channels")]
+    public void RejectsASampleRateOrChannelCountItCannotHave(int sampleRate, AudioChannels channels, string parameterName)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new PcmSound([], sampleRate, channels));
+
+        Assert.Equal(parameterName, exception.ParamName);
+    }
+
     [Fact]
     public void TheMarginStopsAtTheSoundsOwnEnds()
     {

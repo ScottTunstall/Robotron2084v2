@@ -7,6 +7,10 @@ namespace Robotron2084.Audio.Models;
 /// <param name="Samples">The samples, two bytes each, low byte first. With two channels, left and right take turns.</param>
 /// <param name="SampleRate">How many samples a second each channel plays.</param>
 /// <param name="Channels">One channel or two.</param>
+/// <exception cref="ArgumentOutOfRangeException">
+///     <paramref name="SampleRate" /> is not above 0, or <paramref name="Channels" /> is not one or two.
+/// </exception>
+/// <exception cref="ArgumentException"><paramref name="Samples" /> does not fill whole frames: a sample for each channel.</exception>
 public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Channels)
 {
     /// <summary>The bytes in one sample.</summary>
@@ -17,6 +21,15 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
 
     /// <summary>The share of the loudest a sample can be, above which <see cref="GetAmplified" /> raises it by less and less.</summary>
     private const float SofteningLevel = 0.6f;
+
+    /// <summary>The samples, two bytes each, low byte first.</summary>
+    public byte[] Samples { get; } = RequireWholeFrames(Samples, Channels);
+
+    /// <summary>How many samples a second each channel plays.</summary>
+    public int SampleRate { get; } = RequirePositive(SampleRate);
+
+    /// <summary>One channel or two.</summary>
+    public AudioChannels Channels { get; } = RequireDefined(Channels);
 
     /// <summary>
     ///     Gets the sound made louder. A sample that would come out louder than <see cref="SofteningLevel" /> is raised by less
@@ -40,7 +53,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
             BinaryPrimitives.WriteInt16LittleEndian(amplifiedSamples.AsSpan(offset), amplified);
         }
 
-        return this with { Samples = amplifiedSamples };
+        return new PcmSound(amplifiedSamples, SampleRate, Channels);
     }
 
     /// <summary>
@@ -80,7 +93,31 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
         var startFrame = (int)Math.Max(0L, firstLoudFrame - (long)marginFrames);
         var endFrame = (int)Math.Min(frameCount, lastLoudFrame + 1L + marginFrames);
         var trimmedSamples = Samples.AsSpan(startFrame * bytesPerFrame, (endFrame - startFrame) * bytesPerFrame).ToArray();
-        return this with { Samples = trimmedSamples };
+        return new PcmSound(trimmedSamples, SampleRate, Channels);
+    }
+
+    private static byte[] RequireWholeFrames(byte[] samples, AudioChannels channels)
+    {
+        ArgumentNullException.ThrowIfNull(samples, nameof(Samples));
+        var bytesPerFrame = BytesPerSample * (int)RequireDefined(channels);
+        if (samples.Length % bytesPerFrame != 0)
+            throw new ArgumentException("The samples do not fill whole frames.", nameof(Samples));
+
+        return samples;
+    }
+
+    private static int RequirePositive(int sampleRate)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate, nameof(SampleRate));
+        return sampleRate;
+    }
+
+    private static AudioChannels RequireDefined(AudioChannels channels)
+    {
+        if (!Enum.IsDefined(channels))
+            throw new ArgumentOutOfRangeException(nameof(Channels), channels, "A sound has one channel or two.");
+
+        return channels;
     }
 
     /// <summary>Says whether any channel of one frame is louder than silence.</summary>
