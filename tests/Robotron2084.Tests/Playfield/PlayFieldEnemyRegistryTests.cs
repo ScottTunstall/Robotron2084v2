@@ -55,7 +55,8 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.TankShell, typeof(TankShell)),
         (EnemyKind.CruiseMissile, typeof(CruiseMissile)),
         (EnemyKind.BerzerkRobot, typeof(BerzerkRobot)),
-        (EnemyKind.EvilOtto, typeof(EvilOtto))
+        (EnemyKind.EvilOtto, typeof(EvilOtto)),
+        (EnemyKind.IndestructibleElectrode, typeof(IndestructibleElectrode))
     ];
 
     /// <summary>
@@ -77,7 +78,8 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.TankShell, ScoreValues.TankShell),
         (EnemyKind.CruiseMissile, ScoreValues.CruiseMissile),
         (EnemyKind.BerzerkRobot, ScoreValues.BerzerkRobot),
-        (EnemyKind.EvilOtto, 0)
+        (EnemyKind.EvilOtto, 0),
+        (EnemyKind.IndestructibleElectrode, 0)
     ];
 
     /// <summary>
