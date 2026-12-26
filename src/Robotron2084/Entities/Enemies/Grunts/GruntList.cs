@@ -8,6 +8,21 @@ namespace Robotron2084.Entities.Enemies.Grunts;
 /// <summary>The grunts on the field.</summary>
 public sealed class GruntList : EntityList<Grunt>
 {
+    /// <summary>
+    ///     Gets the average time all the living grunts' steps take on one beat. A grunt waits a random number of beats up to
+    ///     its longest wait, so on average it waits half of one more than that.
+    /// </summary>
+    /// <param name="stepTime">How long one step takes, in any unit of time.</param>
+    public int GetAverageStepTime(int stepTime)
+    {
+        var time = 0;
+        foreach (var grunt in this)
+            if (grunt.IsAlive())
+                time += 2 * stepTime / (grunt.MoveIntervalMaxBeats + 1);
+
+        return time;
+    }
+
     /// <summary>Gets the shortest wait, in beats, between steps of any living grunt, at the speed the grunts have reached.</summary>
     /// <param name="whenNoGrunts">The answer when no grunt is alive.</param>
     /// <returns>The smallest of the grunts' waits: the fastest grunt's.</returns>

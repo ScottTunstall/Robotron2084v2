@@ -28,7 +28,7 @@ namespace Robotron2084.Entities.Players;
 /// <seealso cref="PlayerLaser" />
 /// <remarks>
 ///     It has no <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see>. <see cref="_deathArcadeFrameTimer" /> times the stages of its death,
-///     <see cref="_walkAnimationCountUp" /> counts the arcade frames each animation frame is shown, and
+///     <see cref="_walkAnimationCountUp" /> counts the ticks each animation frame is shown, and
 ///     <see cref="_invincibilityFlickerTicks" /> counts the <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> of its blinking.
 ///     <list type="bullet">
 ///         <item>
@@ -44,20 +44,20 @@ namespace Robotron2084.Entities.Players;
 public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 {
     /// <summary>
-    ///     How many <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frames</see> of walking each
+    ///     How many <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see> of walking each
     ///     animation frame is shown for.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
-    ///             Original source: <c>RRF.ASM</c> <c>PLAYER</c>. The routine runs once each arcade frame, and counts up to
+    ///             Original source: <c>RRF.ASM</c> <c>PLAYER</c>. The routine runs once each redraw of the screen, and counts up to
     ///             this while the player moves; the next animation frame shows when the count starts again from 0. A
     ///             player standing still does not count.
     ///         </item>
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER</c>, <c>$300B</c> to <c>$302E</c>.</item>
     ///     </list>
     /// </remarks>
-    internal const int WalkAnimationIntervalArcadeFrames = 2;
+    internal const int WalkAnimationIntervalTicks = 2;
 
     /// <summary>
     ///     How big the player is, in port pixels. It is the size of the player's sprite.
@@ -85,9 +85,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private readonly Random _random;
     private readonly TextureSet _textureSet;
 
-    /// <summary>Times the arcade frames. The player moves, and the walk animation counts, once on each.</summary>
-    private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
-
     private int _deathFadeIndex;
 
     private int _deathFlashIterationsRemaining = PlayerTuning.PlayerDeathFlashIterations;
@@ -104,8 +101,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     private IntVector2 _position;
 
     /// <summary>
-    ///     How many arcade frames of walking the animation frame showing has been shown for, counting from 0 and starting
-    ///     again at <see cref="WalkAnimationIntervalArcadeFrames" />. The first animation frame has already been shown for one.
+    ///     How many ticks of walking the animation frame showing has been shown for, counting from 0 and starting
+    ///     again at <see cref="WalkAnimationIntervalTicks" />. The first animation frame has already been shown for one.
     /// </summary>
     private int _walkAnimationCountUp = 1;
 
@@ -224,11 +221,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         var aimDirection = Direction8Extensions.CreateFromDelta(playerInputState.ShootDirection);
 
         FacingDirection = Direction8Extensions.CreateFromDelta(move) ?? FacingDirection;
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-        {
-            MoveOnce(move, playField);
-            AdvanceWalkAnimation(move);
-        }
+        MoveOnce(move, playField);
+        AdvanceWalkAnimation(move);
 
         UpdateFiring(playerInputState, aimDirection, playField);
     }
@@ -500,7 +494,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         _walkSequence = GetWalkSequence(Direction8.Down);
         _walkCycleIndex = 0;
         _walkAnimationCountUp = 1;
-        _moveArcadeFrameTimer.Restart();
         _laserFireTimer.Restart();
         FiredLaserThisUpdate = false;
     }
@@ -657,7 +650,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         if (_walkAnimationCountUp == 0)
             _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
 
-        _walkAnimationCountUp = (_walkAnimationCountUp + 1) % WalkAnimationIntervalArcadeFrames;
+        _walkAnimationCountUp = (_walkAnimationCountUp + 1) % WalkAnimationIntervalTicks;
     }
 
     /// <summary>
@@ -696,7 +689,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
 
     /// <summary>
     ///     Moves the player the way the move stick is pushed, for one
-    ///     <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frame</see>. The player cannot go into the wall.
+    ///     <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>. The player cannot go into the wall.
     /// </summary>
     /// <param name="move">The way the move stick is pushed: left, right or neither, and up, down or neither.</param>
     /// <param name="playField">The playfield, whose wall the player cannot go into.</param>
