@@ -176,7 +176,7 @@ public sealed class SpriteTestEntriesTests
         var walk = GetEntry("PLAYER 1").GetCycle(Direction8.Left)!;
         Assert.Equal(Player.WalkCycleLength, walk.Frames.Count);
         Assert.All(walk.Frames,
-            frame => Assert.Equal(ArcadeClock.ToClockUnits(Player.WalkAnimationIntervalArcadeFrames), frame.HoldClockUnits));
+            frame => Assert.Equal(Player.WalkAnimationIntervalTicks * ArcadeClock.UnitsPerPortTick, frame.HoldClockUnits));
     }
 
     [Fact]
