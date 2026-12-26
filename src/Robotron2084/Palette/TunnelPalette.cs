@@ -73,7 +73,7 @@ public sealed class TunnelPalette
     ///         <item><description>Disassembly: <c>asm/robomame.asm</c> at <c>$59D2</c>, <c>LEAX $0001,X</c>.</description></item>
     ///     </list>
     /// </remarks>
-    internal const int SlidePerPass = 1;
+    private const int SlidePerPass = 1;
 
     /// <summary>The entries painted black on each pass, counted from the first entry. They are five entries apart.</summary>
     /// <remarks>
