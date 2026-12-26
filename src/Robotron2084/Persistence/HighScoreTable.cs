@@ -36,20 +36,20 @@ public sealed class HighScoreTable
     /// </summary>
     public const int MaxAllTimeInitials = 5;
 
-    /// <summary>ROM `SETBOT`'s `LDA #4` — the maximum when the initials are the top entry's own.</summary>
-    public const int MaxAllTimeTopInitials = 4;
-
     /// <summary>The biggest score an entry can hold: the port keeps a score in eight digits (notes §139).</summary>
     public const int MaxScore = 99_999_999;
+
+    /// <summary>ROM `LDA #23` — the operator's GOD name's length (`GODSCR`).</summary>
+    public const int TopNameLength = 23;
+
+    /// <summary>ROM `SETBOT`'s `LDA #4` — the maximum when the initials are the top entry's own.</summary>
+    private const int MaxAllTimeTopInitials = 4;
 
     /// <summary>
     ///     ROM `TODAYS`: the screen shows 10 (5 per column × 2 columns). It is how many entries <see cref="_today" /> is
     ///     filled to.
     /// </summary>
-    public const int TodayCapacity = 10;
-
-    /// <summary>ROM `LDA #23` — the operator's GOD name's length (`GODSCR`).</summary>
-    public const int TopNameLength = 23;
+    private const int TodayCapacity = 10;
 
     private readonly List<HighScoreEntry> _allTime;
     private readonly List<HighScoreEntry> _today;
@@ -66,36 +66,6 @@ public sealed class HighScoreTable
         Fill(_today, TodayCapacity);
         Fill(_allTime, AllTimeCapacity);
     }
-
-    /// <summary>
-    ///     ROM `DEFHSR` + `DEFSC2` — the factory all-time list, highest first (the
-    ///     operator's GOD score is the rank-1 entry, so the list starts at rank 2).
-    /// </summary>
-    public static IReadOnlyList<HighScoreEntry> FactoryAllTime { get; } =
-    [
-        new("VID", 122145),
-        new("KID", 122135),
-        new("DON", 18280),
-        new("VIV", 18280),
-        new("GWW", 18105),
-        new("CRB", 18055),
-        new("MDR", 17565),
-        new("BAC", 17256),
-        new("W R", 17070),
-        new("MPT", 16060),
-        new("SUE", 15520),
-        new("MOM", 14480),
-        new("DAD", 14479),
-        new("SFD", 14478),
-        new("AKD", 14477),
-        new("CWK", 13330),
-        new("TMH", 13270),
-        new("EJS", 13120),
-        new("RAY", 13065),
-        new("GAY", 12965),
-        new("RKM", 12855),
-        new("CNS", 12755)
-    ];
 
     /// <summary>
     ///     ROM `TODTAB` — today's list at power-up. Read out of the ROM byte for byte:
@@ -127,6 +97,36 @@ public sealed class HighScoreTable
 
     /// <summary>The operator's top entry (shown on its own line, in its own colours).</summary>
     public TopScoreEntry TopScoreEntry { get; private set; }
+
+    /// <summary>
+    ///     ROM `DEFHSR` + `DEFSC2` — the factory all-time list, highest first (the
+    ///     operator's GOD score is the rank-1 entry, so the list starts at rank 2).
+    /// </summary>
+    private static IReadOnlyList<HighScoreEntry> FactoryAllTime { get; } =
+    [
+        new("VID", 122145),
+        new("KID", 122135),
+        new("DON", 18280),
+        new("VIV", 18280),
+        new("GWW", 18105),
+        new("CRB", 18055),
+        new("MDR", 17565),
+        new("BAC", 17256),
+        new("W R", 17070),
+        new("MPT", 16060),
+        new("SUE", 15520),
+        new("MOM", 14480),
+        new("DAD", 14479),
+        new("SFD", 14478),
+        new("AKD", 14477),
+        new("CWK", 13330),
+        new("TMH", 13270),
+        new("EJS", 13120),
+        new("RAY", 13065),
+        new("GAY", 12965),
+        new("RKM", 12855),
+        new("CNS", 12755)
+    ];
 
     /// <summary>
     ///     Builds a table from what the store had: TODAY'S always comes from the
