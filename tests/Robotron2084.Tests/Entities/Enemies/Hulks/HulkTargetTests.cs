@@ -168,7 +168,7 @@ public sealed class HulkTargetTests
         }
 
         // The first update after the game goes live is the hulk's first aim, which is always left or right.
-        playField.Update(new GameTime());
+        RobotTicks.TakeOne(playField);
 
         return hulks.Count(hulk => hulk.Direction == direction);
     }

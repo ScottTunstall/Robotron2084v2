@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.Grunts;
@@ -40,8 +39,6 @@ public sealed class GruntSpeedProgressTests
     ///     it starts.
     /// </summary>
     private const int FirstCheckArcadeFrames = ExecutiveStartArcadeFrames + 17 * 15;
-
-    private static readonly TimeSpan OneTickSpan = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
 
     [Fact]
     public void APassThatFollowsScoring_IsGentler_AndTheFlagIsSpentByIt()
@@ -112,7 +109,7 @@ public sealed class GruntSpeedProgressTests
         Assert.Equal(5, playField.GruntSpeedProgression.Floor);
         Assert.Equal(15, trackedGrunt.MoveIntervalMaxBeats);
 
-        playField.Update(OneTick()); // first wave-progress tick (277 arcade frames after the game went live)
+        RobotTicks.TakeOne(playField); // first wave-progress tick (277 arcade frames after the game went live)
 
         Assert.Equal(3, playField.GruntSpeedProgression.Floor); // 5 − 2
         Assert.Equal(11, trackedGrunt.MoveIntervalMaxBeats); // 15 − 4
@@ -123,7 +120,7 @@ public sealed class GruntSpeedProgressTests
 
         Assert.Equal(3, playField.GruntSpeedProgression.Floor);
 
-        playField.Update(OneTick()); // second tick (225 arcade frames after the first)
+        RobotTicks.TakeOne(playField); // second tick (225 arcade frames after the first)
 
         // Nothing was scored since the first pass, so this one is the harsh one again: the
         // floor drops by 2 (3 → 1) and the limit by 4 (11 → 7).
@@ -206,15 +203,10 @@ public sealed class GruntSpeedProgressTests
         return new Grunt(TestEntityParams.Create(new Random(seed)), new IntVector2(x, y), 20);
     }
 
-    private static GameTime OneTick()
-    {
-        return new GameTime(TimeSpan.Zero, OneTickSpan);
-    }
-
     private static void Tick(PlayField playField, int ticks)
     {
         for (var tick = 0; tick < ticks; tick++)
-            playField.Update(OneTick());
+            RobotTicks.TakeOne(playField);
     }
 
     /// <summary>

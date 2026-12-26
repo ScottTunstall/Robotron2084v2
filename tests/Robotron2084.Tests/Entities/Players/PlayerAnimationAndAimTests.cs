@@ -138,14 +138,13 @@ public sealed class PlayerAnimationAndAimTests
     }
 
     [Fact]
-    public void Player_WalkCycle_IsTwoArcadeFramesPerFrame_InTheArcadeABACPattern()
+    public void Player_WalkCycle_IsTwoTicksPerFrame_InTheArcadeABACPattern()
     {
         var playField = CreateField(new FakeInputSource(new PlayerInputState(new IntVector2(-1, 0), false)));
         playField.SkipWaveStart();
 
-        // Two seconds of walking left: 100 arcade frames after the one on the first tick, so 101 runs of MOVE_PLAYER.
-        var ticks = 2 * ArcadeClock.PortTicksPerSecond;
-        var arcadeFrames = 1 + (2 * ArcadeClock.ArcadeFramesPerSecond);
+        // MOVE_PLAYER runs on every redraw of the screen, which is every tick: a turn on the first, then a second of walking left.
+        var ticks = 1 + ArcadeClock.PortTicksPerSecond;
         List<int> runs = [playField.Player.GetWalkAnimationFrameIndex()];
         for (var tick = 0; tick < ticks; tick++)
         {
@@ -156,13 +155,13 @@ public sealed class PlayerAnimationAndAimTests
         }
 
         // It starts on the first DOWN frame and turns to the left walk at once. Left walk = frames 1,2,1,3, which are
-        // PlayerAnimationFrames indices 0,1,0,2; after the turn the next frame shows every second arcade frame.
+        // PlayerAnimationFrames indices 0,1,0,2; after the turn the next frame shows every second tick.
         Assert.Equal([6, 0, 1, 0, 2, 0], runs.Take(6));
-        Assert.Equal(1 + 1 + (arcadeFrames - 1) / Player.WalkAnimationIntervalArcadeFrames, runs.Count);
+        Assert.Equal(1 + 1 + (ticks - 1) / Player.WalkAnimationIntervalTicks, runs.Count);
     }
 
     /// <summary>
-    ///     ROM MOVE_PLAYER ($2FD0) runs once each arcade frame. It adds one row up or down, or half a column sideways,
+    ///     ROM MOVE_PLAYER ($2FD0) runs on every redraw of the screen, 60 a second (the interrupt, $DC72). It adds one row up or down, or half a column sideways,
     ///     which is one arcade pixel either way, and a diagonal adds both.
     /// </summary>
     [Theory]
@@ -172,17 +171,16 @@ public sealed class PlayerAnimationAndAimTests
     [InlineData(0, 1)]
     [InlineData(-1, -1)]
     [InlineData(1, 1)]
-    public void ThePlayerGoesOneArcadePixelEachArcadeFrame_SidewaysAndUpAndDownAlike(int x, int y)
+    public void ThePlayerGoesOneArcadePixelEachTick_SidewaysAndUpAndDownAlike(int x, int y)
     {
         var playField = CreateField(new FakeInputSource(new PlayerInputState(new IntVector2(x, y), false)));
         playField.SkipWaveStart();
-        playField.Update(new GameTime()); // the first arcade frame falls on the first tick
         var start = playField.Player.Position;
 
         for (var tick = 0; tick < ArcadeClock.PortTicksPerSecond; tick++)
             playField.Update(new GameTime());
 
-        var pixels = ScreenSize.ToPortPixelsFromArcadePixels(ArcadeClock.ArcadeFramesPerSecond);
+        var pixels = ScreenSize.ToPortPixelsFromArcadePixels(ArcadeClock.PortTicksPerSecond);
         Assert.Equal(start + new IntVector2(x * pixels, y * pixels), playField.Player.Position);
     }
 

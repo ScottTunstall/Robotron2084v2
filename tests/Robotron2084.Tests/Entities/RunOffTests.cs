@@ -151,8 +151,8 @@ public sealed class RunOffTests
     {
         var step = new RunOffMotion(Direction8.DownLeft).Step;
 
-        // 1000 port pixels a second is 16.7 a tick.
-        Assert.Equal(new IntVector2(-17, 17), step);
+        // 1200 port pixels a second is 20 a tick.
+        Assert.Equal(new IntVector2(-20, 20), step);
     }
 
     [Fact]
