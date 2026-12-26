@@ -4210,6 +4210,12 @@
 /processorParam:Quality=Best
 /build:Speech/GORF/prepareyourself.ogg
 
+#begin Speech/Game/DENIED.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Speech/Game/DENIED.ogg
+
 #begin Interludes/familychase.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
