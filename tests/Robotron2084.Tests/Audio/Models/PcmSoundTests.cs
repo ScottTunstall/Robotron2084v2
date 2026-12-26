@@ -78,11 +78,41 @@ public sealed class PcmSoundTests
     }
 
     [Fact]
+    public void Amplified_AQuietSoundIsThatManyTimesLouder()
+    {
+        var amplified = CreateMono(0, 1000, -2000).GetAmplified(2.5f);
+
+        Assert.Equal([0, 2500, -5000], ToSamples(amplified.Samples));
+    }
+
+    [Fact]
+    public void Amplified_ALoudSoundStaysInRange_AndKeepsItsOrder()
+    {
+        var samples = ToSamples(CreateMono(10000, 15000, 20000, -20000).GetAmplified(2.5f).Samples);
+
+        Assert.True(samples[0] < samples[1] && samples[1] < samples[2]);
+        Assert.InRange(samples[2], 20000, short.MaxValue);
+        Assert.Equal(-samples[2], samples[3]);
+        Assert.InRange(CreateAmplifiedLoudest(), short.MaxValue / 2, short.MaxValue);
+    }
+
+    [Fact]
+    public void Amplified_RejectsAGainThatWouldMakeItQuieter()
+    {
+        Assert.Equal("gain", Assert.Throws<ArgumentOutOfRangeException>(() => CreateMono(500).GetAmplified(0.5f)).ParamName);
+    }
+
+    [Fact]
     public void TheMarginStopsAtTheSoundsOwnEnds()
     {
         var trimmed = CreateMono(0, 500, 0).GetTrimmed(64, 10);
 
         Assert.Equal([0, 500, 0], ToSamples(trimmed.Samples));
+    }
+
+    private static int CreateAmplifiedLoudest()
+    {
+        return Math.Abs((int)ToSamples(CreateMono(short.MinValue).GetAmplified(10f).Samples)[0]);
     }
 
     private static PcmSound CreateMono(params short[] samples)
