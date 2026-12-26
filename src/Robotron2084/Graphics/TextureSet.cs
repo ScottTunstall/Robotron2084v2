@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Entities.Enemies.Electrodes;
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Tuning;
 
 namespace Robotron2084.Graphics;
@@ -181,6 +183,7 @@ public sealed class TextureSet
         [
             "Sprites/Electrode_XmasTree", "Sprites/Electrode_XmasTree_2", "Sprites/Electrode_XmasTree_3"
         ]);
+        IndestructibleElectrodeTextures = IndestructibleElectrodeTypes.All.ToDictionary(row => row.ElectrodeType, row => textureSource.Load(row.TextureName));
         SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
         SnowflakeTexture = textureSource.Load("Sprites/Snowflake");
@@ -287,6 +290,9 @@ public sealed class TextureSet
     public Texture2D[] DaddyAnimationFrameTextures { get; }
 
     public Texture2D[] ElectrodeAnimationFrameTextures { get; }
+
+    /// <summary>The electrodes that nothing can destroy, one sprite for each type, in their own colours (port only, notes §177).</summary>
+    public IReadOnlyDictionary<ElectrodeType, Texture2D> IndestructibleElectrodeTextures { get; }
 
     /// <summary>The electrode that looks like a Christmas tree, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
     public Texture2D[] XmasTreeElectrodeAnimationFrameTextures { get; }

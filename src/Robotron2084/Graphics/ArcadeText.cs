@@ -95,6 +95,40 @@ public sealed class ArcadeText
         return x;
     }
 
+    /// <summary>
+    ///     Draws a number in the large font, much bigger than usual and dim, in the exact middle of an area, for things to be
+    ///     drawn over it. Port only.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="number">The number, 0 or more.</param>
+    /// <param name="bounds">The area, in port pixels.</param>
+    public void DrawBackgroundNumber(SpriteBatch spriteBatch, int number, Rectangle bounds)
+    {
+        var text = number.ToString();
+        var digitBounds = GetBackgroundDigitBounds(text.Length, new Point(_fontLargeTextures[0].Width, _fontLargeTextures[0].Height), bounds);
+        for (var index = 0; index < text.Length; index++)
+            _blitterDraw.DrawSpriteStretched(spriteBatch, _fontLargeTextures[GetGlyphIndex(text[index])], digitBounds[index], TimeLimitTuning.CountdownColour);
+    }
+
+    /// <summary>Gets where each digit of a background number goes (<see cref="DrawBackgroundNumber" />).</summary>
+    /// <param name="digitCount">How many digits the number has.</param>
+    /// <param name="glyphSize">The size of a digit's sprite, in arcade pixels.</param>
+    /// <param name="bounds">The area the number is in the middle of, in port pixels.</param>
+    /// <returns>The box of each digit's sprite, from left to right, in port pixels.</returns>
+    internal static IReadOnlyList<Rectangle> GetBackgroundDigitBounds(int digitCount, Point glyphSize, Rectangle bounds)
+    {
+        var pixelSize = ScreenSize.ToPortPixelsFromArcadePixels(TimeLimitTuning.CountdownScale);
+        var width = glyphSize.X * pixelSize;
+        var height = glyphSize.Y * pixelSize;
+        var advance = width + (HudLayout.HudSmallFontGlyphGapPixels * pixelSize);
+
+        // The blank at the right-hand end is not counted, because it would push the digits to the left.
+        var inkWidth = (digitCount * advance) - (HudLayout.LargeFontTrailingBlankPixels * pixelSize);
+        var left = bounds.X + ((bounds.Width - inkWidth) / 2);
+        var top = bounds.Y + ((bounds.Height - height) / 2);
+        return [.. Enumerable.Range(0, digitCount).Select(index => new Rectangle(left + (index * advance), top, width, height))];
+    }
+
     /// <summary>The high score table's LARGE-font score (<c>PRSCOR</c> → <c>WRD7V</c>).</summary>
     public int DrawLargeTableNumber(SpriteBatch spriteBatch, int value, int x, int y, int paletteIndex)
     {
