@@ -1,10 +1,10 @@
 using Robotron2084.Entities;
 using Robotron2084.Entities.Collections;
-using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.BerzerkRobots;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Enforcers;
+using Robotron2084.Entities.Enemies.EvilOttos;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Hulks;
 using Robotron2084.Entities.Enemies.Progs;
