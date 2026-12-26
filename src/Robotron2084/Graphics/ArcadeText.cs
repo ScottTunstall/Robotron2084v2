@@ -96,6 +96,33 @@ public sealed class ArcadeText
     }
 
     /// <summary>
+    ///     Draws a string in the large font in a colour that is not one of the palette's, and may be partly see-through. It is
+    ///     spaced as <see cref="DrawLargeFontText(SpriteBatch, string, int, int, int)" /> spaces it. Port only.
+    /// </summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="text">The string.</param>
+    /// <param name="x">Where it starts, in port pixels.</param>
+    /// <param name="y">Its top, in port pixels.</param>
+    /// <param name="colour">The colour, already multiplied by how solid it is.</param>
+    public void DrawLargeFontText(SpriteBatch spriteBatch, string text, int x, int y, Color colour)
+    {
+        foreach (var character in text)
+        {
+            if (character == ' ')
+            {
+                x += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontBlankAdvancePixels);
+                continue;
+            }
+
+            var glyphTexture = _fontLargeTextures[GetGlyphIndex(character)];
+            var width = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Width);
+            var height = ScreenSize.ToPortPixelsFromArcadePixels(glyphTexture.Height);
+            _blitterDraw.DrawSpriteStretched(spriteBatch, glyphTexture, new Rectangle(x, y, width, height), colour);
+            x += width + ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontGlyphGapPixels);
+        }
+    }
+
+    /// <summary>
     ///     Draws a number in the large font, much bigger than usual and dim, in the exact middle of an area, for things to be
     ///     drawn over it. Port only.
     /// </summary>
