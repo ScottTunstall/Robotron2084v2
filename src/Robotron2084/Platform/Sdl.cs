@@ -9,7 +9,7 @@ namespace Robotron2084.Platform;
 ///     MonoGame ships SDL with the game, and starts it when the game is made. These calls go to that same copy, so
 ///     they work alike on Windows and Linux.
 /// </remarks>
-internal static class Sdl
+internal static partial class Sdl
 {
     /// <summary>SDL's number for the main monitor.</summary>
     public const int PrimaryDisplayIndex = 0;
@@ -35,15 +35,15 @@ internal static class Sdl
     /// <param name="displayIndex">SDL's number for the monitor.</param>
     /// <param name="sdlDisplayMode">The monitor's set-up.</param>
     /// <returns><see cref="Success" />, or a negative number when it could not be read.</returns>
-    [DllImport(LibraryName, EntryPoint = "SDL_GetDesktopDisplayMode", CallingConvention = CallingConvention.Cdecl)]
-    public static extern int GetDesktopDisplayMode(int displayIndex, out SdlDisplayMode sdlDisplayMode);
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetDesktopDisplayMode")]
+    public static partial int GetDesktopDisplayMode(int displayIndex, out SdlDisplayMode sdlDisplayMode);
 
     /// <summary>Gets the part of a monitor that windows can use, which leaves out things like the taskbar.</summary>
     /// <param name="displayIndex">SDL's number for the monitor.</param>
     /// <param name="sdlRect">The usable part.</param>
     /// <returns><see cref="Success" />, or a negative number when it could not be read.</returns>
-    [DllImport(LibraryName, EntryPoint = "SDL_GetDisplayUsableBounds", CallingConvention = CallingConvention.Cdecl)]
-    public static extern int GetDisplayUsableBounds(int displayIndex, out SdlRect sdlRect);
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetDisplayUsableBounds")]
+    public static partial int GetDisplayUsableBounds(int displayIndex, out SdlRect sdlRect);
 
     /// <summary>Shows a message with an OK button, and waits for it to be closed.</summary>
     /// <param name="flags">Which icon to show.</param>
@@ -51,11 +51,11 @@ internal static class Sdl
     /// <param name="message">The message.</param>
     /// <param name="parentWindow">The window it belongs to, or zero for none.</param>
     /// <returns><see cref="Success" />, or a negative number when it could not be shown.</returns>
-    [DllImport(LibraryName, EntryPoint = "SDL_ShowSimpleMessageBox", CallingConvention = CallingConvention.Cdecl)]
-    public static extern int ShowSimpleMessageBox(
+    [LibraryImport(LibraryName, EntryPoint = "SDL_ShowSimpleMessageBox", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial int ShowSimpleMessageBox(
         uint flags,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string title,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string message,
+        string title,
+        string message,
         IntPtr parentWindow);
 
     /// <summary>Finds the library under its Linux name.</summary>

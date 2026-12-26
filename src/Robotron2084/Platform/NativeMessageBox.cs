@@ -14,6 +14,8 @@ internal static class NativeMessageBox
     public static void Show(string message)
     {
         Console.Error.WriteLine(message);
-        Sdl.ShowSimpleMessageBox(Sdl.MessageBoxError, Title, message, IntPtr.Zero);
+        var result = Sdl.ShowSimpleMessageBox(Sdl.MessageBoxError, Title, message, IntPtr.Zero);
+        if (result != Sdl.Success)
+            Console.Error.WriteLine($"Could not show the message box (SDL returned {result}).");
     }
 }
