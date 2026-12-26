@@ -572,7 +572,7 @@ internal static class Program
         }
     }
 
-    internal readonly record struct Rgb(byte R, byte G, byte B)
+    private readonly record struct Rgb(byte R, byte G, byte B)
     {
         public override string ToString() => $"({R},{G},{B})";
     }
