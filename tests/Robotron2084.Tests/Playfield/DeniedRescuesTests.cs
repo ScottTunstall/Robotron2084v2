@@ -108,7 +108,7 @@ public sealed class DeniedRescuesTests
         AddFamilyMember(playField, playField.Players[0].Position, TouchingPlayerOne);
         var betweenThem = playField.Players[0].Position + (new IntVector2(20, 0) * ScreenSize.PortPixelsPerArcadePixel);
         playField.PlayfieldEntities.IndestructibleElectrodes.Add(
-            new IndestructibleElectrode(playField.TextureSet, betweenThem, IndestructibleElectrodeTypes.Find(ElectrodeType.Present)!));
+            new IndestructibleElectrode(playField.TextureSet, betweenThem, IndestructibleElectrodeTypes.Find(ElectrodeType.Block)!));
 
         playField.Update(TickGameTime);
 
