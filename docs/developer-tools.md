@@ -12,12 +12,12 @@ The developer tools are a port-only page for jumping to any screen in the game a
 ## Opening and closing
 
 - Press `F10` from any screen, including in the middle of a game, to open the **DEVELOPER TOOLS** page. It is also a row on the [main menu](main-menu.md). Any sound or speech that was playing, or waiting to play, stops when the page opens.
-- On the page, press `F10` again to go back to the title.
-- The settings, define inputs, sound test and speech test pages also close with `F10`, which takes you back to the developer tools page. The settings and the control definitions are saved on the way out, and the sound test silences the sound board.
+- On the page, press `F10` again, or the controller's B button, to go back to the title.
+- The settings, define inputs, sound test and speech test pages also close with `F10`, which takes you back to the developer tools page. The sprite test closes with `F10` as well. On a controller, the B button closes the sprite, sound and speech test pages. The settings and the control definitions are saved on the way out, and the sound test silences the sound board.
 
 ## Choosing a page
 
-- `Up` / `Down` (or the controller's pad) move the cursor, and it wraps at either end of the list.
+- `Up` / `Down` (or the controller's pad or left stick) move the cursor, and it wraps at either end of the list.
 - `Enter` (or the controller's A button) opens the highlighted page.
 - The number keys `1` to `9`, then `0` for the tenth, open a line directly. The lines after the tenth have no number key.
 
@@ -42,18 +42,25 @@ The developer tools are a port-only page for jumping to any screen in the game a
 
 ## Sprite test keys
 
-- `Enter` moves to the next sprite and `Backspace` to the previous one.
-- `Page Down` and `Page Up` move a page at a time.
-- The arrow keys move the sprite around the screen.
-- On a controller, the shoulder buttons step one sprite and the triggers step a page.
+| To do this | Keyboard | Controller |
+|---|---|---|
+| Choose a sprite | `Up` / `Down` (or `Backspace` / `Enter`) | Shoulder buttons |
+| Move 5 sprites at a time | `Page Up` / `Page Down` | Triggers |
+| Make the sprite walk or face a way | Hold `Ctrl` with the arrow keys | Left stick or pad |
+| Go back to the developer tools page | `F10` | B |
+
+Leave everything alone for 10 seconds, and a sprite that walks in the game walks on from the right.
 
 ## Sound test and speech test keys
 
 The sound test and both speech tests play their lines one at a time:
 
-- `Enter`, `Space`, `Right` or `Down` play the next one.
-- `Left` or `Up` go back.
-- `A` switches auto-up on and off.
+| To do this | Keyboard | Controller |
+|---|---|---|
+| Play the next one | `Enter`, `Space`, `Right` or `Down` | A, or the left stick or pad right or down |
+| Go back one | `Left` or `Up` | Left stick or pad left or up |
+| Switch auto-up on and off | `A` | Y |
+| Go back to the developer tools page | `F10` | B |
 
 ## Attract sequence keys
 
