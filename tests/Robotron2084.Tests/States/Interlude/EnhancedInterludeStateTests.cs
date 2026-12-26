@@ -122,7 +122,7 @@ public sealed class EnhancedInterludeStateTests
         var interlude = new EnhancedInterludeState(TestGameStateParams.Create(),
             CreateSession(GameStyle.Extended), duration);
         var stateManager = new GameStateManager(interlude);
-        var musicTicks = (int)(duration.TotalSeconds * Robotron2084.Core.ArcadeClock.PortTicksPerSecond);
+        var musicTicks = (int)(duration.TotalSeconds * ArcadeClock.PortTicksPerSecond);
 
         stateManager.Update(new Microsoft.Xna.Framework.GameTime());
         Assert.Equal(ScreenSize.Width - 1, interlude.FamilySpriteBounds[0].Left);

@@ -9,7 +9,6 @@ using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest;
 using Robotron2084.Tests.Input;
-using Robotron2084.Tests.States.Attract;
 using Xunit;
 
 namespace Robotron2084.Tests.States.DeveloperTools;
