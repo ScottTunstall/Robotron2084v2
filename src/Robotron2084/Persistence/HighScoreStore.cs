@@ -18,6 +18,8 @@ namespace Robotron2084.Persistence;
 /// </summary>
 public sealed class HighScoreStore
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
+
     private readonly TopScoreEntry _factoryTopScoreEntry;
     private readonly string _filePath;
 
@@ -86,7 +88,7 @@ public sealed class HighScoreStore
             highScoreTable.TopScoreEntry,
             [.. highScoreTable.AllTime.Take(HighScoreTable.AllTimeCapacity)]);
 
-        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(savedTable, new JsonSerializerOptions { WriteIndented = true }),
+        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(savedTable, SerializerOptions),
             new UTF8Encoding(false));
     }
 
