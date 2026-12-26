@@ -105,6 +105,7 @@ public sealed class PlayingState : IGameState
         _gameEventHub.Subscribe(new PlayerKilledSpeechListener(gameSession));
         _gameEventHub.Subscribe(new HulkKilledFamilyMemberSpeechListener(gameSession));
         _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
+        _gameEventHub.Subscribe(new BonusWaveStartedSpeechListener(gameSession));
         _gameEventHub.Subscribe(new TimeLimitCountdownSpeechListener(gameSession));
         _gameEventHub.Subscribe(new PlayerActionSpeechListener(gameSession.RobotTaunts));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
