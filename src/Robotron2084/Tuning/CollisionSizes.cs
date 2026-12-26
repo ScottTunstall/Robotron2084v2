@@ -135,4 +135,7 @@ public static class CollisionSizes
     ///     showing (notes §53).
     /// </remarks>
     public static readonly (int Width, int Height) TankShellCollisionSize = (8, 7);
+
+    /// <summary>The Christmas electrodes' collision box, in arcade pixels: the size of their sprites, on every wave. Port only (notes §168).</summary>
+    public static readonly (int Width, int Height) XmasElectrodeCollisionSize = (10, 9);
 }
