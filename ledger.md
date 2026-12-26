@@ -148,6 +148,7 @@ Companion to `plan.md`. Rules:
 | D-144 | 2026-12-26 | **The Terminator is 14 arcade pixels tall, not 16.** From the front and the back it lost one row from the head, which is now 5 rows as it is from the side, and one from the legs. The side frames only filled 15 rows, and lost one from the legs. The widths are as in D-138. | Author: *"I think the terminators might be 2 pixels too tall"* |
 | D-145 | 2026-12-26 | **From the front and the back, the Terminator's torso narrows to a V:** the ribs come in to a waist 3 pixels wide, with the white spine below it and a gap between the hips. The author drew it on `Terminator_8`; the other frames of the walks up and down follow it, at the height in D-144. | Author, with an edited `Terminator_8`: *"Thats how I want my robots to look walking up and down - note the torso change"* |
 | D-146 | 2026-12-26 | **From the side, the Terminator is slim:** its chest is 2 pixels thick and its waist 1, and the rifle's stock is tucked in against its back. The head, the arms and the barrel stay as the author drew them (D-138). | Author: *"He's fat in the torso moving horizontally"* |
+| D-147 | 2026-12-26 | **In a two player simultaneous game every enemy stays on the screen when a player dies, Terminators and hunter killers too, and a player who comes back is always protected for 3 seconds.** The protection used to depend on the other player being on the field (notes §160). D-137 is for one player, and two players taken in turns, who are still not protected. | Author: *"in a two player simultaneous game the terminators should stay on screen. All enemies should stay on screen in a two player game, just make sure temporary invincibility is granted when required"* |
 
 ## Open questions
 
@@ -367,3 +368,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **THE TERMINATOR IS 2 PIXELS SHORTER** (D-144). |
 | 2026-12-26 | **THE TERMINATOR HAS A V-SHAPED TORSO** from the front and the back (D-145). |
 | 2026-12-26 | **THE TERMINATOR IS SLIMMER FROM THE SIDE** (D-146). |
+| 2026-12-26 | **A PLAYER WHO COMES BACK IN A TWO PLAYER SIMULTANEOUS GAME IS ALWAYS PROTECTED** (D-147). |

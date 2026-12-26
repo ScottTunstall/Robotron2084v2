@@ -11379,10 +11379,10 @@ In the two-player simultaneous game, when both players touch the same family mem
 
 ## §160 — ONLY A TWO-PLAYER SIMULTANEOUS GAME PROTECTS A PLAYER AFTER A DEATH (author, 2026-12-13)
 
-The port protected a player, blinking, for three seconds (`PlayerTuning.PlayerInvincibilityTicks`) whenever a life followed a death: in a one-player game and a two-player game taken in turns when the life carried on the wave the player died on, and in the two-player simultaneous game when a player came back. The author wants the blink only in the two-player simultaneous game, and only when the other player is on the field. Since a player blinks for exactly as long as they are protected, the protection goes with it:
+The port protected a player, blinking, for three seconds (`PlayerTuning.PlayerInvincibilityTicks`) whenever a life followed a death: in a one-player game and a two-player game taken in turns when the life carried on the wave the player died on, and in the two-player simultaneous game when a player came back. The author wanted the blink only in the two-player simultaneous game, and at first only when the other player was on the field. Since a player blinks for exactly as long as they are protected, the protection goes with it:
 
 - **One player, and two players taken in turns** (CLASSIC and EXTENDED): a life that carries on the wave starts unprotected, as in the arcade.
-- **Two players at once**: a player who comes back (after the wait, or after a brain took them, §158) is protected only if the other player is alive on the field at that moment (`PlayField.Rejoin`). If the other player is dying, waiting to come back or out, the player comes back unprotected.
+- **Two players at once**: a player who comes back (after the wait, or after a brain took them, §158) is protected every time (`PlayerState.Rejoin`), whether or not the other player is on the field. Until 2026-12-26 they were not when the other player was dying, waiting to come back or out. Every enemy stays on the playfield, so without protection they could come back into the middle of them (D-147).
 
 ## §163 — NO MORE THAN 10 TANK SHELLS ON THE SCREEN AT ONCE (author, 2026-12-19)
 
@@ -11669,7 +11669,7 @@ What goes by the number on the screen still does: the wall's colour, the electro
 
 A group is shared between two doors, in walls no player is near. The hunter killer comes through the top wall after 30 seconds, or as soon as no Terminator is left. Nothing opens until every door is shut.
 
-**After a death** no Terminator and no hunter killer is put back on the playfield, unlike the survivors of other waves (§134). Everyone not destroyed comes in through the doors again, from the first small group, and the 30 seconds start again. In a two player simultaneous game this happens when a new playfield is made. While one player plays on, the robots stay.
+**After a death** no Terminator and no hunter killer is put back on the playfield, unlike the survivors of other waves (§134). Everyone not destroyed comes in through the doors again, from the first small group, and the 30 seconds start again. This is for one player, and for two players taken in turns. In a two player simultaneous game every robot stays, even when both players are dying at once, and a player who comes back is protected (D-147, §160).
 
 ### The Terminator (`Terminator`)
 
