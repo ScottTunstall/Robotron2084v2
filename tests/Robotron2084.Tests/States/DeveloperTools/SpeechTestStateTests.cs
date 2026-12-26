@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.States.DeveloperTools;
 
-/// <summary>The speech test pages' lines: each page has the lines of one robot.</summary>
+/// <summary>The speech test pages' lines: each page has the lines in one folder.</summary>
 public sealed class SpeechTestStateTests
 {
     [Fact]
@@ -16,9 +16,16 @@ public sealed class SpeechTestStateTests
     public void EveryLineIsOnExactlyOnePage()
     {
         var onPages = SpeechFolders.GetLineNames(SpeechFolders.Gorf).Count +
-                      SpeechFolders.GetLineNames(SpeechFolders.Berzerk).Count;
+                      SpeechFolders.GetLineNames(SpeechFolders.Berzerk).Count +
+                      SpeechFolders.GetLineNames(SpeechFolders.Game).Count;
 
         Assert.Equal(SpeechLinePaths.All.Length, onPages);
+    }
+
+    [Fact]
+    public void TheGamePageHasTheGamesOwnLines()
+    {
+        Assert.Equal(["DENIED"], SpeechFolders.GetLineNames(SpeechFolders.Game));
     }
 
     [Fact]

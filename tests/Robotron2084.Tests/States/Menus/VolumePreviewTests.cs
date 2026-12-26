@@ -10,6 +10,7 @@ namespace Robotron2084.Tests.States.Menus;
 [Collection("SoundFacade")]
 public sealed class VolumePreviewTests : IDisposable
 {
+    private readonly FakeSpeechVoice _generalVoice = new();
     private readonly RecordingSink _sink = new();
     private readonly FakeSpeechVoice _voice = new();
     private readonly bool _wasAttractMuted = Sound.AttractMuted;
@@ -21,7 +22,7 @@ public sealed class VolumePreviewTests : IDisposable
         Sound.Initialise(_sink);
         Sound.Enabled = true;
         Sound.AttractMuted = false;
-        Speech.Initialise(_voice);
+        Speech.Initialise(_voice, _generalVoice);
     }
 
     /// <summary>Leaves the shared sound and speech as they were before each test.</summary>
@@ -49,6 +50,19 @@ public sealed class VolumePreviewTests : IDisposable
         LetTheSpeechFinish();
 
         Assert.Equal(["LONGLIVEGORF"], _voice.SpokenLineNames);
+        Assert.Empty(_sink.Sends);
+    }
+
+    [Fact]
+    public void TheGeneralSpeech_SaysDenied_AndStartsAfreshWhenPlayedAgain()
+    {
+        Play(SettingsRow.GeneralSpeechVolume);
+        Speech.Tick();
+        Play(SettingsRow.GeneralSpeechVolume);
+        Speech.Tick();
+
+        Assert.Equal(["DENIED", "DENIED"], _generalVoice.SpokenLineNames);
+        Assert.Empty(_voice.SpokenLineNames);
         Assert.Empty(_sink.Sends);
     }
 
