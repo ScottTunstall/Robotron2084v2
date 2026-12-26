@@ -178,9 +178,17 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
             Statistics.WholeFamilyRescuesInARow = 0;
         }
 
-        _familyCountThisWave = 0;
-        _rescuedCountThisWave = 0;
-        _robotsThatCanBeKilledAtStartOfWave = null;
+        ForgetWaveCounts();
+    }
+
+    /// <summary>
+    ///     Records the end of a special wave, such as a bonus room (port only). Nobody is a chicken after one, however few they
+    ///     rescued, and it neither adds to nor breaks the count of whole families rescued in a row.
+    /// </summary>
+    public void RecordSpecialWaveOver()
+    {
+        IsChicken = false;
+        ForgetWaveCounts();
     }
 
     /// <summary>True while the player can still be given a turn.</summary>
@@ -214,5 +222,13 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     public int GetDisplayedSpareLives()
     {
         return Math.Min(GetSpareLives(), HudLayout.HudMaxSpareLives);
+    }
+
+    /// <summary>Forgets what was counted on the wave that has just ended, so the next one starts from nothing.</summary>
+    private void ForgetWaveCounts()
+    {
+        _familyCountThisWave = 0;
+        _rescuedCountThisWave = 0;
+        _robotsThatCanBeKilledAtStartOfWave = null;
     }
 }

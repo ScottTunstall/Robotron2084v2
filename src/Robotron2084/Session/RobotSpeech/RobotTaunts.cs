@@ -279,6 +279,20 @@ public sealed class RobotTaunts
     }
 
     /// <summary>
+    ///     Says how many seconds of a wave's time limit are left, from "TEN" down to "ONE". Nothing is said while there are more than
+    ///     that, or when the time is up.
+    /// </summary>
+    /// <param name="secondsLeft">How many seconds are left.</param>
+    /// <remarks>It is <see cref="SpeechPriority.Important" />, so the number is said on its second and not after a taunt.</remarks>
+    public void SaySecondsLeft(int secondsLeft)
+    {
+        if (secondsLeft < 1 || secondsLeft > BerzerkSpeech.NumbersFromOne.Count)
+            return;
+
+        _sayBerzerkWords(BerzerkVoiceSetting.Sample, SpeechPriority.Important, [BerzerkSpeech.NumbersFromOne[secondsLeft - 1]]);
+    }
+
+    /// <summary>
     ///     In EXTENDED, now and then has the robots speak about a family member a hulk has just killed: "GOT THE HUMAN"
     ///     (<see cref="GotTheHumanShare" />) or "GOT IT" (<see cref="GotItShare" />). Port only.
     /// </summary>

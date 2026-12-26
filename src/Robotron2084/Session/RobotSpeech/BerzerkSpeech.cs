@@ -79,6 +79,9 @@ public static class BerzerkSpeech
     /// <summary>"INTRUDER ALERT INTRUDER ALERT": said at the start of a game, and when the EvilOttos arrive.</summary>
     public static IReadOnlyList<BerzerkWord> IntruderAlertIntruderAlert { get; } = [Intruder, Alert, Pause, Intruder, Alert];
 
+    /// <summary>The numbers from "ONE" to "TEN", in order: the countdown at the end of a wave's time limit.</summary>
+    public static IReadOnlyList<BerzerkWord> NumbersFromOne { get; } = [One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten];
+
     /// <summary>
     ///     One player on the field, in a one-player game or a two-player game where the players take turns, who is not a
     ///     chicken: an order then IT, THE INTRUDER or THE HUMANOID; or THE INTRUDER or THE HUMANOID MUST NOT ESCAPE.
