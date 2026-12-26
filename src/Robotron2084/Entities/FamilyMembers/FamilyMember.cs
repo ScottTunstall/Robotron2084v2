@@ -393,19 +393,6 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
         _gameEvents.Raise(new GameEvent(GameEventKind.FamilyMemberReprogrammingBegan, Position));
     }
 
-    /// <summary>Finishes the reprogramming. The family member is gone.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRB10.ASM</c> <c>PROGST</c>.</item>
-    ///         <item>Disassembly: <c>BEGIN_PROGRAMMING_FAMILY_MEMBER</c> (<c>$1CC2</c>).</item>
-    ///     </list>
-    /// </remarks>
-    internal void FinishReprogramming()
-    {
-        IsBeingReprogrammed = false;
-        LifeState = EntityLifeState.Dead;
-    }
-
     /// <summary>Says whether this family member is on the field and free: alive, and not being held by a brain.</summary>
     /// <remarks>
     ///     A family member that is dead or being reprogrammed is off the family list, so nothing can chase, catch, kill or
@@ -515,5 +502,18 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     void IBrainVictim.MoveTo(IntVector2 position)
     {
         MoveTo(position);
+    }
+
+    /// <summary>Finishes the reprogramming. The family member is gone.</summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRB10.ASM</c> <c>PROGST</c>.</item>
+    ///         <item>Disassembly: <c>BEGIN_PROGRAMMING_FAMILY_MEMBER</c> (<c>$1CC2</c>).</item>
+    ///     </list>
+    /// </remarks>
+    private void FinishReprogramming()
+    {
+        IsBeingReprogrammed = false;
+        LifeState = EntityLifeState.Dead;
     }
 }

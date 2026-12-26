@@ -14,10 +14,10 @@ namespace Robotron2084.Entities.Players;
 public sealed class DeadPlayer
 {
     /// <summary>How tall the dead player's sprite is, in arcade pixels: the body, a gap, and the flies above.</summary>
-    internal const int HeightArcadePixels = 9;
+    private const int HeightArcadePixels = 9;
 
     /// <summary>How wide the dead player's sprite is, in arcade pixels.</summary>
-    internal const int WidthArcadePixels = 12;
+    private const int WidthArcadePixels = 12;
 
     private readonly ArcadeFrameTimer _fliesArcadeFrameTimer = new();
     private readonly Texture2D[] _animationFrameTextures;

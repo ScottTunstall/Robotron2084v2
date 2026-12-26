@@ -14,20 +14,20 @@ namespace Robotron2084.Entities.Players;
 /// </summary>
 public sealed class Stretcher
 {
+    /// <summary>How far below the stretcher's top the carriers' feet end, in arcade pixels: the bottom of their feet is on the ground.</summary>
+    internal const int FeetBottomArcadePixels = 14;
+
     /// <summary>
     ///     How far from the stretcher's left edge the body on it starts, in arcade pixels. The stretcher picks the dead
     ///     player up when the body on it is over the body on the ground.
     /// </summary>
-    internal const int BodyOffsetXArcadePixels = 13;
-
-    /// <summary>How far below the stretcher's top the carriers' feet end, in arcade pixels: the bottom of their feet is on the ground.</summary>
-    internal const int FeetBottomArcadePixels = 14;
+    private const int BodyOffsetXArcadePixels = 13;
 
     /// <summary>How tall the stretcher's sprite is, in arcade pixels.</summary>
-    internal const int HeightArcadePixels = 16;
+    private const int HeightArcadePixels = 16;
 
     /// <summary>How wide the stretcher's sprite is, in arcade pixels.</summary>
-    internal const int WidthArcadePixels = 38;
+    private const int WidthArcadePixels = 38;
 
     private readonly ArcadeFrameTimer _walkArcadeFrameTimer = new();
     private readonly Texture2D[] _emptyAnimationFrameTextures;

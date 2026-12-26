@@ -346,22 +346,6 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     }
 
     /// <summary>
-    ///     A brain has caught the player (port only, notes §158). Whatever happens next, the player is lost: they lose a
-    ///     life now, and stop, held, until the brain lets go. It does nothing unless the player is alive.
-    /// </summary>
-    internal void BeginReprogramming()
-    {
-        if (!this.IsAlive())
-            return;
-
-        IsBeingReprogrammed = true;
-        LifeState = EntityLifeState.Dying;
-        ResetDeathAnimation();
-        _livesCounter.LoseLife();
-        _gameEvents.Raise(new GameEvent(GameEventKind.PlayerKilled, Position));
-    }
-
-    /// <summary>
     ///     The brain has let go: the player became a prog, or was lost when they or the brain were shot. They are dead at
     ///     once, with no death animation. It does nothing unless a brain holds them.
     /// </summary>
@@ -802,5 +786,21 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     void IBrainVictim.MoveTo(IntVector2 position)
     {
         MoveTo(position);
+    }
+
+    /// <summary>
+    ///     A brain has caught the player (port only, notes §158). Whatever happens next, the player is lost: they lose a
+    ///     life now, and stop, held, until the brain lets go. It does nothing unless the player is alive.
+    /// </summary>
+    private void BeginReprogramming()
+    {
+        if (!this.IsAlive())
+            return;
+
+        IsBeingReprogrammed = true;
+        LifeState = EntityLifeState.Dying;
+        ResetDeathAnimation();
+        _livesCounter.LoseLife();
+        _gameEvents.Raise(new GameEvent(GameEventKind.PlayerKilled, Position));
     }
 }
