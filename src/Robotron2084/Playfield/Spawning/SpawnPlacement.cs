@@ -9,12 +9,6 @@ namespace Robotron2084.Playfield.Spawning;
 /// <summary>Chooses where on the playfield the things at the start of a wave are put.</summary>
 public sealed class SpawnPlacement
 {
-    /// <summary>
-    ///     How many port pixels the search for a spot moves on by each time when it has to check them all. It is small
-    ///     enough to find a gap between two obstacles.
-    /// </summary>
-    private const int GridScanStep = 4;
-
     /// <summary>How many values a random byte can have.</summary>
     private const int RandomByteValues = 256;
 
@@ -102,8 +96,11 @@ public sealed class SpawnPlacement
                 return position;
         }
 
-        for (var y = _playfieldBounds.Y; y + height < _playfieldBounds.Bottom; y += GridScanStep)
-            for (var x = _playfieldBounds.X; x + width < _playfieldBounds.Right; x += GridScanStep)
+        // A column and a row at a time, so that the search meets every place a random pick can.
+        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
+        var rowHeight = ScreenSize.ToPortPixelsFromArcadePixels(1);
+        for (var y = _playfieldBounds.Y; y + height < _playfieldBounds.Bottom; y += rowHeight)
+            for (var x = _playfieldBounds.X; x + width < _playfieldBounds.Right; x += columnWidth)
                 if (IsAllowed(new IntVector2(x, y)))
                     return new IntVector2(x, y);
 
