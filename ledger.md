@@ -152,6 +152,7 @@ Companion to `plan.md`. Rules:
 | D-148 | 2026-12-26 | **The Terminator is grey, not white.** Its body is (144, 144, 160) and its shading (96, 96, 112); white (240, 240, 240) is only for the edges the light catches: the top of the skull, the shoulders, the top of the ribs or spine, the hips and the toes. The shapes are those of D-144 and D-145, and it still flashes white when it is hit. | Author: *"I think the terminators should be grey, not white. I don't mind white bas-relief to show lighting though"* |
 | D-149 | 2026-12-26 | **From the side, the Terminator's head is a pixel narrower at the front, 5 pixels wide.** The author drew it on `Terminator_1`; the other frames of the walks left and right have the same head. | Author, with an edited `Terminator_1`: *"I have updated terminator_1 to have a thinner head. Propagate to other left and right animation frames"* |
 | D-150 | 2026-12-26 | **The menu page's robot no longer says "NO COINS DETECTED IN POCKET"; the page is silent when left alone, in EXTENDED as in CLASSIC.** This supersedes D-057. The words themselves stay in the Berzerk robot's vocabulary. | Author: *"Get rid of the "NO COINS DETECTED IN POCKET" speech. Thats just annoying."* |
+| D-151 | 2026-12-26 | **The Terminators, the hunter killer and their waves are out of the game.** EXTENDED has 40 waves again, the arcade's, with the arcade's numbers. The sprites are kept, and stay on the SPRITE TEST page. This withdraws D-136, D-137, D-142 and D-143, and what D-133 and D-134 say about the game. D-138, D-144 to D-146, D-148 and D-149 still describe the sprites. D-139 (no shared movement code), D-140 (starting at a wave) and D-147 (two players at once: every enemy stays, and a player who comes back is protected) still stand. Commit `711fb822` built the waves, if they are ever wanted again. | Author: *"Remove the terminators and the hunter killer wave. They don't look right in this game, but could keep the sprites maybe."* |
 
 ## Open questions
 
@@ -165,8 +166,8 @@ Companion to `plan.md`. Rules:
 | Q-006 | The 34 mismatched bytes (8 local regions, byte-shift pattern — see status.md): hand edits in the disasm or a dump quirk? Non-blocking: ROM image is byte authority regardless | Ask author |
 | Q-007 | **The sound sequencer's tempo.** Its table unit `SNDTMR` is documented as *"16MSEC"*, but the arcade frame is 20 ms and §127's MAME measurement of the laser (8 units) came to ~150 ms (~18.75 ms a unit). The port counts one port tick (16.67 ms), so every sequenced sound is ~10-15% fast (the laser repeats in ~133 ms). One-line fix in the `ArcadeClock` idiom, but it moves `WVSND`'s last ask and re-opens `SoundTuning.WaveEndMusicTicks`. | **ASK THE AUTHOR next session** (evidence in notes §129; measure against MAME first) |
 | Q-008 | **A death keeps the survivors.** RESOLVED 2026-10-03: built as D-037 (notes §134). The attract demo follows too | Author |
-| Q-009 | **The hunter killer (D-133):** RESOLVED 2026-12-26 for its waves (D-136). It takes 20 hits, which is the port's choice until the author says otherwise | Author |
-| Q-010 | **The Terminator (D-134):** what it fires, and how it moves in the end. Its waves are settled, and its hulk walk is temporary (D-136, D-139). It takes 6 hits (D-142) | Author |
+| Q-009 | **The hunter killer (D-133):** CLOSED 2026-12-26: it is out of the game (D-151) | Author |
+| Q-010 | **The Terminator (D-134):** CLOSED 2026-12-26: it is out of the game (D-151) | Author |
 
 ---
 
@@ -374,3 +375,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **A PLAYER WHO COMES BACK IN A TWO PLAYER SIMULTANEOUS GAME IS ALWAYS PROTECTED** (D-147). |
 | 2026-12-26 | **THE TERMINATOR IS GREY, WITH WHITE ONLY WHERE THE LIGHT CATCHES IT** (D-148). |
 | 2026-12-26 | **THE MENU PAGE'S ROBOT NO LONGER SAYS "NO COINS DETECTED IN POCKET"** (D-150). |
+| 2026-12-26 | **THE TERMINATORS, THE HUNTER KILLER AND THEIR WAVES ARE REMOVED** (D-151). EXTENDED has 40 waves again. The sprites stay, on the SPRITE TEST page. |
