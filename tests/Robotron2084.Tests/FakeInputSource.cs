@@ -6,8 +6,7 @@ namespace Robotron2084.Tests;
 
 /// <summary>
 ///     Shared test double for <see cref="IPlayerInputSource" />: returns a fixed
-///     <see cref="PlayerInputState" /> (default = no movement, no fire) and counts
-///     polls.
+///     <see cref="PlayerInputState" /> (default = no movement, no fire).
 /// </summary>
 public sealed class FakeInputSource : IPlayerInputSource
 {
@@ -21,14 +20,11 @@ public sealed class FakeInputSource : IPlayerInputSource
         State = state;
     }
 
-    public int PollCount { get; private set; }
-
     /// <summary>What each poll returns. A test may change it between ticks.</summary>
     public PlayerInputState State { get; set; }
 
     public PlayerInputState Poll()
     {
-        PollCount++;
         return State;
     }
 }

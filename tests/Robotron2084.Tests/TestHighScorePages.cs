@@ -20,7 +20,7 @@ internal static class TestHighScorePages
     public const string ExtendedTitle = "EXTENDED MODE";
 
     /// <summary>The top entry the EXTENDED table starts with, as the game's own tables give it.</summary>
-    public static readonly TopScoreEntry ExtendedFactoryTopScoreEntry = new("SCOTTY T", HighScoreTable.FactoryTopScoreEntry.Score);
+    private static readonly TopScoreEntry ExtendedFactoryTopScoreEntry = new("SCOTTY T", HighScoreTable.FactoryTopScoreEntry.Score);
 
     /// <summary>Gets the top entry a game style's table starts with, as the game's own tables give it.</summary>
     public static TopScoreEntry GetFactoryTopScoreEntry(GameStyle gameStyle)
