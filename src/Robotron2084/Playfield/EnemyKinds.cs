@@ -214,6 +214,14 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => { },
             SoundTables.HulkHit,
             true,
+            IsChasedByDemoPlayer: false),
+
+        // Port only (notes §177): the laser is spent on it and nothing else happens. The electrodes' own row puts it down.
+        new(EnemyKind.IndestructibleElectrode,
+            null,
+            0,
+            static (playField, targetEntity, direction) => { },
+            SoundTables.HulkHit,
             IsChasedByDemoPlayer: false)
     ];
 

@@ -76,14 +76,14 @@ public sealed class PlayfieldEntities
         _updateOrder =
         [
             Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs, EvilOttos,
-            Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
+            Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts, IndestructibleElectrodes
         ];
 
-        _listsNeverSlowed = [Electrodes, Skulls, RescueBonusMarkers, Explosions, ScoreBursts];
+        _listsNeverSlowed = [Electrodes, IndestructibleElectrodes, Skulls, RescueBonusMarkers, Explosions, ScoreBursts];
 
         _drawOrderBehindShots =
         [
-            Electrodes, Skulls, RescueBonusMarkers, FamilyList, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers,
+            Electrodes, IndestructibleElectrodes, Skulls, RescueBonusMarkers, FamilyList, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers,
             Quarks, Tanks, Brains, Progs, EvilOttos
         ];
 
@@ -94,12 +94,15 @@ public sealed class PlayfieldEntities
         
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
         _listsOfRobotsThatCanBeKilled = [.. _listsOfEnemiesWhoMustDie, Progs];
-        _listsInTheWayAtWaveStart = [Hulks, Brains, Tanks, FamilyList, Electrodes, Grunts, BerzerkRobots];
+        _listsInTheWayAtWaveStart = [Hulks, Brains, Tanks, FamilyList, Electrodes, IndestructibleElectrodes, Grunts, BerzerkRobots];
         _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, FamilyList];
     }
 
     /// <summary>The electrodes.</summary>
     public ElectrodeList Electrodes { get; } = [];
+
+    /// <summary>The electrodes that nothing can destroy. Port only.</summary>
+    public IndestructibleElectrodeList IndestructibleElectrodes { get; } = [];
 
     /// <summary>The grunts.</summary>
     public GruntList Grunts { get; } = [];
@@ -327,7 +330,7 @@ public sealed class PlayfieldEntities
         {
             GruntCount = Grunts.CountAlive(),
             BerzerkRobotCount = BerzerkRobots.CountAlive(),
-            ElectrodeCount = Electrodes.CountAlive(),
+            ElectrodeCount = Electrodes.CountAlive() + IndestructibleElectrodes.CountAlive(),
             MikeyCount = FamilyList.CountGraspable(FamilyMemberKind.Mikey),
             MommyCount = FamilyList.CountGraspable(FamilyMemberKind.Mommy),
             DaddyCount = FamilyList.CountGraspable(FamilyMemberKind.Daddy),
@@ -401,6 +404,7 @@ public sealed class PlayfieldEntities
             EnemyKind.Grunt => Grunts,
             EnemyKind.BerzerkRobot => BerzerkRobots,
             EnemyKind.EvilOtto => EvilOttos,
+            EnemyKind.IndestructibleElectrode => IndestructibleElectrodes,
             EnemyKind.Hulk => Hulks,
             EnemyKind.Spheroid => Spheroids,
             EnemyKind.Enforcer => Enforcers,

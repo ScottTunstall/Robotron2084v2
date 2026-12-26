@@ -131,6 +131,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         RobotsThatCanBeKilledAtStart = CountRobotsThatCanBeKilledLeft();
 
         WaveStartPhase = new WaveStartPhase(this, random);
+        if (waveParams.TimeLimitInSeconds > 0)
+            TimeLimit = new WaveTimeLimit(this);
 
         // With the bug switched off, each brain picks again now that there is a family to pick from.
         if (!waveStart.ArcadeBugs.BrainsChaseMikeyBugEnabled)
@@ -154,6 +156,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
     /// <summary>The wave's numbers: how many of each kind, and how fast.</summary>
     public WaveParams WaveParams { get; }
+
+    /// <summary>The wave's time limit, or null when it has none.</summary>
+    internal WaveTimeLimit? TimeLimit { get; }
 
     /// <summary>What every entity on this playfield shares with the rest of the game: sprites, where it announces events, and random numbers.</summary>
     internal EntityParams EntityParams { get; }
@@ -234,7 +239,10 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
         PlayfieldPlayers.Update(gameTime);
         if (IsLive())
+        {
             PlayfieldPlayers.BringBackDeadPlayers();
+            TimeLimit?.Update();
+        }
 
         UpdateEntities(gameTime);
 
@@ -250,6 +258,9 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <param name="spriteBatch">The batch to draw into.</param>
     public void Draw(SpriteBatch spriteBatch)
     {
+        // The countdown is behind everything.
+        TimeLimit?.Draw(spriteBatch);
+
         // The flares go OVER the wall (RRG23 LASDIE), exactly as the ROM writes those pixels.
         DrawWall(spriteBatch);
         LaserWallFlares.Draw(spriteBatch, TextureSet, WaveParams.WaveNumber);
@@ -297,6 +308,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         PlayfieldWall.Remove();
         LaserWallFlares.Clear();
         PlayfieldEntities.Electrodes.Clear();
+        PlayfieldEntities.IndestructibleElectrodes.Clear();
     }
 
     /// <summary>Says whether the player is alive, and so can move, shoot and be hit.</summary>
@@ -348,10 +360,16 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <summary>
     ///     Says whether the wave is won: every enemy who must die is gone (<see cref="PlayfieldEntities.AreEnemiesWhoMustDieGone" />). A wave
     ///     with doors in its walls is not won until every robot it held back has come in and every door has shut (notes §157).
+    ///     A wave with a time limit (port only, notes §177) also ends when its time is up, and goes on until then while there
+    ///     is anyone left to rescue.
     /// </summary>
     public bool IsWaveCleared()
     {
-        return PlayfieldEntities.AreEnemiesWhoMustDieGone() && !GorfReturns.IsAnyWaiting() && _wallDoorways.AreAllDone();
+        if (TimeLimit is not null && TimeLimit.IsTimeUp())
+            return true;
+
+        var isRescueStillOn = TimeLimit is not null && PlayfieldEntities.FamilyList.AnyAlive();
+        return !isRescueStillOn && PlayfieldEntities.AreEnemiesWhoMustDieGone() && !GorfReturns.IsAnyWaiting() && _wallDoorways.AreAllDone();
     }
 
     /// <summary>Gets the wave the next life starts with: this wave, with only what is still on the playfield.</summary>
@@ -365,12 +383,13 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     ///     </list>
     ///     <para>
     ///         A robot or a family member that was killed, or rescued, stays gone. The robots still waiting to come through
-    ///         the doors, even those a door had taken, are held back again (notes §157).
+    ///         the doors, even those a door had taken, are held back again (notes §157). A time limit goes on from where it
+    ///         was.
     ///     </para>
     /// </remarks>
     public WaveParams GetWaveParamsForNextLife()
     {
-        var waveOfSurvivors = PlayfieldEntities.GetWaveParamsForSurvivors(WaveParams);
+        var waveOfSurvivors = PlayfieldEntities.GetWaveParamsForSurvivors(WaveParams) with { TimeLimitInSeconds = TimeLimit?.SecondsLeft ?? 0 };
         return _wallDoorways.GetWaveParamsWithRobotsHeldBack(waveOfSurvivors);
     }
 
