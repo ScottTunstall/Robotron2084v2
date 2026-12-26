@@ -47,7 +47,7 @@ public sealed class SettingsMenu
     private static readonly SettingsRow[] SoundSettingsRows =
     [
         SettingsRow.MasterVolume, SettingsRow.EffectsVolume, SettingsRow.BerzerkSpeechVolume,
-        SettingsRow.GorfSpeechVolume, SettingsRow.AttractSound
+        SettingsRow.GorfSpeechVolume, SettingsRow.GeneralSpeechVolume, SettingsRow.AttractSound
     ];
 
     /// <summary>The action rows that read YES.</summary>
@@ -96,6 +96,7 @@ public sealed class SettingsMenu
             SettingsRow.EffectsVolume => "GAME EFFECTS VOLUME",
             SettingsRow.BerzerkSpeechVolume => "BERZERK SPEECH VOLUME",
             SettingsRow.GorfSpeechVolume => "GORF SPEECH VOLUME",
+            SettingsRow.GeneralSpeechVolume => "GENERAL SPEECH VOLUME",
             SettingsRow.PlayerProgChance => "PLAYER PROG CHANCE",
             _ => throw new ArgumentOutOfRangeException(nameof(row), row, null)
         };
@@ -152,7 +153,7 @@ public sealed class SettingsMenu
     public static bool IsVolumeRow(SettingsRow row)
     {
         return row is SettingsRow.MasterVolume or SettingsRow.EffectsVolume or SettingsRow.BerzerkSpeechVolume
-            or SettingsRow.GorfSpeechVolume;
+            or SettingsRow.GorfSpeechVolume or SettingsRow.GeneralSpeechVolume;
     }
 
     /// <summary>
@@ -227,6 +228,10 @@ public sealed class SettingsMenu
             case SettingsRow.GorfSpeechVolume:
                 gameSettings.BumpGorfSpeechVolume(direction);
                 break;
+
+            case SettingsRow.GeneralSpeechVolume:
+                gameSettings.BumpGeneralSpeechVolume(direction);
+                break;
         }
     }
 
@@ -292,6 +297,7 @@ public sealed class SettingsMenu
             SettingsRow.EffectsVolume => gameSettings.EffectsVolume.ToString(),
             SettingsRow.BerzerkSpeechVolume => gameSettings.BerzerkSpeechVolume.ToString(),
             SettingsRow.GorfSpeechVolume => gameSettings.GorfSpeechVolume.ToString(),
+            SettingsRow.GeneralSpeechVolume => gameSettings.GeneralSpeechVolume.ToString(),
             SettingsRow.PlayerProgChance => GetPlayerProgChanceWords(gameSettings.PlayerProgChance),
             SettingsRow.RestoreFactory or SettingsRow.HighScoreReset => GetYesNo(IsArmed(row)),
             _ => string.Empty

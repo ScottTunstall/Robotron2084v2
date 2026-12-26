@@ -51,6 +51,9 @@ public enum SettingsRow
     /// <summary>GORF SPEECH VOLUME (port only).</summary>
     GorfSpeechVolume,
 
+    /// <summary>GENERAL SPEECH VOLUME (port only).</summary>
+    GeneralSpeechVolume,
+
     /// <summary>PLAYER PROG CHANCE (port only), from NEVER to ALWAYS.</summary>
     PlayerProgChance
 }

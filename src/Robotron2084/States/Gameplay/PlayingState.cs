@@ -20,6 +20,7 @@ using Robotron2084.Persistence;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Models;
 using Robotron2084.Session;
+using Robotron2084.Session.GeneralSpeech;
 using Robotron2084.Session.Models;
 using Robotron2084.Session.RobotSpeech;
 using Robotron2084.States.Attract;
@@ -107,6 +108,7 @@ public sealed class PlayingState : IGameState
         _gameEventHub.Subscribe(new EvilOttosArrivedSpeechListener(gameSession));
         _gameEventHub.Subscribe(new BonusWaveStartedSpeechListener(gameSession));
         _gameEventHub.Subscribe(new TimeLimitCountdownSpeechListener(gameSession));
+        _gameEventHub.Subscribe(new RescueDeniedSpeechListener(gameSession));
         _gameEventHub.Subscribe(new PlayerActionSpeechListener(gameSession.RobotTaunts));
         foreach (var playerSlot in gameSession.PlayerSlots.Where(playerSlot => !playerSlot.HasLives()))
             _playerOutTicks.Add(playerSlot.Number, 0);

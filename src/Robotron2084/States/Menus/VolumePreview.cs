@@ -14,8 +14,8 @@ namespace Robotron2084.States.Menus;
 public static class VolumePreview
 {
     /// <summary>
-    ///     Plays a row's sample: the Berzerk robot's "INTRUDER ALERT INTRUDER ALERT", Gorf's "LONG LIVE GORF", or one of the
-    ///     game's sounds, picked at random, for the master volume and the game effects volume.
+    ///     Plays a row's sample: the Berzerk robot's "INTRUDER ALERT INTRUDER ALERT", Gorf's "LONG LIVE GORF", the general speech's
+    ///     "DENIED", or one of the game's sounds, picked at random, for the master volume and the game effects volume.
     /// </summary>
     /// <param name="volumeRow">The volume's row.</param>
     /// <param name="random">Picks the game's sound.</param>
@@ -38,6 +38,10 @@ public static class VolumePreview
 
             case SettingsRow.GorfSpeechVolume:
                 Speech.SayGorf(GorfLine.LongLiveGorf);
+                break;
+
+            case SettingsRow.GeneralSpeechVolume:
+                Speech.SayGeneral(GeneralLine.Denied);
                 break;
 
             default:

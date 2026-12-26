@@ -10,7 +10,7 @@ using Robotron2084.States.Models;
 namespace Robotron2084.States.DeveloperTools;
 
 /// <summary>
-///     A SPEECH TEST page (the GORF SPEECH TEST or the BERZERK SPEECH TEST, opened from the DEVELOPER TOOLS page, closed with F10 back to it): every speech line of one robot, one at
+///     A SPEECH TEST page (the GORF, BERZERK or GENERAL SPEECH TEST, opened from the DEVELOPER TOOLS page, closed with F10 back to it): every speech line in one folder, one at
 ///     a time, so each can be heard.
 /// </summary>
 /// <remarks>
@@ -67,9 +67,9 @@ public sealed class SpeechTestState : IGameState
     private InputSnapshot _previousSnapshot;
     private int _quietTicks;
 
-    /// <summary>Opens the page on the first line of a robot's speech, and speaks it.</summary>
+    /// <summary>Opens the page on the first line in a folder, and speaks it.</summary>
     /// <param name="gameStateParams">The attract sequence's shared services.</param>
-    /// <param name="folder">The robot's content folder under <c>Content/Speech/</c>: <see cref="SpeechFolders.Gorf" /> or <see cref="SpeechFolders.Berzerk" />.</param>
+    /// <param name="folder">The content folder under <c>Content/Speech/</c>: one of <see cref="SpeechFolders" />.</param>
     public SpeechTestState(GameStateParams gameStateParams, string folder)
     {
         _gameStateParams = gameStateParams;

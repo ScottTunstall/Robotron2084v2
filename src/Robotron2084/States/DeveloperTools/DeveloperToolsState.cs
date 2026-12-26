@@ -29,7 +29,7 @@ namespace Robotron2084.States.DeveloperTools;
 ///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page), the
 ///     EXTENDED table as it celebrates a new high score, with its fireworks,
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
-///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF SPEECH TEST and BERZERK SPEECH TEST pages (notes §149), which have no number keys.
+///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and GENERAL SPEECH TEST pages (notes §149), which have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
 ///     directly. F10 (or B) closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
@@ -85,8 +85,8 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// <summary>
     ///     The page's options in list order: the MAIN MENU page, then the attract cycle's own screens in the order the cycle
     ///     shows them (notes §94/§95), then the two service pages — the port's control definitions
-    ///     and the arcade's GAME ADJUSTMENT settings (notes §131) — then the SPRITE TEST page, the SOUND TEST page and the GORF and BERZERK SPEECH TEST
-    ///     page (notes §149).
+    ///     and the arcade's GAME ADJUSTMENT settings (notes §131) — then the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and GENERAL
+    ///     SPEECH TEST pages (notes §149).
     /// </summary>
     private static readonly string[] Options =
     [
@@ -103,7 +103,8 @@ public sealed class DeveloperToolsState : IClosableGameState
         "SPRITE TEST",
         "SOUND TEST",
         "GORF SPEECH TEST",
-        "BERZERK SPEECH TEST"
+        "BERZERK SPEECH TEST",
+        "GENERAL SPEECH TEST"
     ];
 
     /// <summary>
@@ -275,7 +276,9 @@ public sealed class DeveloperToolsState : IClosableGameState
             // Port only: the Gorf speech lines, one at a time (notes §149).
             () => new SpeechTestState(_gameStateParams, SpeechFolders.Gorf),
             // Port only: the Berzerk robot's speech lines, one at a time.
-            () => new SpeechTestState(_gameStateParams, SpeechFolders.Berzerk)
+            () => new SpeechTestState(_gameStateParams, SpeechFolders.Berzerk),
+            // Port only: the game's own speech lines, one at a time.
+            () => new SpeechTestState(_gameStateParams, SpeechFolders.Game)
         ];
         return screenMakers[line]();
     }
