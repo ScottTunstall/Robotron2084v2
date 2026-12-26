@@ -10,11 +10,12 @@ namespace Robotron2084.States.SpriteTest;
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
-///             Choose a sprite: Up and Down, or a controller's shoulder buttons. Enter and Backspace do the same as Down and
+///             Choose a sprite: Up and Down, or a controller's shoulder buttons. Enter and Backspace do the same as Down
+///             and
 ///             Up. Page Down and Page Up, or a controller's triggers, move <see cref="PageStep" /> at a time.
 ///         </item>
 ///         <item>Steer the sprite: hold Ctrl with the arrow keys, or use a controller's pad or its left stick.</item>
-///         <item>Close the page: a controller's B button. F10 closes it too, but the game itself sees to that.</item>
+///         <item>Close the page: a controller's B button. F10 and Escape close it too, but the game itself sees to that.</item>
 ///     </list>
 /// </remarks>
 public static class SpriteTestControls
@@ -31,7 +32,8 @@ public static class SpriteTestControls
     {
         // With Ctrl held, the arrow keys steer the sprite instead.
         var isControlHeld = IsControlHeld(presses.Now);
-        if (presses.WasPressed(Keys.Enter, Buttons.RightShoulder) || (!isControlHeld && presses.WasKeyPressed(Keys.Down)))
+        if (presses.WasPressed(Keys.Enter, Buttons.RightShoulder) ||
+            (!isControlHeld && presses.WasKeyPressed(Keys.Down)))
             return 1;
 
         if (presses.WasPressed(Keys.Back, Buttons.LeftShoulder) || (!isControlHeld && presses.WasKeyPressed(Keys.Up)))
@@ -59,7 +61,8 @@ public static class SpriteTestControls
                 continue;
 
             var isButtonDown = pad.Buttons != new GamePadButtons() || pad.DPad != new GamePadDPad();
-            var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero || GamePadSticks.Read(pad, true) != IntVector2.Zero;
+            var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero ||
+                                GamePadSticks.Read(pad, true) != IntVector2.Zero;
             var isTriggerPulled = pad.Triggers.Left > TriggerTouchedAt || pad.Triggers.Right > TriggerTouchedAt;
             if (isButtonDown || isStickPushed || isTriggerPulled)
                 return true;
@@ -79,14 +82,13 @@ public static class SpriteTestControls
         var x = 0;
         var y = 0;
         if (IsControlHeld(now))
-        {
             AddHeld(now.KeyboardState.IsKeyDown(Keys.Left), now.KeyboardState.IsKeyDown(Keys.Right),
                 now.KeyboardState.IsKeyDown(Keys.Up), now.KeyboardState.IsKeyDown(Keys.Down), ref x, ref y);
-        }
 
         foreach (var pad in new[] { now.PlayerOneGamePadState, now.PlayerTwoGamePadState })
         {
-            AddHeld(pad.IsButtonDown(Buttons.DPadLeft), pad.IsButtonDown(Buttons.DPadRight), pad.IsButtonDown(Buttons.DPadUp),
+            AddHeld(pad.IsButtonDown(Buttons.DPadLeft), pad.IsButtonDown(Buttons.DPadRight),
+                pad.IsButtonDown(Buttons.DPadUp),
                 pad.IsButtonDown(Buttons.DPadDown), ref x, ref y);
             var stick = GamePadSticks.Read(pad, false);
             AddHeld(stick.X < 0, stick.X > 0, stick.Y < 0, stick.Y > 0, ref x, ref y);

@@ -23,18 +23,21 @@ namespace Robotron2084.States.DeveloperTools;
 ///     list. WHITE for the heading, the instructions and the exit line, GREEN for the options, and the
 ///     highlighted option strobing in the page's own cycling palette index (notes §115) exactly as the selected
 ///     line does on those two pages.
-///     The options jump straight to the MAIN MENU page, then to the screens the attract cycle passes through in the order the cycle
+///     The options jump straight to the MAIN MENU page, then to the screens the attract cycle passes through in the order
+///     the cycle
 ///     shows them: the title page on its arcade pane (the ROBOTRON 2084 presentation page as the cabinet
 ///     prints it), the title page on the pane that carries the port's credit, the STORY movie, the
 ///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page), the
 ///     EXTENDED table as it celebrates a new high score, with its fireworks,
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
-///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and GENERAL SPEECH TEST pages (notes §149), which have no number keys.
+///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and
+///     GENERAL SPEECH TEST pages (notes §149), which have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
 ///     directly. F10 (or B) closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
+///     Escape goes back to the page this one was opened from, and from a screen opened here it comes back here.
 /// </summary>
-public sealed class DeveloperToolsState : IClosableGameState
+public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
 {
     private const string ChooseLine = "UP DOWN - SELECT AN OPTION   ENTER OR JOYPAD A - CHOOSE IT";
 
@@ -43,7 +46,7 @@ public sealed class DeveloperToolsState : IClosableGameState
     private const int CursorColumn = 57;
 
     private const string DirectLine = "1 TO 9 AND 0 - CHOOSE AN OPTION DIRECTLY";
-    private const string ExitLine = "F10 OR JOYPAD B - CLOSE THIS PAGE";
+    private const string ExitLine = "ESC - BACK   F10 OR JOYPAD B - CLOSE THIS PAGE";
 
     /// <summary>How far the exit line is below the first instruction line, in port pixels.</summary>
     private const int ExitLineOffset = 48;
@@ -76,7 +79,10 @@ public sealed class DeveloperToolsState : IClosableGameState
     private const string Title = "DEVELOPER TOOLS";
     private const int TitleRow = 12;
 
-    /// <summary>The number keys that choose a line directly, in list order: 1 to 9, then 0 for the tenth. A line after the tenth has none.</summary>
+    /// <summary>
+    ///     The number keys that choose a line directly, in list order: 1 to 9, then 0 for the tenth. A line after the
+    ///     tenth has none.
+    /// </summary>
     private static readonly Keys[] DirectKeys =
     [
         Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.D7, Keys.D8, Keys.D9, Keys.D0
@@ -85,7 +91,8 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// <summary>
     ///     The page's options in list order: the MAIN MENU page, then the attract cycle's own screens in the order the cycle
     ///     shows them (notes §94/§95), then the two service pages — the port's control definitions
-    ///     and the arcade's GAME ADJUSTMENT settings (notes §131) — then the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and GENERAL
+    ///     and the arcade's GAME ADJUSTMENT settings (notes §131) — then the SPRITE TEST page, the SOUND TEST page and the
+    ///     GORF, BERZERK and GENERAL
     ///     SPEECH TEST pages (notes §149).
     /// </summary>
     private static readonly string[] Options =
@@ -120,7 +127,6 @@ public sealed class DeveloperToolsState : IClosableGameState
     private readonly GameStateParams _gameStateParams;
     private readonly TextureSet _textureSet;
 
-    private int _line;
     private InputSnapshot _previousSnapshot;
 
     /// <summary>
@@ -152,7 +158,7 @@ public sealed class DeveloperToolsState : IClosableGameState
     }
 
     /// <summary>The option the cursor is on.</summary>
-    internal int Line => _line;
+    internal int Line { get; private set; }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
@@ -182,6 +188,18 @@ public sealed class DeveloperToolsState : IClosableGameState
         HandleInput(InputSnapshot.Read(), gameStateManager);
     }
 
+    /// <inheritdoc />
+    public IMenuPage CreateReopened()
+    {
+        return new DeveloperToolsState(_gameStateParams, _controlSettingsStore, _gameSettingsStore) { Line = Line };
+    }
+
+    /// <inheritdoc />
+    public MenuPageKind GetKind()
+    {
+        return MenuPageKind.DeveloperTools;
+    }
+
     /// <summary>Moves the cursor, opens a screen or closes the page, as this tick's input asks.</summary>
     /// <param name="now">This tick's input.</param>
     /// <param name="gameStateManager">The screens.</param>
@@ -191,10 +209,10 @@ public sealed class DeveloperToolsState : IClosableGameState
         _previousSnapshot = now;
 
         if (presses.WasPressed(Keys.Up, Buttons.DPadUp, Buttons.LeftThumbstickUp))
-            _line = Move(_line, -1);
+            Line = Move(Line, -1);
 
         if (presses.WasPressed(Keys.Down, Buttons.DPadDown, Buttons.LeftThumbstickDown))
-            _line = Move(_line, 1);
+            Line = Move(Line, 1);
 
         var chosen = presses.WasPressed(Keys.Enter, Buttons.A);
         for (var key = 0; key < DirectKeys.Length; key++)
@@ -202,7 +220,7 @@ public sealed class DeveloperToolsState : IClosableGameState
             if (!presses.WasKeyPressed(DirectKeys[key]))
                 continue;
 
-            _line = key;
+            Line = key;
             chosen = true;
         }
 
@@ -213,7 +231,7 @@ public sealed class DeveloperToolsState : IClosableGameState
         }
 
         if (chosen)
-            Choose(_line, gameStateManager);
+            Choose(Line, gameStateManager);
     }
 
     /// <summary>Where the exit line is drawn, in port pixels down the screen (test hook).</summary>
@@ -238,7 +256,7 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// <param name="line">The option's place in the list, counting from 0.</param>
     internal static int GetOptionRow(int line)
     {
-        return FirstLineRow + (line * LineStep);
+        return FirstLineRow + line * LineStep;
     }
 
     /// <summary>Says whether the page was closed: F10, or a controller's B button.</summary>
@@ -287,13 +305,13 @@ public sealed class DeveloperToolsState : IClosableGameState
     private static int Move(int line, int step)
     {
         var count = Options.Length;
-        return ((line % count) + count + step) % count;
+        return (line % count + count + step) % count;
     }
 
     /// <summary>Leaves the page for the screen the highlighted option names.</summary>
     private void Choose(int line, GameStateManager gameStateManager)
     {
-        gameStateManager.TransitionTo(CreateScreen(line));
+        gameStateManager.OpenFromPage(this, CreateScreen(line));
     }
 
     /// <summary>Makes one game style's high score table page on its own, which hands on to the title page.</summary>
@@ -313,7 +331,8 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y, HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
+            HeadingPaletteIndex);
     }
 
     /// <summary>The heading: the arcade's LARGE font, centred, in the page's WHITE.</summary>
@@ -334,11 +353,11 @@ public sealed class DeveloperToolsState : IClosableGameState
     /// </summary>
     private void DrawOption(SpriteBatch spriteBatch, int line, int y)
     {
-        if (_line == line)
+        if (Line == line)
             DrawCursor(spriteBatch, y);
 
         var paletteIndex = OptionPaletteIndex;
-        if (_line == line)
+        if (Line == line)
             paletteIndex = DefineInputsHighlight.PaletteIndex;
 
         DrawText(spriteBatch, Options[line], LabelColumn, y, paletteIndex);

@@ -18,23 +18,29 @@ namespace Robotron2084.States.Menus;
 
 /// <summary>
 ///     The menu page: the title page's logo over the game to start, the CLASSIC or EXTENDED choice, the input
-///     definitions, the settings and the developer tools. It works like the GAME ADJUSTMENT page: a row for each choice, with its value beside it.
+///     definitions, the settings and the developer tools. It works like the GAME ADJUSTMENT page: a row for each choice,
+///     with its value beside it.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>Port only: the arcade starts a game from its START buttons.</item>
 ///         <item>
-///             Keys: Up and Down, or a controller's pad or left stick, move the cursor. Left and Right, or a controller's pad
+///             Keys: Up and Down, or a controller's pad or left stick, move the cursor. Left and Right, or a controller's
+///             pad
 ///             left and right, change the value of the row the cursor is on (coding standards UI-1): the game for one
 ///             player, for two players in turn, or for two players at once; or CLASSIC or EXTENDED. Enter or a
 ///             controller's A button does what the row says: starts the game shown, switches the style, or opens a page.
 ///         </item>
 ///         <item>
-///             The only function keys are shortcuts to start a game. F1, F2 and F3 start a one player, two player (alternate) and two player
+///             The only function keys are shortcuts to start a game. F1, F2 and F3 start a one player, two player
+///             (alternate) and two player
 ///             (simultaneous) game at once. F10 is the game's own key
 ///             for the DEVELOPER TOOLS page on every screen, so this page does not handle it.
 ///         </item>
-///         <item>The game style is saved as soon as it changes. The game shown starts as one player each time the page opens.</item>
+///         <item>
+///             The game style is saved as soon as it changes. The game shown starts as one player each time the page
+///             opens, unless the player has come back to it.
+///         </item>
 ///         <item>Left alone for <see cref="IdleSeconds" />, the page goes back to the title, and the attract cycle runs.</item>
 ///         <item>
 ///             The title page's "ROBOTRON: 2084" logo is at the top, on black, with the rows and the instructions
@@ -43,12 +49,15 @@ namespace Robotron2084.States.Menus;
 ///             goes up in its own colours once they have settled. The row the cursor is on strobes, as on the DEVELOPER
 ///             TOOLS page.
 ///         </item>
-///         <item>The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />). Left alone for <see cref="TapIdleSeconds" />, he taps his foot.</item>
+///         <item>
+///             The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />
+///             ). Left alone for <see cref="TapIdleSeconds" />, he taps his foot.
+///         </item>
 ///     </list>
 /// </remarks>
-public sealed class MainMenuState : IClosableGameState
+public sealed class MainMenuState : IClosableGameState, IMenuPage
 {
-    private const string ChooseLine = "ENTER - DO IT";
+    private const string ChooseLine = "ENTER - DO IT   ESC - BACK";
 
     private const int ChooseLineRow = 348;
 
@@ -106,10 +115,12 @@ public sealed class MainMenuState : IClosableGameState
     ];
 
     /// <summary>The colour of the large title letters' body: red, the first of the title page's colours.</summary>
-    private static readonly Color LargeTitleLettersCoreColour = RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[0]);
+    private static readonly Color LargeTitleLettersCoreColour =
+        RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[0]);
 
     /// <summary>The colour of the large title letters' rim: yellow, the last of the title page's colours.</summary>
-    private static readonly Color LargeTitleLettersRimColour = RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[^1]);
+    private static readonly Color LargeTitleLettersRimColour =
+        RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[^1]);
 
     /// <summary>The games LEFT and RIGHT step through, in order.</summary>
     private static readonly GameMode[] GameModes =
@@ -132,10 +143,9 @@ public sealed class MainMenuState : IClosableGameState
     private readonly DefineInputsHighlight _defineInputsHighlight = new();
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
-    private readonly PlayerMenuCursor _playerMenuCursor = new(GetRowY(0));
     private readonly TimeSpan _idleDuration = TimeSpan.FromSeconds(IdleSeconds);
     private readonly TextureSet _textureSet;
-    private GameMode _gameMode = GameMode.OnePlayer;
+    private GameMode _gameMode;
 
     private TimeSpan _idleElapsed;
 
@@ -148,7 +158,21 @@ public sealed class MainMenuState : IClosableGameState
     /// <param name="gameStateParams">The attract screens' shared services.</param>
     /// <param name="gameSettingsStore">Where the game style is saved when it changes, and what SETTINGS hands on.</param>
     public MainMenuState(GameStateParams gameStateParams, GameSettingsStore? gameSettingsStore = null)
+        : this(gameStateParams, gameSettingsStore, 0, GameMode.OnePlayer)
     {
+    }
+
+    /// <summary>Opens the page on a row, with a game shown.</summary>
+    /// <param name="gameStateParams">The attract screens' shared services.</param>
+    /// <param name="gameSettingsStore">Where the game style is saved when it changes, and what SETTINGS hands on.</param>
+    /// <param name="line">The place in the menu of the row the cursor starts on, counting from 0.</param>
+    /// <param name="gameMode">The game shown on the first row.</param>
+    private MainMenuState(GameStateParams gameStateParams, GameSettingsStore? gameSettingsStore, int line,
+        GameMode gameMode)
+    {
+        Line = line;
+        _gameMode = gameMode;
+        PlayerMenuCursor = new PlayerMenuCursor(GetRowY(line));
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _gameSettingsStore = gameSettingsStore ?? new GameSettingsStore();
@@ -165,7 +189,7 @@ public sealed class MainMenuState : IClosableGameState
     internal int Line { get; private set; }
 
     /// <summary>The player who runs to the row the cursor is on (test hook).</summary>
-    internal PlayerMenuCursor PlayerMenuCursor => _playerMenuCursor;
+    internal PlayerMenuCursor PlayerMenuCursor { get; }
 
     /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
@@ -174,7 +198,7 @@ public sealed class MainMenuState : IClosableGameState
 
         var labelColumn = GetLabelColumn();
         var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ValueGap;
-        _playerMenuCursor.Draw(spriteBatch, _textureSet, labelColumn - GetCursorWidth(),
+        PlayerMenuCursor.Draw(spriteBatch, _textureSet, labelColumn - GetCursorWidth(),
             ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.FontSmallTextures[0].Height));
         for (var index = 0; index < Lines.Length; index++)
         {
@@ -184,7 +208,8 @@ public sealed class MainMenuState : IClosableGameState
                 paletteIndex = DefineInputsHighlight.PaletteIndex;
 
             _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, GetLabel(Lines[index]), labelColumn, y, paletteIndex);
-            _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, GetValue(Lines[index], _gameMode, _gameStateParams.GameSettings.GameStyle),
+            _textureSet.ArcadeText.DrawSmallFontText(spriteBatch,
+                GetValue(Lines[index], _gameMode, _gameStateParams.GameSettings.GameStyle),
                 valueColumn, y, paletteIndex);
         }
 
@@ -217,9 +242,21 @@ public sealed class MainMenuState : IClosableGameState
         if (isLeaving)
             return;
 
-        _playerMenuCursor.Update(GetRowY(Line), _idleElapsed >= TimeSpan.FromSeconds(TapIdleSeconds));
+        PlayerMenuCursor.Update(GetRowY(Line), _idleElapsed >= TimeSpan.FromSeconds(TapIdleSeconds));
         if (_idleElapsed >= _idleDuration)
             gameStateManager.TransitionTo(new TitleScreenState(_gameStateParams));
+    }
+
+    /// <inheritdoc />
+    public IMenuPage CreateReopened()
+    {
+        return new MainMenuState(_gameStateParams, _gameSettingsStore, Line, _gameMode);
+    }
+
+    /// <inheritdoc />
+    public MenuPageKind GetKind()
+    {
+        return MenuPageKind.MainMenu;
     }
 
     /// <summary>Gets the name of a game, as the first row shows it.</summary>
@@ -306,7 +343,8 @@ public sealed class MainMenuState : IClosableGameState
         switch (line)
         {
             case MainMenuLine.StartGame:
-                gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams.ControlSettings, _gameStateParams.GameSettings,
+                gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams.ControlSettings,
+                    _gameStateParams.GameSettings,
                     _gameMode, _textureSet, _gameStateParams.HighScorePages, _gameStateParams.Random));
                 return true;
 
@@ -338,7 +376,7 @@ public sealed class MainMenuState : IClosableGameState
     /// <param name="line">The row's place in the menu, counting from 0.</param>
     internal static int GetRowY(int line)
     {
-        return FirstLineRow + (line * LineStep);
+        return FirstLineRow + line * LineStep;
     }
 
     /// <summary>Gets how much room the cursor takes at the left of the rows, with the gap after it, in port pixels.</summary>
@@ -372,7 +410,8 @@ public sealed class MainMenuState : IClosableGameState
     /// <summary>Draws a line in the small font, in the middle of the screen.</summary>
     private void DrawCentredSmallText(SpriteBatch spriteBatch, string text, int y)
     {
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), y,
+            TextPaletteIndex);
     }
 
     /// <summary>
@@ -413,10 +452,12 @@ public sealed class MainMenuState : IClosableGameState
     /// </summary>
     private int GetLabelColumn()
     {
-        var widestLabel = ScreenSize.ToPortPixelsFromArcadePixels(Lines.Max(line => _textureSet.ArcadeText.MeasureSmallText(GetLabel(line))));
+        var widestLabel =
+            ScreenSize.ToPortPixelsFromArcadePixels(Lines.Max(line =>
+                _textureSet.ArcadeText.MeasureSmallText(GetLabel(line))));
         var valueRowsWidth = GetWidestValueRowLabelWidth() + ValueGap + GetWidestValueWidth();
         var width = GetCursorWidth() + Math.Max(widestLabel, valueRowsWidth);
-        return ((ScreenSize.Width - width) / 2) + GetCursorWidth();
+        return (ScreenSize.Width - width) / 2 + GetCursorWidth();
     }
 
     /// <summary>Gets the width of the longest label of a row that has a value, in port pixels: the values start after it.</summary>
@@ -463,7 +504,8 @@ public sealed class MainMenuState : IClosableGameState
     }
 
     /// <summary>
-    ///     Starts the game a function key names, if one went down: F1 a one player game, F2 a two player game in turn, F3 a two
+    ///     Starts the game a function key names, if one went down: F1 a one player game, F2 a two player game in turn, F3 a
+    ///     two
     ///     player game at once.
     /// </summary>
     /// <param name="now">This tick's input.</param>
@@ -489,7 +531,8 @@ public sealed class MainMenuState : IClosableGameState
     /// </summary>
     private bool IsAnyKeyOrButtonPressed(InputSnapshot now)
     {
-        var isKeyPressed = now.KeyboardState.GetPressedKeys().Any(key => !_previousSnapshot.KeyboardState.IsKeyDown(key));
+        var isKeyPressed = now.KeyboardState.GetPressedKeys()
+            .Any(key => !_previousSnapshot.KeyboardState.IsKeyDown(key));
         var isPadOnePressed = now.PlayerOneGamePadState.Buttons != _previousSnapshot.PlayerOneGamePadState.Buttons ||
                               now.PlayerOneGamePadState.DPad != _previousSnapshot.PlayerOneGamePadState.DPad;
         var isPadTwoPressed = now.PlayerTwoGamePadState.Buttons != _previousSnapshot.PlayerTwoGamePadState.Buttons ||
@@ -499,13 +542,17 @@ public sealed class MainMenuState : IClosableGameState
                || WasStickPushed(now.PlayerTwoGamePadState, _previousSnapshot.PlayerTwoGamePadState);
     }
 
-    /// <summary>Says whether a controller's left stick has just been pushed up or down. MonoGame does not count that as a button.</summary>
+    /// <summary>
+    ///     Says whether a controller's left stick has just been pushed up or down. MonoGame does not count that as a
+    ///     button.
+    /// </summary>
     /// <param name="now">The controller on this tick.</param>
     /// <param name="previous">The controller on the tick before.</param>
     internal static bool WasStickPushed(GamePadState now, GamePadState previous)
     {
         var isPushedUp = now.IsButtonDown(Buttons.LeftThumbstickUp) && !previous.IsButtonDown(Buttons.LeftThumbstickUp);
-        var isPushedDown = now.IsButtonDown(Buttons.LeftThumbstickDown) && !previous.IsButtonDown(Buttons.LeftThumbstickDown);
+        var isPushedDown = now.IsButtonDown(Buttons.LeftThumbstickDown) &&
+                           !previous.IsButtonDown(Buttons.LeftThumbstickDown);
         return isPushedUp || isPushedDown;
     }
 

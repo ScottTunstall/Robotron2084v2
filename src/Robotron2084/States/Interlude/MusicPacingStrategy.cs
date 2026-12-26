@@ -15,9 +15,7 @@ internal sealed class MusicPacingStrategy : IInterludePacingStrategy
     private int _ticksElapsed;
     private int _travelled;
 
-    /// <summary>
-    /// 
-    /// </summary>
+    /// <summary>Creates the pacing strategy for an interlude.</summary>
     /// <param name="musicDuration">How long the track lasts.</param>
     /// <param name="flightDistance">How far the family's flight travels, in port pixels.</param>
     /// <param name="chaseDistance">How far the brain chase travels, in port pixels.</param>

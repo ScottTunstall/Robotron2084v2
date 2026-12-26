@@ -4,7 +4,8 @@ using Robotron2084.Input.Models;
 namespace Robotron2084.States.DeveloperTools;
 
 /// <summary>
-///     The controls of the pages that play one thing at a time: the SOUND TEST page (<see cref="SoundTestState" />) and the
+///     The controls of the pages that play one thing at a time: the SOUND TEST page (<see cref="SoundTestState" />) and
+///     the
 ///     SPEECH TEST pages (<see cref="SpeechTestState" />). Port only.
 /// </summary>
 /// <remarks>
@@ -12,7 +13,7 @@ namespace Robotron2084.States.DeveloperTools;
 ///         <item>On: Enter, Space, Right or Down; or a controller's A button, or its pad or left stick, right or down.</item>
 ///         <item>Back: Left or Up; or a controller's pad or left stick, left or up.</item>
 ///         <item>AUTO UP on or off: A on the keyboard, or a controller's Y button.</item>
-///         <item>Close the page: F10, or a controller's B button.</item>
+///         <item>Close the page: F10, or a controller's B button. Escape closes it too, but the game itself sees to that.</item>
 ///     </list>
 /// </remarks>
 public static class ListenPageControls
@@ -24,7 +25,7 @@ public static class ListenPageControls
     public const string AutoLine = "A - AUTO UP";
 
     /// <summary>The line that tells the player how to close the page.</summary>
-    public const string ExitLine = "F10 OR JOYPAD B - DEVELOPER TOOLS";
+    public const string ExitLine = "ESC OR F10 OR JOYPAD B - DEVELOPER TOOLS";
 
     /// <summary>The line that tells the player how to use a controller.</summary>
     public const string JoypadLine = "JOYPAD STICK - ADVANCE OR BACK   JOYPAD Y - AUTO UP";

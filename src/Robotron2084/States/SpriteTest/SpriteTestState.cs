@@ -1,12 +1,10 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
-using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Players;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
-using Robotron2084.Palette;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest.Models;
@@ -25,8 +23,10 @@ namespace Robotron2084.States.SpriteTest;
 ///             right, at the size it is in the game.
 ///         </item>
 ///         <item>
-///             When the keyboard and the controllers have been left alone for <see cref="IdleTicksBeforeWalkOn" />, a sprite
-///             that walks in the game goes, then walks on from the right-hand edge of the screen to its place, stepping and
+///             When the keyboard and the controllers have been left alone for <see cref="IdleTicksBeforeWalkOn" />, a
+///             sprite
+///             that walks in the game goes, then walks on from the right-hand edge of the screen to its place, stepping
+///             and
 ///             animating as it does when it walks left in the game. Gorf hops on. Touching any control stops the walk.
 ///         </item>
 ///         <item>The controls are in <see cref="SpriteTestControls" />. The list wraps at either end.</item>
@@ -44,7 +44,7 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>Where the way held and the frame showing are, in port pixels from the top.</summary>
     private const int DetailsRow = 230;
 
-    private const string ExitLine = "F10 OR JOYPAD B - DEVELOPER TOOLS";
+    private const string ExitLine = "ESC OR F10 OR JOYPAD B - DEVELOPER TOOLS";
 
     private const int ExitRow = 342;
 
@@ -121,10 +121,14 @@ public sealed class SpriteTestState : IClosableGameState
     private readonly Random _random = new();
     private readonly TextureSet _textureSet;
     private SpriteTestAnimator _animator;
-    private Direction8? _heldDirection;
 
-    /// <summary>The last way held since the sprite came up, which a sprite that stays on its frame is still facing. It starts facing down.</summary>
+    /// <summary>
+    ///     The last way held since the sprite came up, which a sprite that stays on its frame is still facing. It starts
+    ///     facing down.
+    /// </summary>
     private Direction8 _facingDirection = Direction8.Down;
+
+    private Direction8? _heldDirection;
 
     private int _idleTicks;
     private InputSnapshot _previousSnapshot;
@@ -213,7 +217,9 @@ public sealed class SpriteTestState : IClosableGameState
             StartWalkOn();
 
         if (_walkOnRun is { } walkOnRun)
+        {
             TickWalkOn(walkOnRun);
+        }
         else
         {
             _heldDirection = SpriteTestControls.ReadHeldDirection(now);
@@ -228,7 +234,7 @@ public sealed class SpriteTestState : IClosableGameState
     internal void MoveTo(int index)
     {
         var count = _entries.Count;
-        Index = ((index % count) + count) % count;
+        Index = (index % count + count) % count;
         _animator = new SpriteTestAnimator(_entries[Index], _random);
         _facingDirection = Direction8.Down;
         _walkOnRun = null;
@@ -254,7 +260,7 @@ public sealed class SpriteTestState : IClosableGameState
     private void DrawLargeCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(text));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - (width / 2), y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - width / 2, y, TextPaletteIndex);
     }
 
     /// <summary>
@@ -263,15 +269,16 @@ public sealed class SpriteTestState : IClosableGameState
     /// </summary>
     private void DrawList(SpriteBatch spriteBatch)
     {
-        var firstShown = Math.Clamp(Index - (VisibleListRows / 2), 0, Math.Max(0, _entries.Count - VisibleListRows));
+        var firstShown = Math.Clamp(Index - VisibleListRows / 2, 0, Math.Max(0, _entries.Count - VisibleListRows));
         var lastShown = Math.Min(_entries.Count, firstShown + VisibleListRows);
         for (var index = firstShown; index < lastShown; index++)
         {
-            var y = FirstListRow + ((index - firstShown) * ListRowStep);
+            var y = FirstListRow + (index - firstShown) * ListRowStep;
             var paletteIndex = ListPaletteIndex;
             if (index == Index)
             {
-                _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y, TextPaletteIndex);
+                _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
+                    TextPaletteIndex);
                 paletteIndex = DefineInputsHighlight.PaletteIndex;
             }
 
@@ -283,7 +290,7 @@ public sealed class SpriteTestState : IClosableGameState
     private void DrawSmallCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y, int paletteIndex)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - (width / 2), y, paletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - width / 2, y, paletteIndex);
     }
 
     /// <summary>
@@ -299,7 +306,8 @@ public sealed class SpriteTestState : IClosableGameState
         if (_walkOnRun is { } walkOnRun)
             bounds = bounds with { X = walkOnRun.X, Y = bounds.Y - walkOnRun.Rise };
 
-        entry.HunterKillerFlames?.Draw(spriteBatch, new IntVector2(bounds.X, bounds.Y), Player.GetWalkSequence(_facingDirection));
+        entry.HunterKillerFlames?.Draw(spriteBatch, new IntVector2(bounds.X, bounds.Y),
+            Player.GetWalkSequence(_facingDirection));
 
         var blitterDraw = _textureSet.BlitterDraw;
         switch (entry.DrawStyle)
@@ -343,7 +351,7 @@ public sealed class SpriteTestState : IClosableGameState
         var texture = _animator.GetCurrentAnimationFrameTexture();
         var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
-        return new Rectangle(SpriteCentreColumn - (width / 2), SpriteCentreRow - (height / 2), width, height);
+        return new Rectangle(SpriteCentreColumn - width / 2, SpriteCentreRow - height / 2, width, height);
     }
 
     /// <summary>Puts the page's own palette indices back on their usual values.</summary>
@@ -369,7 +377,10 @@ public sealed class SpriteTestState : IClosableGameState
         _walkOnRun = new SpriteTestWalkOnRun(walkOn, ScreenSize.Width, _animator);
     }
 
-    /// <summary>Turns the hunter killer's flames to the way held, if there is one, and makes them flicker. It does nothing for any other sprite.</summary>
+    /// <summary>
+    ///     Turns the hunter killer's flames to the way held, if there is one, and makes them flicker. It does nothing for
+    ///     any other sprite.
+    /// </summary>
     private void TickHunterKillerFlames()
     {
         if (_heldDirection is { } heldDirection)

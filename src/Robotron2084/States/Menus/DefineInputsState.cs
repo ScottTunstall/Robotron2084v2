@@ -6,7 +6,6 @@ using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Input.Extensions;
 using Robotron2084.Input.Models;
-using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
@@ -30,10 +29,12 @@ namespace Robotron2084.States.Menus;
 ///     Enter arms the highlighted line and the next thing pressed — key, gamepad button or
 ///     stick direction — becomes that line's binding for its own device, which is why
 ///     arming is a separate step: the cursor keys have to be bindable too.
+///     Escape, or Backspace, stops waiting for an input. Escape with no line armed goes back to the page this one was
+///     opened from, so it cannot be bound to anything.
 ///     Every change is written straight to <c>controls.ini</c>, so the definitions are there
 ///     the next time the game starts whatever happens next.
 /// </summary>
-public sealed class DefineInputsState : IClosableGameState
+public sealed class DefineInputsState : IClosableGameState, IMenuPage
 {
     private const string ArmedPrompt = "PRESS AN INPUT";
 
@@ -42,7 +43,7 @@ public sealed class DefineInputsState : IClosableGameState
     // is that page's own cursor glyph — the small font's "->" (notes §108.4).
     private const int CursorColumn = 57;
 
-    private const string ExitLine = "F10 - DEVELOPER TOOLS";
+    private const string ExitLine = "ESC - BACK   F10 - DEVELOPER TOOLS";
     private const int ExitRow = 342;
     private const int FirstLineRow = 70;
 
@@ -96,13 +97,23 @@ public sealed class DefineInputsState : IClosableGameState
 
     private readonly ControlSettingsStore _controlSettingsStore;
     private readonly DefineInputsHighlight _defineInputsHighlight = new();
-    private readonly DefineInputsMenu _defineInputsMenu = new();
+    private readonly DefineInputsMenu _defineInputsMenu;
     private readonly GameStateParams _gameStateParams;
     private readonly TextureSet _textureSet;
     private InputSnapshot _previousSnapshot;
 
+    /// <summary>Opens the page with the cursor on its first line.</summary>
+    /// <param name="gameStateParams">The attract screens' shared services.</param>
+    /// <param name="controlSettingsStore">Where the controls are saved when they change.</param>
     public DefineInputsState(GameStateParams gameStateParams, ControlSettingsStore controlSettingsStore)
+        : this(gameStateParams, controlSettingsStore, new DefineInputsMenu())
     {
+    }
+
+    private DefineInputsState(GameStateParams gameStateParams, ControlSettingsStore controlSettingsStore,
+        DefineInputsMenu defineInputsMenu)
+    {
+        _defineInputsMenu = defineInputsMenu;
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _controlSettings = gameStateParams.ControlSettings;
@@ -118,10 +129,11 @@ public sealed class DefineInputsState : IClosableGameState
     {
         DrawHeading(spriteBatch, Title, TitleRow);
 
-        var last = Math.Min(_defineInputsMenu.FirstVisibleLine + DefineInputsMenu.VisibleLines, DefineInputsMenu.LineCount);
+        var last = Math.Min(_defineInputsMenu.FirstVisibleLine + DefineInputsMenu.VisibleLines,
+            DefineInputsMenu.LineCount);
         var row = 0;
         for (var line = _defineInputsMenu.FirstVisibleLine; line < last; line++, row++)
-            DrawLine(spriteBatch, line, FirstLineRow + (row * LineStep));
+            DrawLine(spriteBatch, line, FirstLineRow + row * LineStep);
 
         DrawInstruction(spriteBatch, Instructions, InstructionsRow);
         DrawInstruction(spriteBatch, SetAndClear, SetAndClearRow);
@@ -140,8 +152,32 @@ public sealed class DefineInputsState : IClosableGameState
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Update(palette);
 
-        var now = InputSnapshot.Read();
+        HandleInput(InputSnapshot.Read(), gameStateManager);
+    }
 
+    /// <inheritdoc />
+    public IMenuPage CreateReopened()
+    {
+        return new DefineInputsState(_gameStateParams, _controlSettingsStore, _defineInputsMenu);
+    }
+
+    /// <inheritdoc />
+    public MenuPageKind GetKind()
+    {
+        return MenuPageKind.DefineInputs;
+    }
+
+    /// <inheritdoc />
+    public bool IsWaitingForInput()
+    {
+        return _defineInputsMenu.IsArmed;
+    }
+
+    /// <summary>Takes the input for the armed line, or moves round the page when none is armed.</summary>
+    /// <param name="now">This tick's input.</param>
+    /// <param name="gameStateManager">The screens, for when the page is closed.</param>
+    internal void HandleInput(InputSnapshot now, GameStateManager gameStateManager)
+    {
         if (_defineInputsMenu.IsArmed)
             CaptureInput(now);
         else
@@ -165,7 +201,7 @@ public sealed class DefineInputsState : IClosableGameState
     /// <summary>The armed half of the page: the next input pressed becomes the binding.</summary>
     private void CaptureInput(InputSnapshot now)
     {
-        if (WasKeyPressed(now, Keys.Back) || WasPadPressed(now, Buttons.B))
+        if (WasKeyPressed(now, Keys.Escape) || WasKeyPressed(now, Keys.Back) || WasPadPressed(now, Buttons.B))
         {
             _defineInputsMenu.CancelArm();
             return;
@@ -184,7 +220,8 @@ public sealed class DefineInputsState : IClosableGameState
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y, HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
+            HeadingPaletteIndex);
     }
 
     /// <summary>
@@ -344,7 +381,9 @@ public sealed class DefineInputsState : IClosableGameState
 
     private bool WasPadPressed(InputSnapshot now, Buttons button)
     {
-        return (now.PlayerOneGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button))
-               || (now.PlayerTwoGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button));
+        return (now.PlayerOneGamePadState.IsButtonDown(button) &&
+                !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button))
+               || (now.PlayerTwoGamePadState.IsButtonDown(button) &&
+                   !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button));
     }
 }

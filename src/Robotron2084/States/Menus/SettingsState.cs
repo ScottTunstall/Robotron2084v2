@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
-using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
@@ -17,6 +16,7 @@ namespace Robotron2084.States.Menus;
 ///     The GAME ADJUSTMENT page (notes §131) and its sub pages, GAME SETTINGS and SOUND SETTINGS — the cabinet's
 ///     service-mode settings, opened from the menu page or the DEVELOPER TOOLS page. F10 closes the GAME ADJUSTMENT
 ///     page to the DEVELOPER TOOLS page that leads to every service page, and closes a sub page back to GAME ADJUSTMENT.
+///     Escape goes back to the page this one was opened from.
 ///     Each page is laid out as the arcade's own GAME ADJUSTMENT screen is: a left column of setting names with their
 ///     values in a second column, the page's own "->" cursor at the left of the line the cursor is on, and the
 ///     instructions under the list (notes §108) — WHITE for the heading, the instructions and the descriptive words,
@@ -25,7 +25,7 @@ namespace Robotron2084.States.Menus;
 ///     Every change is written straight to <c>gameSettings.ini</c>, so the settings are there the next time the game
 ///     starts whatever happens next.
 /// </summary>
-public sealed class SettingsState : IClosableGameState
+public sealed class SettingsState : IClosableGameState, IMenuPage
 {
     private const string ChangeLine = "LEFT RIGHT - CHANGE IT";
     private const string ChooseLine = "UP DOWN - SELECT A SETTING   ENTER - EDIT IT";
@@ -34,8 +34,8 @@ public sealed class SettingsState : IClosableGameState
     // prints its cursor (column $0C), and it is that page's own cursor glyph — the small font's "->".
     private const int CursorColumn = 57;
 
-    private const string ExitToDeveloperToolsLine = "F10 - DEVELOPER TOOLS";
-    private const string ExitToGameAdjustmentLine = "F10 - GAME ADJUSTMENT";
+    private const string ExitToDeveloperToolsLine = "ESC - BACK   F10 - DEVELOPER TOOLS";
+    private const string ExitToGameAdjustmentLine = "ESC OR F10 - GAME ADJUSTMENT";
     private const int ExitRow = 342;
     private const int FirstLineRow = 76;
 
@@ -86,7 +86,8 @@ public sealed class SettingsState : IClosableGameState
     {
     }
 
-    private SettingsState(GameStateParams gameStateParams, GameSettingsStore gameSettingsStore, SettingsMenu settingsMenu)
+    private SettingsState(GameStateParams gameStateParams, GameSettingsStore gameSettingsStore,
+        SettingsMenu settingsMenu)
     {
         _settingsMenu = settingsMenu;
         _gameStateParams = gameStateParams;
@@ -106,7 +107,7 @@ public sealed class SettingsState : IClosableGameState
         DrawHeading(spriteBatch, GetTitle(), TitleRow);
 
         for (var line = 0; line < _settingsMenu.GetLineCount(); line++)
-            DrawLine(spriteBatch, line, FirstLineRow + (line * LineStep));
+            DrawLine(spriteBatch, line, FirstLineRow + line * LineStep);
 
         DrawInstructions(spriteBatch);
     }
@@ -146,6 +147,25 @@ public sealed class SettingsState : IClosableGameState
             SaveAndLeavePage(gameStateManager);
 
         _previousSnapshot = now;
+    }
+
+    /// <summary>Makes the page again with the cursor on the same row. An action row that read YES reads NO again.</summary>
+    public IMenuPage CreateReopened()
+    {
+        SettingsMenu settingsMenu = new(_settingsMenu.Page);
+        settingsMenu.MoveTo(_settingsMenu.GetRow(_settingsMenu.Line));
+        return new SettingsState(_gameStateParams, _gameSettingsStore, settingsMenu);
+    }
+
+    /// <inheritdoc />
+    public MenuPageKind GetKind()
+    {
+        return _settingsMenu.Page switch
+        {
+            SettingsPage.GameSettings => MenuPageKind.GameSettings,
+            SettingsPage.SoundSettings => MenuPageKind.SoundSettings,
+            _ => MenuPageKind.GameAdjustment
+        };
     }
 
     /// <summary>Edits the highlighted row and does what that asks for.</summary>
@@ -222,7 +242,8 @@ public sealed class SettingsState : IClosableGameState
         DrawInstruction(spriteBatch, isSoundPage ? VolumeLine : ChangeLine, SecondInstructionRow);
 
         var isGameAdjustmentPage = _settingsMenu.Page == SettingsPage.GameAdjustment;
-        DrawInstruction(spriteBatch, isGameAdjustmentPage ? ExitToDeveloperToolsLine : ExitToGameAdjustmentLine, ExitRow);
+        DrawInstruction(spriteBatch, isGameAdjustmentPage ? ExitToDeveloperToolsLine : ExitToGameAdjustmentLine,
+            ExitRow);
     }
 
     /// <summary>
@@ -246,7 +267,8 @@ public sealed class SettingsState : IClosableGameState
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y, HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
+            HeadingPaletteIndex);
     }
 
     /// <summary>The heading: the arcade's LARGE font, centred, in the page's WHITE.</summary>
@@ -327,8 +349,10 @@ public sealed class SettingsState : IClosableGameState
 
     private bool WasPadPressed(InputSnapshot now, Buttons button)
     {
-        return (now.PlayerOneGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button))
-               || (now.PlayerTwoGamePadState.IsButtonDown(button) && !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button));
+        return (now.PlayerOneGamePadState.IsButtonDown(button) &&
+                !_previousSnapshot.PlayerOneGamePadState.IsButtonDown(button))
+               || (now.PlayerTwoGamePadState.IsButtonDown(button) &&
+                   !_previousSnapshot.PlayerTwoGamePadState.IsButtonDown(button));
     }
 
     /// <summary>True on the tick the key or the pad button (either pad) goes down.</summary>
