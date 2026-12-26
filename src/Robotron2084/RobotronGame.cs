@@ -452,13 +452,12 @@ public sealed class RobotronGame : Game
             _highScorePages, _random, directStart.Wave));
     }
 
-    /// <summary>Switches the speech voice on. It is separate from the sound board, so nothing the board plays can stop it.</summary>
+    /// <summary>Switches the speech voices on. They are separate from the sound board, so nothing the board plays can stop them.</summary>
     private void StartSpeech()
     {
         try
         {
-            Speech.Initialise(new SoundEffectSpeechVoice(Content, _gameSettings.GetBerzerkSpeechVolumeShare,
-                _gameSettings.GetGorfSpeechVolumeShare));
+            Speech.Initialise(SpeechVoices.CreateRobotVoice(Content, _gameSettings), SpeechVoices.CreateGeneralVoice(Content, _gameSettings));
         }
         catch (NoAudioHardwareException exception)
         {
