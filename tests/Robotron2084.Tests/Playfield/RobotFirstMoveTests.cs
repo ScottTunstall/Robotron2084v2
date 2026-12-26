@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Playfield;
@@ -90,13 +89,13 @@ public sealed class RobotFirstMoveTests
         ticks = TickToArcadeFrame(playField, ticks, firstStepArcadeFrame - 1);
         while (ticks < ArcadeClock.ToPortTicksRoundedUp(firstStepArcadeFrame) - 1)
         {
-            playField.Update(OneTick());
+            RobotTicks.TakeOne(playField);
             ticks++;
         }
 
         Assert.Equal(starts, playField.PlayfieldEntities.Grunts.Select(grunt => grunt.Position));
 
-        playField.Update(OneTick());
+        RobotTicks.TakeOne(playField);
         Assert.All(playField.PlayfieldEntities.Grunts, grunt => Assert.True(grunt.SteppedThisUpdate));
     }
 
@@ -129,16 +128,11 @@ public sealed class RobotFirstMoveTests
         return new PlayFieldBuilder().WithParameters(waveParams).WithInput(new FakeInputSource()).WithSeed(7).Build();
     }
 
-    private static GameTime OneTick()
-    {
-        return new GameTime(TimeSpan.Zero, TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60));
-    }
-
     private static int TickToArcadeFrame(PlayField playField, int ticks, int arcadeFrame)
     {
         while (ticks < ArcadeClock.ToPortTicksRoundedUp(arcadeFrame))
         {
-            playField.Update(OneTick());
+            RobotTicks.TakeOne(playField);
             ticks++;
         }
 
