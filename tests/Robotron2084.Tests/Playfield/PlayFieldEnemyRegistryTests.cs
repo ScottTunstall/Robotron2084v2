@@ -6,12 +6,15 @@ using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Enemies.Grunts;
+using Robotron2084.Entities.Enemies.HunterKillers;
 using Robotron2084.Entities.Enemies.Hulks;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Quarks;
 using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Enemies.Tanks;
+using Robotron2084.Entities.Enemies.Terminators;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
+using Robotron2084.Entities.Missiles.HunterKillerLasers;
 using Robotron2084.Entities.Missiles.Sparks;
 using Robotron2084.Entities.Missiles.TankShells;
 using Robotron2084.Playfield;
@@ -55,7 +58,10 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.TankShell, typeof(TankShell)),
         (EnemyKind.CruiseMissile, typeof(CruiseMissile)),
         (EnemyKind.BerzerkRobot, typeof(BerzerkRobot)),
-        (EnemyKind.EvilOtto, typeof(EvilOtto))
+        (EnemyKind.EvilOtto, typeof(EvilOtto)),
+        (EnemyKind.Terminator, typeof(Terminator)),
+        (EnemyKind.HunterKiller, typeof(HunterKiller)),
+        (EnemyKind.HunterKillerLaser, typeof(HunterKillerLaser))
     ];
 
     /// <summary>
@@ -77,7 +83,10 @@ public sealed class PlayFieldEnemyRegistryTests
         (EnemyKind.TankShell, ScoreValues.TankShell),
         (EnemyKind.CruiseMissile, ScoreValues.CruiseMissile),
         (EnemyKind.BerzerkRobot, ScoreValues.BerzerkRobot),
-        (EnemyKind.EvilOtto, 0)
+        (EnemyKind.EvilOtto, 0),
+        (EnemyKind.Terminator, ScoreValues.Terminator),
+        (EnemyKind.HunterKiller, ScoreValues.HunterKiller),
+        (EnemyKind.HunterKillerLaser, ScoreValues.HunterKillerLaser)
     ];
 
     /// <summary>
@@ -94,7 +103,10 @@ public sealed class PlayFieldEnemyRegistryTests
         EnemyKind.TankShell,
         EnemyKind.CruiseMissile,
         EnemyKind.BerzerkRobot,
-        EnemyKind.EvilOtto
+        EnemyKind.EvilOtto,
+        EnemyKind.Terminator,
+        EnemyKind.HunterKiller,
+        EnemyKind.HunterKillerLaser
     ];
 
     /// <summary>

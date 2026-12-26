@@ -5,7 +5,7 @@ namespace Robotron2084.Waves.Models;
 ///     The values are the ones the arcade stores for the recommended difficulty. <see cref="DifficultyTuning" />
 ///     moves them for other settings.
 /// </remarks>
-/// <param name="ResolvedWave">The wave this row is for, from 1 to 40. Later waves repeat the second half of the table.</param>
+/// <param name="ResolvedWave">The wave this row is for, from 1 to the last in the table. Later waves repeat the ones at the end of the table.</param>
 /// <param name="GruntCount">How many grunts the wave starts with.</param>
 /// <param name="ElectrodeCount">How many electrodes the wave starts with.</param>
 /// <param name="MommyCount">How many Mommies the wave starts with.</param>
@@ -23,6 +23,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
 /// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
 /// <param name="EvilOttos">Whether the EvilOttos come in to hurry the players up (port only, notes §167).</param>
+/// <param name="TerminatorWave">Whether it is a Terminator wave (port only, notes §175).</param>
 /// <param name="XmasTreeElectrodes">Whether the electrodes are Christmas trees in December (port only, notes §168).</param>
 /// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
 /// <param name="MaxDropsX2">
@@ -69,6 +70,7 @@ public sealed record WaveTableRow(
     bool BerzerkSpeak,
     bool GorfSpeak,
     bool EvilOttos,
+    bool TerminatorWave,
     bool XmasTreeElectrodes,
     int MaxDropsX2,
     int GruntMoveDelay,

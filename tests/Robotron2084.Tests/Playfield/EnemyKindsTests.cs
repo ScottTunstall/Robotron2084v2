@@ -8,12 +8,12 @@ namespace Robotron2084.Tests.Playfield;
 public sealed class EnemyKindsTests
 {
     [Fact]
-    public void TheKindsThatDieTouchingAInvinciblePlayer_AreEveryKindButTheHulkTheEvilOttoAndTheShots_InTheArcadesOrder()
+    public void TheKindsThatDieTouchingAInvinciblePlayer_AreEveryKindButTheHulkTheEvilOttoTheHunterKillerAndTheShots_InTheArcadesOrder()
     {
         Assert.Equal(
             [
                 EnemyKind.Electrode, EnemyKind.Grunt, EnemyKind.Spheroid, EnemyKind.Enforcer, EnemyKind.Quark, EnemyKind.Tank,
-                EnemyKind.Brain, EnemyKind.Prog, EnemyKind.BerzerkRobot
+                EnemyKind.Brain, EnemyKind.Prog, EnemyKind.BerzerkRobot, EnemyKind.Terminator
             ],
             EnemyKinds.KindsThatDieTouchingInvinciblePlayer.Select(kind => kind.Kind));
     }
@@ -24,18 +24,19 @@ public sealed class EnemyKindsTests
         Assert.Equal(
             [
                 EnemyKind.Grunt, EnemyKind.Hulk, EnemyKind.Brain, EnemyKind.Prog, EnemyKind.Spark, EnemyKind.TankShell,
-                EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot, EnemyKind.EvilOtto
+                EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot, EnemyKind.EvilOtto, EnemyKind.Terminator, EnemyKind.HunterKiller,
+                EnemyKind.HunterKillerLaser
             ],
             EnemyKinds.KindsThatKillPlayerOnContact.Select(kind => kind.Kind));
     }
 
     [Fact]
-    public void TheDemoPlayer_ChasesEveryKindButTheElectrodesTheSparksTheTankShellsAndTheEvilOtto()
+    public void TheDemoPlayer_ChasesEveryKindButTheElectrodesTheEvilOttoAndTheShotsItDodges()
     {
         Assert.Equal(
             [
                 EnemyKind.Grunt, EnemyKind.Hulk, EnemyKind.Spheroid, EnemyKind.Enforcer, EnemyKind.Quark, EnemyKind.Tank,
-                EnemyKind.Brain, EnemyKind.Prog, EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot
+                EnemyKind.Brain, EnemyKind.Prog, EnemyKind.CruiseMissile, EnemyKind.BerzerkRobot, EnemyKind.Terminator, EnemyKind.HunterKiller
             ],
             EnemyKinds.KindsChasedByDemoPlayer.Select(kind => kind.Kind));
     }

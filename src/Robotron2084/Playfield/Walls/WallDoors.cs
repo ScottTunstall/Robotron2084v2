@@ -62,13 +62,14 @@ public sealed class WallDoors
 
     /// <summary>Starts a wall's door opening.</summary>
     /// <param name="side">The wall.</param>
-    public void Open(WallDoorSide side)
+    /// <param name="gapArcadePixels">How wide it opens, in arcade pixels. A door that is not shut keeps the width it has.</param>
+    public void Open(WallDoorSide side, int gapArcadePixels = WallDoorTuning.GapArcadePixels)
     {
-        if (!_doors.TryGetValue(side, out var door))
+        var gapLength = ScreenSize.ToPortPixelsFromArcadePixels(gapArcadePixels);
+        if (!_doors.TryGetValue(side, out var door) || (door.IsShut() && door.GapLength != gapLength))
         {
-            var gapLength = ScreenSize.ToPortPixelsFromArcadePixels(WallDoorTuning.GapArcadePixels);
             door = new WallDoor(side, GetCentre(side), gapLength, _doorEvents);
-            _doors.Add(side, door);
+            _doors[side] = door;
         }
 
         door.Open();

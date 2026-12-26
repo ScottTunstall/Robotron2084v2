@@ -208,7 +208,7 @@ public static class SpriteTestEntries
 
     /// <summary>
     ///     Makes the Terminator: it has a walk for each of left, right, down and up, laid out as the player's are.
-    ///     It has no walk on, as it is not in the game yet and so has no speed.
+    ///     It has no walk on.
     /// </summary>
     private static SpriteTestEntry CreateTerminator(TextureSet textureSet)
     {
@@ -272,18 +272,12 @@ public static class SpriteTestEntries
 
     /// <summary>
     ///     Makes the hunter killer: it has one frame for each of up, down, left and right, and shows the left or right one
-    ///     when it goes diagonally. It has no walk on, as it is not in the game yet and so has no speed. Its
-    ///     flames burn whether or not a way is held.
+    ///     when it goes diagonally. It has no walk on, as its speed depends on how far away the player is. Its flames burn
+    ///     whether or not a way is held.
     /// </summary>
     private static SpriteTestEntry CreateHunterKiller(TextureSet textureSet)
     {
-        return CreateSteerable("HUNTER KILLER", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateStill(walkSequence switch
-        {
-            WalkSequence.Left => textureSet.HunterKillerLeftTexture,
-            WalkSequence.Right => textureSet.HunterKillerRightTexture,
-            WalkSequence.Up => textureSet.HunterKillerUpTexture,
-            _ => textureSet.HunterKillerDownTexture
-        })) with
+        return CreateSteerable("HUNTER KILLER", Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateStill(HunterKiller.GetTexture(textureSet, walkSequence))) with
         {
             HunterKillerFlames = new HunterKillerFlames(textureSet)
         };

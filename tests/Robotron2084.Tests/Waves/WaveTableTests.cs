@@ -38,6 +38,6 @@ public sealed class WaveTableTests
     [InlineData(0, 1)]
     public void ResolveWave_AppliesArcadeRepeatRule(int wave, int expected)
     {
-        Assert.Equal(expected, WaveTable.ResolveWave(wave));
+        Assert.Equal(expected, ClassicWaveTable.Table.ResolveWave(wave));
     }
 }

@@ -90,6 +90,10 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasTreeSeason" /> switches it off
 ///     outside December.
 /// </param>
+/// <param name="TerminatorWave">
+///     Who is left to destroy in a Terminator wave, or null for any other wave (port only, notes §175). Only a
+///     <see cref="GameStyle.Extended" /> wave can have it.
+/// </param>
 public sealed record WaveParams(
     int WaveNumber,
     int GruntCount = 0,
@@ -129,7 +133,8 @@ public sealed record WaveParams(
     int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
     bool IsBonusWave = false,
     bool EnableEvilOttos = false,
-    bool EnableXmasTreeElectrodes = false)
+    bool EnableXmasTreeElectrodes = false,
+    TerminatorWaveParams? TerminatorWave = null)
 {
     /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
@@ -175,6 +180,7 @@ public sealed record WaveParams(
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
             EnableGorfSpeak: waveTableRow.GorfSpeak,
             EnableEvilOttos: waveTableRow.EvilOttos,
-            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes);
+            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes,
+            TerminatorWave: waveTableRow.TerminatorWave ? TerminatorWaveParams.Full : null);
     }
 }

@@ -132,6 +132,13 @@ public static class ClassicWaveTable
             false, false, false, false, false, false, false, false, false, false,
             false, false, false, false, false, false, false, false, false, false
         ],
+        TerminatorWaves =
+        [
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false,
+            false, false, false, false, false, false, false, false, false, false
+        ],
         XmasTreeElectrodes =
         [
             true, false, false, false, false, false, false, false, false, false,

@@ -58,5 +58,14 @@ public enum EnemyKind
     BerzerkRobot,
 
     /// <summary>The robot that comes in to hurry the players up, and that nothing can destroy. The arcade has no such robot.</summary>
-    EvilOtto
+    EvilOtto,
+
+    /// <summary>A metal skeleton with a rifle, which takes several hits to destroy. The arcade has no such robot.</summary>
+    Terminator,
+
+    /// <summary>A huge flying gunship, which takes a lot of hits to destroy. The arcade has no such robot.</summary>
+    HunterKiller,
+
+    /// <summary>A shot fired by a hunter killer at a player, which can go at any angle. The arcade has no such shot.</summary>
+    HunterKillerLaser
 }

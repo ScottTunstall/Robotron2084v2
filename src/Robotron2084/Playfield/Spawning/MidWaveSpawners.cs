@@ -3,16 +3,19 @@ using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Tanks;
+using Robotron2084.Entities.Enemies.Terminators;
+using Robotron2084.Entities.Enemies.HunterKillers;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
+using Robotron2084.Entities.Missiles.HunterKillerLasers;
 using Robotron2084.Entities.Missiles.Sparks;
 using Robotron2084.Entities.Missiles.TankShells;
 
 namespace Robotron2084.Playfield.Spawning;
 
-/// <summary>The spawners of the things that robots make during a wave, and of the EvilOttos: one for each kind.</summary>
+/// <summary>The spawners of the things that robots make during a wave, and of the robots that come in through a door one kind at a time: one for each kind.</summary>
 /// <remarks>
 ///     The wave-start spawn strategies (<see cref="IWaveStartSpawnStrategy" />) fill the playfield once. These are asked by the
-///     robots themselves, for one thing at a time; only the EvilOttos are asked for by the doorways. Where the ROM plays a sound when the thing is made, its spawner plays it
+///     robots themselves, for one thing at a time; only the EvilOttos, the Terminators and the hunter killer are asked for by the doorways. Where the ROM plays a sound when the thing is made, its spawner plays it
 ///     too.
 /// </remarks>
 internal sealed class MidWaveSpawners
@@ -30,6 +33,9 @@ internal sealed class MidWaveSpawners
         CruiseMissileSpawner = new CruiseMissileSpawner(playField, playfieldEntities.CruiseMissiles);
         ProgSpawner = new ProgSpawner(playField.EntityParams, playfieldEntities.Progs);
         EvilOttoSpawner = new EvilOttoSpawner(playField, playfieldEntities.EvilOttos);
+        TerminatorSpawner = new TerminatorSpawner(playField, playfieldEntities.Terminators);
+        HunterKillerSpawner = new HunterKillerSpawner(playField, playfieldEntities.HunterKillers);
+        HunterKillerLaserSpawner = new HunterKillerLaserSpawner(playField, playfieldEntities.HunterKillerLasers);
     }
 
     /// <summary>Makes the grunts that Gorf drops.</summary>
@@ -55,4 +61,13 @@ internal sealed class MidWaveSpawners
 
     /// <summary>Makes the EvilOttos that come in through a door.</summary>
     public EvilOttoSpawner EvilOttoSpawner { get; }
+
+    /// <summary>Makes the Terminators that come in through a door.</summary>
+    public TerminatorSpawner TerminatorSpawner { get; }
+
+    /// <summary>Makes the hunter killer that comes in through the top wall.</summary>
+    public HunterKillerSpawner HunterKillerSpawner { get; }
+
+    /// <summary>Makes the lasers that hunter killers fire.</summary>
+    public HunterKillerLaserSpawner HunterKillerLaserSpawner { get; }
 }

@@ -10,8 +10,8 @@ public sealed class WaveTableReaderTests
     /// <summary>The waves in the arcade's wave table.</summary>
     private const int ArcadeWaveCount = 40;
 
-    /// <summary>The last wave the style tests look at: past the table's end, since waves 41 to 60 repeat 21 to 40.</summary>
-    private const int LastWaveChecked = 60;
+    /// <summary>The last wave the style tests look at: past every table's end, and through all the waves that repeat.</summary>
+    private const int LastWaveChecked = 70;
 
     [Fact]
     public void ClassicWavesHaveBerzerkSpeakAndGorfSpeakOff()

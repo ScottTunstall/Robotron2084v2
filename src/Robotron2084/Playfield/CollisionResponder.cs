@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Robotron2084.Audio;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
@@ -7,6 +8,7 @@ using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Players;
 using Robotron2084.Events.Models;
+using Robotron2084.Playfield.Models;
 using Robotron2084.Session;
 
 namespace Robotron2084.Playfield;
@@ -146,8 +148,8 @@ internal sealed class CollisionResponder
         var hitBounds = laserHitResult.TargetEntity.GetBounds();
         var shooter = _playField.PlayfieldPlayers.GetLaserOwner(laserHitResult.PlayerLaser);
         laserHitResult.EnemyKindRow.LaserHit(_playField, laserHitResult.TargetEntity, laserHitResult.PlayerLaser.Direction);
-        _playField.PlaySoundFrom(laserHitResult.EnemyKindRow.LaserHitSound, hitBounds);
-        AwardScore(shooter, laserHitResult.EnemyKindRow.Score);
+        PlayHitSound(laserHitResult.TargetEntity, laserHitResult.EnemyKindRow, hitBounds);
+        AwardScore(shooter, GetPointsForHit(laserHitResult.TargetEntity, laserHitResult.EnemyKindRow));
         AnnounceIfPlayerKilled(laserHitResult.TargetEntity, laserHitResult.EnemyKindRow.Kind);
         laserHitResult.PlayerLaser.Kill();
     }
@@ -248,9 +250,30 @@ internal sealed class CollisionResponder
         var enemyBounds = enemy.GetBounds();
 
         enemyKindRow.LaserHit(_playField, enemy, GetDirectionAwayFrom(player, enemy));
-        _playField.PlaySoundFrom(enemyKindRow.LaserHitSound, enemyBounds);
-        AwardScore(player, enemyKindRow.Score);
+        PlayHitSound(enemy, enemyKindRow, enemyBounds);
+        AwardScore(player, GetPointsForHit(enemy, enemyKindRow));
         AnnounceIfPlayerKilled(enemy, enemyKindRow.Kind);
+    }
+
+    /// <summary>Gets the points for hitting an enemy: its score if the hit killed it, and nothing if it takes more hits than that.</summary>
+    /// <param name="enemy">The enemy, after the hit.</param>
+    /// <param name="enemyKindRow">Its kind.</param>
+    private static int GetPointsForHit(IEntity enemy, EnemyKindRow enemyKindRow)
+    {
+        return enemy.IsAlive() ? 0 : enemyKindRow.Score;
+    }
+
+    /// <summary>Plays the sound of an enemy being hit, which can be another sound when the hit did not kill it.</summary>
+    /// <param name="enemy">The enemy, after the hit.</param>
+    /// <param name="enemyKindRow">Its kind.</param>
+    /// <param name="enemyBounds">Where it was hit.</param>
+    private void PlayHitSound(IEntity enemy, EnemyKindRow enemyKindRow, Rectangle enemyBounds)
+    {
+        var sound = enemyKindRow.LaserHitSound;
+        if (enemy.IsAlive() && enemyKindRow.WoundSound is { } woundSound)
+            sound = woundSound;
+
+        _playField.PlaySoundFrom(sound, enemyBounds);
     }
 
     /// <summary>Announces that a player has killed an enemy, if what they did killed it. A laser does not kill a hulk or an EvilOtto.</summary>
