@@ -18,7 +18,7 @@ public sealed class IndestructibleElectrodeTests
     private static readonly GameTime Tick = new();
 
     [Theory]
-    [InlineData(ElectrodeType.Present, 0, 5)]
+    [InlineData(ElectrodeType.Block, 0, 5)]
     [InlineData(ElectrodeType.Ordinary, 5, 0)]
     public void TheWavesElectrodeType_DecidesWhichElectrodesItHas(ElectrodeType electrodeType, int ordinaryCount, int indestructibleCount)
     {
@@ -98,7 +98,7 @@ public sealed class IndestructibleElectrodeTests
     [Fact]
     public void TheFamilyNeverWalkIntoOne()
     {
-        var waveParams = new WaveParams(8, ElectrodeCount: 20, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, ElectrodeType: ElectrodeType.Present);
+        var waveParams = new WaveParams(8, ElectrodeCount: 20, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, ElectrodeType: ElectrodeType.Block);
         var playField = new PlayFieldBuilder().WithParameters(waveParams).Build();
         playField.SkipWaveStart();
         var starts = playField.PlayfieldEntities.FamilyList.Select(familyMember => familyMember.Position).ToList();
@@ -123,7 +123,7 @@ public sealed class IndestructibleElectrodeTests
 
     private static IndestructibleElectrode AddElectrode(PlayField playField, IntVector2 position)
     {
-        var electrode = new IndestructibleElectrode(playField.TextureSet, position, IndestructibleElectrodeTypes.Find(ElectrodeType.Present)!);
+        var electrode = new IndestructibleElectrode(playField.TextureSet, position, IndestructibleElectrodeTypes.Find(ElectrodeType.Block)!);
         playField.PlayfieldEntities.IndestructibleElectrodes.Add(electrode);
         return electrode;
     }
