@@ -45,11 +45,11 @@ public static class ExtendedWaveTable
         ],
         ElectrodeTypes =
         [
-            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Bricks, Ordinary, Ordinary,
-            Ordinary, Ordinary, Ordinary, Bricks, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Bricks,
-            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Bricks, Ordinary, Ordinary, Ordinary, Ordinary,
-            Ordinary, Bricks, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Bricks, Ordinary, Ordinary,
-            Ordinary, Ordinary, Ordinary, Bricks, Ordinary, Ordinary, Ordinary
+            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary,
+            Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present,
+            Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary,
+            Ordinary, Present, Ordinary, Ordinary, Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary,
+            Ordinary, Ordinary, Ordinary, Present, Ordinary, Ordinary, Ordinary
         ],
         IsSpecialWave =
         [
