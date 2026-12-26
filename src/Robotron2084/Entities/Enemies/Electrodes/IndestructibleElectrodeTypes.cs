@@ -17,7 +17,7 @@ public static class IndestructibleElectrodeTypes
     /// <summary>Every type of indestructible electrode.</summary>
     public static readonly IReadOnlyList<IndestructibleElectrodeTypeRow> All =
     [
-        new(ElectrodeType.Present, "XMAS PRESENT", "Sprites/Electrode_XmasPresent", (10, 9))
+        new(ElectrodeType.Block, "BLOCK", "Sprites/Electrode_Block", (16, 16))
     ];
 
     /// <summary>Finds the row of a type.</summary>

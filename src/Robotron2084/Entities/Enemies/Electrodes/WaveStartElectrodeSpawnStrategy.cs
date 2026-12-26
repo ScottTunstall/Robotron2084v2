@@ -28,10 +28,11 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
         var placement = waveStartSpawnParams.SpawnPlacement;
         var wave = playField.WaveParams.WaveNumber;
         var playerClearArea = PlayerClearArea.GetForWave(wave).ForElectrodes();
+        var collisionSize = playField.WaveParams.EnableXmasTreeElectrodes ? CollisionSizes.XmasElectrodeCollisionSize : Electrode.GetArcadeCollisionSize(wave);
         for (var i = 0; i < playField.WaveParams.ElectrodeCount; i++)
         {
-            var position = placement.FindPosition(Electrode.GetArcadeCollisionSize(wave), playerClearArea, playfieldEntities.IsClearAtWaveStart);
-            playfieldEntities.Electrodes.Add(CreateElectrode(playField, position));
+            var position = placement.FindPosition(collisionSize, playerClearArea, playfieldEntities.IsClearAtWaveStart);
+            playfieldEntities.Electrodes.Add(CreateElectrode(playField, position, waveStartSpawnParams.Random));
         }
     }
 
@@ -51,15 +52,29 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
         }
     }
 
-    /// <summary>Makes one of the wave's electrodes: a Christmas tree if the wave has them, or else an ordinary one.</summary>
+    /// <summary>
+    ///     Makes one of the wave's electrodes: a Christmas tree if the wave has them, or a present at random if it has those as
+    ///     well, or else an ordinary one.
+    /// </summary>
     /// <param name="playField">The playfield it is for.</param>
     /// <param name="position">Where its top-left corner goes.</param>
-    private static Electrode CreateElectrode(PlayField playField, IntVector2 position)
+    /// <param name="random">Picks between a tree and a present. It is not used on a wave without presents.</param>
+    private static Electrode CreateElectrode(PlayField playField, IntVector2 position, Random random)
     {
         var waveParams = playField.WaveParams;
+        if (waveParams.EnableXmasTreeElectrodes && waveParams.EnableXmasPresentElectrodes && IsHeads(random))
+            return new XmasPresentElectrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
+
         if (waveParams.EnableXmasTreeElectrodes)
             return new XmasTreeElectrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
 
         return new Electrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
+    }
+
+    /// <summary>Tosses a coin.</summary>
+    /// <param name="random">The field's random source.</param>
+    private static bool IsHeads(Random random)
+    {
+        return random.Next(2) == 0;
     }
 }

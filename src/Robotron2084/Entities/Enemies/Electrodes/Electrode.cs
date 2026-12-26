@@ -33,7 +33,7 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     internal static readonly ImmutableArray<int> ShrivelIntervalArcadeFrames = [6, 3, 2];
 
     /// <summary>
-    ///     How big the electrode is, in port pixels. It is the size of the sprite for this wave's shape of electrode.
+    ///     How big the electrode is, in port pixels. It is the size of its sprite.
     /// </summary>
     private readonly (int Width, int Height) _collisionSize;
 
@@ -50,12 +50,24 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     /// <param name="position">Where the electrode's top-left corner is.</param>
     /// <param name="wave">The wave number. It decides which shape of electrode is drawn, and in which palette index.</param>
     public Electrode(TextureSet textureSet, IGameEvents gameEvents, IntVector2 position, int wave = 1)
+        : this(textureSet, gameEvents, position, wave, GetArcadeCollisionSize(wave))
+    {
+    }
+
+    /// <summary>Makes an electrode of a size of its own, whatever the wave's shape is.</summary>
+    /// <param name="textureSet">The shared texture set.</param>
+    /// <param name="gameEvents">Where the electrode announces what happens to it.</param>
+    /// <param name="position">Where the electrode's top-left corner is.</param>
+    /// <param name="wave">The wave number.</param>
+    /// <param name="arcadeCollisionSize">How big it is, in arcade pixels.</param>
+    protected Electrode(TextureSet textureSet, IGameEvents gameEvents, IntVector2 position, int wave, (int Width, int Height) arcadeCollisionSize)
     {
         _textureSet = textureSet;
         _gameEvents = gameEvents;
         _position = position;
         _wave = wave;
-        _collisionSize = GetCollisionSize(wave);
+        _collisionSize = (ScreenSize.ToPortPixelsFromArcadePixels(arcadeCollisionSize.Width),
+            ScreenSize.ToPortPixelsFromArcadePixels(arcadeCollisionSize.Height));
     }
 
     /// <summary>Alive until something kills it, then Dying while it shrivels.</summary>
@@ -137,14 +149,6 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     internal static (int Width, int Height) GetArcadeCollisionSize(int wave)
     {
         return CollisionSizes.ElectrodeCollisionSizeByVariant[WavePaletteTables.GetElectrodeVariant(wave)];
-    }
-
-    /// <summary>Gets how big an electrode is on a wave, in port pixels.</summary>
-    /// <param name="wave">The wave, counting from 1.</param>
-    private static (int Width, int Height) GetCollisionSize(int wave)
-    {
-        var (width, height) = GetArcadeCollisionSize(wave);
-        return (ScreenSize.ToPortPixelsFromArcadePixels(width), ScreenSize.ToPortPixelsFromArcadePixels(height));
     }
 
     /// <summary>Which of its shape's animation frames the electrode is showing: 0 until it begins to shrink, then 1 and 2.</summary>

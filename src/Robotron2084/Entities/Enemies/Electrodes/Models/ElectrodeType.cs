@@ -10,6 +10,9 @@ public enum ElectrodeType
     /// <summary>The arcade's electrode. A laser destroys it, and it kills a player who walks into it.</summary>
     Ordinary = 0,
 
-    /// <summary>A Christmas present. Nothing destroys it, and it does not hurt a player: it only stands in the way.</summary>
-    Present = 1
+    /// <summary>
+    ///     A big square block that keeps changing colour. Nothing destroys it, and it does not hurt a player: it only stands in
+    ///     the way.
+    /// </summary>
+    Block = 1
 }
