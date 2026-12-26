@@ -2,6 +2,8 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Models;
+using Robotron2084.Session;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -188,6 +190,31 @@ public sealed class PlayFieldTerminatorWaveTests
         Assert.Empty(playField.PlayfieldEntities.Terminators);
         Assert.Empty(playField.PlayfieldEntities.HunterKillers);
         Assert.Null(playField.GetWaveParamsForNextLife().TerminatorWave);
+    }
+
+    [Fact]
+    public void WithTwoPlayersAtOnce_EveryRobotStaysWhenBothDie_AndEachPlayerComesBackProtected()
+    {
+        var playField = new PlayFieldBuilder().WithParameters(TerminatorWave).WithSeed(5)
+            .WithSecondPlayer(new PlayerStateParams(new FakeInputSource(), new LivesCounter(3), new ScoreBoard(0))).Build();
+        playField.SkipWaveStart();
+        Update(playField, 34 * ArcadeClock.PortTicksPerSecond);
+        var robots = playField.PlayfieldEntities.Terminators.Where(terminator => terminator.IsAlive()).ToArray();
+        var hunterKiller = Assert.Single(playField.PlayfieldEntities.HunterKillers);
+        Assert.NotEmpty(robots);
+
+        foreach (var player in playField.Players)
+            player.StartDeathForTesting();
+
+        Update(playField, 1);
+        for (var tick = 0; tick < 1000 && !playField.Players.Any(player => player.IsAlive()); tick++)
+        {
+            Assert.All(robots, robot => Assert.True(robot.IsAlive()));
+            Assert.True(hunterKiller.IsAlive());
+            Update(playField, 1);
+        }
+
+        Assert.All(playField.Players, player => Assert.True(player.IsAlive() && player.IsInvincible()));
     }
 
     private static PlayField CreateField(WaveParams waveParams)

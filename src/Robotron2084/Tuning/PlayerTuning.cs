@@ -86,7 +86,7 @@ public static class PlayerTuning
     ///     back from a death: three seconds, counted from when they can move again. A robot or an electrode that touches a
     ///     protected player dies, apart from a hulk.
     /// </summary>
-    /// <remarks>Port only: only in a two-player simultaneous game, and only when the other player is on the field.</remarks>
+    /// <remarks>Port only: only in a two-player simultaneous game, each time a player comes back.</remarks>
     public const int PlayerInvincibilityTicks = PlayerInvincibilitySeconds * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
 
     /// <summary>How many seconds the player is protected for after coming back from a death.</summary>

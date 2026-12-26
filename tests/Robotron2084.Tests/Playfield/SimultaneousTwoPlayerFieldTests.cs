@@ -160,7 +160,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
     }
 
     [Fact]
-    public void ADeadPlayer_ComesBackUnprotected_WhenTheOtherPlayerIsNotOnTheField()
+    public void ADeadPlayer_ComesBackProtected_WhenTheOtherPlayerIsNotOnTheFieldEither()
     {
         var (playField, _) = CreateField(isMortal: true);
         playField.SkipWaveStart();
@@ -177,8 +177,7 @@ public sealed class SimultaneousTwoPlayerFieldTests
 
         Assert.True(playerTwo.IsAlive());
         Assert.False(playerOne.IsAlive());
-        Assert.False(playerTwo.IsInvincible());
-        Assert.False(playerTwo.IsHiddenByBlink());
+        Assert.True(playerTwo.IsInvincible());
     }
 
     [Fact]

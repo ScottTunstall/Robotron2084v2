@@ -62,7 +62,7 @@ public sealed class PlayerStateTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void APlayerWhoComesBack_IsProtectedOnlyWhenTheOtherPlayerIsOnThePlayfield(bool isOtherPlayerOnPlayfield)
+    public void APlayerWhoComesBack_IsProtected_WhetherOrNotTheOtherPlayerIsOnThePlayfield(bool isOtherPlayerOnPlayfield)
     {
         var playerState = CreatePlayerState();
         playerState.Player.TakeOutOfPlay();
@@ -71,7 +71,7 @@ public sealed class PlayerStateTests
             playerState.BringBackWhenDue(false, isOtherPlayerOnPlayfield);
 
         Assert.True(playerState.Player.IsAlive());
-        Assert.Equal(isOtherPlayerOnPlayfield, playerState.Player.IsInvincible());
+        Assert.True(playerState.Player.IsInvincible());
     }
 
     [Fact]

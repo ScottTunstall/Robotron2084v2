@@ -475,7 +475,7 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     ///     Protects the player for <see cref="PlayerTuning.PlayerInvincibilityTicks" /> ticks, while they blink, as they
     ///     come back after a death. The ticks only count down once the player can move.
     /// </summary>
-    /// <remarks>Port only: only a two-player simultaneous game protects a player, and only while the other is on the field.</remarks>
+    /// <remarks>Port only: only a two-player simultaneous game protects a player, and it does so each time one comes back.</remarks>
     internal void ProtectAfterDeath()
     {
         _invincibilityTicksRemaining = PlayerTuning.PlayerInvincibilityTicks;

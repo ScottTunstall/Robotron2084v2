@@ -155,7 +155,7 @@ internal sealed class PlayerState(
         if (_wasTakenByBrain)
         {
             if (!isOwnProgLoose || !isOtherPlayerOnPlayfield)
-                Rejoin(isOtherPlayerOnPlayfield);
+                Rejoin();
 
             return;
         }
@@ -169,20 +169,17 @@ internal sealed class PlayerState(
 
         _rejoinTicksRemaining--;
         if (_rejoinTicksRemaining <= 0)
-            Rejoin(isOtherPlayerOnPlayfield);
+            Rejoin();
     }
 
     /// <summary>
-    ///     Puts the player back on the playfield at their start point. They are protected for a while, and blink, only if
-    ///     the other player is on the playfield.
+    ///     Puts the player back on the playfield at their start point. They are protected for a while, and blink, because
+    ///     every enemy is still there.
     /// </summary>
-    /// <param name="isOtherPlayerOnPlayfield">True when the other player is alive.</param>
-    private void Rejoin(bool isOtherPlayerOnPlayfield)
+    private void Rejoin()
     {
         Player.Rejoin(startPosition);
-        if (isOtherPlayerOnPlayfield)
-            Player.ProtectAfterDeath();
-
+        Player.ProtectAfterDeath();
         RescuesThisLife = 0;
         _rejoinTicksRemaining = null;
         _wasTakenByBrain = false;
