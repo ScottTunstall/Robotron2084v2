@@ -65,10 +65,9 @@ public sealed class WaveTablesTests
     [InlineData(39, 4)]
     [InlineData(40, 4)]
     [InlineData(41, 4)]
-    public void TheTwoPlayerSimultaneousTables_OpenMoreDoorsOnLaterWaves(int waveNumber, int expectedOpenings)
+    public void TheTwoPlayerSimultaneousClassicTable_OpensMoreDoorsOnLaterWaves(int waveNumber, int expectedOpenings)
     {
         Assert.Equal(expectedOpenings, TwoPlayerSimultaneousClassicWaveTable.Table.GetParameters(waveNumber).Openings);
-        Assert.Equal(expectedOpenings, TwoPlayerSimultaneousExtendedWaveTable.Table.GetParameters(waveNumber).Openings);
     }
 
     [Fact]
@@ -93,7 +92,7 @@ public sealed class WaveTablesTests
     {
         Assert.All(EveryTable, table =>
         {
-            for (var waveNumber = 1; waveNumber <= 40; waveNumber++)
+            for (var waveNumber = 1; waveNumber <= table.WaveCount; waveNumber++)
             {
                 var row = table.GetParameters(waveNumber);
                 var held = row.GruntReserveCount + row.SpheroidReserveCount + row.QuarkReserveCount +

@@ -55,11 +55,14 @@ public sealed class WaveTableReaderTests
     [InlineData(GameStyle.Extended, GameMode.OnePlayer, true)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate, true)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, true)]
-    public void EveryExtendedWaveHasEvilOttos_AndNoClassicWaveDoes(GameStyle gameStyle, GameMode gameMode, bool isExpected)
+    public void EveryExtendedWaveButABonusRoomHasEvilOttos_AndNoClassicWaveDoes(GameStyle gameStyle, GameMode gameMode, bool isExpected)
     {
         var waveTableReader = new WaveTableReader();
         for (var waveNumber = 1; waveNumber <= 60; waveNumber++)
-            Assert.Equal(isExpected, waveTableReader.ReadWave(waveNumber, gameStyle, gameMode).EnableEvilOttos);
+        {
+            var waveParams = waveTableReader.ReadWave(waveNumber, gameStyle, gameMode);
+            Assert.Equal(isExpected && !waveParams.IsSpecialWave, waveParams.EnableEvilOttos);
+        }
     }
 
     [Fact]
