@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Robotron2084.Audio;
 using Robotron2084.Core.Models;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
@@ -8,11 +9,13 @@ using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.States;
 using Robotron2084.States.Gameplay;
+using Robotron2084.Tests.Audio;
 using Xunit;
 
 namespace Robotron2084.Tests.States.Gameplay;
 
 /// <summary>An EXTENDED game's special waves, the bonus rooms, have no penalty for leaving people behind (port only; notes §177).</summary>
+[Collection("SoundFacade")]
 public sealed class PlayingStateSpecialWaveTests
 {
     private const int BonusRoomWave = 8;
@@ -52,6 +55,33 @@ public sealed class PlayingStateSpecialWaveTests
         playerSlot.RecordWaveCleared(false);
 
         Assert.Equal(1, playerSlot.Statistics.WholeFamilyRescuesInARow);
+    }
+
+    [Theory]
+    [InlineData(GameStyle.Extended, new[] { "BONUS", "WAVE" })]
+    [InlineData(GameStyle.Classic, new string[0])]
+    public void TheRobotSaysBonusWave_AsABonusRoomStarts(GameStyle gameStyle, string[] expectedWords)
+    {
+        var voice = new FakeSpeechVoice { TicksPerLine = 1 };
+        Speech.Initialise(voice);
+        Speech.AttractMuted = false;
+        try
+        {
+            var playingState = new PlayingState(TestGameStateParams.Create(), CreateGame(gameStyle, GameMode.OnePlayer));
+            var gameStateManager = new GameStateManager(playingState);
+            for (var tick = 0; tick < 10; tick++)
+            {
+                playingState.Update(new GameTime(), gameStateManager);
+                Speech.Tick();
+                voice.Tick();
+            }
+
+            Assert.Equal(expectedWords, voice.SpokenLineNames);
+        }
+        finally
+        {
+            Speech.ResetForTesting();
+        }
     }
 
     [Fact]
