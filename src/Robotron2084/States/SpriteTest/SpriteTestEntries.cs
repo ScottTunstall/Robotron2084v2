@@ -193,8 +193,11 @@ public static class SpriteTestEntries
 
         yield return SpriteTestEntry.CreateUnsteerable("XMAS TREE ELECTRODE", CreateShrivelCycle(textureSet.XmasTreeElectrodeAnimationFrameTextures));
 
-        foreach (var (electrodeType, texture) in textureSet.IndestructibleElectrodeTextures)
-            yield return SpriteTestEntry.CreateUnsteerable($"{electrodeType.ToString().ToUpperInvariant()} ELECTRODE", SpriteTestCycle.CreateStill(texture));
+        foreach (var row in IndestructibleElectrodeTypes.All)
+        {
+            var texture = textureSet.IndestructibleElectrodeTextures[row.ElectrodeType];
+            yield return SpriteTestEntry.CreateUnsteerable($"{row.DisplayName} ELECTRODE", SpriteTestCycle.CreateStill(texture));
+        }
     }
 
     /// <summary>Makes the cycle of an electrode that stands, then shrivels.</summary>
