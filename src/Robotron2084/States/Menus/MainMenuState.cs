@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Robotron2084.Audio;
-using Robotron2084.Audio.Models;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
@@ -37,11 +36,6 @@ namespace Robotron2084.States.Menus;
 ///         </item>
 ///         <item>The game style is saved as soon as it changes. The game shown starts as one player each time the page opens.</item>
 ///         <item>Left alone for <see cref="IdleSeconds" />, the page goes back to the title, and the attract cycle runs.</item>
-///         <item>
-///             In EXTENDED, left alone for <see cref="NoCoinsIdleSeconds" />, the Berzerk robot says "NO COINS DETECTED IN
-///             POCKET" (<see cref="NoCoinsSpeech" />), once for that spell of being left alone. Using the page lets it say it again the
-///             next time the page is left alone.
-///         </item>
 ///         <item>
 ///             The title page's "ROBOTRON: 2084" logo is at the top, on black, with the rows and the instructions
 ///             below it. Each time the page opens, the large title letters form up one after another as they do on the
@@ -78,10 +72,6 @@ public sealed class MainMenuState : IClosableGameState
     ///     title page.
     /// </summary>
     private const int Logo2084Row = LargeTitleLettersRow + 66;
-
-    /// <summary>How long the page waits with no key or button pressed before the Berzerk robot speaks, in seconds, in EXTENDED.</summary>
-    /// <remarks>Port only.</remarks>
-    private const int NoCoinsIdleSeconds = 10;
 
     private const string SelectLine = "UP DOWN - SELECT   LEFT RIGHT - CHANGE";
 
@@ -139,20 +129,6 @@ public sealed class MainMenuState : IClosableGameState
         MainMenuLine.DeveloperTools
     ];
 
-    /// <summary>The words the Berzerk robot says when the page is left alone: "NO COINS DETECTED IN POCKET".</summary>
-    /// <remarks>
-    ///     Original source: the author's Berzerk disassembly, <c>berzerk.asm</c> <c>COINS_DETECTED_IN_POCKET</c>
-    ///     (<c>$1AD6</c>), which has no NO at the start; the NO is the port's own.
-    /// </remarks>
-    private static readonly BerzerkWord[] NoCoinsSpeech =
-        [BerzerkWord.No, BerzerkWord.Coins, BerzerkWord.Detected, BerzerkWord.In, BerzerkWord.Pocket];
-
-    /// <summary>
-    ///     The voice that speech is said in: Berzerk's own control byte for it, <c>$65</c> (pitch 5, volume 4), from the same
-    ///     routine.
-    /// </summary>
-    private static readonly BerzerkVoiceSetting NoCoinsVoiceSetting = BerzerkVoiceSetting.CreateFromControlByte(0x65);
-
     private readonly DefineInputsHighlight _defineInputsHighlight = new();
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
@@ -160,9 +136,6 @@ public sealed class MainMenuState : IClosableGameState
     private readonly TimeSpan _idleDuration = TimeSpan.FromSeconds(IdleSeconds);
     private readonly TextureSet _textureSet;
     private GameMode _gameMode = GameMode.OnePlayer;
-
-    /// <summary>True once the robot has spoken for the spell of being left alone that is going on.</summary>
-    private bool _hasSpokenThisIdleSpell;
 
     private TimeSpan _idleElapsed;
 
@@ -237,12 +210,7 @@ public sealed class MainMenuState : IClosableGameState
         var now = InputSnapshot.Read();
         _idleElapsed += gameTime.ElapsedGameTime;
         if (IsAnyKeyOrButtonPressed(now))
-        {
             _idleElapsed = TimeSpan.Zero;
-            _hasSpokenThisIdleSpell = false;
-        }
-
-        SayNoCoinsIfLeftAlone();
 
         var isLeaving = HandleShortcuts(now, gameStateManager) || HandleCursorKeys(now, gameStateManager);
         _previousSnapshot = now;
@@ -539,22 +507,6 @@ public sealed class MainMenuState : IClosableGameState
         var isPushedUp = now.IsButtonDown(Buttons.LeftThumbstickUp) && !previous.IsButtonDown(Buttons.LeftThumbstickUp);
         var isPushedDown = now.IsButtonDown(Buttons.LeftThumbstickDown) && !previous.IsButtonDown(Buttons.LeftThumbstickDown);
         return isPushedUp || isPushedDown;
-    }
-
-    /// <summary>
-    ///     In EXTENDED, once the page has been left alone for <see cref="NoCoinsIdleSeconds" />, has the Berzerk robot say
-    ///     "NO COINS DETECTED IN POCKET". It says it once for each spell of being left alone, not again every
-    ///     <see cref="NoCoinsIdleSeconds" />.
-    /// </summary>
-    private void SayNoCoinsIfLeftAlone()
-    {
-        var isLeftAlone = _idleElapsed >= TimeSpan.FromSeconds(NoCoinsIdleSeconds);
-        var isExtended = _gameStateParams.GameSettings.GameStyle == GameStyle.Extended;
-        if (_hasSpokenThisIdleSpell || !isLeftAlone || !isExtended)
-            return;
-
-        _hasSpokenThisIdleSpell = true;
-        Speech.SayBerzerk(NoCoinsVoiceSetting, NoCoinsSpeech);
     }
 
     /// <summary>Switches between CLASSIC and EXTENDED, and saves the choice at once.</summary>
