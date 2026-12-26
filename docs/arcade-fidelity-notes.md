@@ -11720,7 +11720,7 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 
 | Column | What it does |
 |---|---|
-| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Bricks`. `IndestructibleElectrodeTypes` says how to add another |
+| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Present`. `IndestructibleElectrodeTypes` says how to add another |
 | `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
 | `SayBonusWave` | The Berzerk robot says BONUS WAVE as the wave starts, with the words on the playfield |
 | `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
@@ -11729,6 +11729,8 @@ They all work on their own, so a frightening wave can have robots, a time limit,
 
 ### The electrodes (`IndestructibleElectrode`)
 
+- They look like Christmas presents, all year round (`Electrode_XmasPresent.png`). They were blocks of bricks at first (`ledger.md` D-160).
+- The bow on top changes colour all the time, through the colours of the LASER process (palette entry 13). Its pixels are that entry's marker colour (32, 0, 160), so no code is involved. They must be fully solid, or the effect does not find the marker. The ribbon round the box stays yellow (`ledger.md` D-161).
 - A player who walks into one is stopped and is not killed. Pushing diagonally slides along it. One the player is already touching does not stop them, so nobody can be stuck inside one.
 - The family turn away from them, as they do from the arcade's electrodes.
 - A laser that hits one is used up, and scores nothing.
