@@ -29,7 +29,6 @@ internal sealed class PlayerMenuCursor
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.PlayerCollisionSize.Width),
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.PlayerCollisionSize.Height));
 
-    private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
     private readonly ArcadeFrameTimer _tapArcadeFrameTimer = new();
     private readonly ArcadeFrameTimer _walkArcadeFrameTimer = new();
     private int _walkCycleIndex;
@@ -65,7 +64,6 @@ internal sealed class PlayerMenuCursor
     /// <param name="isLeftAlone">True once the player has not touched the page for long enough that he is tired of waiting.</param>
     public void Update(int rowY, bool isLeftAlone)
     {
-        var isMoveDue = _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames);
         if (Y == rowY && isLeftAlone)
         {
             Tap();
@@ -82,11 +80,10 @@ internal sealed class PlayerMenuCursor
         var walkSequence = rowY > Y ? WalkSequence.Down : WalkSequence.Up;
         if (walkSequence != _walkSequence)
             StartWalk(walkSequence);
-        else if (_walkArcadeFrameTimer.Tick(Player.WalkAnimationIntervalArcadeFrames))
+        else if (_walkArcadeFrameTimer.TickInClockUnits(Player.WalkAnimationIntervalTicks * ArcadeClock.UnitsPerPortTick))
             _walkCycleIndex = (_walkCycleIndex + 1) % Player.WalkCycleLength;
 
-        if (isMoveDue)
-            Y += Math.Clamp(rowY - Y, -PlayerTuning.PlayerStepPixels, PlayerTuning.PlayerStepPixels);
+        Y += Math.Clamp(rowY - Y, -PlayerTuning.PlayerStepPixels, PlayerTuning.PlayerStepPixels);
     }
 
     /// <summary>Draws him with his middle level with the middle of a row's words.</summary>

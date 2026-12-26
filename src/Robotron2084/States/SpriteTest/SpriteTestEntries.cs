@@ -294,12 +294,12 @@ public static class SpriteTestEntries
     /// <param name="animationFrameTextures">The player's twelve walk frames.</param>
     private static SpriteTestEntry CreatePlayer(string name, Texture2D[] animationFrameTextures)
     {
-        return CreateSteerable(name, Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromArcadeFrames(
+        return CreateSteerable(name, Player.GetWalkSequence, walkSequence => SpriteTestCycle.CreateFromTicks(
             Enumerable.Range(0, Player.WalkCycleLength)
                 .Select(step => animationFrameTextures[Player.GetWalkAnimationFrameIndex(walkSequence, step)]),
-            Player.WalkAnimationIntervalArcadeFrames)) with
+            Player.WalkAnimationIntervalTicks)) with
         {
-            WalkOn = new SpriteTestWalkOn([PlayerTuning.PlayerStepPixels], ArcadeClock.ToClockUnits(ArcadeClock.MoveIntervalArcadeFrames))
+            WalkOn = new SpriteTestWalkOn([PlayerTuning.PlayerStepPixels], ArcadeClock.UnitsPerPortTick)
         };
     }
 
