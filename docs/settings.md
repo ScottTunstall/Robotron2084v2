@@ -37,6 +37,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 | [GAME EFFECTS VOLUME](settings/volumes.md) | 0 to 10 | 3 | Port only |
 | [BERZERK SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [GORF SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
+| [GENERAL SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [ATTRACT MODE SOUND](settings/attract-mode-sound.md) | ON / OFF | OFF | Port only |
 
 ## Controls

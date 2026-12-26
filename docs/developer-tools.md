@@ -39,6 +39,7 @@ The developer tools are a port-only page for jumping to any screen in the game a
 | **SOUND TEST** | Plays every sound |
 | **GORF SPEECH TEST** | Plays the Gorf speech lines |
 | **BERZERK SPEECH TEST** | Plays the Berzerk robot's speech lines |
+| **GENERAL SPEECH TEST** | Plays the general speech lines: the game's own, which no robot says |
 
 ## Sprite test keys
 

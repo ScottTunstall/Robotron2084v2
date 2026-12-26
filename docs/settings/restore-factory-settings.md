@@ -27,6 +27,7 @@ This row works in two steps, as on the cabinet. Press `Right` to change it to **
 | [GAME EFFECTS VOLUME](volumes.md) | 3 |
 | [BERZERK SPEECH VOLUME](volumes.md) | 10 |
 | [GORF SPEECH VOLUME](volumes.md) | 10 |
+| [GENERAL SPEECH VOLUME](volumes.md) | 10 |
 
 ## Not affected
 

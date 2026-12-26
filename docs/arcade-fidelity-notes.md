@@ -11373,9 +11373,23 @@ This is the port's own: the arcade has no two-player simultaneous game, and its 
 - **Coming back.** A player a brain took comes back at their start point with no wait, protected as after any death, as soon as nothing keeps them out (`PlayerState.WasTakenByBrain`). Only their own prog, while it is loose and the other player is on the field to shoot it, keeps them out. If the other player is not on the field (dying, waiting to come back, held or out of lives), the player comes back at once, so two players can never both be stuck waiting.
 - **The wave** does not wait for a prog that was a player: progs never have to be killed to clear a wave (`FieldEntities.AreEnemiesGone`). A player out when the wave ends is on the next wave as usual.
 
-## §159 — "DENIED" FOR A PLAYER BEATEN TO A RESCUE IS NOT BUILT YET (author, 2026-12-12)
+## §159 — "DENIED" IS SAID WHEN A PLAYER IS BEATEN TO A RESCUE, BEYOND THE ARCADE (author, 2026-12-12; built 2026-12-26)
 
-In the two-player simultaneous game, when both players touch the same family member, the nearer one is credited with the rescue (a tie is settled at random), and the other gets nothing and no sign of why. The author wants a player who was close to a family member that the other player rescued to be marked "DENIED" (denied the points). It is not built. `FamilyMember.GetRescue` points here.
+In the two-player simultaneous game, when both players touch the same family member, the nearer one is credited with the rescue (a tie is settled at random). The other got no sign of why they scored nothing. The author asked for speech: *"if a player is moving towards a family member, but another player rescues the family member, you say DENIED (because the player is denying you points). You do not say DENIED if the player is not moving towards the family member - this has to be a family member both players are going towards"*.
+
+**When it is said** (`DeniedRescues`, asked by `CollisionResponder` just before the rescue is made):
+
+- The rescuer ran into the family member. A family member who walks into a player standing still, or going away from them, denies nobody.
+- Another living player is touching them on the way, or would have: if that player kept moving the same way, their rectangle would touch the family member's within a second (`DeniedRescueTuning.ReachTicks`). The author: *"it shouldnt be said if the family member is not near enough to be rescued in a second"*, and the test of the two rectangles is the author's rule.
+- That player would not touch another family member first. This is the port's choice. Without it, too many rescues in a crowded bonus room would be denials.
+
+The second's run is worked out with the player's own movement (`Player.GetPositionAfterMove`), so the wall and the indestructible electrodes stop it as they stop the player. The family are taken to stand still for that second. A player pushing against a wall without moving is not going for anybody (`Player.MovingDirection`). A player who still has to turn to reach the family member is not going for them until they have turned. The first version was looser: anyone within 45 degrees of the way the player moved and 60 arcade pixels away.
+
+The playfield raises `GameEventKind.RescueDenied`, and `RescueDeniedSpeechListener` speaks. It is said in EXTENDED only: CLASSIC has no speech.
+
+**The voice.** "DENIED" is the author's own recording, `Content/Speech/Game/DENIED.ogg`. It is general speech, which no robot says, so it has a voice to itself (`Speech.SayGeneral`): it is heard at once, even during the robot's countdown, and does not hold the countdown up. One asked for while it is still being said is dropped.
+
+**How loud.** The author: *"the DENIED should be even louder than the berzerk speech. If you need to add a GENERAL SPEECH to the SOUND SETTINGS volume controls, do so"*. SOUND SETTINGS has a GENERAL SPEECH VOLUME, 10 from the factory. A volume can only make a sample quieter, and the recording is 2 dB quieter than the average Berzerk word, so it is also made 2.5 times louder as it is loaded (`SoundTuning.GeneralSpeechGain`), with its loudest parts softened so that they do not crackle. The file is not changed. Measured as the game loads them, in dB below full scale: "DENIED" 10.0, the loudest Berzerk word 12.4, the average Berzerk word 15.1.
 
 ## §160 — ONLY A TWO-PLAYER SIMULTANEOUS GAME PROTECTS A PLAYER AFTER A DEATH (author, 2026-12-13)
 
