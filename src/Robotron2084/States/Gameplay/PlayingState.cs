@@ -132,8 +132,9 @@ public sealed class PlayingState : IGameState
     /// <param name="textureSet">The texture set that everything is drawn with.</param>
     /// <param name="highScorePages">The high score tables, one for each game style; the game's scores are offered to its style's table when it ends.</param>
     /// <param name="random">The game's shared source of random numbers.</param>
+    /// <param name="startingWave">The wave the game starts at.</param>
     public static PlayingState CreateNewGame(ControlSettings controlSettings, GameSettings gameSettings, GameMode mode,
-        TextureSet textureSet, HighScorePages highScorePages, Random random)
+        TextureSet textureSet, HighScorePages highScorePages, Random random, int startingWave = PlayerTuning.StartingWaveNumber)
     {
         var playerOneBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 0);
         var playerTwoBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 1);
@@ -142,7 +143,8 @@ public sealed class PlayingState : IGameState
         return new PlayingState(
             new GameStateParams(textureSet, highScorePages, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random,
                 TimeProvider.System),
-            GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings), true);
+            GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings,
+                startingWave), true);
     }
 
     /// <summary>True while the player has paused the game (port only, notes §101).</summary>

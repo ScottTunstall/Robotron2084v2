@@ -76,6 +76,19 @@ public sealed class HighScorePagesTests
     }
 
     [Theory]
+    [InlineData(GameStyle.Classic)]
+    [InlineData(GameStyle.Extended)]
+    public void ForADirectStart_EachTableIsKeptInAnotherFile_ButIsOtherwiseTheSame(GameStyle gameStyle)
+    {
+        var players = HighScorePages.CreateDefault().Get(gameStyle);
+        var directStart = HighScorePages.CreateForDirectStart().Get(gameStyle);
+
+        Assert.NotEqual(players.HighScoreStore.FilePath, directStart.HighScoreStore.FilePath);
+        Assert.Equal(players.HighScoreStore.FactoryTopScoreEntry, directStart.HighScoreStore.FactoryTopScoreEntry);
+        Assert.Equal(players.Title, directStart.Title);
+    }
+
+    [Theory]
     [InlineData(GameStyle.Classic, "WILLY ELKTRIX")]
     [InlineData(GameStyle.Extended, "SCOTTY T")]
     public void EachDefaultTable_StartsWithItsOwnTopEntry(GameStyle gameStyle, string topName)

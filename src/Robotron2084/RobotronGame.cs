@@ -14,6 +14,7 @@ using Robotron2084.Persistence;
 using Robotron2084.Platform;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
+using Robotron2084.Startup.Models;
 using Robotron2084.States;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
@@ -51,6 +52,9 @@ public sealed class RobotronGame : Game
         (Keys.F3, GameMode.TwoPlayerSimultaneous)
     ];
 
+    /// <summary>The game to start straight away, or null to start at the title page.</summary>
+    private readonly DirectStart? _directStart;
+
     private readonly GraphicsDeviceManager _graphicsDeviceManager;
 
     /// <summary>The one source of random numbers the whole game shares.</summary>
@@ -83,8 +87,14 @@ public sealed class RobotronGame : Game
     private TextureSet _textureSet = null!;
     private int _windowedScale = 1;
 
-    public RobotronGame()
+    /// <summary>Makes the program.</summary>
+    /// <param name="directStart">The game to start straight away, or null to start at the title page.</param>
+    public RobotronGame(DirectStart? directStart = null)
     {
+        _directStart = directStart;
+        if (directStart is not null)
+            DeveloperKeys.PlayerInvincible = directStart.IsInvincible;
+
         _graphicsDeviceManager = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsFixedTimeStep = true; // fixed timestep drives Update(GameTime); gameplay uses per-tick integer math
@@ -166,7 +176,7 @@ public sealed class RobotronGame : Game
         _gameSettingsStore = new GameSettingsStore();
         _gameSettings = _gameSettingsStore.Load();
         _playerInputSource = new BoundPlayerInputSource(_controlSettings, 0);
-        _highScorePages = HighScorePages.CreateDefault();
+        _highScorePages = _directStart is null ? HighScorePages.CreateDefault() : HighScorePages.CreateForDirectStart();
         _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource, _gameSettings,
             _random, TimeProvider.System);
         _gameStateManager = new GameStateManager(new TitleScreenState(_gameStateParams));
@@ -174,6 +184,8 @@ public sealed class RobotronGame : Game
         StartSound();
         StartFamilyChaseMusic();
         StartSpeech();
+        if (_directStart is { } directStart)
+            StartGameDirectly(directStart);
     }
 
     /// <summary>Frees what the sound and the speech hold, as the game closes.</summary>
@@ -425,6 +437,19 @@ public sealed class RobotronGame : Game
             gameSettings: _gameSettings);
         gameSession.GetCurrent().ScoreBoard.SetScore(DeveloperKeys.QualifyingScore);
         _gameStateManager.TransitionTo(GameOverState.CreateFromSession(_gameStateParams, gameSession));
+    }
+
+    /// <summary>
+    ///     Starts the game the program was asked to start with. It has settings of its own, so its game style is never saved over
+    ///     the one chosen on the menu page.
+    /// </summary>
+    /// <param name="directStart">The game.</param>
+    private void StartGameDirectly(DirectStart directStart)
+    {
+        var gameSettings = _gameSettingsStore.Load();
+        gameSettings.GameStyle = directStart.GameStyle ?? gameSettings.GameStyle;
+        _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, gameSettings, directStart.GameMode, _textureSet,
+            _highScorePages, _random, directStart.Wave));
     }
 
     /// <summary>Switches the speech voice on. It is separate from the sound board, so nothing the board plays can stop it.</summary>

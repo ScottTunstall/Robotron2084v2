@@ -91,6 +91,14 @@ public class GameSessionTests
     }
 
     [Fact]
+    public void NewGame_CanStartEveryPlayerAtALaterWave()
+    {
+        var gameSession = GameSession.CreateNewGame(GameMode.TwoPlayerAlternate, new FakeInputSource(), startingWave: 8);
+
+        Assert.All(gameSession.PlayerSlots, playerSlot => Assert.Equal(8, playerSlot.Wave));
+    }
+
+    [Fact]
     public void ScoresHighestFirst_OrdersBothPlayers()
     {
         var gameSession = NewTwoPlayerGame();

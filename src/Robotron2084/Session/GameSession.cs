@@ -126,6 +126,7 @@ public sealed class GameSession
     ///     The game adjustment settings, or null for the factory ones (notes §131). They say how many lives
     ///     each player starts with, and travel with the game for the screens that follow.
     /// </param>
+    /// <param name="startingWave">The wave each player starts at.</param>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>
@@ -136,7 +137,8 @@ public sealed class GameSession
     ///     </list>
     /// </remarks>
     public static GameSession CreateNewGame(GameMode mode, IPlayerInputSource firstPlayerInputSource,
-        IPlayerInputSource? secondPlayerInputSource = null, ControlSettings? controlSettings = null, GameSettings? gameSettings = null)
+        IPlayerInputSource? secondPlayerInputSource = null, ControlSettings? controlSettings = null, GameSettings? gameSettings = null,
+        int startingWave = PlayerTuning.StartingWaveNumber)
     {
         var chosenGameSettings = gameSettings ?? GameSettings.CreateFactoryDefaults();
         var playerCount = 2;
@@ -149,7 +151,7 @@ public sealed class GameSession
                 i + 1,
                 i == 0 ? firstPlayerInputSource : secondPlayerInputSource ?? firstPlayerInputSource,
                 new LivesCounter(gameSettings?.TurnsPerPlayer ?? GameSettings.FactoryTurnsPerPlayer),
-                PlayerTuning.StartingWaveNumber,
+                startingWave,
                 new ScoreBoard(0, chosenGameSettings.GetExtraLifeEveryPoints()));
 
         return new GameSession(playerSlots)

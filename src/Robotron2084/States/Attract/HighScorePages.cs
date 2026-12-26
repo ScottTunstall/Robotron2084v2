@@ -51,11 +51,28 @@ public sealed class HighScorePages
     /// </summary>
     public static HighScorePages CreateDefault()
     {
+        return CreateInFiles("highscores.json", "highscores-extended.json");
+    }
+
+    /// <summary>
+    ///     Makes the tables for when the program was started straight into a game at a wave (<see cref="Robotron2084.Startup.DirectStartCommandLine" />).
+    ///     They are kept in files of their own, so a test game never puts a score among the players'.
+    /// </summary>
+    public static HighScorePages CreateForDirectStart()
+    {
+        return CreateInFiles("highscores-direct-start.json", "highscores-extended-direct-start.json");
+    }
+
+    /// <summary>Makes the tables, each kept in a file.</summary>
+    /// <param name="classicFileName">The CLASSIC table's file, in the port's folder.</param>
+    /// <param name="extendedFileName">The EXTENDED table's file, in the port's folder.</param>
+    private static HighScorePages CreateInFiles(string classicFileName, string extendedFileName)
+    {
         return new HighScorePages(new Dictionary<GameStyle, HighScorePageParams>
         {
-            [GameStyle.Classic] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores.json"), HighScoreTable.FactoryTopScoreEntry),
+            [GameStyle.Classic] = new(new HighScoreStore(AppDataPaths.GetFilePath(classicFileName), HighScoreTable.FactoryTopScoreEntry),
                 "CLASSIC MODE"),
-            [GameStyle.Extended] = new(new HighScoreStore(AppDataPaths.GetFilePath("highscores-extended.json"), ExtendedFactoryTopScoreEntry),
+            [GameStyle.Extended] = new(new HighScoreStore(AppDataPaths.GetFilePath(extendedFileName), ExtendedFactoryTopScoreEntry),
                 "EXTENDED MODE", random => new Fireworks(random, CreateExtendedFireworksParams()))
         });
     }
