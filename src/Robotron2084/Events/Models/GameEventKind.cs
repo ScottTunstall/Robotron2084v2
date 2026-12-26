@@ -61,5 +61,8 @@ public enum GameEventKind
     PlayerKilledEnemy = 14,
 
     /// <summary>A second of a wave's time limit has begun. <see cref="GameEvent.SecondsLeft" /> says how many are left, counting it. Port only.</summary>
-    TimeLimitSecondStarted = 15
+    TimeLimitSecondStarted = 15,
+
+    /// <summary>A wave that is announced as a bonus wave has started. It comes just after its <see cref="WaveStarted" />. Port only.</summary>
+    BonusWaveStarted = 16
 }
