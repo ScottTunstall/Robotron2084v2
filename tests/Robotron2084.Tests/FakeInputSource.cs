@@ -11,8 +11,6 @@ namespace Robotron2084.Tests;
 /// </summary>
 public sealed class FakeInputSource : IPlayerInputSource
 {
-    private readonly PlayerInputState _state;
-
     public FakeInputSource()
         : this(default)
     {
@@ -20,14 +18,17 @@ public sealed class FakeInputSource : IPlayerInputSource
 
     public FakeInputSource(PlayerInputState state)
     {
-        _state = state;
+        State = state;
     }
 
     public int PollCount { get; private set; }
 
+    /// <summary>What each poll returns. A test may change it between ticks.</summary>
+    public PlayerInputState State { get; set; }
+
     public PlayerInputState Poll()
     {
         PollCount++;
-        return _state;
+        return State;
     }
 }
