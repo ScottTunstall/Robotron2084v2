@@ -22,6 +22,7 @@ public sealed class BonusRoomWaveTableTests
         var waves = GetWaves(GameStyle.Extended, gameMode);
 
         Assert.Equal(BonusRooms, waves.Where(wave => wave.IsSpecialWave).Select(wave => wave.ResolvedWave));
+        Assert.Equal(BonusRooms, waves.Where(wave => wave.SayBonusWave).Select(wave => wave.ResolvedWave));
         Assert.All(BonusRooms, waveNumber =>
         {
             var waveBefore = waves[waveNumber - 2];
@@ -39,6 +40,7 @@ public sealed class BonusRoomWaveTableTests
         Assert.All(GetWaves(GameStyle.Classic, gameMode), wave =>
         {
             Assert.False(wave.IsSpecialWave);
+            Assert.False(wave.SayBonusWave);
             Assert.Equal(0, wave.TimeLimitInSeconds);
             Assert.Equal(ElectrodeType.Ordinary, wave.ElectrodeType);
         });
