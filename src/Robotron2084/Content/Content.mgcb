@@ -946,7 +946,7 @@
 /processorParam:TextureFormat=Color
 /build:Sprites/Electrode_9.png
 
-#begin Sprites/Electrode_Bricks.png
+#begin Sprites/Electrode_XmasPresent.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -956,7 +956,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Sprites/Electrode_Bricks.png
+/build:Sprites/Electrode_XmasPresent.png
 
 #begin Sprites/Electrode_XmasTree.png
 /importer:TextureImporter
