@@ -25,7 +25,6 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
     private readonly IDoorwaySpawnStrategy _doorwaySpawnStrategy;
 
     private readonly PlayField _playField;
-    private readonly TerminatorDoorways _terminatorDoorways;
     private readonly WallDoors _wallDoors;
 
     /// <summary>The wall whose door was opened for the EvilOttos, until that door has shut; null when there is none.</summary>
@@ -43,7 +42,6 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
         _doorwaySpawnStrategy = new ReserveDoorwaySpawnStrategy(playField, waveParams, random, this);
         _doorwayReleaseSchedule = new DoorwayReleaseSchedule(bounds, random, waveParams.Openings);
         _evilOttoReleaseSchedule = new EvilOttoReleaseSchedule(playField, _wallDoors, random);
-        _terminatorDoorways = new TerminatorDoorways(playField, _wallDoors, random);
     }
 
     /// <summary>The doors that are not shut.</summary>
@@ -55,7 +53,6 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
         _wallDoors.Update();
         _doorwaySpawnStrategy.Update();
         _evilOttoReleaseSchedule.Update();
-        _terminatorDoorways.Update();
         ReleaseHeldBackRobotsWhenDue();
         ReleaseEvilOttosWhenDue();
     }
@@ -73,18 +70,18 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
     /// </summary>
     public bool AreAllDone()
     {
-        return CountRobotsWaiting() == 0 && _wallDoors.Doors.All(door => door.Side == _evilOttoDoorSide);
+        return _doorwaySpawnStrategy.CountRobotsWaiting() == 0 && _wallDoors.Doors.All(door => door.Side == _evilOttoDoorSide);
     }
 
     /// <summary>Counts the robots still waiting to come through the doors, even those a door has taken.</summary>
     public int CountRobotsWaiting()
     {
-        return _doorwaySpawnStrategy.CountRobotsWaiting() + _terminatorDoorways.CountRobotsWaiting();
+        return _doorwaySpawnStrategy.CountRobotsWaiting();
     }
 
     /// <summary>
     ///     Gets a wave's parameters with the robots still waiting to come through the doors, even those a door had taken,
-    ///     held back again. Everyone left in a Terminator wave is to come in again.
+    ///     held back again.
     /// </summary>
     /// <param name="waveParams">The wave.</param>
     public WaveParams GetWaveParamsWithRobotsHeldBack(WaveParams waveParams)
@@ -95,8 +92,7 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
             SpheroidReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Spheroid),
             QuarkReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Quark),
             TankReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.Tank),
-            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.BerzerkRobot),
-            TerminatorWave = _terminatorDoorways.GetTerminatorWaveForNextLife()
+            BerzerkRobotReserveCount = _doorwaySpawnStrategy.CountRobotsWaiting(EnemyKind.BerzerkRobot)
         };
     }
 
@@ -135,7 +131,7 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
             return;
 
         _evilOttoDoorSide = null;
-        if (CountRobotsWaiting() > 0 || !_evilOttoReleaseSchedule.IsReleaseDue())
+        if (_doorwaySpawnStrategy.CountRobotsWaiting() > 0 || !_evilOttoReleaseSchedule.IsReleaseDue())
             return;
 
         var side = _evilOttoReleaseSchedule.GetSideFurthestFromPlayers(_playField.Players.GetAlivePlayers());
@@ -151,8 +147,8 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
     }
 
     /// <summary>
-    ///     A door in the wall has opened. The EvilOttos come through a door that was opened for them, and it is told to shut. The robots
-    ///     of a Terminator wave come through theirs. For any other door, the doorway spawn strategy decides what comes through it.
+    ///     A door in the wall has opened. The EvilOttos come through a door that was opened for them, and it is told to shut; for any
+    ///     other door, the doorway spawn strategy decides what comes through it.
     /// </summary>
     /// <param name="door">The door.</param>
     void IWallDoorEvents.RaiseDoorOpened(WallDoor door)
@@ -161,12 +157,6 @@ internal sealed class WallDoorways : IWallDoorEvents, IDoorwayEvents, IGameEvent
         {
             _playField.MidWaveSpawners.EvilOttoSpawner.Spawn(door);
             _wallDoors.Close(door.Side);
-            return;
-        }
-
-        if (_terminatorDoorways.IsForTerminatorWave(door))
-        {
-            _terminatorDoorways.Admit(door);
             return;
         }
 

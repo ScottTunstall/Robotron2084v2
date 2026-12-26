@@ -28,7 +28,7 @@ namespace Robotron2084.Playfield.Models;
 /// </remarks>
 /// <param name="Kind">Which kind this row describes.</param>
 /// <param name="WaveCount">How many of them the wave table brings; null when only another robot makes them.</param>
-/// <param name="Score">The points a laser kill is worth. A hit that does not kill scores nothing. It is nothing for a robot that cannot be killed.</param>
+/// <param name="Score">The points a laser kill is worth. It is nothing for a robot that cannot be killed.</param>
 /// <param name="LaserHit">What one laser does to one of them, from the kill to the burst it leaves.</param>
 /// <param name="LaserHitSound">The sound made when a laser hits one.</param>
 /// <param name="KillsPlayerOnContact">True when touching it kills the player.</param>
@@ -58,10 +58,6 @@ namespace Robotron2084.Playfield.Models;
 ///     What killing one of them does when nobody scores for it, for a kind whose <paramref name="LaserHit" /> shows the points. Null for
 ///     a kind that dies the same way whether it is scored or not.
 /// </param>
-/// <param name="WoundSound">
-///     The sound made when a laser hits one and does not destroy it, for a kind that takes more than one hit. Null for a kind whose
-///     <paramref name="LaserHitSound" /> does for every hit.
-/// </param>
 /// <param name="WaveStartSpawnOrder">
 ///     Where this kind comes in the order things are put on the field as a wave is set up: the lowest number is first. Null for a kind
 ///     with no <paramref name="Spawn" />. The family goes on between the tanks and the electrodes.
@@ -80,8 +76,7 @@ public sealed record EnemyKindRow(
     bool DiesTouchingInvinciblePlayer = false,
     bool DiesTouchingEvilOtto = false,
     Action<PlayField, IEntity, Direction8>? UnscoredKill = null,
-    int? WaveStartSpawnOrder = null,
-    SoundSequence? WoundSound = null)
+    int? WaveStartSpawnOrder = null)
 {
     /// <summary>Kills one of them without showing any points.</summary>
     /// <param name="playField">The playfield it is on.</param>

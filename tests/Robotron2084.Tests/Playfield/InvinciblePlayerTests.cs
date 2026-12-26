@@ -132,13 +132,9 @@ public sealed class InvinciblePlayerTests
     }
 
     [Fact]
-    public void EveryKindButTheHulkTheHunterKillerAndTheShots_DiesTouchingAInvinciblePlayer()
+    public void EveryKindButTheHulkAndTheShots_DiesTouchingAInvinciblePlayer()
     {
-        EnemyKind[] spared =
-        [
-            EnemyKind.Hulk, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.EvilOtto, EnemyKind.HunterKiller,
-            EnemyKind.HunterKillerLaser
-        ];
+        EnemyKind[] spared = [EnemyKind.Hulk, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.EvilOtto];
 
         foreach (var enemyKindRow in EnemyKinds.All)
             Assert.Equal(!spared.Contains(enemyKindRow.Kind), enemyKindRow.DiesTouchingInvinciblePlayer);

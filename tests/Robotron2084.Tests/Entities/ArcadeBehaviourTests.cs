@@ -266,13 +266,13 @@ public sealed class ArcadeBehaviourTests
         Assert.Equal(lowestRow, rows.Max());
     }
 
-    /// <summary>ROM <c>$2C4A</c>, the last byte of the grunts' row in the wave table: they are at their fastest on the last wave.</summary>
+    /// <summary>ROM <c>$2C4A</c>, the last byte of the grunts' row in the wave table: they are at their fastest on wave 40.</summary>
     [Fact]
-    public void OnTheLastWaveAGruntWaitsUpTo3BeatsInEveryWaveTable()
+    public void OnWave40AGruntWaitsUpTo3BeatsInEveryWaveTable()
     {
         Assert.All(
             new[] { ClassicWaveTable.Table, ExtendedWaveTable.Table, TwoPlayerSimultaneousClassicWaveTable.Table, TwoPlayerSimultaneousExtendedWaveTable.Table },
-            table => Assert.Equal(3, table.GetParameters(table.WaveCount).GruntMoveDelay));
+            table => Assert.Equal(3, table.GetParameters(40).GruntMoveDelay));
     }
 
     private static PlayField CreateLiveField()

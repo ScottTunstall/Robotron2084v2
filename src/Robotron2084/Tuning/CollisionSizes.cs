@@ -91,10 +91,6 @@ public static class CollisionSizes
     /// <summary>The hulk's collision box, in arcade pixels.</summary>
     public static readonly (int Width, int Height) HulkCollisionSize = (14, 16);
 
-    /// <summary>The hunter killer's collision box, in arcade pixels. It is the size of its sprite, without its flames.</summary>
-    /// <remarks>Port only: the arcade has no hunter killer, so this has no ROM source.</remarks>
-    public static readonly (int Width, int Height) HunterKillerCollisionSize = (42, 32);
-
     /// <summary>The son's collision box, in arcade pixels.</summary>
     public static readonly (int Width, int Height) MikeyCollisionSize = (6, 11);
 
@@ -139,8 +135,4 @@ public static class CollisionSizes
     ///     showing (notes §53).
     /// </remarks>
     public static readonly (int Width, int Height) TankShellCollisionSize = (8, 7);
-
-    /// <summary>The Terminator's collision box, in arcade pixels. It is the size of its animation frames.</summary>
-    /// <remarks>Port only: the arcade has no Terminator, so this has no ROM source.</remarks>
-    public static readonly (int Width, int Height) TerminatorCollisionSize = (14, 14);
 }

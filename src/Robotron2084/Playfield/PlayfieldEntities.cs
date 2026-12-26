@@ -13,16 +13,13 @@ using Robotron2084.Entities.Enemies.Enforcers;
 using Robotron2084.Entities.Enemies.Gorfs;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Hulks;
-using Robotron2084.Entities.Enemies.HunterKillers;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Quarks;
 using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Enemies.Tanks;
-using Robotron2084.Entities.Enemies.Terminators;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
-using Robotron2084.Entities.Missiles.HunterKillerLasers;
 using Robotron2084.Entities.Missiles.Sparks;
 using Robotron2084.Entities.Missiles.TankShells;
 using Robotron2084.Entities.ScoreBursts;
@@ -76,24 +73,24 @@ public sealed class PlayfieldEntities
         _updateOrder =
         [
             Electrodes, Grunts, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, BerzerkRobots, Gorfs, EvilOttos,
-            Terminators, HunterKillers, Sparks, TankShells, CruiseMissiles, HunterKillerLasers, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
+            Sparks, TankShells, CruiseMissiles, FamilyList, Skulls, RescueBonusMarkers, Explosions, ScoreBursts
         ];
 
         _drawOrderBehindShots =
         [
             Electrodes, Skulls, RescueBonusMarkers, FamilyList, Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers,
-            Quarks, Tanks, Brains, Progs, EvilOttos, Terminators, HunterKillers
+            Quarks, Tanks, Brains, Progs, EvilOttos
         ];
 
         _drawOrderInFrontOfShots =
         [
-            Sparks, TankShells, CruiseMissiles, HunterKillerLasers, Explosions, ScoreBursts
+            Sparks, TankShells, CruiseMissiles, Explosions, ScoreBursts
         ];
         
-        _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains, Terminators, HunterKillers];
+        _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
         _listsOfRobotsThatCanBeKilled = [.. _listsOfEnemiesWhoMustDie, Progs];
         _listsInTheWayAtWaveStart = [Hulks, Brains, Tanks, FamilyList, Electrodes, Grunts, BerzerkRobots];
-        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, Terminators, HunterKillers, FamilyList];
+        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, FamilyList];
     }
 
     /// <summary>The electrodes.</summary>
@@ -132,12 +129,6 @@ public sealed class PlayfieldEntities
     /// <summary>The EvilOttos, who hurry the players up. Port only.</summary>
     public EvilOttoList EvilOttos { get; } = [];
 
-    /// <summary>The Terminators. Port only.</summary>
-    public TerminatorList Terminators { get; } = [];
-
-    /// <summary>The hunter killers. Port only.</summary>
-    public HunterKillerList HunterKillers { get; } = [];
-
     /// <summary>The sparks the enforcers have fired.</summary>
     public SparkList Sparks { get; } = [];
 
@@ -146,9 +137,6 @@ public sealed class PlayfieldEntities
 
     /// <summary>The cruise missiles the brains have fired.</summary>
     public CruiseMissileList CruiseMissiles { get; } = [];
-
-    /// <summary>The lasers the hunter killers have fired. Port only.</summary>
-    public HunterKillerLaserList HunterKillerLasers { get; } = [];
 
     /// <summary>The family: who is on the field and the places the brains and hulks pick them by.</summary>
     public FamilyList FamilyList { get; } = [];
@@ -244,7 +232,6 @@ public sealed class PlayfieldEntities
         Sparks.Clear();
         TankShells.Clear();
         CruiseMissiles.Clear();
-        HunterKillerLasers.Clear();
         Skulls.Clear();
         RescueBonusMarkers.Clear();
     }
@@ -273,7 +260,7 @@ public sealed class PlayfieldEntities
     ///         <item>
     ///             Hulks cannot be killed and electrodes are obstacles, so neither counts. Nor do progs and the enemy
     ///             shots: the arcade only counts the grunts, spheroids, enforcers, brains, tanks and quarks, and clears
-    ///             away anything else when the wave ends. The port-only Berzerk robots, Gorfs, Terminators and hunter killers count too. Original
+    ///             away anything else when the wave ends. The port-only Berzerk robots and Gorfs count too. Original
     ///             source: <c>RRG23.ASM</c> <c>WVCHEK</c>.
     ///         </item>
     ///         <item>Disassembly: <c>COUNT_ENEMIES_ON_SCREEN</c> (<c>$2A73</c>).</item>
@@ -413,9 +400,6 @@ public sealed class PlayfieldEntities
             EnemyKind.Spark => Sparks,
             EnemyKind.TankShell => TankShells,
             EnemyKind.CruiseMissile => CruiseMissiles,
-            EnemyKind.Terminator => Terminators,
-            EnemyKind.HunterKiller => HunterKillers,
-            EnemyKind.HunterKillerLaser => HunterKillerLasers,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No list holds this enemy kind.")
         };
     }

@@ -15,8 +15,8 @@ namespace Robotron2084.Entities.Collisions;
 ///         </item>
 ///         <item>Disassembly: the fixed block at <c>$D85C</c></item>
 ///     </list>
-///     The cruise missile and the hunter killer's laser have no sprite of their own: they are drawn as solid pixels, so
-///     their boxes are used.
+///     The cruise missile is the one thing with no sprite of its own: it is drawn as solid pixelCollision, so its box is
+///     used.
 /// </remarks>
 public sealed class PixelContactTestStrategy : IContactTestStrategy
 {

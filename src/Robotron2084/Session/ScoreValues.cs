@@ -50,12 +50,6 @@ public static class ScoreValues
     /// </summary>
     public const int HeldPlayer = 1000;
 
-    /// <summary>The points for destroying a hunter killer (port only). Only the hit that destroys it scores.</summary>
-    public const int HunterKiller = 5000;
-
-    /// <summary>The points for shooting a hunter killer's laser (port only).</summary>
-    public const int HunterKillerLaser = 25;
-
     /// <summary>The points for killing a prog.</summary>
     public const int Prog = 100;
 
@@ -94,9 +88,6 @@ public static class ScoreValues
 
     /// <summary>The points for shooting a tank shell.</summary>
     public const int TankShell = 25;
-
-    /// <summary>The points for destroying a Terminator (port only). Only the hit that destroys it scores.</summary>
-    public const int Terminator = 300;
 
     /// <summary>Works out the bonus for rescuing a family member. It grows with each rescue in a life.</summary>
     /// <param name="rescuesThisLife">

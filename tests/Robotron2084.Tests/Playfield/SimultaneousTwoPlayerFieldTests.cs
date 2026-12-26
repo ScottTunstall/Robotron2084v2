@@ -181,6 +181,31 @@ public sealed class SimultaneousTwoPlayerFieldTests
     }
 
     [Fact]
+    public void WhenBothPlayersDieAtOnce_EveryRobotStays_AndEachPlayerComesBackProtected()
+    {
+        var (playField, _) = CreateField(isMortal: true);
+        playField.SkipWaveStart();
+        var bounds = playField.GetPlayfieldBounds();
+        Grunt[] grunts =
+        [
+            new(TestEntityParams.Create(new Random(1)), new IntVector2(bounds.X + 20, bounds.Y + 20), 15),
+            new(TestEntityParams.Create(new Random(2)), new IntVector2(bounds.X + 200, bounds.Y + 20), 15)
+        ];
+        foreach (var grunt in grunts)
+            playField.PlayfieldEntities.Grunts.Add(grunt);
+
+        foreach (var player in playField.Players)
+            player.Kill();
+
+        for (var tick = 0; tick < 1000 && !playField.Players.Any(player => player.IsAlive()); tick++)
+            playField.Update(TickGameTime);
+
+        Assert.All(playField.Players, player => Assert.True(player.IsAlive() && player.IsInvincible()));
+        Assert.All(grunts, grunt => Assert.True(grunt.IsAlive()));
+        Assert.All(grunts, grunt => Assert.Contains(grunt, playField.PlayfieldEntities.Grunts));
+    }
+
+    [Fact]
     public void APlayerWithNoLivesLeft_StaysOut_WhileTheOtherPlaysOn()
     {
         var (playField, _) = CreateField(isMortal: true, secondLives: 1);

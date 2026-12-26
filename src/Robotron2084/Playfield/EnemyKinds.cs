@@ -8,12 +8,10 @@ using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Enemies.Hulks;
-using Robotron2084.Entities.Enemies.HunterKillers;
 using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Quarks;
 using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Enemies.Tanks;
-using Robotron2084.Entities.Enemies.Terminators;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.ScoreBursts;
 using Robotron2084.Playfield.Models;
@@ -215,43 +213,6 @@ public static class EnemyKinds
             0,
             static (playField, targetEntity, direction) => { },
             SoundTables.HulkHit,
-            true,
-            IsChasedByDemoPlayer: false),
-
-        // Port only (notes §175): it takes several hits. They all come in through the doors, so a wave never starts with any.
-        new(EnemyKind.Terminator,
-            null,
-            ScoreValues.Terminator,
-            static (playField, targetEntity, direction) =>
-            {
-                if (targetEntity.GetAs<Terminator>().TakeHit())
-                    playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction);
-            },
-            SoundTables.RobotHit,
-            true,
-            DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true,
-            UnscoredKill: static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
-            WoundSound: SoundTables.HulkHit),
-
-        // Port only (notes §175): it takes a lot of hits. It is too big to die of touching anything.
-        new(EnemyKind.HunterKiller,
-            null,
-            ScoreValues.HunterKiller,
-            static (playField, targetEntity, direction) =>
-            {
-                if (targetEntity.GetAs<HunterKiller>().TakeHit())
-                    playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction);
-            },
-            SoundTables.TankKill,
-            true,
-            WoundSound: SoundTables.HulkHit),
-
-        new(EnemyKind.HunterKillerLaser,
-            null,
-            ScoreValues.HunterKillerLaser,
-            static (playField, targetEntity, direction) => targetEntity.GetAs<IRemovable>().Kill(),
-            SoundTables.SparkKill,
             true,
             IsChasedByDemoPlayer: false)
     ];

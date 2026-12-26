@@ -13,7 +13,7 @@ namespace Robotron2084.Session.RobotSpeech;
 public sealed class PlayerActionSpeechListener(RobotTaunts robotTaunts) : IGameEventListener
 {
     /// <summary>The enemies that are neither robots nor electrodes: shooting one is not enough.</summary>
-    private static readonly ImmutableArray<EnemyKind> EnemyShotKinds = [EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.HunterKillerLaser];
+    private static readonly ImmutableArray<EnemyKind> EnemyShotKinds = [EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile];
 
     /// <summary>Passes on the event when it is something useful a player has done; any other event is left alone.</summary>
     /// <param name="gameEvent">What happened.</param>

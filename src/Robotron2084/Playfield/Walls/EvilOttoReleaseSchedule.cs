@@ -28,7 +28,7 @@ internal sealed class EvilOttoReleaseSchedule : IGameEventListener
 
     /// <summary>The kinds of enemy that are not robots, so that destroying one does not start the wait again.</summary>
     private static readonly ImmutableArray<EnemyKind> KindsThatAreNotRobots =
-        [EnemyKind.Electrode, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.HunterKillerLaser];
+        [EnemyKind.Electrode, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile];
 
     private readonly PlayField _playField;
     private readonly Random _random;

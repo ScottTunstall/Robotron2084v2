@@ -89,13 +89,9 @@ public sealed class EvilOttoKillsTests
     }
 
     [Fact]
-    public void ItKillsEveryRobotAndElectrode_ButNotTheHulksTheHunterKillerTheShotsOrAnotherEvilOtto()
+    public void ItKillsEveryRobotAndElectrode_ButNotTheHulksTheShotsOrAnotherEvilOtto()
     {
-        EnemyKind[] spared =
-        [
-            EnemyKind.Hulk, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.EvilOtto, EnemyKind.HunterKiller,
-            EnemyKind.HunterKillerLaser
-        ];
+        EnemyKind[] spared = [EnemyKind.Hulk, EnemyKind.Spark, EnemyKind.TankShell, EnemyKind.CruiseMissile, EnemyKind.EvilOtto];
 
         foreach (var enemyKindRow in EnemyKinds.All)
             Assert.Equal(!spared.Contains(enemyKindRow.Kind), enemyKindRow.DiesTouchingEvilOtto);
