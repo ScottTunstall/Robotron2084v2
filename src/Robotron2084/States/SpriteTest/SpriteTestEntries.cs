@@ -173,8 +173,8 @@ public static class SpriteTestEntries
 
     /// <summary>
     ///     Makes one entry for each shape of electrode, in the colour of the first wave that has it. Each stands, then
-    ///     shrivels as it does when it is shot. The Christmas tree and the
-    ///     electrodes that cannot be destroyed come after them, in their own colours.
+    ///     shrivels as it does when it is shot. The Christmas ones and the
+    ///     ones that cannot be destroyed come after them, in their own colours.
     /// </summary>
     private static IEnumerable<SpriteTestEntry> CreateElectrodes(TextureSet textureSet)
     {
@@ -192,6 +192,7 @@ public static class SpriteTestEntries
         }
 
         yield return SpriteTestEntry.CreateUnsteerable("XMAS TREE ELECTRODE", CreateShrivelCycle(textureSet.XmasTreeElectrodeAnimationFrameTextures));
+        yield return SpriteTestEntry.CreateUnsteerable("XMAS PRESENT ELECTRODE", CreateShrivelCycle(textureSet.XmasPresentElectrodeAnimationFrameTextures));
 
         foreach (var row in IndestructibleElectrodeTypes.All)
         {
