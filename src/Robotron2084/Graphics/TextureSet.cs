@@ -183,6 +183,10 @@ public sealed class TextureSet
         [
             "Sprites/Electrode_XmasTree", "Sprites/Electrode_XmasTree_2", "Sprites/Electrode_XmasTree_3"
         ]);
+        XmasPresentElectrodeAnimationFrameTextures = textureSource.LoadAll(
+        [
+            "Sprites/Electrode_XmasPresent", "Sprites/Electrode_XmasPresent_2", "Sprites/Electrode_XmasPresent_3"
+        ]);
         IndestructibleElectrodeTextures = IndestructibleElectrodeTypes.All.ToDictionary(row => row.ElectrodeType, row => textureSource.Load(row.TextureName));
         SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
@@ -293,6 +297,9 @@ public sealed class TextureSet
 
     /// <summary>The electrodes that nothing can destroy, one sprite for each type, in their own colours (port only, notes §177).</summary>
     public IReadOnlyDictionary<ElectrodeType, Texture2D> IndestructibleElectrodeTextures { get; }
+
+    /// <summary>The electrode that looks like a Christmas present, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
+    public Texture2D[] XmasPresentElectrodeAnimationFrameTextures { get; }
 
     /// <summary>The electrode that looks like a Christmas tree, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
     public Texture2D[] XmasTreeElectrodeAnimationFrameTextures { get; }
