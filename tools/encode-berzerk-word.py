@@ -23,6 +23,7 @@ Run from the repository root:
   python tools/encode-berzerk-word.py danger            writes src/Robotron2084/Content/Speech/Berzerk/danger.ogg
   python tools/encode-berzerk-word.py danger --out x.ogg
   python tools/encode-berzerk-word.py danger --wav me-saying-danger.wav
+  python tools/encode-berzerk-word.py danger --slower 1.3   takes 1.3 times as long to say it, on the same note
   python tools/encode-berzerk-word.py --calibrate       fits the settings again from the real words
 Then run tools/generate-mgcb.py and add the word to BerzerkWord.
 """
@@ -45,7 +46,8 @@ SETTINGS = pathlib.Path(__file__).with_suffix(".json")
 
 # Words in the Berzerk folder that the chip never said. They are left out when fitting the settings.
 NOT_FROM_THE_CHIP = {"humanoids", "human", "humans", "intruders", "chickens",
-                     "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
+                     "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                     "bonus", "wave"}
 
 # Real chip words that the calibration has Windows say too, so the two can be compared.
 CALIBRATION_WORDS = ["humanoid", "kill", "fight", "help", "robot", "intruder", "alert", "chicken", "destroy", "escape",
@@ -220,9 +222,9 @@ def hissing_beat(a, rms):
     return draw_with_chip_steps(noise / (np.sqrt(np.mean(noise ** 2)) + 1e-12) * rms)
 
 
-def encode(y, s):
-    """The recording y as a chip word, in samples."""
-    count = max(3, int(round(len(y) / STEP_RATE * s["speed"] / (REPEATS * BEAT / STEP_RATE))))
+def encode(y, s, slower=1.0):
+    """The recording y as a chip word, in samples, taking slower times as long as usual to say."""
+    count = max(3, int(round(len(y) / STEP_RATE * s["speed"] * slower / (REPEATS * BEAT / STEP_RATE))))
     moments = listen(y, count)
     loudest = max(m["rms"] for m in moments)
     tone = np.array(s["tone"])
@@ -292,6 +294,7 @@ def main():
     parser.add_argument("word", nargs="?", help="the word to make, such as danger")
     parser.add_argument("--wav", help="your own recording of the word, instead of the Windows voice")
     parser.add_argument("--out", help="where to write it (default: the Berzerk speech folder)")
+    parser.add_argument("--slower", type=float, default=1.0, help="how many times as long the word takes to say, such as 1.3 (default: 1)")
     parser.add_argument("--force", action="store_true", help="replace a word that is already there")
     parser.add_argument("--calibrate", action="store_true", help="fit the settings again from the real words")
     args = parser.parse_args()
@@ -303,6 +306,8 @@ def main():
             return 0
         if not args.word:
             parser.error("say which word to make")
+        if args.slower <= 0:
+            parser.error("--slower must be more than 0")
         out = pathlib.Path(args.out) if args.out else BERZERK / f"{args.word.lower()}.ogg"
         if out.exists() and not args.force:
             print(f"{out} is already there; use --force to replace it", file=sys.stderr)
@@ -310,7 +315,7 @@ def main():
         wav = pathlib.Path(args.wav) if args.wav else work / "word.wav"
         if not args.wav:
             say_with_windows(args.word, wav)
-        samples = encode(read_recording(wav), json.loads(SETTINGS.read_text()))
+        samples = encode(read_recording(wav), json.loads(SETTINGS.read_text()), args.slower)
         write(out, samples)
         print(f"wrote {out} ({len(samples) / SAMPLE_RATE * 1000:.0f} ms)")
     return 0
