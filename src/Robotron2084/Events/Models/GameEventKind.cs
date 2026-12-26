@@ -64,5 +64,11 @@ public enum GameEventKind
     TimeLimitSecondStarted = 15,
 
     /// <summary>A wave that is announced as a bonus wave has started. It comes just after its <see cref="WaveStarted" />. Port only.</summary>
-    BonusWaveStarted = 16
+    BonusWaveStarted = 16,
+
+    /// <summary>
+    ///     A player has rescued a family member that another player was going for too. It comes just before that family member's
+    ///     <see cref="FamilyMemberRescued" />. Port only.
+    /// </summary>
+    RescueDenied = 17
 }
