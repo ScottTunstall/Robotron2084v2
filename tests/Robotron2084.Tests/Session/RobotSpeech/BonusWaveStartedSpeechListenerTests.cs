@@ -45,7 +45,7 @@ public sealed class BonusWaveStartedSpeechListenerTests : IDisposable
     {
         Handle(GameEventKind.BonusWaveStarted);
 
-        Assert.All(_voice.SpokenPitchOctaves, pitchOctaves => Assert.Equal(BerzerkVoice.GetPitchOctaves(1), pitchOctaves));
+        Assert.All(_voice.SpokenPitchOctaves, pitchOctaves => Assert.Equal(BerzerkVoice.GetPitchOctaves(BerzerkVoice.BonusWavePitch), pitchOctaves));
         Assert.All(_voice.SpokenPitchOctaves, pitchOctaves => Assert.True(pitchOctaves < 0f));
         Assert.All(_voice.SpokenVolumeShares, volumeShare => Assert.Equal(1f, volumeShare));
     }
