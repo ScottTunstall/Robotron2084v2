@@ -15,25 +15,25 @@ namespace Robotron2084.AttractMode;
 /// </remarks>
 public static class MovieDescriptors
 {
-    public const int Brain = 0x7E7D;
-    public const int Cruise = 0x86B0;
-    public const int Daddy = 0x7E53;
-    public const int Electrodes = 0x7E8F;
-    public const int Enforcer = 0x7E93;
-    public const int Grunt = 0x7E8B;
-    public const int Hulk = 0x7E6F;
-    public const int Mikey = 0x7E61;
-    public const int Mommy = 0x7E41;
-    public const int Points = 0x7EB5;
-    public const int Quark = 0x7EA5;
-    public const int Skull = 0x7EB9;
-    public const int Spheroid = 0x7EA9;
-    public const int Tank = 0x7EB1;
-    public const int TankGrow = 0x7EAD;
-    public const int You = 0x7E97;
+    private const int Brain = 0x7E7D;
+    private const int Cruise = 0x86B0;
+    private const int Daddy = 0x7E53;
+    private const int Electrodes = 0x7E8F;
+    private const int Enforcer = 0x7E93;
+    private const int Grunt = 0x7E8B;
+    private const int Hulk = 0x7E6F;
+    private const int Mikey = 0x7E61;
+    private const int Mommy = 0x7E41;
+    private const int Points = 0x7EB5;
+    private const int Quark = 0x7EA5;
+    private const int Skull = 0x7EB9;
+    private const int Spheroid = 0x7EA9;
+    private const int Tank = 0x7EB1;
+    private const int TankGrow = 0x7EAD;
+    private const int You = 0x7E97;
 
     /// <summary>Every kind of character the movie's scripts name, with the address each is named by.</summary>
-    public static readonly (int Address, MovieDescriptor Descriptor)[] All =
+    private static readonly (int Address, MovieDescriptor Descriptor)[] All =
     [
         (Mommy, new MovieDescriptor(MovieAnimation.Mommy, 12, MovieWalk.FamilyMember)),
         (Daddy, new MovieDescriptor(MovieAnimation.Daddy, 12, MovieWalk.FamilyMember)),

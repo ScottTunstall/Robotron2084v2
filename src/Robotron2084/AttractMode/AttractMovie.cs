@@ -23,7 +23,7 @@ namespace Robotron2084.AttractMode;
 public sealed class AttractMovie
 {
     /// <summary>The most arcade frames <see cref="SkipToNextPage" /> will run, so a script that never reaches a page cannot hang the game.</summary>
-    public const int SkipFrameLimit = 20_000;
+    private const int SkipFrameLimit = 20_000;
 
     private int
             _clockUnits =

@@ -44,7 +44,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>CLEAR_AREA_READY_FOR_TEXT_PRINTING</c> ($7A9C)</item>
     ///     </list>
     /// </remarks>
-    public const int ClearTopRow = 48;
+    private const int ClearTopRow = 48;
 
     /// <summary>How wide the cleared block of text is, in arcade pixels.</summary>
     /// <remarks>
@@ -53,7 +53,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>CLEAR_AREA_READY_FOR_TEXT_PRINTING</c> ($7A9C)</item>
     ///     </list>
     /// </remarks>
-    public const int ClearWidth = 232;
+    private const int ClearWidth = 232;
 
     /// <summary>How tall the score row's message is, in rows.</summary>
     /// <remarks>
@@ -62,7 +62,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>PRINT_CHARACTER_NAME_FROM_SCRIPT</c> ($7A60)</item>
     ///     </list>
     /// </remarks>
-    public const int MessageHeight = 6;
+    private const int MessageHeight = 6;
 
     /// <summary>The row of the score row, where the name popups are shown: row 216.</summary>
     /// <remarks>
@@ -71,7 +71,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>PRINT_CHARACTER_NAME_FROM_SCRIPT</c> ($7A60)</item>
     ///     </list>
     /// </remarks>
-    public const int MessageRow = 216;
+    private const int MessageRow = 216;
 
     /// <summary>How far in from the left edge the text starts, in arcade pixels.</summary>
     /// <remarks>
@@ -80,7 +80,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>SET_X_COORD_TO_20_AND_ADD_11_PIXELS_TO_Y_COORD</c> ($7AB6)</item>
     ///     </list>
     /// </remarks>
-    public const int TextLeft = 40;
+    private const int TextLeft = 40;
 
     /// <summary>How many bytes <see cref="PageScriptOpcodes.WaitUntilDone" /> takes with its operand.</summary>
     private const int WaitUntilDoneLength = 2;
@@ -138,7 +138,7 @@ public sealed class AttractPageMachine
     ///         <item>Disassembly: <c>SET_TEXT_COLOUR_FROM_SCRIPT</c> ($7A5A)</item>
     ///     </list>
     /// </remarks>
-    public int TextPaletteIndex { get; private set; } = 10;
+    private int TextPaletteIndex { get; set; } = 10;
 
     /// <summary>Runs one fiftieth of a second of the page script.</summary>
     public void StepFrame()

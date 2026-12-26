@@ -37,7 +37,7 @@ public static class AttractStoryline
     ///     With the one 50th of a second the wait takes to see that the hero has gone, it makes the same gap as the
     ///     arcade's own fixed-time ending.
     /// </summary>
-    public const byte EndPauseArcadeFrames = 30;
+    private const byte EndPauseArcadeFrames = 30;
 
     /// <summary>The bytes that start the brain page.</summary>
     /// <remarks>

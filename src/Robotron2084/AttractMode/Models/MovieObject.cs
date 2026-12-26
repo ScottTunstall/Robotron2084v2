@@ -120,18 +120,6 @@ public sealed record MovieObject
         return XSubpixels >> 8;
     }
 
-    /// <summary>Gets the whole row the object is in, with the shake added.</summary>
-    /// <remarks>
-    ///     <list type="bullet">
-    ///         <item>Original source: <c>RRF.ASM</c> <c>OBJY</c></item>
-    ///         <item>Disassembly: no address in the disassembly (a name of the original source only)</item>
-    ///     </list>
-    /// </remarks>
-    public int GetRow()
-    {
-        return (YSubpixels >> 8) + ShakeRowOffset;
-    }
-
     /// <summary>The column as arcade pixels.</summary>
     public int GetArcadeX()
     {
@@ -142,5 +130,17 @@ public sealed record MovieObject
     public int GetArcadeY()
     {
         return GetRow();
+    }
+
+    /// <summary>Gets the whole row the object is in, with the shake added.</summary>
+    /// <remarks>
+    ///     <list type="bullet">
+    ///         <item>Original source: <c>RRF.ASM</c> <c>OBJY</c></item>
+    ///         <item>Disassembly: no address in the disassembly (a name of the original source only)</item>
+    ///     </list>
+    /// </remarks>
+    private int GetRow()
+    {
+        return (YSubpixels >> 8) + ShakeRowOffset;
     }
 }
