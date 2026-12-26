@@ -117,15 +117,15 @@ public static class PlayerTuning
     public const int StartRowsFromMiddle = -5;
 
     /// <summary>
-    ///     How far the player goes on each <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">arcade frame</see>, in
+    ///     How far the player goes on each <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>, in
     ///     port pixels: one arcade pixel, sideways and up or down alike. A diagonal is both at once.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
     ///         <item>Original source: <c>RRF.ASM</c> <c>PLAYER</c>.</item>
     ///         <item>
-    ///             Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER</c> (<c>$2FD0</c>), run once a frame by the interrupt
-    ///             at <c>$DC72</c>. Up and down it adds <c>FF</c> or <c>01</c> to the row. Sideways <c>ASRA / RORB</c>
+    ///             Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER</c> (<c>$2FD0</c>), run by the interrupt at <c>$DC72</c>
+    ///             on every redraw of the screen, 60 a second, however far behind the robots are. Up and down it adds <c>FF</c> or <c>01</c> to the row. Sideways <c>ASRA / RORB</c>
     ///             makes that half a column, and a column is two arcade pixels.
     ///         </item>
     ///     </list>
@@ -133,7 +133,7 @@ public static class PlayerTuning
     public const int PlayerStepPixels = Robotron2084.Core.ScreenSize.PortPixelsPerArcadePixel;
 
     /// <summary>How far the player goes in a second, in port pixels, sideways and up or down alike.</summary>
-    public const int PlayerPixelsPerSecond = PlayerStepPixels * Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond;
+    public const int PlayerPixelsPerSecond = PlayerStepPixels * Robotron2084.Core.ArcadeClock.PortTicksPerSecond;
 
     /// <summary>
     ///     How long the player's toes are up, and then down, while they tap a foot, in arcade frames: a little under
