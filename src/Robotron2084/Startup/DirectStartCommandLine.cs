@@ -19,12 +19,12 @@ namespace Robotron2084.Startup;
 /// </remarks>
 public static class DirectStartCommandLine
 {
-    /// <summary>The highest wave a game can be started at. It is the highest the arcade's one-byte wave number can hold.</summary>
-    public const int MaxWave = byte.MaxValue;
-
     /// <summary>How the options are used, for a message about a mistake in them.</summary>
     public const string Usage =
         "Usage: Robotron2084 --wave <1-255> [--style classic|extended] [--players one|alternate|simultaneous] [--invincible]";
+
+    /// <summary>The highest wave a game can be started at. It is the highest the arcade's one-byte wave number can hold.</summary>
+    private const int MaxWave = byte.MaxValue;
 
     private static readonly FrozenDictionary<string, GameMode> GameModes = new Dictionary<string, GameMode>
     {
