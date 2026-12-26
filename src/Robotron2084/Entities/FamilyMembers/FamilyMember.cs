@@ -370,10 +370,6 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     ///         Port only: when both players touch the same family member, the player nearer to them is credited. If both are
     ///         the same distance away, one of the two is picked at random.
     ///     </para>
-    ///     <para>
-    ///         TODO: a player who is close to a family member that the other player rescued should be marked "DENIED" (denied
-    ///         the points). Not built yet; tracked in notes §159.
-    ///     </para>
     /// </remarks>
     internal PlayerRescuedFamilyMemberResult? GetRescue(PlayerList players)
     {

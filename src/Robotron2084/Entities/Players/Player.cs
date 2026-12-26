@@ -134,6 +134,9 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <summary>The way the player faces. It is the last way the player moved, not the way the player is shooting.</summary>
     public Direction8 FacingDirection { get; private set; } = Direction8.Up;
 
+    /// <summary>The way the player moved on the last update, or null when they stood still or something stopped them. Port only.</summary>
+    public Direction8? MovingDirection { get; private set; }
+
     /// <summary>True when the player fired a laser on this update.</summary>
     public bool FiredLaserThisUpdate { get; private set; }
 
@@ -413,6 +416,29 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         foreach (var enemyKindRow in EnemyKinds.KindsThatDieTouchingInvinciblePlayer)
             foreach (var touched in playfieldEntities.GetAliveTouching(enemyKindRow.Kind, this, _contactTestStrategy))
                 yield return new EnemyTouchedInvinciblePlayerResult(touched, enemyKindRow, this);
+    }
+
+    /// <summary>
+    ///     Works out where a player gets to in one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see>.
+    ///     The player cannot go into the wall or an indestructible electrode.
+    /// </summary>
+    /// <param name="from">Where the player is before the move.</param>
+    /// <param name="move">The way the player moves: left, right or neither, and up, down or neither.</param>
+    /// <param name="playField">The playfield, whose wall and indestructible electrodes the player cannot go into.</param>
+    /// <returns>Where the player is after the move.</returns>
+    internal static IntVector2 GetPositionAfterMove(IntVector2 from, IntVector2 move, PlayField playField)
+    {
+        // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall or an indestructible electrode is not made.
+        var candidate = from;
+        var dx = move.X * PlayerTuning.PlayerStepPixels;
+        if (dx != 0)
+            candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField);
+
+        var dy = move.Y * PlayerTuning.PlayerStepPixels;
+        if (dy != 0)
+            candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField);
+
+        return candidate;
     }
 
     /// <summary>The palette index that the dying player is filled with.</summary>
@@ -698,16 +724,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// <param name="playField">The playfield, whose wall and indestructible electrodes the player cannot go into.</param>
     private void MoveOnce(IntVector2 move, PlayField playField)
     {
-        // The sideways move is tried first, then the up-or-down move. A move that would put the Player in the wall or an indestructible electrode is not made.
-        var candidate = _position;
-        var dx = move.X * PlayerTuning.PlayerStepPixels;
-        if (dx != 0)
-            candidate = GetPositionAfterStep(candidate, new IntVector2(dx, 0), playField);
-
-        var dy = move.Y * PlayerTuning.PlayerStepPixels;
-        if (dy != 0)
-            candidate = GetPositionAfterStep(candidate, new IntVector2(0, dy), playField);
-
+        var candidate = GetPositionAfterMove(_position, move, playField);
+        MovingDirection = Direction8Extensions.CreateFromDelta(candidate - _position);
         _position = candidate;
     }
 
