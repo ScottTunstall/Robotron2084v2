@@ -109,14 +109,14 @@ public sealed class PcmSoundTests
     {
         var exception = Assert.Throws<ArgumentException>(() => new PcmSound(new byte[byteCount], OneSamplePerMillisecond, channels));
 
-        Assert.Equal("Samples", exception.ParamName);
+        Assert.Equal("samples", exception.ParamName);
     }
 
     [Theory]
     [InlineData(0, AudioChannels.Mono, "SampleRate")]
     [InlineData(-1, AudioChannels.Mono, "SampleRate")]
-    [InlineData(1000, (AudioChannels)0, "Channels")]
-    [InlineData(1000, (AudioChannels)3, "Channels")]
+    [InlineData(1000, (AudioChannels)0, "channels")]
+    [InlineData(1000, (AudioChannels)3, "channels")]
     public void RejectsASampleRateOrChannelCountItCannotHave(int sampleRate, AudioChannels channels, string parameterName)
     {
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new PcmSound([], sampleRate, channels));
