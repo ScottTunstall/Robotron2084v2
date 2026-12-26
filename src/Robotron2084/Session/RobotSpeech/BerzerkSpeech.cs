@@ -70,8 +70,11 @@ public static class BerzerkSpeech
     /// <summary>"GOT THE INTRUDERS": the second of the two they say when every player is killed.</summary>
     public static IReadOnlyList<BerzerkWord> GotTheIntruders { get; } = [Got, The, Intruders];
 
-    /// <summary>"GOT THE HUMAN" and "GOT IT": one of them is said when a hulk kills a family member.</summary>
-    public static IReadOnlyList<IReadOnlyList<BerzerkWord>> HulkKilledFamilyMemberSentences { get; } = [[Got, The, Human], [Got, It]];
+    /// <summary>"GOT IT": what the robots seldom say when a hulk kills a family member.</summary>
+    public static IReadOnlyList<BerzerkWord> GotIt { get; } = [Got, It];
+
+    /// <summary>"GOT THE HUMAN": what the robots seldom say when a hulk kills a family member.</summary>
+    public static IReadOnlyList<BerzerkWord> GotTheHuman { get; } = [Got, The, Human];
 
     /// <summary>"INTRUDER ALERT INTRUDER ALERT": said at the start of a game, and when the EvilOttos arrive.</summary>
     public static IReadOnlyList<BerzerkWord> IntruderAlertIntruderAlert { get; } = [Intruder, Alert, Pause, Intruder, Alert];

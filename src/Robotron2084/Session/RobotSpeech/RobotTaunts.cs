@@ -65,9 +65,22 @@ public sealed class RobotTaunts
     public const int ChickenCallRandomRange = 2;
 
     /// <summary>
-    ///     How rarely the robots speak when a hulk kills a family member: one kill in this many, on average. Port only.
+    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
+    ///     "GOT IT", on average. Port only.
     /// </summary>
-    public const int HulkKilledFamilyMemberRandomRange = 2;
+    public const int GotItShare = 1;
+
+    /// <summary>
+    ///     For how many family members in every <see cref="HulkKilledFamilyMemberRandomRange" /> that hulks kill the robots say
+    ///     "GOT THE HUMAN", on average. Port only.
+    /// </summary>
+    public const int GotTheHumanShare = 1;
+
+    /// <summary>
+    ///     How many family members killed by hulks <see cref="GotItShare" /> and <see cref="GotTheHumanShare" /> are out of. The
+    ///     robots say nothing for the rest. Port only.
+    /// </summary>
+    public const int HulkKilledFamilyMemberRandomRange = 16;
 
     /// <summary>The longest the talk timer starts again from after a taunt, in seconds.</summary>
     public const int LongestTalkTimerSeconds =
@@ -266,9 +279,8 @@ public sealed class RobotTaunts
     }
 
     /// <summary>
-    ///     In EXTENDED, has the robots speak about a family member a hulk has just killed, at one kill in
-    ///     <see cref="HulkKilledFamilyMemberRandomRange" /> on average: "GOT THE HUMAN" or "GOT IT", each as likely as the other.
-    ///     Port only.
+    ///     In EXTENDED, now and then has the robots speak about a family member a hulk has just killed: "GOT THE HUMAN"
+    ///     (<see cref="GotTheHumanShare" />) or "GOT IT" (<see cref="GotItShare" />). Port only.
     /// </summary>
     /// <param name="gameSession">The game, which says which game style it is.</param>
     /// <remarks>
@@ -281,11 +293,11 @@ public sealed class RobotTaunts
         if (gameSession.GameSettings.GameStyle != GameStyle.Extended)
             return;
 
-        if (_random.Next(HulkKilledFamilyMemberRandomRange) != 0)
-            return;
-
-        var sentence = BerzerkSpeech.HulkKilledFamilyMemberSentences[_random.Next(BerzerkSpeech.HulkKilledFamilyMemberSentences.Count)];
-        _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Normal, sentence);
+        var pick = _random.Next(HulkKilledFamilyMemberRandomRange);
+        if (pick < GotTheHumanShare)
+            _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Normal, BerzerkSpeech.GotTheHuman);
+        else if (pick < GotTheHumanShare + GotItShare)
+            _sayBerzerkWords(HumanoidVoiceSetting, SpeechPriority.Normal, BerzerkSpeech.GotIt);
     }
 
     /// <summary>

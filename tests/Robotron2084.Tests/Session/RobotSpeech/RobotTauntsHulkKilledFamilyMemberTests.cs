@@ -9,11 +9,11 @@ using static Robotron2084.Audio.Models.BerzerkWord;
 
 namespace Robotron2084.Tests.Session.RobotSpeech;
 
-/// <summary>What the robots say when a hulk kills a family member: in EXTENDED only, about half the time, one of two sentences.</summary>
+/// <summary>What the robots say when a hulk kills a family member: in EXTENDED only, and for one kill in eight.</summary>
 public sealed class RobotTauntsHulkKilledFamilyMemberTests
 {
     /// <summary>How many deaths the tests of chance use: enough for the shares to settle.</summary>
-    private const int Deaths = 2000;
+    private const int Deaths = 16000;
 
     private readonly List<(BerzerkVoiceSetting VoiceSetting, SpeechPriority Priority, IReadOnlyList<BerzerkWord> Words)> _said = [];
 
@@ -26,22 +26,15 @@ public sealed class RobotTauntsHulkKilledFamilyMemberTests
     }
 
     [Fact]
-    public void InExtended_TheRobotsSpeakForAboutHalfTheDeaths()
-    {
-        SayForEveryDeath(GameStyle.Extended);
-
-        Assert.InRange(_said.Count, Deaths * 45 / 100, Deaths * 55 / 100);
-    }
-
-    [Fact]
-    public void TheyHaveGotTheHuman_OrGotIt_AboutAsOftenAsEachOther()
+    public void InExtended_TheySayGotTheHumanForOneDeathInSixteen_AndGotItForAnother()
     {
         SayForEveryDeath(GameStyle.Extended);
 
         var gotTheHumanCount = _said.Count(said => said.Words.SequenceEqual([Got, The, Human]));
         var gotItCount = _said.Count(said => said.Words.SequenceEqual([Got, It]));
         Assert.Equal(_said.Count, gotTheHumanCount + gotItCount);
-        Assert.InRange(gotTheHumanCount, _said.Count * 45 / 100, _said.Count * 55 / 100);
+        Assert.InRange(gotTheHumanCount, Deaths / 16 * 9 / 10, Deaths / 16 * 11 / 10);
+        Assert.InRange(gotItCount, Deaths / 16 * 9 / 10, Deaths / 16 * 11 / 10);
     }
 
     [Fact]
