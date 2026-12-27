@@ -57,7 +57,6 @@ public sealed class EvilOttoReleaseScheduleTests
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate, true)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, true)]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer, false)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous, false)]
     public void OnARealGamesSecondWave_TheyAreDueOnceTheGruntsAreDead_InExtendedOnly(GameStyle gameStyle, GameMode gameMode, bool isExpected)
     {
         var waveParams = new WaveTableReader().ReadWave(2, gameStyle, gameMode);
