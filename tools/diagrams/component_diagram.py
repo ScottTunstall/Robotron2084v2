@@ -123,7 +123,7 @@ pers = ns(1280, 1170, 260, 190, "Robotron2084.Persistence", "persist", [
 s.back.append(f'<text x="1625" y="120" font-family="{FONT}" font-size="14" font-weight="700" fill="#555">Outside the executable</text>')
 u32 = s.comp(1625, 135, 350, 75, "user32.dll", "external", ["MessageBoxW: the one native dialog"], stereo="«system»", icon=False)
 tools = s.comp(1625, 315, 350, 165, "Offline tools (not shipped)", "external", [
-    "tools/SpriteExtractor: sprite PNGs from ROM", "tools/RobotronSoundPlayer: 6800 emulator",
+    "tools/Robotron2084.SpriteExtractor: sprite PNGs from ROM", "tools/Robotron2084.SoundPlayer: 6800 emulator",
     "   and the sound-fidelity tests", "tools/*.py: render and font checks",
     "They make the sprite PNGs in Content/;", "the game itself reads no ROM"], stereo="«tools»", icon=False)
 mono = s.comp(1625, 930, 350, 190, "MonoGame DesktopGL 3.8", "external", [
