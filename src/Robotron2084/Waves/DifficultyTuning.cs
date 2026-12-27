@@ -70,7 +70,7 @@ public static class DifficultyTuning
     ///         <item>Disassembly: the record at <c>$2D4D</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly DifficultyTableHeader BrainBeatIntervalHeader = new(0x8E, 6, 10);
+    private static readonly DifficultyTableHeader BrainMoveDelayHeader = new(0x8E, 6, 10);
 
     /// <summary>The settings for how long a brain waits between cruise missiles.</summary>
     /// <remarks>
@@ -106,7 +106,7 @@ public static class DifficultyTuning
     ///         <item>Disassembly: the record at <c>$2C4B</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly DifficultyTableHeader GruntSpeedFloorHeader = new(0x8E, 3, 10);
+    private static readonly DifficultyTableHeader ShortestGruntMoveDelayHeader = new(0x8E, 3, 10);
 
     /// <summary>The settings for how long a hulk waits between beats. A smaller number is a faster hulk.</summary>
     /// <remarks>
@@ -115,7 +115,7 @@ public static class DifficultyTuning
     ///         <item>Disassembly: the record at <c>$2CF7</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly DifficultyTableHeader HulkBeatIntervalHeader = new(0x8E, 5, 9);
+    private static readonly DifficultyTableHeader HulkMoveDelayHeader = new(0x8E, 5, 9);
 
     /// <summary>The settings for how much a spheroid or quark may drop. A bigger number is more.</summary>
     /// <remarks>
@@ -205,16 +205,15 @@ public static class DifficultyTuning
         return waveParams with
         {
             GruntMoveDelay = Adjust(waveParams.GruntMoveDelay, GruntMoveDelayHeader, delta, magnitude),
-            GruntSpeedFloor = Adjust(waveParams.GruntSpeedFloor, GruntSpeedFloorHeader, delta, magnitude),
+            ShortestGruntMoveDelay = Adjust(waveParams.ShortestGruntMoveDelay, ShortestGruntMoveDelayHeader, delta, magnitude),
             MaxDropsX2 = maxDropsX2,
             MaxEnforcersPerSpheroid = (maxDropsX2 + 1) / 2,
             MaxTanksPerQuark = (maxDropsX2 + 1) / 2,
             EnforcerFireDelay = Adjust(waveParams.EnforcerFireDelay, EnforcerFireDelayHeader, delta, magnitude),
             SpheroidDropDelay = Adjust(waveParams.SpheroidDropDelay, SpheroidDropDelayHeader, delta, magnitude),
-            HulkBeatIntervalArcadeFrames =
-            Adjust(waveParams.HulkBeatIntervalArcadeFrames, HulkBeatIntervalHeader, delta, magnitude),
+            HulkMoveDelay = Adjust(waveParams.HulkMoveDelay, HulkMoveDelayHeader, delta, magnitude),
             BrainFireDelay = Adjust(waveParams.BrainFireDelay, BrainFireDelayHeader, delta, magnitude),
-            BrainBeatIntervalArcadeFrames = Adjust(waveParams.BrainBeatIntervalArcadeFrames, BrainBeatIntervalHeader, delta, magnitude),
+            BrainMoveDelay = Adjust(waveParams.BrainMoveDelay, BrainMoveDelayHeader, delta, magnitude),
             TankFireDelay = Adjust(waveParams.TankFireDelay, TankFireDelayHeader, delta, magnitude),
             TankShellSpeed = Adjust(waveParams.TankShellSpeed, TankShellSpeedHeader, delta, magnitude),
             QuarkDropDelay = Adjust(waveParams.QuarkDropDelay, QuarkDropDelayHeader, delta, magnitude),

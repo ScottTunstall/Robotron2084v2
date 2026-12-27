@@ -48,7 +48,7 @@ public static class BonusWaveTable
             DaddyCount: row.DaddyCount,
             MikeyCount: row.MikeyCount,
             GruntMoveDelay: row.GruntMoveDelay,
-            GruntSpeedFloor: row.GruntSpeedFloor,
+            ShortestGruntMoveDelay: row.ShortestGruntMoveDelay,
             IsEarnedBonusWave: true,
             SayBonusWave: true);
     }

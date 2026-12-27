@@ -6,5 +6,5 @@ namespace Robotron2084.Waves.Models;
 /// <param name="DaddyCount">How many Daddies.</param>
 /// <param name="MikeyCount">How many Mikeys.</param>
 /// <param name="GruntMoveDelay">The most beats a grunt waits between steps.</param>
-/// <param name="GruntSpeedFloor">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
-public sealed record BonusWaveTableRow(int GruntCount, int MommyCount, int DaddyCount, int MikeyCount, int GruntMoveDelay, int GruntSpeedFloor);
+/// <param name="ShortestGruntMoveDelay">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
+public sealed record BonusWaveTableRow(int GruntCount, int MommyCount, int DaddyCount, int MikeyCount, int GruntMoveDelay, int ShortestGruntMoveDelay);

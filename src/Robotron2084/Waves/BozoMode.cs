@@ -88,7 +88,7 @@ public static class BozoMode
             SpheroidDropDelay = row.SpheroidDropDelay,
             EnforcerFireDelay = row.EnforcerFireDelay,
             GruntMoveDelay = row.GruntMoveDelay,
-            GruntSpeedFloor = row.GruntSpeedFloor
+            ShortestGruntMoveDelay = row.ShortestGruntMoveDelay
         };
     }
 }

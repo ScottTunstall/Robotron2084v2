@@ -30,7 +30,7 @@ namespace Robotron2084.Waves.Models;
 ///     The longest a grunt waits between moves, in beats. A smaller number is a faster grunt. Each grunt waits a random time up to this, so the grunts do not all move at once (notes §29).
 ///     Original source: <c>RRP8.ASM</c> <c>ROBSPD</c>. Disassembly: <c>$BE5C</c>.
 /// </param>
-/// <param name="GruntSpeedFloor">
+/// <param name="ShortestGruntMoveDelay">
 ///     The fewest beats that the grunts' speed-ups may bring a grunt's longest wait down to.
 ///     Original source: <c>RRP8.ASM</c> <c>RMXSPD</c>. Disassembly: <c>$BE5D</c>.
 /// </param>
@@ -42,7 +42,7 @@ namespace Robotron2084.Waves.Models;
 ///     How long a spheroid waits before dropping an enforcer. A smaller number is a quicker drop. It waits a random time up to this each time.
 ///     Original source: <c>RRC11.ASM</c> <c>CDPTIM</c>. Disassembly: <c>$BE60</c>.
 /// </param>
-/// <param name="HulkBeatIntervalArcadeFrames">
+/// <param name="HulkMoveDelay">
 ///     How many fiftieths of a second there are from one of a hulk's beats to the next. A smaller number is a faster hulk.
 ///     Original source: <c>RRH11.ASM</c> <c>HLKSPD</c>. Disassembly: <c>$BE61</c>.
 /// </param>
@@ -50,7 +50,7 @@ namespace Robotron2084.Waves.Models;
 ///     The longest a brain waits between cruise missiles, in beats.
 ///     Original source: <c>RRB10.ASM</c> <c>BSHTIM</c>. Disassembly: <c>$BE62</c>.
 /// </param>
-/// <param name="BrainBeatIntervalArcadeFrames">
+/// <param name="BrainMoveDelay">
 ///     How many fiftieths of a second there are from one of a brain's beats to the next. A smaller number is a faster brain.
 ///     Original source: <c>RRB10.ASM</c> <c>BRNSPD</c>. Disassembly: <c>$BE63</c>.
 /// </param>
@@ -87,12 +87,12 @@ public sealed record ClassicWaveTableRow(
     int QuarkCount,
     int MaxDropsX2,
     int GruntMoveDelay,
-    int GruntSpeedFloor,
+    int ShortestGruntMoveDelay,
     int EnforcerFireDelay,
     int SpheroidDropDelay,
-    int HulkBeatIntervalArcadeFrames,
+    int HulkMoveDelay,
     int BrainFireDelay,
-    int BrainBeatIntervalArcadeFrames,
+    int BrainMoveDelay,
     int TankFireDelay,
     int TankShellSpeed,
     int QuarkDropDelay,
@@ -142,12 +142,12 @@ public sealed record ClassicWaveTableRow(
             (nameof(QuarkCount), QuarkCount),
             (nameof(MaxDropsX2), MaxDropsX2),
             (nameof(GruntMoveDelay), GruntMoveDelay),
-            (nameof(GruntSpeedFloor), GruntSpeedFloor),
+            (nameof(ShortestGruntMoveDelay), ShortestGruntMoveDelay),
             (nameof(EnforcerFireDelay), EnforcerFireDelay),
             (nameof(SpheroidDropDelay), SpheroidDropDelay),
-            (nameof(HulkBeatIntervalArcadeFrames), HulkBeatIntervalArcadeFrames),
+            (nameof(HulkMoveDelay), HulkMoveDelay),
             (nameof(BrainFireDelay), BrainFireDelay),
-            (nameof(BrainBeatIntervalArcadeFrames), BrainBeatIntervalArcadeFrames),
+            (nameof(BrainMoveDelay), BrainMoveDelay),
             (nameof(TankFireDelay), TankFireDelay),
             (nameof(TankShellSpeed), TankShellSpeed),
             (nameof(QuarkDropDelay), QuarkDropDelay),

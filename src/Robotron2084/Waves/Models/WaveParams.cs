@@ -37,12 +37,12 @@ namespace Robotron2084.Waves.Models;
 /// <param name="MaxEnforcersPerSpheroid">The most enforcers a spheroid may drop, kept in step with <paramref name="MaxDropsX2" />.</param>
 /// <param name="MaxTanksPerQuark">The most tanks a quark may drop, kept in step with <paramref name="MaxDropsX2" />.</param>
 /// <param name="GruntMoveDelay">The most beats a grunt waits between steps.</param>
-/// <param name="GruntSpeedFloor">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
+/// <param name="ShortestGruntMoveDelay">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
 /// <param name="EnforcerFireDelay">The most fire beats an enforcer waits between sparks (<see cref="Robotron2084.Tuning.EnforcerTuning.FireBeatIntervalTicks" />).</param>
 /// <param name="SpheroidDropDelay">The most beats a spheroid waits before it drops an enforcer.</param>
-/// <param name="HulkBeatIntervalArcadeFrames">How long it is from one of a hulk's beats to the next, in arcade frames.</param>
+/// <param name="HulkMoveDelay">How long a hulk waits between steps, in arcade frames. It is the time from one of its beats to the next.</param>
 /// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
-/// <param name="BrainBeatIntervalArcadeFrames">How long it is from one of a brain's beats to the next, in arcade frames.</param>
+/// <param name="BrainMoveDelay">How long a brain waits between steps, in arcade frames. It is the time from one of its beats to the next.</param>
 /// <param name="TankFireDelay">How many beats a tank waits between shots.</param>
 /// <param name="TankShellSpeed">The wave's shell setting. A bigger number is a faster shell.</param>
 /// <param name="QuarkDropDelay">The most beats a quark waits between tank drops.</param>
@@ -120,12 +120,12 @@ public sealed record WaveParams(
     int MaxEnforcersPerSpheroid = 5,
     int MaxTanksPerQuark = 5,
     int GruntMoveDelay = 15,
-    int GruntSpeedFloor = 4,
+    int ShortestGruntMoveDelay = 4,
     int EnforcerFireDelay = 24,
     int SpheroidDropDelay = 24,
-    int HulkBeatIntervalArcadeFrames = 7,
+    int HulkMoveDelay = 7,
     int BrainFireDelay = 40,
-    int BrainBeatIntervalArcadeFrames = 8,
+    int BrainMoveDelay = 8,
     int TankFireDelay = 32,
     int TankShellSpeed = 176,
     int QuarkDropDelay = 16,
@@ -174,12 +174,12 @@ public sealed record WaveParams(
             (waveTableRow.MaxDropsX2 + 1) / 2,
             (waveTableRow.MaxDropsX2 + 1) / 2,
             waveTableRow.GruntMoveDelay,
-            waveTableRow.GruntSpeedFloor,
+            waveTableRow.ShortestGruntMoveDelay,
             waveTableRow.EnforcerFireDelay,
             waveTableRow.SpheroidDropDelay,
-            waveTableRow.HulkBeatIntervalArcadeFrames,
+            waveTableRow.HulkMoveDelay,
             waveTableRow.BrainFireDelay,
-            waveTableRow.BrainBeatIntervalArcadeFrames,
+            waveTableRow.BrainMoveDelay,
             waveTableRow.TankFireDelay,
             waveTableRow.TankShellSpeed,
             waveTableRow.QuarkDropDelay,
@@ -216,12 +216,12 @@ public sealed record WaveParams(
             (waveTableRow.MaxDropsX2 + 1) / 2,
             (waveTableRow.MaxDropsX2 + 1) / 2,
             waveTableRow.GruntMoveDelay,
-            waveTableRow.GruntSpeedFloor,
+            waveTableRow.ShortestGruntMoveDelay,
             waveTableRow.EnforcerFireDelay,
             waveTableRow.SpheroidDropDelay,
-            waveTableRow.HulkBeatIntervalArcadeFrames,
+            waveTableRow.HulkMoveDelay,
             waveTableRow.BrainFireDelay,
-            waveTableRow.BrainBeatIntervalArcadeFrames,
+            waveTableRow.BrainMoveDelay,
             waveTableRow.TankFireDelay,
             waveTableRow.TankShellSpeed,
             waveTableRow.QuarkDropDelay,
