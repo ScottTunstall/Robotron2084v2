@@ -407,7 +407,8 @@ public sealed class RobotronGame : Game
 
     /// <summary>
     ///     The keys live on EVERY attract screen: F1 starts a one player game, F2 a two player game with the players
-    ///     taking turns and F3 a two player game with both playing at once; Enter opens the menu page
+    ///     taking turns and F3 a two player game with both playing at once, when the game style has one
+    ///     (<see cref="PlayableGameModes" />); Enter opens the menu page
     ///     (<see cref="MainMenuState" />); and 5 drops a coin in the slot (the port has no credits, so it only makes the
     ///     coin sound, one of the eight at random).
     ///     F10 is NOT one of them: it opens the DEVELOPER TOOLS page from every screen, attract screens
@@ -431,7 +432,7 @@ public sealed class RobotronGame : Game
 
         foreach (var (key, gameMode) in StartGameKeys)
         {
-            if (!WasKeyPressed(keyboardState, key))
+            if (!WasKeyPressed(keyboardState, key) || !PlayableGameModes.IsPlayable(_gameSettings.GameStyle, gameMode))
                 continue;
 
             _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode,

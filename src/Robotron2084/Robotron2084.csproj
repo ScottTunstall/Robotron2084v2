@@ -15,6 +15,10 @@
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.5.1" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Robotron2084.WaveFiles\Robotron2084.WaveFiles.csproj" />
+  </ItemGroup>
+
   <!-- The wave tables are read as they are, not built by the content pipeline, so that they can be edited. -->
   <ItemGroup>
     <None Update="Content\Waves\*.json" CopyToOutputDirectory="PreserveNewest" />
