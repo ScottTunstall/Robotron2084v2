@@ -230,10 +230,10 @@ public class MaterialisationTests
         var waveParams = new WaveParams(
             1,
             grunts,
+            ElectrodeCount: 0,
             HulkCount: hulks,
             SpheroidCount: spheroids,
             QuarkCount: quarks,
-            ElectrodeCount: 0,
             MaxEnforcersPerSpheroid: 1,
             MaxTanksPerQuark: 1,
             EnemySpeedBonus: 0,
