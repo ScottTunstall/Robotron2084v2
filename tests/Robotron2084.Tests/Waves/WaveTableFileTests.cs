@@ -30,7 +30,7 @@ public sealed class WaveTableFileTests : IDisposable
         var waveTable = LoadTable();
 
         Assert.Equal(99, waveTable.GetParameters(1).GruntCount);
-        Assert.Equal(ElectrodeType.Block, waveTable.GetParameters(1).ElectrodeType);
+        Assert.Equal(ExtendedElectrodeType.Block, waveTable.GetParameters(1).ElectrodeType);
         Assert.Equal(10, waveTable.RepeatedCount);
     }
 
@@ -51,13 +51,12 @@ public sealed class WaveTableFileTests : IDisposable
     [Fact]
     public void WhatTheFileLeavesOut_IsOff()
     {
-        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "IsBonusWave", "TimeLimitInSeconds"];
+        string[] optionalNames = ["IsSpecialWave", "IsBonusWave", "TimeLimitInSeconds"];
         foreach (var optionalName in optionalNames)
             _table["Waves"]![0]!.AsObject().Remove(optionalName);
 
         var waveTableRow = LoadTable().GetParameters(1);
 
-        Assert.Equal(ElectrodeType.Ordinary, waveTableRow.ElectrodeType);
         Assert.False(waveTableRow.IsSpecialWave || waveTableRow.IsBonusWave);
         Assert.Equal(0, waveTableRow.TimeLimitInSeconds);
     }
@@ -125,6 +124,16 @@ public sealed class WaveTableFileTests : IDisposable
         _table["Waves"]![4]!["ElectrodeType"] = "Bricks";
 
         AssertRefused("$.Waves[4].ElectrodeType");
+    }
+
+    [Fact]
+    public void AClassicFile_IsRefusedWithAnElectrodeThatTheArcadeDoesNotHave()
+    {
+        var classicTable = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Content", "Waves", "ClassicWaveTable.json")))!;
+        classicTable["Waves"]![4]!["ElectrodeType"] = "Block";
+        File.WriteAllText(_path, classicTable.ToJsonString());
+
+        Assert.Contains("$.Waves[4].ElectrodeType", Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ClassicWaves>(_path)).Message);
     }
 
     [Fact]

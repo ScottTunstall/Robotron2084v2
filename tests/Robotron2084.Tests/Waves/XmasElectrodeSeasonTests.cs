@@ -10,11 +10,11 @@ namespace Robotron2084.Tests.Waves;
 public sealed class XmasElectrodeSeasonTests
 {
     [Theory]
-    [InlineData(ElectrodeType.Ordinary, true)]
-    [InlineData(ElectrodeType.Block, false)]
-    public void AWaveWithItsOwnTypeOfElectrode_KeepsIt_EvenInDecember(ElectrodeType electrodeType, bool isChristmas)
+    [InlineData(null, true)]
+    [InlineData(ExtendedElectrodeType.Block, false)]
+    public void AWaveWhoseElectrodesCannotBeDestroyed_KeepsThem_EvenInDecember(ExtendedElectrodeType? electrodeType, bool isChristmas)
     {
-        var waveParams = new WaveParams(5, ElectrodeCount: 20, ElectrodeType: electrodeType);
+        var waveParams = new WaveParams(5, ElectrodeCount: 20, IndestructibleElectrodeType: electrodeType);
 
         var december = XmasElectrodeSeason.Apply(waveParams, GameStyle.Extended, FakeTimeProvider.CreateForMonth(12));
 

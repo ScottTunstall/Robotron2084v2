@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -37,7 +38,8 @@ public sealed class ClassicWaveTableRowTests
             "TankFireDelay",
             "TankShellSpeed",
             "QuarkDropDelay",
-            "QuarkMaxSpeed"
+            "QuarkMaxSpeed",
+            "ElectrodeType"
         ], GetPropertyNames(typeof(ClassicWaveTableRow)));
     }
 
@@ -49,6 +51,13 @@ public sealed class ClassicWaveTableRowTests
         Assert.Equal(typeof(object), classicType.BaseType);
         Assert.Equal(typeof(object), extendedType.BaseType);
         Assert.Empty(classicType.GetInterfaces().Intersect(extendedType.GetInterfaces()));
+    }
+
+    [Fact]
+    public void TheClassicModel_UsesNoTypeOfExtendeds()
+    {
+        Assert.Equal(typeof(ClassicElectrodeType), typeof(ClassicWaveTableRow).GetProperty("ElectrodeType")!.PropertyType);
+        Assert.Equal(typeof(ExtendedElectrodeType), typeof(ExtendedWaveTableRow).GetProperty("ElectrodeType")!.PropertyType);
     }
 
     [Fact]
@@ -67,7 +76,8 @@ public sealed class ClassicWaveTableRowTests
             var arcadeOnly = new WaveParams(wave.WaveNumber, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount,
                 wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, waveParams.MaxEnforcersPerSpheroid, waveParams.MaxTanksPerQuark,
                 wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay,
-                wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
+                wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed,
+                ElectrodeVariant: (int)wave.ElectrodeType);
             Assert.Equal(arcadeOnly, waveParams);
         });
     }
@@ -81,7 +91,7 @@ public sealed class ClassicWaveTableRowTests
     [Fact]
     public void EveryNumber_IsRefusedWhenItIsTooBig()
     {
-        var names = GetPropertyNames(typeof(ClassicWaveTableRow)).Skip(1);
+        var names = GetPropertyNames(typeof(ClassicWaveTableRow)).Skip(1).Where(name => name != nameof(ClassicWaveTableRow.ElectrodeType));
 
         Assert.All(names, name =>
         {
