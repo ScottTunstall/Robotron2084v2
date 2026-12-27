@@ -26,10 +26,16 @@ public sealed class DirectStartCommandLineTests
     [Theory]
     [InlineData("one", GameMode.OnePlayer)]
     [InlineData("alternate", GameMode.TwoPlayerAlternate)]
-    [InlineData("SIMULTANEOUS", GameMode.TwoPlayerSimultaneous)]
     public void Players_ChoosesThePlayerMode(string value, GameMode gameMode)
     {
         Assert.Equal(new DirectStart(8, gameMode), DirectStartCommandLine.Parse(["--players", value, "--wave", "8"]));
+    }
+
+    [Fact]
+    public void Simultaneous_IsForAnExtendedGame()
+    {
+        Assert.Equal(new DirectStart(8, GameMode.TwoPlayerSimultaneous, GameStyle.Extended),
+            DirectStartCommandLine.Parse(["--players", "SIMULTANEOUS", "--style", "extended", "--wave", "8"]));
     }
 
     [Theory]
@@ -56,6 +62,8 @@ public sealed class DirectStartCommandLineTests
     [InlineData("--wave", "8", "--style")]
     [InlineData("--wave", "8", "--style", "arcade")]
     [InlineData("--wave", "8", "--players", "3")]
+    [InlineData("--wave", "8", "--players", "simultaneous")]
+    [InlineData("--wave", "8", "--players", "simultaneous", "--style", "classic")]
     [InlineData("--wave", "8", "--level")]
     public void AMistake_IsReportedWithHowToUseTheOptions(params string[] arguments)
     {
