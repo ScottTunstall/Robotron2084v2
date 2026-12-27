@@ -7,20 +7,22 @@ namespace Robotron2084.LevelEditor;
 /// <summary>The wave tables in the game's <c>Content/Waves</c> folder, loaded and saved together. Each has a tab of its own.</summary>
 public sealed class WaveTableFolderViewModel
 {
+    private readonly ImmutableArray<WaveTableDefinition> _waveTableDefinitions;
     private readonly IWaveTableRepository _waveTableRepository;
 
-    private WaveTableFolderViewModel(string folderPath, ImmutableArray<WaveTableViewModel> waveTables, IWaveTableRepository waveTableRepository)
+    private WaveTableFolderViewModel(string folderPath, ImmutableArray<WaveTableDefinition> waveTableDefinitions, IWaveTableRepository waveTableRepository)
     {
         FolderPath = folderPath;
-        WaveTables = waveTables;
+        _waveTableDefinitions = waveTableDefinitions;
         _waveTableRepository = waveTableRepository;
+        WaveTables = [.. waveTableDefinitions.Select(LoadTable)];
     }
 
     /// <summary>The folder.</summary>
     public string FolderPath { get; }
 
-    /// <summary>The tables, in the order of their tabs.</summary>
-    public ImmutableArray<WaveTableViewModel> WaveTables { get; }
+    /// <summary>The tables, in the order of their tabs. One that is put back to its default waves is replaced by a new one.</summary>
+    public ImmutableArray<WaveTableViewModel> WaveTables { get; private set; }
 
     /// <summary>Loads the tables.</summary>
     /// <param name="folderPath">The folder they are in.</param>
@@ -29,9 +31,7 @@ public sealed class WaveTableFolderViewModel
     /// <exception cref="PersistenceException">One of the files cannot be read, or the game would not accept it.</exception>
     public static WaveTableFolderViewModel Load(string folderPath, IEnumerable<WaveTableDefinition> waveTableDefinitions, IWaveTableRepository waveTableRepository)
     {
-        var fullFolderPath = Path.GetFullPath(folderPath);
-        var waveTables = waveTableDefinitions.Select(waveTableDefinition => waveTableDefinition.Load(waveTableRepository, fullFolderPath));
-        return new WaveTableFolderViewModel(fullFolderPath, [.. waveTables], waveTableRepository);
+        return new WaveTableFolderViewModel(Path.GetFullPath(folderPath), [.. waveTableDefinitions], waveTableRepository);
     }
 
     /// <summary>Gets what is wrong with any of the tables. Nothing can be saved until there is nothing.</summary>
@@ -75,6 +75,27 @@ public sealed class WaveTableFolderViewModel
         _waveTableRepository.Save([.. tablesToSave.Select(waveTable => waveTable.CreateWavesToSave())]);
         foreach (var waveTable in tablesToSave)
             waveTable.MarkAsSaved();
+    }
+
+    /// <summary>
+    ///     Puts tables back to the waves they come with, and saves them: all of them, or none if one cannot be saved. Every change to
+    ///     them is lost, whoever made it. The other tables keep their changes, saved or not.
+    /// </summary>
+    /// <param name="waveTableDefinitions">The tables. They are some of the ones that were loaded.</param>
+    /// <exception cref="PersistenceException">A file could not be read or written.</exception>
+    public void ResetToDefaults(ImmutableArray<WaveTableDefinition> waveTableDefinitions)
+    {
+        var wavesToSave = waveTableDefinitions.Select(waveTableDefinition => waveTableDefinition.CreateDefaultWavesToSave(FolderPath)).ToArray();
+        _waveTableRepository.AcceptOutsideChanges(wavesToSave.Select(waves => waves.FilePath));
+        _waveTableRepository.Save(wavesToSave);
+
+        foreach (var waveTableDefinition in waveTableDefinitions)
+            WaveTables = WaveTables.SetItem(_waveTableDefinitions.IndexOf(waveTableDefinition), LoadTable(waveTableDefinition));
+    }
+
+    private WaveTableViewModel LoadTable(WaveTableDefinition waveTableDefinition)
+    {
+        return waveTableDefinition.Load(_waveTableRepository, FolderPath);
     }
 
     private ImmutableArray<WaveTableViewModel> GetTablesToSave()

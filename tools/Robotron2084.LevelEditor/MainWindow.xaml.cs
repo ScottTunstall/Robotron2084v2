@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     {
         _recentFoldersStore = recentFoldersStore;
         InitializeComponent();
+        ResetToDefaultsMenu.SetTables(WaveTableCatalog.PlayableTables);
         ShowRecentFolders();
     }
 
@@ -62,14 +63,18 @@ public partial class MainWindow : Window
 
         TableTabs.Items.Clear();
         foreach (var waveTableViewModel in _waveTableFolderViewModel.WaveTables)
-        {
-            waveTableViewModel.Changed += (_, _) => ShowState();
-            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard, waveTableViewModel.CreateDialog) });
-        }
+            TableTabs.Items.Add(new TabItem { Content = CreateView(waveTableViewModel) });
 
         TableTabs.SelectedIndex = 0;
+        ResetToDefaultsMenu.IsEnabled = true;
         ShowState();
         RememberFolder(_waveTableFolderViewModel.FolderPath);
+    }
+
+    private WaveTableView CreateView(WaveTableViewModel waveTableViewModel)
+    {
+        waveTableViewModel.Changed += (_, _) => ShowState();
+        return new WaveTableView(waveTableViewModel, _waveRowClipboard, waveTableViewModel.CreateDialog);
     }
 
     /// <summary>Puts a folder at the top of the recent ones, or says at the bottom of the window why it cannot. The folder is loaded all the same.</summary>
@@ -154,6 +159,43 @@ public partial class MainWindow : Window
                 waveTableFolderViewModel.Save();
                 break;
         }
+    }
+
+    /// <summary>Asks first, then puts tables back to the waves they come with and saves them.</summary>
+    /// <param name="sender">The menu. It is not used.</param>
+    /// <param name="waveTableReset">The tables that were picked.</param>
+    private void ResetToDefaults(object? sender, WaveTableReset waveTableReset)
+    {
+        if (_waveTableFolderViewModel is null)
+            return;
+
+        var answer = MessageBox.Show(this, waveTableReset.GetQuestion(_waveTableFolderViewModel.FolderPath), EditorTitle, MessageBoxButton.YesNo,
+            MessageBoxImage.Warning, MessageBoxResult.No);
+        if (answer == MessageBoxResult.Yes)
+            Reset(_waveTableFolderViewModel, waveTableReset);
+    }
+
+    /// <summary>Puts tables back to the waves they come with and shows them, or says why it cannot and leaves the screen as it is.</summary>
+    private void Reset(WaveTableFolderViewModel waveTableFolderViewModel, WaveTableReset waveTableReset)
+    {
+        FinishEditing();
+        var tablesBefore = waveTableFolderViewModel.WaveTables;
+        try
+        {
+            waveTableFolderViewModel.ResetToDefaults(waveTableReset.WaveTableDefinitions);
+        }
+        catch (PersistenceException exception)
+        {
+            ShowError(exception.Message);
+        }
+
+        for (var i = 0; i < tablesBefore.Length; i++)
+        {
+            if (waveTableFolderViewModel.WaveTables[i] != tablesBefore[i])
+                ((TabItem)TableTabs.Items[i]).Content = CreateView(waveTableFolderViewModel.WaveTables[i]);
+        }
+
+        ShowState();
     }
 
     private void AskBeforeClosing(object? sender, CancelEventArgs e)

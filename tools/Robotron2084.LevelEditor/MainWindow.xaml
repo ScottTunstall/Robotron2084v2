@@ -17,6 +17,8 @@
                 <MenuItem Header="_Save" Command="Save" />
                 <Separator />
                 <editor:RecentFoldersMenuItem x:Name="RecentFoldersMenu" FolderPicked="LoadRecentFolder" />
+                <Separator />
+                <editor:ResetToDefaultsMenuItem x:Name="ResetToDefaultsMenu" ResetPicked="ResetToDefaults" IsEnabled="False" />
             </MenuItem>
         </Menu>
 
