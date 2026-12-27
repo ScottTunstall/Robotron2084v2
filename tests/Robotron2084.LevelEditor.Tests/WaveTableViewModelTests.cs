@@ -73,7 +73,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     {
         var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
         GetCell(waveTableViewModel, 3, "GruntCount").Text = "99";
-        GetCell(waveTableViewModel, 3, "GorfSpeak").Checked = true;
+        GetCell(waveTableViewModel, 3, "BerzerkSpeak").Checked = false;
         GetCell(waveTableViewModel, 3, "ElectrodeType").Text = "Block";
         waveTableViewModel.RepeatedCount.Text = "10";
         Assert.True(waveTableViewModel.HasUnsavedChanges);
@@ -83,7 +83,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         var waveTable = WaveTableFile.Load<ExtendedWaves>(_path);
         Assert.False(waveTableViewModel.HasUnsavedChanges);
         Assert.Equal(99, waveTable.GetParameters(3).GruntCount);
-        Assert.True(waveTable.GetParameters(3).GorfSpeak);
+        Assert.False(waveTable.GetParameters(3).BerzerkSpeak);
         Assert.Equal("Block", waveTable.GetParameters(3).ElectrodeType.ToString());
         Assert.Equal(10, waveTable.RepeatedCount);
     }
