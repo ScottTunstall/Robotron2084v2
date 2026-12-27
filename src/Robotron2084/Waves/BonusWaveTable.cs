@@ -4,9 +4,8 @@ using Robotron2084.Waves.Models;
 namespace Robotron2084.Waves;
 
 /// <summary>
-///     The bonus waves: one grunt and a big family, as a reward for rescuing the whole family in several waves in a row
-///     (<see cref="WaveTable.WholeFamilyRescuesForBonusWave" />). There is a row for each difficulty setting, and a harder
-///     setting has a bigger family. Port only.
+///     The bonus waves: one grunt and a big family to rescue. There is a row for each difficulty setting, and a harder
+///     setting has a bigger family. No game gives a player one at the moment (notes §165). Port only.
 /// </summary>
 /// <remarks>
 ///     <list type="bullet">
