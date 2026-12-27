@@ -58,7 +58,8 @@ public sealed class WaveTableViewTests
             var before = GetCell(waveTableView, parameterName).Text;
             Edit(waveTableView, parameterName, text);
 
-            Press(waveTableView, Key.Escape);
+            // Escape is this command's key. A key press would only be Escape while nobody holds SHIFT, CTRL or ALT on the real keyboard.
+            DataGrid.CancelEditCommand.Execute(null, waveTableView.WaveGrid.CurrentColumn.GetCellContent(waveTableView.WaveGrid.CurrentItem));
             waveTableView.FinishEditing();
 
             Assert.Equal(before, GetCell(waveTableView, parameterName).Text);
