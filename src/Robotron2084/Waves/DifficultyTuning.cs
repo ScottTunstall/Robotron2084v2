@@ -70,7 +70,7 @@ public static class DifficultyTuning
     ///         <item>Disassembly: the record at <c>$2D4D</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly DifficultyTableHeader BrainBeatWaitHeader = new(0x8E, 6, 10);
+    private static readonly DifficultyTableHeader BrainBeatIntervalHeader = new(0x8E, 6, 10);
 
     /// <summary>The settings for how long a brain waits between cruise missiles.</summary>
     /// <remarks>
@@ -214,7 +214,7 @@ public static class DifficultyTuning
             HulkBeatIntervalArcadeFrames =
             Adjust(waveParams.HulkBeatIntervalArcadeFrames, HulkBeatIntervalHeader, delta, magnitude),
             BrainFireDelay = Adjust(waveParams.BrainFireDelay, BrainFireDelayHeader, delta, magnitude),
-            BrainBeatWaitArcadeFrames = Adjust(waveParams.BrainBeatWaitArcadeFrames, BrainBeatWaitHeader, delta, magnitude),
+            BrainBeatIntervalArcadeFrames = Adjust(waveParams.BrainBeatIntervalArcadeFrames, BrainBeatIntervalHeader, delta, magnitude),
             TankFireDelay = Adjust(waveParams.TankFireDelay, TankFireDelayHeader, delta, magnitude),
             TankShellSpeed = Adjust(waveParams.TankShellSpeed, TankShellSpeedHeader, delta, magnitude),
             QuarkDropDelay = Adjust(waveParams.QuarkDropDelay, QuarkDropDelayHeader, delta, magnitude),
