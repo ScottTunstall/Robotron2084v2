@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using Robotron2084.Waves;
-using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
 
@@ -24,7 +23,7 @@ public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
             TextAlignment = TextAlignment.Center,
             ToolTip = GetToolTip(waveParameter)
         };
-        column.IsReadOnly = waveParameter.Name == nameof(WaveTableRow.WaveNumber);
+        column.IsReadOnly = waveParameter.Name == nameof(WaveRowViewModel.WaveNumber);
         column.CanUserSort = false;
         return column;
     }

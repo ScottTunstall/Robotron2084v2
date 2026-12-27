@@ -10,8 +10,7 @@ namespace Robotron2084.LevelEditor;
 /// <param name="valueType">What kind of value it is: a whole number, a switch or an enum.</param>
 /// <param name="text">The value to start with, as text.</param>
 /// <param name="waveLimit">The smallest and the biggest a number may be, or null when it is not a number.</param>
-/// <param name="isEmptyAllowed">Whether it may be left empty, which means that there is none.</param>
-public sealed class WaveCellViewModel(string name, Type valueType, string text, WaveLimit? waveLimit, bool isEmptyAllowed = false)
+public sealed class WaveCellViewModel(string name, Type valueType, string text, WaveLimit? waveLimit)
     : INotifyPropertyChanged, INotifyDataErrorInfo
 {
     private string _text = text;
@@ -78,15 +77,12 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     /// <returns>A sentence, or null when nothing is wrong.</returns>
     public string? GetProblem()
     {
-        if (isEmptyAllowed && string.IsNullOrWhiteSpace(_text))
-            return null;
-
         var value = GetValue();
         if (value is null)
             return $"{name} is \"{_text}\", which is not {GetValueDescription()}.";
 
-        if (value is int number && waveLimit is { } limit && !limit.IsWithin(number))
-            return $"{name} is {number}. It must be from {limit.Minimum} to {limit.Maximum}.";
+        if (value is int number && waveLimit is { } limit)
+            return limit.GetProblem(name, number);
 
         return null;
     }

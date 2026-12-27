@@ -7,12 +7,17 @@ namespace Robotron2084.LevelEditor;
 /// <summary>One wave on the screen: a row of the grid.</summary>
 public sealed class WaveRowViewModel
 {
+    private readonly WaveRowType _waveRowType;
+
     /// <summary>Makes the row for a wave.</summary>
-    /// <param name="waveTableRow">The wave.</param>
-    public WaveRowViewModel(WaveTableRow waveTableRow)
+    /// <param name="waveRowType">What kind of wave it is.</param>
+    /// <param name="waveNumber">The wave's number.</param>
+    /// <param name="wave">The wave.</param>
+    public WaveRowViewModel(WaveRowType waveRowType, int waveNumber, object wave)
     {
-        WaveNumber = waveTableRow.WaveNumber;
-        Cells = [.. WaveParameter.All.Select(waveParameter => CreateCell(waveParameter, waveTableRow))];
+        _waveRowType = waveRowType;
+        WaveNumber = waveNumber;
+        Cells = [.. waveRowType.Parameters.Select(waveParameter => CreateCell(waveParameter, waveRowType.GetText(wave, waveParameter.Name)))];
         MarkCells();
         foreach (var cell in Cells)
             cell.PropertyChanged += (_, _) => MarkCells();
@@ -21,15 +26,15 @@ public sealed class WaveRowViewModel
     /// <summary>The wave's number.</summary>
     public int WaveNumber { get; }
 
-    /// <summary>The wave's values, in the order of <see cref="WaveParameter.All" />.</summary>
+    /// <summary>The wave's values, in the order of <see cref="WaveRowType.Parameters" />.</summary>
     public ImmutableArray<WaveCellViewModel> Cells { get; }
 
     /// <summary>Gets the wave as it now is.</summary>
     /// <returns>The wave, or null when something that has been typed is not a value.</returns>
-    public WaveTableRow? GetWaveTableRow()
+    public object? GetWave()
     {
         var values = Cells.Select(cell => cell.GetValue()).ToArray();
-        return values.Contains(null) ? null : WaveParameter.CreateRow(values);
+        return values.Contains(null) ? null : _waveRowType.CreateWave(values);
     }
 
     /// <summary>Gets everything that is wrong with the wave.</summary>
@@ -54,15 +59,18 @@ public sealed class WaveRowViewModel
     /// <summary>Gets what the game finds wrong with the wave, or nothing while something that has been typed is not a value.</summary>
     private IReadOnlyList<WaveProblem> GetWaveProblems()
     {
-        return GetWaveTableRow()?.GetProblems() ?? [];
+        if (GetWave() is { } wave)
+            return _waveRowType.GetProblems(wave);
+
+        return [];
     }
 
-    private static WaveCellViewModel CreateCell(WaveParameter waveParameter, WaveTableRow waveTableRow)
+    private static WaveCellViewModel CreateCell(WaveParameter waveParameter, string text)
     {
         WaveLimit? waveLimit = null;
         if (waveParameter.ValueType == typeof(int))
             waveLimit = WaveLimits.Get(waveParameter.Name);
 
-        return new WaveCellViewModel(waveParameter.Name, waveParameter.ValueType, waveParameter.GetText(waveTableRow), waveLimit);
+        return new WaveCellViewModel(waveParameter.Name, waveParameter.ValueType, text, waveLimit);
     }
 }

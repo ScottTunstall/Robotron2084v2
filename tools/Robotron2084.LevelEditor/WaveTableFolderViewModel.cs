@@ -8,18 +8,15 @@ namespace Robotron2084.LevelEditor;
 /// <summary>The wave tables in the game's <c>Content/Waves</c> folder, loaded and saved together. Each has a tab of its own.</summary>
 public sealed class WaveTableFolderViewModel
 {
-    /// <summary>The tables that can be played, in the order of their tabs, each with the games that play it.</summary>
-    private static readonly ImmutableArray<(string FileName, string Title)> Files =
-    [
-        (WaveTableFileNames.Classic, "CLASSIC: one player / two player alternate"),
-        (WaveTableFileNames.Extended, "EXTENDED: one player / two player alternate"),
-        (WaveTableFileNames.TwoPlayerSimultaneousExtended, "EXTENDED: two player simultaneous")
-    ];
-
     private WaveTableFolderViewModel(string folderPath)
     {
         FolderPath = folderPath;
-        WaveTables = [.. Files.Select(file => WaveTableViewModel.Load(file.Title, Path.Combine(folderPath, file.FileName), WaveTableFormat.Get(file.FileName)))];
+        WaveTables =
+        [
+            ClassicWaveTableViewModel.Load("CLASSIC: one player / two player alternate", Path.Combine(folderPath, WaveTableFileNames.Classic)),
+            ExtendedWaveTableViewModel.Load("EXTENDED: one player / two player alternate", Path.Combine(folderPath, WaveTableFileNames.Extended)),
+            ExtendedWaveTableViewModel.Load("EXTENDED: two player simultaneous", Path.Combine(folderPath, WaveTableFileNames.TwoPlayerSimultaneousExtended))
+        ];
     }
 
     /// <summary>The folder.</summary>

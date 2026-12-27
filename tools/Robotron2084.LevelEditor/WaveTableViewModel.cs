@@ -4,22 +4,25 @@ using Robotron2084.Waves;
 
 namespace Robotron2084.LevelEditor;
 
-/// <summary>A wave table's file on the screen: its waves, the numbers that are about the whole table, and what is wrong with them.</summary>
-/// <remarks>It cannot be saved while anything is wrong. The rules are the game's own (<see cref="WaveTable.GetProblems" />).</remarks>
-public sealed class WaveTableViewModel
+/// <summary>A wave table's file on the screen: its waves, how many of them repeat, and what is wrong with them.</summary>
+/// <remarks>It cannot be saved while anything is wrong. The rules are the game's own.</remarks>
+public abstract class WaveTableViewModel
 {
-    private WaveTableViewModel(string title, string filePath, WaveTableFormat waveTableFormat, WaveTable waveTable)
+    /// <summary>Makes the table.</summary>
+    /// <param name="title">Which games play the waves.</param>
+    /// <param name="filePath">The file.</param>
+    /// <param name="waveRowType">What kind of waves they are.</param>
+    /// <param name="rows">The waves, wave 1 first.</param>
+    /// <param name="repeatedCount">How many waves at the end of the table repeat for ever after its last one.</param>
+    protected WaveTableViewModel(string title, string filePath, WaveRowType waveRowType, ImmutableArray<WaveRowViewModel> rows, int repeatedCount)
     {
         Title = title;
         FilePath = filePath;
-        Format = waveTableFormat;
-        Rows = [.. waveTable.Waves.Select(waveTableRow => new WaveRowViewModel(waveTableRow))];
-        RepeatedCount = new WaveCellViewModel(nameof(WaveTable.RepeatedCount), typeof(int), waveTable.RepeatedCount.ToString(),
-            WaveLimits.GetForRepeatedCount(Rows.Length));
-        WholeFamilyRescuesForBonusWave = new WaveCellViewModel(nameof(WaveTable.WholeFamilyRescuesForBonusWave), typeof(int),
-            waveTable.WholeFamilyRescuesForBonusWave?.ToString() ?? string.Empty, WaveLimits.WholeFamilyRescuesForBonusWave, true);
+        Parameters = waveRowType.Parameters;
+        Rows = rows;
+        RepeatedCount = new WaveCellViewModel(nameof(RepeatedCount), typeof(int), repeatedCount.ToString(), WaveLimits.GetForRepeatedCount(rows.Length));
 
-        foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount).Append(WholeFamilyRescuesForBonusWave))
+        foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount))
             cell.PropertyChanged += (_, _) => RecordChange();
     }
 
@@ -36,8 +39,8 @@ public sealed class WaveTableViewModel
     /// <summary>The file the table was loaded from, and is saved to.</summary>
     public string FilePath { get; }
 
-    /// <summary>What the file has in it. Nothing else is shown.</summary>
-    public WaveTableFormat Format { get; }
+    /// <summary>What each wave says: the grid's columns.</summary>
+    public ImmutableArray<WaveParameter> Parameters { get; }
 
     /// <summary>The waves, wave 1 first.</summary>
     public ImmutableArray<WaveRowViewModel> Rows { get; }
@@ -45,24 +48,11 @@ public sealed class WaveTableViewModel
     /// <summary>How many waves at the end of the table repeat for ever after its last one.</summary>
     public WaveCellViewModel RepeatedCount { get; }
 
-    /// <summary>How many waves in a row the whole family must be rescued in to earn a bonus wave, or empty for no bonus waves.</summary>
-    public WaveCellViewModel WholeFamilyRescuesForBonusWave { get; }
-
     /// <summary>What is wrong with the table, a sentence for each problem. It can only be saved when there are none.</summary>
     public IReadOnlyList<string> Problems { get; private set; } = [];
 
     /// <summary>Whether something has been changed since the table was loaded or saved.</summary>
     public bool HasUnsavedChanges { get; private set; }
-
-    /// <summary>Loads a table.</summary>
-    /// <param name="title">Which games play the waves.</param>
-    /// <param name="filePath">The file.</param>
-    /// <param name="waveTableFormat">What the file has in it.</param>
-    /// <exception cref="PersistenceException">The file cannot be read, or the game would not accept it.</exception>
-    public static WaveTableViewModel Load(string title, string filePath, WaveTableFormat waveTableFormat)
-    {
-        return new WaveTableViewModel(title, filePath, waveTableFormat, WaveTableFile.Load(filePath, waveTableFormat));
-    }
 
     /// <summary>Saves the table to its file, as the game reads it.</summary>
     /// <exception cref="InvalidOperationException">Something is wrong with the table (<see cref="Problems" />). The file is left as it was.</exception>
@@ -72,14 +62,16 @@ public sealed class WaveTableViewModel
         if (Problems.Count > 0)
             throw new InvalidOperationException("The wave table has something wrong with it, so it cannot be saved.");
 
-        // The table checks everything again as it is made, so one the game would refuse can never reach the file.
-        var waves = Rows.Select(row => row.GetWaveTableRow()!).ToImmutableArray();
-        var waveTable = new WaveTable(waves, (int)RepeatedCount.GetValue()!, (int?)WholeFamilyRescuesForBonusWave.GetValue());
-        WaveTableFile.Save(FilePath, waveTable, Format);
+        WriteFile();
 
         HasUnsavedChanges = false;
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Makes the table the game would read and writes it to the file. Nothing is wrong with it when this is called.</summary>
+    /// <remarks>The table checks everything again as it is made, so one the game would refuse can never reach the file.</remarks>
+    /// <exception cref="PersistenceException">The file could not be written.</exception>
+    protected abstract void WriteFile();
 
     /// <summary>Notes that something was changed, and looks for problems again.</summary>
     private void RecordChange()
@@ -91,8 +83,11 @@ public sealed class WaveTableViewModel
 
     private IReadOnlyList<string> GetProblems()
     {
-        var tableProblems = new[] { RepeatedCount.GetProblem(), WholeFamilyRescuesForBonusWave.GetProblem() }.OfType<string>();
-        var waveProblems = Rows.SelectMany(row => row.GetProblems().Select(problem => $"Wave {row.WaveNumber}: {problem}"));
-        return [.. tableProblems, .. waveProblems];
+        List<string> problems = [];
+        if (RepeatedCount.GetProblem() is { } repeatedCountProblem)
+            problems.Add(repeatedCountProblem);
+
+        problems.AddRange(Rows.SelectMany(row => row.GetProblems().Select(problem => $"Wave {row.WaveNumber}: {problem}")));
+        return problems;
     }
 }

@@ -1,0 +1,32 @@
+using Robotron2084.Persistence;
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
+
+namespace Robotron2084.LevelEditor;
+
+/// <summary>An EXTENDED wave table on the screen.</summary>
+public sealed class ExtendedWaveTableViewModel : WaveTableViewModel
+{
+    private static readonly WaveRowType RowType = WaveRowType.Create<ExtendedWaveTableRow>(wave => wave.GetProblems());
+
+    private ExtendedWaveTableViewModel(string title, string filePath, ExtendedWaves extendedWaves)
+        : base(title, filePath, RowType, [.. extendedWaves.Waves.Select(wave => new WaveRowViewModel(RowType, wave.WaveNumber, wave))], extendedWaves.RepeatedCount)
+    {
+    }
+
+    /// <summary>Loads a table.</summary>
+    /// <param name="title">Which games play the waves.</param>
+    /// <param name="filePath">The file.</param>
+    /// <exception cref="PersistenceException">The file cannot be read, or the game would not accept it.</exception>
+    public static ExtendedWaveTableViewModel Load(string title, string filePath)
+    {
+        return new ExtendedWaveTableViewModel(title, filePath, WaveTableFile.Load<ExtendedWaves>(filePath));
+    }
+
+    /// <inheritdoc />
+    protected override void WriteFile()
+    {
+        var extendedWaves = new ExtendedWaves([.. Rows.Select(row => (ExtendedWaveTableRow)row.GetWave()!)], (int)RepeatedCount.GetValue()!);
+        WaveTableFile.Save(FilePath, extendedWaves);
+    }
+}
