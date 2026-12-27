@@ -1,17 +1,17 @@
 namespace Robotron2084.LevelEditor.Tests;
 
-/// <summary>Keeps a copied wave without touching the clipboard of whoever is running the tests.</summary>
+/// <summary>Keeps copied waves without touching the clipboard of whoever is running the tests.</summary>
 public sealed class InMemoryWaveRowClipboard : IWaveRowClipboard
 {
-    private CopiedWaveRow? _copiedWaveRow;
+    private CopiedWaveRows? _copiedWaveRows;
 
-    public CopiedWaveRow? GetRow()
+    public CopiedWaveRows? GetRows()
     {
-        return _copiedWaveRow;
+        return _copiedWaveRows;
     }
 
-    public void SetRow(CopiedWaveRow copiedWaveRow)
+    public void SetRows(CopiedWaveRows copiedWaveRows)
     {
-        _copiedWaveRow = copiedWaveRow;
+        _copiedWaveRows = copiedWaveRows;
     }
 }

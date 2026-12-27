@@ -1,7 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -104,14 +106,22 @@ public sealed class WaveTableViewTests
         });
     }
 
-    [Fact]
-    public void OnlyTheWaveNumbers_HaveTheMenuForTheRow()
+    [Theory]
+    [InlineData(WaveTableFileNames.Classic)]
+    [InlineData(WaveTableFileNames.Extended)]
+    [InlineData(WaveTableFileNames.TwoPlayerSimultaneousExtended)]
+    public void EveryTable_StartsWithABlankColumn_AndOnlyThatHasTheMenuForTheRow(string fileName)
     {
         RunOnWindowThread(waveTableView =>
         {
-            Assert.IsType<WaveRowMenu>(GetGridCell(waveTableView, "WaveNumber", RowIndex).ContextMenu);
-            Assert.Null(GetGridCell(waveTableView, "GruntCount", RowIndex).ContextMenu);
-        });
+            var rowHeader = GetRowHeader(waveTableView, RowIndex);
+
+            Assert.True(rowHeader.IsVisible);
+            Assert.Null(rowHeader.Content);
+            Assert.Equal(0, rowHeader.TranslatePoint(new Point(0, 0), waveTableView.WaveGrid).X, 1.0);
+            Assert.IsType<WaveRowMenu>(rowHeader.ContextMenu);
+            Assert.Null(GetGridCell(waveTableView, "WaveNumber", RowIndex).ContextMenu);
+        }, fileName);
     }
 
     [Fact]
@@ -127,11 +137,111 @@ public sealed class WaveTableViewTests
             Assert.True(waveRowMenu.PasteItem.IsEnabled);
             Click(waveRowMenu.PasteItem);
 
-            var pastedRow = ((WaveTableViewModel)waveTableView.DataContext).Rows[RowIndex + 1];
-            Assert.Equal("77", pastedRow.Cells.Single(cell => cell.Name == "GruntCount").Text);
-            Assert.All(waveTableView.WaveGrid.SelectedCells, cell => Assert.Same(pastedRow, cell.Item));
-            Assert.Equal(waveTableView.WaveGrid.Columns.Count, waveTableView.WaveGrid.SelectedCells.Count);
+            Assert.Equal("77", GetRow(waveTableView, RowIndex + 1)["GruntCount"].Text);
+            Assert.Equal([RowIndex + 1], GetSelectedRowIndexes(waveTableView));
         });
+    }
+
+    [Fact]
+    public void HoldingShift_SelectsEveryRowBetweenTwoClicks()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 5);
+            Assert.Equal([5], GetSelectedRowIndexes(waveTableView));
+
+            KeyboardOfThread.Hold(Key.LeftShift, () => ClickRowHeader(waveTableView, 2));
+
+            Assert.Equal([2, 3, 4, 5], GetSelectedRowIndexes(waveTableView));
+        });
+    }
+
+    [Fact]
+    public void TheMenu_IsForEverySelectedRow_UnlessItIsOpenedOnAnother()
+    {
+        var waveRowClipboard = new InMemoryWaveRowClipboard();
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 5);
+            KeyboardOfThread.Hold(Key.LeftShift, () => ClickRowHeader(waveTableView, 3));
+
+            Click(OpenRowMenu(waveTableView, 4).CopyItem);
+            Assert.Equal(["Wave Number", "4", "5", "6"], GetFirstColumn(waveRowClipboard));
+
+            Click(OpenRowMenu(waveTableView, 8).PasteItem);
+            Assert.Equal([8, 9, 10], GetSelectedRowIndexes(waveTableView));
+            Assert.All(Enumerable.Range(0, 3), i => Assert.Equal(GetRow(waveTableView, 3 + i).GetTexts()[1..], GetRow(waveTableView, 8 + i).GetTexts()[1..]));
+        }, waveRowClipboard: waveRowClipboard);
+    }
+
+    [Fact]
+    public void SelectedRows_LookTheSame_WhileTheMenuHasTheFocus()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 3);
+            var gridCell = GetGridCell(waveTableView, "GruntCount", 3);
+            Assert.True(Selector.GetIsSelectionActive(waveTableView.WaveGrid));
+            var (background, foreground) = (gridCell.Background.ToString(), gridCell.Foreground.ToString());
+            Assert.NotEqual(GetGridCell(waveTableView, "GruntCount", 4).Background?.ToString(), background);
+
+            // Anything else that takes the focus does what the menu does, without a menu on the screen.
+            waveTableView.RepeatedCountBox.Focus();
+
+            Assert.False(Selector.GetIsSelectionActive(waveTableView.WaveGrid));
+            Assert.Equal([3], GetSelectedRowIndexes(waveTableView));
+            Assert.Equal(background, gridCell.Background.ToString());
+            Assert.Equal(foreground, gridCell.Foreground.ToString());
+        });
+    }
+
+    [Fact]
+    public void TheKeysForCopyingAndPasting_WorkOnRows()
+    {
+        var waveRowClipboard = new InMemoryWaveRowClipboard();
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 3);
+            ApplicationCommands.Copy.Execute(null, waveTableView.WaveGrid);
+            Assert.Equal(["Wave Number", "4"], GetFirstColumn(waveRowClipboard));
+
+            ClickRowHeader(waveTableView, 8);
+            ApplicationCommands.Paste.Execute(null, waveTableView.WaveGrid);
+            Assert.Equal(GetRow(waveTableView, 3).GetTexts()[1..], GetRow(waveTableView, 8).GetTexts()[1..]);
+        }, waveRowClipboard: waveRowClipboard);
+    }
+
+    [Theory]
+    [InlineData("BerzerkSpeak", "maybe")]
+    [InlineData("ElectrodeType", "Bricks")]
+    public void AWrongValueThatWasPasted_StillLetsTheOthersBeChanged(string parameterName, string text)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            GetCell(waveTableView, parameterName).Text = text;
+            waveTableView.UpdateLayout();
+
+            Edit(waveTableView, "GruntCount", "77");
+            waveTableView.FinishEditing();
+            var isNextRowEditable = IsEditable(waveTableView, "GruntCount", RowIndex + 1);
+
+            Assert.Equal("77", GetCell(waveTableView, "GruntCount").Text);
+            Assert.Equal(text, GetCell(waveTableView, parameterName).Text);
+            Assert.True(isNextRowEditable);
+        });
+    }
+
+    [Fact]
+    public void SelectingEverything_CopiesTheWholeTable()
+    {
+        var waveRowClipboard = new InMemoryWaveRowClipboard();
+        RunOnWindowThread(waveTableView =>
+        {
+            ApplicationCommands.SelectAll.Execute(null, waveTableView.WaveGrid);
+            Click(OpenRowMenu(waveTableView, RowIndex).CopyItem);
+
+            Assert.Equal(waveTableView.WaveGrid.Items.Count + 1, GetFirstColumn(waveRowClipboard).Length);
+        }, waveRowClipboard: waveRowClipboard);
     }
 
     [Theory]
@@ -147,10 +257,7 @@ public sealed class WaveTableViewTests
         {
             var waveRowMenu = OpenRowMenu(waveTableView, RowIndex + 1);
             Assert.False(waveRowMenu.PasteItem.IsEnabled);
-
-            Click(waveRowMenu.PasteItem);
-
-            Assert.False(((WaveTableViewModel)waveTableView.DataContext).HasUnsavedChanges);
+            Assert.Contains("another table", (string)waveRowMenu.PasteItem.ToolTip);
         }, pastedFileName, waveRowClipboard);
     }
 
@@ -204,14 +311,48 @@ public sealed class WaveTableViewTests
         return mouseButtonEventArgs.Handled;
     }
 
-    /// <summary>Does what opening the menu on a wave's number does, without putting it on the screen.</summary>
+    /// <summary>Does what opening the menu on the blank first column does, without putting it on the screen.</summary>
     private static WaveRowMenu OpenRowMenu(WaveTableView waveTableView, int rowIndex)
     {
-        var gridCell = GetGridCell(waveTableView, "WaveNumber", rowIndex);
-        var waveRowMenu = (WaveRowMenu)gridCell.ContextMenu!;
-        waveRowMenu.PlacementTarget = gridCell;
+        var rowHeader = GetRowHeader(waveTableView, rowIndex);
+        var waveRowMenu = (WaveRowMenu)rowHeader.ContextMenu!;
+        waveRowMenu.PlacementTarget = rowHeader;
         waveRowMenu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
         return waveRowMenu;
+    }
+
+    private static void ClickRowHeader(WaveTableView waveTableView, int rowIndex)
+    {
+        var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent };
+        GetRowHeader(waveTableView, rowIndex).RaiseEvent(mouseButtonEventArgs);
+    }
+
+    /// <summary>Gets a row's cell of the blank first column.</summary>
+    private static DataGridRowHeader GetRowHeader(WaveTableView waveTableView, int rowIndex)
+    {
+        var row = (DataGridRow)waveTableView.WaveGrid.ItemContainerGenerator.ContainerFromIndex(rowIndex);
+        return GetDescendants(row).OfType<DataGridRowHeader>().Single();
+    }
+
+    private static IEnumerable<DependencyObject> GetDescendants(DependencyObject parent)
+    {
+        var children = Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent)).Select(i => VisualTreeHelper.GetChild(parent, i));
+        return children.SelectMany(child => GetDescendants(child).Prepend(child));
+    }
+
+    private static int[] GetSelectedRowIndexes(WaveTableView waveTableView)
+    {
+        return [.. waveTableView.WaveGrid.SelectedItems.Cast<WaveRowViewModel>().Select(row => row.WaveNumber - 1).Order()];
+    }
+
+    private static WaveRowViewModel GetRow(WaveTableView waveTableView, int rowIndex)
+    {
+        return ((WaveTableViewModel)waveTableView.DataContext).Rows[rowIndex];
+    }
+
+    private static string[] GetFirstColumn(InMemoryWaveRowClipboard waveRowClipboard)
+    {
+        return [.. waveRowClipboard.GetRows()!.Text.TrimEnd().Split(Environment.NewLine).Select(line => line.Split('\t')[0])];
     }
 
     private static void Click(MenuItem menuItem)
@@ -247,6 +388,13 @@ public sealed class WaveTableViewTests
             comboBox.SelectedItem = text;
         else
             Assert.IsType<TextBox>(content).Text = text;
+    }
+
+    private static bool IsEditable(WaveTableView waveTableView, string parameterName, int rowIndex)
+    {
+        var column = waveTableView.WaveGrid.Columns[GetColumnIndex(waveTableView, parameterName)];
+        waveTableView.WaveGrid.CurrentCell = new DataGridCellInfo(waveTableView.WaveGrid.Items[rowIndex], column);
+        return waveTableView.WaveGrid.BeginEdit();
     }
 
     /// <summary>Makes a cell the current one.</summary>
