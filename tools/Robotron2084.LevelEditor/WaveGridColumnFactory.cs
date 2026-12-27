@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
-using Robotron2084.Waves;
 
 namespace Robotron2084.LevelEditor;
 
@@ -71,11 +70,10 @@ public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
 
     private static string GetToolTip(WaveParameter waveParameter)
     {
-        if (waveParameter.ValueType != typeof(int))
-            return waveParameter.Name;
+        if (waveParameter.WaveLimit is { } waveLimit)
+            return $"{waveParameter.Name}: from {waveLimit.Minimum} to {waveLimit.Maximum}";
 
-        var waveLimit = WaveLimits.Get(waveParameter.Name);
-        return $"{waveParameter.Name}: from {waveLimit.Minimum} to {waveLimit.Maximum}";
+        return waveParameter.Name;
     }
 
     /// <summary>The gap before each word of a name but the first.</summary>

@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Robotron2084.Persistence;
-using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
 
@@ -20,7 +20,7 @@ public abstract class WaveTableViewModel
         FilePath = filePath;
         Parameters = waveRowType.Parameters;
         Rows = rows;
-        RepeatedCount = new WaveCellViewModel(nameof(RepeatedCount), typeof(int), repeatedCount.ToString(), WaveLimits.GetForRepeatedCount(rows.Length));
+        RepeatedCount = new WaveCellViewModel(nameof(RepeatedCount), typeof(int), repeatedCount.ToString(), WaveLimit.CreateForRepeatedCount(rows.Length));
 
         foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount))
             cell.PropertyChanged += (_, _) => RecordChange();

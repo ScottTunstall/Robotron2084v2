@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Reflection;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -17,11 +18,12 @@ public sealed class WaveRowType
 
     private readonly Type _type;
 
-    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems, ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
+    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, ImmutableArray<string> firstParameterNames,
+        ImmutableArray<WaveParameterSwitch> switches)
     {
         _type = type;
         _getProblems = getProblems;
-        _parametersInFileOrder = [.. type.GetConstructors().Single().GetParameters().Select(parameter => new WaveParameter(parameter.Name!, parameter.ParameterType))];
+        _parametersInFileOrder = [.. type.GetConstructors().Single().GetParameters().Select(parameter => CreateParameter(parameter, getWaveLimit))];
         var firstParameters = firstParameterNames.Select(name => _parametersInFileOrder.Single(waveParameter => waveParameter.Name == name)).ToArray();
         Parameters = [.. firstParameters, .. _parametersInFileOrder.Except(firstParameters)];
         Switches = switches;
@@ -36,12 +38,14 @@ public sealed class WaveRowType
     /// <summary>Describes a game's waves.</summary>
     /// <typeparam name="TRow">The type of a wave.</typeparam>
     /// <param name="getProblems">Gets what the game finds wrong with a wave.</param>
+    /// <param name="getWaveLimit">Gets the game's limit of a number, by its name.</param>
     /// <param name="firstParameterNames">The names of the values to show first, in order. The others follow in the order the file has them.</param>
     /// <param name="switches">The switches that say whether another value can be changed.</param>
-    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems, ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
+    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, ImmutableArray<string> firstParameterNames,
+        ImmutableArray<WaveParameterSwitch> switches)
         where TRow : class
     {
-        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave), firstParameterNames, switches);
+        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave), getWaveLimit, firstParameterNames, switches);
     }
 
     /// <summary>Gets a parameter's value in a wave, as the text the grid shows.</summary>
@@ -67,5 +71,14 @@ public sealed class WaveRowType
     public IReadOnlyList<WaveProblem> GetProblems(object wave)
     {
         return _getProblems(wave);
+    }
+
+    private static WaveParameter CreateParameter(ParameterInfo parameter, Func<string, WaveLimit> getWaveLimit)
+    {
+        WaveLimit? waveLimit = null;
+        if (parameter.ParameterType == typeof(int))
+            waveLimit = getWaveLimit(parameter.Name!);
+
+        return new WaveParameter(parameter.Name!, parameter.ParameterType, waveLimit);
     }
 }

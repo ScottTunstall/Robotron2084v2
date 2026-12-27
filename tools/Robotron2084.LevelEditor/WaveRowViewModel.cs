@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -90,10 +89,6 @@ public sealed class WaveRowViewModel
 
     private static WaveCellViewModel CreateCell(WaveParameter waveParameter, string text)
     {
-        WaveLimit? waveLimit = null;
-        if (waveParameter.ValueType == typeof(int))
-            waveLimit = WaveLimits.Get(waveParameter.Name);
-
-        return new WaveCellViewModel(waveParameter.Name, waveParameter.ValueType, text, waveLimit);
+        return new WaveCellViewModel(waveParameter.Name, waveParameter.ValueType, text, waveParameter.WaveLimit);
     }
 }
