@@ -149,7 +149,7 @@ public sealed record ExtendedWaveTableRow(
     {
         var robotsHeldBack = GetReserveCount();
         if (robotsHeldBack > 0 && Openings == 0)
-            problems.Add(new WaveProblem($"{robotsHeldBack} robots are held back, but {nameof(Openings)} is 0, so they could never come in.", [nameof(Openings)]));
+            problems.Add(new WaveProblem($"{robotsHeldBack} robots are held back, but no doors open, so they can never come in.", [nameof(Openings)]));
     }
 
     /// <summary>Adds a problem when the wave would be over as soon as it starts.</summary>
