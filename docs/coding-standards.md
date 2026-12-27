@@ -160,6 +160,21 @@ makes a decision and also does the arithmetic behind it is two methods. When you
 *what* the method does and others about *how* a step is done, the *how* lines belong in a helper. This is the test
 STR-2a's length cap is a rough guard for: a short method can still break it.
 
+The one exception is the end of the method. Its last line, and only that one line, may be at a different level, for
+example to set a flag or return a value:
+
+```csharp
+private void StartWave()
+{
+    ClearPlayfield();
+    PlaceRobots();
+    PlacePlayers();
+    _isWaveStarted = true;
+}
+```
+
+Two such lines, or one anywhere else in the method, go in a helper.
+
 **STR-3. One type per file, and no nested types.** A class, record, enum, struct or interface gets its own file,
 named after it, even a small helper type used by only one other class. Do not nest a type inside another
 class — pull it out and give it its own file, with `internal` or `private`-equivalent visibility if it should
@@ -221,7 +236,8 @@ same altitude. A method that mixes a high-level step ("fire if due", "move the o
 underneath it ("if `field.Wall.Intersects(...)`, mirror `_step.X`") is really two methods: extract the detail
 into a well-named helper and call it, so the body reads as a short list of steps at one level, each one a call
 to something whose name says what it does. This is the same instinct as STR-2, seen from the reader's side:
-if you have to ask "wait, what level are we on?" partway through a method, split it.
+if you have to ask "wait, what level are we on?" partway through a method, split it. STR-2b gives the one
+exception, a single line at the end.
 
 **STR-8. No feature envy: a rule lives with the data it is about.** A method that mostly reads or changes
 another object's fields belongs on that object. The signs are a `static` or helper method that takes one object
