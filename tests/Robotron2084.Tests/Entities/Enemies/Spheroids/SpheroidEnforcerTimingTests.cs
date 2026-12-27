@@ -231,7 +231,7 @@ public sealed class SpheroidEnforcerTimingTests
         return new PlayFieldBuilder().WithParameters(new WaveParams(
             1,
             SpheroidCount: spheroids,
-            MaxDropsX2: enfnum,
+            MaxEnforcersPerSpheroidX2: enfnum,
             SpheroidDropDelay: cdpTim)).WithRandom(new Random(seed)).Build();
     }
 

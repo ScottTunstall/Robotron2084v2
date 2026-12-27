@@ -142,9 +142,7 @@ public sealed class PlayerDeathTests
             ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: 0,
-            QuarkCount: 0,
-            MaxEnforcersPerSpheroid: 0,
-            MaxTanksPerQuark: 0);
+            QuarkCount: 0);
 
         var gamePalette = new GamePalette();
         var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(5).WithPalette(gamePalette).Build();

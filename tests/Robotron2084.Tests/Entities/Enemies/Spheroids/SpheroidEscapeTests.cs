@@ -54,7 +54,7 @@ public sealed class SpheroidEscapeTests
         return new PlayFieldBuilder().WithParameters(new WaveParams(
             1,
             SpheroidCount: 1,
-            MaxDropsX2: 2,
+            MaxEnforcersPerSpheroidX2: 2,
             SpheroidDropDelay: 3)).WithRandom(new Random(seed)).Build();
     }
 

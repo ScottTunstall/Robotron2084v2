@@ -254,7 +254,7 @@ public sealed class SparkTests
         return new PlayFieldBuilder().WithParameters(new WaveParams(
             1,
             SpheroidCount: 0,
-            MaxDropsX2: 10,
+            MaxEnforcersPerSpheroidX2: 10,
             SpheroidDropDelay: 30)).WithRandom(new Random(seed)).Build();
     }
 

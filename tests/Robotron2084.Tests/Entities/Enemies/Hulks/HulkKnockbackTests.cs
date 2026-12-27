@@ -121,9 +121,7 @@ public sealed class HulkKnockbackTests
             ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: 0,
-            QuarkCount: 0,
-            MaxEnforcersPerSpheroid: 1,
-            MaxTanksPerQuark: 1);
+            QuarkCount: 0);
         return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(1).Build();
     }
 }
