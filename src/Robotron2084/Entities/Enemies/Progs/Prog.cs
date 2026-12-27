@@ -36,7 +36,7 @@ namespace Robotron2084.Entities.Enemies.Progs;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Prog" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Prog : IExplodable, IRemovable, IRunsOff
+public sealed class Prog : IEntity, IExplodable, IRemovable, IRunsOff
 {
     /// <summary>How long one <see cref="ArcadeFrameTimer">beat</see> lasts.</summary>
     /// <remarks>
