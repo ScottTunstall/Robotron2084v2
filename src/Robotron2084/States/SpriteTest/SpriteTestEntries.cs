@@ -166,7 +166,7 @@ public static class SpriteTestEntries
             SpriteTestCycle.CreateFromArcadeFrames(
                 Enumerable.Range(0, Brain.WalkCycleLength)
                     .Select(step => textureSet.BrainAnimationFrameTextures[Brain.GetWalkAnimationFrameIndex(walkSequence, step)]),
-                waveParams.BrainBeatWaitArcadeFrames)) with
+                waveParams.BrainBeatIntervalArcadeFrames)) with
         {
             WalkOn = new SpriteTestWalkOn([Brain.StepXPixels])
         };
