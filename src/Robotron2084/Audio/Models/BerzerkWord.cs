@@ -16,6 +16,7 @@ namespace Robotron2084.Audio.Models;
 ///         <item>"THERE" is also the robot's "THEIR": the chip has one word for both.</item>
 ///     </list>
 /// </remarks>
+// ReSharper disable UnusedMember.Global
 public enum BerzerkWord
 {
     /// <summary>"HELP". On the chip, but the game never says it.</summary>
@@ -165,3 +166,4 @@ public enum BerzerkWord
     /// <summary>A short silence between two words. Not on the chip: a port addition.</summary>
     Pause = 0x40
 }
+// ReSharper restore UnusedMember.Global
