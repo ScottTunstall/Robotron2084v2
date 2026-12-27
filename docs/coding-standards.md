@@ -564,8 +564,8 @@ it a period, delay, rate, sleep or step, and never call a beat a "step" or a "tu
 (a hulk's or a human's beat is a beat; its steps are the moves inside it). The same word names any other repeating
 gap: a move, a grow step, an animation frame (`MoveIntervalArcadeFrames`, `GrowIntervalArcadeFrames`,
 `AnimationIntervalArcadeFrames`), a flash, a cycle (`CycleIntervalClockUnits`), and a gap counted in beats
-(`fireIntervalBeats`). The frames a ROM routine sleeps after its beat may be called its **wait**
-(`beatWaitArcadeFrames`). It is the same length as the interval: the beat itself takes no extra frame (notes §172).
+(`fireIntervalBeats`). The frames a ROM routine sleeps after its beat are the interval too: the beat itself takes no
+extra frame (notes §172). So it is `BrainBeatIntervalArcadeFrames`, as it is `HulkBeatIntervalArcadeFrames`, and never a "beat wait".
 
 **NAM-17. A class is named for what it holds.** A class that holds rules is `...Rules`, and one rule is
 `...Rule`, never "phases", "passes" or "steps". In the
@@ -1390,7 +1390,7 @@ grep -rnE "M4\b|M5\b|round [0-9]|Phase [0-9]|PHASE [A-Z]|plan [0-9]|author's rep
 grep -rnwE 'Art|IArtSource|ArtRect|WalkArtIndex|wake' src tests --include=*.cs
 
 # Retired words (NAM-22): the glossary's "Retired words" table, as a search
-grep -rnE 'SpecScale|SpecWidth|SpecHeight|SpecPixels|ArcadePixelsPerColumn|nearly every tick|spec-px|spec pixel' src tests --include=*.cs
+grep -rnE '[Bb]eatWait|SpecScale|SpecWidth|SpecHeight|SpecPixels|ArcadePixelsPerColumn|nearly every tick|spec-px|spec pixel' src tests --include=*.cs
 
 # Suppressions (never allowed)
 grep -rnE '#pragma warning disable|SuppressMessage|NoWarn' src tests --include=*.cs --include=*.csproj --include=*.props; grep -nE 'NoWarn' Directory.Build.props .editorconfig
