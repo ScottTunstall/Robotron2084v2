@@ -569,7 +569,7 @@ public sealed class StripEffectTests
         return ticks;
     }
 
-    private sealed class FakeDead : IExplodable
+    private sealed class FakeDead : IEntity, IExplodable
     {
         private Rectangle _bounds;
 
