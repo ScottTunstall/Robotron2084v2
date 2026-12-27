@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Robotron2084.Persistence;
+using Robotron2084.Persistence.Models;
 
 namespace Robotron2084.Waves;
 
@@ -13,6 +14,9 @@ namespace Robotron2084.Waves;
 /// </remarks>
 public static class WaveTableFile
 {
+    /// <summary>How the file's text is turned into bytes: UTF-8, with no mark at the start.</summary>
+    private static readonly UTF8Encoding FileEncoding = new(false);
+
     /// <summary>How the file is read and written: strictly, a line for each value, with the electrode types by name.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerOptions.Strict)
     {
@@ -60,7 +64,19 @@ public static class WaveTableFile
     /// <exception cref="PersistenceException">The file could not be written.</exception>
     public static void Save<TWaves>(string path, TWaves waves) where TWaves : class
     {
-        var text = JsonSerializer.Serialize(waves, SerializerOptions) + Environment.NewLine;
-        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, CreateText(waves), FileEncoding);
+    }
+
+    /// <summary>Makes what a wave table's file holds, without writing it, so that several can be saved together (<see cref="AtomicFileSet" />).</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="waves">The table: a <see cref="ClassicWaves" /> or an <see cref="ExtendedWaves" />.</param>
+    public static FileContent CreateFileContent(string path, object waves)
+    {
+        return new FileContent(path, [.. FileEncoding.GetBytes(CreateText(waves))]);
+    }
+
+    private static string CreateText(object waves)
+    {
+        return JsonSerializer.Serialize(waves, waves.GetType(), SerializerOptions) + Environment.NewLine;
     }
 }
