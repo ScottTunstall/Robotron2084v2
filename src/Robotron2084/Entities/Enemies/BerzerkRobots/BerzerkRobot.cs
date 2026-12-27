@@ -36,7 +36,7 @@ namespace Robotron2084.Entities.Enemies.BerzerkRobots;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.BerzerkRobot" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class BerzerkRobot : IExplodable, IRemovable, IWaveStartRobot, IStripDrawer, IRunsOff
+public sealed class BerzerkRobot : IEntity, IExplodable, IRemovable, IWaveStartRobot, IStripDrawer, IRunsOff
 {
     /// <summary>
     ///     The robot's colour when it is not given one: blue, the arcade's colour byte <c>$C0</c> (0, 0, 240).
