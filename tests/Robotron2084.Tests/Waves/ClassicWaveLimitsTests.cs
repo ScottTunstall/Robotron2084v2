@@ -17,7 +17,7 @@ public sealed class ClassicWaveLimitsTests
     [InlineData("SpheroidDropDelay", 12, 40)]
     [InlineData("HulkBeatIntervalArcadeFrames", 5, 9)]
     [InlineData("BrainFireDelay", 25, 80)]
-    [InlineData("BrainBeatWaitArcadeFrames", 6, 10)]
+    [InlineData("BrainBeatIntervalArcadeFrames", 6, 10)]
     [InlineData("TankFireDelay", 20, 40)]
     [InlineData("TankShellSpeed", 160, 255)]
     [InlineData("QuarkDropDelay", 12, 48)]
