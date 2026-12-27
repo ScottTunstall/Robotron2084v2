@@ -93,7 +93,7 @@ public sealed class FamilyMemberSpawnTests
     private static PlayField CreateField(int seed, int wave)
     {
         return new PlayFieldBuilder()
-            .WithParameters(WaveParams.CreateFromWave(wave, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(wave)))
+            .WithParameters(WaveParams.CreateFromWave(wave, WaveTables.GetClassic().GetParameters(wave)))
             .WithRandom(new Random(seed)).Build();
     }
 

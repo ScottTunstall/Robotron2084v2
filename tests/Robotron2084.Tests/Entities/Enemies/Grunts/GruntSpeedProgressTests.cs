@@ -192,7 +192,7 @@ public sealed class GruntSpeedProgressTests
     /// </summary>
     private static PlayField CreateField(int wave = 1)
     {
-        var waveParams = WaveParams.CreateFromWave(wave, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(wave)) with
+        var waveParams = WaveParams.CreateFromWave(wave, WaveTables.GetClassic().GetParameters(wave)) with
         {
             MommyCount = 0, DaddyCount = 0, MikeyCount = 0
         };
