@@ -134,10 +134,10 @@
                         <TextBox x:Name="SpheroidDropDelay" Text="{Binding [SpheroidDropDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [SpheroidDropDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The most enforcers one spheroid can drop, doubled. 8 means up to 4 enforcers, 9 or 10 means up to 5, and 11 or 12 means up to 6. Each spheroid drops at least 1. The quarks use the same number for their tanks, so changing it here changes theirs too.">
-                        <Label Content="Most Enforcers Dropped (x2)" Target="{Binding ElementName=MaxDropsX2}" />
-                        <TextBox x:Name="MaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [MaxEnforcersPerSpheroid].Description}">
+                        <Label Content="{Binding [MaxEnforcersPerSpheroid].Label}" Target="{Binding ElementName=MaxEnforcersPerSpheroid}" />
+                        <TextBox x:Name="MaxEnforcersPerSpheroid" Text="{Binding [MaxEnforcersPerSpheroid].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MaxEnforcersPerSpheroid].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
@@ -186,10 +186,10 @@
                         <TextBox x:Name="QuarkMaxSpeed" Text="{Binding [QuarkMaxSpeed].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [QuarkMaxSpeed].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The most tanks one quark can drop, doubled. 8 means up to 4 tanks, 9 or 10 means up to 5, and 11 or 12 means up to 6. Each quark drops at least 1. The spheroids use the same number for their enforcers, so changing it here changes theirs too.">
-                        <Label Content="Most Tanks Dropped (x2)" Target="{Binding ElementName=QuarkMaxDropsX2}" />
-                        <TextBox x:Name="QuarkMaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [MaxTanksPerQuark].Description}">
+                        <Label Content="{Binding [MaxTanksPerQuark].Label}" Target="{Binding ElementName=MaxTanksPerQuark}" />
+                        <TextBox x:Name="MaxTanksPerQuark" Text="{Binding [MaxTanksPerQuark].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MaxTanksPerQuark].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
