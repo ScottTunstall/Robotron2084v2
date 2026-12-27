@@ -131,7 +131,7 @@ public sealed class SoundBoard : ISoundBoard
 
     private readonly BoardMemory _boardMemory = new();
     private readonly BoardOutput _boardOutput = new();
-    private readonly IReadOnlyDictionary<int, Func<IEnumerable<OutputChange>>> _routines;
+    private readonly Dictionary<int, Func<IEnumerable<OutputChange>>> _routines;
     private readonly WaveTableSound _waveTableSound;
     private int _cyclesLeftInChange;
     private byte _nextLevel;
