@@ -1,5 +1,6 @@
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Persistence;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -44,9 +45,9 @@ public sealed class BonusWaveTableTests
     [Fact]
     public void OnlyTheExtendedTables_HaveBonusWaves()
     {
-        Assert.Null(ClassicWaveTable.Table.WholeFamilyRescuesForBonusWave);
-        Assert.Null(TwoPlayerSimultaneousClassicWaveTable.Table.WholeFamilyRescuesForBonusWave);
-        Assert.Equal(3, ExtendedWaveTable.Table.WholeFamilyRescuesForBonusWave);
-        Assert.Equal(3, TwoPlayerSimultaneousExtendedWaveTable.Table.WholeFamilyRescuesForBonusWave);
+        Assert.Null(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).WholeFamilyRescuesForBonusWave);
+        Assert.Null(WaveTables.Get(GameStyle.Classic, GameMode.TwoPlayerSimultaneous).WholeFamilyRescuesForBonusWave);
+        Assert.Equal(3, WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer).WholeFamilyRescuesForBonusWave);
+        Assert.Equal(3, WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).WholeFamilyRescuesForBonusWave);
     }
 }

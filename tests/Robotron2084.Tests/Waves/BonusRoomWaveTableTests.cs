@@ -21,12 +21,12 @@ public sealed class BonusRoomWaveTableTests
     {
         var waves = GetWaves(GameStyle.Extended, gameMode);
 
-        Assert.Equal(BonusRooms, waves.Where(wave => wave.IsSpecialWave).Select(wave => wave.ResolvedWave));
-        Assert.Equal(BonusRooms, waves.Where(wave => wave.SayBonusWave).Select(wave => wave.ResolvedWave));
+        Assert.Equal(BonusRooms, waves.Where(wave => wave.IsSpecialWave).Select(wave => wave.WaveNumber));
+        Assert.Equal(BonusRooms, waves.Where(wave => wave.SayBonusWave).Select(wave => wave.WaveNumber));
         Assert.All(BonusRooms, waveNumber =>
         {
             var waveBefore = waves[waveNumber - 2];
-            Assert.True(waveBefore.QuarkCount >= 10, $"wave {waveBefore.ResolvedWave}");
+            Assert.True(waveBefore.QuarkCount >= 10, $"wave {waveBefore.WaveNumber}");
             Assert.Equal(0, waveBefore.GruntCount);
         });
     }
@@ -101,9 +101,9 @@ public sealed class BonusRoomWaveTableTests
     [InlineData(72, 24)]
     public void AfterTheLastWave_TheSameArcadeWavesRepeatAsInTheArcade_WithTheirBonusRooms(int waveNumber, int expectedWave)
     {
-        Assert.Equal(expectedWave, ExtendedWaveTable.Table.ResolveWave(waveNumber));
-        Assert.Equal(expectedWave, TwoPlayerSimultaneousExtendedWaveTable.Table.ResolveWave(waveNumber));
-        Assert.Equal(GetArcadeValues(ClassicWaveTable.Table.GetParameters(41)), GetArcadeValues(ExtendedWaveTable.Table.GetParameters(48)));
+        Assert.Equal(expectedWave, WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer).ResolveWave(waveNumber));
+        Assert.Equal(expectedWave, WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).ResolveWave(waveNumber));
+        Assert.Equal(GetArcadeValues(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(41)), GetArcadeValues(WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer).GetParameters(48)));
     }
 
     private static int CountFamily(WaveTableRow wave)
@@ -114,7 +114,7 @@ public sealed class BonusRoomWaveTableTests
     /// <summary>Takes away what the arcade's table does not have: the wave's own number and the port's own switches.</summary>
     private static WaveTableRow GetArcadeValues(WaveTableRow wave)
     {
-        return wave with { ResolvedWave = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false, XmasTreeElectrodes = false, XmasPresentElectrodes = false };
+        return wave with { WaveNumber = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false, XmasTreeElectrodes = false, XmasPresentElectrodes = false };
     }
 
     private static WaveTableRow[] GetBonusRooms(GameMode gameMode)
@@ -124,7 +124,6 @@ public sealed class BonusRoomWaveTableTests
 
     private static WaveTableRow[] GetWaves(GameStyle gameStyle, GameMode gameMode)
     {
-        var table = WaveTables.Get(gameStyle, gameMode);
-        return [.. Enumerable.Range(1, table.WaveCount).Select(table.GetParameters)];
+        return [.. WaveTables.Get(gameStyle, gameMode).Waves];
     }
 }

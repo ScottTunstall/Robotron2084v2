@@ -1,4 +1,5 @@
 using Robotron2084.Persistence;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -105,6 +106,6 @@ public sealed class DifficultyTuningTests
 
     private static WaveParams Wave(int number)
     {
-        return WaveParams.CreateFromWave(number, ClassicWaveTable.Table.GetParameters(number));
+        return WaveParams.CreateFromWave(number, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(number));
     }
 }
