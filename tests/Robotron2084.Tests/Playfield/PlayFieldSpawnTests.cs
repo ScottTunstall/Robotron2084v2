@@ -160,9 +160,7 @@ public sealed class PlayFieldSpawnTests
             ElectrodeCount: electrodes,
             HulkCount: hulks,
             SpheroidCount: spheroids,
-            QuarkCount: quarks,
-            MaxEnforcersPerSpheroid: 2,
-            MaxTanksPerQuark: 2);
+            QuarkCount: quarks);
 
         return new PlayFieldBuilder().WithParameters(waveParams).WithBounds(InnerBounds).WithSeed(1234).Build();
     }
