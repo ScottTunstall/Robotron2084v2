@@ -3,6 +3,7 @@ using Robotron2084.Persistence;
 using Robotron2084.Platform;
 using Robotron2084.Startup;
 using Robotron2084.Startup.Models;
+using Robotron2084.Waves;
 
 DirectStart? directStart;
 try
@@ -18,6 +19,15 @@ catch (FormatException formatException)
 
 try
 {
+    var waveTableFaults = WaveTableFolder.Default.GetFaults();
+    if (waveTableFaults.Count > 0)
+    {
+        if (!NativeMessageBox.IsAnsweredYes(RevertWaveTablesQuestion.GetText(waveTableFaults)))
+            return 0;
+
+        WaveTableFolder.Default.Revert(waveTableFaults);
+    }
+
     using var robotronGame = new RobotronGame(directStart);
     robotronGame.Run();
 }
