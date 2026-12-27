@@ -48,8 +48,8 @@ public sealed class DifficultyTuningTests
         var adjusted = DifficultyTuning.Apply(Wave(6), 2, 2);
 
         Assert.Equal(17, adjusted.GruntMoveDelay); // 15 + 2
-        Assert.Equal(8, adjusted.MaxDropsX2); // 10 − 2
-        Assert.Equal(4, adjusted.MaxEnforcersPerSpheroid); // ceil(8/2)
+        Assert.Equal(8, adjusted.MaxEnforcersPerSpheroidX2); // 10 − 2
+        Assert.Equal(8, adjusted.MaxTanksPerQuarkX2); // 10 − 2
         Assert.Equal(23, adjusted.EnforcerFireDelay); // 20 + 3
         Assert.Equal(8, adjusted.HulkMoveDelay); // 7 + 1
         Assert.Equal(47, adjusted.BrainFireDelay); // 40 + 7
@@ -66,9 +66,8 @@ public sealed class DifficultyTuningTests
 
         Assert.Equal(13, adjusted.GruntMoveDelay); // 15 − round(15×42/256)=15−2
         Assert.Equal(4, adjusted.ShortestGruntMoveDelay); // 5 − 1
-        Assert.Equal(12, adjusted.MaxDropsX2); // 10 + 2
-        Assert.Equal(6, adjusted.MaxEnforcersPerSpheroid); // ceil(12/2), following ENFNUM
-        Assert.Equal(6, adjusted.MaxTanksPerQuark);
+        Assert.Equal(12, adjusted.MaxEnforcersPerSpheroidX2); // 10 + 2
+        Assert.Equal(12, adjusted.MaxTanksPerQuarkX2); // 10 + 2
         Assert.Equal(17, adjusted.EnforcerFireDelay); // 20 − 3
         Assert.Equal(17, adjusted.SpheroidDropDelay); // 20 − 3
         Assert.Equal(6, adjusted.HulkMoveDelay); // 7 − 1
@@ -85,7 +84,8 @@ public sealed class DifficultyTuningTests
     {
         var adjusted = DifficultyTuning.Apply(Wave(4), 2, 3);
 
-        Assert.Equal(8, adjusted.MaxDropsX2);
+        Assert.Equal(8, adjusted.MaxEnforcersPerSpheroidX2);
+        Assert.Equal(8, adjusted.MaxTanksPerQuarkX2);
     }
 
     [Fact]
@@ -93,7 +93,17 @@ public sealed class DifficultyTuningTests
     {
         var adjusted = DifficultyTuning.Apply(Wave(5), 2, 2);
 
-        Assert.Equal(8, adjusted.MaxDropsX2);
+        Assert.Equal(8, adjusted.MaxEnforcersPerSpheroidX2);
+        Assert.Equal(8, adjusted.MaxTanksPerQuarkX2);
+    }
+
+    [Fact]
+    public void SpheroidsAndQuarksAreMovedEachFromTheirOwnNumber()
+    {
+        var adjusted = DifficultyTuning.Apply(Wave(6) with { MaxEnforcersPerSpheroidX2 = 8, MaxTanksPerQuarkX2 = 10 }, 8, 3);
+
+        Assert.Equal(9, adjusted.MaxEnforcersPerSpheroidX2); // 8 + 1
+        Assert.Equal(12, adjusted.MaxTanksPerQuarkX2); // 10 + 2
     }
 
     [Fact]

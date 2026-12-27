@@ -4,6 +4,9 @@ namespace Robotron2084.Tests.Waves;
 /// <remarks>Disassembly: the counts at <c>$2E24</c> and the settings at <c>$2C20</c>.</remarks>
 public static class ArcadeWaveValues
 {
+    /// <summary>Where in a row the arcade's number for how much a spheroid or quark drops is. It is twice the most either may drop.</summary>
+    public const int DropsIndex = 9;
+
     /// <summary>
     ///     A row for each wave, wave 1 first: the nine counts (grunts, electrodes, Mommies, Daddies, Mikeys, hulks, brains, spheroids and
     ///     quarks), then the twelve settings in the order the wave tables have them.
@@ -51,4 +54,10 @@ public static class ArcadeWaveValues
         [80, 0, 3, 3, 3, 6, 0, 5, 1, 11, 15, 4, 14, 18, 5, 25, 6, 24, 192, 14, 60],
         [30, 15, 10, 10, 10, 2, 25, 1, 1, 11, 3, 3, 14, 20, 5, 25, 6, 24, 192, 14, 60]
     ];
+
+    /// <summary>Gets the rows as the wave tables have them: with the most that is dropped, and not twice that. It is rounded down (notes §182).</summary>
+    public static int[][] GetTableRows()
+    {
+        return [.. Rows.Select(row => row.Select((value, i) => i == DropsIndex ? value / 2 : value).ToArray())];
+    }
 }

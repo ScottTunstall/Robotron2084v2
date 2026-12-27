@@ -10,7 +10,8 @@ public sealed class ClassicWaveLimitsTests
 {
     /// <summary>Disassembly: the records at $2C20. GruntMoveDelay's lowest is 3 because the arcade's own wave 40 is below its record.</summary>
     [Theory]
-    [InlineData("MaxDropsX2", 8, 12)]
+    [InlineData("MaxEnforcersPerSpheroid", 4, 6)]
+    [InlineData("MaxTanksPerQuark", 4, 6)]
     [InlineData("GruntMoveDelay", 3, 20)]
     [InlineData("ShortestGruntMoveDelay", 3, 10)]
     [InlineData("EnforcerFireDelay", 13, 40)]

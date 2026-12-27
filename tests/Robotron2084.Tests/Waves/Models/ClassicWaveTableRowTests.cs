@@ -27,7 +27,8 @@ public sealed class ClassicWaveTableRowTests
             "BrainCount",
             "SpheroidCount",
             "QuarkCount",
-            "MaxDropsX2",
+            "MaxEnforcersPerSpheroid",
+            "MaxTanksPerQuark",
             "GruntMoveDelay",
             "ShortestGruntMoveDelay",
             "EnforcerFireDelay",
@@ -74,12 +75,30 @@ public sealed class ClassicWaveTableRowTests
             var waveParams = WaveParams.CreateFromWave(wave.WaveNumber, wave);
 
             var arcadeOnly = new WaveParams(wave.WaveNumber, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount,
-                wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, waveParams.MaxEnforcersPerSpheroid, waveParams.MaxTanksPerQuark,
+                wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount, wave.MaxEnforcersPerSpheroid * 2, wave.MaxTanksPerQuark * 2,
                 wave.GruntMoveDelay, wave.ShortestGruntMoveDelay, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkMoveDelay, wave.BrainFireDelay,
                 wave.BrainMoveDelay, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed,
                 ElectrodeVariant: (int)wave.ElectrodeType);
             Assert.Equal(arcadeOnly, waveParams);
         });
+    }
+
+    [Fact]
+    public void SpheroidsAndQuarks_DropHalfTheArcadesNumber_RoundedDown()
+    {
+        var arcadeDrops = ArcadeWaveValues.Rows.Select(row => row[ArcadeWaveValues.DropsIndex] / 2).ToArray();
+
+        Assert.Equal(arcadeDrops, WaveTables.GetClassic().Waves.Select(wave => wave.MaxEnforcersPerSpheroid));
+        Assert.Equal(arcadeDrops, WaveTables.GetClassic().Waves.Select(wave => wave.MaxTanksPerQuark));
+    }
+
+    [Fact]
+    public void SpheroidsAndQuarks_EachHaveTheirOwnNumber()
+    {
+        var waveParams = WaveParams.CreateFromWave(1, PlayableWave with { MaxEnforcersPerSpheroid = 4, MaxTanksPerQuark = 6 });
+
+        Assert.Equal(8, waveParams.MaxEnforcersPerSpheroidX2);
+        Assert.Equal(12, waveParams.MaxTanksPerQuarkX2);
     }
 
     [Fact]

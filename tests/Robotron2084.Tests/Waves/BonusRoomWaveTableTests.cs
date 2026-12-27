@@ -72,7 +72,7 @@ public sealed class BonusRoomWaveTableTests
     {
         var others = GetWaves(gameMode).Where(wave => !wave.IsSpecialWave).Select(GetArcadeValues);
 
-        Assert.Equal(ArcadeWaveValues.Rows, others);
+        Assert.Equal(ArcadeWaveValues.GetTableRows(), others);
     }
 
     [Theory]
@@ -85,7 +85,7 @@ public sealed class BonusRoomWaveTableTests
     {
         Assert.Equal(expectedWave, WaveTables.GetExtended(GameMode.OnePlayer).ResolveWave(waveNumber));
         Assert.Equal(expectedWave, WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).ResolveWave(waveNumber));
-        Assert.Equal(ArcadeWaveValues.Rows[20], GetArcadeValues(WaveTables.GetExtended(GameMode.OnePlayer).GetParameters(48)));
+        Assert.Equal(ArcadeWaveValues.GetTableRows()[20], GetArcadeValues(WaveTables.GetExtended(GameMode.OnePlayer).GetParameters(48)));
     }
 
     private static int CountFamily(ExtendedWaveTableRow wave)
@@ -93,13 +93,13 @@ public sealed class BonusRoomWaveTableTests
         return wave.MommyCount + wave.DaddyCount + wave.MikeyCount;
     }
 
-    /// <summary>Gets the values the arcade has too, in the order of <see cref="ArcadeWaveValues.Rows" />.</summary>
+    /// <summary>Gets the values the arcade has too, in the order of <see cref="ArcadeWaveValues.GetTableRows" />.</summary>
     private static int[] GetArcadeValues(ExtendedWaveTableRow wave)
     {
         return
         [
             wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount, wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount,
-            wave.MaxDropsX2, wave.GruntMoveDelay, wave.ShortestGruntMoveDelay, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkMoveDelay,
+            wave.MaxEnforcersPerSpheroid, wave.GruntMoveDelay, wave.ShortestGruntMoveDelay, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkMoveDelay,
             wave.BrainFireDelay, wave.BrainMoveDelay, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed
         ];
     }
