@@ -41,17 +41,30 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     private readonly IntVector2 _position;
     private readonly ArcadeFrameTimer _shrivelArcadeFrameTimer = new();
     private readonly TextureSet _textureSet;
+    private readonly int _variant;
     private readonly int _wave;
     private int _shrivelStep;
 
-    /// <summary>Makes an electrode for the given wave.</summary>
+    /// <summary>Makes an electrode of the shape the arcade has on the given wave.</summary>
     /// <param name="textureSet">The shared texture set.</param>
     /// <param name="gameEvents">Where the electrode announces what happens to it.</param>
     /// <param name="position">Where the electrode's top-left corner is.</param>
     /// <param name="wave">The wave number. It decides which shape of electrode is drawn, and in which palette index.</param>
     public Electrode(TextureSet textureSet, IGameEvents gameEvents, IntVector2 position, int wave = 1)
-        : this(textureSet, gameEvents, position, wave, GetArcadeCollisionSize(wave))
+        : this(textureSet, gameEvents, position, wave, WavePaletteTables.GetElectrodeVariant(wave))
     {
+    }
+
+    /// <summary>Makes an electrode of any shape.</summary>
+    /// <param name="textureSet">The shared texture set.</param>
+    /// <param name="gameEvents">Where the electrode announces what happens to it.</param>
+    /// <param name="position">Where the electrode's top-left corner is.</param>
+    /// <param name="wave">The wave number. It decides which palette index the electrode is drawn in.</param>
+    /// <param name="variant">Which of the arcade's shapes it is, from 0.</param>
+    public Electrode(TextureSet textureSet, IGameEvents gameEvents, IntVector2 position, int wave, int variant)
+        : this(textureSet, gameEvents, position, wave, GetArcadeCollisionSize(variant))
+    {
+        _variant = variant;
     }
 
     /// <summary>Makes an electrode of a size of its own, whatever the wave's shape is.</summary>
@@ -131,11 +144,11 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
         _gameEvents.Raise(new GameEvent(GameEventKind.EnemyKilled, Position, EnemyKind.Electrode));
     }
 
-    /// <summary>Works out how big a wave's electrodes are, in port pixels. Each shape of electrode has its own size.</summary>
-    /// <param name="wave">The wave number, which decides the shape.</param>
-    /// <returns>The width and the height, in port pixels.</returns>
+    /// <summary>Gets how big a shape of electrode is, in arcade pixels. Each shape has its own size.</summary>
+    /// <param name="variant">Which of the arcade's shapes it is, from 0.</param>
+    /// <returns>The width and the height, in arcade pixels.</returns>
     /// <remarks>
-    ///     The "2084" electrode of every tenth wave is wider and shorter than the rest.
+    ///     The "2084" electrode is wider and shorter than the rest.
     ///     <list type="bullet">
     ///         <item>
     ///             Original source: <c>RRP8.ASM</c>, the images from <c>PSTP1V</c> on (the source calls electrodes posts), where
@@ -146,9 +159,9 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
     ///         </item>
     ///     </list>
     /// </remarks>
-    internal static (int Width, int Height) GetArcadeCollisionSize(int wave)
+    internal static (int Width, int Height) GetArcadeCollisionSize(int variant)
     {
-        return CollisionSizes.ElectrodeCollisionSizeByVariant[WavePaletteTables.GetElectrodeVariant(wave)];
+        return CollisionSizes.ElectrodeCollisionSizeByVariant[variant];
     }
 
     /// <summary>Which of its shape's animation frames the electrode is showing: 0 until it begins to shrink, then 1 and 2.</summary>
@@ -163,10 +176,10 @@ public class Electrode : IEntity, IAnimationFrameSource, IRemovable
         return WavePaletteTables.GetElectrodePaletteIndex(_wave);
     }
 
-    /// <summary>Which shape of electrode is drawn. The wave number decides it.</summary>
+    /// <summary>Which of the arcade's shapes is drawn, from 0.</summary>
     /// <remarks>The arcade gives names to only the first four shapes. Its own table goes through 9 shapes in every 10 waves.</remarks>
     internal int GetVariantIndex()
     {
-        return WavePaletteTables.GetElectrodeVariant(_wave);
+        return _variant;
     }
 }

@@ -6,7 +6,7 @@ namespace Robotron2084.Entities.Enemies.Electrodes.Models;
 /// <param name="TextureName">The content name of its sprite, which is drawn in its own colours.</param>
 /// <param name="CollisionSize">How big it is, in arcade pixels. It is the size of the sprite.</param>
 public sealed record IndestructibleElectrodeTypeRow(
-    ElectrodeType ElectrodeType,
+    ExtendedElectrodeType ElectrodeType,
     string DisplayName,
     string TextureName,
     (int Width, int Height) CollisionSize);

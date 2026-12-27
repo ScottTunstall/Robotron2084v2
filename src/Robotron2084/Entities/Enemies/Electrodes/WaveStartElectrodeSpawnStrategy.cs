@@ -4,6 +4,7 @@ using Robotron2084.Playfield;
 using Robotron2084.Playfield.Spawning;
 using Robotron2084.Playfield.Spawning.Models;
 using Robotron2084.Tuning;
+using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Entities.Enemies.Electrodes;
 
@@ -18,7 +19,7 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
     public void Spawn(WaveStartSpawnParams waveStartSpawnParams)
     {
         var playField = waveStartSpawnParams.PlayField;
-        if (IndestructibleElectrodeTypes.Find(playField.WaveParams.ElectrodeType) is { } electrodeTypeRow)
+        if (IndestructibleElectrodeTypes.Find(playField.WaveParams.IndestructibleElectrodeType) is { } electrodeTypeRow)
         {
             SpawnIndestructible(waveStartSpawnParams, electrodeTypeRow);
             return;
@@ -26,9 +27,8 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
 
         var playfieldEntities = waveStartSpawnParams.PlayfieldEntities;
         var placement = waveStartSpawnParams.SpawnPlacement;
-        var wave = playField.WaveParams.WaveNumber;
-        var playerClearArea = PlayerClearArea.GetForWave(wave).ForElectrodes();
-        var collisionSize = playField.WaveParams.EnableXmasTreeElectrodes ? CollisionSizes.XmasElectrodeCollisionSize : Electrode.GetArcadeCollisionSize(wave);
+        var playerClearArea = PlayerClearArea.GetForWave(playField.WaveParams.WaveNumber).ForElectrodes();
+        var collisionSize = GetCollisionSize(playField.WaveParams);
         for (var i = 0; i < playField.WaveParams.ElectrodeCount; i++)
         {
             var position = placement.FindPosition(collisionSize, playerClearArea, playfieldEntities.IsClearAtWaveStart);
@@ -52,6 +52,16 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
         }
     }
 
+    /// <summary>Gets how big the wave's electrodes are, in arcade pixels.</summary>
+    /// <param name="waveParams">The wave.</param>
+    private static (int Width, int Height) GetCollisionSize(WaveParams waveParams)
+    {
+        if (waveParams.EnableXmasTreeElectrodes)
+            return CollisionSizes.XmasElectrodeCollisionSize;
+
+        return Electrode.GetArcadeCollisionSize(GetVariant(waveParams));
+    }
+
     /// <summary>
     ///     Makes one of the wave's electrodes: a Christmas tree if the wave has them, or a present at random if it has those as
     ///     well, or else an ordinary one.
@@ -68,7 +78,14 @@ public sealed class WaveStartElectrodeSpawnStrategy : IWaveStartSpawnStrategy
         if (waveParams.EnableXmasTreeElectrodes)
             return new XmasTreeElectrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
 
-        return new Electrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber);
+        return new Electrode(playField.TextureSet, playField.GameEvents, position, waveParams.WaveNumber, GetVariant(waveParams));
+    }
+
+    /// <summary>Gets which of the arcade's shapes the wave's electrodes are, from 0.</summary>
+    /// <param name="waveParams">The wave. Its electrodes are not ones that nothing can destroy.</param>
+    private static int GetVariant(WaveParams waveParams)
+    {
+        return waveParams.ElectrodeVariant ?? WavePaletteTables.GetElectrodeVariant(waveParams.WaveNumber);
     }
 
     /// <summary>Tosses a coin.</summary>
