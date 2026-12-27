@@ -48,7 +48,7 @@ namespace Robotron2084.Entities.Enemies.Brains;
 ///     reprogramming, to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Brain : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
+public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>How far the brain moves sideways on each <see cref="ArcadeFrameTimer">beat</see>, in port pixels.</summary>
     /// <remarks>
