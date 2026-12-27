@@ -143,7 +143,7 @@ public sealed class CodeReviewFixesTests
     [Fact]
     public void AnUnknownFamilyMemberKindIsRefused_NotTakenForDaddy()
     {
-        var unknownKind = (FamilyMemberKind)123;
+        const FamilyMemberKind unknownKind = (FamilyMemberKind)123;
 
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => unknownKind.GetArcadeCollisionSize());
     }
