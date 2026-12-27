@@ -24,7 +24,7 @@ public sealed class XmasTreeElectrodeTests
             .WithParameters(new WaveParams(1, ElectrodeCount: 5, EnableXmasTreeElectrodes: hasTrees))
             .Build();
 
-        Assert.Equal(5, playField.PlayfieldEntities.Electrodes.Count());
+        Assert.Equal(5, playField.PlayfieldEntities.Electrodes.Count);
         Assert.All(playField.PlayfieldEntities.Electrodes, electrode => Assert.Equal(hasTrees, electrode is XmasTreeElectrode));
     }
 
