@@ -57,7 +57,7 @@ public static class ClassicWaveLimits
         [nameof(ClassicWaveTableRow.SpheroidDropDelay)] = new(12, 40),
         [nameof(ClassicWaveTableRow.HulkBeatIntervalArcadeFrames)] = new(5, 9),
         [nameof(ClassicWaveTableRow.BrainFireDelay)] = new(25, 80),
-        [nameof(ClassicWaveTableRow.BrainBeatWaitArcadeFrames)] = new(6, 10),
+        [nameof(ClassicWaveTableRow.BrainBeatIntervalArcadeFrames)] = new(6, 10),
         [nameof(ClassicWaveTableRow.TankFireDelay)] = new(20, 40),
         [nameof(ClassicWaveTableRow.TankShellSpeed)] = new(160, 255),
         [nameof(ClassicWaveTableRow.QuarkDropDelay)] = new(12, 48),

@@ -63,7 +63,7 @@ public static class ExtendedWaveLimits
         [nameof(ExtendedWaveTableRow.SpheroidDropDelay)] = new(12, 40),
         [nameof(ExtendedWaveTableRow.HulkBeatIntervalArcadeFrames)] = new(5, 9),
         [nameof(ExtendedWaveTableRow.BrainFireDelay)] = new(25, 80),
-        [nameof(ExtendedWaveTableRow.BrainBeatWaitArcadeFrames)] = new(6, 10),
+        [nameof(ExtendedWaveTableRow.BrainBeatIntervalArcadeFrames)] = new(6, 10),
         [nameof(ExtendedWaveTableRow.TankFireDelay)] = new(20, 40),
         [nameof(ExtendedWaveTableRow.TankShellSpeed)] = new(160, 255),
         [nameof(ExtendedWaveTableRow.QuarkDropDelay)] = new(12, 48),

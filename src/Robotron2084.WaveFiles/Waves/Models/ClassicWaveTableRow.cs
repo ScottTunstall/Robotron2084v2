@@ -43,14 +43,14 @@ namespace Robotron2084.Waves.Models;
 ///     Original source: <c>RRC11.ASM</c> <c>CDPTIM</c>. Disassembly: <c>$BE60</c>.
 /// </param>
 /// <param name="HulkBeatIntervalArcadeFrames">
-///     How many fiftieths of a second pass between a hulk's beats. A smaller number is a faster hulk.
+///     How many fiftieths of a second there are from one of a hulk's beats to the next. A smaller number is a faster hulk.
 ///     Original source: <c>RRH11.ASM</c> <c>HLKSPD</c>. Disassembly: <c>$BE61</c>.
 /// </param>
 /// <param name="BrainFireDelay">
 ///     The longest a brain waits between cruise missiles, in beats.
 ///     Original source: <c>RRB10.ASM</c> <c>BSHTIM</c>. Disassembly: <c>$BE62</c>.
 /// </param>
-/// <param name="BrainBeatWaitArcadeFrames">
+/// <param name="BrainBeatIntervalArcadeFrames">
 ///     How many fiftieths of a second there are from one of a brain's beats to the next. A smaller number is a faster brain.
 ///     Original source: <c>RRB10.ASM</c> <c>BRNSPD</c>. Disassembly: <c>$BE63</c>.
 /// </param>
@@ -92,7 +92,7 @@ public sealed record ClassicWaveTableRow(
     int SpheroidDropDelay,
     int HulkBeatIntervalArcadeFrames,
     int BrainFireDelay,
-    int BrainBeatWaitArcadeFrames,
+    int BrainBeatIntervalArcadeFrames,
     int TankFireDelay,
     int TankShellSpeed,
     int QuarkDropDelay,
@@ -147,7 +147,7 @@ public sealed record ClassicWaveTableRow(
             (nameof(SpheroidDropDelay), SpheroidDropDelay),
             (nameof(HulkBeatIntervalArcadeFrames), HulkBeatIntervalArcadeFrames),
             (nameof(BrainFireDelay), BrainFireDelay),
-            (nameof(BrainBeatWaitArcadeFrames), BrainBeatWaitArcadeFrames),
+            (nameof(BrainBeatIntervalArcadeFrames), BrainBeatIntervalArcadeFrames),
             (nameof(TankFireDelay), TankFireDelay),
             (nameof(TankShellSpeed), TankShellSpeed),
             (nameof(QuarkDropDelay), QuarkDropDelay),
