@@ -1,9 +1,7 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -106,6 +104,133 @@ public sealed class WaveTableViewTests
         });
     }
 
+    [Fact]
+    public void OnlyTheWaveNumbers_HaveTheMenuForTheRow()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.IsType<WaveRowMenu>(GetGridCell(waveTableView, "WaveNumber", RowIndex).ContextMenu);
+            Assert.Null(GetGridCell(waveTableView, "GruntCount", RowIndex).ContextMenu);
+        });
+    }
+
+    [Fact]
+    public void CopyingARowFromTheMenu_LetsItBePastedOverAnother()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.False(OpenRowMenu(waveTableView, RowIndex).PasteItem.IsEnabled);
+            Edit(waveTableView, "GruntCount", "77");
+
+            Click(OpenRowMenu(waveTableView, RowIndex).CopyItem);
+            var waveRowMenu = OpenRowMenu(waveTableView, RowIndex + 1);
+            Assert.True(waveRowMenu.PasteItem.IsEnabled);
+            Click(waveRowMenu.PasteItem);
+
+            var pastedRow = ((WaveTableViewModel)waveTableView.DataContext).Rows[RowIndex + 1];
+            Assert.Equal("77", pastedRow.Cells.Single(cell => cell.Name == "GruntCount").Text);
+            Assert.All(waveTableView.WaveGrid.SelectedCells, cell => Assert.Same(pastedRow, cell.Item));
+            Assert.Equal(waveTableView.WaveGrid.Columns.Count, waveTableView.WaveGrid.SelectedCells.Count);
+        });
+    }
+
+    [Theory]
+    [InlineData(WaveTableFileNames.Extended, WaveTableFileNames.Classic)]
+    [InlineData(WaveTableFileNames.Classic, WaveTableFileNames.Extended)]
+    [InlineData(WaveTableFileNames.Extended, WaveTableFileNames.TwoPlayerSimultaneousExtended)]
+    public void ARowCopiedFromAnotherTable_CannotBePasted(string copiedFileName, string pastedFileName)
+    {
+        var waveRowClipboard = new InMemoryWaveRowClipboard();
+        RunOnWindowThread(waveTableView => Click(OpenRowMenu(waveTableView, RowIndex).CopyItem), copiedFileName, waveRowClipboard);
+
+        RunOnWindowThread(waveTableView =>
+        {
+            var waveRowMenu = OpenRowMenu(waveTableView, RowIndex + 1);
+            Assert.False(waveRowMenu.PasteItem.IsEnabled);
+
+            Click(waveRowMenu.PasteItem);
+
+            Assert.False(((WaveTableViewModel)waveTableView.DataContext).HasUnsavedChanges);
+        }, pastedFileName, waveRowClipboard);
+    }
+
+    [Theory]
+    [InlineData("GruntCount", "GruntCount")]
+    [InlineData("ElectrodeType", "ElectrodeType")]
+    [InlineData("WaveNumber", null)]
+    public void DoubleClickingACell_OpensTheDialogOnItsValue(string parameterName, string? selectedValueName)
+    {
+        var fakeWaveDialog = new FakeWaveDialog();
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.True(IsDoubleClickHandled(waveTableView, parameterName));
+
+            Assert.True(fakeWaveDialog.WasShown);
+            Assert.Equal(selectedValueName, fakeWaveDialog.SelectedValueName);
+        }, fakeWaveDialog: fakeWaveDialog);
+    }
+
+    [Fact]
+    public void DoubleClickingAValueThatHasNoTab_LeavesItToTheGrid()
+    {
+        var fakeWaveDialog = new FakeWaveDialog();
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.False(IsDoubleClickHandled(waveTableView, FakeWaveDialog.MissingValueName));
+
+            Assert.False(fakeWaveDialog.WasShown);
+            Assert.True(fakeWaveDialog.WasClosed);
+        }, fakeWaveDialog: fakeWaveDialog);
+    }
+
+    [Fact]
+    public void DoubleClickingWhileACellIsBeingEdited_TakesWhatIsInItFirst()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Edit(waveTableView, "GruntCount", "77");
+
+            IsDoubleClickHandled(waveTableView, "HulkCount");
+
+            Assert.Equal("77", GetCell(waveTableView, "GruntCount").Text);
+        });
+    }
+
+    /// <summary>Double-clicks a cell, and says whether that did something other than what the grid does by itself.</summary>
+    private static bool IsDoubleClickHandled(WaveTableView waveTableView, string parameterName)
+    {
+        var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Control.PreviewMouseDoubleClickEvent };
+        GetGridCell(waveTableView, parameterName, RowIndex).RaiseEvent(mouseButtonEventArgs);
+        return mouseButtonEventArgs.Handled;
+    }
+
+    /// <summary>Does what opening the menu on a wave's number does, without putting it on the screen.</summary>
+    private static WaveRowMenu OpenRowMenu(WaveTableView waveTableView, int rowIndex)
+    {
+        var gridCell = GetGridCell(waveTableView, "WaveNumber", rowIndex);
+        var waveRowMenu = (WaveRowMenu)gridCell.ContextMenu!;
+        waveRowMenu.PlacementTarget = gridCell;
+        waveRowMenu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+        return waveRowMenu;
+    }
+
+    private static void Click(MenuItem menuItem)
+    {
+        menuItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+    }
+
+    private static DataGridCell GetGridCell(WaveTableView waveTableView, string parameterName, int rowIndex)
+    {
+        var columnIndex = GetColumnIndex(waveTableView, parameterName);
+        var content = waveTableView.WaveGrid.Columns[columnIndex].GetCellContent(waveTableView.WaveGrid.Items[rowIndex]);
+        return (DataGridCell)content.Parent;
+    }
+
+    private static int GetColumnIndex(WaveTableView waveTableView, string parameterName)
+    {
+        return ((WaveTableViewModel)waveTableView.DataContext).Parameters.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
+    }
+
     private static string[] GetHeadings(WaveTableView waveTableView)
     {
         return [.. waveTableView.WaveGrid.Columns.Select(column => ((TextBlock)column.Header).Text)];
@@ -127,8 +252,7 @@ public sealed class WaveTableViewTests
     /// <summary>Makes a cell the current one.</summary>
     private static (object Row, DataGridColumn Column) Select(WaveTableView waveTableView, string parameterName)
     {
-        var columnIndex = ((WaveTableViewModel)waveTableView.DataContext).Parameters.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
-        var column = waveTableView.WaveGrid.Columns[columnIndex];
+        var column = waveTableView.WaveGrid.Columns[GetColumnIndex(waveTableView, parameterName)];
         var row = waveTableView.WaveGrid.Items[RowIndex];
         waveTableView.WaveGrid.Focus();
         waveTableView.WaveGrid.ScrollIntoView(row, column);
@@ -148,31 +272,19 @@ public sealed class WaveTableViewTests
         return waveTableViewModel.Rows[RowIndex].Cells.Single(cell => cell.Name == parameterName);
     }
 
-    /// <summary>Shows a table in a window, off the screen, and does something with it. WPF needs a thread of its own kind for that.</summary>
-    private static void RunOnWindowThread(Action<WaveTableView> action, string fileName = WaveTableFileNames.Extended)
+    /// <summary>Shows a table in a window, off the screen, and does something with it.</summary>
+    private static void RunOnWindowThread(Action<WaveTableView> action, string fileName = WaveTableFileNames.Extended, InMemoryWaveRowClipboard? waveRowClipboard = null,
+        FakeWaveDialog? fakeWaveDialog = null)
     {
-        ExceptionDispatchInfo? failure = null;
-        var thread = new Thread(() =>
+        WindowThread.Run(() =>
         {
-            try
-            {
-                var waveTableFolderViewModel = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves"));
-                var waveTableView = new WaveTableView(waveTableFolderViewModel.WaveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName));
-                var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
-                window.Show();
-                action(waveTableView);
-                window.Close();
-            }
-            catch (Exception exception)
-            {
-                failure = ExceptionDispatchInfo.Capture(exception);
-            }
-
-            Dispatcher.CurrentDispatcher.InvokeShutdown();
+            var waveTableFolderViewModel = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves"));
+            var waveTableViewModel = waveTableFolderViewModel.WaveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName);
+            var waveTableView = new WaveTableView(waveTableViewModel, waveRowClipboard ?? new InMemoryWaveRowClipboard(), _ => fakeWaveDialog ?? new FakeWaveDialog());
+            var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
+            window.Show();
+            action(waveTableView);
+            window.Close();
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        failure?.Throw();
     }
 }

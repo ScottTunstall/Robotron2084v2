@@ -60,6 +60,21 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Fact]
+    public void AnyClassicWave_CanHaveAnyOfTheArcadesElectrodes_AndNoOther()
+    {
+        File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
+        var waveTableViewModel = ClassicWaveTableViewModel.Load("CLASSIC", _path);
+        foreach (var row in waveTableViewModel.Rows)
+            row["ElectrodeType"].Text = "Spiral";
+
+        waveTableViewModel.Save();
+        Assert.All(WaveTableFile.Load<ClassicWaves>(_path).Waves, wave => Assert.Equal("Spiral", wave.ElectrodeType.ToString()));
+
+        waveTableViewModel.Rows[0]["ElectrodeType"].Text = "Block";
+        Assert.Throws<InvalidOperationException>(waveTableViewModel.Save);
+    }
+
+    [Fact]
     public void EveryParameterOfAWave_HasACell()
     {
         var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
@@ -186,6 +201,71 @@ public sealed class WaveTableViewModelTests : IDisposable
         Assert.Empty(waveTableViewModel.Problems);
         waveTableViewModel.Save();
         Assert.Equal(0, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(3).TimeLimitInSeconds);
+    }
+
+    [Fact]
+    public void PastingAWave_ChangesEverythingButItsNumber_InTheFileTheGameReads()
+    {
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var copiedWaveRow = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4]);
+
+        waveTableViewModel.Paste(copiedWaveRow, waveTableViewModel.Rows[8]);
+        Assert.True(waveTableViewModel.HasUnsavedChanges);
+        waveTableViewModel.Save();
+
+        var extendedWaves = WaveTableFile.Load<ExtendedWaves>(_path);
+        Assert.Equal(extendedWaves.Waves[4] with { WaveNumber = 9 }, extendedWaves.Waves[8]);
+        Assert.Equal(5, extendedWaves.Waves[4].WaveNumber);
+    }
+
+    [Fact]
+    public void PastingABonusWaveOverAnother_AndBack_BringsItsTimeLimit()
+    {
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var ordinaryWave = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[2]);
+        GetCell(waveTableViewModel, 2, "IsBonusWave").Checked = true;
+        GetCell(waveTableViewModel, 2, "TimeLimitInSeconds").Text = "45";
+        var bonusWave = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[1]);
+        var timeLimit = GetCell(waveTableViewModel, 3, "TimeLimitInSeconds");
+
+        waveTableViewModel.Paste(bonusWave, waveTableViewModel.Rows[2]);
+        Assert.Equal("45", timeLimit.Text);
+        Assert.True(timeLimit.IsEnabled);
+
+        waveTableViewModel.Paste(ordinaryWave, waveTableViewModel.Rows[2]);
+        Assert.Equal("0", timeLimit.Text);
+        Assert.False(timeLimit.IsEnabled);
+    }
+
+    [Fact]
+    public void ACopiedWave_StaysAsItWasWhenItWasCopied()
+    {
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        GetCell(waveTableViewModel, 3, "GruntCount").Text = "21";
+        var copiedWaveRow = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[2]);
+
+        GetCell(waveTableViewModel, 3, "GruntCount").Text = "22";
+        waveTableViewModel.Paste(copiedWaveRow, waveTableViewModel.Rows[3]);
+
+        Assert.Equal("21", GetCell(waveTableViewModel, 4, "GruntCount").Text);
+    }
+
+    [Fact]
+    public void AWave_CanOnlyBePastedIntoTheTableItWasCopiedFrom()
+    {
+        var waveTables = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves")).WaveTables;
+
+        foreach (var source in waveTables)
+        {
+            var copiedWaveRow = source.CreateCopy(source.Rows[4]);
+            Assert.True(source.IsFromThisTable(copiedWaveRow));
+            Assert.All(waveTables.Where(waveTable => waveTable != source), waveTable =>
+            {
+                Assert.False(waveTable.IsFromThisTable(copiedWaveRow));
+                Assert.Throws<InvalidOperationException>(() => waveTable.Paste(copiedWaveRow, waveTable.Rows[8]));
+                Assert.False(waveTable.HasUnsavedChanges);
+            });
+        }
     }
 
     [Fact]
