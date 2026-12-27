@@ -229,7 +229,7 @@ public sealed class StripEffectTests
         // by the spacing, so the base moves left while they march right — the fan opens
         // left AND right, and every strip keeps the sprite's own row.
         var explosionStripEffect = NewExplosion(Direction8.Up);
-        var collisionColumn = SpriteLeft + 4; // the sprite's middle (notes §73)
+        const int collisionColumn = SpriteLeft + 4; // the sprite's middle (notes §73)
 
         var strips = Strips(explosionStripEffect, 1); // spacing 2
 
@@ -410,7 +410,7 @@ public sealed class StripEffectTests
         Assert.Equal(HeightRows, strips.Count);
 
         // split = 12/2 = 6, centre = 100 + 6 = 106, base = 106 − 3*6 + (3>>1) = 89.
-        var expectedBase = SpriteTop + HeightRows / 2 - 3 * (HeightRows / 2) + 1;
+        const int expectedBase = SpriteTop + HeightRows / 2 - 3 * (HeightRows / 2) + 1;
         Assert.Equal(expectedBase, strips[0].Y);
         Assert.True(strips[0].Y < SpriteTop, "the fan must reach above the sprite");
 
@@ -512,10 +512,10 @@ public sealed class StripEffectTests
     {
         var waveParams = new WaveParams(
             1,
+            ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: 0,
             QuarkCount: 0,
-            ElectrodeCount: 0,
             MaxEnforcersPerSpheroid: 1,
             MaxTanksPerQuark: 1,
             EnemySpeedBonus: 0);
