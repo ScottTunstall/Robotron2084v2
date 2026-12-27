@@ -57,6 +57,7 @@ Copied rows can be pasted into Excel or another spreadsheet, with their headings
 
 - Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals.
 - The rows go where you paste them, whatever is in the Wave Number column.
+- There must be no empty row between the waves, and no values in a column without a heading. Nothing is pasted until that is put right, so no value is lost and no wave goes in the wrong place.
 - A value that is wrong is pasted, and turns red.
 - A time limit is left out if the wave is not a bonus wave.
 - Rows of the EXTENDED game cannot be pasted into the CLASSIC grid, or the other way round. The two EXTENDED grids have the same headings, so a spreadsheet's rows can go into either.
@@ -65,10 +66,21 @@ Copied rows can be pasted into Excel or another spreadsheet, with their headings
 
 Nothing is saved while any value in any tab is wrong or too much. The value turns red, and the list at the bottom of the window says what is wrong. It can be something typed that is not a number, a number outside its limits, a wave that is too crowded, or one that could never be won or would be over at once.
 
+## When another program has changed the files
+
+If something else has changed a file since you loaded it, choosing **File > Save** saves nothing at first. It says which files, and asks what to do:
+
+- **Load again** gets the files as they are now. Every change you have not saved, in any tab, is lost.
+- **Save over them** keeps your changes. What the other program changed in those files is lost.
+- **Cancel** does nothing, so you can look at the files first.
+
+It only asks about files it is about to save.
+
 ## When Windows will not let it save
 
 A game installed for all users is in `Program Files`, where only an administrator may change files. The editor says that it could
-not save, and the files are left as they were. Start the editor with **Run as administrator** to change that copy of the game.
+not save, and the files are left as they were. If there are changes in several tabs, either all of them are saved or none are, and
+the tabs keep their `*`. Start the editor with **Run as administrator** to change that copy of the game.
 
 ## What it does not do
 

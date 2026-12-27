@@ -838,6 +838,7 @@ interface says so too, and its variables follow (NAM-26). The word for each patt
 | State | `State` | `PlayingState` (`IGameState`) |
 | Factory | `Factory` | `TextureFactory` |
 | Builder | `Builder` | `PlayFieldBuilder` |
+| Repository: loads and saves things, so that other code does not know how they are kept | `Repository` | `WaveTableRepository` (`IWaveTableRepository`) |
 | Null object: a stand-in that does nothing | starts with `Null` | `NullGameEvents` |
 
 - **A factory's method is called `Create`**: `WaveParamsFactory.Create(playerSlot)`, not `GetWaveParams`. The class already says what is made
