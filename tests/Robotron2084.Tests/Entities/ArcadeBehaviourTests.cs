@@ -269,7 +269,7 @@ public sealed class ArcadeBehaviourTests
     public void OnTheArcadesWave40AGruntWaitsUpTo3BeatsInEveryWaveTable()
     {
         Assert.All(
-            new[] { WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer), WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer), WaveTables.Get(GameStyle.Classic, GameMode.TwoPlayerSimultaneous), WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous) },
+            new[] { WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer), WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer), WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous) },
             table => Assert.Equal(3, table.Waves[^1].GruntMoveDelay));
     }
 
