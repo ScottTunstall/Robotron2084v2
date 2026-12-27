@@ -62,6 +62,20 @@ public sealed class ResetToDefaultsMenuItemTests
         Assert.DoesNotContain("simultaneous", question);
     }
 
+    [Fact]
+    public void TheQuestion_HasAnEmptyLineBetweenItsParagraphs()
+    {
+        var question = new WaveTableReset("_All", WaveTableCatalog.PlayableTables).GetQuestion(@"C:\Waves");
+
+        var paragraphs = question.Split(Environment.NewLine + Environment.NewLine);
+
+        Assert.Equal(4, paragraphs.Length);
+        Assert.StartsWith("The waves of these games", paragraphs[0]);
+        Assert.StartsWith("The files are in", paragraphs[1]);
+        Assert.StartsWith("Every change made to", paragraphs[2]);
+        Assert.Equal("Are you sure?", paragraphs[3]);
+    }
+
     private static ResetToDefaultsMenuItem CreateMenu()
     {
         var resetToDefaultsMenuItem = new ResetToDefaultsMenuItem();
