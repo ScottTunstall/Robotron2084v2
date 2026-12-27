@@ -86,7 +86,7 @@ public sealed class ArcadeSlowdownTests
     /// <summary>A crowd of grunts that step on every beat, which is as fast as they ever go.</summary>
     private static WaveParams CreateFastGrunts()
     {
-        return new WaveParams(9, GruntCount: 40, GruntMoveDelay: 1, GruntSpeedFloor: 1);
+        return new WaveParams(9, GruntCount: 40, GruntMoveDelay: 1, ShortestGruntMoveDelay: 1);
     }
 
     private static PlayField CreateLiveField(WaveParams waveParams)

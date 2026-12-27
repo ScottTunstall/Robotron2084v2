@@ -259,15 +259,15 @@ public sealed class PlayFieldBrainProgMissileTests
     [InlineData(5, 8, new[] { 10, 20, 29, 39, 48 })] // 9.6 ticks
     [InlineData(10, 7, new[] { 9, 17, 26, 34, 42 })] // 8.4 ticks
     [InlineData(20, 6, new[] { 8, 15, 22, 29, 36 })] // 7.2 ticks
-    public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int beatIntervalArcadeFrames, int[] expectedTicks)
+    public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int moveDelay, int[] expectedTicks)
     {
-        Assert.Equal(beatIntervalArcadeFrames, WaveTables.GetClassic().GetParameters(wave).BrainBeatIntervalArcadeFrames);
+        Assert.Equal(moveDelay, WaveTables.GetClassic().GetParameters(wave).BrainMoveDelay);
 
         var playField = CreateField(new WaveParams(1));
         WarmUp(playField);
         var brain = new Brain(TestEntityParams.Create(new Random(3)),
             playField.Player.Position + new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(60), 0),
-            new BrainWaveParams(beatIntervalArcadeFrames, 40), FamilyList.FirstSlot);
+            new BrainWaveParams(moveDelay, 40), FamilyList.FirstSlot);
 
         List<int> beatTicks = [];
         for (var tick = 1; tick <= expectedTicks[^1]; tick++)
@@ -339,7 +339,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_AllChaseMikey_EvenWhenAnotherFamilyMemberIsNearer()
     {
-        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 2, BrainBeatIntervalArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 2, BrainMoveDelay: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -394,7 +394,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_TargetTheNearestMember_OnceMikeysSlotIsFree()
     {
-        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 1, BrainBeatIntervalArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 1, BrainMoveDelay: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 

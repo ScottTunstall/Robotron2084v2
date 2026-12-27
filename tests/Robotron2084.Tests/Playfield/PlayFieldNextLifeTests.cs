@@ -55,7 +55,7 @@ public sealed class PlayFieldNextLifeTests
     [Fact]
     public void TheGruntLimit_IsRaisedToTheFloor_WhenTheWaveHasPushedItBelowIt()
     {
-        var playField = CreateField(new WaveParams(1, 2, GruntMoveDelay: 20, GruntSpeedFloor: 15));
+        var playField = CreateField(new WaveParams(1, 2, GruntMoveDelay: 20, ShortestGruntMoveDelay: 15));
         foreach (var grunt in playField.PlayfieldEntities.Grunts)
         {
             grunt.SpeedUpAsWaveGoesOn(1);
@@ -69,12 +69,12 @@ public sealed class PlayFieldNextLifeTests
     [Fact]
     public void TheGrunts_KeepTheSpeedLimitTheyReached_ButNeverSlowerThanTheWavesFloorAllows()
     {
-        var playField = CreateField(new WaveParams(1, 3, GruntMoveDelay: 20, GruntSpeedFloor: 9));
+        var playField = CreateField(new WaveParams(1, 3, GruntMoveDelay: 20, ShortestGruntMoveDelay: 9));
         foreach (var grunt in playField.PlayfieldEntities.Grunts)
             grunt.SpeedUp(1);
 
         Assert.Equal(17, playField.GetWaveParamsForNextLife().GruntMoveDelay); // 20 x 7/8, truncated: kept
-        Assert.Equal(9, playField.GetWaveParamsForNextLife().GruntSpeedFloor); // the floor goes back to the wave's own
+        Assert.Equal(9, playField.GetWaveParamsForNextLife().ShortestGruntMoveDelay); // the floor goes back to the wave's own
     }
 
     [Fact]
