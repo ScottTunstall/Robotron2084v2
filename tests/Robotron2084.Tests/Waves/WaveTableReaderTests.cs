@@ -30,7 +30,6 @@ public sealed class WaveTableReaderTests
     [Theory]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
     [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous)]
     [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
@@ -51,7 +50,6 @@ public sealed class WaveTableReaderTests
     [Theory]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer, false)]
     [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate, false)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous, false)]
     [InlineData(GameStyle.Extended, GameMode.OnePlayer, true)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate, true)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, true)]
@@ -164,19 +162,20 @@ public sealed class WaveTableReaderTests
         }
     }
 
-    [Theory]
-    [InlineData(GameStyle.Classic)]
-    [InlineData(GameStyle.Extended)]
-    public void ReadWave_GivesOpeningsOnlyToATwoPlayerSimultaneousGame(GameStyle gameStyle)
+    [Fact]
+    public void ReadWave_GivesOpeningsOnlyToATwoPlayerSimultaneousGame()
     {
         WaveTableReader waveTableReader = new();
 
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
-            var expectedOpenings = WaveTables.Get(gameStyle, GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings;
-            Assert.Equal(expectedOpenings, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.TwoPlayerSimultaneous).Openings);
-            Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.OnePlayer).Openings);
-            Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.TwoPlayerAlternate).Openings);
+            var expectedOpenings = WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings;
+            Assert.Equal(expectedOpenings, waveTableReader.ReadWave(waveNumber, GameStyle.Extended, GameMode.TwoPlayerSimultaneous).Openings);
+            foreach (var gameStyle in Enum.GetValues<GameStyle>())
+            {
+                Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.OnePlayer).Openings);
+                Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.TwoPlayerAlternate).Openings);
+            }
         }
     }
 }

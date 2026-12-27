@@ -36,15 +36,44 @@ public sealed class WaveTableRowTests
     }
 
     [Fact]
-    public void ANegativeCount_IsAProblem()
+    public void EveryNumberButTheWavesOwn_IsRefusedWhenItIsTooSmallOrTooBig()
     {
-        Assert.Contains("BerzerkRobotCount is -1", Assert.Single((PlayableWave with { BerzerkRobotCount = -1 }).GetProblems()));
-        Assert.Contains("TimeLimitInSeconds is -1", Assert.Single((PlayableWave with { TimeLimitInSeconds = -1 }).GetProblems()));
+        var numberNames = typeof(WaveTableRow).GetProperties().Where(property => property.PropertyType == typeof(int) && property.Name != nameof(WaveTableRow.WaveNumber))
+            .Select(property => property.Name).ToArray();
+
+        Assert.All(numberNames, name =>
+        {
+            var waveLimit = WaveLimits.Get(name);
+            Assert.Contains($"{name} is {waveLimit.Minimum - 1}.", Assert.Single(GetWaveWith(name, waveLimit.Minimum - 1).GetProblems()).Message);
+            Assert.Contains($"{name} is {waveLimit.Maximum + 1}.", Assert.Single(GetWaveWith(name, waveLimit.Maximum + 1).GetProblems()).Message);
+            Assert.DoesNotContain(GetWaveWith(name, waveLimit.Maximum).GetProblems(), problem => problem.Message.StartsWith($"{name} is"));
+            Assert.Equal([name], Assert.Single(GetWaveWith(name, int.MaxValue).GetProblems()).ParameterNames);
+        });
     }
 
     [Fact]
-    public void AnArcadeSettingOfZero_IsAProblem()
+    public void MoreThanThePlayfieldHasRoomFor_IsAProblem()
     {
-        Assert.Contains("GruntMoveDelay is 0", Assert.Single((PlayableWave with { GruntMoveDelay = 0 }).GetProblems()));
+        var fullWave = PlayableWave with { GruntCount = 100, ElectrodeCount = 20, HulkCount = 28, MommyCount = 1, DaddyCount = 1, MikeyCount = 0 };
+
+        Assert.Empty(fullWave.GetProblems());
+        Assert.Contains("There are 151 robots", Assert.Single((fullWave with { BrainCount = 1 }).GetProblems()).Message);
+    }
+
+    [Fact]
+    public void AWaveWithOnlyHulks_WouldEndAtOnce()
+    {
+        var waveWithOnlyHulks = PlayableWave with { GruntCount = 0, HulkCount = 5 };
+
+        Assert.Contains("would end at once", Assert.Single(waveWithOnlyHulks.GetProblems()).Message);
+        Assert.Empty((waveWithOnlyHulks with { TimeLimitInSeconds = 30 }).GetProblems());
+        Assert.Empty((waveWithOnlyHulks with { GruntReserveCount = 1, Openings = 1 }).GetProblems());
+    }
+
+    private static WaveTableRow GetWaveWith(string parameterName, int value)
+    {
+        var parameters = typeof(WaveTableRow).GetConstructors().Single().GetParameters();
+        var values = parameters.Select(parameter => parameter.Name == parameterName ? value : typeof(WaveTableRow).GetProperty(parameter.Name!)!.GetValue(PlayableWave));
+        return (WaveTableRow)Activator.CreateInstance(typeof(WaveTableRow), values.ToArray())!;
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
@@ -77,7 +78,7 @@ public sealed class WaveTableTests
 
         var exception = Assert.Throws<ArgumentException>(() => new WaveTable([firstWave, firstWave], 1));
 
-        Assert.Contains("Wave 2: its WaveNumber is 1", exception.Message);
+        Assert.Contains("Wave 2: WaveNumber is 1", exception.Message);
     }
 
     [Fact]
@@ -88,9 +89,19 @@ public sealed class WaveTableTests
 
         var exception = Assert.Throws<ArgumentException>(() => new WaveTable([firstWave, secondWave], 1));
 
-        Assert.Contains("Wave 1: its GruntCount is -1", exception.Message);
-        Assert.Contains("Wave 1: its QuarkMaxSpeed is 0", exception.Message);
-        Assert.Contains("Wave 2: its HulkCount is -3", exception.Message);
+        Assert.Contains("Wave 1: GruntCount is -1", exception.Message);
+        Assert.Contains("Wave 1: QuarkMaxSpeed is 0", exception.Message);
+        Assert.Contains("Wave 2: HulkCount is -3", exception.Message);
+    }
+
+    [Fact]
+    public void MoreWavesThanTheWaveNumberCanCount_AreRefused()
+    {
+        var firstWave = GetFirstWave();
+        ImmutableArray<WaveTableRow> waves = [.. Enumerable.Range(1, WaveLimits.MostWaves + 1).Select(waveNumber => firstWave with { WaveNumber = waveNumber })];
+
+        Assert.Single(WaveTable.GetProblems(waves, 1, null));
+        Assert.Empty(WaveTable.GetProblems(waves[..^1], 1, null));
     }
 
     private static WaveTableRow GetFirstWave()

@@ -41,7 +41,6 @@ public sealed class WaveTableFolderTests : IDisposable
 
         AssertHolds(ClassicWaveTable.Table, WaveTableFileNames.Classic);
         AssertHolds(ExtendedWaveTable.Table, WaveTableFileNames.Extended);
-        AssertHolds(TwoPlayerSimultaneousClassicWaveTable.Table, WaveTableFileNames.TwoPlayerSimultaneousClassic);
         AssertHolds(TwoPlayerSimultaneousExtendedWaveTable.Table, WaveTableFileNames.TwoPlayerSimultaneousExtended);
     }
 

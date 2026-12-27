@@ -19,7 +19,6 @@ public sealed class WaveParamsFactoryTests
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, 3, true)]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer, 3, false)]
     [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate, 3, false)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous, 3, false)]
     public void ABonusWave_IsGivenToAnExtendedPlayer_AfterThreeWholeFamilyRescuesInARow(GameStyle gameStyle, GameMode gameMode,
         int rescuesInARow, bool isExpected)
     {
@@ -50,7 +49,6 @@ public sealed class WaveParamsFactoryTests
     [Theory]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
     [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous)]
     [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
@@ -65,7 +63,6 @@ public sealed class WaveParamsFactoryTests
     [Theory]
     [InlineData(GameMode.OnePlayer)]
     [InlineData(GameMode.TwoPlayerAlternate)]
-    [InlineData(GameMode.TwoPlayerSimultaneous)]
     public void NoOtherClassicWaveHasChristmasTrees_AndNoneHasPresents_EvenInDecember(GameMode gameMode)
     {
         for (var wave = 1; wave <= 60; wave++)

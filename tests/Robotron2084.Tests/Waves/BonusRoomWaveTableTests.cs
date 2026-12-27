@@ -34,7 +34,6 @@ public sealed class BonusRoomWaveTableTests
     [Theory]
     [InlineData(GameMode.OnePlayer)]
     [InlineData(GameMode.TwoPlayerAlternate)]
-    [InlineData(GameMode.TwoPlayerSimultaneous)]
     public void NoClassicWaveIsSpecial_OrHasATimeLimit_OrHasAnythingButTheArcadesElectrodes(GameMode gameMode)
     {
         Assert.All(GetWaves(GameStyle.Classic, gameMode), wave =>
@@ -56,7 +55,6 @@ public sealed class BonusRoomWaveTableTests
             Assert.Equal(30, wave.TimeLimitInSeconds);
             Assert.True(wave.ElectrodeCount > 0);
             Assert.NotNull(IndestructibleElectrodeTypes.Find(wave.ElectrodeType));
-            Assert.False(wave.XmasTreeElectrodes || wave.XmasPresentElectrodes);
             Assert.Equal(0, wave.GruntCount + wave.HulkCount + wave.BrainCount + wave.SpheroidCount + wave.QuarkCount + wave.BerzerkRobotCount);
             Assert.Equal(0, wave.GruntReserveCount + wave.SpheroidReserveCount + wave.QuarkReserveCount + wave.BerzerkRobotReserveCount);
             Assert.False(wave.BerzerkSpeak || wave.GorfSpeak || wave.EvilOttos);
@@ -74,7 +72,6 @@ public sealed class BonusRoomWaveTableTests
 
     [Theory]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
-    [InlineData(GameStyle.Classic, GameMode.TwoPlayerSimultaneous)]
     [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
     public void NoWaveHasMoreFamilyThanThePlayfieldHasPlacesFor(GameStyle gameStyle, GameMode gameMode)
@@ -90,7 +87,7 @@ public sealed class BonusRoomWaveTableTests
     {
         var others = GetWaves(GameStyle.Extended, gameMode).Where(wave => !wave.IsSpecialWave).Select(GetArcadeValues);
 
-        Assert.Equal(GetWaves(GameStyle.Classic, gameMode).Select(GetArcadeValues), others);
+        Assert.Equal(GetWaves(GameStyle.Classic, GameMode.OnePlayer).Select(GetArcadeValues), others);
     }
 
     [Theory]
@@ -111,10 +108,14 @@ public sealed class BonusRoomWaveTableTests
         return wave.MommyCount + wave.DaddyCount + wave.MikeyCount;
     }
 
-    /// <summary>Takes away what the arcade's table does not have: the wave's own number and the port's own switches.</summary>
+    /// <summary>Takes away what the arcade's table does not have: the wave's own number, the port's own switches, and the doors and the robots held back for them.</summary>
     private static WaveTableRow GetArcadeValues(WaveTableRow wave)
     {
-        return wave with { WaveNumber = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false, XmasTreeElectrodes = false, XmasPresentElectrodes = false };
+        return wave with
+        {
+            WaveNumber = 0, BerzerkSpeak = false, GorfSpeak = false, EvilOttos = false,
+            Openings = 0, GruntReserveCount = 0, SpheroidReserveCount = 0, QuarkReserveCount = 0, BerzerkRobotReserveCount = 0
+        };
     }
 
     private static WaveTableRow[] GetBonusRooms(GameMode gameMode)

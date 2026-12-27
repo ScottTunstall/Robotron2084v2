@@ -46,7 +46,6 @@ public sealed class BonusWaveTableTests
     public void OnlyTheExtendedTables_HaveBonusWaves()
     {
         Assert.Null(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).WholeFamilyRescuesForBonusWave);
-        Assert.Null(WaveTables.Get(GameStyle.Classic, GameMode.TwoPlayerSimultaneous).WholeFamilyRescuesForBonusWave);
         Assert.Equal(3, WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer).WholeFamilyRescuesForBonusWave);
         Assert.Equal(3, WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).WholeFamilyRescuesForBonusWave);
     }

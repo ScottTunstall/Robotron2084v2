@@ -51,14 +51,14 @@ public sealed class WaveTableFileTests : IDisposable
     public void WhatTheFileLeavesOut_IsOff()
     {
         _table.AsObject().Remove("WholeFamilyRescuesForBonusWave");
-        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "SayBonusWave", "TimeLimitInSeconds", "XmasPresentElectrodes"];
+        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "SayBonusWave", "TimeLimitInSeconds"];
         foreach (var optionalName in optionalNames)
             _table["Waves"]![0]!.AsObject().Remove(optionalName);
 
         var waveTableRow = LoadTable().GetParameters(1);
 
         Assert.Equal(ElectrodeType.Ordinary, waveTableRow.ElectrodeType);
-        Assert.False(waveTableRow.IsSpecialWave || waveTableRow.SayBonusWave || waveTableRow.XmasPresentElectrodes);
+        Assert.False(waveTableRow.IsSpecialWave || waveTableRow.SayBonusWave);
         Assert.Equal(0, waveTableRow.TimeLimitInSeconds);
         Assert.Null(LoadTable().WholeFamilyRescuesForBonusWave);
     }
@@ -106,9 +106,9 @@ public sealed class WaveTableFileTests : IDisposable
     [Fact]
     public void AWaveThatCannotBePlayed_IsRefused()
     {
-        _table["Waves"]![4]!["MommyCount"] = 100;
+        _table["Waves"]![4]!["DaddyCount"] = 40;
 
-        AssertRefused("Wave 5: it has a family of 101.");
+        AssertRefused("Wave 5: The family is 56.");
     }
 
     [Fact]
