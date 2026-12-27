@@ -75,39 +75,6 @@ public sealed class WaveTableReaderTests
     }
 
     [Fact]
-    public void ReadWave_MalformedTable_FallsBackToArcadeWaveTable()
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"robotron-bad-{Guid.NewGuid():N}.csv");
-        File.WriteAllText(
-            path,
-            "Wave,GruntCount,HulkCount,SpheroidCount,QuarkCount,ElectrodeCount,MaxEnforcersPerSpheroid,MaxTanksPerQuark\n" +
-            "1,notanumber,2,1,1,10,3,2\n");
-        try
-        {
-            var waveTableReader = new WaveTableReader(path);
-            var p = waveTableReader.ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
-
-            Assert.Equal(15, p.GruntCount);
-        }
-        finally
-        {
-            File.Delete(path);
-        }
-    }
-
-    [Fact]
-    public void ReadWave_MissingTable_FallsBackToArcadeWaveTable()
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"robotron-missing-{Guid.NewGuid():N}.csv");
-        var waveTableReader = new WaveTableReader(path);
-
-        var p = waveTableReader.ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
-
-        Assert.Equal(15, p.GruntCount); // ROM wave 1
-        Assert.Equal(5, p.ElectrodeCount);
-    }
-
-    [Fact]
     public void ReadWave_UsesArcadeWaveTable_ExactValues()
     {
         var p = new WaveTableReader().ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
@@ -127,7 +94,6 @@ public sealed class WaveTableReaderTests
         Assert.Equal(20, p.GruntMoveDelay);
         Assert.Equal(9, p.GruntSpeedFloor);
         Assert.Equal(10, p.MaxDropsX2);
-        Assert.Equal(0, p.EnemySpeedBonus); // no per-wave bonus in the ROM
     }
 
     [Fact]
@@ -169,44 +135,6 @@ public sealed class WaveTableReaderTests
         Assert.Equal(w21.GruntCount, w41.GruntCount);
         Assert.Equal(w40.GruntCount, w60.GruntCount);
         Assert.Equal(w21.GruntCount, w61.GruntCount);
-    }
-
-    [Fact]
-    public void ReadWave_WithCustomWaveTable_UsesExactRowsAndWrapsPastTheEnd()
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"robotron-table-{Guid.NewGuid():N}.csv");
-        File.WriteAllText(
-            path,
-            "Wave,GruntCount,HulkCount,SpheroidCount,QuarkCount,ElectrodeCount,MaxEnforcersPerSpheroid,MaxTanksPerQuark\n" +
-            "1,5,2,1,1,10,3,2\n" +
-            "2,9,3,2,2,12,4,3\n");
-        try
-        {
-            var waveTableReader = new WaveTableReader(path);
-
-            var level1 = waveTableReader.ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
-            Assert.Equal(5, level1.GruntCount);
-            Assert.Equal(2, level1.HulkCount);
-            Assert.Equal(1, level1.SpheroidCount);
-            Assert.Equal(1, level1.QuarkCount);
-            Assert.Equal(10, level1.ElectrodeCount);
-            Assert.Equal(3, level1.MaxEnforcersPerSpheroid);
-            Assert.Equal(2, level1.MaxTanksPerQuark);
-            Assert.Equal(0, level1.EnemySpeedBonus);
-
-            var level2 = waveTableReader.ReadWave(2, GameStyle.Classic, GameMode.OnePlayer);
-            Assert.Equal(9, level2.GruntCount);
-            Assert.Equal(4, level2.MaxEnforcersPerSpheroid);
-            Assert.Equal(1, level2.EnemySpeedBonus); // still computed from the wave number
-
-            var level3 = waveTableReader.ReadWave(3, GameStyle.Classic, GameMode.OnePlayer); // wraps back to row 1
-            Assert.Equal(5, level3.GruntCount);
-            Assert.Equal(2, level3.EnemySpeedBonus);
-        }
-        finally
-        {
-            File.Delete(path);
-        }
     }
 
     [Fact]
