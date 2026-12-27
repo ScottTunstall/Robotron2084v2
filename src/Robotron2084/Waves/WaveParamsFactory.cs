@@ -16,7 +16,7 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
     private readonly WaveTableReader _waveTableReader = new();
 
     /// <summary>
-    ///     Gets the wave a player is about to play: what was left after their last death, a bonus wave if they have earned
+    ///     Makes the wave a player is about to play: what was left after their last death, a bonus wave if they have earned
     ///     one, or a fresh wave.
     /// </summary>
     /// <param name="playerSlot">The player whose turn it is.</param>
@@ -26,7 +26,7 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
     ///     their last lives (Bozo). The difficulty setting is applied once, when the wave is first made (<c>GETWV</c>), so a
     ///     life after a death does not apply it again.
     /// </remarks>
-    public WaveParams GetWaveParams(PlayerSlot playerSlot)
+    public WaveParams Create(PlayerSlot playerSlot)
     {
         if (playerSlot.SavedWaveParams is { } saved)
             return ApplyBozoMode(saved, playerSlot);
