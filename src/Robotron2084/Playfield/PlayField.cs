@@ -214,13 +214,8 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <param name="gameTime">The time for this tick.</param>
     public void Update(GameTime gameTime)
     {
-        // Hit-stop: everything else pauses this tick; Draw still
-        // runs against the frozen state (brief freeze-frame on player death).
-        if (_hitStopTicksRemaining > 0)
-        {
-            _hitStopTicksRemaining--;
+        if (IsFrozenByHitStop())
             return;
-        }
 
         // Asked before the start of the wave moves on, so the robots never miss the tick the game goes live on.
         if (IsLive())
@@ -231,7 +226,10 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
         // The arcade times the grunt speed checks from when the game goes live (ROM: RRG23.ASM PLS2, CLR STATUS).
         if (IsLive() && !IsRobotsTickMissed)
-            GruntSpeedProgression.Update(PlayfieldEntities.Grunts, WaveStartPhase.GetLiveClockUnitsThisTick());
+        {
+            var liveClockUnits = WaveStartPhase.GetLiveClockUnitsThisTick();
+            GruntSpeedProgression.Update(PlayfieldEntities.Grunts, liveClockUnits);
+        }
 
         WaveStartPhase.BringEveryoneOn();
         LaserWallFlares.Update();
@@ -479,6 +477,20 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     {
         WaveStartPhase.SkipToLive();
         PlayfieldPlayers.SkipAppear();
+    }
+
+    /// <summary>
+    ///     Counts down the hit-stop, the short freeze when a player dies, and says whether the playfield is frozen by it. The
+    ///     frozen playfield is still drawn.
+    /// </summary>
+    /// <returns>True when nothing moves on this tick.</returns>
+    private bool IsFrozenByHitStop()
+    {
+        if (_hitStopTicksRemaining == 0)
+            return false;
+
+        _hitStopTicksRemaining--;
+        return true;
     }
 
     /// <summary>Moves on everything but the players, or only what is not slowed down when the robots miss this tick.</summary>
