@@ -1,6 +1,6 @@
 using Robotron2084.Audio;
 
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>
 ///     Runs a sound board and writes down its output as runs of one level, so two boards can be compared change for

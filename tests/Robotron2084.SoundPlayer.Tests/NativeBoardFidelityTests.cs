@@ -1,10 +1,10 @@
 using Robotron2084.Audio;
 using Robotron2084.Audio.Synthesis;
 using Robotron2084.Tests;
-using RobotronSoundPlayer.Emulation;
+using Robotron2084.SoundPlayer.Emulation;
 using Xunit;
 
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>
 ///     The game's own sound board, rebuilt from the sound ROM's source, against the emulated board running the

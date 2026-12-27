@@ -1,4 +1,4 @@
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>Lines two recordings up in time and measures where their levels differ.</summary>
 internal static class LevelComparison

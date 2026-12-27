@@ -1,7 +1,7 @@
-using RobotronSoundPlayer.Emulation;
+using Robotron2084.SoundPlayer.Emulation;
 using Xunit;
 
-namespace RobotronSoundPlayer.Tests.Emulation;
+namespace Robotron2084.SoundPlayer.Tests.Emulation;
 
 /// <summary>
 ///     The board's wiring, checked with a tiny hand-written sound ROM: its interrupt routine copies the

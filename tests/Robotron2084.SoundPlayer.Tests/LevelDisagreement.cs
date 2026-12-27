@@ -1,4 +1,4 @@
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>How far two boards' outputs disagreed over the same stretch of time.</summary>
 /// <param name="DisagreeingCycles">The clock cycles during which their levels differed.</param>

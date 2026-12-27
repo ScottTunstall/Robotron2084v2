@@ -1,7 +1,7 @@
 using Robotron2084.Audio;
 using Robotron2084.Audio.Synthesis;
 
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>
 ///     Stands where the game's audio sink stands: each port tick it runs a board for one tick's worth of

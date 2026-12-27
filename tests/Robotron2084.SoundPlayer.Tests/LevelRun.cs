@@ -1,4 +1,4 @@
-namespace RobotronSoundPlayer.Tests;
+namespace Robotron2084.SoundPlayer.Tests;
 
 /// <summary>A stretch of time a board held one output level.</summary>
 /// <param name="Level">The level.</param>

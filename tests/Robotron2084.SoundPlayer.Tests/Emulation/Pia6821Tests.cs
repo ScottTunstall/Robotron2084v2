@@ -1,7 +1,7 @@
-using RobotronSoundPlayer.Emulation;
+using Robotron2084.SoundPlayer.Emulation;
 using Xunit;
 
-namespace RobotronSoundPlayer.Tests.Emulation;
+namespace Robotron2084.SoundPlayer.Tests.Emulation;
 
 public class Pia6821Tests
 {
