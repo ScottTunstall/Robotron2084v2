@@ -4,9 +4,7 @@ using Robotron2084.Audio;
 using Robotron2084.Graphics;
 using Robotron2084.Palette;
 using Robotron2084.Session;
-using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
-using Robotron2084.States.Interlude;
 using Robotron2084.States.Models;
 using Robotron2084.Tuning;
 
@@ -21,12 +19,6 @@ namespace Robotron2084.States.Gameplay;
 /// </summary>
 public sealed class WaveClearState : IClosableGameState
 {
-    /// <summary>The wave the interlude comes before: it plays once the third wave is cleared.</summary>
-    private const int InterludeBeforeWave = 4;
-
-    /// <summary>Temporarily off: the Extended-mode interlude (after wave 3) isn't ready to ship yet.</summary>
-    private static readonly bool InterludeEnabled = false;
-
     private readonly GameSession _gameSession;
     private readonly GameStateParams _gameStateParams;
 
@@ -134,30 +126,14 @@ public sealed class WaveClearState : IClosableGameState
     }
 
     /// <summary>
-    ///     Makes the screen that comes after the tunnel: the demo going on with its next wave, the interlude, or the next
-    ///     wave of the game.
+    ///     Makes the screen that comes after the tunnel: the demo going on with its next wave, or the next wave of the game.
     /// </summary>
     private IGameState CreateNextGameState()
     {
         if (_isAttractMode)
             return new AttractState(_gameStateParams, _gameSession);
 
-        if (ShouldPlayInterlude())
-        {
-            var interlude = new EnhancedInterludeState(_gameStateParams, _gameSession);
-            interlude.StartBeforeFirstDraw();
-            return interlude;
-        }
-
         return new PlayingState(_gameStateParams, _gameSession);
-    }
-
-    private bool ShouldPlayInterlude()
-    {
-        return InterludeEnabled &&
-        !_isAttractMode &&
-        _gameSession.GameSettings.GameStyle == GameStyle.Extended &&
-        _gameSession.GetCurrent().Wave == InterludeBeforeWave;
     }
 
     /// <summary>One pass of the ROM's palette task: pick the ramp once, then slide its window.</summary>
