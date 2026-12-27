@@ -81,7 +81,7 @@ Rows can only be pasted into the grid they were copied from. When they cannot be
 
 Copied rows can be pasted into Excel or another spreadsheet, with their headings above them. To bring rows back, copy them in the spreadsheet **together with the headings**, then paste them as above.
 
-- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals. A heading may also be the value's name in the JSON file, such as `GruntSpeedFloor`.
+- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals. A heading may also be the value's name in the JSON file, such as `MaxDropsX2`.
 - The rows go where you paste them, whatever is in the Wave Number column.
 - There must be no empty row between the waves, and no values in a column without a heading. Nothing is pasted until that is put right, so no value is lost and no wave goes in the wrong place.
 - A value that is wrong is pasted, and turns red.

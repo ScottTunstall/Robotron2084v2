@@ -92,7 +92,8 @@ Words that used to be used here and must not come back. Do not use them in a nam
 | cap, limit, maximum, minimum (in our own names): `EnforcerCap`, `ShellCountLimit`, `MaximumDifficulty` | `Max…` and `Min…`: `MaxEnforcers`, `MaxShellCount`, `MaxDifficulty` | One word for the biggest and one for the smallest. A position that is a limit on a line (`rightLimit`) is not a count and is left. |
 | slot, `...Slot`, `GetSlotColour`, `FontSlots`, `DefaultSlotValues` (for a colour) | palette index, `...PaletteIndex`, `GetPaletteIndexColour`, `FontPaletteIndices`, `DefaultPaletteValues` | "Slot" meant five things, and the laser's colour (`LaserSlot`) sat beside the store of lasers (`LaserSlots`). Palette index is plain and says what the number is. |
 | field, `FieldEntities`, `CountOnField`, `IsTwoPlayersOnField` (for the playfield) | playfield, `PlayfieldEntities`, `CountOnPlayfield`, `IsTwoPlayersOnPlayfield` | The class is `PlayField`; a playfield is not a "field" in one place and a "playfield" in another (VOC-1). Decided by the author, 2026-12-13. |
-| beat wait, `...BeatWait...` | beat interval, `...BeatIntervalArcadeFrames` | A hulk's was an "interval" and a brain's was a "wait", but they are the same thing. |
+| beat wait, `...BeatWait...` | beat interval, `...BeatIntervalArcadeFrames` | One word for the time from one beat to the next. |
+| `HulkBeatIntervalArcadeFrames`, `BrainBeatIntervalArcadeFrames`, `GruntSpeedFloor`, "speed floor" (for grunts) | move delay: `HulkMoveDelay`, `BrainMoveDelay`, `ShortestGruntMoveDelay` | The level editor calls them move delays, as it calls the grunts', so the code does too. |
 | X and Y, axis (in a comment) | left or right, up or down, sideways | Plain words, not maths words. |
 
 A comment is for a reader of about ten who has never seen the arcade game. If a word needs explaining, explain it in

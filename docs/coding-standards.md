@@ -565,7 +565,10 @@ it a period, delay, rate, sleep or step, and never call a beat a "step" or a "tu
 gap: a move, a grow step, an animation frame (`MoveIntervalArcadeFrames`, `GrowIntervalArcadeFrames`,
 `AnimationIntervalArcadeFrames`), a flash, a cycle (`CycleIntervalClockUnits`), and a gap counted in beats
 (`fireIntervalBeats`). The frames a ROM routine sleeps after its beat are the interval too: the beat itself takes no
-extra frame (notes §172). So it is `BrainBeatIntervalArcadeFrames`, as it is `HulkBeatIntervalArcadeFrames`, and never a "beat wait".
+extra frame (notes §172). It is never a "beat wait".
+**The one exception is a wave's setting for how fast a robot walks, which is its move delay**, in the code as on the
+screen: `GruntMoveDelay`, `HulkMoveDelay` and `BrainMoveDelay`, and `ShortestGruntMoveDelay` for how short the grunts' can get.
+A hulk and a brain have it as `MoveDelayArcadeFrames`.
 
 **NAM-17. A class is named for what it holds.** A class that holds rules is `...Rules`, and one rule is
 `...Rule`, never "phases", "passes" or "steps". In the
