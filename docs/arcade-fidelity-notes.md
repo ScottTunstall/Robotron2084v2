@@ -11860,6 +11860,7 @@ The bonus wave for rescuing whole families (§165), which no game gives at the m
 - **Which tables there are** is in `WaveTableCatalog`, and nowhere else in the editor.
 - **The last five folders loaded are in the File menu** (`ledger.md` D-189). `RecentFoldersStore` keeps them in the editor's own settings file, beside the game's. A file that cannot be read is never written over.
 - **Tables can be put back to the waves they came with** (`ledger.md` D-191), all of them or one at a time, after a question. They are the same tables in the code that the game reverts to (§178). They are saved like any others: all or none.
+- **Every change since a folder was loaded can be undone and redone** from the Edit menu (`ledger.md` D-198). `ChangeHistory` keeps what all the tabs held after each change, not what the change did, so anything that can be changed can be undone, and there is no limit. The waves that did not change are shared, so it takes little memory. There is one list for all the tabs. Undoing never touches a file, not even after a save or a reset. A tab has its `*` when what is in it differs from its file, so undoing back to what was saved takes the `*` away. Loading a folder starts a new list.
 
 ### The limits
 
@@ -11879,7 +11880,7 @@ The game applies them too, so a file changed by hand is held to them. CLASSIC's 
 
 The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. There are two exceptions. `GruntMoveDelay` may be as low as 3: the arcade's own wave 40 is below its record. What spheroids and quarks drop is from 4 to 6 each, which is half of the arcade's 8 to 12 (§182). The figures are in those two classes, and in the tooltip of each column's heading.
 
-**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`, `AtomicFileSetTests`, `WaveRowsDataObjectTests`, `OutsideChangesDialogTests`, `RecentFoldersTests`, `RecentFoldersStoreTests`, `RecentFoldersMenuItemTests`, `ResetToDefaultsMenuItemTests`.
+**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`, `AtomicFileSetTests`, `WaveRowsDataObjectTests`, `OutsideChangesDialogTests`, `RecentFoldersTests`, `RecentFoldersStoreTests`, `RecentFoldersMenuItemTests`, `ResetToDefaultsMenuItemTests`, `UndoTests`.
 
 ## §180 — NO TWO-PLAYER SIMULTANEOUS GAME IN CLASSIC (author, 2026-12-27)
 

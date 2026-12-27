@@ -32,6 +32,15 @@ dotnet run --project tools/Robotron2084.LevelEditor
 
 The game reads the waves as it starts, so start it again to see a change. If you changed the files in the repository, build the game first, which copies them next to the program.
 
+## Undo and redo
+
+**Edit > Undo** (`Ctrl+Z`) takes back the last change, and **Edit > Redo** (`Ctrl+Y`) makes it again. You can go back through every change since you loaded the folder, one at a time, whichever tab it was in. The editor shows you the value that changed.
+
+- Pasting rows, choosing **OK** in a wave's dialog, and **File > Reset To Defaults** each count as one change.
+- Saving does not stop you undoing. Undo only changes what is on the screen, so choose **File > Save** again to put it in the file.
+- Once you make a new change, what you had undone cannot be redone.
+- Loading a folder, or closing the editor, forgets the changes made before it.
+
 ## Recent folders
 
 **File > Recent folders** lists the last five folders you loaded, with the latest first. Press the number in front of a folder to load it. From the keyboard, that is `Alt+F`, then `R`, then `1` for the first.
@@ -49,7 +58,7 @@ The list is kept in `%LocalAppData%\Robotron2084\LevelEditorSettings.json`. The 
 | Extended Mode (Single Player) | EXTENDED: one player / two player alternate |
 | Extended Mode (Two Player Simultaneous) | EXTENDED: two player simultaneous |
 
-The editor says what will happen and asks whether you are sure. **Yes** resets the waves and saves them straight away. Every change to them is lost, saved or not, and it cannot be undone. **No** does nothing. The tabs you did not choose keep their changes.
+The editor says what will happen and asks whether you are sure. **Yes** resets the waves and saves them straight away. Every change to them is lost, saved or not. If you did not mean it, **Edit > Undo** brings them back until you close the editor or load a folder. Then choose **File > Save** to put them back in the file. **No** does nothing. The tabs you did not choose keep their changes.
 
 The default waves are inside the program, so changing a file never changes them.
 
