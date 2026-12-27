@@ -44,8 +44,8 @@ public sealed class EvilOttoReleaseScheduleTests
     public void TheyAreDueWithNoGruntsOrBrains_AndFewerThanThreeKillableEnemies_SoNotCountingHulks(
         int grunts, int tanks, int brains, int spheroids, int hulks, bool isExpected)
     {
-        var evilOttoReleaseSchedule = CreateSchedule(new WaveParams(2, grunts, TankCount: tanks, BrainCount: brains, SpheroidCount: spheroids,
-            HulkCount: hulks, EnableEvilOttos: true));
+        var evilOttoReleaseSchedule = CreateSchedule(new WaveParams(2, grunts, HulkCount: hulks, BrainCount: brains,
+            SpheroidCount: spheroids, TankCount: tanks, EnableEvilOttos: true));
 
         Update(evilOttoReleaseSchedule, EvilOttoTuning.MaxReleaseDelayTicks);
 
