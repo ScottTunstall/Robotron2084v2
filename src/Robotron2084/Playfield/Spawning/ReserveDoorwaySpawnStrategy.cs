@@ -51,10 +51,10 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
                 playField.PlayfieldEntities.Grunts.Add(new Grunt(playField.EntityParams, position, playField.WaveParams.GruntMoveDelay))),
         new(EnemyKind.Spheroid, static parameters => parameters.SpheroidReserveCount, CollisionSizes.SpheroidCollisionSize,
             static (playField, position) => playField.PlayfieldEntities.Spheroids.Add(new Spheroid(playField.EntityParams, position,
-                playField.WaveParams.MaxDropsX2, playField.WaveParams.SpheroidDropDelay))),
+                playField.WaveParams.MaxEnforcersPerSpheroidX2, playField.WaveParams.SpheroidDropDelay))),
         new(EnemyKind.Quark, static parameters => parameters.QuarkReserveCount, CollisionSizes.QuarkCollisionSize,
             static (playField, position) => playField.PlayfieldEntities.Quarks.Add(new Quark(playField.EntityParams, position,
-                new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay,
+                new QuarkWaveParams(playField.WaveParams.MaxTanksPerQuarkX2, playField.WaveParams.QuarkDropDelay,
                     playField.WaveParams.QuarkMaxSpeed)))),
         new(EnemyKind.Tank, static parameters => parameters.TankReserveCount, CollisionSizes.TankCollisionSize,
             static (playField, position) =>
