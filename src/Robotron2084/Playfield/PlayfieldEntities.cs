@@ -17,7 +17,6 @@ using Robotron2084.Entities.Enemies.Progs;
 using Robotron2084.Entities.Enemies.Quarks;
 using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Enemies.Tanks;
-using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
 using Robotron2084.Entities.Missiles.Sparks;
@@ -48,12 +47,6 @@ public sealed class PlayfieldEntities
 
     /// <summary>The lists of the robots that can be killed (<see cref="CountAliveRobotsThatCanBeKilled" />).</summary>
     private readonly ImmutableArray<IEntityList<IEntity>> _listsOfRobotsThatCanBeKilled;
-
-    /// <summary>
-    ///     The lists of the robots and the family, who run off the screen when the last life of an EXTENDED game played one player at a time
-    ///     is lost (<see cref="GetAliveRunners" />).
-    /// </summary>
-    private readonly ImmutableArray<IEntityList<IRunsOff>> _listsOfRunners;
 
     private readonly IEntityUpdateAndDraw _entityUpdateAndDraw;
 
@@ -95,7 +88,6 @@ public sealed class PlayfieldEntities
         _listsOfEnemiesWhoMustDie = [Grunts, BerzerkRobots, Gorfs, Spheroids, Enforcers, Quarks, Tanks, Brains];
         _listsOfRobotsThatCanBeKilled = [.. _listsOfEnemiesWhoMustDie, Progs];
         _listsInTheWayAtWaveStart = [Hulks, Brains, Tanks, FamilyList, Electrodes, IndestructibleElectrodes, Grunts, BerzerkRobots];
-        _listsOfRunners = [Grunts, BerzerkRobots, Gorfs, Hulks, Spheroids, Enforcers, Quarks, Tanks, Brains, Progs, EvilOttos, FamilyList];
     }
 
     /// <summary>The electrodes.</summary>
@@ -228,16 +220,18 @@ public sealed class PlayfieldEntities
         DrawAll(_drawOrderInFrontOfShots, spriteBatch);
     }
 
-    /// <summary>Gets every robot and family member that is alive: the ones that run off the screen when the last life is lost.</summary>
+    /// <summary>
+    ///     Gets every robot and family member that is alive: the ones that run off the screen when the last life of an EXTENDED game
+    ///     played one player at a time is lost.
+    /// </summary>
     public IReadOnlyList<IRunsOff> GetAliveRunners()
     {
-        List<IRunsOff> runners = [];
-        foreach (var list in _listsOfRunners)
-            for (var i = 0; i < list.Count; i++)
-                if (list[i].IsAlive())
-                    runners.Add(list[i]);
-
-        return runners;
+        return
+        [
+            .. Grunts.GetAlive(), .. BerzerkRobots.GetAlive(), .. Gorfs.GetAlive(), .. Hulks.GetAlive(), .. Spheroids.GetAlive(),
+            .. Enforcers.GetAlive(), .. Quarks.GetAlive(), .. Tanks.GetAlive(), .. Brains.GetAlive(), .. Progs.GetAlive(),
+            .. EvilOttos.GetAlive(), .. FamilyList.GetAlive()
+        ];
     }
 
     /// <summary>Takes every enemy shot, skull and rescue bonus marker off the field at once.</summary>
