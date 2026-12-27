@@ -54,13 +54,15 @@ The default waves are inside the program, so changing a file never changes them.
 
 ## The wave's dialog
 
-Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
+Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. An EXTENDED wave has a Wave tab before them, for the wave itself. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
 
 **OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
 
 Max Drops X2 is twice the most enforcers that a spheroid may drop, and twice the most tanks that a quark may drop: 10 means up to 5, and 11 means up to 6. It is on both the Spheroids and the Quarks tab, because they share it.
 
-In the EXTENDED tabs, these have no place in the dialog and are changed in the grid: Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings, Berzerk Speak and the two Berzerk robot counts.
+The Wave tab shows the wave's number, which cannot be changed. The values on it are Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings and Berzerk Speak. A time limit can only be changed while Is Bonus Wave is ticked.
+
+The two Berzerk robot counts have no place in the dialog and are changed in the grid. Double-clicking a tick box in the grid only changes the tick. Double-click beside it to open the dialog.
 
 ## Copy and paste rows
 
