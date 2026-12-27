@@ -14,6 +14,7 @@ using Robotron2084.Events.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Hud;
 using Robotron2084.Input;
+using Robotron2084.Input.Extensions;
 using Robotron2084.Input.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
@@ -78,7 +79,6 @@ public sealed class PlayingState : IGameState
     private readonly Dictionary<int, int> _playerOutTicks = [];
 
     private PlayField _playField;
-    private bool _restartHandled; // one-shot so the death branch fires exactly once
     private int _ticks; // the ticks this state has run, not counting a pause
     private int _turnMessageTicks; // "PLAYER n" at a 2-player turn start (ROM NAP 115)
 
@@ -202,14 +202,12 @@ public sealed class PlayingState : IGameState
     /// <inheritdoc />
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
     {
-        // The port's PAUSE (notes §101) — port-only, the arcade has none. The field is
-        // frozen but the toggle still polls, or the key that paused could never unpause.
         var snapshot = InputSnapshot.Read();
-        _pauseToggle.Tick(_gameSession.ControlSettings.IsPauseHeld(snapshot.KeyboardState, snapshot.PlayerOneGamePadState, snapshot.PlayerTwoGamePadState));
+        UpdatePause(snapshot);
         if (_pauseToggle.IsPaused)
             return;
 
-        _ticks++;
+        CountTick();
         if (IsWaitingOnMessage())
             return;
 
@@ -221,10 +219,8 @@ public sealed class PlayingState : IGameState
         // The HUD is drawn from the session's slots. The field changes the slot's own score board and lives counter,
         // so what is drawn is always up to date (notes §97).
 
-        var playerInputState = _gameSession.GetCurrent().PlayerInputSource.Poll();
-
-        var isAltHeld = snapshot.KeyboardState.IsKeyDown(Keys.LeftAlt) || snapshot.KeyboardState.IsKeyDown(Keys.RightAlt);
-        var isSkipWavePressed = _skipWaveDetector.WasSkipWavePressed(playerInputState.SkipWaveHeld, isAltHeld);
+        // Asked on every tick, because the detector remembers the tick before.
+        var isSkipWavePressed = WasSkipWavePressed(snapshot.KeyboardState);
 
         // Wave clear — checked before the death check. The port's skip-wave test key
         // (Enter) takes the same path.
@@ -236,7 +232,7 @@ public sealed class PlayingState : IGameState
 
         if (IsLastLifeJustLostWithAStretcher())
         {
-            gameStateManager.TransitionTo(new LastLifeLostState(_textureSet, _gameSession, _playField, EndLastLifeLost));
+            StartLastLifeLost(gameStateManager);
             return;
         }
 
@@ -246,12 +242,9 @@ public sealed class PlayingState : IGameState
             return;
         }
 
-        // Death animation finished this frame (one-shot via _restartHandled).
-        if (_playField.IsPlayerDead() && !_restartHandled)
-        {
-            _restartHandled = true;
+        // Death animation finished this frame.
+        if (_playField.IsPlayerDead())
             HandlePlayerDeath(gameStateManager);
-        }
     }
 
     /// <summary>
@@ -378,7 +371,6 @@ public sealed class PlayingState : IGameState
         }
 
         _playField = BuildField();
-        _restartHandled = false;
         AnnounceTurn();
     }
 
@@ -455,6 +447,21 @@ public sealed class PlayingState : IGameState
         playerSlot.RecordWaveCleared(_playField.PlayfieldEntities.FamilyList.AnyAlive());
     }
 
+    /// <summary>Pauses the game or lets it go on, when the PAUSE control is pressed (port only, notes §101).</summary>
+    /// <param name="snapshot">This tick's keyboard and gamepads.</param>
+    /// <remarks>It is read while the game is paused too, or the key that paused it could never let it go on.</remarks>
+    private void UpdatePause(InputSnapshot snapshot)
+    {
+        var isPauseHeld = _gameSession.ControlSettings.IsPauseHeld(snapshot.KeyboardState, snapshot.PlayerOneGamePadState, snapshot.PlayerTwoGamePadState);
+        _pauseToggle.Tick(isPauseHeld);
+    }
+
+    /// <summary>Counts a tick of play. A tick spent paused is not counted.</summary>
+    private void CountTick()
+    {
+        _ticks++;
+    }
+
     /// <summary>
     ///     Counts down the message on the screen, if there is one, and says whether the field must wait for it.
     /// </summary>
@@ -475,6 +482,15 @@ public sealed class PlayingState : IGameState
 
         _turnMessageTicks--;
         return true;
+    }
+
+    /// <summary>Says whether the skip-wave key has just been pressed by whoever is playing.</summary>
+    /// <param name="keyboardState">This tick's keyboard.</param>
+    private bool WasSkipWavePressed(KeyboardState keyboardState)
+    {
+        var playerInputState = _gameSession.GetCurrent().PlayerInputSource.Poll();
+        var isAltHeld = keyboardState.IsAltHeld();
+        return _skipWaveDetector.WasSkipWavePressed(playerInputState.SkipWaveHeld, isAltHeld);
     }
 
     /// <summary>The players who show a white "GAME OVER" where their score is just now, or null when none do.</summary>
@@ -510,6 +526,14 @@ public sealed class PlayingState : IGameState
                && player.IsDying()
                && !player.IsBeingReprogrammed
                && !_gameSession.GetCurrent().HasLives();
+    }
+
+    /// <summary>Has the stretcher come for a player who has just lost their last life.</summary>
+    /// <param name="gameStateManager">Moves the game on to the stretcher.</param>
+    private void StartLastLifeLost(GameStateManager gameStateManager)
+    {
+        var lastLifeLostState = new LastLifeLostState(_textureSet, _gameSession, _playField, EndLastLifeLost);
+        gameStateManager.TransitionTo(lastLifeLostState);
     }
 
     /// <summary>
