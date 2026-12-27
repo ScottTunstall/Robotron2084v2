@@ -81,7 +81,7 @@ public static class BerzerkVoice
         ArgumentOutOfRangeException.ThrowIfLessThan(pitch, MinimumPitch);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pitch, MaximumPitch);
 
-        double sampleDivider = PitchDividerBase - SamplePitch;
+        const double sampleDivider = PitchDividerBase - SamplePitch;
         double divider = PitchDividerBase - pitch;
         return (float)Math.Log2(sampleDivider / divider);
     }
