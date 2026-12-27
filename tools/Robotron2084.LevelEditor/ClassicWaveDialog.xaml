@@ -1,0 +1,212 @@
+<Window x:Class="Robotron2084.LevelEditor.ClassicWaveDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:system="clr-namespace:System;assembly=System.Runtime"
+        xmlns:electrodes="clr-namespace:Robotron2084.Entities.Enemies.Electrodes.Models;assembly=Robotron2084.WaveFiles"
+        Width="680" Height="320" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+
+    <Window.Resources>
+        <ObjectDataProvider x:Key="ElectrodeTypeNames" ObjectType="{x:Type system:Enum}" MethodName="GetNames">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="electrodes:ClassicElectrodeType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+        <Style TargetType="ToolTip">
+            <Setter Property="MaxWidth" Value="360" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- One value: its name, the control that changes it, and how low and how high it may go. -->
+        <Style x:Key="ValueStyle" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Margin" Value="8,6,8,0" />
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Width" Value="220" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Width" Value="60" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="Background" Value="#FFFFB3B3" />
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)/ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LimitStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF707070" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="8">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="OK" IsDefault="True" Width="80" Margin="0,0,8,0" Click="KeepChanges" />
+            <Button Content="Cancel" IsCancel="True" Width="80" />
+        </StackPanel>
+
+        <!-- Each control has the name of the value it changes, which is how the dialog finds the one to start on. -->
+        <TabControl>
+            <TabItem Header="Family members">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many Mommies the wave starts with. There is room for 40 family members, all kinds together.">
+                        <Label Content="Mommy Count" Target="{Binding ElementName=MommyCount}" />
+                        <TextBox x:Name="MommyCount" Text="{Binding [MommyCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MommyCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many Daddies the wave starts with. There is room for 40 family members, all kinds together.">
+                        <Label Content="Daddy Count" Target="{Binding ElementName=DaddyCount}" />
+                        <TextBox x:Name="DaddyCount" Text="{Binding [DaddyCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [DaddyCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many Mikeys the wave starts with. There is room for 40 family members, all kinds together.">
+                        <Label Content="Mikey Count" Target="{Binding ElementName=MikeyCount}" />
+                        <TextBox x:Name="MikeyCount" Text="{Binding [MikeyCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MikeyCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Electrodes">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many electrodes the wave starts with.">
+                        <Label Content="Electrode Count" Target="{Binding ElementName=ElectrodeCount}" />
+                        <TextBox x:Name="ElectrodeCount" Text="{Binding [ElectrodeCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [ElectrodeCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Which of the arcade's electrodes the wave has. In December, wave 1 has Christmas trees whatever is chosen here.">
+                        <Label Content="Electrode Type" Target="{Binding ElementName=ElectrodeType}" />
+                        <ComboBox x:Name="ElectrodeType" Width="140" ItemsSource="{Binding Source={StaticResource ElectrodeTypeNames}}" SelectedItem="{Binding [ElectrodeType].Text}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Grunts">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many grunts the wave starts with.">
+                        <Label Content="Grunt Count" Target="{Binding ElementName=GruntCount}" />
+                        <TextBox x:Name="GruntCount" Text="{Binding [GruntCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [GruntCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The longest a grunt waits between moves, in beats. A smaller number is a faster grunt.">
+                        <Label Content="Grunt Move Delay" Target="{Binding ElementName=GruntMoveDelay}" />
+                        <TextBox x:Name="GruntMoveDelay" Text="{Binding [GruntMoveDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [GruntMoveDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Grunts get faster as the wave goes on. This is as short as their longest wait can get, in beats. A smaller number lets them get faster.">
+                        <Label Content="Grunt Speed Floor" Target="{Binding ElementName=GruntSpeedFloor}" />
+                        <TextBox x:Name="GruntSpeedFloor" Text="{Binding [GruntSpeedFloor].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [GruntSpeedFloor].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Hulks">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many hulks the wave starts with. They cannot be killed.">
+                        <Label Content="Hulk Count" Target="{Binding ElementName=HulkCount}" />
+                        <TextBox x:Name="HulkCount" Text="{Binding [HulkCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [HulkCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How long there is between a hulk's beats, in fiftieths of a second. A smaller number is a faster hulk.">
+                        <Label Content="Hulk Beat Interval Arcade Frames" Target="{Binding ElementName=HulkBeatIntervalArcadeFrames}" />
+                        <TextBox x:Name="HulkBeatIntervalArcadeFrames" Text="{Binding [HulkBeatIntervalArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [HulkBeatIntervalArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Spheroids">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many spheroids the wave starts with. They drop enforcers.">
+                        <Label Content="Spheroid Count" Target="{Binding ElementName=SpheroidCount}" />
+                        <TextBox x:Name="SpheroidCount" Text="{Binding [SpheroidCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [SpheroidCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The longest a spheroid waits before it drops an enforcer. A smaller number is a quicker drop.">
+                        <Label Content="Spheroid Drop Delay" Target="{Binding ElementName=SpheroidDropDelay}" />
+                        <TextBox x:Name="SpheroidDropDelay" Text="{Binding [SpheroidDropDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [SpheroidDropDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Twice the most that a spheroid or a quark may drop. Each drops a random number, up to half of this. Spheroids and quarks share this value, so it is on both of their tabs.">
+                        <Label Content="Max Drops X2" Target="{Binding ElementName=MaxDropsX2}" />
+                        <TextBox x:Name="MaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Enforcers">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How long an enforcer waits between sparks. A smaller number is faster fire.">
+                        <Label Content="Enforcer Fire Delay" Target="{Binding ElementName=EnforcerFireDelay}" />
+                        <TextBox x:Name="EnforcerFireDelay" Text="{Binding [EnforcerFireDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [EnforcerFireDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Brains">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many brains the wave starts with.">
+                        <Label Content="Brain Count" Target="{Binding ElementName=BrainCount}" />
+                        <TextBox x:Name="BrainCount" Text="{Binding [BrainCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [BrainCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The longest a brain waits between cruise missiles, in beats. A smaller number is faster fire.">
+                        <Label Content="Brain Fire Delay" Target="{Binding ElementName=BrainFireDelay}" />
+                        <TextBox x:Name="BrainFireDelay" Text="{Binding [BrainFireDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [BrainFireDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How long there is between a brain's beats, in fiftieths of a second. A smaller number is a faster brain.">
+                        <Label Content="Brain Beat Wait Arcade Frames" Target="{Binding ElementName=BrainBeatWaitArcadeFrames}" />
+                        <TextBox x:Name="BrainBeatWaitArcadeFrames" Text="{Binding [BrainBeatWaitArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [BrainBeatWaitArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Quarks">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many quarks the wave starts with. They drop tanks.">
+                        <Label Content="Quark Count" Target="{Binding ElementName=QuarkCount}" />
+                        <TextBox x:Name="QuarkCount" Text="{Binding [QuarkCount].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [QuarkCount].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The longest a quark waits before it drops its first tank. A smaller number is a quicker drop.">
+                        <Label Content="Quark Drop Delay" Target="{Binding ElementName=QuarkDropDelay}" />
+                        <TextBox x:Name="QuarkDropDelay" Text="{Binding [QuarkDropDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [QuarkDropDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How fast a quark may drift. A bigger number is a faster quark.">
+                        <Label Content="Quark Max Speed" Target="{Binding ElementName=QuarkMaxSpeed}" />
+                        <TextBox x:Name="QuarkMaxSpeed" Text="{Binding [QuarkMaxSpeed].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [QuarkMaxSpeed].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Twice the most that a spheroid or a quark may drop. Each drops a random number, up to half of this. Spheroids and quarks share this value, so it is on both of their tabs.">
+                        <Label Content="Max Drops X2" Target="{Binding ElementName=QuarkMaxDropsX2}" />
+                        <TextBox x:Name="QuarkMaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Tanks">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many beats a tank waits between shells. A smaller number is faster fire.">
+                        <Label Content="Tank Fire Delay" Target="{Binding ElementName=TankFireDelay}" />
+                        <TextBox x:Name="TankFireDelay" Text="{Binding [TankFireDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [TankFireDelay].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How fast tank shells fly. A bigger number is a faster shell.">
+                        <Label Content="Tank Shell Speed" Target="{Binding ElementName=TankShellSpeed}" />
+                        <TextBox x:Name="TankShellSpeed" Text="{Binding [TankShellSpeed].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [TankShellSpeed].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

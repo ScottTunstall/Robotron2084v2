@@ -13,10 +13,15 @@ public sealed class WaveRowViewModel
     /// <param name="waveNumber">The wave's number.</param>
     /// <param name="wave">The wave.</param>
     public WaveRowViewModel(WaveRowType waveRowType, int waveNumber, object wave)
+        : this(waveRowType, waveNumber, [.. waveRowType.Parameters.Select(waveParameter => waveRowType.GetText(wave, waveParameter.Name))])
+    {
+    }
+
+    private WaveRowViewModel(WaveRowType waveRowType, int waveNumber, ImmutableArray<string> texts)
     {
         _waveRowType = waveRowType;
         WaveNumber = waveNumber;
-        Cells = [.. waveRowType.Parameters.Select(waveParameter => CreateCell(waveParameter, waveRowType.GetText(wave, waveParameter.Name)))];
+        Cells = [.. waveRowType.Parameters.Zip(texts, CreateCell)];
         foreach (var waveParameterSwitch in waveRowType.Switches)
             FollowSwitch(waveParameterSwitch);
 
@@ -30,6 +35,16 @@ public sealed class WaveRowViewModel
 
     /// <summary>The wave's values, in the order of <see cref="WaveRowType.Parameters" />.</summary>
     public ImmutableArray<WaveCellViewModel> Cells { get; }
+
+    /// <summary>One of the wave's values.</summary>
+    /// <param name="parameterName">The value's name in the file.</param>
+    public WaveCellViewModel this[string parameterName] => Cells.Single(cell => cell.Name == parameterName);
+
+    /// <summary>Makes a copy of the row, mistakes and all, that can be changed without changing this one.</summary>
+    public WaveRowViewModel CreateCopy()
+    {
+        return new WaveRowViewModel(_waveRowType, WaveNumber, GetTexts());
+    }
 
     /// <summary>Gets the wave as it now is.</summary>
     /// <returns>The wave, or null when something that has been typed is not a value.</returns>
@@ -50,6 +65,12 @@ public sealed class WaveRowViewModel
         return [.. GetWaveProblems().Select(problem => problem.Message)];
     }
 
+    /// <summary>Gets every value as it is on the screen, in the order of <see cref="Cells" />.</summary>
+    public ImmutableArray<string> GetTexts()
+    {
+        return [.. Cells.Select(cell => cell.Text)];
+    }
+
     /// <summary>Changes every value to another wave's, except the wave's number.</summary>
     /// <param name="texts">The other wave's values, in the order of <see cref="Cells" />.</param>
     public void SetTexts(ImmutableArray<string> texts)
@@ -65,8 +86,8 @@ public sealed class WaveRowViewModel
     /// <param name="waveParameterSwitch">The switch, and the value it allows.</param>
     private void FollowSwitch(WaveParameterSwitch waveParameterSwitch)
     {
-        var switchCell = GetCell(waveParameterSwitch.SwitchName);
-        var cell = GetCell(waveParameterSwitch.ParameterName);
+        var switchCell = this[waveParameterSwitch.SwitchName];
+        var cell = this[waveParameterSwitch.ParameterName];
         cell.IsEnabled = switchCell.Checked;
         switchCell.PropertyChanged += (_, _) =>
         {
@@ -74,11 +95,6 @@ public sealed class WaveRowViewModel
             if (!cell.IsEnabled)
                 cell.Text = waveParameterSwitch.TextWhenOff;
         };
-    }
-
-    private WaveCellViewModel GetCell(string parameterName)
-    {
-        return Cells.Single(cell => cell.Name == parameterName);
     }
 
     /// <summary>Marks each value that is part of something wrong with the wave as a whole, and takes the mark off the others.</summary>

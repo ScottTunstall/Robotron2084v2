@@ -4,6 +4,7 @@
 
     <UserControl.Resources>
         <Style x:Key="CellStyle" TargetType="DataGridCell">
+            <EventSetter Event="PreviewMouseDoubleClick" Handler="OnCellDoubleClick" />
             <Style.Triggers>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Background" Value="#FFE4E4E4" />

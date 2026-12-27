@@ -26,6 +26,9 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     /// <summary>The value's name in the file.</summary>
     public string Name => name;
 
+    /// <summary>How low and how high the value may go, in words, or nothing when it is not a number.</summary>
+    public string LimitText { get; } = GetLimitText(waveLimit);
+
     /// <summary>Whether the value can be changed.</summary>
     public bool IsEnabled
     {
@@ -120,6 +123,14 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
             return "a whole number";
 
         return $"one of {string.Join(", ", valueType.IsEnum ? Enum.GetNames(valueType) : [bool.TrueString, bool.FalseString])}";
+    }
+
+    private static string GetLimitText(WaveLimit? waveLimit)
+    {
+        if (waveLimit is { } limit)
+            return $"from {limit.Minimum} to {limit.Maximum}";
+
+        return "";
     }
 
     private void RaiseErrorsChanged()

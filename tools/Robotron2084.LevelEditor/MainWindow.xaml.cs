@@ -54,11 +54,22 @@ public partial class MainWindow : Window
         foreach (var waveTableViewModel in _waveTableFolderViewModel.WaveTables)
         {
             waveTableViewModel.Changed += (_, _) => ShowState();
-            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard) });
+            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard, waveRowViewModel => CreateDialog(waveTableViewModel, waveRowViewModel)) });
         }
 
         TableTabs.SelectedIndex = 0;
         ShowState();
+    }
+
+    /// <summary>Makes the dialog for a wave. Each game has one of its own.</summary>
+    /// <param name="waveTableViewModel">The table the wave is in.</param>
+    /// <param name="waveRowViewModel">The wave.</param>
+    private static IWaveDialog CreateDialog(WaveTableViewModel waveTableViewModel, WaveRowViewModel waveRowViewModel)
+    {
+        if (waveTableViewModel is ClassicWaveTableViewModel)
+            return new ClassicWaveDialog(waveRowViewModel);
+
+        return new ExtendedWaveDialog(waveRowViewModel);
     }
 
     private void FindWhetherTablesAreLoaded(object sender, CanExecuteRoutedEventArgs e)

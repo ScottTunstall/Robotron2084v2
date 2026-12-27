@@ -58,7 +58,7 @@ public abstract class WaveTableViewModel
     /// <param name="waveRowViewModel">The wave.</param>
     public CopiedWaveRow CreateCopy(WaveRowViewModel waveRowViewModel)
     {
-        return new CopiedWaveRow(FilePath, GetParameterNames(), [.. waveRowViewModel.Cells.Select(cell => cell.Text)]);
+        return new CopiedWaveRow(FilePath, GetParameterNames(), waveRowViewModel.GetTexts());
     }
 
     /// <summary>Changes a wave to be the same as a copied one. It keeps its own number.</summary>
