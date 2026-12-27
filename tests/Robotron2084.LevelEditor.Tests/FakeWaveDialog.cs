@@ -5,7 +5,7 @@ namespace Robotron2084.LevelEditor.Tests;
 /// <summary>Notes what is asked of a wave's dialog, and shows nothing.</summary>
 public sealed class FakeWaveDialog : IWaveDialog
 {
-    public const string MissingValueName = "Openings";
+    public const string MissingValueName = "BerzerkRobotCount";
 
     public Window Owner { get; set; } = null!;
 

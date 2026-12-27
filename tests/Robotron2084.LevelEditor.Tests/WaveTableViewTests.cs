@@ -309,6 +309,21 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
+    public void DoubleClickingACheckBox_OnlyChangesTheCheckBox()
+    {
+        var fakeWaveDialog = new FakeWaveDialog();
+        RunOnWindowThread(waveTableView =>
+        {
+            var gridCell = GetGridCell(waveTableView, "IsBonusWave", RowIndex);
+            var checkBox = GetDescendants(gridCell).OfType<CheckBox>().Single();
+
+            Assert.False(IsDoubleClickHandled(gridCell, checkBox));
+
+            Assert.False(fakeWaveDialog.WasShown);
+        }, fakeWaveDialog: fakeWaveDialog);
+    }
+
+    [Fact]
     public void DoubleClickingAValueThatHasNoTab_LeavesItToTheGrid()
     {
         var fakeWaveDialog = new FakeWaveDialog();
@@ -337,8 +352,19 @@ public sealed class WaveTableViewTests
     /// <summary>Double-clicks a cell, and says whether that did something other than what the grid does by itself.</summary>
     private static bool IsDoubleClickHandled(WaveTableView waveTableView, string parameterName)
     {
-        var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Control.PreviewMouseDoubleClickEvent };
-        GetGridCell(waveTableView, parameterName, RowIndex).RaiseEvent(mouseButtonEventArgs);
+        var gridCell = GetGridCell(waveTableView, parameterName, RowIndex);
+        return IsDoubleClickHandled(gridCell, gridCell);
+    }
+
+    /// <summary>Double-clicks something in a cell, and says whether that did something other than what the grid does by itself.</summary>
+    private static bool IsDoubleClickHandled(DataGridCell gridCell, UIElement clickedElement)
+    {
+        var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+        {
+            RoutedEvent = Control.PreviewMouseDoubleClickEvent,
+            Source = clickedElement
+        };
+        gridCell.RaiseEvent(mouseButtonEventArgs);
         return mouseButtonEventArgs.Handled;
     }
 
