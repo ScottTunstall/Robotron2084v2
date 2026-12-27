@@ -23,10 +23,11 @@ dotnet run --project tools/Robotron2084.LevelEditor
    | EXTENDED: one player / two player alternate | Both of those, in EXTENDED |
    | EXTENDED: two player simultaneous | Two players together, in EXTENDED |
 
-3. Change the values in the grid. There is a row for each wave. Click a tick box to switch it. For anything else, either double-click it to open [the wave's dialog](#the-waves-dialog), or click it and type the new value in the grid. `F2` changes the value that is there. `Enter` keeps a change and `Esc` puts the old value back. Rest the mouse on a column's heading to see how low and how high it may go.
+3. Change the values in the grid. There is a row for each wave. Click a tick box to switch it. For anything else, either double-click it to open [the wave's dialog](#the-waves-dialog), or click it and type the new value in the grid. `F2` changes the value that is there. `Enter` keeps a change and `Esc` puts the old value back. Rest the mouse on a column's heading to see what it does, and how low and how high it may go.
    The CLASSIC tab has fewer columns: only what the arcade's own waves have.
    **Electrode Type** can be changed for any wave. CLASSIC has the nine shapes of the original game: Star, Snowflake, Square, Triangle, Rectangle, Diamond, TwentyEightyFour, HollowSquare and Spiral. EXTENDED has those and Block. In December, Christmas electrodes take the place of the nine shapes on CLASSIC wave 1 and EXTENDED waves 1 to 7, whatever is chosen.
-   In the EXTENDED tabs, **Time Limit In Seconds** is grey and cannot be changed until **Is Bonus Wave** is ticked. Taking the tick away puts the time limit back to 0.
+   In the EXTENDED tabs, **Time Limit In Seconds** is grey and cannot be changed until **Bonus Wave** is ticked. Taking the tick away puts the time limit back to 0.
+   The game does not end after the last wave in the table. It goes back and plays the last few waves again, round and round. The box above the grid says how many it repeats, and the note beside it gives an example: "Wave 41 plays wave 21 again, wave 42 plays wave 22, and so on."
 4. Choose **File > Save**. Every tab with changes is saved. A tab with a `*` has changes that are not saved yet.
 
 The game reads the waves as it starts, so start it again to see a change. If you changed the files in the repository, build the game first, which copies them next to the program.
@@ -58,9 +59,9 @@ Double-click a value to open a dialog for its wave, on the tab that has that val
 
 **OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
 
-Max Drops X2 is twice the most enforcers that a spheroid may drop, and twice the most tanks that a quark may drop: 10 means up to 5, and 11 means up to 6. It is on both the Spheroids and the Quarks tab, because they share it.
+Spheroids and quarks share one number for the most enforcers and the most tanks that one of them can drop. It is doubled: 8 means up to 4, 9 or 10 means up to 5, and 11 or 12 means up to 6. The Spheroids tab calls it Most Enforcers Dropped (x2), the Quarks tab calls it Most Tanks Dropped (x2), and the grid calls it Most Enforcers Or Tanks (x2). Changing it on one tab changes it on the other.
 
-The Wave tab shows the wave's number, which cannot be changed. The values on it are Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings and Berzerk Speak. A time limit can only be changed while Is Bonus Wave is ticked.
+The Wave tab shows the wave's number, which cannot be changed. The values on it are Special Wave, Bonus Wave, Time Limit In Seconds, Doors Opened Each Time and Berzerk Robots Talk. A time limit can only be changed while Bonus Wave is ticked.
 
 The two Berzerk robot counts have no place in the dialog and are changed in the grid. Double-clicking a tick box in the grid only changes the tick. Double-click beside it to open the dialog.
 
@@ -80,7 +81,7 @@ Rows can only be pasted into the grid they were copied from. When they cannot be
 
 Copied rows can be pasted into Excel or another spreadsheet, with their headings above them. To bring rows back, copy them in the spreadsheet **together with the headings**, then paste them as above.
 
-- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals.
+- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals. A heading may also be the value's name in the JSON file, such as `GruntSpeedFloor`.
 - The rows go where you paste them, whatever is in the Wave Number column.
 - There must be no empty row between the waves, and no values in a column without a heading. Nothing is pasted until that is put right, so no value is lost and no wave goes in the wrong place.
 - A value that is wrong is pasted, and turns red.
