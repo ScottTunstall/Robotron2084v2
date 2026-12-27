@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            _waveTableFolderViewModel = WaveTableFolderViewModel.Load(folderPath);
+            _waveTableFolderViewModel = WaveTableFolderViewModel.Load(folderPath, WaveTableCatalog.PlayableTables, new WaveTableRepository());
         }
         catch (PersistenceException exception)
         {
@@ -54,22 +54,11 @@ public partial class MainWindow : Window
         foreach (var waveTableViewModel in _waveTableFolderViewModel.WaveTables)
         {
             waveTableViewModel.Changed += (_, _) => ShowState();
-            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard, waveRowViewModel => CreateDialog(waveTableViewModel, waveRowViewModel)) });
+            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard, waveTableViewModel.CreateDialog) });
         }
 
         TableTabs.SelectedIndex = 0;
         ShowState();
-    }
-
-    /// <summary>Makes the dialog for a wave. Each game has one of its own.</summary>
-    /// <param name="waveTableViewModel">The table the wave is in.</param>
-    /// <param name="waveRowViewModel">The wave.</param>
-    private static IWaveDialog CreateDialog(WaveTableViewModel waveTableViewModel, WaveRowViewModel waveRowViewModel)
-    {
-        if (waveTableViewModel is ClassicWaveTableViewModel)
-            return new ClassicWaveDialog(waveRowViewModel);
-
-        return new ExtendedWaveDialog(waveRowViewModel);
     }
 
     private void FindWhetherTablesAreLoaded(object sender, CanExecuteRoutedEventArgs e)
@@ -92,11 +81,37 @@ public partial class MainWindow : Window
 
         try
         {
-            _waveTableFolderViewModel.Save();
+            Save(_waveTableFolderViewModel);
         }
         catch (PersistenceException exception)
         {
             ShowError(exception.Message);
+        }
+    }
+
+    /// <summary>Saves the tables. If another program has changed the files, it asks what to do first.</summary>
+    /// <param name="waveTableFolderViewModel">The tables. Nothing is wrong with them.</param>
+    /// <exception cref="PersistenceException">The files could not be read or written.</exception>
+    private void Save(WaveTableFolderViewModel waveTableFolderViewModel)
+    {
+        var changedPaths = waveTableFolderViewModel.GetPathsChangedOutside();
+        if (changedPaths.Count == 0)
+        {
+            waveTableFolderViewModel.Save();
+            return;
+        }
+
+        var outsideChangesDialog = new OutsideChangesDialog(changedPaths) { Owner = this };
+        outsideChangesDialog.ShowDialog();
+        switch (outsideChangesDialog.Answer)
+        {
+            case OutsideChangesAnswer.Reload:
+                Load(waveTableFolderViewModel.FolderPath);
+                break;
+            case OutsideChangesAnswer.Overwrite:
+                waveTableFolderViewModel.AcceptOutsideChanges();
+                waveTableFolderViewModel.Save();
+                break;
         }
     }
 

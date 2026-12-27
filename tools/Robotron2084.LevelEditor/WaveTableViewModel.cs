@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Robotron2084.Persistence;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -73,6 +72,12 @@ public abstract class WaveTableViewModel
     /// <returns>A sentence, or null when they can be pasted.</returns>
     public string? GetPasteProblem(CopiedWaveRows? copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
     {
+        if (selectedRows.IsDefaultOrEmpty)
+            return "No waves are selected.";
+
+        if (!selectedRows.All(Rows.Contains))
+            return "The selected waves are not in this table.";
+
         if (copiedWaveRows is null)
             return "There are no copied rows.";
 
@@ -105,24 +110,30 @@ public abstract class WaveTableViewModel
         return rowsToChange;
     }
 
-    /// <summary>Saves the table to its file, as the game reads it.</summary>
-    /// <exception cref="InvalidOperationException">Something is wrong with the table (<see cref="Problems" />). The file is left as it was.</exception>
-    /// <exception cref="PersistenceException">The file could not be written.</exception>
-    public void Save()
+    /// <summary>Makes the dialog that changes one of the waves. Each game has one of its own.</summary>
+    /// <param name="waveRowViewModel">The wave.</param>
+    public abstract IWaveDialog CreateDialog(WaveRowViewModel waveRowViewModel);
+
+    /// <summary>Makes the table as the game reads it, to be saved. <see cref="MarkAsSaved" /> has to be called once it has been.</summary>
+    /// <remarks>The game's own checks are made again here, so a table the game would refuse can never reach the file.</remarks>
+    /// <exception cref="InvalidOperationException">Something is wrong with the table (<see cref="Problems" />).</exception>
+    public WavesToSave CreateWavesToSave()
     {
         if (Problems.Count > 0)
             throw new InvalidOperationException("The wave table has something wrong with it, so it cannot be saved.");
 
-        WriteFile();
+        return new WavesToSave(FilePath, CreateWaves());
+    }
 
+    /// <summary>Notes that the table is in its file as it is on the screen.</summary>
+    public void MarkAsSaved()
+    {
         HasUnsavedChanges = false;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Makes the table the game would read and writes it to the file. Nothing is wrong with it when this is called.</summary>
-    /// <remarks>The table checks everything again as it is made, so one the game would refuse can never reach the file.</remarks>
-    /// <exception cref="PersistenceException">The file could not be written.</exception>
-    protected abstract void WriteFile();
+    /// <summary>Makes the game's own table from the rows. Nothing is wrong with them when this is called.</summary>
+    protected abstract object CreateWaves();
 
     /// <summary>Notes that something was changed, and looks for problems again.</summary>
     private void RecordChange()
@@ -139,13 +150,20 @@ public abstract class WaveTableViewModel
     }
 
     /// <summary>Makes several changes, and looks for problems only once, after the last. Looking after each one is slow.</summary>
+    /// <remarks>It looks even if the changes stop part way, so that the problems always fit what is on the screen.</remarks>
     /// <param name="change">Makes the changes.</param>
     private void ChangeTogether(Action change)
     {
         _isChangingTogether = true;
-        change();
-        _isChangingTogether = false;
-        FindProblems();
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _isChangingTogether = false;
+            FindProblems();
+        }
     }
 
     private bool IsFromAnotherTable(CopiedWaveRows copiedWaveRows)

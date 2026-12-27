@@ -15,18 +15,24 @@ public sealed class ClassicWaveTableViewModel : WaveTableViewModel
     }
 
     /// <summary>Loads the table.</summary>
+    /// <param name="waveTableRepository">Where from.</param>
     /// <param name="title">Which games play the waves.</param>
     /// <param name="filePath">The file.</param>
     /// <exception cref="PersistenceException">The file cannot be read, or the game would not accept it.</exception>
-    public static ClassicWaveTableViewModel Load(string title, string filePath)
+    public static ClassicWaveTableViewModel Load(IWaveTableRepository waveTableRepository, string title, string filePath)
     {
-        return new ClassicWaveTableViewModel(title, filePath, WaveTableFile.Load<ClassicWaves>(filePath));
+        return new ClassicWaveTableViewModel(title, filePath, waveTableRepository.Load<ClassicWaves>(filePath));
     }
 
     /// <inheritdoc />
-    protected override void WriteFile()
+    public override IWaveDialog CreateDialog(WaveRowViewModel waveRowViewModel)
     {
-        var classicWaves = new ClassicWaves([.. Rows.Select(row => (ClassicWaveTableRow)row.GetWave()!)], (int)RepeatedCount.GetValue()!);
-        WaveTableFile.Save(FilePath, classicWaves);
+        return new ClassicWaveDialog(waveRowViewModel);
+    }
+
+    /// <inheritdoc />
+    protected override object CreateWaves()
+    {
+        return new ClassicWaves([.. Rows.Select(row => (ClassicWaveTableRow)row.GetWave()!)], (int)RepeatedCount.GetValue()!);
     }
 }

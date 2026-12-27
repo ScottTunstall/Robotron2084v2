@@ -19,18 +19,24 @@ public sealed class ExtendedWaveTableViewModel : WaveTableViewModel
     }
 
     /// <summary>Loads a table.</summary>
+    /// <param name="waveTableRepository">Where from.</param>
     /// <param name="title">Which games play the waves.</param>
     /// <param name="filePath">The file.</param>
     /// <exception cref="PersistenceException">The file cannot be read, or the game would not accept it.</exception>
-    public static ExtendedWaveTableViewModel Load(string title, string filePath)
+    public static ExtendedWaveTableViewModel Load(IWaveTableRepository waveTableRepository, string title, string filePath)
     {
-        return new ExtendedWaveTableViewModel(title, filePath, WaveTableFile.Load<ExtendedWaves>(filePath));
+        return new ExtendedWaveTableViewModel(title, filePath, waveTableRepository.Load<ExtendedWaves>(filePath));
     }
 
     /// <inheritdoc />
-    protected override void WriteFile()
+    public override IWaveDialog CreateDialog(WaveRowViewModel waveRowViewModel)
     {
-        var extendedWaves = new ExtendedWaves([.. Rows.Select(row => (ExtendedWaveTableRow)row.GetWave()!)], (int)RepeatedCount.GetValue()!);
-        WaveTableFile.Save(FilePath, extendedWaves);
+        return new ExtendedWaveDialog(waveRowViewModel);
+    }
+
+    /// <inheritdoc />
+    protected override object CreateWaves()
+    {
+        return new ExtendedWaves([.. Rows.Select(row => (ExtendedWaveTableRow)row.GetWave()!)], (int)RepeatedCount.GetValue()!);
     }
 }
