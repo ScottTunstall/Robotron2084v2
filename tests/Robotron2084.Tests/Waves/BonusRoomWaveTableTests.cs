@@ -72,7 +72,7 @@ public sealed class BonusRoomWaveTableTests
     {
         var others = GetWaves(gameMode).Where(wave => !wave.IsSpecialWave).Select(GetArcadeValues);
 
-        Assert.Equal(WaveTables.GetClassic().Waves.Select(wave => wave with { WaveNumber = 0 }), others);
+        Assert.Equal(ArcadeWaveValues.Rows, others);
     }
 
     [Theory]
@@ -85,7 +85,7 @@ public sealed class BonusRoomWaveTableTests
     {
         Assert.Equal(expectedWave, WaveTables.GetExtended(GameMode.OnePlayer).ResolveWave(waveNumber));
         Assert.Equal(expectedWave, WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).ResolveWave(waveNumber));
-        Assert.Equal(WaveTables.GetClassic().GetParameters(41) with { WaveNumber = 0 }, GetArcadeValues(WaveTables.GetExtended(GameMode.OnePlayer).GetParameters(48)));
+        Assert.Equal(ArcadeWaveValues.Rows[20], GetArcadeValues(WaveTables.GetExtended(GameMode.OnePlayer).GetParameters(48)));
     }
 
     private static int CountFamily(ExtendedWaveTableRow wave)
@@ -93,12 +93,15 @@ public sealed class BonusRoomWaveTableTests
         return wave.MommyCount + wave.DaddyCount + wave.MikeyCount;
     }
 
-    /// <summary>Gets the values the arcade's table has too, to compare with a CLASSIC wave. The wave's own number is left out.</summary>
-    private static ClassicWaveTableRow GetArcadeValues(ExtendedWaveTableRow wave)
+    /// <summary>Gets the values the arcade has too, in the order of <see cref="ArcadeWaveValues.Rows" />.</summary>
+    private static int[] GetArcadeValues(ExtendedWaveTableRow wave)
     {
-        return new ClassicWaveTableRow(0, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount, wave.HulkCount, wave.BrainCount,
-            wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay,
-            wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay, wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
+        return
+        [
+            wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount, wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount,
+            wave.MaxDropsX2, wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkBeatIntervalArcadeFrames,
+            wave.BrainFireDelay, wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed
+        ];
     }
 
     private static ExtendedWaveTableRow[] GetBonusRooms(GameMode gameMode)
