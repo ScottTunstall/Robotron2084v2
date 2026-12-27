@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -92,7 +93,7 @@ public sealed class FamilyMemberSpawnTests
     private static PlayField CreateField(int seed, int wave)
     {
         return new PlayFieldBuilder()
-            .WithParameters(WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave)))
+            .WithParameters(WaveParams.CreateFromWave(wave, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(wave)))
             .WithRandom(new Random(seed)).Build();
     }
 

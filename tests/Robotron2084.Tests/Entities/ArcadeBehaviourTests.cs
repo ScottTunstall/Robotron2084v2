@@ -9,6 +9,7 @@ using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Missiles.CruiseMissiles;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Walls;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -268,8 +269,8 @@ public sealed class ArcadeBehaviourTests
     public void OnTheArcadesWave40AGruntWaitsUpTo3BeatsInEveryWaveTable()
     {
         Assert.All(
-            new[] { ClassicWaveTable.Table, ExtendedWaveTable.Table, TwoPlayerSimultaneousClassicWaveTable.Table, TwoPlayerSimultaneousExtendedWaveTable.Table },
-            table => Assert.Equal(3, table.GetParameters(table.WaveCount).GruntMoveDelay));
+            new[] { WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer), WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer), WaveTables.Get(GameStyle.Classic, GameMode.TwoPlayerSimultaneous), WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous) },
+            table => Assert.Equal(3, table.Waves[^1].GruntMoveDelay));
     }
 
     private static PlayField CreateLiveField()

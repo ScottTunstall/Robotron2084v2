@@ -2,6 +2,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Playfield;
+using Robotron2084.Session.Models;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -191,7 +192,7 @@ public sealed class GruntSpeedProgressTests
     /// </summary>
     private static PlayField CreateField(int wave = 1)
     {
-        var waveParams = WaveParams.CreateFromWave(wave, ClassicWaveTable.Table.GetParameters(wave)) with
+        var waveParams = WaveParams.CreateFromWave(wave, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(wave)) with
         {
             MommyCount = 0, DaddyCount = 0, MikeyCount = 0
         };
