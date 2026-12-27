@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using System.Windows.Media;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
@@ -64,6 +65,97 @@ public sealed class WaveTableViewTests
             waveTableView.FinishEditing();
 
             Assert.Equal(before, GetCell(waveTableView, parameterName).Text);
+        });
+    }
+
+    [Theory]
+    [InlineData("GruntCount", typeof(TextBox))]
+    [InlineData("ElectrodeType", typeof(ComboBox))]
+    public void PressingEnterOnACell_StartsEditingIt(string parameterName, Type editorType)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var (row, column) = Select(waveTableView, parameterName);
+
+            Press(waveTableView, Key.Enter);
+
+            Assert.True(GetGridCell(waveTableView, parameterName, RowIndex).IsEditing);
+            Assert.IsType(editorType, column.GetCellContent(row));
+        });
+    }
+
+    [Theory]
+    [InlineData(WaveTableFileNames.Classic)]
+    [InlineData(WaveTableFileNames.Extended)]
+    [InlineData(WaveTableFileNames.TwoPlayerSimultaneousExtended)]
+    public void PressingEnterOnACellWithAList_ShowsTheList_AndEnterClosesItAgain(string fileName)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var (row, column) = Select(waveTableView, "ElectrodeType");
+
+            Press(waveTableView, Key.Enter);
+            WaitUntilIdle();
+
+            var comboBox = Assert.IsType<ComboBox>(column.GetCellContent(row));
+            Assert.True(comboBox.IsDropDownOpen);
+
+            Press(waveTableView, Key.Enter);
+            Assert.False(comboBox.IsDropDownOpen);
+            Assert.True(GetGridCell(waveTableView, "ElectrodeType", RowIndex).IsEditing);
+
+            Press(waveTableView, Key.Enter);
+            Assert.False(GetGridCell(waveTableView, "ElectrodeType", RowIndex).IsEditing);
+            Assert.Same(waveTableView.WaveGrid.Items[RowIndex + 1], waveTableView.WaveGrid.CurrentItem);
+        }, fileName);
+    }
+
+    [Fact]
+    public void PressingEnterOnACheckBoxCell_MovesTheKeyboardToTheCheckBox()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Select(waveTableView, "IsBonusWave");
+
+            Press(waveTableView, Key.Enter);
+
+            var gridCell = GetGridCell(waveTableView, "IsBonusWave", RowIndex);
+            Assert.True(gridCell.IsEditing);
+            Assert.True(GetDescendants(gridCell).OfType<CheckBox>().Single().IsFocused);
+        });
+    }
+
+    [Theory]
+    [InlineData("GruntCount")]
+    [InlineData("IsBonusWave")]
+    public void PressingEnterAgain_EndsTheEditing_AndMovesToTheCellBelow(string parameterName)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Select(waveTableView, parameterName);
+
+            Press(waveTableView, Key.Enter);
+            Press(waveTableView, Key.Enter);
+
+            Assert.False(GetGridCell(waveTableView, parameterName, RowIndex).IsEditing);
+            Assert.False(GetGridCell(waveTableView, parameterName, RowIndex + 1).IsEditing);
+            Assert.Same(waveTableView.WaveGrid.Items[RowIndex + 1], waveTableView.WaveGrid.CurrentItem);
+        });
+    }
+
+    [Theory]
+    [InlineData("WaveNumber")]
+    [InlineData("TimeLimitInSeconds")]
+    public void PressingEnterOnACellThatCannotBeEdited_MovesToTheCellBelow(string parameterName)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Select(waveTableView, parameterName);
+
+            Press(waveTableView, Key.Enter);
+
+            Assert.False(GetGridCell(waveTableView, parameterName, RowIndex).IsEditing);
+            Assert.Same(waveTableView.WaveGrid.Items[RowIndex + 1], waveTableView.WaveGrid.CurrentItem);
         });
     }
 
@@ -478,10 +570,25 @@ public sealed class WaveTableViewTests
         return (row, column);
     }
 
+    /// <summary>Presses a key in the current cell. As Windows does, it tells the grid first, and then the cell unless the grid has used the key.</summary>
     private static void Press(WaveTableView waveTableView, Key key)
     {
         var target = waveTableView.WaveGrid.CurrentColumn.GetCellContent(waveTableView.WaveGrid.CurrentItem);
-        target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
+        var keyEventArgs = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+        target.RaiseEvent(keyEventArgs);
+        if (keyEventArgs.Handled)
+            return;
+
+        keyEventArgs.RoutedEvent = Keyboard.KeyDownEvent;
+        target.RaiseEvent(keyEventArgs);
+    }
+
+    /// <summary>Waits for what the window still has to do, such as loading a control that has just been made.</summary>
+    private static void WaitUntilIdle()
+    {
+        var dispatcherFrame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.Hooks.DispatcherInactive += (_, _) => dispatcherFrame.Continue = false;
+        Dispatcher.PushFrame(dispatcherFrame);
     }
 
     private static WaveCellViewModel GetCell(WaveTableView waveTableView, string parameterName)
