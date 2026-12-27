@@ -121,19 +121,19 @@ public sealed record ExtendedWaveTableRow(
     int TimeLimitInSeconds = 0)
 {
     /// <summary>
-    ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="WaveLimits" />), too much on the
+    ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="ExtendedWaveLimits" />), too much on the
     ///     playfield at once, robots nothing can let in, or nothing for the players to do.
     /// </summary>
     /// <returns>The problems, or nothing when the wave can be played.</returns>
     public IReadOnlyList<WaveProblem> GetProblems()
     {
-        var limitProblems = WaveChecks.GetLimitProblems(GetNumbers());
+        var limitProblems = WaveChecks.GetLimitProblems(GetNumbers(), ExtendedWaveLimits.Get);
         if (limitProblems.Count > 0)
             return limitProblems;
 
         List<WaveProblem> problems = [];
-        problems.AddRange(WaveChecks.GetFamilyProblems(GetFamilyCount(), [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
-        problems.AddRange(WaveChecks.GetCrowdingProblems(GetCountOfEnemiesWhoMustDie() + HulkCount + ElectrodeCount + GetFamilyCount(),
+        problems.AddRange(WaveChecks.GetFamilyProblems(GetFamilyCount(), ExtendedWaveLimits.MostFamilyMembers, [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
+        problems.AddRange(WaveChecks.GetCrowdingProblems(GetCountOfEnemiesWhoMustDie() + HulkCount + ElectrodeCount + GetFamilyCount(), ExtendedWaveLimits.MostOnPlayfieldAtStart,
         [
             nameof(GruntCount), nameof(ElectrodeCount), nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount), nameof(HulkCount),
             nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount), nameof(BerzerkRobotCount)

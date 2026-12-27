@@ -100,21 +100,21 @@ public sealed record ClassicWaveTableRow(
     ClassicElectrodeType ElectrodeType)
 {
     /// <summary>
-    ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="WaveLimits" />), too much on the
+    ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="ClassicWaveLimits" />), too much on the
     ///     playfield at once, or nothing for the player to kill.
     /// </summary>
     /// <returns>The problems, or nothing when the wave can be played.</returns>
     public IReadOnlyList<WaveProblem> GetProblems()
     {
-        var limitProblems = WaveChecks.GetLimitProblems(GetNumbers());
+        var limitProblems = WaveChecks.GetLimitProblems(GetNumbers(), ClassicWaveLimits.Get);
         if (limitProblems.Count > 0)
             return limitProblems;
 
         var familyCount = MommyCount + DaddyCount + MikeyCount;
         var countOfEnemiesWhoMustDie = GruntCount + BrainCount + SpheroidCount + QuarkCount;
         List<WaveProblem> problems = [];
-        problems.AddRange(WaveChecks.GetFamilyProblems(familyCount, [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
-        problems.AddRange(WaveChecks.GetCrowdingProblems(countOfEnemiesWhoMustDie + HulkCount + ElectrodeCount + familyCount,
+        problems.AddRange(WaveChecks.GetFamilyProblems(familyCount, ClassicWaveLimits.MostFamilyMembers, [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
+        problems.AddRange(WaveChecks.GetCrowdingProblems(countOfEnemiesWhoMustDie + HulkCount + ElectrodeCount + familyCount, ClassicWaveLimits.MostOnPlayfieldAtStart,
         [
             nameof(GruntCount), nameof(ElectrodeCount), nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount), nameof(HulkCount),
             nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount)

@@ -3,8 +3,9 @@ using Robotron2084.Waves.Models;
 
 namespace Robotron2084.Waves;
 
-/// <summary>How small and how big each number in a wave table may be.</summary>
+/// <summary>How small and how big each number in an EXTENDED wave table may be.</summary>
 /// <remarks>
+///     The other game has limits of its own, so changing these changes nothing there.
 ///     <list type="bullet">
 ///         <item>
 ///             The arcade's twelve settings have the smallest and biggest values the arcade itself allows them, which it keeps with
@@ -14,7 +15,7 @@ namespace Robotron2084.Waves;
 ///         <item>The counts are port only. They are more than the arcade ever has, and few enough for the playfield to have room for (notes §179).</item>
 ///     </list>
 /// </remarks>
-public static class WaveLimits
+public static class ExtendedWaveLimits
 {
     /// <summary>The most family members a wave may have, all kinds together. It is how many places the family list has.</summary>
     public const int MostFamilyMembers = 40;
@@ -36,7 +37,7 @@ public static class WaveLimits
     /// <summary>The limit of a kind that has no reason for one of its own.</summary>
     private static readonly WaveLimit OrdinaryCountLimit = new(0, 40);
 
-    /// <summary>The limit of each number in a wave, by its name. A name means the same in both games.</summary>
+    /// <summary>The limit of each number in a wave, by its name.</summary>
     private static readonly FrozenDictionary<string, WaveLimit> LimitsByParameterName = new Dictionary<string, WaveLimit>
     {
         [nameof(ExtendedWaveTableRow.WaveNumber)] = new(1, MostWaves),
@@ -71,7 +72,7 @@ public static class WaveLimits
     }.ToFrozenDictionary();
 
     /// <summary>Gets the limit of a number in a wave.</summary>
-    /// <param name="parameterName">The number's name in <see cref="ClassicWaveTableRow" /> or <see cref="ExtendedWaveTableRow" />.</param>
+    /// <param name="parameterName">The number's name in <see cref="ExtendedWaveTableRow" />.</param>
     /// <exception cref="ArgumentException">No number has that name.</exception>
     public static WaveLimit Get(string parameterName)
     {
@@ -79,12 +80,5 @@ public static class WaveLimits
             return waveLimit;
 
         throw new ArgumentException($"{parameterName} is not a number in a wave table.", nameof(parameterName));
-    }
-
-    /// <summary>Gets the limit of how many waves repeat, which cannot be more than the waves there are.</summary>
-    /// <param name="waveCount">How many waves the table has.</param>
-    public static WaveLimit GetForRepeatedCount(int waveCount)
-    {
-        return new WaveLimit(1, waveCount);
     }
 }

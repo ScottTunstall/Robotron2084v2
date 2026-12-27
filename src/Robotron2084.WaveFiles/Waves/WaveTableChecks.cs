@@ -27,10 +27,11 @@ internal static class WaveTableChecks
 
     /// <summary>Gets what is wrong with a table: no waves or too many, waves out of order or that cannot be played, or a repeat count it cannot have.</summary>
     /// <param name="waves">Each wave's number and what is wrong with it, or null for one with nothing in it. Wave 1 is first.</param>
+    /// <param name="mostWaves">The most waves the table may have.</param>
     /// <param name="repeatedCountName">The repeat count's name.</param>
     /// <param name="repeatedCount">How many waves at the end of the table repeat.</param>
     /// <returns>A sentence for each problem, or nothing when the table can be played.</returns>
-    public static IReadOnlyList<string> GetProblems(IReadOnlyList<(int WaveNumber, IReadOnlyList<WaveProblem> Problems)?> waves, string repeatedCountName, int repeatedCount)
+    public static IReadOnlyList<string> GetProblems(IReadOnlyList<(int WaveNumber, IReadOnlyList<WaveProblem> Problems)?> waves, int mostWaves, string repeatedCountName, int repeatedCount)
     {
         if (waves.Count == 0)
             return ["There are no waves."];
@@ -39,10 +40,10 @@ internal static class WaveTableChecks
         for (var i = 0; i < waves.Count; i++)
             problems.AddRange(GetWaveProblems(waves[i], i + 1));
 
-        if (waves.Count > WaveLimits.MostWaves)
-            problems.Add($"There are {waves.Count} waves. The most there can be is {WaveLimits.MostWaves}.");
+        if (waves.Count > mostWaves)
+            problems.Add($"There are {waves.Count} waves. The most there can be is {mostWaves}.");
 
-        if (WaveLimits.GetForRepeatedCount(waves.Count).GetProblem(repeatedCountName, repeatedCount) is { } repeatedCountProblem)
+        if (WaveLimit.CreateForRepeatedCount(waves.Count).GetProblem(repeatedCountName, repeatedCount) is { } repeatedCountProblem)
             problems.Add(repeatedCountProblem);
 
         return problems;

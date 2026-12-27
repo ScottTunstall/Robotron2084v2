@@ -65,7 +65,7 @@ public sealed class ClassicWaves
         if (!waves.IsDefault)
             checkedWaves.AddRange(waves.Select(CheckWave));
 
-        return WaveTableChecks.GetProblems(checkedWaves, nameof(RepeatedCount), repeatedCount);
+        return WaveTableChecks.GetProblems(checkedWaves, ClassicWaveLimits.MostWaves, nameof(RepeatedCount), repeatedCount);
     }
 
     /// <summary>Gets a wave's number and what is wrong with it, or null when there is nothing in it, as there can be in a file.</summary>

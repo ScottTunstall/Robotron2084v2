@@ -5,6 +5,13 @@ namespace Robotron2084.Waves.Models;
 /// <param name="Maximum">The biggest.</param>
 public readonly record struct WaveLimit(int Minimum, int Maximum)
 {
+    /// <summary>Makes the limit of how many waves at the end of a table repeat, which cannot be more than the waves there are.</summary>
+    /// <param name="waveCount">How many waves the table has.</param>
+    public static WaveLimit CreateForRepeatedCount(int waveCount)
+    {
+        return new WaveLimit(1, waveCount);
+    }
+
     /// <summary>Says whether a number is allowed.</summary>
     /// <param name="value">The number.</param>
     public bool IsWithin(int value)
