@@ -21,7 +21,9 @@ public sealed class WaveTableReset(string menuText, ImmutableArray<WaveTableDefi
         [
             "The waves of these games will be put back to their default values, and saved straight away:",
             .. waveTableDefinitions.Select(waveTableDefinition => $"    {waveTableDefinition.Names.Title}"),
+            "",
             $"The files are in {folderPath}.",
+            "",
             "Every change made to these waves will be lost, whether it has been saved or not. This cannot be undone.",
             "",
             "Are you sure?"
