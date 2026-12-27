@@ -31,6 +31,12 @@ public static class KeyboardOfThread
         }
     }
 
+    /// <summary>Lets go of every key, so that one held down on the real keyboard while a test runs makes no difference.</summary>
+    public static void ReleaseAll()
+    {
+        SetKeyboardState(new byte[KeyCount]);
+    }
+
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetKeyboardState([Out] byte[] keyStates);

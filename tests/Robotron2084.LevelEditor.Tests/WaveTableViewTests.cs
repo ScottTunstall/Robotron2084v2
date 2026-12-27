@@ -587,8 +587,9 @@ public sealed class WaveTableViewTests
     private static void WaitUntilIdle()
     {
         var dispatcherFrame = new DispatcherFrame();
-        Dispatcher.CurrentDispatcher.Hooks.DispatcherInactive += (_, _) => dispatcherFrame.Continue = false;
+        var dispatcherTimer = new DispatcherTimer(TimeSpan.Zero, DispatcherPriority.ApplicationIdle, (_, _) => dispatcherFrame.Continue = false, Dispatcher.CurrentDispatcher);
         Dispatcher.PushFrame(dispatcherFrame);
+        dispatcherTimer.Stop();
     }
 
     private static WaveCellViewModel GetCell(WaveTableView waveTableView, string parameterName)
