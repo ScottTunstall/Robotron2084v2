@@ -9,6 +9,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
+using Robotron2084.Input.Extensions;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.Platform;
@@ -400,8 +401,7 @@ public sealed class RobotronGame : Game
     /// <param name="keyboardState">This tick's keyboard.</param>
     private void HandlePresentationKeys(KeyboardState keyboardState)
     {
-        var altHeld = keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt);
-        if (altHeld && WasKeyPressed(keyboardState, Keys.Enter))
+        if (keyboardState.IsAltHeld() && WasKeyPressed(keyboardState, Keys.Enter))
             ToggleFullScreen();
     }
 
@@ -441,8 +441,7 @@ public sealed class RobotronGame : Game
             return;
         }
 
-        var isAltHeld = keyboardState.IsKeyDown(Keys.LeftAlt) || keyboardState.IsKeyDown(Keys.RightAlt);
-        if (WasKeyPressed(keyboardState, Keys.Enter) && !isAltHeld)
+        if (WasKeyPressed(keyboardState, Keys.Enter) && !keyboardState.IsAltHeld())
             _gameStateManager.TransitionTo(new MainMenuState(_gameStateParams, _gameSettingsStore));
     }
 
