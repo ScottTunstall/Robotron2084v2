@@ -73,10 +73,10 @@ public sealed class PlayFieldMovementTests
     {
         var waveParams = new WaveParams(
             1,
+            ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: 0,
             QuarkCount: 0,
-            ElectrodeCount: 0,
             MaxEnforcersPerSpheroid: 1,
             MaxTanksPerQuark: 1,
             EnemySpeedBonus: 0);

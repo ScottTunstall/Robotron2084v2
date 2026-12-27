@@ -27,7 +27,7 @@ public sealed class RobotFirstMoveTests
     {
         // A brain wave is live on fiftieth of a second 160, which is a frame the brains look on, so the first beat is on 172.
         // A brain has no target until its first beat (BRNL0 resolves it).
-        var playField = CreateField(new WaveParams(5, BrainCount: 1, MikeyCount: 1));
+        var playField = CreateField(new WaveParams(5, MikeyCount: 1, BrainCount: 1));
         var brain = playField.PlayfieldEntities.Brains[0];
         var ticks = 0;
 

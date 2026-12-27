@@ -180,7 +180,7 @@ public sealed class InvinciblePlayerTests
     {
         var playField = CreateLiveField();
         playField.Player.ProtectAfterDeath();
-        var blinkTicks = PlayerTuning.InvincibilityFlickerVisibleTicks + PlayerTuning.InvincibilityFlickerHiddenTicks;
+        const int blinkTicks = PlayerTuning.InvincibilityFlickerVisibleTicks + PlayerTuning.InvincibilityFlickerHiddenTicks;
 
         var hidden = new List<bool>();
         for (var tick = 0; tick < blinkTicks * 3; tick++)

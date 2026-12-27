@@ -30,7 +30,7 @@ public sealed class PlayFieldSpawnTests
     {
         for (var seed = 1; seed <= 30; seed++)
         {
-            var waveParams = new WaveParams(wave, 12, HulkCount: 6, TankCount: 3, ElectrodeCount: 8);
+            var waveParams = new WaveParams(wave, 12, ElectrodeCount: 8, HulkCount: 6, TankCount: 3);
             var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(seed).Build();
             var entities = playField.PlayfieldEntities;
             foreach (var grunt in entities.Grunts)
@@ -58,7 +58,7 @@ public sealed class PlayFieldSpawnTests
     {
         for (var seed = 1; seed <= 30; seed++)
         {
-            var waveParams = new WaveParams(5, 15, HulkCount: 6, ElectrodeCount: 12, MommyCount: 5);
+            var waveParams = new WaveParams(5, 15, ElectrodeCount: 12, MommyCount: 5, HulkCount: 6);
             var entities = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(seed).Build().PlayfieldEntities;
             IEntity[] laid = [.. entities.Grunts, .. entities.Electrodes];
             IEntity[] others = [.. entities.Hulks, .. entities.FamilyList];
@@ -158,10 +158,10 @@ public sealed class PlayFieldSpawnTests
         var waveParams = new WaveParams(
             1,
             grunts,
+            ElectrodeCount: electrodes,
             HulkCount: hulks,
             SpheroidCount: spheroids,
             QuarkCount: quarks,
-            ElectrodeCount: electrodes,
             MaxEnforcersPerSpheroid: 2,
             MaxTanksPerQuark: 2,
             EnemySpeedBonus: 0);

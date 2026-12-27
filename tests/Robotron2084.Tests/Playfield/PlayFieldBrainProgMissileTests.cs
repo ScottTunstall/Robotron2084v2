@@ -338,7 +338,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_AllChaseMikey_EvenWhenAnotherFamilyMemberIsNearer()
     {
-        WaveParams waveParams = new(1, BrainCount: 2, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 2, BrainBeatWaitArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -372,7 +372,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_StartOnTheNearestMember_WhenTheMikeyBugIsSwitchedOff()
     {
-        WaveParams waveParams = new(1, BrainCount: 6, MommyCount: 2, DaddyCount: 2, MikeyCount: 2);
+        WaveParams waveParams = new(1, MommyCount: 2, DaddyCount: 2, MikeyCount: 2, BrainCount: 6);
 
         var arcadePlayField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(99).Build();
         Assert.All(arcadePlayField.PlayfieldEntities.Brains, brain => Assert.Equal(FamilyList.FirstSlot, brain.TargetFamilySlot));
@@ -393,7 +393,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_TargetTheNearestMember_OnceMikeysSlotIsFree()
     {
-        WaveParams waveParams = new(1, BrainCount: 1, DaddyCount: 1, MikeyCount: 1, BrainBeatWaitArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 1, BrainBeatWaitArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -821,10 +821,10 @@ public sealed class PlayFieldBrainProgMissileTests
     {
         return new WaveParams(
             1,
-            BrainCount: brains,
             MommyCount: mommies,
             DaddyCount: daddies,
-            MikeyCount: Mikeys);
+            MikeyCount: Mikeys,
+            BrainCount: brains);
     }
 
     private static PlayField CreateField(WaveParams waveParams, IPlayerInputSource? playerInputSource = null)
