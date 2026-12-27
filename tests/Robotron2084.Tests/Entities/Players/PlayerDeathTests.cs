@@ -144,8 +144,7 @@ public sealed class PlayerDeathTests
             SpheroidCount: 0,
             QuarkCount: 0,
             MaxEnforcersPerSpheroid: 0,
-            MaxTanksPerQuark: 0,
-            EnemySpeedBonus: 0);
+            MaxTanksPerQuark: 0);
 
         var gamePalette = new GamePalette();
         var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(5).WithPalette(gamePalette).Build();

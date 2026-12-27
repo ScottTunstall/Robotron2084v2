@@ -187,8 +187,7 @@ public sealed class ScoreBurstTests
             SpheroidCount: spheroids,
             QuarkCount: quarks,
             MaxEnforcersPerSpheroid: 0,
-            MaxTanksPerQuark: 0,
-            EnemySpeedBonus: 0);
+            MaxTanksPerQuark: 0);
 
         return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(7).Build();
     }
