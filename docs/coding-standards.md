@@ -441,6 +441,18 @@ the method uses the field. Building it again makes new garbage on every call for
 - **Not covered:** a list that depends on the arguments or on state that changes (`PlayerList.GetAlivePlayers()`), and a list
   made once as a step in building something bigger.
 
+**STR-20. Each page stands on its own: a change to one page must not break another.** A page is a screen of the game (an
+`IGameState`): the title page, a menu, a test page.
+- **A page does not know which page comes next.** It is given a way to make it (`NotAiSlopState` and `HighScoreTableState` take a
+  `Func<IGameState>`), and whoever opens the page decides.
+- **A page's sizes, timings and wording are its own.** It does not read another page's constants, even when the numbers are equal.
+- **Code that treats some pages differently asks for a marker, not for a page by name** (`IAttractState`, `IBeforeAttractState`).
+- **A page puts back what it changed that other pages share** (`IClosableGameState`), and sets the shared things it draws with as it
+  opens, because the page before may have left them holding anything.
+- What pages may share is what the whole game shares: the text, the blitter, the palette, the sounds and the inputs.
+
+Older pages that name the page after them are not defects to sweep up (PROC-1). Put one right when it is open for another reason.
+
 ## 3. Naming (§114)
 
 **NAM-1. Methods are verb phrases in the domain's own words**: `SetRandomOffsets`, `GetRandomDirection`,
