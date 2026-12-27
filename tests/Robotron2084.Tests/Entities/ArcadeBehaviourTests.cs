@@ -27,8 +27,8 @@ public sealed class ArcadeBehaviourTests
     {
         for (var seed = 1; seed <= 6; seed++)
         {
-            var playField = new PlayFieldBuilder().WithSeed(seed).WithParameters(new WaveParams(5, HulkCount: 6, BrainCount: 6, TankCount: 6,
-                MommyCount: 8, DaddyCount: 0, MikeyCount: 0)).Build();
+            var playField = new PlayFieldBuilder().WithSeed(seed).WithParameters(new WaveParams(5, MommyCount: 8, DaddyCount: 0,
+                MikeyCount: 0, HulkCount: 6, BrainCount: 6, TankCount: 6)).Build();
             var bounds = playField.PlayfieldWall.PlayfieldBounds;
             for (var tick = 0; tick < 1200; tick++)
             {
