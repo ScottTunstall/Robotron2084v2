@@ -164,7 +164,7 @@ public static class ArcadeHud
     /// <param name="waveParams">The wave.</param>
     public static void DrawWaveMessage(SpriteBatch spriteBatch, TextureSet textureSet, WaveParams waveParams)
     {
-        if (!waveParams.IsBonusWave)
+        if (!waveParams.IsEarnedBonusWave)
         {
             DrawWaveMessage(spriteBatch, textureSet, waveParams.WaveNumber);
             return;
