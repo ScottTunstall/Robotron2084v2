@@ -34,7 +34,7 @@ namespace Robotron2084.Entities.Enemies.Tanks;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Tank" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Tank : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
+public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>The range of the random number behind where a tank goes: from 0 up to one less than this.</summary>
     /// <remarks>
