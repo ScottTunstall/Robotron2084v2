@@ -7,18 +7,10 @@ namespace Robotron2084.Tests.Waves;
 /// <summary>Each game style and game mode has its own wave table, which can be changed without the others (notes §157).</summary>
 public sealed class WaveTablesTests
 {
-    private static readonly WaveTable[] EveryTable =
-    [
-        WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer), WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer),
-        WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)
-    ];
-
-    [Theory]
-    [InlineData(GameStyle.Classic)]
-    [InlineData(GameStyle.Extended)]
-    public void AnAlternateGame_ReadsTheOnePlayerTableOfItsStyle(GameStyle gameStyle)
+    [Fact]
+    public void AnAlternateGame_ReadsTheOnePlayerTable()
     {
-        Assert.Same(WaveTables.Get(gameStyle, GameMode.OnePlayer), WaveTables.Get(gameStyle, GameMode.TwoPlayerAlternate));
+        Assert.Same(WaveTables.GetExtended(GameMode.OnePlayer), WaveTables.GetExtended(GameMode.TwoPlayerAlternate));
     }
 
     [Fact]
@@ -36,9 +28,15 @@ public sealed class WaveTablesTests
     }
 
     [Fact]
-    public void NoTwoTablesAreTheSame_SoEachCanBeChangedOnItsOwn()
+    public void TheTwoExtendedTables_AreNotTheSame_SoEachCanBeChangedOnItsOwn()
     {
-        Assert.Equal(EveryTable.Length, EveryTable.Distinct(ReferenceEqualityComparer.Instance).Count());
+        Assert.NotSame(WaveTables.GetExtended(GameMode.OnePlayer), WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous));
+    }
+
+    [Fact]
+    public void GetExtended_RejectsAGameModeThatIsNotOne()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => WaveTables.GetExtended((GameMode)99));
     }
 
     [Theory]
@@ -52,23 +50,13 @@ public sealed class WaveTablesTests
     [InlineData(48, 4)]
     public void TheTwoPlayerSimultaneousTable_OpensMoreDoorsOnLaterWaves(int waveNumber, int expectedOpenings)
     {
-        Assert.Equal(expectedOpenings, WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings);
+        Assert.Equal(expectedOpenings, WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings);
     }
 
     [Fact]
-    public void TheOnePlayerTables_StartWithNoOpenings()
+    public void TheExtendedOnePlayerTable_StartsWithNoOpenings()
     {
-        Assert.All(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves, waveTableRow => Assert.Equal(0, waveTableRow.Openings));
-        Assert.All(WaveTables.Get(GameStyle.Extended, GameMode.OnePlayer).Waves, waveTableRow => Assert.Equal(0, waveTableRow.Openings));
-    }
-
-    [Fact]
-    public void TheClassicOnePlayerTable_HoldsNoRobotsBack()
-    {
-        Assert.All(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves, waveTableRow => Assert.Equal([0, 0, 0, 0],
-        [
-            waveTableRow.GruntReserveCount, waveTableRow.SpheroidReserveCount, waveTableRow.QuarkReserveCount, waveTableRow.BerzerkRobotReserveCount
-        ]));
+        Assert.All(WaveTables.GetExtended(GameMode.OnePlayer).Waves, waveTableRow => Assert.Equal(0, waveTableRow.Openings));
     }
 
     [Theory]
@@ -77,7 +65,7 @@ public sealed class WaveTablesTests
     [InlineData(25)]
     public void TheTwoPlayerSimultaneousTable_StartsHoldingBackAsManyAgainOfEachRobot_FromWave2(int waveNumber)
     {
-        var row = WaveTables.Get(GameStyle.Extended, GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber);
+        var row = WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber);
         var expected = row;
         if (waveNumber == 1)
             expected = row with { GruntCount = 0, SpheroidCount = 0, QuarkCount = 0, BerzerkRobotCount = 0 };

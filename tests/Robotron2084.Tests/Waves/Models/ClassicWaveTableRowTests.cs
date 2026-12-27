@@ -1,0 +1,113 @@
+using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
+using Xunit;
+
+namespace Robotron2084.Tests.Waves.Models;
+
+/// <summary>A CLASSIC wave has what the arcade's has and no more, and one that could not be played says what is wrong with it.</summary>
+/// <remarks>When one of the first two tests fails, CLASSIC was changed: undo the change, and leave the test as it is.</remarks>
+public sealed class ClassicWaveTableRowTests
+{
+    private static readonly ClassicWaveTableRow PlayableWave = WaveTables.GetClassic().Waves[0];
+
+    [Fact]
+    public void TheClassicModel_HasNothingNew()
+    {
+        Assert.Equal(["RepeatedCount", "Waves"], GetPropertyNames(typeof(ClassicWaves)));
+        Assert.Equal(
+        [
+            "WaveNumber",
+            "GruntCount",
+            "ElectrodeCount",
+            "MommyCount",
+            "DaddyCount",
+            "MikeyCount",
+            "HulkCount",
+            "BrainCount",
+            "SpheroidCount",
+            "QuarkCount",
+            "MaxDropsX2",
+            "GruntMoveDelay",
+            "GruntSpeedFloor",
+            "EnforcerFireDelay",
+            "SpheroidDropDelay",
+            "HulkBeatIntervalArcadeFrames",
+            "BrainFireDelay",
+            "BrainBeatWaitArcadeFrames",
+            "TankFireDelay",
+            "ShellSpeed",
+            "QuarkDropDelay",
+            "QuarkMaxSpeed"
+        ], GetPropertyNames(typeof(ClassicWaveTableRow)));
+    }
+
+    [Theory]
+    [InlineData(typeof(ClassicWaves), typeof(ExtendedWaves))]
+    [InlineData(typeof(ClassicWaveTableRow), typeof(ExtendedWaveTableRow))]
+    public void TheClassicAndExtendedModels_HaveNoTypeInCommon(Type classicType, Type extendedType)
+    {
+        Assert.Equal(typeof(object), classicType.BaseType);
+        Assert.Equal(typeof(object), extendedType.BaseType);
+        Assert.Empty(classicType.GetInterfaces().Intersect(extendedType.GetInterfaces()));
+    }
+
+    [Fact]
+    public void EveryClassicWave_CanBePlayed()
+    {
+        Assert.All(WaveTables.GetClassic().Waves, wave => Assert.Empty(wave.GetProblems()));
+    }
+
+    [Fact]
+    public void AClassicWave_HasNothingThePortAdds()
+    {
+        Assert.All(WaveTables.GetClassic().Waves, wave =>
+        {
+            var waveParams = WaveParams.CreateFromWave(wave.WaveNumber, wave);
+
+            var arcadeOnly = new WaveParams(wave.WaveNumber, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount,
+                wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, waveParams.MaxEnforcersPerSpheroid, waveParams.MaxTanksPerQuark,
+                wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay,
+                wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.ShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
+            Assert.Equal(arcadeOnly, waveParams);
+        });
+    }
+
+    [Fact]
+    public void ANumberThatIsTooBig_IsAProblem()
+    {
+        Assert.Equal("GruntCount is 151. It must be from 0 to 150.", Assert.Single((PlayableWave with { GruntCount = 151 }).GetProblems()).Message);
+    }
+
+    [Fact]
+    public void EveryNumber_IsRefusedWhenItIsTooBig()
+    {
+        var names = GetPropertyNames(typeof(ClassicWaveTableRow)).Skip(1);
+
+        Assert.All(names, name =>
+        {
+            var parameters = typeof(ClassicWaveTableRow).GetConstructors().Single().GetParameters();
+            var values = parameters.Select(parameter => parameter.Name == name ? int.MaxValue : typeof(ClassicWaveTableRow).GetProperty(parameter.Name!)!.GetValue(PlayableWave));
+            var wave = (ClassicWaveTableRow)Activator.CreateInstance(typeof(ClassicWaveTableRow), values.ToArray())!;
+            Assert.Equal([name], Assert.Single(wave.GetProblems()).ParameterNames);
+        });
+    }
+
+    [Fact]
+    public void MoreThanThePlayfieldHasRoomFor_IsAProblem()
+    {
+        Assert.StartsWith("The family is 41.", Assert.Single((PlayableWave with { MommyCount = 40, DaddyCount = 1 }).GetProblems()).Message);
+        Assert.StartsWith("There are 151 robots",
+            Assert.Single((PlayableWave with { GruntCount = 100, ElectrodeCount = 20, HulkCount = 29, MommyCount = 1, DaddyCount = 1 }).GetProblems()).Message);
+    }
+
+    [Fact]
+    public void AWaveWithOnlyHulks_WouldEndAtOnce()
+    {
+        Assert.Contains("would end at once", Assert.Single((PlayableWave with { GruntCount = 0, HulkCount = 5 }).GetProblems()).Message);
+    }
+
+    private static string[] GetPropertyNames(Type type)
+    {
+        return [.. type.GetProperties().Select(property => property.Name)];
+    }
+}

@@ -39,7 +39,8 @@ public sealed class WaveTableFolderTests : IDisposable
 
         _waveTableFolder.Revert(_waveTableFolder.GetFaults());
 
-        AssertHolds(ClassicWaveTable.Table, WaveTableFileNames.Classic);
+        Assert.Equal(ClassicWaveTable.Table.Waves, _waveTableFolder.LoadClassic().Waves);
+        Assert.Equal(ClassicWaveTable.Table.RepeatedCount, _waveTableFolder.LoadClassic().RepeatedCount);
         AssertHolds(ExtendedWaveTable.Table, WaveTableFileNames.Extended);
         AssertHolds(TwoPlayerSimultaneousExtendedWaveTable.Table, WaveTableFileNames.TwoPlayerSimultaneousExtended);
     }
@@ -71,7 +72,7 @@ public sealed class WaveTableFolderTests : IDisposable
         _waveTableFolder.Revert(_waveTableFolder.GetFaults());
 
         Assert.Equal(changedText, File.ReadAllText(GetPath(WaveTableFileNames.Classic)));
-        Assert.Equal(16, _waveTableFolder.Load(WaveTableFileNames.Classic).GetParameters(1).GruntCount);
+        Assert.Equal(16, _waveTableFolder.LoadClassic().GetParameters(1).GruntCount);
     }
 
     [Fact]
@@ -86,16 +87,15 @@ public sealed class WaveTableFolderTests : IDisposable
         Assert.Contains(GetPath(WaveTableFileNames.Extended), exception.Message);
     }
 
-    /// <summary>Checks that a file holds a table: every wave, and both of the table's own numbers.</summary>
+    /// <summary>Checks that a file holds an EXTENDED table: every wave, and how many of them repeat.</summary>
     /// <param name="expected">The table.</param>
     /// <param name="fileName">The file's name.</param>
-    private void AssertHolds(WaveTable expected, string fileName)
+    private void AssertHolds(ExtendedWaves expected, string fileName)
     {
-        var waveTable = _waveTableFolder.Load(fileName);
+        var waveTable = _waveTableFolder.LoadExtended(fileName);
 
         Assert.Equal(expected.Waves, waveTable.Waves);
         Assert.Equal(expected.RepeatedCount, waveTable.RepeatedCount);
-        Assert.Equal(expected.WholeFamilyRescuesForBonusWave, waveTable.WholeFamilyRescuesForBonusWave);
     }
 
     private static string GetShippedPath(string fileName)

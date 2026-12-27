@@ -106,6 +106,6 @@ public sealed class DifficultyTuningTests
 
     private static WaveParams Wave(int number)
     {
-        return WaveParams.CreateFromWave(number, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(number));
+        return WaveParams.CreateFromWave(number, WaveTables.GetClassic().GetParameters(number));
     }
 }

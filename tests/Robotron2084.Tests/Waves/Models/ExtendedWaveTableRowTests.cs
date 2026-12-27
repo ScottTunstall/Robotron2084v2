@@ -7,9 +7,9 @@ using Xunit;
 namespace Robotron2084.Tests.Waves.Models;
 
 /// <summary>A wave that would stop the game, or could never be won, says what is wrong with it.</summary>
-public sealed class WaveTableRowTests
+public sealed class ExtendedWaveTableRowTests
 {
-    private static readonly WaveTableRow PlayableWave = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves[0];
+    private static readonly ExtendedWaveTableRow PlayableWave = WaveTables.GetExtended(GameMode.OnePlayer).Waves[0];
 
     [Fact]
     public void AWaveThatCanBePlayed_HasNoProblems()
@@ -38,7 +38,7 @@ public sealed class WaveTableRowTests
     [Fact]
     public void EveryNumberButTheWavesOwn_IsRefusedWhenItIsTooSmallOrTooBig()
     {
-        var numberNames = typeof(WaveTableRow).GetProperties().Where(property => property.PropertyType == typeof(int) && property.Name != nameof(WaveTableRow.WaveNumber))
+        var numberNames = typeof(ExtendedWaveTableRow).GetProperties().Where(property => property.PropertyType == typeof(int) && property.Name != nameof(ExtendedWaveTableRow.WaveNumber))
             .Select(property => property.Name).ToArray();
 
         Assert.All(numberNames, name =>
@@ -54,7 +54,7 @@ public sealed class WaveTableRowTests
     [Fact]
     public void MoreThanThePlayfieldHasRoomFor_IsAProblem()
     {
-        var fullWave = PlayableWave with { GruntCount = 100, ElectrodeCount = 20, HulkCount = 28, MommyCount = 1, DaddyCount = 1, MikeyCount = 0 };
+        var fullWave = PlayableWave with { GruntCount = 100, ElectrodeCount = 20, HulkCount = 28, BerzerkRobotCount = 0, MommyCount = 1, DaddyCount = 1, MikeyCount = 0 };
 
         Assert.Empty(fullWave.GetProblems());
         Assert.Contains("There are 151 robots", Assert.Single((fullWave with { BrainCount = 1 }).GetProblems()).Message);
@@ -63,17 +63,17 @@ public sealed class WaveTableRowTests
     [Fact]
     public void AWaveWithOnlyHulks_WouldEndAtOnce()
     {
-        var waveWithOnlyHulks = PlayableWave with { GruntCount = 0, HulkCount = 5 };
+        var waveWithOnlyHulks = PlayableWave with { GruntCount = 0, BerzerkRobotCount = 0, HulkCount = 5 };
 
         Assert.Contains("would end at once", Assert.Single(waveWithOnlyHulks.GetProblems()).Message);
         Assert.Empty((waveWithOnlyHulks with { TimeLimitInSeconds = 30 }).GetProblems());
         Assert.Empty((waveWithOnlyHulks with { GruntReserveCount = 1, Openings = 1 }).GetProblems());
     }
 
-    private static WaveTableRow GetWaveWith(string parameterName, int value)
+    private static ExtendedWaveTableRow GetWaveWith(string parameterName, int value)
     {
-        var parameters = typeof(WaveTableRow).GetConstructors().Single().GetParameters();
-        var values = parameters.Select(parameter => parameter.Name == parameterName ? value : typeof(WaveTableRow).GetProperty(parameter.Name!)!.GetValue(PlayableWave));
-        return (WaveTableRow)Activator.CreateInstance(typeof(WaveTableRow), values.ToArray())!;
+        var parameters = typeof(ExtendedWaveTableRow).GetConstructors().Single().GetParameters();
+        var values = parameters.Select(parameter => parameter.Name == parameterName ? value : typeof(ExtendedWaveTableRow).GetProperty(parameter.Name!)!.GetValue(PlayableWave));
+        return (ExtendedWaveTableRow)Activator.CreateInstance(typeof(ExtendedWaveTableRow), values.ToArray())!;
     }
 }

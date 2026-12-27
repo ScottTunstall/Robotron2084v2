@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Persistence;
 using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.Tests.Waves;
@@ -11,8 +12,8 @@ public sealed class WaveTableFileTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"robotron-waves-{Guid.NewGuid():N}.json");
 
-    /// <summary>A table as the game comes with it, for a test to change.</summary>
-    private readonly JsonNode _table = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Content", "Waves", "ClassicWaveTable.json")))!;
+    /// <summary>An EXTENDED table as the game comes with it, for a test to change.</summary>
+    private readonly JsonNode _table = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Content", "Waves", "ExtendedWaveTable.json")))!;
 
     public void Dispose()
     {
@@ -36,21 +37,21 @@ public sealed class WaveTableFileTests : IDisposable
     [Fact]
     public void AWaveCanBeAdded()
     {
-        var addedWave = _table["Waves"]![39]!.DeepClone();
-        addedWave["WaveNumber"] = 41;
+        var addedWave = _table["Waves"]![46]!.DeepClone();
+        addedWave["WaveNumber"] = 48;
         addedWave["GruntCount"] = 1;
         _table["Waves"]!.AsArray().Add(addedWave);
 
         var waveTable = LoadTable();
 
-        Assert.Equal(1, waveTable.GetParameters(41).GruntCount);
-        Assert.Equal(22, waveTable.ResolveWave(42));
+        Assert.Equal(1, waveTable.GetParameters(48).GruntCount);
+        Assert.Equal(25, waveTable.ResolveWave(49));
     }
 
     [Fact]
     public void WhatTheFileLeavesOut_IsOff()
     {
-        string[] optionalNames = ["ElectrodeType", "TimeLimitInSeconds"];
+        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "SayBonusWave", "TimeLimitInSeconds"];
         foreach (var optionalName in optionalNames)
             _table["Waves"]![0]!.AsObject().Remove(optionalName);
 
@@ -59,43 +60,31 @@ public sealed class WaveTableFileTests : IDisposable
         Assert.Equal(ElectrodeType.Ordinary, waveTableRow.ElectrodeType);
         Assert.False(waveTableRow.IsSpecialWave || waveTableRow.SayBonusWave);
         Assert.Equal(0, waveTableRow.TimeLimitInSeconds);
-        Assert.Null(LoadTable().WholeFamilyRescuesForBonusWave);
-    }
-
-    [Theory]
-    [InlineData("IsSpecialWave")]
-    [InlineData("SayBonusWave")]
-    public void AWaveInAClassicFile_HasNoBonusWaveSwitches(string name)
-    {
-        Assert.All(_table["Waves"]!.AsArray(), wave => Assert.False(wave!.AsObject().ContainsKey(name)));
-
-        _table["Waves"]![4]![name] = false;
-
-        AssertRefused($"{name} is not something this wave table has.");
-    }
-
-    [Theory]
-    [InlineData("null")]
-    [InlineData("3")]
-    public void AClassicFile_DoesNotSayWhatEarnsABonusWave(string value)
-    {
-        Assert.False(_table.AsObject().ContainsKey("WholeFamilyRescuesForBonusWave"));
-
-        _table["WholeFamilyRescuesForBonusWave"] = JsonNode.Parse(value);
-
-        AssertRefused("WholeFamilyRescuesForBonusWave is not something this wave table has.");
     }
 
     [Fact]
-    public void AnExtendedFile_HasEverything()
+    public void AClassicFile_IsRefusedWithAnythingThatOnlyExtendedHas()
     {
-        WaveTableFile.Save(_path, ExtendedWaveTable.Table, WaveTableFormat.Extended);
+        var extendedOnlyNames = typeof(ExtendedWaveTableRow).GetProperties().Select(property => property.Name)
+            .Except(typeof(ClassicWaveTableRow).GetProperties().Select(property => property.Name)).ToArray();
+        var classicPath = Path.Combine(AppContext.BaseDirectory, "Content", "Waves", "ClassicWaveTable.json");
 
-        var waveTable = WaveTableFile.Load(_path, WaveTableFormat.Extended);
+        Assert.NotEmpty(extendedOnlyNames);
+        Assert.All(extendedOnlyNames, name =>
+        {
+            var classicTable = JsonNode.Parse(File.ReadAllText(classicPath))!;
+            classicTable["Waves"]![4]![name] = _table["Waves"]![4]![name]!.DeepClone();
+            File.WriteAllText(_path, classicTable.ToJsonString());
+            Assert.Contains(name, Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ClassicWaves>(_path)).Message);
+        });
+    }
 
-        Assert.Equal(ExtendedWaveTable.Table.Waves, waveTable.Waves);
-        Assert.Equal(3, waveTable.WholeFamilyRescuesForBonusWave);
-        Assert.Contains("\"IsSpecialWave\": false", File.ReadAllText(_path));
+    [Fact]
+    public void AnExtendedFile_IsNotAClassicOne()
+    {
+        File.WriteAllText(_path, _table.ToJsonString());
+
+        Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ClassicWaves>(_path));
     }
 
     [Fact]
@@ -119,7 +108,7 @@ public sealed class WaveTableFileTests : IDisposable
     {
         File.WriteAllText(_path, "{\n  \"RepeatedCount\": 20,\n  \"RepeatCount\": 20\n}");
 
-        Assert.Contains("Line 3:", Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
+        Assert.Contains("Line 3:", Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ExtendedWaves>(_path)).Message);
     }
 
     [Fact]
@@ -151,13 +140,13 @@ public sealed class WaveTableFileTests : IDisposable
     {
         File.WriteAllText(_path, "GruntCount=15");
 
-        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
+        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ExtendedWaves>(_path)).Message);
     }
 
     [Fact]
     public void AMissingFile_IsRefused()
     {
-        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
+        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load<ExtendedWaves>(_path)).Message);
     }
 
     /// <summary>Checks that the changed table is refused, with a message that names the file and the mistake.</summary>
@@ -170,9 +159,9 @@ public sealed class WaveTableFileTests : IDisposable
         Assert.Contains(expectedMistake, exception.Message);
     }
 
-    private WaveTable LoadTable()
+    private ExtendedWaves LoadTable()
     {
         File.WriteAllText(_path, _table.ToJsonString());
-        return WaveTableFile.Load(_path, WaveTableFormat.Classic);
+        return WaveTableFile.Load<ExtendedWaves>(_path);
     }
 }

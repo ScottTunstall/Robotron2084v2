@@ -11,12 +11,12 @@ public sealed class WaveTableTests
     [Fact]
     public void ForWave_KnownArcadeValues()
     {
-        var w9 = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(9);
+        var w9 = WaveTables.GetClassic().GetParameters(9);
         Assert.Equal(60, w9.GruntCount);
         Assert.Equal(0, w9.ElectrodeCount);
         Assert.Equal(5, w9.SpheroidCount);
 
-        var w40 = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(40);
+        var w40 = WaveTables.GetClassic().GetParameters(40);
         Assert.Equal(30, w40.GruntCount);
         Assert.Equal(25, w40.BrainCount);
         Assert.Equal(10, w40.MommyCount);
@@ -27,7 +27,7 @@ public sealed class WaveTableTests
     [Fact]
     public void ForWave_Wave41_EqualsWave21_WholeRow()
     {
-        Assert.Equal(WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(21), WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(41));
+        Assert.Equal(WaveTables.GetClassic().GetParameters(21), WaveTables.GetClassic().GetParameters(41));
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public sealed class WaveTableTests
     [InlineData(0, 1)]
     public void ResolveWave_AppliesArcadeRepeatRule(int wave, int expected)
     {
-        Assert.Equal(expected, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).ResolveWave(wave));
+        Assert.Equal(expected, WaveTables.GetClassic().ResolveWave(wave));
     }
 
     [Theory]
@@ -50,25 +50,19 @@ public sealed class WaveTableTests
     [InlineData(41)]
     public void ARepeatCountTheTableCannotHave_IsRefused(int repeatedCount)
     {
-        var waves = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves;
+        var waves = WaveTables.GetClassic().Waves;
 
-        var exception = Assert.Throws<ArgumentException>(() => new WaveTable(waves, repeatedCount));
+        var exception = Assert.Throws<ArgumentException>(() => new ClassicWaves(waves, repeatedCount));
 
         Assert.Contains($"RepeatedCount is {repeatedCount}", exception.Message);
     }
 
     [Fact]
-    public void ABonusWaveForNoRescues_IsRefused()
-    {
-        var waves = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves;
-
-        Assert.Throws<ArgumentException>(() => new WaveTable(waves, 1, 0));
-    }
-
-    [Fact]
     public void ATableWithNoWaves_IsRefused()
     {
-        Assert.Throws<ArgumentException>(() => new WaveTable([], 1));
+        Assert.Throws<ArgumentException>(() => new ClassicWaves([], 1));
+        Assert.Throws<ArgumentException>(() => new ClassicWaves(default, 1));
+        Assert.Throws<ArgumentException>(() => new ExtendedWaves([], 1));
     }
 
     [Fact]
@@ -76,9 +70,11 @@ public sealed class WaveTableTests
     {
         var firstWave = GetFirstWave();
 
-        var exception = Assert.Throws<ArgumentException>(() => new WaveTable([firstWave, firstWave], 1));
+        var exception = Assert.Throws<ArgumentException>(() => new ClassicWaves([firstWave, firstWave], 1));
 
         Assert.Contains("Wave 2: WaveNumber is 1", exception.Message);
+        var extendedWave = WaveTables.GetExtended(GameMode.OnePlayer).Waves[0];
+        Assert.Contains("Wave 2: WaveNumber is 1", Assert.Throws<ArgumentException>(() => new ExtendedWaves([extendedWave, extendedWave], 1)).Message);
     }
 
     [Fact]
@@ -87,7 +83,7 @@ public sealed class WaveTableTests
         var firstWave = GetFirstWave() with { GruntCount = -1, QuarkMaxSpeed = 0 };
         var secondWave = GetFirstWave() with { WaveNumber = 2, HulkCount = -3 };
 
-        var exception = Assert.Throws<ArgumentException>(() => new WaveTable([firstWave, secondWave], 1));
+        var exception = Assert.Throws<ArgumentException>(() => new ClassicWaves([firstWave, secondWave], 1));
 
         Assert.Contains("Wave 1: GruntCount is -1", exception.Message);
         Assert.Contains("Wave 1: QuarkMaxSpeed is 0", exception.Message);
@@ -98,14 +94,14 @@ public sealed class WaveTableTests
     public void MoreWavesThanTheWaveNumberCanCount_AreRefused()
     {
         var firstWave = GetFirstWave();
-        ImmutableArray<WaveTableRow> waves = [.. Enumerable.Range(1, WaveLimits.MostWaves + 1).Select(waveNumber => firstWave with { WaveNumber = waveNumber })];
+        ImmutableArray<ClassicWaveTableRow> waves = [.. Enumerable.Range(1, WaveLimits.MostWaves + 1).Select(waveNumber => firstWave with { WaveNumber = waveNumber })];
 
-        Assert.Single(WaveTable.GetProblems(waves, 1, null));
-        Assert.Empty(WaveTable.GetProblems(waves[..^1], 1, null));
+        Assert.Single(ClassicWaves.GetProblems(waves, 1));
+        Assert.Empty(ClassicWaves.GetProblems(waves[..^1], 1));
     }
 
-    private static WaveTableRow GetFirstWave()
+    private static ClassicWaveTableRow GetFirstWave()
     {
-        return WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves[0];
+        return WaveTables.GetClassic().Waves[0];
     }
 }
