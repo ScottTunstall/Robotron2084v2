@@ -8,6 +8,11 @@ namespace Robotron2084.LevelEditor;
 /// <remarks>It cannot be saved while anything is wrong. The rules are the game's own.</remarks>
 public abstract class WaveTableViewModel
 {
+    private readonly WaveSpreadsheetText _waveSpreadsheetText;
+
+    /// <summary>Whether several changes are being made that count as one.</summary>
+    private bool _isChangingTogether;
+
     /// <summary>Makes the table.</summary>
     /// <param name="title">Which games play the waves.</param>
     /// <param name="filePath">The file.</param>
@@ -20,6 +25,7 @@ public abstract class WaveTableViewModel
         FilePath = filePath;
         Parameters = waveRowType.Parameters;
         Rows = rows;
+        _waveSpreadsheetText = new WaveSpreadsheetText(Parameters);
         RepeatedCount = new WaveCellViewModel(nameof(RepeatedCount), typeof(int), repeatedCount.ToString(), WaveLimit.CreateForRepeatedCount(rows.Length));
 
         foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount))
@@ -54,31 +60,49 @@ public abstract class WaveTableViewModel
     /// <summary>Whether something has been changed since the table was loaded or saved.</summary>
     public bool HasUnsavedChanges { get; private set; }
 
-    /// <summary>Copies a wave, as it is on the screen.</summary>
-    /// <param name="waveRowViewModel">The wave.</param>
-    public CopiedWaveRow CreateCopy(WaveRowViewModel waveRowViewModel)
+    /// <summary>Copies waves, as they are on the screen.</summary>
+    /// <param name="waveRowViewModels">The waves, in the order to copy them.</param>
+    public CopiedWaveRows CreateCopy(IEnumerable<WaveRowViewModel> waveRowViewModels)
     {
-        return new CopiedWaveRow(FilePath, GetParameterNames(), waveRowViewModel.GetTexts());
+        return new CopiedWaveRows(_waveSpreadsheetText.Write(waveRowViewModels), FilePath);
     }
 
-    /// <summary>Changes a wave to be the same as a copied one. It keeps its own number.</summary>
-    /// <param name="copiedWaveRow">The copied wave.</param>
-    /// <param name="waveRowViewModel">The wave to change.</param>
-    /// <exception cref="InvalidOperationException">The copied wave is from another table (<see cref="IsFromThisTable" />). Nothing is changed.</exception>
-    public void Paste(CopiedWaveRow copiedWaveRow, WaveRowViewModel waveRowViewModel)
+    /// <summary>Gets what stops copied waves being pasted.</summary>
+    /// <param name="copiedWaveRows">The copied waves, or null when there are none.</param>
+    /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
+    /// <returns>A sentence, or null when they can be pasted.</returns>
+    public string? GetPasteProblem(CopiedWaveRows? copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
     {
-        if (!IsFromThisTable(copiedWaveRow))
-            throw new InvalidOperationException("A wave can only be pasted into the table it was copied from.");
+        if (copiedWaveRows is null)
+            return "There are no copied rows.";
 
-        waveRowViewModel.SetTexts(copiedWaveRow.Texts);
+        if (IsFromAnotherTable(copiedWaveRows))
+            return "The copied rows are from another table. Rows can only be pasted into the table they were copied from.";
+
+        if (_waveSpreadsheetText.GetProblem(copiedWaveRows.Text) is { } textProblem)
+            return textProblem;
+
+        var copiedCount = _waveSpreadsheetText.Read(copiedWaveRows.Text).Length;
+        if (GetRowsToChange(selectedRows, copiedCount).Length < copiedCount)
+            return $"There is no room for the copied rows. There are {copiedCount}, and wave {selectedRows[0].WaveNumber} is too near the end of the table.";
+
+        return null;
     }
 
-    /// <summary>Says whether a copied wave is from this table, which is the only one it can be pasted into.</summary>
-    /// <param name="copiedWaveRow">The copied wave.</param>
-    public bool IsFromThisTable(CopiedWaveRow copiedWaveRow)
+    /// <summary>Changes waves to be the same as copied ones. They keep their own numbers.</summary>
+    /// <param name="copiedWaveRows">The copied waves.</param>
+    /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
+    /// <returns>The waves that were pasted over (<see cref="GetRowsToChange" />).</returns>
+    /// <exception cref="InvalidOperationException">They cannot be pasted (<see cref="GetPasteProblem" />). Nothing is changed.</exception>
+    public ImmutableArray<WaveRowViewModel> Paste(CopiedWaveRows copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
     {
-        var isSameFile = string.Equals(copiedWaveRow.FilePath, FilePath, StringComparison.OrdinalIgnoreCase);
-        return isSameFile && copiedWaveRow.ParameterNames.SequenceEqual(GetParameterNames());
+        if (GetPasteProblem(copiedWaveRows, selectedRows) is { } problem)
+            throw new InvalidOperationException(problem);
+
+        var copiedWaves = _waveSpreadsheetText.Read(copiedWaveRows.Text);
+        var rowsToChange = GetRowsToChange(selectedRows, copiedWaves.Length);
+        ChangeTogether(() => PasteOver(rowsToChange, copiedWaves));
+        return rowsToChange;
     }
 
     /// <summary>Saves the table to its file, as the game reads it.</summary>
@@ -104,13 +128,51 @@ public abstract class WaveTableViewModel
     private void RecordChange()
     {
         HasUnsavedChanges = true;
+        if (!_isChangingTogether)
+            FindProblems();
+    }
+
+    private void FindProblems()
+    {
         Problems = GetProblems();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private ImmutableArray<string> GetParameterNames()
+    /// <summary>Makes several changes, and looks for problems only once, after the last. Looking after each one is slow.</summary>
+    /// <param name="change">Makes the changes.</param>
+    private void ChangeTogether(Action change)
     {
-        return [.. Parameters.Select(waveParameter => waveParameter.Name)];
+        _isChangingTogether = true;
+        change();
+        _isChangingTogether = false;
+        FindProblems();
+    }
+
+    private bool IsFromAnotherTable(CopiedWaveRows copiedWaveRows)
+    {
+        return copiedWaveRows.FilePath is { } filePath && !string.Equals(filePath, FilePath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Gets the waves that copied ones go over.</summary>
+    /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
+    /// <param name="copiedCount">How many waves were copied.</param>
+    /// <returns>
+    ///     All the selected waves, when the copied ones fill them exactly, once or several times over. Otherwise as many as were
+    ///     copied, from the first selected one down, or fewer when the table ends before that.
+    /// </returns>
+    private ImmutableArray<WaveRowViewModel> GetRowsToChange(ImmutableArray<WaveRowViewModel> selectedRows, int copiedCount)
+    {
+        if (selectedRows.Length % copiedCount == 0)
+            return selectedRows;
+
+        return [.. Rows.Skip(Rows.IndexOf(selectedRows[0])).Take(copiedCount)];
+    }
+
+    /// <summary>Puts copied waves over others, starting again from the first when there are more to change than were copied.</summary>
+    private static void PasteOver(ImmutableArray<WaveRowViewModel> rowsToChange, ImmutableArray<ImmutableArray<string>> copiedWaves)
+    {
+        for (var i = 0; i < rowsToChange.Length; i++)
+            rowsToChange[i].Paste(copiedWaves[i % copiedWaves.Length]);
     }
 
     private IReadOnlyList<string> GetProblems()

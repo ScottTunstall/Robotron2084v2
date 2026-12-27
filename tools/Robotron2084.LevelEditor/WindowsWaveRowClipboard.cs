@@ -3,20 +3,22 @@ using System.Windows;
 
 namespace Robotron2084.LevelEditor;
 
-/// <summary>Keeps a copied wave on the Windows clipboard.</summary>
-/// <remarks>It is there twice: in a format of the editor's own, which is the one that is pasted, and as text with tabs, for a spreadsheet.</remarks>
+/// <summary>Keeps copied waves on the Windows clipboard.</summary>
+/// <remarks>They are there twice: as text, for a spreadsheet, and in a format of the editor's own, which also says which table they are from.</remarks>
 public sealed class WindowsWaveRowClipboard : IWaveRowClipboard
 {
-    private const string WaveRowFormat = "Robotron2084.LevelEditor.WaveRow";
+    private const string WaveRowsFormat = "Robotron2084.LevelEditor.WaveRows";
 
     /// <inheritdoc />
-    /// <remarks>There is none while another program is using the clipboard.</remarks>
-    public CopiedWaveRow? GetRow()
+    /// <remarks>There is nothing to be had while another program is using the clipboard.</remarks>
+    public CopiedWaveRows? GetRows()
     {
         try
         {
-            Clipboard.TryGetData<CopiedWaveRow>(WaveRowFormat, out var copiedWaveRow);
-            return copiedWaveRow;
+            if (Clipboard.TryGetData<CopiedWaveRows>(WaveRowsFormat, out var copiedWaveRows))
+                return copiedWaveRows;
+
+            return GetSpreadsheetRows();
         }
         catch (ExternalException)
         {
@@ -25,11 +27,20 @@ public sealed class WindowsWaveRowClipboard : IWaveRowClipboard
     }
 
     /// <inheritdoc />
-    public void SetRow(CopiedWaveRow copiedWaveRow)
+    public void SetRows(CopiedWaveRows copiedWaveRows)
     {
         var dataObject = new DataObject();
-        dataObject.SetDataAsJson(WaveRowFormat, copiedWaveRow);
-        dataObject.SetText(string.Join('\t', copiedWaveRow.Texts));
+        dataObject.SetDataAsJson(WaveRowsFormat, copiedWaveRows);
+        dataObject.SetText(copiedWaveRows.Text);
         Clipboard.SetDataObject(dataObject, true);
+    }
+
+    /// <summary>Gets the text on the clipboard, which may be from a spreadsheet or from anywhere else.</summary>
+    private static CopiedWaveRows? GetSpreadsheetRows()
+    {
+        if (!Clipboard.ContainsText())
+            return null;
+
+        return new CopiedWaveRows(Clipboard.GetText(), null);
     }
 }

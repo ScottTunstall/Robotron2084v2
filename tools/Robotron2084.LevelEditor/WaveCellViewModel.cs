@@ -136,5 +136,6 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     private void RaiseErrorsChanged()
     {
         ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Text)));
+        ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Checked)));
     }
 }

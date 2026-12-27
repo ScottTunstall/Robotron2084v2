@@ -39,6 +39,9 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="RowHeaderStyle" TargetType="DataGridRowHeader" BasedOn="{StaticResource {x:Type DataGridRowHeader}}">
+            <Setter Property="ToolTip" Value="Click to select the wave. Hold Shift to select several. Right-click to copy or paste." />
+        </Style>
     </UserControl.Resources>
 
     <DockPanel>
@@ -50,7 +53,17 @@
 
         <DataGrid x:Name="WaveGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" FrozenColumnCount="1"
                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
-                  HeadersVisibility="Column" SelectionUnit="Cell" BeginningEdit="OnBeginningEdit" GridLinesVisibility="All"
-                  HorizontalGridLinesBrush="#FFDDDDDD" VerticalGridLinesBrush="#FFDDDDDD" AlternatingRowBackground="#FFF5F7FA" />
+                  HeadersVisibility="All" RowHeaderWidth="30" CanUserResizeRows="False" RowValidationErrorTemplate="{x:Null}" SelectionUnit="CellOrRowHeader" BeginningEdit="OnBeginningEdit" GridLinesVisibility="All"
+                  HorizontalGridLinesBrush="#FFDDDDDD" VerticalGridLinesBrush="#FFDDDDDD" AlternatingRowBackground="#FFF5F7FA">
+            <!-- Windows makes a selection pale while something else has the focus. The menu takes it, so the rows would look as if they were no longer selected. -->
+            <DataGrid.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}" />
+            </DataGrid.Resources>
+            <DataGrid.CommandBindings>
+                <CommandBinding Command="Copy" CanExecute="FindWhetherRowsAreSelected" Executed="CopyRows" />
+                <CommandBinding Command="Paste" CanExecute="FindWhetherRowsAreSelected" Executed="PasteRows" />
+            </DataGrid.CommandBindings>
+        </DataGrid>
     </DockPanel>
 </UserControl>

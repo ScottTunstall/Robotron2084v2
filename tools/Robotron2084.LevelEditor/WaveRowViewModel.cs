@@ -82,19 +82,30 @@ public sealed class WaveRowViewModel
         }
     }
 
+    /// <summary>Changes every value to a copied wave's, except the wave's number. A value whose switch is off goes to its value for off.</summary>
+    /// <param name="texts">The copied wave's values, in the order of <see cref="Cells" />.</param>
+    public void Paste(ImmutableArray<string> texts)
+    {
+        SetTexts(texts);
+        foreach (var waveParameterSwitch in _waveRowType.Switches)
+            ApplySwitch(waveParameterSwitch);
+    }
+
     /// <summary>Lets a value be changed only while its switch is on, and puts it back to its value for off when the switch goes off.</summary>
     /// <param name="waveParameterSwitch">The switch, and the value it allows.</param>
     private void FollowSwitch(WaveParameterSwitch waveParameterSwitch)
     {
         var switchCell = this[waveParameterSwitch.SwitchName];
+        this[waveParameterSwitch.ParameterName].IsEnabled = switchCell.Checked;
+        switchCell.PropertyChanged += (_, _) => ApplySwitch(waveParameterSwitch);
+    }
+
+    private void ApplySwitch(WaveParameterSwitch waveParameterSwitch)
+    {
         var cell = this[waveParameterSwitch.ParameterName];
-        cell.IsEnabled = switchCell.Checked;
-        switchCell.PropertyChanged += (_, _) =>
-        {
-            cell.IsEnabled = switchCell.Checked;
-            if (!cell.IsEnabled)
-                cell.Text = waveParameterSwitch.TextWhenOff;
-        };
+        cell.IsEnabled = this[waveParameterSwitch.SwitchName].Checked;
+        if (!cell.IsEnabled)
+            cell.Text = waveParameterSwitch.TextWhenOff;
     }
 
     /// <summary>Marks each value that is part of something wrong with the wave as a whole, and takes the mark off the others.</summary>

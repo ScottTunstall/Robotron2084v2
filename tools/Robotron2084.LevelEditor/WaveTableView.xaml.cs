@@ -1,6 +1,8 @@
+using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace Robotron2084.LevelEditor;
@@ -15,7 +17,7 @@ public partial class WaveTableView : UserControl
 
     /// <summary>Makes the view.</summary>
     /// <param name="waveTableViewModel">The table to show.</param>
-    /// <param name="waveRowClipboard">Where a copied wave is kept.</param>
+    /// <param name="waveRowClipboard">Where copied waves are kept.</param>
     /// <param name="createWaveDialog">Makes the dialog for one of the table's waves.</param>
     public WaveTableView(WaveTableViewModel waveTableViewModel, IWaveRowClipboard waveRowClipboard, Func<WaveRowViewModel, IWaveDialog> createWaveDialog)
     {
@@ -25,10 +27,11 @@ public partial class WaveTableView : UserControl
         InitializeComponent();
 
         _waveRowMenu.Opened += PrepareRowMenu;
-        _waveRowMenu.CopyItem.Click += CopyRow;
-        _waveRowMenu.PasteItem.Click += PasteRow;
+        _waveRowMenu.CopyItem.Click += CopyRows;
+        _waveRowMenu.PasteItem.Click += PasteRows;
+        WaveGrid.RowHeaderStyle = CreateRowHeaderStyle();
 
-        var waveGridColumnFactory = new WaveGridColumnFactory(this, _waveRowMenu);
+        var waveGridColumnFactory = new WaveGridColumnFactory(this);
         for (var i = 0; i < waveTableViewModel.Parameters.Length; i++)
             WaveGrid.Columns.Add(waveGridColumnFactory.Create(waveTableViewModel.Parameters[i], i));
 
@@ -39,6 +42,14 @@ public partial class WaveTableView : UserControl
     public void FinishEditing()
     {
         WaveGrid.CommitEdit(DataGridEditingUnit.Row, true);
+    }
+
+    /// <summary>Makes the style of the blank first column, which has the menu.</summary>
+    private Style CreateRowHeaderStyle()
+    {
+        var style = new Style(typeof(DataGridRowHeader), (Style)FindResource("RowHeaderStyle"));
+        style.Setters.Add(new Setter(ContextMenuProperty, _waveRowMenu));
+        return style;
     }
 
     /// <summary>Stops a cell that is switched off being edited from the keyboard.</summary>
@@ -79,49 +90,64 @@ public partial class WaveTableView : UserControl
         return true;
     }
 
-    /// <summary>Shows which wave the menu is for, and whether there is a wave that can be pasted over it.</summary>
+    /// <summary>Shows which waves the menu is for, and whether the copied ones can be pasted over them.</summary>
+    /// <remarks>It is for all the selected waves when it is opened on one of them, and otherwise only for the one it is opened on.</remarks>
     private void PrepareRowMenu(object sender, RoutedEventArgs e)
     {
         FinishEditing();
-        SelectRow(_waveRowMenu.GetRow());
-        _waveRowMenu.PasteItem.IsEnabled = GetRowToPaste() is not null;
+        var waveRowViewModel = _waveRowMenu.GetRow();
+        if (!WaveGrid.SelectedItems.Contains(waveRowViewModel))
+            SelectRows([waveRowViewModel]);
+
+        _waveRowMenu.SetPasteProblem(_waveTableViewModel.GetPasteProblem(_waveRowClipboard.GetRows(), GetSelectedRows()));
     }
 
-    private void CopyRow(object sender, RoutedEventArgs e)
+    /// <summary>Leaves the keys for copying and pasting to the grid while only cells are selected.</summary>
+    private void FindWhetherRowsAreSelected(object sender, CanExecuteRoutedEventArgs e)
     {
-        var copiedWaveRow = _waveTableViewModel.CreateCopy(_waveRowMenu.GetRow());
+        e.CanExecute = WaveGrid.SelectedItems.Count > 0;
+    }
+
+    private void CopyRows(object sender, RoutedEventArgs e)
+    {
+        FinishEditing();
+        var copiedWaveRows = _waveTableViewModel.CreateCopy(GetSelectedRows());
         try
         {
-            _waveRowClipboard.SetRow(copiedWaveRow);
+            _waveRowClipboard.SetRows(copiedWaveRows);
         }
         catch (ExternalException)
         {
-            ShowError("The row was not copied, because another program is using the clipboard. Try again.");
+            ShowError("Nothing was copied, because another program is using the clipboard. Try again.");
         }
     }
 
-    private void PasteRow(object sender, RoutedEventArgs e)
+    /// <summary>Pastes the copied waves and selects the ones that were changed, or says why they cannot be pasted.</summary>
+    private void PasteRows(object sender, RoutedEventArgs e)
     {
-        if (GetRowToPaste() is { } copiedWaveRow)
-            _waveTableViewModel.Paste(copiedWaveRow, _waveRowMenu.GetRow());
+        FinishEditing();
+        var copiedWaveRows = _waveRowClipboard.GetRows();
+        var selectedRows = GetSelectedRows();
+        if (_waveTableViewModel.GetPasteProblem(copiedWaveRows, selectedRows) is { } problem)
+        {
+            ShowError(problem);
+            return;
+        }
+
+        SelectRows(_waveTableViewModel.Paste(copiedWaveRows!, selectedRows));
     }
 
-    private void SelectRow(WaveRowViewModel waveRowViewModel)
+    /// <summary>Gets the waves that are selected, in the order of the table. The grid has them in the order they were clicked.</summary>
+    private ImmutableArray<WaveRowViewModel> GetSelectedRows()
     {
-        WaveGrid.SelectedCells.Clear();
-        foreach (var column in WaveGrid.Columns)
-            WaveGrid.SelectedCells.Add(new DataGridCellInfo(waveRowViewModel, column));
+        return [.. WaveGrid.SelectedItems.Cast<WaveRowViewModel>().OrderBy(waveRowViewModel => waveRowViewModel.WaveNumber)];
     }
 
-    /// <summary>Gets the copied wave.</summary>
-    /// <returns>The wave, or null when there is none, or it is from another table.</returns>
-    private CopiedWaveRow? GetRowToPaste()
+    private void SelectRows(ImmutableArray<WaveRowViewModel> waveRowViewModels)
     {
-        var copiedWaveRow = _waveRowClipboard.GetRow();
-        if (copiedWaveRow is null || !_waveTableViewModel.IsFromThisTable(copiedWaveRow))
-            return null;
-
-        return copiedWaveRow;
+        WaveGrid.UnselectAllCells();
+        foreach (var waveRowViewModel in waveRowViewModels)
+            WaveGrid.SelectedItems.Add(waveRowViewModel);
     }
 
     private void ShowError(string message)
