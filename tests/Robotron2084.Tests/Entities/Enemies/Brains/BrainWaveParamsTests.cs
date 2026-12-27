@@ -11,15 +11,15 @@ public sealed class BrainWaveParamsTests
     {
         var settings = new BrainWaveParams(8, 40);
 
-        Assert.Equal(8, settings.BeatIntervalArcadeFrames);
+        Assert.Equal(8, settings.MoveDelayArcadeFrames);
         Assert.Equal(40, settings.FireIntervalBeats);
     }
 
     [Theory]
     [InlineData(-1, 0)]
     [InlineData(0, -1)]
-    public void RefusesANumberBelowZero(int beatIntervalArcadeFrames, int fireIntervalBeats)
+    public void RefusesANumberBelowZero(int moveDelayArcadeFrames, int fireIntervalBeats)
     {
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new BrainWaveParams(beatIntervalArcadeFrames, fireIntervalBeats));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new BrainWaveParams(moveDelayArcadeFrames, fireIntervalBeats));
     }
 }
