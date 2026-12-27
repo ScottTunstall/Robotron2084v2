@@ -127,6 +127,6 @@ public sealed class WaveRowViewModel
 
     private static WaveCellViewModel CreateCell(WaveParameter waveParameter, string text)
     {
-        return new WaveCellViewModel(waveParameter.Name, waveParameter.ValueType, text, waveParameter.WaveLimit);
+        return new WaveCellViewModel(waveParameter, text);
     }
 }

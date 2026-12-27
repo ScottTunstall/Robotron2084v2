@@ -37,12 +37,19 @@ public partial class WaveTableView : UserControl
             WaveGrid.Columns.Add(waveGridColumnFactory.Create(waveTableViewModel.Parameters[i], i));
 
         DataContext = waveTableViewModel;
+        waveTableViewModel.RepeatedCount.PropertyChanged += (_, _) => ShowRepeatNote();
+        ShowRepeatNote();
     }
 
     /// <summary>Takes what is in the cell being typed in, so that it is not left out.</summary>
     public void FinishEditing()
     {
         WaveGrid.CommitEdit(DataGridEditingUnit.Row, true);
+    }
+
+    private void ShowRepeatNote()
+    {
+        RepeatNote.Text = _waveTableViewModel.GetRepeatNote();
     }
 
     /// <summary>Makes the style of the blank first column, which has the menu.</summary>

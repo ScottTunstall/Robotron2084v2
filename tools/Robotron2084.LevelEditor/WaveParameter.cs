@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -7,11 +6,9 @@ namespace Robotron2084.LevelEditor;
 /// <param name="Name">Its name, as it is in the file.</param>
 /// <param name="ValueType">What kind of value it is: a whole number, a switch or an enum.</param>
 /// <param name="WaveLimit">The smallest and the biggest it may be in its own game, or null when it is not a number.</param>
-public sealed partial record WaveParameter(string Name, Type ValueType, WaveLimit? WaveLimit)
+/// <param name="Text">What the editor says about it.</param>
+public sealed record WaveParameter(string Name, Type ValueType, WaveLimit? WaveLimit, WaveParameterText Text)
 {
-    /// <summary>Its name with a space between the words.</summary>
-    public string Heading { get; } = WordStart().Replace(Name, " ");
-
     /// <summary>Gets a value spelt as the grid spells it, because a spreadsheet may change its capitals. Excel makes True into TRUE.</summary>
     /// <param name="text">The value.</param>
     /// <returns>The value, or the same text when it is not one.</returns>
@@ -28,8 +25,4 @@ public sealed partial record WaveParameter(string Name, Type ValueType, WaveLimi
 
         return ValueType.IsEnum ? Enum.GetNames(ValueType) : [];
     }
-
-    /// <summary>The gap before each word of a name but the first.</summary>
-    [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
-    private static partial Regex WordStart();
 }

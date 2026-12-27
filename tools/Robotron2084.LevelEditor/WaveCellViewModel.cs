@@ -6,11 +6,9 @@ using Robotron2084.Waves.Models;
 namespace Robotron2084.LevelEditor;
 
 /// <summary>One value on the screen: what has been typed, which may not be a value at all, and what is wrong with it.</summary>
-/// <param name="name">The value's name in the file.</param>
-/// <param name="valueType">What kind of value it is: a whole number, a switch or an enum.</param>
+/// <param name="waveParameter">What the value is for.</param>
 /// <param name="text">The value to start with, as text.</param>
-/// <param name="waveLimit">The smallest and the biggest a number may be, or null when it is not a number.</param>
-public sealed class WaveCellViewModel(string name, Type valueType, string text, WaveLimit? waveLimit)
+public sealed class WaveCellViewModel(WaveParameter waveParameter, string text)
     : INotifyPropertyChanged, INotifyDataErrorInfo
 {
     private bool _isEnabled = true;
@@ -24,10 +22,16 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
 
     /// <summary>The value's name in the file.</summary>
-    public string Name => name;
+    public string Name => waveParameter.Name;
+
+    /// <summary>What the value is called on the screen.</summary>
+    public string Label => waveParameter.Text.Label;
+
+    /// <summary>What the value does, for its tooltip.</summary>
+    public string Description => waveParameter.Text.Description;
 
     /// <summary>How low and how high the value may go, in words, or nothing when it is not a number.</summary>
-    public string LimitText { get; } = GetLimitText(waveLimit);
+    public string LimitText { get; } = GetLimitText(waveParameter.WaveLimit);
 
     /// <summary>Whether the value can be changed.</summary>
     public bool IsEnabled
@@ -82,13 +86,13 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     /// <returns>The value, or null when what has been typed is not one, or is empty.</returns>
     public object? GetValue()
     {
-        if (valueType == typeof(int))
+        if (waveParameter.ValueType == typeof(int))
             return int.TryParse(_text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
 
-        if (valueType == typeof(bool))
+        if (waveParameter.ValueType == typeof(bool))
             return bool.TryParse(_text, out var isOn) ? isOn : null;
 
-        return Enum.IsDefined(valueType, _text) ? Enum.Parse(valueType, _text) : null;
+        return Enum.IsDefined(waveParameter.ValueType, _text) ? Enum.Parse(waveParameter.ValueType, _text) : null;
     }
 
     /// <summary>Gets what is wrong with the value on its own, whatever the rest of the wave is.</summary>
@@ -97,10 +101,10 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     {
         var value = GetValue();
         if (value is null)
-            return $"{name} is \"{_text}\", which is not {GetValueDescription()}.";
+            return $"{Label} is \"{_text}\", which is not {GetValueDescription()}.";
 
-        if (value is int number && waveLimit is { } limit)
-            return limit.GetProblem(name, number);
+        if (value is int number && waveParameter.WaveLimit is { } limit)
+            return limit.GetProblem(Label, number);
 
         return null;
     }
@@ -119,10 +123,10 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
     /// <summary>Gets the words for the kind of value that is wanted.</summary>
     private string GetValueDescription()
     {
-        if (valueType == typeof(int))
+        if (waveParameter.ValueType == typeof(int))
             return "a whole number";
 
-        return $"one of {string.Join(", ", valueType.IsEnum ? Enum.GetNames(valueType) : [bool.TrueString, bool.FalseString])}";
+        return $"one of {string.Join(", ", waveParameter.ValueType.IsEnum ? Enum.GetNames(waveParameter.ValueType) : [bool.TrueString, bool.FalseString])}";
     }
 
     private static string GetLimitText(WaveLimit? waveLimit)

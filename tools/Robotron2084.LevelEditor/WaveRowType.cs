@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -9,7 +10,7 @@ namespace Robotron2084.LevelEditor;
 ///     CLASSIC's waves and EXTENDED's are different types with nothing in common, so the grid works from this. The parameters are
 ///     taken from the type, so one that is added to it gets a column with no change to the editor.
 /// </remarks>
-public sealed class WaveRowType
+public sealed partial class WaveRowType
 {
     private readonly Func<object, IReadOnlyList<WaveProblem>> _getProblems;
 
@@ -18,12 +19,12 @@ public sealed class WaveRowType
 
     private readonly Type _type;
 
-    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, ImmutableArray<string> firstParameterNames,
-        ImmutableArray<WaveParameterSwitch> switches)
+    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, Func<string, WaveParameterText?> findText,
+        ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
     {
         _type = type;
         _getProblems = getProblems;
-        _parametersInFileOrder = [.. type.GetConstructors().Single().GetParameters().Select(parameter => CreateParameter(parameter, getWaveLimit))];
+        _parametersInFileOrder = [.. type.GetConstructors().Single().GetParameters().Select(parameter => CreateParameter(parameter, getWaveLimit, findText))];
         var firstParameters = firstParameterNames.Select(name => _parametersInFileOrder.Single(waveParameter => waveParameter.Name == name)).ToArray();
         Parameters = [.. firstParameters, .. _parametersInFileOrder.Except(firstParameters)];
         Switches = switches;
@@ -39,13 +40,14 @@ public sealed class WaveRowType
     /// <typeparam name="TRow">The type of a wave.</typeparam>
     /// <param name="getProblems">Gets what the game finds wrong with a wave.</param>
     /// <param name="getWaveLimit">Gets the game's limit of a number, by its name.</param>
+    /// <param name="findText">Finds what to say about something in a wave, by its name. One with nothing to say gets its name with spaces in it.</param>
     /// <param name="firstParameterNames">The names of the values to show first, in order. The others follow in the order the file has them.</param>
     /// <param name="switches">The switches that say whether another value can be changed.</param>
-    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, ImmutableArray<string> firstParameterNames,
-        ImmutableArray<WaveParameterSwitch> switches)
+    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems, Func<string, WaveLimit> getWaveLimit, Func<string, WaveParameterText?> findText,
+        ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
         where TRow : class
     {
-        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave), getWaveLimit, firstParameterNames, switches);
+        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave), getWaveLimit, findText, firstParameterNames, switches);
     }
 
     /// <summary>Gets a parameter's value in a wave, as the text the grid shows.</summary>
@@ -73,12 +75,17 @@ public sealed class WaveRowType
         return _getProblems(wave);
     }
 
-    private static WaveParameter CreateParameter(ParameterInfo parameter, Func<string, WaveLimit> getWaveLimit)
+    private static WaveParameter CreateParameter(ParameterInfo parameter, Func<string, WaveLimit> getWaveLimit, Func<string, WaveParameterText?> findText)
     {
         WaveLimit? waveLimit = null;
         if (parameter.ParameterType == typeof(int))
             waveLimit = getWaveLimit(parameter.Name!);
 
-        return new WaveParameter(parameter.Name!, parameter.ParameterType, waveLimit);
+        var text = findText(parameter.Name!) ?? new WaveParameterText(WordStart().Replace(parameter.Name!, " "), "");
+        return new WaveParameter(parameter.Name!, parameter.ParameterType, waveLimit, text);
     }
+
+    /// <summary>The gap before each word of a name but the first.</summary>
+    [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
+    private static partial Regex WordStart();
 }

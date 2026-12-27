@@ -18,7 +18,7 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
     /// <param name="waveRowViewModels">The waves, in the order to write them.</param>
     public string Write(IEnumerable<WaveRowViewModel> waveRowViewModels)
     {
-        var headingLine = CreateLine(waveParameters.Select(waveParameter => waveParameter.Heading));
+        var headingLine = CreateLine(waveParameters.Select(waveParameter => waveParameter.Text.Label));
         var waveLines = waveRowViewModels.Select(waveRowViewModel => CreateLine(waveRowViewModel.GetTexts()));
         return string.Concat(waveLines.Prepend(headingLine).Select(line => line + Environment.NewLine));
     }
@@ -59,7 +59,7 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
     }
 
     /// <summary>Gets what is wrong with the headings. They must be this table's, which is what keeps one game's waves out of the other's table.</summary>
-    /// <param name="names">The headings, without their spaces. One that is empty has no heading.</param>
+    /// <param name="names">The headings (<see cref="GetName" />). One that is empty has no heading.</param>
     private string? GetHeadingProblem(ImmutableArray<string> names)
     {
         var headingNames = names.Where(name => name.Length > 0).ToArray();
@@ -77,7 +77,7 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
 
         var repeatedNames = headingNames.CountBy(name => name, StringComparer.OrdinalIgnoreCase).Where(count => count.Value > 1).Select(count => count.Key).ToArray();
         if (repeatedNames.Length > 0)
-            return $"The copied rows have more than one column called: {string.Join(", ", repeatedNames)}.";
+            return $"The copied rows have more than one column called: {string.Join(", ", waveParameters.Where(waveParameter => repeatedNames.Contains(waveParameter.Name)).Select(waveParameter => waveParameter.Text.Label))}.";
 
         return null;
     }
@@ -85,7 +85,7 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
     private string[] GetHeadingsNotIn(string[] names)
     {
         var missingParameters = waveParameters.Where(waveParameter => !names.Contains(waveParameter.Name, StringComparer.OrdinalIgnoreCase));
-        return [.. missingParameters.Select(waveParameter => waveParameter.Heading)];
+        return [.. missingParameters.Select(waveParameter => waveParameter.Text.Label)];
     }
 
     /// <summary>Gets what is wrong with the lines after the headings, whatever their values are.</summary>
@@ -131,9 +131,22 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
         return line.All(column => column.Length == 0);
     }
 
-    private static ImmutableArray<string> GetNames(ImmutableArray<string> headings)
+    private ImmutableArray<string> GetNames(ImmutableArray<string> headings)
     {
-        return [.. headings.Select(heading => heading.Replace(" ", ""))];
+        return [.. headings.Select(GetName)];
+    }
+
+    /// <summary>Gets the name in the file of the value a heading is for. The heading may be what the grid calls it or its name in the file, with or without spaces.</summary>
+    /// <param name="heading">The heading.</param>
+    /// <returns>The name, or the same heading when it is not for any value of this table.</returns>
+    private string GetName(string heading)
+    {
+        return waveParameters.FirstOrDefault(waveParameter => IsSameHeading(heading, waveParameter.Text.Label) || IsSameHeading(heading, waveParameter.Name))?.Name ?? heading;
+    }
+
+    private static bool IsSameHeading(string heading, string otherHeading)
+    {
+        return heading.Replace(" ", "").Equals(otherHeading.Replace(" ", ""), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Joins the columns of a line. A tab or the like that was typed in one becomes a space, so that it cannot move the others along.</summary>

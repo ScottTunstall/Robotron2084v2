@@ -25,7 +25,7 @@ public abstract class WaveTableViewModel
         Parameters = waveRowType.Parameters;
         Rows = rows;
         _waveSpreadsheetText = new WaveSpreadsheetText(Parameters);
-        RepeatedCount = new WaveCellViewModel(nameof(RepeatedCount), typeof(int), repeatedCount.ToString(), WaveLimit.CreateForRepeatedCount(rows.Length));
+        RepeatedCount = CreateRepeatedCountCell(repeatedCount, rows.Length);
 
         foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount))
             cell.PropertyChanged += (_, _) => RecordChange();
@@ -58,6 +58,20 @@ public abstract class WaveTableViewModel
 
     /// <summary>Whether something has been changed since the table was loaded or saved.</summary>
     public bool HasUnsavedChanges { get; private set; }
+
+    /// <summary>Says what the game plays after the table's last wave, with an example. It says nothing while the number of waves to repeat is wrong.</summary>
+    public string GetRepeatNote()
+    {
+        if (RepeatedCount.GetProblem() is not null)
+            return "";
+
+        var lastWave = Rows.Length;
+        var firstRepeatedWave = lastWave - (int)RepeatedCount.GetValue()! + 1;
+        if (firstRepeatedWave == lastWave)
+            return $"Every wave after wave {lastWave} plays wave {lastWave} again.";
+
+        return $"Wave {lastWave + 1} plays wave {firstRepeatedWave} again, wave {lastWave + 2} plays wave {firstRepeatedWave + 1}, and so on.";
+    }
 
     /// <summary>Copies waves, as they are on the screen.</summary>
     /// <param name="waveRowViewModels">The waves, in the order to copy them.</param>
@@ -164,6 +178,13 @@ public abstract class WaveTableViewModel
             _isChangingTogether = false;
             FindProblems();
         }
+    }
+
+    private static WaveCellViewModel CreateRepeatedCountCell(int repeatedCount, int waveCount)
+    {
+        var text = new WaveParameterText("The number of waves to repeat",
+            "The game does not end after the last wave. It goes back and plays the last few waves again, round and round. This is how many of them it repeats.");
+        return new WaveCellViewModel(new WaveParameter(nameof(RepeatedCount), typeof(int), WaveLimit.CreateForRepeatedCount(waveCount), text), repeatedCount.ToString());
     }
 
     private bool IsFromAnotherTable(CopiedWaveRows copiedWaveRows)

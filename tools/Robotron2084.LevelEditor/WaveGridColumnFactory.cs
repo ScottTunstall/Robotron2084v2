@@ -19,7 +19,7 @@ public sealed class WaveGridColumnFactory(FrameworkElement errorStyles)
         column.CellStyle = CreateCellStyle(cellPath);
         column.Header = new TextBlock
         {
-            Text = waveParameter.Heading.Replace(' ', '\n'),
+            Text = waveParameter.Text.Label.Replace(' ', '\n'),
             TextAlignment = TextAlignment.Center,
             ToolTip = GetToolTip(waveParameter)
         };
@@ -70,8 +70,8 @@ public sealed class WaveGridColumnFactory(FrameworkElement errorStyles)
     private static string GetToolTip(WaveParameter waveParameter)
     {
         if (waveParameter.WaveLimit is { } waveLimit)
-            return $"{waveParameter.Name}: from {waveLimit.Minimum} to {waveLimit.Maximum}";
+            return $"{waveParameter.Text.Description} It can be from {waveLimit.Minimum} to {waveLimit.Maximum}.";
 
-        return waveParameter.Name;
+        return waveParameter.Text.Description;
     }
 }

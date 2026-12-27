@@ -10,6 +10,7 @@ public sealed class ExtendedWaveTableViewModel : WaveTableViewModel
     private static readonly WaveRowType RowType = WaveRowType.Create<ExtendedWaveTableRow>(
         wave => wave.GetProblems(),
         ExtendedWaveLimits.Get,
+        ExtendedWaveTexts.Find,
         [nameof(ExtendedWaveTableRow.WaveNumber), nameof(ExtendedWaveTableRow.IsSpecialWave), nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds)],
         [new WaveParameterSwitch(nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds), "0")]);
 
