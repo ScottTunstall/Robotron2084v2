@@ -20,7 +20,7 @@ public sealed class SpriteTestAnimatorTests
         var animator = new SpriteTestAnimator(SpriteTestEntry.CreateUnsteerable("TEST", cycle), new Random(1));
         var changes = 0;
         var previous = animator.FrameIndex;
-        var ticks = ArcadeClock.PortTicksPerSecond * 2;
+        const int ticks = ArcadeClock.PortTicksPerSecond * 2;
         for (var tick = 0; tick < ticks; tick++)
         {
             animator.Tick(null);
