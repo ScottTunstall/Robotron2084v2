@@ -35,13 +35,13 @@ public sealed class QuarkDropTimerTests
         playField.PlayfieldEntities.Quarks.Add(quark);
 
         var tick = 0;
-        for (; tick < 800 && playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+        for (; tick < 800 && playField.PlayfieldEntities.Tanks.AreAllDead(); tick++)
             playField.Update(OneTick());
 
         var beatTicks = (int)Math.Ceiling(QuarkTuning.BeatIntervalArcadeFrames * 1.2); // 6/5 a frame
         var oneCycle = (QuarkTuning.TravelAnimationFrames + 1) * beatTicks;
 
-        Assert.True(playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) > 0, "the quark must eventually drop a tank");
+        Assert.False(playField.PlayfieldEntities.Tanks.AreAllDead(), "the quark must eventually drop a tank");
         Assert.True(tick > oneCycle,
             $"the first tank came {tick} ticks after spawn; one idle cycle is {oneCycle}");
     }

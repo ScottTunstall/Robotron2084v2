@@ -116,7 +116,7 @@ public sealed class QuarkTankBehaviourTests
 
         // Robots are frozen until the game goes live at the start of the wave; the
         // first drop is due within 2 ticks after it ends.
-        for (var tick = 0; tick < 200 && playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead()) == 0; tick++)
+        for (var tick = 0; tick < 200 && playField.PlayfieldEntities.Tanks.AreAllDead(); tick++)
             playField.Update(OneTick());
 
         var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
