@@ -448,24 +448,67 @@ public sealed class FamilyMember : IEntity, IAnimationFrameSource, IRemovable, I
     /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
-        StepCount++;
-
-        var (dx, dy, _) = Steps[(_directionBlock * SubStepsPerDirection) + _subStep];
-        _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
-
-        // The walk table is in arcade pixels, so the step is changed to port pixels.
-        var possibleNextPosition = _position + (new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1));
-        var nextPosition = GetBounds() with { X = possibleNextPosition.X, Y = possibleNextPosition.Y };
-        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextPosition) || IsOverlappingLivingElectrode(nextPosition, playField) ||
-            playField.PlayfieldEntities.IndestructibleElectrodes.IsInTheWay(GetBounds(), nextPosition))
+        CountStep();
+        ShowWalkAnimationFrame();
+        if (!TryTakeStep(playField))
         {
-            // The step would go into the wall or an electrode, so the family member stays where it is and picks a new direction.
             PickNewDirection();
             return;
         }
 
-        _position = possibleNextPosition;
+        PickNewDirectionIfDue();
+    }
+
+    /// <summary>Counts a step of the walk, whether or not something is in its way.</summary>
+    private void CountStep()
+    {
+        StepCount++;
+    }
+
+    /// <summary>Shows the animation frame of the step the family member is on.</summary>
+    private void ShowWalkAnimationFrame()
+    {
+        _animationFrameIndex = GetWalkAnimationFrameIndex(_directionBlock, _subStep);
+    }
+
+    /// <summary>Takes the step of the walk the family member is on, unless the wall or an electrode is in the way.</summary>
+    /// <param name="playField">The playfield, which holds the wall and the electrodes.</param>
+    /// <returns>True when the step was taken.</returns>
+    private bool TryTakeStep(PlayField playField)
+    {
+        var nextPosition = GetPositionAfterStep();
+        if (!IsFreeToStepTo(nextPosition, playField))
+            return false;
+
+        _position = nextPosition;
         _subStep = (_subStep + 1) % SubStepsPerDirection;
+        return true;
+    }
+
+    /// <summary>Gets where the step of the walk the family member is on would take them.</summary>
+    private IntVector2 GetPositionAfterStep()
+    {
+        // The walk table is in arcade pixels, so the step is changed to port pixels.
+        var (dx, dy, _) = Steps[(_directionBlock * SubStepsPerDirection) + _subStep];
+        var step = new IntVector2(dx, dy) * ScreenSize.ToPortPixelsFromArcadePixels(1);
+        return _position + step;
+    }
+
+    /// <summary>Says whether the family member can step to a place without going into the wall or an electrode.</summary>
+    /// <param name="nextPosition">Where the step would take them.</param>
+    /// <param name="playField">The playfield, which holds the wall and the electrodes.</param>
+    private bool IsFreeToStepTo(IntVector2 nextPosition, PlayField playField)
+    {
+        var bounds = GetBounds();
+        var nextBounds = bounds with { X = nextPosition.X, Y = nextPosition.Y };
+        return WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextBounds) &&
+               !IsOverlappingLivingElectrode(nextBounds, playField) &&
+               !playField.PlayfieldEntities.IndestructibleElectrodes.IsInTheWay(bounds, nextBounds);
+    }
+
+    /// <summary>Counts down one step towards the next change of direction, and picks a new direction when the count runs out.</summary>
+    private void PickNewDirectionIfDue()
+    {
         if (--_newDirectionStepsRemaining <= 0)
             PickNewDirection();
     }

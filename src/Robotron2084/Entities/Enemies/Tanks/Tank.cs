@@ -407,19 +407,29 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
     private void ActOnBeat(PlayField playField)
     {
         FireIfDue(playField);
-
-        var next = _position + (_stepDirection * ScreenSize.ToPortPixelsFromArcadePixels(TankTuning.StepArcadePixels));
-        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds,
-                new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
+        if (!TryTakeStep(playField))
         {
             PickDestination(playField);
             return;
         }
 
-        _position = next;
         AdvanceTreads();
-        if (--_newDestinationBeatsRemaining <= 0)
-            PickDestination(playField);
+        PickDestinationIfDue(playField);
+    }
+
+    /// <summary>Takes a step the way the tank is going, unless the wall is in the way.</summary>
+    /// <param name="playField">The playfield, whose wall the tank must not go into.</param>
+    /// <returns>True when the step was taken.</returns>
+    private bool TryTakeStep(PlayField playField)
+    {
+        var step = _stepDirection * ScreenSize.ToPortPixelsFromArcadePixels(TankTuning.StepArcadePixels);
+        var next = _position + step;
+        var nextBounds = new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height);
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextBounds))
+            return false;
+
+        _position = next;
+        return true;
     }
 
     /// <summary>Shows the next animation frame of the treads, or the one before it when the tank is going left.</summary>
@@ -446,6 +456,17 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
 
         // Every shot after the first waits this wave's gap between shots, with no random extra beats.
         _fireBeatsRemaining = _fireIntervalBeats;
+    }
+
+    /// <summary>
+    ///     Counts down one <see cref="ArcadeFrameTimer">beat</see> towards the next change of destination, and picks a new one when
+    ///     the count runs out.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    private void PickDestinationIfDue(PlayField playField)
+    {
+        if (--_newDestinationBeatsRemaining <= 0)
+            PickDestination(playField);
     }
 
     /// <summary>

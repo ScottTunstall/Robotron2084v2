@@ -260,26 +260,19 @@ public sealed class Gorf : IEntity, IExplodable, IRemovable, IRunsOff
     /// <param name="playField">The playfield, which the dropped grunts are put on.</param>
     private void ActOnBeat(PlayField playField)
     {
-        _stepCount++;
-        _position = new IntVector2(_position.X + (_directionSignX * StepPixels), _groundY - GetHopRisePixels(_stepCount));
-
-        while (_dropSteps.Count > 0 && _stepCount >= _dropSteps.Peek())
-        {
-            if (_pendingDropCount == 0)
-                _pendingDropCount = GetDropCount();
-
-            // A drop never lands on an electrode: it waits until Gorf has moved on to somewhere clear.
-            if (!playField.PlayfieldEntities.Electrodes.IsClearOf(GetDropColumn(_pendingDropCount)))
-                break;
-
-            _dropSteps.Dequeue();
-            var count = _pendingDropCount;
-            _pendingDropCount = 0;
-            DropGrunts(playField, count);
-        }
-
+        TakeStep();
+        DropGruntsIfDue(playField);
         if (_stepCount >= _totalSteps)
             Remove();
+    }
+
+    /// <summary>Takes one step along the hop.</summary>
+    private void TakeStep()
+    {
+        _stepCount++;
+        var nextX = _position.X + (_directionSignX * StepPixels);
+        var nextY = _groundY - GetHopRisePixels(_stepCount);
+        _position = new IntVector2(nextX, nextY);
     }
 
     /// <summary>
@@ -307,6 +300,53 @@ public sealed class Gorf : IEntity, IExplodable, IRemovable, IRunsOff
             return highest + pick;
 
         return highestGroundBelowPlayer + (pick - roomAbove);
+    }
+
+    /// <summary>
+    ///     Makes every drop that is due. A drop never lands on an electrode: it waits until Gorf has moved on to somewhere
+    ///     clear, and still has the same number of grunts then.
+    /// </summary>
+    /// <param name="playField">The playfield, which the dropped grunts are put on.</param>
+    private void DropGruntsIfDue(PlayField playField)
+    {
+        while (IsDropDue())
+        {
+            PickPendingDropCount();
+            if (!IsPendingDropClearOfElectrodes(playField))
+                return;
+
+            DropPendingGrunts(playField);
+        }
+    }
+
+    /// <summary>Says whether Gorf has reached the step of its next drop.</summary>
+    private bool IsDropDue()
+    {
+        return _dropSteps.Count > 0 && _stepCount >= _dropSteps.Peek();
+    }
+
+    /// <summary>Picks how many grunts the drop that is due has, unless that was picked on an earlier step.</summary>
+    private void PickPendingDropCount()
+    {
+        if (_pendingDropCount == 0)
+            _pendingDropCount = GetDropCount();
+    }
+
+    /// <summary>Says whether the grunts of the drop that is due would miss every electrode on their way down.</summary>
+    /// <param name="playField">The playfield, which holds the electrodes.</param>
+    private bool IsPendingDropClearOfElectrodes(PlayField playField)
+    {
+        var dropColumn = GetDropColumn(_pendingDropCount);
+        return playField.PlayfieldEntities.Electrodes.IsClearOf(dropColumn);
+    }
+
+    /// <summary>Drops the grunts of the drop that is due, and moves on to the next drop.</summary>
+    /// <param name="playField">The playfield, which the grunts are put on.</param>
+    private void DropPendingGrunts(PlayField playField)
+    {
+        _dropSteps.Dequeue();
+        DropGrunts(playField, _pendingDropCount);
+        _pendingDropCount = 0;
     }
 
     /// <summary>Drops some grunts side by side from Gorf's body.</summary>

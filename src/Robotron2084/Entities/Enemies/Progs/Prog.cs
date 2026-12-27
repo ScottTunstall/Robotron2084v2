@@ -559,31 +559,49 @@ public sealed class Prog : IEntity, IExplodable, IRemovable, IRunsOff
     /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
-        // The walk animation moves on at every beat, even when the prog cannot take its step.
-        _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
-        ShowWalkAnimationFrame();
+        AdvanceWalkAnimation();
 
         var positionBeforeStep = _position;
-        var candidate = _position + GetStep();
-        if (WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, GetBoundsAt(candidate)))
-        {
-            _position = candidate;
-
-            // Now and then the prog changes how far off the player the spot is that it heads for. This comes before picking a direction, because the direction depends on it.
-            if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256)
-                SetRandomOffsets();
-            if (_random.Next(ThresholdRandomRange) > ReDirectionThreshold256)
-                TurnToNewDirection(playField);
-        }
+        if (TryTakeStep(playField))
+            ChangeCourseByChance(playField);
         else
-        {
             TurnToNewDirection(playField);
-        }
 
-        // The ghost stands where the prog was, even if it did not take its step. Only the newest ghosts are kept.
-        _ghosts.Insert(0, new ProgGhost(positionBeforeStep, _animationFrameIndex));
-        if (_ghosts.Count > ProgTuning.GhostCount)
-            _ghosts.RemoveAt(_ghosts.Count - 1);
+        LeaveGhost(positionBeforeStep);
+    }
+
+    /// <summary>Shows the next frame of the walk animation. It moves on at every beat, even when the prog cannot take its step.</summary>
+    private void AdvanceWalkAnimation()
+    {
+        _walkCycleIndex = (_walkCycleIndex + 1) % WalkCycle.Length;
+        ShowWalkAnimationFrame();
+    }
+
+    /// <summary>Takes a step the way the prog is walking, unless it would leave the playfield.</summary>
+    /// <param name="playField">The playfield, whose wall the prog must not go into.</param>
+    /// <returns>True when the step was taken.</returns>
+    private bool TryTakeStep(PlayField playField)
+    {
+        var next = _position + GetStep();
+        var nextBounds = GetBoundsAt(next);
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextBounds))
+            return false;
+
+        _position = next;
+        return true;
+    }
+
+    /// <summary>
+    ///     Now and then changes how far off the player the spot is that the prog heads for, and now and then its direction. The
+    ///     offset comes first, because the direction depends on it.
+    /// </summary>
+    /// <param name="playField">The playfield.</param>
+    private void ChangeCourseByChance(PlayField playField)
+    {
+        if (_random.Next(ThresholdRandomRange) > ReOffsetThreshold256)
+            SetRandomOffsets();
+        if (_random.Next(ThresholdRandomRange) > ReDirectionThreshold256)
+            TurnToNewDirection(playField);
     }
 
     /// <summary>Gets the step the prog takes the way it is walking: left, right, up or down, never diagonally.</summary>
@@ -661,6 +679,16 @@ public sealed class Prog : IEntity, IExplodable, IRemovable, IRunsOff
             destinationY = bounds.Top;
 
         return destinationY <= _position.Y ? Direction8.Up : Direction8.Down;
+    }
+
+    /// <summary>Leaves a ghost where the prog was, even if it did not take its step. Only the newest ghosts are kept.</summary>
+    /// <param name="positionBeforeStep">Where the prog was before this beat.</param>
+    private void LeaveGhost(IntVector2 positionBeforeStep)
+    {
+        var progGhost = new ProgGhost(positionBeforeStep, _animationFrameIndex);
+        _ghosts.Insert(0, progGhost);
+        if (_ghosts.Count > ProgTuning.GhostCount)
+            _ghosts.RemoveAt(_ghosts.Count - 1);
     }
 
     /// <summary>

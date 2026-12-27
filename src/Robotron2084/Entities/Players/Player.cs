@@ -578,49 +578,80 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
     /// </remarks>
     private void AdvanceDeath(PlayField playField)
     {
-        var intervalArcadeFrames = _deathStage switch
-        {
-            PlayerDeathPhase.White => PlayerTuning.PlayerDeathWhiteArcadeFrames,
-            PlayerDeathPhase.Colour => PlayerTuning.PlayerDeathColourArcadeFrames,
-            _ => PlayerTuning.PlayerDeathFadeArcadeFrames
-        };
-
+        var intervalArcadeFrames = GetDeathPhaseArcadeFrames();
         if (!_deathArcadeFrameTimer.Tick(intervalArcadeFrames))
             return;
 
         switch (_deathStage)
         {
             case PlayerDeathPhase.White:
-                // The last white flash has no coloured flash after it (ROM: PDTH1, DEC PD,U / BEQ PDTH2).
-                if (--_deathFlashIterationsRemaining <= 0)
-                {
-                    BeginDeathFade(playField);
-                    break;
-                }
-
-                // After the white flash, pick a random palette index for the coloured flash.
-                _deathFlashPaletteIndex =
-                    PlayerTuning.PlayerDeathFlashPaletteIndices[_random.Next(PlayerTuning.PlayerDeathFlashPaletteIndices.Count)];
-                _deathStage = PlayerDeathPhase.Colour;
+                EndWhiteDeathFlash(playField);
                 break;
 
             case PlayerDeathPhase.Colour:
-                _deathFlashPaletteIndex = PlayerTuning.PlayerDeathWhitePaletteIndex;
-                _deathStage = PlayerDeathPhase.White;
+                BeginWhiteDeathFlash();
                 break;
 
             default:
-                // Show the next colour of the fade. The last colour is black, and after it the Player is dead.
-                _deathFadeIndex++;
-                WriteDeathFade(playField);
-                if (_deathFadeIndex >= PlayerTuning.PlayerDeathFadeValues.Count - 1)
-                {
-                    EndDeathFade(playField);
-                    LifeState = EntityLifeState.Dead;
-                }
-
+                AdvanceDeathFade(playField);
                 break;
         }
+    }
+
+    /// <summary>Gets how long the phase of the death animation that is showing lasts, in arcade frames. For the fade it is each colour's time.</summary>
+    private int GetDeathPhaseArcadeFrames()
+    {
+        return _deathStage switch
+        {
+            PlayerDeathPhase.White => PlayerTuning.PlayerDeathWhiteArcadeFrames,
+            PlayerDeathPhase.Colour => PlayerTuning.PlayerDeathColourArcadeFrames,
+            _ => PlayerTuning.PlayerDeathFadeArcadeFrames
+        };
+    }
+
+    /// <summary>Ends a white flash: a coloured flash comes next, or the fade after the last one.</summary>
+    /// <param name="playField">The playfield, whose palette is used for the fade.</param>
+    /// <remarks>
+    ///     The last white flash has no coloured flash after it. Original source: <c>RRX7.ASM</c> <c>PDTH1</c>,
+    ///     <c>DEC PD,U / BEQ PDTH2</c>.
+    /// </remarks>
+    private void EndWhiteDeathFlash(PlayField playField)
+    {
+        if (--_deathFlashIterationsRemaining <= 0)
+        {
+            BeginDeathFade(playField);
+            return;
+        }
+
+        BeginColouredDeathFlash();
+    }
+
+    /// <summary>Begins a coloured flash, in a palette index picked at random.</summary>
+    private void BeginColouredDeathFlash()
+    {
+        var pick = _random.Next(PlayerTuning.PlayerDeathFlashPaletteIndices.Count);
+        _deathFlashPaletteIndex = PlayerTuning.PlayerDeathFlashPaletteIndices[pick];
+        _deathStage = PlayerDeathPhase.Colour;
+    }
+
+    /// <summary>Begins a white flash.</summary>
+    private void BeginWhiteDeathFlash()
+    {
+        _deathFlashPaletteIndex = PlayerTuning.PlayerDeathWhitePaletteIndex;
+        _deathStage = PlayerDeathPhase.White;
+    }
+
+    /// <summary>Shows the next colour of the fade. The last colour is black, and after it the player is dead.</summary>
+    /// <param name="playField">The playfield, whose palette is used for the fade.</param>
+    private void AdvanceDeathFade(PlayField playField)
+    {
+        _deathFadeIndex++;
+        WriteDeathFade(playField);
+        if (_deathFadeIndex < PlayerTuning.PlayerDeathFadeValues.Count - 1)
+            return;
+
+        EndDeathFade(playField);
+        LifeState = EntityLifeState.Dead;
     }
 
     /// <summary>Runs one <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">tick</see> of the countdown for the time the player cannot be hurt, and of its flicker.</summary>

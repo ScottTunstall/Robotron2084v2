@@ -517,23 +517,59 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     /// </remarks>
     private void ActOnBeat(PlayField playField)
     {
-        // Show this step's walk animation frame, then move. Sideways steps go short, long, short, long.
-        _animationFrameIndex = GetFrames(Direction)[_walkCycleIndex];
-        var stepArcadePixels = VerticalStepArcadePixels;
-        if (_isMovingHorizontally)
-            stepArcadePixels = GetSidewaysStepArcadePixels(_walkCycleIndex);
-
-        _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
-        var next = _position + (Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels));
-        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height)))
+        ShowWalkAnimationFrame();
+        var stepArcadePixels = GetStepArcadePixels();
+        AdvanceWalkCycle();
+        if (!TryTakeStep(stepArcadePixels, playField))
         {
-            // The step would go into the wall, so the hulk stays where it is and picks a new direction.
             TurnToNewDirection(playField);
             return;
         }
 
-        _position = next;
+        TurnIfDue(playField);
+    }
 
+    /// <summary>Shows the walk animation frame of the step the hulk is on.</summary>
+    private void ShowWalkAnimationFrame()
+    {
+        _animationFrameIndex = GetFrames(Direction)[_walkCycleIndex];
+    }
+
+    /// <summary>Gets how far the step the hulk is on goes, in arcade pixels. Steps up and down are all the same length.</summary>
+    private int GetStepArcadePixels()
+    {
+        if (_isMovingHorizontally)
+            return GetSidewaysStepArcadePixels(_walkCycleIndex);
+
+        return VerticalStepArcadePixels;
+    }
+
+    /// <summary>Moves on to the next step of the walk's cycle.</summary>
+    private void AdvanceWalkCycle()
+    {
+        _walkCycleIndex = (_walkCycleIndex + 1) % WalkPatternLength;
+    }
+
+    /// <summary>Takes a step the way the hulk is walking, unless the wall is in the way.</summary>
+    /// <param name="stepArcadePixels">How far the step goes.</param>
+    /// <param name="playField">The playfield, whose wall the hulk must not go into.</param>
+    /// <returns>True when the step was taken.</returns>
+    private bool TryTakeStep(int stepArcadePixels, PlayField playField)
+    {
+        var step = Direction.ToIntVector() * ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePixels);
+        var next = _position + step;
+        var nextBounds = new Rectangle(next.X, next.Y, CollisionSize.Width, CollisionSize.Height);
+        if (!WallLimits.IsClearOfWall(playField.PlayfieldWall.PlayfieldBounds, nextBounds))
+            return false;
+
+        _position = next;
+        return true;
+    }
+
+    /// <summary>Counts down one step towards the hulk's next turn, and turns it when the count runs out.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void TurnIfDue(PlayField playField)
+    {
         if (--_newDirectionStepsRemaining <= 0)
             TurnToNewDirection(playField);
     }
