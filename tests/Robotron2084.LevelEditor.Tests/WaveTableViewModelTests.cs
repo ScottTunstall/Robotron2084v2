@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.IO;
 using Robotron2084.Persistence;
 using Robotron2084.Waves;
@@ -30,7 +31,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     {
         File.Copy(GetShippedPath(fileName), _path, true);
 
-        ExtendedWaveTableViewModel.Load("EXTENDED", _path).Save();
+        EditorTables.Save(EditorTables.LoadExtended(_path));
 
         Assert.Equal(File.ReadAllBytes(GetShippedPath(fileName)), File.ReadAllBytes(_path));
     }
@@ -40,7 +41,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     {
         File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
 
-        ClassicWaveTableViewModel.Load("CLASSIC", _path).Save();
+        EditorTables.Save(EditorTables.LoadClassic(_path));
 
         Assert.Equal(File.ReadAllBytes(GetShippedPath("ClassicWaveTable.json")), File.ReadAllBytes(_path));
     }
@@ -49,11 +50,11 @@ public sealed class WaveTableViewModelTests : IDisposable
     public void AChangeToTheClassicTable_IsInTheFileTheGameReads()
     {
         File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
-        var waveTableViewModel = ClassicWaveTableViewModel.Load("CLASSIC", _path);
+        var waveTableViewModel = EditorTables.LoadClassic(_path);
         GetCell(waveTableViewModel, 3, "GruntCount").Text = "30";
         waveTableViewModel.RepeatedCount.Text = "10";
 
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
 
         var classicWaves = WaveTableFile.Load<ClassicWaves>(_path);
         Assert.Equal(30, classicWaves.GetParameters(3).GruntCount);
@@ -64,21 +65,21 @@ public sealed class WaveTableViewModelTests : IDisposable
     public void AnyClassicWave_CanHaveAnyOfTheArcadesElectrodes_AndNoOther()
     {
         File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
-        var waveTableViewModel = ClassicWaveTableViewModel.Load("CLASSIC", _path);
+        var waveTableViewModel = EditorTables.LoadClassic(_path);
         foreach (var row in waveTableViewModel.Rows)
             row["ElectrodeType"].Text = "Spiral";
 
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
         Assert.All(WaveTableFile.Load<ClassicWaves>(_path).Waves, wave => Assert.Equal("Spiral", wave.ElectrodeType.ToString()));
 
         waveTableViewModel.Rows[0]["ElectrodeType"].Text = "Block";
-        Assert.Throws<InvalidOperationException>(waveTableViewModel.Save);
+        Assert.Throws<InvalidOperationException>(waveTableViewModel.CreateWavesToSave);
     }
 
     [Fact]
     public void EveryParameterOfAWave_HasACell()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         Assert.Equal(typeof(ExtendedWaveTableRow).GetProperties().Length, waveTableViewModel.Rows[0].Cells.Length);
         Assert.Equal(WaveTableFile.Load<ExtendedWaves>(_path).Waves, waveTableViewModel.Rows.Select(row => row.GetWave()));
@@ -87,14 +88,14 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void AChange_IsInTheFileTheGameReads()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         GetCell(waveTableViewModel, 3, "GruntCount").Text = "99";
         GetCell(waveTableViewModel, 3, "BerzerkSpeak").Checked = false;
         GetCell(waveTableViewModel, 3, "ElectrodeType").Text = "Block";
         waveTableViewModel.RepeatedCount.Text = "10";
         Assert.True(waveTableViewModel.HasUnsavedChanges);
 
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
 
         var waveTable = WaveTableFile.Load<ExtendedWaves>(_path);
         Assert.False(waveTableViewModel.HasUnsavedChanges);
@@ -119,12 +120,12 @@ public sealed class WaveTableViewModelTests : IDisposable
     public void AnythingInvalidOrExcessive_CannotBeSaved_AndLeavesTheFileAlone(string parameterName, string text)
     {
         var before = File.ReadAllBytes(_path);
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         GetCell(waveTableViewModel, 5, parameterName).Text = text;
 
         Assert.StartsWith("Wave 5: ", Assert.Single(waveTableViewModel.Problems));
-        Assert.Throws<InvalidOperationException>(waveTableViewModel.Save);
+        Assert.Throws<InvalidOperationException>(waveTableViewModel.CreateWavesToSave);
         Assert.Equal(before, File.ReadAllBytes(_path));
     }
 
@@ -135,19 +136,19 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("x")]
     public void ARepeatedCountThatIsWrong_CannotBeSaved(string text)
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         waveTableViewModel.RepeatedCount.Text = text;
 
         Assert.Single(waveTableViewModel.Problems);
         Assert.True(waveTableViewModel.RepeatedCount.HasErrors);
-        Assert.Throws<InvalidOperationException>(waveTableViewModel.Save);
+        Assert.Throws<InvalidOperationException>(waveTableViewModel.CreateWavesToSave);
     }
 
     [Fact]
     public void PuttingAMistakeRight_LetsTheTableBeSaved()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var cell = GetCell(waveTableViewModel, 5, "GruntCount");
 
         cell.Text = "9999";
@@ -156,14 +157,14 @@ public sealed class WaveTableViewModelTests : IDisposable
 
         Assert.False(cell.HasErrors);
         Assert.Empty(waveTableViewModel.Problems);
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
         Assert.Equal(30, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(5).GruntCount);
     }
 
     [Fact]
     public void AFamilyThatIsTooBig_MarksEachOfItsNumbers_AndNoOthers()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         GetCell(waveTableViewModel, 5, "DaddyCount").Text = "30";
 
@@ -175,7 +176,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void TheTimeLimit_CanOnlyBeChangedInABonusWave()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         Assert.All(waveTableViewModel.Rows, row =>
             Assert.Equal(GetCell(waveTableViewModel, row.WaveNumber, "IsBonusWave").Checked, GetCell(waveTableViewModel, row.WaveNumber, "TimeLimitInSeconds").IsEnabled));
@@ -186,33 +187,33 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void SwitchingABonusWaveOnAndOff_LetsTheTimeLimitBeChanged_AndPutsItBackToNone()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var isBonusWave = GetCell(waveTableViewModel, 3, "IsBonusWave");
         var timeLimit = GetCell(waveTableViewModel, 3, "TimeLimitInSeconds");
 
         isBonusWave.Checked = true;
         Assert.True(timeLimit.IsEnabled);
         timeLimit.Text = "45";
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
         Assert.Equal(45, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(3).TimeLimitInSeconds);
 
         timeLimit.Text = "lots";
         isBonusWave.Checked = false;
         Assert.False(timeLimit.IsEnabled);
         Assert.Empty(waveTableViewModel.Problems);
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
         Assert.Equal(0, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(3).TimeLimitInSeconds);
     }
 
     [Fact]
     public void PastingAWave_ChangesEverythingButItsNumber_InTheFileTheGameReads()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var copiedWaveRows = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]);
 
         waveTableViewModel.Paste(copiedWaveRows, [waveTableViewModel.Rows[8]]);
         Assert.True(waveTableViewModel.HasUnsavedChanges);
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
 
         var extendedWaves = WaveTableFile.Load<ExtendedWaves>(_path);
         Assert.Equal(extendedWaves.Waves[4] with { WaveNumber = 9 }, extendedWaves.Waves[8]);
@@ -222,7 +223,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void PastingABonusWaveOverAnother_AndBack_BringsItsTimeLimit()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var ordinaryWave = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[2]]);
         GetCell(waveTableViewModel, 2, "IsBonusWave").Checked = true;
         GetCell(waveTableViewModel, 2, "TimeLimitInSeconds").Text = "45";
@@ -241,7 +242,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void ACopiedWave_StaysAsItWasWhenItWasCopied()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         GetCell(waveTableViewModel, 3, "GruntCount").Text = "21";
         var copiedWaveRows = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[2]]);
 
@@ -254,7 +255,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void AWave_CanOnlyBePastedIntoTheTableItWasCopiedFrom()
     {
-        var waveTables = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves")).WaveTables;
+        var waveTables = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables;
 
         foreach (var source in waveTables)
         {
@@ -272,7 +273,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void RowsFromASpreadsheet_ChangeTheWaves_WhateverTheCapitalsAndTheOrderOfTheColumns()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var copiedWaves = waveTableViewModel.Rows[4..6].Select(row => row.CreateCopy()).ToArray();
         copiedWaves[0]["GruntCount"].Text = "33";
         copiedWaves[0]["IsBonusWave"].Checked = true;
@@ -280,7 +281,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         var text = ReverseColumns(waveTableViewModel.CreateCopy(copiedWaves).Text).Replace("True", "TRUE").Replace("False", "FALSE");
 
         var changedRows = waveTableViewModel.Paste(FromSpreadsheet(text), [waveTableViewModel.Rows[8]]);
-        waveTableViewModel.Save();
+        EditorTables.Save(waveTableViewModel);
 
         var waves = WaveTableFile.Load<ExtendedWaves>(_path).Waves;
         Assert.Equal([9, 10], changedRows.Select(row => row.WaveNumber));
@@ -291,7 +292,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void CopiedRows_HaveTheHeadingsOfTheGrid_ForASpreadsheet()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         var lines = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4..6]).Text.TrimEnd().Split(Environment.NewLine);
 
@@ -311,7 +312,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData(2, "46", "46 47")]
     public void PastingSeveralRows_FillsTheSelectedOnes_OrGoesDownFromTheFirst(int copiedCount, string selectedNumbers, string changedNumbers)
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var copiedWaves = waveTableViewModel.Rows[..copiedCount].Select(row => row.CreateCopy()).ToArray();
         for (var i = 0; i < copiedCount; i++)
             copiedWaves[i]["GruntCount"].Text = $"{100 + i}";
@@ -326,7 +327,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void RowsThatWouldGoPastTheEndOfTheTable_CannotBePasted()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         AssertCannotBePasted(waveTableViewModel, waveTableViewModel.CreateCopy(waveTableViewModel.Rows[..3]), "no room", GetRows(waveTableViewModel, "46"));
     }
@@ -338,7 +339,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Is Special Wave, ")]
     public void TextThatIsNotRowsOfTheTable_CannotBePasted(string text, string problem)
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         AssertCannotBePasted(waveTableViewModel, FromSpreadsheet(text), problem, [waveTableViewModel.Rows[8]]);
     }
@@ -346,7 +347,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void HeadingsWithNoRows_OrARowWithValuesMissing_CannotBePasted()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var headings = waveTableViewModel.CreateCopy([]).Text;
 
         AssertCannotBePasted(waveTableViewModel, FromSpreadsheet(headings), "Only the headings", [waveTableViewModel.Rows[8]]);
@@ -356,7 +357,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void RowsOfOneGame_CannotReachTheOtherGamesTable_ThroughASpreadsheet()
     {
-        var waveTables = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves")).WaveTables;
+        var waveTables = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables;
         var classic = waveTables.Single(waveTable => waveTable is ClassicWaveTableViewModel);
 
         foreach (var extended in waveTables.Where(waveTable => waveTable != classic))
@@ -367,9 +368,100 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Fact]
+    public void NoSelection_OrOneFromElsewhere_CannotBePastedOver()
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var anotherTable = EditorTables.LoadExtended(_path);
+        var copiedWaveRows = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]);
+
+        AssertCannotBePasted(waveTableViewModel, copiedWaveRows, "No waves are selected", []);
+        AssertCannotBePasted(waveTableViewModel, copiedWaveRows, "No waves are selected", default);
+        AssertCannotBePasted(waveTableViewModel, copiedWaveRows, "not in this table", [waveTableViewModel.Rows[8], anotherTable.Rows[9]]);
+        Assert.False(anotherTable.HasUnsavedChanges);
+    }
+
+    [Theory]
+    [InlineData("C:/Waves/ExtendedWaveTable.json")]
+    [InlineData("ExtendedWaveTable.json")]
+    [InlineData("")]
+    public void RowsWithTheWrongFilePath_CannotBePasted(string filePath)
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var text = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]).Text;
+
+        AssertCannotBePasted(waveTableViewModel, new CopiedWaveRows(text, filePath), "another table", [waveTableViewModel.Rows[8]]);
+    }
+
+    [Fact]
+    public void AFailurePartWayThroughAPaste_LeavesTheTableAbleToFindItsProblems()
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var cell = GetCell(waveTableViewModel, 9, "GruntCount");
+        var copiedWaveRows = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]);
+        PropertyChangedEventHandler fail = (_, _) => throw new NotSupportedException();
+        cell.PropertyChanged += fail;
+
+        Assert.Throws<NotSupportedException>(() => waveTableViewModel.Paste(copiedWaveRows, [waveTableViewModel.Rows[8]]));
+        cell.PropertyChanged -= fail;
+        cell.Text = "lots";
+
+        Assert.StartsWith("Wave 9: GruntCount", Assert.Single(waveTableViewModel.Problems));
+    }
+
+    [Theory]
+    [InlineData("\r\n")]
+    [InlineData("\r")]
+    [InlineData("\n")]
+    public void AnyLineEnding_CanBeRead(string lineEnding)
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var text = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4..6]).Text.Replace(Environment.NewLine, lineEnding);
+
+        var changedRows = waveTableViewModel.Paste(FromSpreadsheet(text), [waveTableViewModel.Rows[8]]);
+
+        Assert.Equal([9, 10], changedRows.Select(row => row.WaveNumber));
+        Assert.Equal(waveTableViewModel.Rows[5].GetTexts()[1..], waveTableViewModel.Rows[9].GetTexts()[1..]);
+    }
+
+    [Fact]
+    public void MixedLineEndings_CanBeRead()
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var lines = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4..7]).Text.TrimEnd().Split(Environment.NewLine);
+
+        var changedRows = waveTableViewModel.Paste(FromSpreadsheet($"{lines[0]}\r{lines[1]}\r\n{lines[2]}\n{lines[3]}"), [waveTableViewModel.Rows[8]]);
+
+        Assert.Equal(3, changedRows.Length);
+    }
+
+    public static TheoryData<string, string> MalformedTexts => new()
+    {
+        { "{headings}\tGrunt Count\r\n{wave}\t30", "more than one column called: GruntCount" },
+        { "{headings}\tGrunt Colour\r\n{wave}\tred", "does not have: GruntColour" },
+        { "{headings}\t\r\n{wave}\t30", "a column with no heading" },
+        { "{headings}\r\n{wave}\r\n\r\n{wave}", "an empty row" },
+        { "{headings}\r\n{wave}\t30", "a value for each heading" },
+        { "{headings}\r\n{wave}\r\n5\tFalse", "a value for each heading" },
+        { "{headings}\r\n{wave}\0", "cannot be read" },
+        { "{headings}\r\n{wave}\u0007", "cannot be read" },
+        { "\"Wave\nNumber\"\tGrunt Count\r\n5\t30", "must be the headings" }
+    };
+
+    [Theory]
+    [MemberData(nameof(MalformedTexts))]
+    public void AMalformedText_IsRefused_AndSaysWhy(string textFormat, string problem)
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var lines = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]).Text.TrimEnd().Split(Environment.NewLine);
+        var text = textFormat.Replace("{headings}", lines[0]).Replace("{wave}", lines[1]);
+
+        AssertCannotBePasted(waveTableViewModel, FromSpreadsheet(text), problem, [waveTableViewModel.Rows[8]]);
+    }
+
+    [Fact]
     public void BlankRowsAndColumnsFromASpreadsheet_AreLeftOut()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var lines = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]).Text.TrimEnd().Split(Environment.NewLine);
         var text = $"\t{lines[0]}\t\r\n\t{lines[1]}\t\r\n{new string('\t', waveTableViewModel.Parameters.Length + 1)}\r\n";
 
@@ -381,7 +473,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void AWrongValueFromASpreadsheet_IsMarked_AndCannotBeSaved()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var wave = waveTableViewModel.Rows[4].CreateCopy();
         wave["BerzerkSpeak"].Text = "maybe";
 
@@ -389,13 +481,13 @@ public sealed class WaveTableViewModelTests : IDisposable
 
         Assert.True(GetCell(waveTableViewModel, 9, "BerzerkSpeak").HasErrors);
         Assert.StartsWith("Wave 9: BerzerkSpeak is \"maybe\"", Assert.Single(waveTableViewModel.Problems));
-        Assert.Throws<InvalidOperationException>(waveTableViewModel.Save);
+        Assert.Throws<InvalidOperationException>(waveTableViewModel.CreateWavesToSave);
     }
 
     [Fact]
     public void ATimeLimitFromASpreadsheet_IsLeftOut_WhenTheWaveIsNotABonusWave()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
         var wave = waveTableViewModel.Rows[2].CreateCopy();
         wave["TimeLimitInSeconds"].Text = "45";
 
@@ -407,7 +499,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void PastingEveryRowOverItself_ChangesNothing()
     {
-        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
 
         waveTableViewModel.Paste(waveTableViewModel.CreateCopy(waveTableViewModel.Rows), waveTableViewModel.Rows);
 
@@ -419,7 +511,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     {
         File.WriteAllText(_path, "{ }");
 
-        Assert.Throws<PersistenceException>(() => ExtendedWaveTableViewModel.Load("EXTENDED", _path));
+        Assert.Throws<PersistenceException>(() => EditorTables.LoadExtended(_path));
     }
 
     private static void AssertCannotBePasted(WaveTableViewModel waveTableViewModel, CopiedWaveRows copiedWaveRows, string problem, ImmutableArray<WaveRowViewModel> selectedRows)

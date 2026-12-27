@@ -68,6 +68,37 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
+    public void ACellBeingEdited_IsTaken_WhicheverTabIsShown()
+    {
+        WindowThread.Run(() =>
+        {
+            var waveTables = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables;
+            var waveTableViews = waveTables.Select(waveTable => new WaveTableView(waveTable, new InMemoryWaveRowClipboard(), _ => new FakeWaveDialog())).ToArray();
+            var tabControl = new TabControl();
+            foreach (var waveTableView in waveTableViews)
+                tabControl.Items.Add(new TabItem { Content = waveTableView });
+            var window = new Window { Content = tabControl, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
+            window.Show();
+
+            int[] tabIndexes = [0, 2, 0, 1];
+            for (var i = 0; i < tabIndexes.Length; i++)
+            {
+                tabControl.SelectedIndex = tabIndexes[i];
+                window.UpdateLayout();
+                Edit(waveTableViews[tabIndexes[i]], "GruntCount", $"{70 + i}");
+                waveTableViews[tabIndexes[i]].RepeatedCountBox.Text = $"{10 + i}";
+            }
+
+            foreach (var waveTableView in waveTableViews)
+                waveTableView.FinishEditing();
+
+            Assert.Equal(["72", "73", "71"], waveTableViews.Select(waveTableView => GetCell(waveTableView, "GruntCount").Text));
+            Assert.Equal(["12", "13", "11"], waveTables.Select(waveTable => waveTable.RepeatedCount.Text));
+            window.Close();
+        });
+    }
+
+    [Fact]
     public void EachTable_ShowsItsOwnColumns()
     {
         RunOnWindowThread(waveTableView =>
@@ -426,7 +457,7 @@ public sealed class WaveTableViewTests
     {
         WindowThread.Run(() =>
         {
-            var waveTableFolderViewModel = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves"));
+            var waveTableFolderViewModel = EditorTables.LoadFolder(EditorTables.ShippedFolderPath);
             var waveTableViewModel = waveTableFolderViewModel.WaveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName);
             var waveTableView = new WaveTableView(waveTableViewModel, waveRowClipboard ?? new InMemoryWaveRowClipboard(), _ => fakeWaveDialog ?? new FakeWaveDialog());
             var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };

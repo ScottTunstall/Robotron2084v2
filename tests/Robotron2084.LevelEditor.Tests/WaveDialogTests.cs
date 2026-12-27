@@ -141,19 +141,12 @@ public sealed class WaveDialogTests
     {
         WindowThread.Run(() =>
         {
-            var waveTables = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves")).WaveTables;
-            var waveRowViewModel = waveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName).Rows[RowIndex];
-            var waveDialog = CreateDialog(fileName, waveRowViewModel);
+            var waveTables = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables;
+            var waveTableViewModel = waveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName);
+            var waveRowViewModel = waveTableViewModel.Rows[RowIndex];
+            var waveDialog = (Window)waveTableViewModel.CreateDialog(waveRowViewModel);
             action(waveDialog, waveRowViewModel);
             waveDialog.Close();
         });
-    }
-
-    private static Window CreateDialog(string fileName, WaveRowViewModel waveRowViewModel)
-    {
-        if (fileName == WaveTableFileNames.Classic)
-            return new ClassicWaveDialog(waveRowViewModel);
-
-        return new ExtendedWaveDialog(waveRowViewModel);
     }
 }
