@@ -2,8 +2,9 @@ using Robotron2084.Entities.Enemies.Electrodes.Models;
 
 namespace Robotron2084.Waves.Models;
 
-/// <summary>One row of the arcade's wave table: how many of each robot a wave has, and how fast and how often they act.</summary>
+/// <summary>One wave of an EXTENDED game: how many of each robot it has, how fast and how often they act, and everything the port adds.</summary>
 /// <remarks>
+///     It has nothing in common with <see cref="ClassicWaveTableRow" />, so that nothing done here can change a CLASSIC wave.
 ///     The values are the ones for the recommended difficulty. <c>DifficultyTuning</c>
 ///     moves them for other settings.
 ///     <list type="bullet">
@@ -86,7 +87,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177). Nobody is a chicken for the family left behind on one, and it does not count as one of the waves in a row that earn a bonus wave.</param>
 /// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177). It is said whether or not <paramref name="BerzerkSpeak" /> is on.</param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177). The last ten seconds are shown behind everything on the playfield, and spoken.</param>
-public sealed record WaveTableRow(
+public sealed record ExtendedWaveTableRow(
     int WaveNumber,
     int GruntCount,
     int ElectrodeCount,
@@ -130,48 +131,20 @@ public sealed record WaveTableRow(
     /// <returns>The problems, or nothing when the wave can be played.</returns>
     public IReadOnlyList<WaveProblem> GetProblems()
     {
-        var limitProblems = GetLimitProblems();
+        var limitProblems = WaveChecks.GetLimitProblems(GetNumbers());
         if (limitProblems.Count > 0)
             return limitProblems;
 
         List<WaveProblem> problems = [];
-        AddCrowdingProblems(problems);
+        problems.AddRange(WaveChecks.GetFamilyProblems(GetFamilyCount(), [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
+        problems.AddRange(WaveChecks.GetCrowdingProblems(GetCountOfEnemiesWhoMustDie() + HulkCount + ElectrodeCount + GetFamilyCount(),
+        [
+            nameof(GruntCount), nameof(ElectrodeCount), nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount), nameof(HulkCount),
+            nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount), nameof(BerzerkRobotCount)
+        ]));
         AddDoorProblems(problems);
         AddNothingToDoProblems(problems);
         return problems;
-    }
-
-    /// <summary>Gets a problem for each number that is too small or too big.</summary>
-    private List<WaveProblem> GetLimitProblems()
-    {
-        List<WaveProblem> problems = [];
-        foreach (var (name, value) in GetNumbers())
-        {
-            var waveLimit = WaveLimits.Get(name);
-            if (!waveLimit.IsWithin(value))
-                problems.Add(new WaveProblem($"{name} is {value}. It must be from {waveLimit.Minimum} to {waveLimit.Maximum}.", [name]));
-        }
-
-        return problems;
-    }
-
-    /// <summary>Adds a problem when the family, or everything together, is more than there is room for.</summary>
-    /// <param name="problems">The problems found so far.</param>
-    private void AddCrowdingProblems(List<WaveProblem> problems)
-    {
-        var familyCount = GetFamilyCount();
-        if (familyCount > WaveLimits.MostFamilyMembers)
-            problems.Add(new WaveProblem($"The family is {familyCount}. There is only room for {WaveLimits.MostFamilyMembers}.",
-                [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
-
-        var countAtStart = GetCountOfEnemiesWhoMustDie() + HulkCount + ElectrodeCount + familyCount;
-        if (countAtStart > WaveLimits.MostOnPlayfieldAtStart)
-            problems.Add(new WaveProblem(
-                $"There are {countAtStart} robots, electrodes and family members at the start. There is only room for {WaveLimits.MostOnPlayfieldAtStart}.",
-                [
-                    nameof(GruntCount), nameof(ElectrodeCount), nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount), nameof(HulkCount),
-                    nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount), nameof(BerzerkRobotCount)
-                ]));
     }
 
     /// <summary>Adds a problem when the wave holds robots back and has no door to let them in by, so that it could never be won.</summary>

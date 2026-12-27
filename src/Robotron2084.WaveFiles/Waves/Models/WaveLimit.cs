@@ -11,4 +11,13 @@ public readonly record struct WaveLimit(int Minimum, int Maximum)
     {
         return value >= Minimum && value <= Maximum;
     }
+
+    /// <summary>Gets what is wrong with a number.</summary>
+    /// <param name="name">The number's name.</param>
+    /// <param name="value">The number.</param>
+    /// <returns>A sentence, or null when it is allowed.</returns>
+    public string? GetProblem(string name, int value)
+    {
+        return IsWithin(value) ? null : $"{name} is {value}. It must be from {Minimum} to {Maximum}.";
+    }
 }

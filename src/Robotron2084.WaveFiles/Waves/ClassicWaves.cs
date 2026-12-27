@@ -1,0 +1,80 @@
+using System.Collections.Immutable;
+using Robotron2084.Waves.Models;
+
+namespace Robotron2084.Waves;
+
+/// <summary>The waves of a CLASSIC game, and how many of them repeat: the arcade's own table.</summary>
+/// <remarks>
+///     This is finished. Nothing may be added to it, and it has nothing in common with <see cref="ExtendedWaves" />. The arcade has
+///     forty waves, and the last twenty of them repeat for ever. They are kept in a file, whose names are the names of the
+///     properties here and in <see cref="ClassicWaveTableRow" /> (<see cref="WaveTableFile" />).
+/// </remarks>
+public sealed class ClassicWaves
+{
+    /// <summary>Makes a table from its waves.</summary>
+    /// <param name="waves">The waves, wave 1 first.</param>
+    /// <param name="repeatedCount">How many waves at the end of the table repeat for ever after its last one.</param>
+    /// <exception cref="ArgumentException">
+    ///     Something is wrong with the table (<see cref="GetProblems" />). The message lists all of it.
+    /// </exception>
+    public ClassicWaves(ImmutableArray<ClassicWaveTableRow> waves, int repeatedCount)
+    {
+        var problems = GetProblems(waves, repeatedCount);
+        if (problems.Count > 0)
+            throw new ArgumentException(string.Join(Environment.NewLine, problems));
+
+        Waves = waves;
+        RepeatedCount = repeatedCount;
+    }
+
+    /// <summary>How many waves at the end of the table repeat for ever after its last one. The arcade's number is 20.</summary>
+    public int RepeatedCount { get; }
+
+    /// <summary>The waves, wave 1 first.</summary>
+    public ImmutableArray<ClassicWaveTableRow> Waves { get; }
+
+    /// <summary>
+    ///     Gets the table's row for a wave. A wave after the table's last gets the row of the matching wave among those that
+    ///     repeat.
+    /// </summary>
+    /// <param name="waveNumber">The wave number, starting at 1.</param>
+    public ClassicWaveTableRow GetParameters(int waveNumber)
+    {
+        var index = ResolveWave(waveNumber) - 1;
+        return Waves[index];
+    }
+
+    /// <summary>Works out which row of the table a wave uses: its own up to the last, then the ones that repeat, over and over.</summary>
+    /// <param name="waveNumber">The wave number, starting at 1.</param>
+    /// <returns>The wave number, from 1 to the table's last.</returns>
+    public int ResolveWave(int waveNumber)
+    {
+        return WaveTableChecks.ResolveWave(waveNumber, Waves.Length, RepeatedCount);
+    }
+
+    /// <summary>
+    ///     Gets what is wrong with a table: no waves or too many, waves that are not numbered in order from 1 or cannot be played
+    ///     (<see cref="ClassicWaveTableRow.GetProblems" />), or a repeat count that is too small or too big.
+    /// </summary>
+    /// <param name="waves">The waves, wave 1 first.</param>
+    /// <param name="repeatedCount">How many waves at the end of the table repeat for ever after its last one.</param>
+    /// <returns>A sentence for each problem, or nothing when a table can be made.</returns>
+    public static IReadOnlyList<string> GetProblems(ImmutableArray<ClassicWaveTableRow> waves, int repeatedCount)
+    {
+        List<(int WaveNumber, IReadOnlyList<WaveProblem> Problems)?> checkedWaves = [];
+        if (!waves.IsDefault)
+            checkedWaves.AddRange(waves.Select(CheckWave));
+
+        return WaveTableChecks.GetProblems(checkedWaves, nameof(RepeatedCount), repeatedCount);
+    }
+
+    /// <summary>Gets a wave's number and what is wrong with it, or null when there is nothing in it, as there can be in a file.</summary>
+    /// <param name="wave">The wave.</param>
+    private static (int WaveNumber, IReadOnlyList<WaveProblem> Problems)? CheckWave(ClassicWaveTableRow? wave)
+    {
+        if (wave is null)
+            return null;
+
+        return (wave.WaveNumber, wave.GetProblems());
+    }
+}

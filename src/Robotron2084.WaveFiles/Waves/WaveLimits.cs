@@ -28,9 +28,6 @@ public static class WaveLimits
     /// <summary>The most waves a table may have. The arcade counts its waves in a byte, so none has a higher number.</summary>
     public const int MostWaves = 255;
 
-    /// <summary>The limits of <see cref="WaveTable.WholeFamilyRescuesForBonusWave" />, when a table has it.</summary>
-    public static readonly WaveLimit WholeFamilyRescuesForBonusWave = new(1, MostWaves);
-
     private static readonly WaveLimit GruntLimit = new(0, MostOnPlayfieldAtStart);
     private static readonly WaveLimit FamilyLimit = new(0, MostFamilyMembers);
     private static readonly WaveLimit SpheroidLimit = new(0, 15);
@@ -39,42 +36,42 @@ public static class WaveLimits
     /// <summary>The limit of a kind that has no reason for one of its own.</summary>
     private static readonly WaveLimit OrdinaryCountLimit = new(0, 40);
 
-    /// <summary>The limit of each number in a <see cref="WaveTableRow" />, by the parameter's name.</summary>
+    /// <summary>The limit of each number in a wave, by its name. A name means the same in both games.</summary>
     private static readonly FrozenDictionary<string, WaveLimit> LimitsByParameterName = new Dictionary<string, WaveLimit>
     {
-        [nameof(WaveTableRow.WaveNumber)] = new(1, MostWaves),
-        [nameof(WaveTableRow.GruntCount)] = GruntLimit,
-        [nameof(WaveTableRow.ElectrodeCount)] = OrdinaryCountLimit,
-        [nameof(WaveTableRow.MommyCount)] = FamilyLimit,
-        [nameof(WaveTableRow.DaddyCount)] = FamilyLimit,
-        [nameof(WaveTableRow.MikeyCount)] = FamilyLimit,
-        [nameof(WaveTableRow.HulkCount)] = OrdinaryCountLimit,
-        [nameof(WaveTableRow.BrainCount)] = OrdinaryCountLimit,
-        [nameof(WaveTableRow.SpheroidCount)] = SpheroidLimit,
-        [nameof(WaveTableRow.QuarkCount)] = QuarkLimit,
-        [nameof(WaveTableRow.BerzerkRobotCount)] = OrdinaryCountLimit,
-        [nameof(WaveTableRow.GruntReserveCount)] = GruntLimit,
-        [nameof(WaveTableRow.SpheroidReserveCount)] = SpheroidLimit,
-        [nameof(WaveTableRow.QuarkReserveCount)] = QuarkLimit,
-        [nameof(WaveTableRow.BerzerkRobotReserveCount)] = OrdinaryCountLimit,
-        [nameof(WaveTableRow.Openings)] = new(0, 4),
-        [nameof(WaveTableRow.MaxDropsX2)] = new(8, 12),
-        [nameof(WaveTableRow.GruntMoveDelay)] = new(3, 20),
-        [nameof(WaveTableRow.GruntSpeedFloor)] = new(3, 10),
-        [nameof(WaveTableRow.EnforcerFireDelay)] = new(13, 40),
-        [nameof(WaveTableRow.SpheroidDropDelay)] = new(12, 40),
-        [nameof(WaveTableRow.HulkBeatIntervalArcadeFrames)] = new(5, 9),
-        [nameof(WaveTableRow.BrainFireDelay)] = new(25, 80),
-        [nameof(WaveTableRow.BrainBeatWaitArcadeFrames)] = new(6, 10),
-        [nameof(WaveTableRow.TankFireDelay)] = new(20, 40),
-        [nameof(WaveTableRow.ShellSpeed)] = new(160, 255),
-        [nameof(WaveTableRow.QuarkDropDelay)] = new(12, 48),
-        [nameof(WaveTableRow.QuarkMaxSpeed)] = new(40, 68),
-        [nameof(WaveTableRow.TimeLimitInSeconds)] = new(0, 300)
+        [nameof(ExtendedWaveTableRow.WaveNumber)] = new(1, MostWaves),
+        [nameof(ExtendedWaveTableRow.GruntCount)] = GruntLimit,
+        [nameof(ExtendedWaveTableRow.ElectrodeCount)] = OrdinaryCountLimit,
+        [nameof(ExtendedWaveTableRow.MommyCount)] = FamilyLimit,
+        [nameof(ExtendedWaveTableRow.DaddyCount)] = FamilyLimit,
+        [nameof(ExtendedWaveTableRow.MikeyCount)] = FamilyLimit,
+        [nameof(ExtendedWaveTableRow.HulkCount)] = OrdinaryCountLimit,
+        [nameof(ExtendedWaveTableRow.BrainCount)] = OrdinaryCountLimit,
+        [nameof(ExtendedWaveTableRow.SpheroidCount)] = SpheroidLimit,
+        [nameof(ExtendedWaveTableRow.QuarkCount)] = QuarkLimit,
+        [nameof(ExtendedWaveTableRow.BerzerkRobotCount)] = OrdinaryCountLimit,
+        [nameof(ExtendedWaveTableRow.GruntReserveCount)] = GruntLimit,
+        [nameof(ExtendedWaveTableRow.SpheroidReserveCount)] = SpheroidLimit,
+        [nameof(ExtendedWaveTableRow.QuarkReserveCount)] = QuarkLimit,
+        [nameof(ExtendedWaveTableRow.BerzerkRobotReserveCount)] = OrdinaryCountLimit,
+        [nameof(ExtendedWaveTableRow.Openings)] = new(0, 4),
+        [nameof(ExtendedWaveTableRow.MaxDropsX2)] = new(8, 12),
+        [nameof(ExtendedWaveTableRow.GruntMoveDelay)] = new(3, 20),
+        [nameof(ExtendedWaveTableRow.GruntSpeedFloor)] = new(3, 10),
+        [nameof(ExtendedWaveTableRow.EnforcerFireDelay)] = new(13, 40),
+        [nameof(ExtendedWaveTableRow.SpheroidDropDelay)] = new(12, 40),
+        [nameof(ExtendedWaveTableRow.HulkBeatIntervalArcadeFrames)] = new(5, 9),
+        [nameof(ExtendedWaveTableRow.BrainFireDelay)] = new(25, 80),
+        [nameof(ExtendedWaveTableRow.BrainBeatWaitArcadeFrames)] = new(6, 10),
+        [nameof(ExtendedWaveTableRow.TankFireDelay)] = new(20, 40),
+        [nameof(ExtendedWaveTableRow.ShellSpeed)] = new(160, 255),
+        [nameof(ExtendedWaveTableRow.QuarkDropDelay)] = new(12, 48),
+        [nameof(ExtendedWaveTableRow.QuarkMaxSpeed)] = new(40, 68),
+        [nameof(ExtendedWaveTableRow.TimeLimitInSeconds)] = new(0, 300)
     }.ToFrozenDictionary();
 
     /// <summary>Gets the limit of a number in a wave.</summary>
-    /// <param name="parameterName">The name of the <see cref="WaveTableRow" /> parameter.</param>
+    /// <param name="parameterName">The number's name in <see cref="ClassicWaveTableRow" /> or <see cref="ExtendedWaveTableRow" />.</param>
     /// <exception cref="ArgumentException">No number has that name.</exception>
     public static WaveLimit Get(string parameterName)
     {
@@ -84,7 +81,7 @@ public static class WaveLimits
         throw new ArgumentException($"{parameterName} is not a number in a wave table.", nameof(parameterName));
     }
 
-    /// <summary>Gets the limit of <see cref="WaveTable.RepeatedCount" />, which cannot be more than the waves there are.</summary>
+    /// <summary>Gets the limit of how many waves repeat, which cannot be more than the waves there are.</summary>
     /// <param name="waveCount">How many waves the table has.</param>
     public static WaveLimit GetForRepeatedCount(int waveCount)
     {
