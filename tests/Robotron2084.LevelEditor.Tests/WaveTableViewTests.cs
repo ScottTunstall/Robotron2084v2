@@ -160,6 +160,59 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
+    public void TypingInTheGrid_LeavesUndoToTheEditor()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.False(waveTableView.IsCellBeingEdited);
+            var (row, column) = Select(waveTableView, "GruntCount");
+            Edit(waveTableView, "GruntCount", "77");
+            waveTableView.RepeatedCountBox.Text = "3";
+
+            Assert.True(waveTableView.IsCellBeingEdited);
+            Assert.False(ApplicationCommands.Undo.CanExecute(null, column.GetCellContent(row)));
+            Assert.False(ApplicationCommands.Undo.CanExecute(null, waveTableView.RepeatedCountBox));
+
+            waveTableView.FinishEditing();
+            Assert.False(waveTableView.IsCellBeingEdited);
+        });
+    }
+
+    [Fact]
+    public void FinishingEditing_FinishesTypingTheNumberOfWavesToRepeat()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var finishedCount = 0;
+            ((WaveTableViewModel)waveTableView.DataContext).TypingFinished += (_, _) => finishedCount++;
+
+            waveTableView.FinishEditing();
+
+            Assert.Equal(1, finishedCount);
+        });
+    }
+
+    [Fact]
+    public void AValueThatIsShown_IsTheOnlyOneSelected_AndHasTheKeyboard()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 2);
+            waveTableView.RepeatedCountBox.Focus();
+
+            waveTableView.ShowCell(GetRow(waveTableView, 40), "QuarkMaxSpeed");
+
+            Assert.Empty(waveTableView.WaveGrid.SelectedItems);
+            var selectedCell = Assert.Single(waveTableView.WaveGrid.SelectedCells);
+            Assert.Same(GetRow(waveTableView, 40), selectedCell.Item);
+            Assert.Equal(GetColumnIndex(waveTableView, "QuarkMaxSpeed"), waveTableView.WaveGrid.Columns.IndexOf(selectedCell.Column));
+            Assert.Same(selectedCell.Item, waveTableView.WaveGrid.CurrentCell.Item);
+            Assert.Same(selectedCell.Column, waveTableView.WaveGrid.CurrentCell.Column);
+            Assert.Same(GetGridCell(waveTableView, "QuarkMaxSpeed", 40), FocusManager.GetFocusedElement(Window.GetWindow(waveTableView)!));
+        });
+    }
+
+    [Fact]
     public void ACellBeingEdited_IsTaken_WhicheverTabIsShown()
     {
         WindowThread.Run(() =>

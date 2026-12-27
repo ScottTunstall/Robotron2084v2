@@ -73,6 +73,7 @@ public sealed class ResetToDefaultsMenuItemTests
         Assert.StartsWith("The waves of these games", paragraphs[0]);
         Assert.StartsWith("The files are in", paragraphs[1]);
         Assert.StartsWith("Every change made to", paragraphs[2]);
+        Assert.Contains("Edit > Undo brings them back", paragraphs[2]);
         Assert.Equal("Are you sure?", paragraphs[3]);
     }
 
