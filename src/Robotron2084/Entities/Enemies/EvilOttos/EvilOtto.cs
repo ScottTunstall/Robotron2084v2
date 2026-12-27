@@ -29,7 +29,7 @@ namespace Robotron2084.Entities.Enemies.EvilOttos;
 ///         <item>It bounces on the spot while its player is dying or waiting to come back, and leaves when that player is out of the game.</item>
 ///     </list>
 /// </remarks>
-public sealed class EvilOtto : IAnimationFrameSource, IRunsOff
+public sealed class EvilOtto : IEntity, IAnimationFrameSource, IRunsOff
 {
     /// <summary>The EvilOtto's colour when it is not given one: the red of the grunts, the arcade's colour byte <c>$07</c> (240, 0, 0).</summary>
     /// <remarks>Not from the arcade (notes §167).</remarks>
