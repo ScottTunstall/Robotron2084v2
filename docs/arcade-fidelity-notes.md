@@ -11855,6 +11855,7 @@ The bonus wave for rescuing whole families (§165), which no game gives at the m
 - **Saving is all or nothing for the files too** (`ledger.md` D-188). `AtomicFileSet` writes every new file beside the real one, with a copy of the old one, before it touches any of them. If one cannot then be replaced, the others are put back. Only a power cut between two of the replacements can leave some new and some old. The copies, whose names end in `.before-save`, are still there after that.
 - **A file that another program has changed is not saved over without asking.** `WaveTableRepository` remembers a fingerprint of each file as it was loaded or saved, and compares it before it saves.
 - **Which tables there are** is in `WaveTableCatalog`, and nowhere else in the editor.
+- **The last five folders loaded are in the File menu** (`ledger.md` D-189). `RecentFoldersStore` keeps them in the editor's own settings file, beside the game's. A file that cannot be read is never written over.
 
 ### The limits
 
@@ -11874,7 +11875,7 @@ The game applies them too, so a file changed by hand is held to them. CLASSIC's 
 
 The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. The one exception is `GruntMoveDelay`, which may be as low as 3: the arcade's own wave 40 is below its record. The figures are in those two classes, and in the tooltip of each column's heading.
 
-**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`, `AtomicFileSetTests`, `WaveRowsDataObjectTests`, `OutsideChangesDialogTests`.
+**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`, `AtomicFileSetTests`, `WaveRowsDataObjectTests`, `OutsideChangesDialogTests`, `RecentFoldersTests`, `RecentFoldersStoreTests`, `RecentFoldersMenuItemTests`.
 
 ## §180 — NO TWO-PLAYER SIMULTANEOUS GAME IN CLASSIC (author, 2026-12-27)
 

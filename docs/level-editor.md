@@ -31,6 +31,12 @@ dotnet run --project tools/Robotron2084.LevelEditor
 
 The game reads the waves as it starts, so start it again to see a change. If you changed the files in the repository, build the game first, which copies them next to the program.
 
+## Recent folders
+
+**File > Recent folders** lists the last five folders you loaded, with the latest first. Press the number in front of a folder to load it. From the keyboard, that is `Alt+F`, then `R`, then `1` for the first.
+
+The list is kept in `%LocalAppData%\Robotron2084\LevelEditorSettings.json`. The file is made the first time you load a folder, and the editor works without it. Delete it to empty the list. If the file is damaged, the editor says so at the bottom of the window and leaves it alone, so correct it or delete it.
+
 ## The wave's dialog
 
 Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
