@@ -163,9 +163,9 @@
                         <TextBlock Text="{Binding [BrainFireDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How long there is between a brain's beats, in fiftieths of a second. A smaller number is a faster brain.">
-                        <Label Content="Brain Beat Wait Arcade Frames" Target="{Binding ElementName=BrainBeatWaitArcadeFrames}" />
-                        <TextBox x:Name="BrainBeatWaitArcadeFrames" Text="{Binding [BrainBeatWaitArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [BrainBeatWaitArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
+                        <Label Content="Brain Beat Interval Arcade Frames" Target="{Binding ElementName=BrainBeatIntervalArcadeFrames}" />
+                        <TextBox x:Name="BrainBeatIntervalArcadeFrames" Text="{Binding [BrainBeatIntervalArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [BrainBeatIntervalArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
