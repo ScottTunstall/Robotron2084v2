@@ -168,6 +168,7 @@ Companion to `plan.md`. Rules:
 | D-164 | 2026-12-26 | **Escape goes back to the previous page on a menu or settings page, and pauses in a game.** It used to end the program from every screen; now it does that only on the attract screens. Notes §101.4. | User |
 | D-165 | 2026-12-27 | **The wave tables are JSON files in `Content/Waves`, one for each game style and game mode, read when the game starts.** They were C# classes with a column for each number; each wave is now one object, so that a level editor can change, add or remove one. Every value is the same as before. A file with a mistake in it stops the game with a message saying what and where. Notes §178. | Author: *"I want the robotron waves for classic, extended to be file-driven so I can create a level editor"* |
 | D-166 | 2026-12-27 | **A wave table file that cannot be loaded, for any reason, can be reverted.** A message says what is wrong and asks. YES writes the broken files again from tables held in the C# code, which no file can change, and leaves the others alone; NO changes nothing and closes the game. Notes §178. | Author: *"If the file(s) cannot be loaded for any reason, show a message then ask the user if they'd like to revert the file. If they say YES then rewrite the files using wave tables held in memory"*, then *"the waves that should be used in a revert need to be held IN CODE so they can never be tampered with"* |
+| D-167 | 2026-12-27 | **`CustomWaveTable.csv` no longer replaces the one-player CLASSIC waves.** The wave tables are files now (D-165), and it would have hidden changes to them without a word. `EnemySpeedBonus`, which only its waves had and nothing read, went with it. Notes §178. | Author: *"Yes"*, asked whether to remove it |
 
 ## Open questions
 
@@ -406,3 +407,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-26 | **ESCAPE GOES BACK A PAGE IN THE MENUS, AND PAUSES A GAME** (D-164, notes §101.4). |
 | 2026-12-27 | **THE WAVE TABLES ARE JSON FILES, READY FOR A LEVEL EDITOR** (D-165, notes §178). |
 | 2026-12-27 | **A WAVE TABLE FILE THAT CANNOT BE LOADED CAN BE REVERTED** (D-166, notes §178). |
+| 2026-12-27 | **`CustomWaveTable.csv` IS GONE** (D-167, notes §178). |

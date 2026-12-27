@@ -11811,6 +11811,8 @@ The game reads all four files as it starts. One that breaks a rule cannot be loa
 
 A change is seen the next time the game starts. When running from the source, build first: the build copies the files next to the program.
 
+**`CustomWaveTable.csv` is gone** (`ledger.md` D-167). It was an older file that replaced the one-player CLASSIC waves with no message, had only seven numbers for a wave, and was ignored when it was damaged. It would have hidden what an editor changed in `ClassicWaveTable.json`. One that is still in the `Content` folder does nothing.
+
 ### A file that cannot be loaded
 
 Author: *"If the file(s) cannot be loaded for any reason, show a message then ask the user if they'd like to revert the file. If they say YES then rewrite the files using wave tables held in memory"* (`ledger.md` D-166).
