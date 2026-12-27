@@ -3,6 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <UserControl.Resources>
+        <Style x:Key="CellStyle" TargetType="DataGridCell">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#FFE4E4E4" />
+                    <Setter Property="Foreground" Value="#FFA0A0A0" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="CellTextStyle" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="TextAlignment" Value="Center" />
@@ -41,7 +49,7 @@
 
         <DataGrid x:Name="WaveGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" FrozenColumnCount="1"
                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
-                  HeadersVisibility="Column" SelectionUnit="Cell" GridLinesVisibility="All"
+                  HeadersVisibility="Column" SelectionUnit="Cell" BeginningEdit="OnBeginningEdit" GridLinesVisibility="All"
                   HorizontalGridLinesBrush="#FFDDDDDD" VerticalGridLinesBrush="#FFDDDDDD" AlternatingRowBackground="#FFF5F7FA" />
     </DockPanel>
 </UserControl>

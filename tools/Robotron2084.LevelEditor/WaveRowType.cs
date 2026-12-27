@@ -11,24 +11,37 @@ namespace Robotron2084.LevelEditor;
 public sealed class WaveRowType
 {
     private readonly Func<object, IReadOnlyList<WaveProblem>> _getProblems;
+
+    /// <summary>What a wave says, in the order the file has it, which is the order a wave is made from.</summary>
+    private readonly ImmutableArray<WaveParameter> _parametersInFileOrder;
+
     private readonly Type _type;
 
-    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems)
+    private WaveRowType(Type type, Func<object, IReadOnlyList<WaveProblem>> getProblems, ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
     {
         _type = type;
         _getProblems = getProblems;
-        Parameters = [.. type.GetConstructors().Single().GetParameters().Select(parameter => new WaveParameter(parameter.Name!, parameter.ParameterType))];
+        _parametersInFileOrder = [.. type.GetConstructors().Single().GetParameters().Select(parameter => new WaveParameter(parameter.Name!, parameter.ParameterType))];
+        var firstParameters = firstParameterNames.Select(name => _parametersInFileOrder.Single(waveParameter => waveParameter.Name == name)).ToArray();
+        Parameters = [.. firstParameters, .. _parametersInFileOrder.Except(firstParameters)];
+        Switches = switches;
     }
 
-    /// <summary>What a wave says, in the order the file has it.</summary>
+    /// <summary>What a wave says, in the order the grid shows it.</summary>
     public ImmutableArray<WaveParameter> Parameters { get; }
+
+    /// <summary>The switches that say whether another value can be changed.</summary>
+    public ImmutableArray<WaveParameterSwitch> Switches { get; }
 
     /// <summary>Describes a game's waves.</summary>
     /// <typeparam name="TRow">The type of a wave.</typeparam>
     /// <param name="getProblems">Gets what the game finds wrong with a wave.</param>
-    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems) where TRow : class
+    /// <param name="firstParameterNames">The names of the values to show first, in order. The others follow in the order the file has them.</param>
+    /// <param name="switches">The switches that say whether another value can be changed.</param>
+    public static WaveRowType Create<TRow>(Func<TRow, IReadOnlyList<WaveProblem>> getProblems, ImmutableArray<string> firstParameterNames, ImmutableArray<WaveParameterSwitch> switches)
+        where TRow : class
     {
-        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave));
+        return new WaveRowType(typeof(TRow), wave => getProblems((TRow)wave), firstParameterNames, switches);
     }
 
     /// <summary>Gets a parameter's value in a wave, as the text the grid shows.</summary>
@@ -43,7 +56,9 @@ public sealed class WaveRowType
     /// <param name="values">A value for each of the parameters, in the order of <see cref="Parameters" />.</param>
     public object CreateWave(IEnumerable<object?> values)
     {
-        return Activator.CreateInstance(_type, values.ToArray())!;
+        var valuesByName = Parameters.Zip(values).ToDictionary(pair => pair.First.Name, pair => pair.Second);
+        var valuesInFileOrder = _parametersInFileOrder.Select(waveParameter => valuesByName[waveParameter.Name]).ToArray();
+        return Activator.CreateInstance(_type, valuesInFileOrder)!;
     }
 
     /// <summary>Gets what the game finds wrong with a wave.</summary>

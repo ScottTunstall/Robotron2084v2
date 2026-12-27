@@ -13,6 +13,7 @@ namespace Robotron2084.LevelEditor;
 public sealed class WaveCellViewModel(string name, Type valueType, string text, WaveLimit? waveLimit)
     : INotifyPropertyChanged, INotifyDataErrorInfo
 {
+    private bool _isEnabled = true;
     private string _text = text;
     private IReadOnlyList<string> _waveProblems = [];
 
@@ -24,6 +25,20 @@ public sealed class WaveCellViewModel(string name, Type valueType, string text, 
 
     /// <summary>The value's name in the file.</summary>
     public string Name => name;
+
+    /// <summary>Whether the value can be changed.</summary>
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set
+        {
+            if (_isEnabled == value)
+                return;
+
+            _isEnabled = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEnabled)));
+        }
+    }
 
     /// <summary>What has been typed.</summary>
     public string Text

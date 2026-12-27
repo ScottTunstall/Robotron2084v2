@@ -23,4 +23,11 @@ public partial class WaveTableView : UserControl
     {
         WaveGrid.CommitEdit(DataGridEditingUnit.Row, true);
     }
+
+    /// <summary>Stops a cell that is switched off being edited from the keyboard.</summary>
+    private void OnBeginningEdit(object? sender, DataGridBeginningEditEventArgs e)
+    {
+        var content = e.Column.GetCellContent(e.Row);
+        e.Cancel = content is { IsEnabled: false };
+    }
 }

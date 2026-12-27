@@ -7,7 +7,10 @@ namespace Robotron2084.LevelEditor;
 /// <summary>An EXTENDED wave table on the screen.</summary>
 public sealed class ExtendedWaveTableViewModel : WaveTableViewModel
 {
-    private static readonly WaveRowType RowType = WaveRowType.Create<ExtendedWaveTableRow>(wave => wave.GetProblems());
+    private static readonly WaveRowType RowType = WaveRowType.Create<ExtendedWaveTableRow>(
+        wave => wave.GetProblems(),
+        [nameof(ExtendedWaveTableRow.WaveNumber), nameof(ExtendedWaveTableRow.IsSpecialWave), nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds)],
+        [new WaveParameterSwitch(nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds), "0")]);
 
     private ExtendedWaveTableViewModel(string title, string filePath, ExtendedWaves extendedWaves)
         : base(title, filePath, RowType, [.. extendedWaves.Waves.Select(wave => new WaveRowViewModel(RowType, wave.WaveNumber, wave))], extendedWaves.RepeatedCount)

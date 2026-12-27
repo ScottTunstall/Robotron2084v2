@@ -8,7 +8,7 @@ using Robotron2084.Waves;
 namespace Robotron2084.LevelEditor;
 
 /// <summary>Makes the grid's columns, one for each <see cref="WaveParameter" />.</summary>
-/// <param name="errorStyles">Where the styles that mark a wrong value are (<c>CellTextStyle</c> and <c>CellEditStyle</c>).</param>
+/// <param name="errorStyles">Where the styles that mark a wrong value are (<c>CellTextStyle</c> and <c>CellEditStyle</c>), and the one for a cell (<c>CellStyle</c>).</param>
 public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
 {
     /// <summary>Makes a column.</summary>
@@ -16,7 +16,9 @@ public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
     /// <param name="cellIndex">Its place in <see cref="WaveRowViewModel.Cells" />.</param>
     public DataGridColumn Create(WaveParameter waveParameter, int cellIndex)
     {
-        var column = CreateColumn(waveParameter, $"{nameof(WaveRowViewModel.Cells)}[{cellIndex}]");
+        var cellPath = $"{nameof(WaveRowViewModel.Cells)}[{cellIndex}]";
+        var column = CreateColumn(waveParameter, cellPath);
+        column.CellStyle = CreateCellStyle(cellPath);
         column.Header = new TextBlock
         {
             Text = WordStart().Replace(waveParameter.Name, "\n"),
@@ -43,6 +45,16 @@ public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
             ElementStyle = (Style)errorStyles.FindResource("CellTextStyle"),
             EditingElementStyle = (Style)errorStyles.FindResource("CellEditStyle")
         };
+    }
+
+    /// <summary>Makes the style that switches a cell off while its value cannot be changed.</summary>
+    /// <param name="cellPath">The path of the cell from its row.</param>
+    private Style CreateCellStyle(string cellPath)
+    {
+        var style = new Style(typeof(DataGridCell), (Style)errorStyles.FindResource("CellStyle"));
+        var isEnabledBinding = new Binding($"{cellPath}.{nameof(WaveCellViewModel.IsEnabled)}");
+        style.Setters.Add(new Setter(UIElement.IsEnabledProperty, isEnabledBinding));
+        return style;
     }
 
     /// <summary>Makes a column of check boxes that change with one click, without the cell having to be edited first.</summary>

@@ -18,6 +18,9 @@ public sealed class WaveRowViewModel
         _waveRowType = waveRowType;
         WaveNumber = waveNumber;
         Cells = [.. waveRowType.Parameters.Select(waveParameter => CreateCell(waveParameter, waveRowType.GetText(wave, waveParameter.Name)))];
+        foreach (var waveParameterSwitch in waveRowType.Switches)
+            FollowSwitch(waveParameterSwitch);
+
         MarkCells();
         foreach (var cell in Cells)
             cell.PropertyChanged += (_, _) => MarkCells();
@@ -46,6 +49,26 @@ public sealed class WaveRowViewModel
             return cellProblems;
 
         return [.. GetWaveProblems().Select(problem => problem.Message)];
+    }
+
+    /// <summary>Lets a value be changed only while its switch is on, and puts it back to its value for off when the switch goes off.</summary>
+    /// <param name="waveParameterSwitch">The switch, and the value it allows.</param>
+    private void FollowSwitch(WaveParameterSwitch waveParameterSwitch)
+    {
+        var switchCell = GetCell(waveParameterSwitch.SwitchName);
+        var cell = GetCell(waveParameterSwitch.ParameterName);
+        cell.IsEnabled = switchCell.Checked;
+        switchCell.PropertyChanged += (_, _) =>
+        {
+            cell.IsEnabled = switchCell.Checked;
+            if (!cell.IsEnabled)
+                cell.Text = waveParameterSwitch.TextWhenOff;
+        };
+    }
+
+    private WaveCellViewModel GetCell(string parameterName)
+    {
+        return Cells.Single(cell => cell.Name == parameterName);
     }
 
     /// <summary>Marks each value that is part of something wrong with the wave as a whole, and takes the mark off the others.</summary>
