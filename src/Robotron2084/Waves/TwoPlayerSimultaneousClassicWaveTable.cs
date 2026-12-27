@@ -1,176 +1,220 @@
 namespace Robotron2084.Waves;
 
 /// <summary>
-///     The waves of a two-player simultaneous CLASSIC game. Port only: the arcade has no two-player simultaneous game. It
-///     starts as a copy of the arcade's (<see cref="ClassicWaveTable" />) with doors (notes §157), and is changed on its own.
+///     The waves of a two-player simultaneous CLASSIC game. Port only: the arcade has no two-player simultaneous game.
 /// </summary>
+/// <remarks>
+///     These are the arcade's waves with doors (notes §157).
+///     <para>
+///         This is data. The game plays the waves in the table's file, and writes this table to the file when the file cannot be
+///         loaded and is put back (<see cref="WaveTableFolder.Revert" />). To change a wave, change the file.
+///     </para>
+/// </remarks>
 public static class TwoPlayerSimultaneousClassicWaveTable
 {
-    /// <summary>The table, wave 1 first in every column.</summary>
-    public static readonly WaveTable Table = new()
-    {
-        Grunts =
+    /// <summary>The table, wave 1 first.</summary>
+    public static readonly WaveTable Table = new(
         [
-            15, 17, 22, 34, 20, 32, 0, 35, 60, 25, 35, 0, 35, 27, 25, 35, 0, 35, 70, 25,
-            35, 0, 35, 0, 25, 35, 0, 35, 75, 25, 35, 0, 35, 30, 27, 35, 0, 35, 80, 30
+            new(1, GruntCount: 15, ElectrodeCount: 5, MommyCount: 1, DaddyCount: 1, MikeyCount: 0, HulkCount: 0, BrainCount: 0, SpheroidCount: 0, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 0,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: true,
+                MaxDropsX2: 10, GruntMoveDelay: 20, GruntSpeedFloor: 9, EnforcerFireDelay: 30, SpheroidDropDelay: 30, HulkBeatIntervalArcadeFrames: 8,
+                BrainFireDelay: 64, BrainBeatWaitArcadeFrames: 8, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(2, GruntCount: 17, ElectrodeCount: 15, MommyCount: 1, DaddyCount: 1, MikeyCount: 1, HulkCount: 5, BrainCount: 0, SpheroidCount: 1, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 17, SpheroidReserveCount: 1, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 7, EnforcerFireDelay: 28, SpheroidDropDelay: 28, HulkBeatIntervalArcadeFrames: 8,
+                BrainFireDelay: 64, BrainBeatWaitArcadeFrames: 8, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(3, GruntCount: 22, ElectrodeCount: 25, MommyCount: 2, DaddyCount: 2, MikeyCount: 2, HulkCount: 6, BrainCount: 0, SpheroidCount: 3, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 22, SpheroidReserveCount: 3, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 6, EnforcerFireDelay: 26, SpheroidDropDelay: 26, HulkBeatIntervalArcadeFrames: 7,
+                BrainFireDelay: 64, BrainBeatWaitArcadeFrames: 8, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(4, GruntCount: 34, ElectrodeCount: 25, MommyCount: 2, DaddyCount: 2, MikeyCount: 2, HulkCount: 7, BrainCount: 0, SpheroidCount: 4, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 34, SpheroidReserveCount: 4, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 5, EnforcerFireDelay: 24, SpheroidDropDelay: 24, HulkBeatIntervalArcadeFrames: 7,
+                BrainFireDelay: 64, BrainBeatWaitArcadeFrames: 8, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(5, GruntCount: 20, ElectrodeCount: 20, MommyCount: 15, DaddyCount: 0, MikeyCount: 1, HulkCount: 0, BrainCount: 15, SpheroidCount: 1, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 20, SpheroidReserveCount: 1, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 5, EnforcerFireDelay: 22, SpheroidDropDelay: 30, HulkBeatIntervalArcadeFrames: 7,
+                BrainFireDelay: 64, BrainBeatWaitArcadeFrames: 8, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(6, GruntCount: 32, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 7, BrainCount: 0, SpheroidCount: 4, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 32, SpheroidReserveCount: 4, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 5, EnforcerFireDelay: 20, SpheroidDropDelay: 20, HulkBeatIntervalArcadeFrames: 7,
+                BrainFireDelay: 40, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(7, GruntCount: 0, ElectrodeCount: 0, MommyCount: 4, DaddyCount: 4, MikeyCount: 4, HulkCount: 12, BrainCount: 0, SpheroidCount: 0, QuarkCount: 10, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 10, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 5, EnforcerFireDelay: 18, SpheroidDropDelay: 18, HulkBeatIntervalArcadeFrames: 7,
+                BrainFireDelay: 40, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 32, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(8, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 4, EnforcerFireDelay: 18, SpheroidDropDelay: 16, HulkBeatIntervalArcadeFrames: 6,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(9, GruntCount: 60, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 4, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 60, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 1,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 4, EnforcerFireDelay: 16, SpheroidDropDelay: 18, HulkBeatIntervalArcadeFrames: 6,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(10, GruntCount: 25, ElectrodeCount: 20, MommyCount: 0, DaddyCount: 22, MikeyCount: 0, HulkCount: 0, BrainCount: 20, SpheroidCount: 1, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 25, SpheroidReserveCount: 1, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 15, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 6,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(11, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 6,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(12, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 13, BrainCount: 0, SpheroidCount: 0, QuarkCount: 12, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 12, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 50),
+            new(13, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 30, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 56),
+            new(14, GruntCount: 27, ElectrodeCount: 5, MommyCount: 5, DaddyCount: 5, MikeyCount: 5, HulkCount: 20, BrainCount: 0, SpheroidCount: 2, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 27, SpheroidReserveCount: 2, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 16, QuarkMaxSpeed: 56),
+            new(15, GruntCount: 25, ElectrodeCount: 20, MommyCount: 0, DaddyCount: 0, MikeyCount: 22, HulkCount: 2, BrainCount: 20, SpheroidCount: 1, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 25, SpheroidReserveCount: 1, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 7, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(16, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 3, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 38, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(17, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 14, BrainCount: 0, SpheroidCount: 0, QuarkCount: 12, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 12, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 36, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(18, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 36, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(19, GruntCount: 70, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 3, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 70, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 2,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 18, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 36, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(20, GruntCount: 25, ElectrodeCount: 20, MommyCount: 8, DaddyCount: 8, MikeyCount: 8, HulkCount: 2, BrainCount: 20, SpheroidCount: 2, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 25, SpheroidReserveCount: 2, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 10, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 20, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 36, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 176, QuarkDropDelay: 15, QuarkMaxSpeed: 56),
+            new(21, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(22, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 15, BrainCount: 0, SpheroidCount: 0, QuarkCount: 12, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 12, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(23, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(24, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 13, BrainCount: 0, SpheroidCount: 6, QuarkCount: 7, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 6, QuarkReserveCount: 7, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(25, GruntCount: 25, ElectrodeCount: 20, MommyCount: 25, DaddyCount: 0, MikeyCount: 1, HulkCount: 1, BrainCount: 21, SpheroidCount: 1, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 25, SpheroidReserveCount: 1, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(26, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 0, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 14, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 30, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(27, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 16, BrainCount: 0, SpheroidCount: 0, QuarkCount: 12, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 12, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 3, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 32, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(28, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 3, EnforcerFireDelay: 15, SpheroidDropDelay: 14, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 30, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 56),
+            new(29, GruntCount: 75, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 4, BrainCount: 0, SpheroidCount: 5, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 75, SpheroidReserveCount: 5, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 4, EnforcerFireDelay: 15, SpheroidDropDelay: 18, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 30, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(30, GruntCount: 25, ElectrodeCount: 20, MommyCount: 0, DaddyCount: 25, MikeyCount: 0, HulkCount: 1, BrainCount: 22, SpheroidCount: 1, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 25, SpheroidReserveCount: 1, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 30, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 184, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(31, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 30, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 28, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(32, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 16, BrainCount: 0, SpheroidCount: 0, QuarkCount: 13, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 13, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 13, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 30, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 26, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(33, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 26, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(34, GruntCount: 30, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 25, BrainCount: 0, SpheroidCount: 2, QuarkCount: 2, BerzerkRobotCount: 0,
+                GruntReserveCount: 30, SpheroidReserveCount: 2, QuarkReserveCount: 2, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 26, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(35, GruntCount: 27, ElectrodeCount: 15, MommyCount: 0, DaddyCount: 0, MikeyCount: 25, HulkCount: 2, BrainCount: 23, SpheroidCount: 1, QuarkCount: 2, BerzerkRobotCount: 0,
+                GruntReserveCount: 27, SpheroidReserveCount: 1, QuarkReserveCount: 2, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 25, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 26, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(36, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 2, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 2, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 26, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(37, GruntCount: 0, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 16, BrainCount: 0, SpheroidCount: 0, QuarkCount: 14, BerzerkRobotCount: 0,
+                GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 14, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 24, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(38, GruntCount: 35, ElectrodeCount: 25, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 8, BrainCount: 0, SpheroidCount: 5, QuarkCount: 2, BerzerkRobotCount: 0,
+                GruntReserveCount: 35, SpheroidReserveCount: 5, QuarkReserveCount: 2, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 12, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 12, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 24, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(39, GruntCount: 80, ElectrodeCount: 0, MommyCount: 3, DaddyCount: 3, MikeyCount: 3, HulkCount: 6, BrainCount: 0, SpheroidCount: 5, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 80, SpheroidReserveCount: 5, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 15, GruntSpeedFloor: 4, EnforcerFireDelay: 14, SpheroidDropDelay: 18, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 24, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60),
+            new(40, GruntCount: 30, ElectrodeCount: 15, MommyCount: 10, DaddyCount: 10, MikeyCount: 10, HulkCount: 2, BrainCount: 25, SpheroidCount: 1, QuarkCount: 1, BerzerkRobotCount: 0,
+                GruntReserveCount: 30, SpheroidReserveCount: 1, QuarkReserveCount: 1, BerzerkRobotReserveCount: 0, Openings: 4,
+                BerzerkSpeak: false, GorfSpeak: false, EvilOttos: false, XmasTreeElectrodes: false,
+                MaxDropsX2: 11, GruntMoveDelay: 3, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 20, HulkBeatIntervalArcadeFrames: 5,
+                BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 24, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60)
         ],
-        GruntsReserve =
-        [
-            0, 17, 22, 34, 20, 32, 0, 35, 60, 25, 35, 0, 35, 27, 25, 35, 0, 35, 70, 25,
-            35, 0, 35, 0, 25, 35, 0, 35, 75, 25, 35, 0, 35, 30, 27, 35, 0, 35, 80, 30
-        ],
-        Electrodes =
-        [
-            5, 15, 25, 25, 20, 25, 0, 25, 0, 20, 25, 0, 25, 5, 20, 25, 0, 25, 0, 20,
-            25, 0, 25, 0, 20, 25, 0, 25, 0, 20, 25, 0, 25, 0, 15, 25, 0, 25, 0, 15
-        ],
-        Mommies =
-        [
-            1, 1, 2, 2, 15, 3, 4, 3, 3, 0, 3, 3, 3, 5, 0, 3, 3, 3, 3, 8,
-            3, 3, 3, 3, 25, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 10
-        ],
-        Daddies =
-        [
-            1, 1, 2, 2, 0, 3, 4, 3, 3, 22, 3, 3, 3, 5, 0, 3, 3, 3, 3, 8,
-            3, 3, 3, 3, 0, 3, 3, 3, 3, 25, 3, 3, 3, 3, 0, 3, 3, 3, 3, 10
-        ],
-        Mikeys =
-        [
-            0, 1, 2, 2, 1, 3, 4, 3, 3, 0, 3, 3, 3, 5, 22, 3, 3, 3, 3, 8,
-            3, 3, 3, 3, 1, 3, 3, 3, 3, 0, 3, 3, 3, 3, 25, 3, 3, 3, 3, 10
-        ],
-        Hulks =
-        [
-            0, 5, 6, 7, 0, 7, 12, 8, 4, 0, 8, 13, 8, 20, 2, 3, 14, 8, 3, 2,
-            8, 15, 8, 13, 1, 8, 16, 8, 4, 1, 8, 16, 8, 25, 2, 8, 16, 8, 6, 2
-        ],
-        Brains =
-        [
-            0, 0, 0, 0, 15, 0, 0, 0, 0, 20, 0, 0, 0, 0, 20, 0, 0, 0, 0, 20,
-            0, 0, 0, 0, 21, 0, 0, 0, 0, 22, 0, 0, 0, 0, 23, 0, 0, 0, 0, 25
-        ],
-        Spheroids =
-        [
-            0, 1, 3, 4, 1, 4, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 2,
-            5, 0, 5, 6, 1, 5, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 1
-        ],
-        SpheroidsReserve =
-        [
-            0, 1, 3, 4, 1, 4, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 2,
-            5, 0, 5, 6, 1, 5, 0, 5, 5, 1, 5, 0, 5, 2, 1, 5, 0, 5, 5, 1
-        ],
-        Quarks =
-        [
-            0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 12, 0, 0, 0, 0, 12, 0, 0, 0,
-            0, 12, 0, 7, 0, 0, 12, 1, 1, 1, 1, 13, 1, 2, 2, 2, 14, 2, 1, 1
-        ],
-        QuarksReserve =
-        [
-            0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 12, 0, 0, 0, 0, 12, 0, 0, 0,
-            0, 12, 0, 7, 0, 0, 12, 1, 1, 1, 1, 13, 1, 2, 2, 2, 14, 2, 1, 1
-        ],
-        BerzerkRobots =
-        [
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-        ],
-        BerzerkRobotsReserve =
-        [
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-        ],
-        Openings =
-        [
-            0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4,
-            4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
-        ],
-        BerzerkSpeak =
-        [
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false
-        ],
-        GorfSpeak =
-        [
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false
-        ],
-        EvilOttos =
-        [
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false
-        ],
-        XmasTreeElectrodes =
-        [
-            true, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false,
-            false, false, false, false, false, false, false, false, false, false
-        ],
-        MaxDropsX2 =
-        [
-            10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-            11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11
-        ],
-        GruntMoveDelay =
-        [
-            20, 15, 15, 15, 15, 15, 15, 15, 15, 15, 14, 14, 14, 14, 14, 13, 13, 13, 13, 13,
-            14, 14, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12, 15, 3
-        ],
-        GruntSpeedFloor =
-        [
-            9, 7, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-            4, 4, 4, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 3
-        ],
-        EnforcerFireDelay =
-        [
-            30, 28, 26, 24, 22, 20, 18, 18, 16, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
-            15, 15, 15, 15, 15, 15, 15, 15, 15, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14
-        ],
-        SpheroidDropDelay =
-        [
-            30, 28, 26, 24, 30, 20, 18, 16, 18, 25, 12, 12, 12, 25, 25, 12, 12, 12, 18, 20,
-            14, 14, 14, 14, 14, 25, 14, 14, 18, 25, 12, 12, 12, 12, 25, 12, 12, 12, 18, 20
-        ],
-        HulkBeatIntervalArcadeFrames =
-        [
-            8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-            5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5
-        ],
-        BrainFireDelay =
-        [
-            64, 64, 64, 64, 64, 40, 40, 38, 38, 38, 38, 38, 38, 38, 38, 38, 36, 36, 36, 36,
-            32, 32, 32, 32, 32, 32, 32, 30, 30, 30, 30, 30, 25, 25, 25, 25, 25, 25, 25, 25
-        ],
-        BrainBeatWaitArcadeFrames =
-        [
-            8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6,
-            6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6
-        ],
-        TankFireDelay =
-        [
-            32, 32, 32, 32, 32, 32, 32, 30, 30, 30, 30, 30, 30, 28, 28, 28, 28, 28, 28, 28,
-            30, 30, 30, 30, 30, 30, 28, 28, 28, 28, 28, 26, 26, 26, 26, 26, 24, 24, 24, 24
-        ],
-        ShellSpeed =
-        [
-            176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176,
-            184, 184, 184, 184, 184, 184, 184, 184, 184, 184, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192
-        ],
-        QuarkDropDelay =
-        [
-            16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 15, 15, 15, 15, 15,
-            14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14
-        ],
-        QuarkMaxSpeed =
-        [
-            50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 56, 56, 56, 56, 56, 56, 56, 56,
-            56, 56, 56, 56, 56, 56, 56, 56, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60
-        ]
-    };
+        20);
 }

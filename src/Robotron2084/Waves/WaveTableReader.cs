@@ -52,6 +52,7 @@ public sealed class WaveTableReader
     /// <param name="gameMode">The game mode.</param>
     /// <returns>The wave's parameters.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameStyle" /> is not a game style.</exception>
+    /// <exception cref="Persistence.PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
     public WaveParams ReadWave(int waveNumber, GameStyle gameStyle, GameMode gameMode)
     {
         return GetTableRow(WaveTables.Get(gameStyle, gameMode), waveNumber);
@@ -62,7 +63,7 @@ public sealed class WaveTableReader
     /// <param name="waveNumber">The wave number, starting at 1.</param>
     private WaveParams GetTableRow(WaveTable table, int waveNumber)
     {
-        if (_customWaveTable is { Length: > 0 } customTable && ReferenceEquals(table, ClassicWaveTable.Table))
+        if (_customWaveTable is { Length: > 0 } customTable && ReferenceEquals(table, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer)))
             return CreateFromCustomRow(customTable[(waveNumber - 1) % customTable.Length], waveNumber);
 
         return WaveParams.CreateFromWave(waveNumber, table.GetParameters(waveNumber));

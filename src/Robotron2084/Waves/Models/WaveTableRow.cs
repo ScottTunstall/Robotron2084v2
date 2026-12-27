@@ -1,20 +1,29 @@
 using Robotron2084.Entities.Enemies.Electrodes.Models;
+using Robotron2084.Entities.FamilyMembers;
 
 namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the arcade's wave table: how many of each robot a wave has, and how fast and how often they act.</summary>
 /// <remarks>
-///     The values are the ones the arcade stores for the recommended difficulty. <see cref="DifficultyTuning" />
+///     The values are the ones for the recommended difficulty. <see cref="DifficultyTuning" />
 ///     moves them for other settings.
+///     <list type="bullet">
+///         <item>Original source: <c>RRG23.ASM</c> <c>GETWV</c>, which reads a wave's counts and settings when it begins.</item>
+///         <item>Disassembly: the counts at <c>$2E24</c> and the settings at <c>$2C20</c>. Each setting below names where the arcade keeps it.</item>
+///     </list>
+///     The parameters with a default value are the ones a wave table's file may leave out.
 /// </remarks>
-/// <param name="ResolvedWave">The wave this row is for, from 1 to the table's last. Later waves repeat the ones at the end of the table.</param>
+/// <param name="WaveNumber">The wave this row is for, from 1 to the table's last. Later waves repeat the ones at the end of the table.</param>
 /// <param name="GruntCount">How many grunts the wave starts with.</param>
 /// <param name="ElectrodeCount">How many electrodes the wave starts with.</param>
 /// <param name="MommyCount">How many Mommies the wave starts with.</param>
 /// <param name="DaddyCount">How many Daddies the wave starts with.</param>
 /// <param name="MikeyCount">How many Mikeys the wave starts with.</param>
 /// <param name="HulkCount">How many hulks the wave starts with.</param>
-/// <param name="BrainCount">How many brains the wave starts with.</param>
+/// <param name="BrainCount">
+///     How many brains the wave starts with. None can be held back for the doors: a brain that came in through one could
+///     reach a family member before a player had a chance to save them.
+/// </param>
 /// <param name="SpheroidCount">How many spheroids the wave starts with.</param>
 /// <param name="QuarkCount">How many quarks the wave starts with.</param>
 /// <param name="BerzerkRobotCount">How many of the author's own Berzerk robots the wave starts with (port only).</param>
@@ -22,42 +31,66 @@ namespace Robotron2084.Waves.Models;
 /// <param name="SpheroidReserveCount">How many spheroids the wave holds back to come in through the doors (port only).</param>
 /// <param name="QuarkReserveCount">How many quarks the wave holds back to come in through the doors (port only).</param>
 /// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back to come in through the doors (port only).</param>
-/// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
+/// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157). A wave that holds robots back needs at least one.</param>
 /// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
 /// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
 /// <param name="EvilOttos">Whether the EvilOttos come in to hurry the players up (port only, notes §167).</param>
 /// <param name="XmasTreeElectrodes">Whether the electrodes are Christmas trees in December (port only, notes §168).</param>
 /// <param name="MaxDropsX2">
-///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops
-///     half of it, rounded up.
+///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops half of it, rounded up.
+///     Original source: <c>ENFNUM</c>. Disassembly: <c>$BE5E</c>.
 /// </param>
-/// <param name="GruntMoveDelay">The longest a grunt waits between moves, in beats. A smaller number is a faster grunt.</param>
-/// <param name="GruntSpeedFloor">The fewest beats that the grunts' speed-ups may bring a grunt's longest wait down to.</param>
-/// <param name="EnforcerFireDelay">How long an enforcer waits between sparks. A smaller number is faster fire.</param>
+/// <param name="GruntMoveDelay">
+///     The longest a grunt waits between moves, in beats. A smaller number is a faster grunt. Each grunt waits a random time up to this, so the grunts do not all move at once (notes §29).
+///     Original source: <c>RRP8.ASM</c> <c>ROBSPD</c>. Disassembly: <c>$BE5C</c>.
+/// </param>
+/// <param name="GruntSpeedFloor">
+///     The fewest beats that the grunts' speed-ups may bring a grunt's longest wait down to.
+///     Original source: <c>RRP8.ASM</c> <c>RMXSPD</c>. Disassembly: <c>$BE5D</c>.
+/// </param>
+/// <param name="EnforcerFireDelay">
+///     How long an enforcer waits between sparks. A smaller number is faster fire.
+///     Original source: <c>RRC11.ASM</c> <c>ENSTIM</c>. Disassembly: <c>$BE5F</c>.
+/// </param>
 /// <param name="SpheroidDropDelay">
-///     How long a spheroid waits before dropping an enforcer. A smaller number is a quicker
-///     drop.
+///     How long a spheroid waits before dropping an enforcer. A smaller number is a quicker drop. It waits a random time up to this each time.
+///     Original source: <c>RRC11.ASM</c> <c>CDPTIM</c>. Disassembly: <c>$BE60</c>.
 /// </param>
 /// <param name="HulkBeatIntervalArcadeFrames">
-///     How many fiftieths of a second pass between a hulk's beats. A smaller number is
-///     a faster hulk.
+///     How many fiftieths of a second pass between a hulk's beats. A smaller number is a faster hulk.
+///     Original source: <c>RRH11.ASM</c> <c>HLKSPD</c>. Disassembly: <c>$BE61</c>.
 /// </param>
-/// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
+/// <param name="BrainFireDelay">
+///     The longest a brain waits between cruise missiles, in beats.
+///     Original source: <c>RRB10.ASM</c> <c>BSHTIM</c>. Disassembly: <c>$BE62</c>.
+/// </param>
 /// <param name="BrainBeatWaitArcadeFrames">
-///     How many fiftieths of a second there are from one of a brain's beats to the next. A smaller number is
-///     a faster brain.
+///     How many fiftieths of a second there are from one of a brain's beats to the next. A smaller number is a faster brain.
+///     Original source: <c>RRB10.ASM</c> <c>BRNSPD</c>. Disassembly: <c>$BE63</c>.
 /// </param>
-/// <param name="TankFireDelay">How many beats a tank waits between shells. A smaller number is faster fire.</param>
-/// <param name="ShellSpeed">How fast tank shells fly. A bigger number is a faster shell.</param>
-/// <param name="QuarkDropDelay">How long a quark waits before dropping a tank. A smaller number is a quicker drop.</param>
-/// <param name="QuarkMaxSpeed">How fast a quark may drift. A bigger number is a faster quark.</param>
-/// <param name="ElectrodeType">Which type of electrode the wave has (port only, notes §177).</param>
-/// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177).</param>
-/// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177).</param>
-/// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
-/// <param name="XmasPresentElectrodes">Whether some of the Christmas trees are presents instead, at random (port only, notes §168).</param>
+/// <param name="TankFireDelay">
+///     How many beats a tank waits between shells. A smaller number is faster fire. A random number of beats is added to it before a tank's first shell.
+///     Original source: <c>RRTK4.ASM</c> <c>TNKSHT</c>. Disassembly: <c>$BE64</c>.
+/// </param>
+/// <param name="ShellSpeed">
+///     How fast tank shells fly. A bigger number is a faster shell. It also says how well they are aimed (notes §11.5).
+///     Original source: <c>RRTK4.ASM</c> <c>SHLSPD</c>. Disassembly: <c>$BE65</c>.
+/// </param>
+/// <param name="QuarkDropDelay">
+///     How long a quark waits before dropping a tank. A smaller number is a quicker drop. It waits a random time up to this at first, and up to half of it plus one after each drop.
+///     Original source: <c>RRTK4.ASM</c> <c>TDPTIM</c>. Disassembly: <c>$BE66</c>.
+/// </param>
+/// <param name="QuarkMaxSpeed">
+///     How fast a quark may drift. A bigger number is a faster quark.
+///     Original source: <c>RRTK4.ASM</c> <c>SQSPD</c>. Disassembly: <c>$BE67</c>.
+/// </param>
+/// <param name="ElectrodeType">Which type of electrode the wave has: the arcade's, unless the table says otherwise (port only, notes §177).</param>
+/// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177). Nobody is a chicken for the family left behind on one, and it does not count as one of the waves in a row that earn a bonus wave.</param>
+/// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177). It is said whether or not <paramref name="BerzerkSpeak" /> is on.</param>
+/// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177). The last ten seconds are shown behind everything on the playfield, and spoken.</param>
+/// <param name="XmasPresentElectrodes">Whether some of the Christmas trees are presents instead, at random (port only, notes §168). The wave needs <paramref name="XmasTreeElectrodes" /> on as well.</param>
 public sealed record WaveTableRow(
-    int ResolvedWave,
+    int WaveNumber,
     int GruntCount,
     int ElectrodeCount,
     int MommyCount,
@@ -89,8 +122,79 @@ public sealed record WaveTableRow(
     int ShellSpeed,
     int QuarkDropDelay,
     int QuarkMaxSpeed,
-    ElectrodeType ElectrodeType,
-    bool IsSpecialWave,
-    bool SayBonusWave,
-    int TimeLimitInSeconds,
-    bool XmasPresentElectrodes);
+    ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
+    bool IsSpecialWave = false,
+    bool SayBonusWave = false,
+    int TimeLimitInSeconds = 0,
+    bool XmasPresentElectrodes = false)
+{
+    /// <summary>Gets what would stop the wave from being played: numbers that are too small, too big a family, or robots nothing can let in.</summary>
+    /// <returns>A sentence for each problem, or nothing when the wave can be played.</returns>
+    public IReadOnlyList<string> GetProblems()
+    {
+        List<string> problems = [.. GetNumbersBelow(0, GetCounts()), .. GetNumbersBelow(1, GetArcadeSettings())];
+
+        var familyCount = MommyCount + DaddyCount + MikeyCount;
+        if (familyCount > FamilyList.SlotCount)
+            problems.Add($"it has a family of {familyCount}. The most there is room for is {FamilyList.SlotCount}.");
+
+        var robotsHeldBack = GruntReserveCount + SpheroidReserveCount + QuarkReserveCount + BerzerkRobotReserveCount;
+        if (robotsHeldBack > 0 && Openings == 0)
+            problems.Add($"it holds back {robotsHeldBack} robots, but its {nameof(Openings)} is 0, so they could never come in.");
+
+        return problems;
+    }
+
+    /// <summary>Gets a sentence for each number that is smaller than it may be.</summary>
+    /// <param name="minimum">The smallest each number may be.</param>
+    /// <param name="numbers">The numbers, with their names.</param>
+    private static IEnumerable<string> GetNumbersBelow(int minimum, IEnumerable<(string Name, int Value)> numbers)
+    {
+        return numbers.Where(number => number.Value < minimum)
+            .Select(number => $"its {number.Name} is {number.Value}. It must be {minimum} or more.");
+    }
+
+    /// <summary>Gets the numbers that may be 0, with their names.</summary>
+    private (string Name, int Value)[] GetCounts()
+    {
+        return
+        [
+            (nameof(GruntCount), GruntCount),
+            (nameof(ElectrodeCount), ElectrodeCount),
+            (nameof(MommyCount), MommyCount),
+            (nameof(DaddyCount), DaddyCount),
+            (nameof(MikeyCount), MikeyCount),
+            (nameof(HulkCount), HulkCount),
+            (nameof(BrainCount), BrainCount),
+            (nameof(SpheroidCount), SpheroidCount),
+            (nameof(QuarkCount), QuarkCount),
+            (nameof(BerzerkRobotCount), BerzerkRobotCount),
+            (nameof(GruntReserveCount), GruntReserveCount),
+            (nameof(SpheroidReserveCount), SpheroidReserveCount),
+            (nameof(QuarkReserveCount), QuarkReserveCount),
+            (nameof(BerzerkRobotReserveCount), BerzerkRobotReserveCount),
+            (nameof(Openings), Openings),
+            (nameof(TimeLimitInSeconds), TimeLimitInSeconds)
+        ];
+    }
+
+    /// <summary>Gets the arcade's twelve settings, with their names. None may be 0, on a wave without the robot it is for too.</summary>
+    private (string Name, int Value)[] GetArcadeSettings()
+    {
+        return
+        [
+            (nameof(MaxDropsX2), MaxDropsX2),
+            (nameof(GruntMoveDelay), GruntMoveDelay),
+            (nameof(GruntSpeedFloor), GruntSpeedFloor),
+            (nameof(EnforcerFireDelay), EnforcerFireDelay),
+            (nameof(SpheroidDropDelay), SpheroidDropDelay),
+            (nameof(HulkBeatIntervalArcadeFrames), HulkBeatIntervalArcadeFrames),
+            (nameof(BrainFireDelay), BrainFireDelay),
+            (nameof(BrainBeatWaitArcadeFrames), BrainBeatWaitArcadeFrames),
+            (nameof(TankFireDelay), TankFireDelay),
+            (nameof(ShellSpeed), ShellSpeed),
+            (nameof(QuarkDropDelay), QuarkDropDelay),
+            (nameof(QuarkMaxSpeed), QuarkMaxSpeed)
+        ];
+    }
+}
