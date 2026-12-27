@@ -59,7 +59,7 @@ Double-click a value to open a dialog for its wave, on the tab that has that val
 
 **OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
 
-Spheroids and quarks share one number for the most enforcers and the most tanks that one of them can drop. It is doubled: 8 means up to 4, 9 or 10 means up to 5, and 11 or 12 means up to 6. The Spheroids tab calls it Most Enforcers Dropped (x2), the Quarks tab calls it Most Tanks Dropped (x2), and the grid calls it Most Enforcers Or Tanks (x2). Changing it on one tab changes it on the other.
+Most Enforcers Per Spheroid, on the Spheroids tab, and Most Tanks Per Quark, on the Quarks tab, are separate numbers, from 4 to 6. Enter the number you want: 5 means up to 5. The game multiplies it by 2, picks a random number up to that, and drops half of it, so there is no need to double it yourself. A harder or easier difficulty setting moves it a little.
 
 The Wave tab shows the wave's number, which cannot be changed. The values on it are Special Wave, Bonus Wave, Time Limit In Seconds, Doors Opened Each Time and Berzerk Robots Talk. A time limit can only be changed while Bonus Wave is ticked.
 
@@ -81,7 +81,7 @@ Rows can only be pasted into the grid they were copied from. When they cannot be
 
 Copied rows can be pasted into Excel or another spreadsheet, with their headings above them. To bring rows back, copy them in the spreadsheet **together with the headings**, then paste them as above.
 
-- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals. A heading may also be the value's name in the JSON file, such as `MaxDropsX2`.
+- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals. A heading may also be the value's name in the JSON file, such as `MaxTanksPerQuark`.
 - The rows go where you paste them, whatever is in the Wave Number column.
 - There must be no empty row between the waves, and no values in a column without a heading. Nothing is pasted until that is put right, so no value is lost and no wave goes in the wrong place.
 - A value that is wrong is pasted, and turns red.

@@ -10555,8 +10555,8 @@ twelve headers and does the arithmetic.
 Two details beyond the arithmetic:
 - the "easy set up" mercy ($2B8C-$2B9E): an easier-than-recommended setting is quietly raised to 5
   for a player at wave 14 or beyond, or from wave 5 with three or more men left;
-- the drops value (`ENFNUM`) carries its derived fields: `MaxEnforcersPerSpheroid` and
-  `MaxTanksPerQuark` are `ceil(ENFNUM/2)`, exactly as `LevelParameters.FromWave` derives them.
+- the drops value (`ENFNUM`) is two numbers in the port, `MaxEnforcersPerSpheroidX2` and
+  `MaxTanksPerQuarkX2`. Each is adjusted as the arcade adjusts its one (§182).
 
 `BozoMode` still runs first — the ROM's Bozo mercy is at `$2B26`, before `$2B7C` — and it now takes
 TURNS PER PLAYER instead of a hardcoded three ships.
@@ -10832,7 +10832,7 @@ the sheet's scale reproduces the sheet exactly.
   It lands on the ground between hops, with no pause, and the ground is the random height it started on. The first version of this was a long up-and-down wave of 80 steps and 30 rows; the author's correction replaced it.
 - **The drops** (revised by the author: *"I don't think the grunts that GORF spawns should be using the 'warp in' reverse explosion effect. It should look like GORF is dropping them. Also, I'd like GORF to drop up to 6 at a time - depending on difficulty level and max GRUNTS allowed per level"*).
   Gorf stops three times on the way across, evenly spaced (`GorfTuning.DropStops`), and at each stop drops a handful of grunts side by side from the middle of its body.
-  How many is rolled as a spheroid's enforcers are: a roll from 1 to the wave's drop bound (`MaxDropsX2`, the ROM's `ENFNUM`, which grows with the wave and is moved by the difficulty setting), halved and rounded up,
+  How many is rolled as a spheroid's enforcers are: a roll from 1 to the wave's drop bound for spheroids (`MaxEnforcersPerSpheroidX2`, the ROM's `ENFNUM`, which grows with the wave and is moved by the difficulty setting), halved and rounded up,
   and never more than 6 (`GorfTuning.MaxGruntsPerDrop`); the bound's own top of 12 gives exactly 6. **The level's grunt limit:** a grunt is not dropped when the level already holds as many as the wave
   brings (the wave table's grunt count, which the difficulty setting also moves), or `GorfTuning.MinimumGruntCap` (6) if that is fewer, so a Gorf in a wave with no grunts can still drop one burst.
   The limit is the port's reading of "max grunts allowed per level", and the numbers are in `GorfTuning`.
@@ -11203,7 +11203,7 @@ The Y offset matches the arcade's sum exactly (`$1E65`: `2 × (19 − r) − 18`
 ### 146.5 What was checked, and what it does not cover
 
 - Every limit comes from the same wave-table byte in the port as in the arcade (`BrainFireDelay` = `$BE62`,
-  `EnforcerFireDelay` = `$BE5F`, `MaxDropsX2` = `$BE5E`, `QuarkDropDelay` = `$BE66`, `QuarkSpeedCap` = `$BE67`,
+  `EnforcerFireDelay` = `$BE5F`, `MaxEnforcersPerSpheroidX2` and `MaxTanksPerQuarkX2` = `$BE5E`, `QuarkDropDelay` = `$BE66`, `QuarkSpeedCap` = `$BE67`,
   `SpheroidDropDelay` = `$BE60`).
 - Each countdown is decremented and tested the same way in the arcade and the port: decrement, then fire at zero.
 - The prog's offsets are rolled at creation and again when a random byte is above `$F8`, as in the port.
@@ -11795,7 +11795,7 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
 - `Waves`: one object for each wave, wave 1 first. There are as many waves as there are objects, so there is no count to change.
 
-The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, `ShellSpeed` is `TankShellSpeed` (`ledger.md` D-181), `BrainBeatWaitArcadeFrames` and `BrainBeatIntervalArcadeFrames` are `BrainMoveDelay`, `HulkBeatIntervalArcadeFrames` is `HulkMoveDelay` and `GruntSpeedFloor` is `ShortestGruntMoveDelay` (D-190, D-194), and `ElectrodeTypes` is `ElectrodeType`. A file that still has one of the old names cannot be loaded. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. Nor can one that still has `SayBonusWave`, which is now `IsBonusWave` (`ledger.md` D-180). In an EXTENDED wave, `IsSpecialWave`, `IsBonusWave` and `TimeLimitInSeconds` may be left out, and are then off or 0. A file from before §181, with no `ElectrodeType` in CLASSIC or with `Ordinary` in EXTENDED, cannot be loaded. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, `ShellSpeed` is `TankShellSpeed` (`ledger.md` D-181), `BrainBeatWaitArcadeFrames` and `BrainBeatIntervalArcadeFrames` are `BrainMoveDelay`, `HulkBeatIntervalArcadeFrames` is `HulkMoveDelay` `GruntSpeedFloor` is `ShortestGruntMoveDelay` (D-190, D-194), `MaxDropsX2` is `MaxEnforcersPerSpheroid` and `MaxTanksPerQuark`, which are half of it (D-195, §182), and `ElectrodeTypes` is `ElectrodeType`. A file that still has one of the old names cannot be loaded. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. Nor can one that still has `SayBonusWave`, which is now `IsBonusWave` (`ledger.md` D-180). In an EXTENDED wave, `IsSpecialWave`, `IsBonusWave` and `TimeLimitInSeconds` may be left out, and are then off or 0. A file from before §181, with no `ElectrodeType` in CLASSIC or with `Ordinary` in EXTENDED, cannot be loaded. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
 
 ### CLASSIC and EXTENDED have separate models
 
@@ -11803,12 +11803,12 @@ Author: *"Classic should have its own data structure"*, then *"I do not want CLA
 
 | | The table | A wave |
 |---|---|---|
-| CLASSIC | `ClassicWaves` | `ClassicWaveTableRow`: the wave's number, the nine counts and the twelve settings that the arcade's own table has, and which of the arcade's electrodes it has (§181) |
+| CLASSIC | `ClassicWaves` | `ClassicWaveTableRow`: the wave's number, the nine counts and the twelve settings that the arcade's own table has, and which of the arcade's electrodes it has (§181). The setting for how much is dropped is two numbers (§182) |
 | EXTENDED | `ExtendedWaves` | `ExtendedWaveTableRow`: the same, and everything the port adds |
 
 - **They have nothing in common**: no shared record, base class or interface. They share only code that is not a model, which reads and writes files and checks plain numbers.
 - **A CLASSIC file has only what the arcade's table has.** The bonus wave switches (author: *"They will never be used"*, D-174), the reserve counts (author: *"The Reserve counts should not be in CLASSIC either"*), the Berzerk robots, the doors, the speech switches, the EvilOttos and the time limit are gone from it. `ElectrodeType` went too, and came back with only the arcade's shapes in it (§181). All of them were off or 0 in all 40 waves, so the game plays as it did. One of them in that file is an error, as an unknown name is.
-- **Nothing can be added to the CLASSIC model.** Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (D-175). The author has allowed one exception, `ElectrodeType` (D-184).
+- **Nothing can be added to the CLASSIC model.** Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (D-175). The author has allowed two exceptions: `ElectrodeType` (D-184), and separate numbers for what spheroids and quarks drop (D-195).
 - The game asks an `IWaveSource` for a wave (`ClassicWaveSource` or `ExtendedWaveSource`) and gets a `WaveParams`, which is what a wave being played has. The playfield is the same for both styles, so that type is too. Whatever the arcade does not have is off in it for CLASSIC.
 
 ### What a file must keep to
@@ -11876,7 +11876,7 @@ The game applies them too, so a file changed by hand is held to them. CLASSIC's 
 | `TimeLimitInSeconds` | 0 | 300 | Five minutes; the bonus rooms use 30 |
 | Waves in a table | 1 | 255 | The arcade's wave number is one byte |
 
-The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. The one exception is `GruntMoveDelay`, which may be as low as 3: the arcade's own wave 40 is below its record. The figures are in those two classes, and in the tooltip of each column's heading.
+The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. There are two exceptions. `GruntMoveDelay` may be as low as 3: the arcade's own wave 40 is below its record. What spheroids and quarks drop is from 4 to 6 each, which is half of the arcade's 8 to 12 (§182). The figures are in those two classes, and in the tooltip of each column's heading.
 
 **Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`, `AtomicFileSetTests`, `WaveRowsDataObjectTests`, `OutsideChangesDialogTests`, `RecentFoldersTests`, `RecentFoldersStoreTests`, `RecentFoldersMenuItemTests`, `ResetToDefaultsMenuItemTests`.
 
@@ -11904,3 +11904,23 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 - **The Christmas electrodes are not in the lists**, because they are not part of the wave tables (D-169, §168). In December they take the place of any of the nine shapes on the waves that have them: CLASSIC wave 1 and EXTENDED waves 1 to 7. A wave of blocks keeps its blocks.
 
 **Tests:** `ClassicElectrodeTypeTests`, `ExtendedElectrodeTypeTests`, `ElectrodeVariantTests`, `ClassicWaveTableRowTests`, `WaveTableFileTests`, `XmasElectrodeSeasonTests`, `WaveDialogTests`, `WaveTableViewModelTests`.
+
+## §182 — SPHEROIDS AND QUARKS EACH HAVE THEIR OWN NUMBER FOR WHAT THEY DROP (author, 2026-12-27)
+
+**Author:** *"Quarks and Enforcers should not share a max dropped count. And, in the level editor, why are we expecting the user to input an even number? We should say "this number will be multiplied by 2""* (`ledger.md` D-195). Asked whether CLASSIC changes as well, the author chose both games.
+
+**This is not the arcade. Do not revert it without asking.** The arcade has one number for both, `ENFNUM` (`$BE5E`), and keeps it doubled: it picks a random number up to it, halves that, and rounds up.
+
+- **The wave tables have two numbers**, `MaxEnforcersPerSpheroid` and `MaxTanksPerQuark`, and neither is doubled: 5 means up to 5. Each may be from 4 to 6.
+- **The game multiplies each by 2** as a wave starts (`WaveParams.MaxEnforcersPerSpheroidX2` and `MaxTanksPerQuarkX2`), and picks as the arcade does. The difficulty setting moves the doubled numbers, because it moves them by odd amounts.
+- **The arcade's 11 is now 5.** It has 10 on waves 1 to 20 and 11 on waves 21 to 40, and 11 has no whole half. The author chose 5 over 6 for EXTENDED, and CLASSIC has it too, because it is the easier one (§176).
+
+| Waves | The arcade | Now |
+|---|---|---|
+| CLASSIC 1 to 20, EXTENDED 1 to 23 | 10: up to 5 | 5: the same |
+| CLASSIC 21 to 40, EXTENDED 24 to 47 | 11: up to 5, and 6 about 1 time in 8 | 5: never 6, at the recommended difficulty |
+
+- **Gorf** goes by the spheroids' number for its grunts (§138.2), as it picks the way a spheroid does.
+- `ArcadeWaveValues`, in the tests, still has the arcade's own numbers. The tests compare the tables with half of them, rounded down.
+
+**Tests:** `ClassicWaveTableRowTests`, `ClassicWaveLimitsTests`, `BonusRoomWaveTableTests`, `DifficultyTuningTests`, `WaveDialogTests`.

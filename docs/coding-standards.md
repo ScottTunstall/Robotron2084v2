@@ -49,7 +49,7 @@ therefore ask of every change which style it affects, and:
 
 **FID-1b. The author's departures from the arcade in CLASSIC are final.** The author has decided that CLASSIC differs from
 the arcade in the ways below: the first three because the arcade's own values made the game too crowded or too hard, and the
-last because the author wanted it. FID-1, FID-1a and
+last two because the author wanted them. FID-1, FID-1a and
 FID-5 do not override them. **An arcade-perfect port has too many sparks and tank shells on the screen**, and is too
 hard to play (notes §164), so "it does not match the arcade" is the point of these values, not an argument against them.
 They are not defects: do not change them, do not raise them in a review, and do not "correct"
@@ -61,6 +61,7 @@ them after a check against the ROM, however sure the check is. Only the author m
 | At most 10 tank shells on the screen | No limit on the screen; 21 a wave | `TankShellTuning.MaxActiveShells` | D-076, notes §163 |
 | An enforcer's wait between sparks is counted on a beat of its own, 5 ticks (83 ms) | On its ordinary beat, 3 frames (50 ms) | `EnforcerTuning.FireBeatIntervalTicks` | D-077, notes §164 |
 | In December, wave 1's electrodes are Christmas trees. Only their look changes | Its ordinary electrodes all year | `XmasElectrodeSeason` | D-115, D-169, notes §168 |
+| A spheroid drops up to 5 enforcers and a quark up to 5 tanks on every wave, each with its own number | One doubled number for both: 10 on waves 1 to 20 (up to 5), 11 on waves 21 to 40 (now and then 6) | `MaxEnforcersPerSpheroid` and `MaxTanksPerQuark` in `ClassicWaveTable.json` | D-195, notes §182 |
 
 **FID-2. A timing is counted from the arcade's own event, in the arcade's own unit.** Find the ROM event the count
 starts at (a `NAP`, a `MAKP`, `CLR STATUS`) and start the port's count at the port's version of that event, not at
@@ -104,13 +105,15 @@ mode, the Christmas electrodes of the first waves in December (`XmasElectrodeSea
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
 **FID-7. NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game.** **The CLASSIC and EXTENDED wave
-models are forever separate.** CLASSIC's is `ClassicWaves` and `ClassicWaveTableRow`: the arcade's own values and nothing else but `ElectrodeType` (see below). EXTENDED's is
+models are forever separate.** CLASSIC's is `ClassicWaves` and `ClassicWaveTableRow`: the arcade's own values and nothing else but the two exceptions below. EXTENDED's is
 `ExtendedWaves` and `ExtendedWaveTableRow`. Anyone changing the waves, an AI agent above all, must keep to this:
 
 - Never add a property or a field to `ClassicWaves` or `ClassicWaveTableRow`, or a name to `ClassicWaveTable.json`. Anything new goes in the
   EXTENDED model.
-- **The one exception is `ElectrodeType`**, which the author allowed (`ledger.md` D-184). It picks one of the arcade's own nine shapes
+- **The first of two exceptions is `ElectrodeType`**, which the author allowed (`ledger.md` D-184). It picks one of the arcade's own nine shapes
   (`ClassicElectrodeType`), and nothing is ever added to that list. EXTENDED has its own (`ExtendedElectrodeType`), and neither is converted to the other. It is not a precedent: anything else needs the author to say so.
+- **The second is `MaxEnforcersPerSpheroid` and `MaxTanksPerQuark`**, which the author allowed in place of the arcade's one doubled number for both,
+  `MaxDropsX2` (`ledger.md` D-195, notes §182). It is not a precedent either.
 - Never join the two models, by a shared record, a base class, an interface or a generic type, however alike they look. That
   some of their properties have the same names is not a duplication to be tidied away.
 - What they may share is code that is not a model: reading and writing files (`WaveTableFile`), and checks that are given plain numbers
