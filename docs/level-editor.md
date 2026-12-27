@@ -24,6 +24,7 @@ dotnet run --project tools/Robotron2084.LevelEditor
    | EXTENDED: two player simultaneous | Two players together, in EXTENDED |
 
 3. Change the values in the grid. There is a row for each wave. Click a tick box to switch it, and double-click anything else to change it. `Enter` keeps a change and `Esc` puts the old value back. Rest the mouse on a column's heading to see how low and how high it may go.
+   The CLASSIC tab has fewer columns, because CLASSIC has no bonus waves and no special waves.
 4. Choose **File > Save**. Every tab with changes is saved. A tab with a `*` has changes that are not saved yet.
 
 The game reads the waves as it starts, so start it again to see a change. If you changed the files in the repository, build the game first, which copies them next to the program.

@@ -96,13 +96,23 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
 To change a wave, change its table, which is a JSON file in `Content/Waves` (notes §178). A new column is a new parameter of `WaveTableRow`,
-with a default value when only some tables have it. The bonus waves have a table too, in the code (`BonusWaveTable`, notes §165), with a row for each
+with a default value, and it is for EXTENDED only (FID-7). The bonus waves have a table too, in the code (`BonusWaveTable`, notes §165), with a row for each
 difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsFactory`
 picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
 mode, the Christmas electrodes of the first waves in December (`XmasElectrodeSeason`, port only, §168), and what a life leaves for the next
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
+
+**FID-7. NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game.** What a
+CLASSIC wave table has is finished. It is the list `WaveTableFormat.ClassicNames`, and the same names are in
+`ClassicWaveTable.json`. Anyone adding something to the waves, an AI agent above all, must keep to this:
+
+- Never add a name to `WaveTableFormat.ClassicNames`, to `ClassicWaveTable.json` or to the rows of `ClassicWaveTable`.
+- A new property of `WaveTableRow` or `WaveTable` is for EXTENDED only. Give it a default value that means "off", so that a
+  CLASSIC wave plays exactly as it did. It is then left out of the CLASSIC file and the CLASSIC tab of the level editor by itself, and the game
+  refuses a CLASSIC file that has it.
+- `WaveTableFormatTests` holds the list to what it is. If it fails, undo the change to CLASSIC. Never edit the test to make it pass.
 
 ## 1. Vocabulary: one word per concept
 
@@ -715,6 +725,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **Every class that is a strategy has a name that ends in `Strategy`**, and so does its interface. The wave spawners, the contact tests and the pacers were renamed. | "Every class that is a Strategy should have a class name that ends with Strategy". The author gave no further reason. | NAM-30; ledger D-091 |
 | **A class that follows a design pattern says so in its name.** The sound player's requests are commands, and the listener that speaks when a player is killed says it is one. | "I would like any design patterns to be named", and of the Command pattern, "can we name them xyzCommand?" Later: "if you are applying a design pattern, use the design pattern in the class name, e.g. BrainFactory, BrainStrategy, WaveFactory etc". The author gave no further reason. | NAM-31; ledger D-094, D-100 |
 | **Every project in the solution has a name that starts with `Robotron2084`.** `RobotronSoundPlayer`, `RobotronLevelEditor` and `SpriteExtractor` were renamed. | "Each project in the solution should start with Robotron2084. So RobotronLevelEditor should be Robotron2084.LevelEditor. RobotronSoundPlayer should be Robotron2084.SoundPlayer." The author gave no further reason. | NAM-32; ledger D-172 |
+| **No new properties or fields can be added to the CLASSIC waves model.** What a CLASSIC table has is a fixed list, `WaveTableFormat.ClassicNames`, held there by a test. A new one is for EXTENDED only. | "NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game" | FID-7 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 

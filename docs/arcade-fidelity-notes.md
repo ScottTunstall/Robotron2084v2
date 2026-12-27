@@ -11791,10 +11791,14 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 ### What is in a file
 
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
-- `WholeFamilyRescuesForBonusWave`: how many whole families in a row earn a bonus wave (§165). `null` when the game has none.
+- `WholeFamilyRescuesForBonusWave`: how many whole families in a row earn a bonus wave (§165), or `null` for no bonus waves. EXTENDED only.
 - `Waves`: one object for each wave, wave 1 first. The parameters of `WaveTableRow` say what each name in it means. There are as many waves as there are objects, so there is no count to change.
 
-The names are those of `WaveTableRow`, which are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out of a wave, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+The names are those of `WaveTableRow`, which are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out of a wave, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything the file has, and the files the game comes with are written that way.
+
+**The CLASSIC file has nothing about bonus waves:** no `WholeFamilyRescuesForBonusWave`, `IsSpecialWave` or `SayBonusWave`. Author: *"The Classic wave table should not have Is Special, Is Bonus, Say Bonus Wave flags. They will never be used"* (`ledger.md` D-174). One of them in that file is an error, as an unknown name is, and the level editor does not show them for CLASSIC. `WaveTableFormat` says what each file has.
+
+**Nothing can be added to the CLASSIC table** (coding standard FID-7). Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (`ledger.md` D-175). What it has is a fixed list, so a new setting of `WaveTableRow` is EXTENDED only by itself.
 
 ### What a file must keep to
 
@@ -11823,13 +11827,13 @@ Author: *"If the file(s) cannot be loaded for any reason, show a message then as
 
 The bonus waves earned by rescuing whole families (§165) are still in the code, in `BonusWaveTable`: they go by the difficulty setting, not by wave.
 
-**Tests:** `WaveTableFileTests`, `WaveTableFolderTests`, `RevertWaveTablesQuestionTests`, `WaveTableRowTests`, `WaveTableTests`, `WaveTablesTests`.
+**Tests:** `WaveTableFileTests`, `WaveTableFormatTests`, `WaveTableFolderTests`, `RevertWaveTablesQuestionTests`, `WaveTableRowTests`, `WaveTableTests`, `WaveTablesTests`.
 
 ## §179 — THE LEVEL EDITOR, AND THE LIMITS ON A WAVE (author, 2026-12-27)
 
 **Author:** *"create the level editor tool as a simple WPF app which displays all the level parameters in a grid. The user can edit the grid rows inline. There will be a File menu which has Load and Save option. The files you can load and save must be the same format as the game reads. If you need to create a shared Loader/Saver c# .NET 10 solution that produces a DLL that can be shared by both designer and game then do so. You are not permitted to save IF any of the parameters are invalid or excessive"*. Then: *"you need to be able to swap between grids - the CLASSIC single player GRID, the EXTENDED two player alternate configuration GRID, the EXTENDED two player simultaneous GRID"* (`ledger.md` D-168). How to use it is in `docs/level-editor.md`.
 
-- **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. Its columns are taken from `WaveTableRow`, so a new setting there appears in the grid by itself.
+- **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. Its columns are taken from `WaveTableRow`, so a new setting there appears in the EXTENDED grids by itself, and never in the CLASSIC one (§178).
 - **The shared DLL** is `Robotron2084.WaveFiles`: loading, saving and checking a wave table. The game and the editor both use it, so they cannot disagree about what a good file is. The editor does not use the game.
 - **Saving is all or nothing for mistakes:** one bad value in any tab stops every tab being saved, and no file is touched.
 
