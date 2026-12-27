@@ -54,6 +54,33 @@ public abstract class WaveTableViewModel
     /// <summary>Whether something has been changed since the table was loaded or saved.</summary>
     public bool HasUnsavedChanges { get; private set; }
 
+    /// <summary>Copies a wave, as it is on the screen.</summary>
+    /// <param name="waveRowViewModel">The wave.</param>
+    public CopiedWaveRow CreateCopy(WaveRowViewModel waveRowViewModel)
+    {
+        return new CopiedWaveRow(FilePath, GetParameterNames(), [.. waveRowViewModel.Cells.Select(cell => cell.Text)]);
+    }
+
+    /// <summary>Changes a wave to be the same as a copied one. It keeps its own number.</summary>
+    /// <param name="copiedWaveRow">The copied wave.</param>
+    /// <param name="waveRowViewModel">The wave to change.</param>
+    /// <exception cref="InvalidOperationException">The copied wave is from another table (<see cref="IsFromThisTable" />). Nothing is changed.</exception>
+    public void Paste(CopiedWaveRow copiedWaveRow, WaveRowViewModel waveRowViewModel)
+    {
+        if (!IsFromThisTable(copiedWaveRow))
+            throw new InvalidOperationException("A wave can only be pasted into the table it was copied from.");
+
+        waveRowViewModel.SetTexts(copiedWaveRow.Texts);
+    }
+
+    /// <summary>Says whether a copied wave is from this table, which is the only one it can be pasted into.</summary>
+    /// <param name="copiedWaveRow">The copied wave.</param>
+    public bool IsFromThisTable(CopiedWaveRow copiedWaveRow)
+    {
+        var isSameFile = string.Equals(copiedWaveRow.FilePath, FilePath, StringComparison.OrdinalIgnoreCase);
+        return isSameFile && copiedWaveRow.ParameterNames.SequenceEqual(GetParameterNames());
+    }
+
     /// <summary>Saves the table to its file, as the game reads it.</summary>
     /// <exception cref="InvalidOperationException">Something is wrong with the table (<see cref="Problems" />). The file is left as it was.</exception>
     /// <exception cref="PersistenceException">The file could not be written.</exception>
@@ -79,6 +106,11 @@ public abstract class WaveTableViewModel
         HasUnsavedChanges = true;
         Problems = GetProblems();
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private ImmutableArray<string> GetParameterNames()
+    {
+        return [.. Parameters.Select(waveParameter => waveParameter.Name)];
     }
 
     private IReadOnlyList<string> GetProblems()

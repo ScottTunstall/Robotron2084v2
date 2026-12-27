@@ -50,6 +50,17 @@ public sealed class WaveRowViewModel
         return [.. GetWaveProblems().Select(problem => problem.Message)];
     }
 
+    /// <summary>Changes every value to another wave's, except the wave's number.</summary>
+    /// <param name="texts">The other wave's values, in the order of <see cref="Cells" />.</param>
+    public void SetTexts(ImmutableArray<string> texts)
+    {
+        foreach (var (cell, text) in Cells.Zip(texts))
+        {
+            if (cell.Name != nameof(WaveNumber))
+                cell.Text = text;
+        }
+    }
+
     /// <summary>Lets a value be changed only while its switch is on, and puts it back to its value for off when the switch goes off.</summary>
     /// <param name="waveParameterSwitch">The switch, and the value it allows.</param>
     private void FollowSwitch(WaveParameterSwitch waveParameterSwitch)

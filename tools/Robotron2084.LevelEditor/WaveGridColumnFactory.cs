@@ -8,7 +8,8 @@ namespace Robotron2084.LevelEditor;
 
 /// <summary>Makes the grid's columns, one for each <see cref="WaveParameter" />.</summary>
 /// <param name="errorStyles">Where the styles that mark a wrong value are (<c>CellTextStyle</c> and <c>CellEditStyle</c>), and the one for a cell (<c>CellStyle</c>).</param>
-public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
+/// <param name="waveRowMenu">The menu that a right click on a wave's number opens.</param>
+public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles, WaveRowMenu waveRowMenu)
 {
     /// <summary>Makes a column.</summary>
     /// <param name="waveParameter">What the column shows.</param>
@@ -24,9 +25,19 @@ public sealed partial class WaveGridColumnFactory(FrameworkElement errorStyles)
             TextAlignment = TextAlignment.Center,
             ToolTip = GetToolTip(waveParameter)
         };
-        column.IsReadOnly = waveParameter.Name == nameof(WaveRowViewModel.WaveNumber);
         column.CanUserSort = false;
+        if (waveParameter.Name == nameof(WaveRowViewModel.WaveNumber))
+            MakeRowHeading(column);
+
         return column;
+    }
+
+    /// <summary>Makes a column the one that stands for the whole row: it cannot be changed, and it has the row's menu.</summary>
+    /// <param name="column">The column.</param>
+    private void MakeRowHeading(DataGridColumn column)
+    {
+        column.IsReadOnly = true;
+        column.CellStyle.Setters.Add(new Setter(FrameworkElement.ContextMenuProperty, waveRowMenu));
     }
 
     private DataGridColumn CreateColumn(WaveParameter waveParameter, string cellPath)

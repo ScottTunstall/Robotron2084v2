@@ -15,6 +15,8 @@ public partial class MainWindow : Window
     /// <summary>The most problems the message box lists. All of them are in the list at the bottom of the window.</summary>
     private const int MostProblemsInMessage = 10;
 
+    private readonly WindowsWaveRowClipboard _waveRowClipboard = new();
+
     /// <summary>The tables on the screen, or null before any are loaded.</summary>
     private WaveTableFolderViewModel? _waveTableFolderViewModel;
 
@@ -52,7 +54,7 @@ public partial class MainWindow : Window
         foreach (var waveTableViewModel in _waveTableFolderViewModel.WaveTables)
         {
             waveTableViewModel.Changed += (_, _) => ShowState();
-            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel) });
+            TableTabs.Items.Add(new TabItem { Content = new WaveTableView(waveTableViewModel, _waveRowClipboard) });
         }
 
         TableTabs.SelectedIndex = 0;
