@@ -22,7 +22,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": true,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 20,
       "GruntSpeedFloor": 9,
@@ -38,8 +37,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 2,
@@ -61,7 +59,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 7,
@@ -77,8 +74,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 3,
@@ -100,7 +96,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 6,
@@ -116,8 +111,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 4,
@@ -139,7 +133,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 5,
@@ -155,8 +148,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 5,
@@ -178,7 +170,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 5,
@@ -194,8 +185,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 6,
@@ -217,7 +207,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 5,
@@ -233,8 +222,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 7,
@@ -256,7 +244,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 5,
@@ -272,8 +259,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 8,
@@ -295,7 +281,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 4,
@@ -311,8 +296,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 9,
@@ -334,7 +318,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 4,
@@ -350,8 +333,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 10,
@@ -373,7 +355,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 4,
@@ -389,8 +370,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 11,
@@ -412,7 +392,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -428,8 +407,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 12,
@@ -451,7 +429,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -467,8 +444,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 13,
@@ -490,7 +466,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -506,8 +481,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 14,
@@ -529,7 +503,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -545,8 +518,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 15,
@@ -568,7 +540,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -584,8 +555,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 16,
@@ -607,7 +577,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -623,8 +592,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 17,
@@ -646,7 +614,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -662,8 +629,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 18,
@@ -685,7 +651,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -701,8 +666,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 19,
@@ -724,7 +688,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -740,8 +703,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 20,
@@ -763,7 +725,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 10,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -779,8 +740,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 21,
@@ -802,7 +762,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -818,8 +777,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 22,
@@ -841,7 +799,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -857,8 +814,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 23,
@@ -880,7 +836,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -896,8 +851,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 24,
@@ -919,7 +873,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -935,8 +888,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 25,
@@ -958,7 +910,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -974,8 +925,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 26,
@@ -997,7 +947,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 14,
       "GruntSpeedFloor": 4,
@@ -1013,8 +962,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 27,
@@ -1036,7 +984,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 3,
@@ -1052,8 +999,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 28,
@@ -1075,7 +1021,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 3,
@@ -1091,8 +1036,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 29,
@@ -1114,7 +1058,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 4,
@@ -1130,8 +1073,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 30,
@@ -1153,7 +1095,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 3,
@@ -1169,8 +1110,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 31,
@@ -1192,7 +1132,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 3,
@@ -1208,8 +1147,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 32,
@@ -1231,7 +1169,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 13,
       "GruntSpeedFloor": 3,
@@ -1247,8 +1184,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 33,
@@ -1270,7 +1206,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1286,8 +1221,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 34,
@@ -1309,7 +1243,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1325,8 +1258,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 35,
@@ -1348,7 +1280,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1364,8 +1295,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 36,
@@ -1387,7 +1317,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1403,8 +1332,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 37,
@@ -1426,7 +1354,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1442,8 +1369,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 38,
@@ -1465,7 +1391,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 12,
       "GruntSpeedFloor": 3,
@@ -1481,8 +1406,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 39,
@@ -1504,7 +1428,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 15,
       "GruntSpeedFloor": 4,
@@ -1520,8 +1443,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     },
     {
       "WaveNumber": 40,
@@ -1543,7 +1465,6 @@
       "BerzerkSpeak": false,
       "GorfSpeak": false,
       "EvilOttos": false,
-      "XmasTreeElectrodes": false,
       "MaxDropsX2": 11,
       "GruntMoveDelay": 3,
       "GruntSpeedFloor": 3,
@@ -1559,8 +1480,7 @@
       "ElectrodeType": "Ordinary",
       "IsSpecialWave": false,
       "SayBonusWave": false,
-      "TimeLimitInSeconds": 0,
-      "XmasPresentElectrodes": false
+      "TimeLimitInSeconds": 0
     }
   ]
 }
