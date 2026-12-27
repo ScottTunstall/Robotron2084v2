@@ -22,11 +22,11 @@ namespace Robotron2084.Waves.Models;
 /// <param name="SpheroidReserveCount">How many spheroids the wave holds back to come in through the doors (port only).</param>
 /// <param name="QuarkReserveCount">How many quarks the wave holds back to come in through the doors (port only).</param>
 /// <param name="BerzerkRobotReserveCount">How many Berzerk robots the wave holds back to come in through the doors (port only).</param>
+/// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
 /// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
 /// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
 /// <param name="EvilOttos">Whether the EvilOttos come in to hurry the players up (port only, notes §167).</param>
 /// <param name="XmasTreeElectrodes">Whether the electrodes are Christmas trees in December (port only, notes §168).</param>
-/// <param name="Openings">How many doors open each time the robots the wave holds back come in (port only, notes §157).</param>
 /// <param name="MaxDropsX2">
 ///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops
 ///     half of it, rounded up.
