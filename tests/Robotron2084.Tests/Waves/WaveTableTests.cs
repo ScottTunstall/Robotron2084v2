@@ -94,7 +94,7 @@ public sealed class WaveTableTests
     public void MoreWavesThanTheWaveNumberCanCount_AreRefused()
     {
         var firstWave = GetFirstWave();
-        ImmutableArray<ClassicWaveTableRow> waves = [.. Enumerable.Range(1, WaveLimits.MostWaves + 1).Select(waveNumber => firstWave with { WaveNumber = waveNumber })];
+        ImmutableArray<ClassicWaveTableRow> waves = [.. Enumerable.Range(1, ClassicWaveLimits.MostWaves + 1).Select(waveNumber => firstWave with { WaveNumber = waveNumber })];
 
         Assert.Single(ClassicWaves.GetProblems(waves, 1));
         Assert.Empty(ClassicWaves.GetProblems(waves[..^1], 1));

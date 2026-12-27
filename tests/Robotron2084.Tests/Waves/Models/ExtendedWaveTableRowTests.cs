@@ -43,7 +43,7 @@ public sealed class ExtendedWaveTableRowTests
 
         Assert.All(numberNames, name =>
         {
-            var waveLimit = WaveLimits.Get(name);
+            var waveLimit = ExtendedWaveLimits.Get(name);
             Assert.Contains($"{name} is {waveLimit.Minimum - 1}.", Assert.Single(GetWaveWith(name, waveLimit.Minimum - 1).GetProblems()).Message);
             Assert.Contains($"{name} is {waveLimit.Maximum + 1}.", Assert.Single(GetWaveWith(name, waveLimit.Maximum + 1).GetProblems()).Message);
             Assert.DoesNotContain(GetWaveWith(name, waveLimit.Maximum).GetProblems(), problem => problem.Message.StartsWith($"{name} is"));
