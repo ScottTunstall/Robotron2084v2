@@ -55,6 +55,21 @@ public sealed class WaveDialogTests
     }
 
     [Theory]
+    [InlineData(WaveTableFileNames.Classic, "MaxDropsX2", "The most enforcers a spheroid may drop")]
+    [InlineData(WaveTableFileNames.Classic, "QuarkMaxDropsX2", "The most tanks a quark may drop")]
+    [InlineData(WaveTableFileNames.Extended, "MaxDropsX2", "The most enforcers a spheroid may drop")]
+    [InlineData(WaveTableFileNames.Extended, "QuarkMaxDropsX2", "The most tanks a quark may drop")]
+    public void TheMostDrops_SaysWhatIsDropped(string fileName, string controlName, string toolTipStart)
+    {
+        RunWithDialog(fileName, (waveDialog, _) =>
+        {
+            var control = (Control)waveDialog.FindName(controlName);
+
+            Assert.StartsWith(toolTipStart, (string)((FrameworkElement)control.Parent).ToolTip);
+        });
+    }
+
+    [Theory]
     [InlineData(WaveTableFileNames.Classic, "BrainFireDelay", "Brains")]
     [InlineData(WaveTableFileNames.Extended, "ElectrodeType", "Electrodes")]
     [InlineData(WaveTableFileNames.Extended, "QuarkReserveCount", "Quarks")]
