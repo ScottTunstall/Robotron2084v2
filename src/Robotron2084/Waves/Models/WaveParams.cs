@@ -46,7 +46,6 @@ namespace Robotron2084.Waves.Models;
 /// <param name="ShellSpeed">The wave's shell setting. A bigger number is a faster shell.</param>
 /// <param name="QuarkDropDelay">The most beats a quark waits between tank drops.</param>
 /// <param name="QuarkMaxSpeed">A quark's top drifting speed.</param>
-/// <param name="EnemySpeedBonus">How much faster the enemies are on this wave: 0 on wave 1, rising by one a wave to a limit.</param>
 /// <param name="TankCount">
 ///     The tanks already on the field when a life starts. The wave table never has any, because quarks drop them, but a
 ///     death keeps the ones that were alive (notes §134).
@@ -133,7 +132,6 @@ public sealed record WaveParams(
     int ShellSpeed = 176,
     int QuarkDropDelay = 16,
     int QuarkMaxSpeed = 50,
-    int EnemySpeedBonus = 0,
     int TankCount = 0,
     int BerzerkRobotCount = 0,
     bool EnableBerzerkSpeak = false,
@@ -188,7 +186,6 @@ public sealed record WaveParams(
             waveTableRow.ShellSpeed,
             waveTableRow.QuarkDropDelay,
             waveTableRow.QuarkMaxSpeed,
-            EnemySpeedBonus: 0,
             BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
             EnableGorfSpeak: waveTableRow.GorfSpeak,
