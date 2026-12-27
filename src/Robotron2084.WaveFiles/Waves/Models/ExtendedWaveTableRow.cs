@@ -81,7 +81,7 @@ namespace Robotron2084.Waves.Models;
 ///     How fast a quark may drift. A bigger number is a faster quark.
 ///     Original source: <c>RRTK4.ASM</c> <c>SQSPD</c>. Disassembly: <c>$BE67</c>.
 /// </param>
-/// <param name="ElectrodeType">Which type of electrode the wave has: the arcade's, unless the table says otherwise (port only, notes §177).</param>
+/// <param name="ElectrodeType">Which type of electrode the wave has: one of the arcade's shapes, or one of the port's own (notes §177).</param>
 /// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177). Nobody is a chicken for the family left behind on one, and it does not count as one of the waves in a row that earn a bonus wave.</param>
 /// <param name="IsBonusWave">Whether the wave is a bonus wave (port only, notes §177). The Berzerk robot says "BONUS WAVE" as it starts, with the words on the playfield, and it can have a time limit. It is said whether or not <paramref name="BerzerkSpeak" /> is on.</param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177). The level editor only lets a bonus wave have one. The last ten seconds are shown behind everything on the playfield, and spoken.</param>
@@ -115,7 +115,7 @@ public sealed record ExtendedWaveTableRow(
     int TankShellSpeed,
     int QuarkDropDelay,
     int QuarkMaxSpeed,
-    ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
+    ExtendedElectrodeType ElectrodeType,
     bool IsSpecialWave = false,
     bool IsBonusWave = false,
     int TimeLimitInSeconds = 0)

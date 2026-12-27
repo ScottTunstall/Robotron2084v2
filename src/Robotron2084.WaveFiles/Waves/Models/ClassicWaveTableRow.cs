@@ -1,8 +1,10 @@
+using Robotron2084.Entities.Enemies.Electrodes.Models;
+
 namespace Robotron2084.Waves.Models;
 
 /// <summary>One wave of a CLASSIC game, as the arcade's own wave table has it: how many of each robot, and how fast and how often they act.</summary>
 /// <remarks>
-///     This is finished. Nothing may be added to it, and it has nothing in common with <see cref="ExtendedWaveTableRow" />, so that
+///     This is finished. Nothing more may be added to it, and it has nothing in common with <see cref="ExtendedWaveTableRow" />, so that
 ///     nothing done for EXTENDED can change the arcade's game.
 ///     The values are the ones for the recommended difficulty. <c>DifficultyTuning</c> moves them for other settings.
 ///     <list type="bullet">
@@ -68,6 +70,10 @@ namespace Robotron2084.Waves.Models;
 ///     How fast a quark may drift. A bigger number is a faster quark.
 ///     Original source: <c>RRTK4.ASM</c> <c>SQSPD</c>. Disassembly: <c>$BE67</c>.
 /// </param>
+/// <param name="ElectrodeType">
+///     Which of the arcade's electrodes the wave has. The arcade works it out from the wave's number, and does not keep it with the counts.
+///     Original source: <c>RRG23.ASM</c> <c>GTWCOL</c>. Disassembly: the table at <c>ELECTRODE_ANIMATION_FRAME_METADATA_OFFSET_TABLE</c>.
+/// </param>
 public sealed record ClassicWaveTableRow(
     int WaveNumber,
     int GruntCount,
@@ -90,7 +96,8 @@ public sealed record ClassicWaveTableRow(
     int TankFireDelay,
     int TankShellSpeed,
     int QuarkDropDelay,
-    int QuarkMaxSpeed)
+    int QuarkMaxSpeed,
+    ClassicElectrodeType ElectrodeType)
 {
     /// <summary>
     ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="WaveLimits" />), too much on the
