@@ -208,7 +208,7 @@ public sealed class GorfTests
         var gorf = CreateRandomGorf(playField, 21);
         var groundY = gorf.Position.Y;
         var startX = gorf.Position.X;
-        var stepPixels = GorfTuning.StepPixels;
+        const int stepPixels = GorfTuning.StepPixels;
         var highestSeen = 0;
         var peaks = new List<int>();
         var peakOfThisHop = 0;
