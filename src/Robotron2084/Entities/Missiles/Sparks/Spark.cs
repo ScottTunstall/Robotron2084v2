@@ -104,7 +104,7 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
         var deltaY = playerPosition.Y + ScreenSize.ToPortPixelsFromArcadePixels(jitterY) - spritePosition.Y;
 
         // The starting speed is set so that, if it never changed, the spark would reach the spot it is aimed at after SparkTuning.SparkAimDivisor moves.
-        var subpixelsPerPortPixelPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
+        const int subpixelsPerPortPixelPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
         _velocitySubpixels =
             new IntVector2(deltaX * subpixelsPerPortPixelPerMove, deltaY * subpixelsPerPortPixelPerMove);
 
