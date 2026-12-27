@@ -16,35 +16,15 @@ namespace Robotron2084.Tests.States.Interlude;
 
 public sealed class EnhancedInterludeStateTests
 {
-    [Fact(Skip = "The interlude is temporarily disabled (WaveClearState.InterludeEnabled).")]
-    public void ClearingWaveThreeInExtendedMode_PlaysInterludeThenResumes()
+    [Theory]
+    [InlineData(GameStyle.Classic)]
+    [InlineData(GameStyle.Extended)]
+    public void ClearingWaveThree_GoesStraightToTheNextWave(GameStyle gameStyle)
     {
-        var gameSession = CreateSession(GameStyle.Extended);
-        var stateManager = StartWaveClear(gameSession);
+        var stateManager = StartWaveClear(CreateSession(gameStyle));
 
-        AdvanceUntil<EnhancedInterludeState>(stateManager);
-
-        var interlude = Assert.IsType<EnhancedInterludeState>(stateManager.CurrentGameState);
-        Assert.True(interlude.FamilySpriteBounds[0].Left < ScreenSize.Width);
-
-        for (var tick = 0; tick < 1000 && !interlude.IsBrainChasePhase; tick++)
+        for (var tick = 0; tick < 1000 && stateManager.CurrentGameState is WaveClearState; tick++)
             stateManager.Update(new Microsoft.Xna.Framework.GameTime());
-
-        Assert.True(interlude.IsBrainChasePhase);
-
-        AdvanceUntil<PlayingState>(stateManager);
-
-        Assert.IsType<PlayingState>(stateManager.CurrentGameState);
-        Assert.All(interlude.PlayerSpriteBounds, sprite => Assert.True(sprite.Left >= ScreenSize.Width));
-    }
-
-    [Fact]
-    public void ClearingWaveThreeInClassicMode_SkipsInterlude()
-    {
-        var gameSession = CreateSession(GameStyle.Classic);
-        var stateManager = StartWaveClear(gameSession);
-
-        AdvanceUntil<PlayingState>(stateManager);
 
         Assert.IsType<PlayingState>(stateManager.CurrentGameState);
     }
@@ -152,12 +132,6 @@ public sealed class EnhancedInterludeStateTests
     {
         var waveClear = new WaveClearState(TestGameStateParams.Create(), gameSession);
         return new GameStateManager(waveClear);
-    }
-
-    private static void AdvanceUntil<TGameState>(GameStateManager stateManager) where TGameState : IGameState
-    {
-        for (var tick = 0; tick < 1000 && stateManager.CurrentGameState is not TGameState; tick++)
-            stateManager.Update(new Microsoft.Xna.Framework.GameTime());
     }
 
     private sealed class IdleInputSource : IPlayerInputSource
