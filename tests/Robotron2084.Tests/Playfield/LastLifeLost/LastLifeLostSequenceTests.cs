@@ -55,13 +55,13 @@ public sealed class LastLifeLostSequenceTests
     {
         var playField = RunOffTests.CreateFieldWithEveryRunner();
         var sequence = new LastLifeLostSequence(playField, TestTextures.SharedTextureSet);
-        var positions = playField.PlayfieldEntities.GetAliveRunners().Select(runner => runner.Position).ToList();
+        var bounds = playField.PlayfieldEntities.GetAliveRunners().Select(runner => runner.GetBounds()).ToList();
 
         for (var tick = 1; tick < LastLifeLostTuning.WaitBeforeRunningOffTicks; tick++)
             sequence.Update(new GameTime());
 
         Assert.Equal(LastLifeLostPhase.LyingStill, sequence.Phase);
-        Assert.Equal(positions, playField.PlayfieldEntities.GetAliveRunners().Select(runner => runner.Position));
+        Assert.Equal(bounds, playField.PlayfieldEntities.GetAliveRunners().Select(runner => runner.GetBounds()));
 
         sequence.Update(new GameTime());
 
