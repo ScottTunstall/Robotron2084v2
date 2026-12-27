@@ -96,7 +96,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("GruntCount", "151")]
     [InlineData("GruntCount", "99999999999")]
     [InlineData("MommyCount", "41")]
-    [InlineData("ShellSpeed", "256")]
+    [InlineData("TankShellSpeed", "256")]
     [InlineData("GruntMoveDelay", "0")]
     [InlineData("GruntReserveCount", "1")]
     [InlineData("ElectrodeType", "Bricks")]
