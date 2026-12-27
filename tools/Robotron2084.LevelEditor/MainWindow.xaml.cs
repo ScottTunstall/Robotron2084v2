@@ -7,7 +7,7 @@ using Robotron2084.Persistence;
 
 namespace Robotron2084.LevelEditor;
 
-/// <summary>The editor's window: the File menu, a tab for each wave table, and the list of what is wrong with them.</summary>
+/// <summary>The editor's window: the File and Edit menus, a tab for each wave table, and the list of what is wrong with them.</summary>
 public partial class MainWindow : Window
 {
     private const string EditorTitle = "Robotron Level Editor";
@@ -17,6 +17,9 @@ public partial class MainWindow : Window
 
     private readonly IRecentFoldersStore _recentFoldersStore;
     private readonly WindowsWaveRowClipboard _waveRowClipboard = new();
+
+    /// <summary>What shows each table that has been on the screen, so that one that comes back looks as it did.</summary>
+    private readonly Dictionary<WaveTableViewModel, WaveTableView> _waveTableViews = [];
 
     /// <summary>The tables on the screen, or null before any are loaded.</summary>
     private WaveTableFolderViewModel? _waveTableFolderViewModel;
@@ -62,19 +65,35 @@ public partial class MainWindow : Window
         }
 
         TableTabs.Items.Clear();
-        foreach (var waveTableViewModel in _waveTableFolderViewModel.WaveTables)
-            TableTabs.Items.Add(new TabItem { Content = CreateView(waveTableViewModel) });
+        _waveTableViews.Clear();
+        foreach (var _ in _waveTableFolderViewModel.WaveTables)
+            TableTabs.Items.Add(new TabItem());
 
+        ShowTables();
+        _waveTableFolderViewModel.Changed += (_, _) => ShowTables();
         TableTabs.SelectedIndex = 0;
         ResetToDefaultsMenu.IsEnabled = true;
-        ShowState();
         RememberFolder(_waveTableFolderViewModel.FolderPath);
     }
 
-    private WaveTableView CreateView(WaveTableViewModel waveTableViewModel)
+    /// <summary>Shows each table in its tab, which tables have changed, and what is wrong with them.</summary>
+    private void ShowTables()
     {
-        waveTableViewModel.Changed += (_, _) => ShowState();
-        return new WaveTableView(waveTableViewModel, _waveRowClipboard, waveTableViewModel.CreateDialog);
+        for (var i = 0; i < TableTabs.Items.Count; i++)
+            ((TabItem)TableTabs.Items[i]).Content = GetView(_waveTableFolderViewModel!.WaveTables[i]);
+
+        ShowState();
+    }
+
+    private WaveTableView GetView(WaveTableViewModel waveTableViewModel)
+    {
+        if (!_waveTableViews.TryGetValue(waveTableViewModel, out var waveTableView))
+        {
+            waveTableView = new WaveTableView(waveTableViewModel, _waveRowClipboard, waveTableViewModel.CreateDialog);
+            _waveTableViews.Add(waveTableViewModel, waveTableView);
+        }
+
+        return waveTableView;
     }
 
     /// <summary>Puts a folder at the top of the recent ones, or says at the bottom of the window why it cannot. The folder is loaded all the same.</summary>
@@ -179,7 +198,6 @@ public partial class MainWindow : Window
     private void Reset(WaveTableFolderViewModel waveTableFolderViewModel, WaveTableReset waveTableReset)
     {
         FinishEditing();
-        var tablesBefore = waveTableFolderViewModel.WaveTables;
         try
         {
             waveTableFolderViewModel.ResetToDefaults(waveTableReset.WaveTableDefinitions);
@@ -188,14 +206,44 @@ public partial class MainWindow : Window
         {
             ShowError(exception.Message);
         }
+    }
 
-        for (var i = 0; i < tablesBefore.Length; i++)
-        {
-            if (waveTableFolderViewModel.WaveTables[i] != tablesBefore[i])
-                ((TabItem)TableTabs.Items[i]).Content = CreateView(waveTableFolderViewModel.WaveTables[i]);
-        }
+    /// <summary>Finds whether there is something to undo, which what is in a cell that is still being edited would be.</summary>
+    private void FindWhetherUndoIsPossible(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = _waveTableFolderViewModel?.CanUndo == true || GetShownViews().Any(waveTableView => waveTableView.IsCellBeingEdited);
+    }
 
-        ShowState();
+    private void FindWhetherRedoIsPossible(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = _waveTableFolderViewModel?.CanRedo == true;
+    }
+
+    private void UndoChange(object sender, ExecutedRoutedEventArgs e)
+    {
+        FinishEditing();
+        if (_waveTableFolderViewModel?.CanUndo == true)
+            ShowPlace(_waveTableFolderViewModel.Undo());
+    }
+
+    /// <summary>Makes the last change that was undone again, unless finishing a cell that was being edited was a new change.</summary>
+    private void RedoChange(object sender, ExecutedRoutedEventArgs e)
+    {
+        FinishEditing();
+        if (_waveTableFolderViewModel?.CanRedo == true)
+            ShowPlace(_waveTableFolderViewModel.Redo());
+    }
+
+    /// <summary>Shows what was undone or redone, which may be in another tab.</summary>
+    /// <param name="changedPlace">Where it was, or null when it was in several tabs. The one on the screen then stays.</param>
+    private void ShowPlace(ChangedPlace? changedPlace)
+    {
+        if (changedPlace is null)
+            return;
+
+        TableTabs.SelectedIndex = changedPlace.TableIndex;
+        if (changedPlace is { Row: { } row, ParameterName: { } parameterName })
+            GetView(_waveTableFolderViewModel!.WaveTables[changedPlace.TableIndex]).ShowCell(row, parameterName);
     }
 
     private void AskBeforeClosing(object? sender, CancelEventArgs e)
@@ -218,8 +266,13 @@ public partial class MainWindow : Window
     /// <summary>Takes what is in any cell being typed in, so that it is not left out.</summary>
     private void FinishEditing()
     {
-        foreach (var waveTableView in TableTabs.Items.Cast<TabItem>().Select(tabItem => tabItem.Content).OfType<WaveTableView>())
+        foreach (var waveTableView in GetShownViews().ToArray())
             waveTableView.FinishEditing();
+    }
+
+    private IEnumerable<WaveTableView> GetShownViews()
+    {
+        return TableTabs.Items.Cast<TabItem>().Select(tabItem => tabItem.Content).OfType<WaveTableView>();
     }
 
     /// <summary>Shows which tables have changed, and what is wrong with them.</summary>

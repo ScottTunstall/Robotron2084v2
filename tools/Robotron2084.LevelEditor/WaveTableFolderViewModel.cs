@@ -7,8 +7,12 @@ namespace Robotron2084.LevelEditor;
 /// <summary>The wave tables in the game's <c>Content/Waves</c> folder, loaded and saved together. Each has a tab of its own.</summary>
 public sealed class WaveTableFolderViewModel
 {
+    private readonly ChangeHistory _changeHistory;
     private readonly ImmutableArray<WaveTableDefinition> _waveTableDefinitions;
     private readonly IWaveTableRepository _waveTableRepository;
+
+    /// <summary>Whether a change is being undone or redone, which is not a change to undo in its turn.</summary>
+    private bool _isRestoring;
 
     private WaveTableFolderViewModel(string folderPath, ImmutableArray<WaveTableDefinition> waveTableDefinitions, IWaveTableRepository waveTableRepository)
     {
@@ -16,13 +20,23 @@ public sealed class WaveTableFolderViewModel
         _waveTableDefinitions = waveTableDefinitions;
         _waveTableRepository = waveTableRepository;
         WaveTables = [.. waveTableDefinitions.Select(LoadTable)];
+        _changeHistory = new ChangeHistory(GetState());
     }
+
+    /// <summary>Raised when something in any of the tables is changed or saved, and when one is replaced.</summary>
+    public event EventHandler? Changed;
 
     /// <summary>The folder.</summary>
     public string FolderPath { get; }
 
     /// <summary>The tables, in the order of their tabs. One that is put back to its default waves is replaced by a new one.</summary>
     public ImmutableArray<WaveTableViewModel> WaveTables { get; private set; }
+
+    /// <summary>Whether there is a change to undo, in any of the tables.</summary>
+    public bool CanUndo => _changeHistory.CanUndo;
+
+    /// <summary>Whether there is a change to redo, in any of the tables.</summary>
+    public bool CanRedo => _changeHistory.CanRedo;
 
     /// <summary>Loads the tables.</summary>
     /// <param name="folderPath">The folder they are in.</param>
@@ -71,6 +85,7 @@ public sealed class WaveTableFolderViewModel
         if (GetProblems().Count > 0)
             throw new InvalidOperationException("A wave table has something wrong with it, so nothing can be saved.");
 
+        _changeHistory.FinishTyping();
         var tablesToSave = GetTablesToSave();
         _waveTableRepository.Save([.. tablesToSave.Select(waveTable => waveTable.CreateWavesToSave())]);
         foreach (var waveTable in tablesToSave)
@@ -78,8 +93,8 @@ public sealed class WaveTableFolderViewModel
     }
 
     /// <summary>
-    ///     Puts tables back to the waves they come with, and saves them: all of them, or none if one cannot be saved. Every change to
-    ///     them is lost, whoever made it. The other tables keep their changes, saved or not.
+    ///     Puts tables back to the waves they come with, and saves them: all of them, or none if one cannot be saved. It is one change,
+    ///     which can be undone. The other tables keep their changes, saved or not.
     /// </summary>
     /// <param name="waveTableDefinitions">The tables. They are some of the ones that were loaded.</param>
     /// <exception cref="PersistenceException">A file could not be read or written.</exception>
@@ -89,13 +104,77 @@ public sealed class WaveTableFolderViewModel
         _waveTableRepository.AcceptOutsideChanges(wavesToSave.Select(waves => waves.FilePath));
         _waveTableRepository.Save(wavesToSave);
 
-        foreach (var waveTableDefinition in waveTableDefinitions)
-            WaveTables = WaveTables.SetItem(_waveTableDefinitions.IndexOf(waveTableDefinition), LoadTable(waveTableDefinition));
+        try
+        {
+            foreach (var waveTableDefinition in waveTableDefinitions)
+                WaveTables = WaveTables.SetItem(_waveTableDefinitions.IndexOf(waveTableDefinition), LoadTable(waveTableDefinition));
+        }
+        finally
+        {
+            RecordChange();
+        }
+    }
+
+    /// <summary>Undoes the last change, whichever table it was in and whether or not it has been saved. No file is touched.</summary>
+    /// <returns>Where it was, or null when it was in more than one table.</returns>
+    /// <exception cref="InvalidOperationException">There is nothing to undo (<see cref="CanUndo" />).</exception>
+    public ChangedPlace? Undo()
+    {
+        var before = _changeHistory.Current;
+        return Restore(before, _changeHistory.Undo());
+    }
+
+    /// <summary>Makes the last change that was undone again. No file is touched.</summary>
+    /// <returns>Where it was, or null when it was in more than one table.</returns>
+    /// <exception cref="InvalidOperationException">There is nothing to redo (<see cref="CanRedo" />).</exception>
+    public ChangedPlace? Redo()
+    {
+        var before = _changeHistory.Current;
+        return Restore(before, _changeHistory.Redo());
+    }
+
+    private ChangedPlace? Restore(ImmutableArray<WaveTableState> before, ImmutableArray<WaveTableState> after)
+    {
+        _isRestoring = true;
+        try
+        {
+            foreach (var (waveTable, waveTableState) in WaveTables.Zip(after))
+            {
+                waveTableState.WaveTable.TakeFileFrom(waveTable);
+                waveTableState.WaveTable.Restore(waveTableState.Content);
+            }
+
+            WaveTables = [.. after.Select(waveTableState => waveTableState.WaveTable)];
+        }
+        finally
+        {
+            _isRestoring = false;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return ChangedPlace.Find(before, after);
+    }
+
+    private void RecordChange()
+    {
+        if (_isRestoring)
+            return;
+
+        _changeHistory.Record(GetState());
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private ImmutableArray<WaveTableState> GetState()
+    {
+        return [.. WaveTables.Select(waveTable => new WaveTableState(waveTable, waveTable.Content))];
     }
 
     private WaveTableViewModel LoadTable(WaveTableDefinition waveTableDefinition)
     {
-        return waveTableDefinition.Load(_waveTableRepository, FolderPath);
+        var waveTableViewModel = waveTableDefinition.Load(_waveTableRepository, FolderPath);
+        waveTableViewModel.Changed += (_, _) => RecordChange();
+        waveTableViewModel.TypingFinished += (_, _) => _changeHistory.FinishTyping();
+        return waveTableViewModel;
     }
 
     private ImmutableArray<WaveTableViewModel> GetTablesToSave()

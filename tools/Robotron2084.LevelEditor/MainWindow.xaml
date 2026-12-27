@@ -8,6 +8,8 @@
     <Window.CommandBindings>
         <CommandBinding Command="Open" Executed="LoadTables" />
         <CommandBinding Command="Save" CanExecute="FindWhetherTablesAreLoaded" Executed="SaveTables" />
+        <CommandBinding Command="Undo" CanExecute="FindWhetherUndoIsPossible" Executed="UndoChange" />
+        <CommandBinding Command="Redo" CanExecute="FindWhetherRedoIsPossible" Executed="RedoChange" />
     </Window.CommandBindings>
 
     <DockPanel>
@@ -19,6 +21,10 @@
                 <editor:RecentFoldersMenuItem x:Name="RecentFoldersMenu" FolderPicked="LoadRecentFolder" />
                 <Separator />
                 <editor:ResetToDefaultsMenuItem x:Name="ResetToDefaultsMenu" ResetPicked="ResetToDefaults" IsEnabled="False" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" Command="Undo" />
+                <MenuItem Header="_Redo" Command="Redo" />
             </MenuItem>
         </Menu>
 

@@ -41,10 +41,36 @@ public partial class WaveTableView : UserControl
         ShowRepeatNote();
     }
 
-    /// <summary>Takes what is in the cell being typed in, so that it is not left out.</summary>
+    /// <summary>Whether a cell is being edited. What is in it is not part of the wave until it is finished.</summary>
+    public bool IsCellBeingEdited => GetCurrentCellContent()?.Parent is DataGridCell { IsEditing: true };
+
+    /// <summary>Takes what is being typed, so that it is not left out. Whatever is typed next is another change.</summary>
     public void FinishEditing()
     {
         WaveGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        _waveTableViewModel.FinishTyping();
+    }
+
+    /// <summary>Scrolls to a value, selects it, and moves the keyboard to it.</summary>
+    /// <param name="waveRowViewModel">The wave.</param>
+    /// <param name="parameterName">The value's name in the file.</param>
+    public void ShowCell(WaveRowViewModel waveRowViewModel, string parameterName)
+    {
+        var columnIndex = _waveTableViewModel.Parameters.Select(waveParameter => waveParameter.Name).ToList().IndexOf(parameterName);
+        var column = WaveGrid.Columns[columnIndex];
+
+        // A tab that has only just been picked has no cells until it is laid out.
+        UpdateLayout();
+        WaveGrid.ScrollIntoView(waveRowViewModel, column);
+        WaveGrid.UnselectAllCells();
+        WaveGrid.Focus();
+        WaveGrid.CurrentCell = new DataGridCellInfo(waveRowViewModel, column);
+        WaveGrid.SelectedCells.Add(WaveGrid.CurrentCell);
+    }
+
+    private void FinishTyping(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        _waveTableViewModel.FinishTyping();
     }
 
     private void ShowRepeatNote()
@@ -78,17 +104,12 @@ public partial class WaveTableView : UserControl
     /// <remarks>Otherwise the key is left to the grid, which ends the editing of a cell and moves to the one below.</remarks>
     private void EditCellOnEnter(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || IsCurrentCellBeingEdited())
+        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || IsCellBeingEdited)
             return;
 
         e.Handled = WaveGrid.BeginEdit();
         if (e.Handled && GetCurrentCellContent() is ComboBox comboBox)
             comboBox.IsDropDownOpen = true;
-    }
-
-    private bool IsCurrentCellBeingEdited()
-    {
-        return GetCurrentCellContent()?.Parent is DataGridCell { IsEditing: true };
     }
 
     /// <summary>Gets what is in the current cell: the control that edits it while it is being edited, and otherwise the one that shows it.</summary>

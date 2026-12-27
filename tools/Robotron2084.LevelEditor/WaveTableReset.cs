@@ -24,7 +24,8 @@ public sealed class WaveTableReset(string menuText, ImmutableArray<WaveTableDefi
             "",
             $"The files are in {folderPath}.",
             "",
-            "Every change made to these waves will be lost, whether it has been saved or not. This cannot be undone.",
+            "Every change made to these waves will be lost, whether it has been saved or not.",
+            "Until you close the editor or load a folder, Edit > Undo brings them back, and File > Save then saves them.",
             "",
             "Are you sure?"
         ];

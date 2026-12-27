@@ -12,6 +12,9 @@ public abstract class WaveTableViewModel
     /// <summary>Whether several changes are being made that count as one.</summary>
     private bool _isChangingTogether;
 
+    /// <summary>What is in the table's file.</summary>
+    private WaveTableContent _savedContent;
+
     /// <summary>Makes the table.</summary>
     /// <param name="title">Which games play the waves.</param>
     /// <param name="filePath">The file.</param>
@@ -27,8 +30,12 @@ public abstract class WaveTableViewModel
         _waveSpreadsheetText = new WaveSpreadsheetText(Parameters);
         RepeatedCount = CreateRepeatedCountCell(repeatedCount, rows.Length);
 
-        foreach (var cell in Rows.SelectMany(row => row.Cells).Append(RepeatedCount))
-            cell.PropertyChanged += (_, _) => RecordChange();
+        Content = WaveTableContent.Create(Rows, RepeatedCount.Text);
+        _savedContent = Content;
+
+        RepeatedCount.PropertyChanged += (_, _) => RecordChange();
+        foreach (var row in Rows)
+            row.Changed += (_, _) => RecordChange();
     }
 
     /// <summary>Raised when something in the table is changed, and when it is saved.</summary>
@@ -37,6 +44,9 @@ public abstract class WaveTableViewModel
     ///     anew while a cell is being edited.
     /// </remarks>
     public event EventHandler? Changed;
+
+    /// <summary>Raised when somebody stops typing the number of waves to repeat.</summary>
+    public event EventHandler? TypingFinished;
 
     /// <summary>Which games play the waves, for the table's tab.</summary>
     public string Title { get; }
@@ -56,8 +66,11 @@ public abstract class WaveTableViewModel
     /// <summary>What is wrong with the table, a sentence for each problem. It can only be saved when there are none.</summary>
     public IReadOnlyList<string> Problems { get; private set; } = [];
 
-    /// <summary>Whether something has been changed since the table was loaded or saved.</summary>
-    public bool HasUnsavedChanges { get; private set; }
+    /// <summary>What is in the table now.</summary>
+    public WaveTableContent Content { get; private set; }
+
+    /// <summary>Whether what is in the table is different from what is in its file.</summary>
+    public bool HasUnsavedChanges => !Content.IsSameAs(_savedContent);
 
     /// <summary>Says what the game plays after the table's last wave, with an example. It says nothing while the number of waves to repeat is wrong.</summary>
     public string GetRepeatNote()
@@ -142,23 +155,50 @@ public abstract class WaveTableViewModel
     /// <summary>Notes that the table is in its file as it is on the screen.</summary>
     public void MarkAsSaved()
     {
-        HasUnsavedChanges = false;
+        _savedContent = Content;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Notes that the table is taking the place of another with the same file, so what was saved from that one is what is in the file.</summary>
+    /// <param name="waveTableViewModel">The other table.</param>
+    public void TakeFileFrom(WaveTableViewModel waveTableViewModel)
+    {
+        _savedContent = waveTableViewModel._savedContent;
+    }
+
+    /// <summary>Puts back everything that was in the table at an earlier moment, as one change.</summary>
+    /// <param name="waveTableContent">What was in it.</param>
+    public void Restore(WaveTableContent waveTableContent)
+    {
+        ChangeTogether(() =>
+        {
+            foreach (var (row, texts) in Rows.Zip(waveTableContent.WaveTexts))
+                row.SetTexts(texts);
+
+            RepeatedCount.Text = waveTableContent.RepeatedCountText;
+        });
+    }
+
+    /// <summary>Makes what is typed next into the number of waves to repeat a change of its own, to be undone by itself.</summary>
+    public void FinishTyping()
+    {
+        TypingFinished?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Makes the game's own table from the rows. Nothing is wrong with them when this is called.</summary>
     protected abstract object CreateWaves();
 
-    /// <summary>Notes that something was changed, and looks for problems again.</summary>
+    /// <summary>Notes that something was changed, if it was, and looks for problems again.</summary>
     private void RecordChange()
     {
-        HasUnsavedChanges = true;
-        if (!_isChangingTogether)
-            FindProblems();
-    }
+        if (_isChangingTogether)
+            return;
 
-    private void FindProblems()
-    {
+        var content = Content.CreateNext(Rows, RepeatedCount.Text);
+        if (content.IsSameAs(Content))
+            return;
+
+        Content = content;
         Problems = GetProblems();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -176,7 +216,7 @@ public abstract class WaveTableViewModel
         finally
         {
             _isChangingTogether = false;
-            FindProblems();
+            RecordChange();
         }
     }
 

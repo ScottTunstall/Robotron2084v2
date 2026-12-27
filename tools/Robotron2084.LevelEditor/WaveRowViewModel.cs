@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.ComponentModel;
 using Robotron2084.Waves.Models;
 
 namespace Robotron2084.LevelEditor;
@@ -7,6 +8,9 @@ namespace Robotron2084.LevelEditor;
 public sealed class WaveRowViewModel
 {
     private readonly WaveRowType _waveRowType;
+
+    /// <summary>Whether several values are being changed that count as one change.</summary>
+    private bool _isChangingTogether;
 
     /// <summary>Makes the row for a wave.</summary>
     /// <param name="waveRowType">What kind of wave it is.</param>
@@ -27,8 +31,12 @@ public sealed class WaveRowViewModel
 
         MarkCells();
         foreach (var cell in Cells)
-            cell.PropertyChanged += (_, _) => MarkCells();
+            cell.PropertyChanged += OnCellChanged;
     }
+
+    /// <summary>Raised when values have been changed: once for a change to several of them.</summary>
+    /// <remarks>A switch and the value it puts back to its value for off have both changed by the first time it is raised.</remarks>
+    public event EventHandler? Changed;
 
     /// <summary>The wave's number.</summary>
     public int WaveNumber { get; }
@@ -75,6 +83,23 @@ public sealed class WaveRowViewModel
     /// <param name="texts">The other wave's values, in the order of <see cref="Cells" />.</param>
     public void SetTexts(ImmutableArray<string> texts)
     {
+        ChangeTogether(() => ReplaceTexts(texts));
+    }
+
+    /// <summary>Changes every value to a copied wave's, except the wave's number. A value whose switch is off goes to its value for off.</summary>
+    /// <param name="texts">The copied wave's values, in the order of <see cref="Cells" />.</param>
+    public void Paste(ImmutableArray<string> texts)
+    {
+        ChangeTogether(() =>
+        {
+            ReplaceTexts(texts);
+            foreach (var waveParameterSwitch in _waveRowType.Switches)
+                ApplySwitch(waveParameterSwitch);
+        });
+    }
+
+    private void ReplaceTexts(ImmutableArray<string> texts)
+    {
         foreach (var (cell, text) in Cells.Zip(texts))
         {
             if (cell.Name != nameof(WaveNumber))
@@ -82,13 +107,33 @@ public sealed class WaveRowViewModel
         }
     }
 
-    /// <summary>Changes every value to a copied wave's, except the wave's number. A value whose switch is off goes to its value for off.</summary>
-    /// <param name="texts">The copied wave's values, in the order of <see cref="Cells" />.</param>
-    public void Paste(ImmutableArray<string> texts)
+    /// <summary>Makes several changes, and looks at the wave again only once, after the last.</summary>
+    /// <param name="change">Makes the changes.</param>
+    private void ChangeTogether(Action change)
     {
-        SetTexts(texts);
-        foreach (var waveParameterSwitch in _waveRowType.Switches)
-            ApplySwitch(waveParameterSwitch);
+        _isChangingTogether = true;
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _isChangingTogether = false;
+            FinishChange();
+        }
+    }
+
+    /// <summary>Follows a value that was changed. Whether it can be changed is not part of the wave.</summary>
+    private void OnCellChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WaveCellViewModel.Text) && !_isChangingTogether)
+            FinishChange();
+    }
+
+    private void FinishChange()
+    {
+        MarkCells();
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Lets a value be changed only while its switch is on, and puts it back to its value for off when the switch goes off.</summary>
