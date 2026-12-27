@@ -36,7 +36,7 @@ public sealed class WaveTableFolder(string path)
     /// <exception cref="PersistenceException">The file cannot be read, or has waves in it that cannot be played.</exception>
     public WaveTable Load(string fileName)
     {
-        return WaveTableFile.Load(GetFilePath(fileName));
+        return WaveTableFile.Load(GetFilePath(fileName), WaveTableFormat.Get(fileName));
     }
 
     /// <summary>Puts files back as they came with the game. Whatever was in them is lost. The other files are left as they are.</summary>
@@ -47,7 +47,7 @@ public sealed class WaveTableFolder(string path)
         foreach (var waveTableFault in waveTableFaults)
         {
             var waveTable = GetTableInCode(waveTableFault.FileName);
-            WaveTableFile.Save(GetFilePath(waveTableFault.FileName), waveTable);
+            WaveTableFile.Save(GetFilePath(waveTableFault.FileName), waveTable, WaveTableFormat.Get(waveTableFault.FileName));
         }
     }
 
