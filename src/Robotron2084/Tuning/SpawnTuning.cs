@@ -3,10 +3,6 @@ namespace Robotron2084.Tuning;
 /// <summary>Where the wave places its entities, how the wave generator scales them, and how many may exist at once.</summary>
 public static class SpawnTuning
 {
-    /// <summary>The most speed bonus that wave numbers can add to the robots of a wave.</summary>
-    /// <remarks>Port only: the wave generator's own limit.</remarks>
-    public const int EnemySpeedBonusMaxPerWave = 5;
-
     /// <summary>The most enforcers dropped by spheroids that may be alive at once.</summary>
     /// <remarks>
     ///     Original source: the ROM counter <c>ENFCNT</c> (notes §11; the notes do not record its <c>.ASM</c> file). Disassembly: <c>asm/robomame.asm</c> <c>DROP_ENFORCER</c>
