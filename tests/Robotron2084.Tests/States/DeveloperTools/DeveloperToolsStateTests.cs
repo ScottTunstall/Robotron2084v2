@@ -1,9 +1,13 @@
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
+using Robotron2084.Input;
+using Robotron2084.Persistence;
 using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
+using Robotron2084.States.Models;
+using Robotron2084.States.NotAiSlop;
 using Robotron2084.Tests.States.Attract;
 using Xunit;
 
@@ -19,13 +23,13 @@ public sealed class DeveloperToolsStateTests
     private const int SmallTextHeight = 10;
 
     /// <summary>The place of HIGH SCORE (CLASSIC) in the page's list of options, counting from 0.</summary>
-    private const int ClassicHighScoreLine = 5;
+    private const int ClassicHighScoreLine = 6;
 
     /// <summary>The place of HIGH SCORE (EXTENDED) in the page's list of options, counting from 0.</summary>
-    private const int ExtendedHighScoreLine = 6;
+    private const int ExtendedHighScoreLine = 7;
 
     /// <summary>The place of HIGH SCORE (FIREWORKS) in the page's list of options, counting from 0.</summary>
-    private const int FireworksHighScoreLine = 7;
+    private const int FireworksHighScoreLine = 8;
 
     [Theory]
     [InlineData(ClassicHighScoreLine, TestHighScorePages.ClassicTitle)]
@@ -58,6 +62,17 @@ public sealed class DeveloperToolsStateTests
 
         Assert.Equal(TestHighScorePages.ExtendedTitle, highScoreTableState.Title);
         Assert.IsType<Fireworks>(highScoreTableState.Background);
+    }
+
+    [Fact]
+    public void TheFirstOption_OpensTheScreenTheProgramStartsOn()
+    {
+        // The screen measures its text as it opens, so it needs sprites that are there, though none are drawn.
+        var gameStateParams = new GameStateParams(new TextureSet(new DistinctTextureSource()), TestHighScorePages.Create(),
+            ControlSettings.CreateDefaults(), new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1),
+            TimeProvider.System);
+
+        Assert.IsType<NotAiSlopState>(new DeveloperToolsState(gameStateParams).CreateScreen(0));
     }
 
     /// <summary>Makes the page over high score tables that celebrate with fireworks, as the EXTENDED page does.</summary>

@@ -4,6 +4,7 @@ using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Gameplay;
 using Robotron2084.States.Interlude;
 using Robotron2084.States.Menus;
+using Robotron2084.States.NotAiSlop;
 using Robotron2084.States.ScoreEntry;
 using Robotron2084.States.SpriteTest;
 using Xunit;
@@ -41,7 +42,7 @@ public sealed class AttractScreenTests
     ///     the ONLY5P page, plus the port-only definitions and GAME ADJUSTMENT pages, the sprite test, the sound test and
     ///     the speech test, and the DEVELOPER TOOLS page — which is opened by F10 from every screen, so it deliberately
     ///     does NOT take the attract cycle's keys (its own number keys choose an option), and the menu page, whose own
-    ///     keys choose its lines.
+    ///     keys choose its lines, and the NOT AI SLOP screen before the attract cycle, where every key only moves on.
     /// </summary>
     private static readonly Type[] NotAttractScreens =
     [
@@ -58,7 +59,8 @@ public sealed class AttractScreenTests
         typeof(SpriteTestState),
         typeof(SoundTestState),
         typeof(SpeechTestState),
-        typeof(DeveloperToolsState)
+        typeof(DeveloperToolsState),
+        typeof(NotAiSlopState)
     ];
 
     [Fact]

@@ -17,7 +17,7 @@ namespace Robotron2084.Tests.States.DeveloperTools;
 public sealed class TestPagesJoypadTests
 {
     /// <summary>The place of SPRITE TEST in the DEVELOPER TOOLS page's list, counting from 0.</summary>
-    private const int SpriteTestLine = 10;
+    private const int SpriteTestLine = 11;
 
     private static readonly InputSnapshot StickDown = TestSnapshots.WithPad(TestPads.Pad(new Vector2(0, -1)));
 

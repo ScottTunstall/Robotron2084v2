@@ -8,6 +8,7 @@ using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Menus.Models;
 using Robotron2084.States.Models;
+using Robotron2084.States.NotAiSlop;
 using Robotron2084.Tests.Input;
 using Robotron2084.Tests.States.Attract;
 using Xunit;
@@ -22,10 +23,10 @@ public sealed class BackNavigationTests
     private const int SettingsLine = 3;
 
     /// <summary>The place of STORY in the DEVELOPER TOOLS page's list, counting from 0.</summary>
-    private const int StoryLine = 3;
+    private const int StoryLine = 4;
 
     /// <summary>The place of SPRITE TEST in the DEVELOPER TOOLS page's list, counting from 0.</summary>
-    private const int SpriteTestLine = 10;
+    private const int SpriteTestLine = 11;
 
     private readonly GameStateManager _gameStateManager;
 
@@ -118,6 +119,20 @@ public sealed class BackNavigationTests
     public void WhenTheAttractSequenceMovesOnByItself_TheDeveloperToolsPageIsStillGoneBackTo()
     {
         OpenDeveloperToolsLine(StoryLine);
+        _gameStateManager.TransitionTo(CreateAttractScreen());
+
+        GoBack();
+
+        Assert.IsType<DeveloperToolsState>(_gameStateManager.CurrentGameState);
+    }
+
+    [Fact]
+    public void WhenTheScreenBeforeTheAttractSequenceMovesOnByItself_TheDeveloperToolsPageIsStillGoneBackTo()
+    {
+        var developerToolsState = new DeveloperToolsState(_gameStateParams);
+        _gameStateManager.TransitionTo(developerToolsState);
+        _gameStateManager.OpenFromPage(developerToolsState,
+            new NotAiSlopState(_gameStateParams, CreateAttractScreen, new NotAiSlopScene(default)));
         _gameStateManager.TransitionTo(CreateAttractScreen());
 
         GoBack();
