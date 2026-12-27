@@ -68,10 +68,10 @@ internal sealed class PageTrail
         _menuPages.RemoveAt(_menuPages.Count - 1);
     }
 
-    /// <summary>Says whether a screen is part of the attract sequence.</summary>
+    /// <summary>Says whether a screen is part of the attract sequence, or is shown before it and goes on to it.</summary>
     private static bool IsAttractScreen(IGameState gameState)
     {
-        return AttractNavigation.GetStep(gameState) is not null;
+        return gameState is IBeforeAttractState || AttractNavigation.GetStep(gameState) is not null;
     }
 
     /// <summary>Takes a page off the trail, and every page after it. A page that is not on the trail changes nothing.</summary>

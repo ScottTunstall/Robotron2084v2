@@ -11,6 +11,7 @@ using Robotron2084.States.Attract;
 using Robotron2084.States.Attract.Models;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
+using Robotron2084.States.NotAiSlop;
 using Robotron2084.States.SpriteTest;
 
 namespace Robotron2084.States.DeveloperTools;
@@ -23,7 +24,8 @@ namespace Robotron2084.States.DeveloperTools;
 ///     list. WHITE for the heading, the instructions and the exit line, GREEN for the options, and the
 ///     highlighted option strobing in the page's own cycling palette index (notes §115) exactly as the selected
 ///     line does on those two pages.
-///     The options jump straight to the MAIN MENU page, then to the screens the attract cycle passes through in the order
+///     The options jump straight to the NOT AI SLOP screen that the program starts on (notes §183), then to the MAIN MENU
+///     page, then to the screens the attract cycle passes through in the order
 ///     the cycle
 ///     shows them: the title page on its arcade pane (the ROBOTRON 2084 presentation page as the cabinet
 ///     prints it), the title page on the pane that carries the port's credit, the STORY movie, the
@@ -31,7 +33,7 @@ namespace Robotron2084.States.DeveloperTools;
 ///     EXTENDED table as it celebrates a new high score, with its fireworks,
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
 ///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and
-///     GENERAL SPEECH TEST pages (notes §149), which have no number keys.
+///     GENERAL SPEECH TEST pages (notes §149). The lines after the tenth have no number keys.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
 ///     directly. F10 (or B) closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
@@ -64,7 +66,7 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
 
     private const int LabelColumn = 75;
 
-    private const int LineStep = 18;
+    private const int LineStep = 17;
 
     // The page's own colours (notes §108) are the GAME ADJUSTMENT page's: WHITE (palette index 9) for the
     // heading, the instructions and the exit line, GREEN (palette index 6) for the options themselves. No palette index
@@ -89,7 +91,8 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     ];
 
     /// <summary>
-    ///     The page's options in list order: the MAIN MENU page, then the attract cycle's own screens in the order the cycle
+    ///     The page's options in list order: the NOT AI SLOP screen that the program starts on (notes §183), then the
+    ///     MAIN MENU page, then the attract cycle's own screens in the order the cycle
     ///     shows them (notes §94/§95), then the two service pages — the port's control definitions
     ///     and the arcade's GAME ADJUSTMENT settings (notes §131) — then the SPRITE TEST page, the SOUND TEST page and the
     ///     GORF, BERZERK and GENERAL
@@ -97,6 +100,7 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     /// </summary>
     private static readonly string[] Options =
     [
+        "NOT AI SLOP",
         "MAIN MENU",
         "TITLE PAGE 1",
         "TITLE PAGE 2",
@@ -273,6 +277,8 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     {
         Func<IGameState>[] screenMakers =
         [
+            // Port only: the screen the program starts on, which goes on to the title page.
+            () => new NotAiSlopState(_gameStateParams, () => new TitleScreenState(_gameStateParams)),
             // Port only: the page where a game is started, the game style chosen and the settings opened.
             () => new MainMenuState(_gameStateParams, _gameSettingsStore),
             // The title page as the cabinet prints it: its own pane, held open (notes §107).

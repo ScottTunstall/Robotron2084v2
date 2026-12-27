@@ -1,0 +1,105 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using Robotron2084.Core;
+using Robotron2084.Graphics;
+using Robotron2084.Input;
+using Robotron2084.States.Models;
+using Robotron2084.States.NotAiSlop.Models;
+using Robotron2084.Tuning;
+
+namespace Robotron2084.States.NotAiSlop;
+
+/// <summary>The NOT AI SLOP screen: the first thing the program shows, once, before the title page.</summary>
+/// <remarks>
+///     <list type="bullet">
+///         <item>Port only: the arcade has no such screen (notes §183).</item>
+///         <item>It moves on by itself when its scene is over, or as soon as anything is pressed or pushed.</item>
+///         <item>
+///             It is not one of the attract cycle's screens, which start a game or open the menu page on some keys. Here every
+///             key does the same thing.
+///         </item>
+///     </list>
+/// </remarks>
+internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
+{
+    private readonly AnyInputDetector _anyInputDetector = new();
+    private readonly Func<IGameState> _createNextState;
+    private readonly NotAiSlopScene _scene;
+    private readonly TextureSet _textureSet;
+
+    /// <summary>Opens the screen.</summary>
+    /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
+    /// <param name="createNextState">Makes the screen that comes after this one.</param>
+    public NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState)
+        : this(gameStateParams, createNextState, CreateScene(gameStateParams.TextureSet))
+    {
+    }
+
+    /// <summary>Opens the screen on a scene that has already been set (test hook).</summary>
+    /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
+    /// <param name="createNextState">Makes the screen that comes after this one.</param>
+    /// <param name="scene">The scene.</param>
+    internal NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState, NotAiSlopScene scene)
+    {
+        _createNextState = createNextState;
+        _scene = scene;
+        _textureSet = gameStateParams.TextureSet;
+
+        // The screen this one was opened from may have left the entry holding any colour.
+        _textureSet.BlitterDraw.GamePalette?.ResetToDefault(NotAiSlopTuning.WhiteTextPaletteIndex);
+    }
+
+    /// <summary>Draws the scene. There is no wall around it.</summary>
+    /// <param name="spriteBatch">What the screen is drawn with.</param>
+    /// <param name="font">Not used: the text is in the arcade's large font.</param>
+    public void Draw(SpriteBatch spriteBatch, SpriteFont font)
+    {
+        _scene.Draw(spriteBatch, _textureSet);
+    }
+
+    /// <summary>Reads the keyboard and every gamepad, and moves the scene on, or moves on to the next screen.</summary>
+    /// <param name="gameTime">Not used. The scene counts in <see cref="ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
+    /// <param name="gameStateManager">Moves on to the next screen.</param>
+    public void Update(GameTime gameTime, GameStateManager gameStateManager)
+    {
+        Advance(Keyboard.GetState(), ReadGamePads(), gameStateManager);
+    }
+
+    /// <summary>Moves the scene on by a tick, or moves on to the next screen, given what the inputs are doing.</summary>
+    /// <param name="keyboardState">This tick's keyboard.</param>
+    /// <param name="gamePadStates">What every gamepad is doing this tick.</param>
+    /// <param name="gameStateManager">Moves on to the next screen.</param>
+    internal void Advance(KeyboardState keyboardState, IReadOnlyList<GamePadState> gamePadStates, GameStateManager gameStateManager)
+    {
+        var wasAnythingPressed = _anyInputDetector.Advance(keyboardState, gamePadStates);
+        if (wasAnythingPressed || _scene.IsOver())
+        {
+            gameStateManager.TransitionTo(_createNextState());
+            return;
+        }
+
+        _scene.Update();
+    }
+
+    /// <summary>Makes the scene, with its lines measured in the arcade's large font.</summary>
+    private static NotAiSlopScene CreateScene(TextureSet textureSet)
+    {
+        var arcadeText = textureSet.ArcadeText;
+        var heartOffset = arcadeText.MeasureLargeText(NotAiSlopScene.HeartLineText);
+        var letterOffset = arcadeText.MeasureLargeText(NotAiSlopScene.LineWithoutLetter);
+        var letterWidth = arcadeText.MeasureLargeText(NotAiSlopScene.Letter) - HudLayout.LargeFontTrailingBlankPixels;
+
+        return new NotAiSlopScene(new NotAiSlopTextSizes(
+            ScreenSize.ToPortPixelsFromArcadePixels(heartOffset),
+            ScreenSize.ToPortPixelsFromArcadePixels(heartOffset + textureSet.HeartTexture.Width),
+            ScreenSize.ToPortPixelsFromArcadePixels(letterOffset),
+            ScreenSize.ToPortPixelsFromArcadePixels(letterOffset + letterWidth)));
+    }
+
+    /// <summary>Reads every gamepad there can be, not only the two the game is played with.</summary>
+    private static GamePadState[] ReadGamePads()
+    {
+        return [.. Enumerable.Range(0, GamePad.MaximumGamePadCount).Select(GamePad.GetState)];
+    }
+}
