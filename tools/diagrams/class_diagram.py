@@ -201,7 +201,7 @@ wtab = s.cls(850, 1160, "WaveTables", "spawn", "«static»", methods=[
     "+ Get(GameStyle, GameMode): IWaveSource"], w=270, note="Classic, Extended, two-player tables")
 wparams = s.cls(850, 1290, "WaveParams", "spawn", "«record»", qual="Robotron2084.Waves.Models", fields=[
     "+ WaveNumber, GruntCount, HulkCount, …",
-    "+ GruntSpeedFloor, EnforcerFireDelay, …",
+    "+ ShortestGruntMoveDelay, EnforcerFireDelay, …",
     "+ Openings, GruntReserveCount, …"], w=300)
 
 ekinds = s.cls(1240, 1075, "EnemyKinds", "spawn", "«static»", fields=["+ All: IReadOnlyList<EnemyKindRow>"], w=360,
