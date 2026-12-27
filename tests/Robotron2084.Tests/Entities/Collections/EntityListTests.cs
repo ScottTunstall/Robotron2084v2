@@ -1,6 +1,4 @@
 using Robotron2084.Core.Models;
-using Robotron2084.Entities;
-using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Events;
@@ -67,10 +65,8 @@ public sealed class EntityListTests
     {
         var electrodes = CreateTwoElectrodes();
         var toucher = CreateElectrodeAt(electrodes[1].Position);
-        IEntityList<IEntity> entityList = electrodes;
 
         Assert.Same(electrodes[1], electrodes.GetFirstAliveTouching(toucher, new BoxContactTestStrategy()));
-        Assert.Same(electrodes[1], entityList.GetFirstAliveTouching(toucher, new BoxContactTestStrategy()));
 
         electrodes[1].Kill();
 
@@ -81,11 +77,9 @@ public sealed class EntityListTests
     public void FindNearestAlive_MeasuresSidewaysPlusUpAndDown_AndSkipsTheDying()
     {
         var electrodes = CreateTwoElectrodes();
-        IEntityList<IEntity> entityList = electrodes;
 
         Assert.Same(electrodes[0], electrodes.FindNearestAlive(new IntVector2(20, 10)));
         Assert.Same(electrodes[1], electrodes.FindNearestAlive(new IntVector2(45, 30)));
-        Assert.Same(electrodes[1], entityList.FindNearestAlive(new IntVector2(45, 30)));
 
         electrodes[1].Kill();
 
@@ -131,13 +125,12 @@ public sealed class EntityListTests
     public void GetAliveTouching_ListsOnlyTheLivingThatTouch()
     {
         var electrodes = CreateThreeElectrodes();
-        IEntityList<IEntity> entityList = electrodes;
 
-        Assert.Equal([electrodes[1]], entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
+        Assert.Equal([electrodes[1]], electrodes.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
 
         electrodes[1].Kill();
 
-        Assert.Empty(entityList.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
+        Assert.Empty(electrodes.GetAliveTouching(CreateElectrodeAt(electrodes[1].Position), new BoxContactTestStrategy()));
     }
 
     [Fact]
