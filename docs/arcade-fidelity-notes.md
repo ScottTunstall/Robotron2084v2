@@ -11478,7 +11478,7 @@ The author did not say the following, so they can be changed:
 
 The character in the game is the **EvilOtto**. It does everything asked for above. It has one animation frame (`EvilOtto_1`), 8 by 8 arcade pixels (author, 2026-12-20: *"way too big now. I think I'd like him to be resized by 50%"*; it was 16 by 16).
 
-- **Which games:** every wave of both EXTENDED tables has the EvilOttos switched on (the `EvilOttos` column), so they come in one-player, two-player alternate and two-player simultaneous games. The CLASSIC table has them off. This settles one thing §157 left undecided: an EXTENDED one-player or alternate game does have a door, for the EvilOtto only.
+- **Which games:** every EXTENDED wave but the special ones (`IsSpecialWave`) has the EvilOttos switched on, so they come in one-player, two-player alternate and two-player simultaneous games. A CLASSIC wave never has them. No wave table says so: the `EvilOttos` property was taken out of the EXTENDED waves on 2026-12-27, for now (`ledger.md` D-179), and `WaveParams.CreateFromWave` works it out. This settles one thing §157 left undecided: an EXTENDED one-player or alternate game does have a door, for the EvilOtto only.
 - **When:** all three of these are true (author, 2026-12-20: *"Otto should appear IF there's no grunts or brains left on the level AND the number of killable enemies is <3 AND a random time after killing the most recently enemy elapses - say from 3 to 15 seconds?"*):
   - No grunt or brain is alive. Tanks no longer keep it away.
   - Fewer than 3 killable enemies are left (`EvilOttoTuning.MostRobotsLeftForRelease` is 2). **The hulks do not count** (the author said yes to leaving them out): they cannot be killed. The progs count. The electrodes and the shots do not.
@@ -11795,7 +11795,7 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
 - `Waves`: one object for each wave, wave 1 first. There are as many waves as there are objects, so there is no count to change.
 
-The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
 
 ### CLASSIC and EXTENDED have separate models
 
