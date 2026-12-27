@@ -10,16 +10,22 @@
     <Project Path="installer/Robotron2084.Installer.Windows/Robotron2084.Installer.Windows.csproj">
       <Build Solution="Debug|*" Project="false" />
     </Project>
+    <Project Path="installer/Robotron2084.LevelEditor.Installer.Windows/Robotron2084.LevelEditor.Installer.Windows.csproj">
+      <Build Solution="Debug|*" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Robotron2084/Robotron2084.csproj" />
+    <Project Path="src/Robotron2084.WaveFiles/Robotron2084.WaveFiles.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Robotron2084.Tests/Robotron2084.Tests.csproj" />
-    <Project Path="tests/RobotronSoundPlayer.Tests/RobotronSoundPlayer.Tests.csproj" />
+    <Project Path="tests/Robotron2084.LevelEditor.Tests/Robotron2084.LevelEditor.Tests.csproj" />
+    <Project Path="tests/Robotron2084.SoundPlayer.Tests/Robotron2084.SoundPlayer.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
-    <Project Path="tools/RobotronSoundPlayer/RobotronSoundPlayer.csproj" />
-    <Project Path="tools/SpriteExtractor/SpriteExtractor.csproj" />
+    <Project Path="tools/Robotron2084.LevelEditor/Robotron2084.LevelEditor.csproj" />
+    <Project Path="tools/Robotron2084.SoundPlayer/Robotron2084.SoundPlayer.csproj" />
+    <Project Path="tools/Robotron2084.SpriteExtractor/Robotron2084.SpriteExtractor.csproj" />
   </Folder>
 </Solution>
