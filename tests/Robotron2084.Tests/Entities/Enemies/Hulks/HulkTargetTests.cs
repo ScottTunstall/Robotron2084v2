@@ -95,7 +95,7 @@ public sealed class HulkTargetTests
     public void TheField_ReportsThePlacesThatStillHoldAFamilyMember()
     {
         var playField = new PlayFieldBuilder()
-            .WithParameters(new WaveParams(1, MikeyCount: 1, MommyCount: 1, DaddyCount: 1))
+            .WithParameters(new WaveParams(1, MommyCount: 1, DaddyCount: 1, MikeyCount: 1))
             .Build();
         Assert.Equal([0, 1, 2], playField.PlayfieldEntities.FamilyList.GetOccupiedSlots());
 
@@ -177,7 +177,7 @@ public sealed class HulkTargetTests
     private static PlayField CreateField(int mikeys, int mommies, int daddies, params int[] familySlotsLeftOver)
     {
         return new PlayFieldBuilder()
-            .WithParameters(new WaveParams(1, MikeyCount: mikeys, MommyCount: mommies, DaddyCount: daddies,
+            .WithParameters(new WaveParams(1, MommyCount: mommies, DaddyCount: daddies, MikeyCount: mikeys,
                 HulkCount: ManyHulks))
             .WithFamilySlotsLeftOver(familySlotsLeftOver)
             .Build();
