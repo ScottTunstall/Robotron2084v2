@@ -152,14 +152,50 @@ public sealed record WaveParams(
     int TimeLimitInSeconds = 0,
     bool EnableXmasPresentElectrodes = false)
 {
-    /// <summary>Makes the parameters for a wave from a wave table's row.</summary>
+    /// <summary>Makes the parameters for a wave from the CLASSIC wave table's row. Everything the arcade does not have keeps its default, which is off.</summary>
     /// <param name="waveNumber">The wave number.</param>
     /// <param name="waveTableRow">The wave table's row for it.</param>
     /// <remarks>
     ///     <c>MaxEnforcersPerSpheroid</c> and <c>MaxTanksPerQuark</c> are kept in step with <c>MaxDropsX2</c>, for
     ///     anything that still reads them.
     /// </remarks>
-    public static WaveParams CreateFromWave(int waveNumber, WaveTableRow waveTableRow)
+    public static WaveParams CreateFromWave(int waveNumber, ClassicWaveTableRow waveTableRow)
+    {
+        return new WaveParams(
+            waveNumber,
+            waveTableRow.GruntCount,
+            waveTableRow.ElectrodeCount,
+            waveTableRow.MommyCount,
+            waveTableRow.DaddyCount,
+            waveTableRow.MikeyCount,
+            waveTableRow.HulkCount,
+            waveTableRow.BrainCount,
+            waveTableRow.SpheroidCount,
+            waveTableRow.QuarkCount,
+            waveTableRow.MaxDropsX2,
+            (waveTableRow.MaxDropsX2 + 1) / 2,
+            (waveTableRow.MaxDropsX2 + 1) / 2,
+            waveTableRow.GruntMoveDelay,
+            waveTableRow.GruntSpeedFloor,
+            waveTableRow.EnforcerFireDelay,
+            waveTableRow.SpheroidDropDelay,
+            waveTableRow.HulkBeatIntervalArcadeFrames,
+            waveTableRow.BrainFireDelay,
+            waveTableRow.BrainBeatWaitArcadeFrames,
+            waveTableRow.TankFireDelay,
+            waveTableRow.ShellSpeed,
+            waveTableRow.QuarkDropDelay,
+            waveTableRow.QuarkMaxSpeed);
+    }
+
+    /// <summary>Makes the parameters for a wave from an EXTENDED wave table's row.</summary>
+    /// <param name="waveNumber">The wave number.</param>
+    /// <param name="waveTableRow">The wave table's row for it.</param>
+    /// <remarks>
+    ///     <c>MaxEnforcersPerSpheroid</c> and <c>MaxTanksPerQuark</c> are kept in step with <c>MaxDropsX2</c>, for
+    ///     anything that still reads them.
+    /// </remarks>
+    public static WaveParams CreateFromWave(int waveNumber, ExtendedWaveTableRow waveTableRow)
     {
         return new WaveParams(
             waveNumber,

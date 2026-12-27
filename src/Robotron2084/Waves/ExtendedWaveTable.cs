@@ -15,7 +15,7 @@ namespace Robotron2084.Waves;
 public static class ExtendedWaveTable
 {
     /// <summary>The table, wave 1 first.</summary>
-    public static readonly WaveTable Table = new(
+    public static readonly ExtendedWaves Table = new(
         [
             new(1, GruntCount: 15, ElectrodeCount: 5, MommyCount: 1, DaddyCount: 1, MikeyCount: 0, HulkCount: 0, BrainCount: 0, SpheroidCount: 0, QuarkCount: 0, BerzerkRobotCount: 0,
                 GruntReserveCount: 0, SpheroidReserveCount: 0, QuarkReserveCount: 0, BerzerkRobotReserveCount: 0, Openings: 0,
@@ -260,6 +260,5 @@ public static class ExtendedWaveTable
                 MaxDropsX2: 11, GruntMoveDelay: 3, GruntSpeedFloor: 3, EnforcerFireDelay: 14, SpheroidDropDelay: 20, HulkBeatIntervalArcadeFrames: 5,
                 BrainFireDelay: 25, BrainBeatWaitArcadeFrames: 6, TankFireDelay: 24, ShellSpeed: 192, QuarkDropDelay: 14, QuarkMaxSpeed: 60)
         ],
-        24,
-        3);
+        24);
 }

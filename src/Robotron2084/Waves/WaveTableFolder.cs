@@ -20,7 +20,7 @@ public sealed class WaveTableFolder(string path)
         {
             try
             {
-                Load(fileName);
+                Check(fileName);
             }
             catch (PersistenceException exception)
             {
@@ -31,12 +31,19 @@ public sealed class WaveTableFolder(string path)
         return waveTableFaults;
     }
 
-    /// <summary>Loads a wave table.</summary>
-    /// <param name="fileName">The file's name, one of <see cref="WaveTableFileNames" />.</param>
+    /// <summary>Loads the CLASSIC wave table.</summary>
     /// <exception cref="PersistenceException">The file cannot be read, or has waves in it that cannot be played.</exception>
-    public WaveTable Load(string fileName)
+    public ClassicWaves LoadClassic()
     {
-        return WaveTableFile.Load(GetFilePath(fileName), WaveTableFormat.Get(fileName));
+        return WaveTableFile.Load<ClassicWaves>(GetFilePath(WaveTableFileNames.Classic));
+    }
+
+    /// <summary>Loads an EXTENDED wave table.</summary>
+    /// <param name="fileName">The file's name: <see cref="WaveTableFileNames.Extended" /> or <see cref="WaveTableFileNames.TwoPlayerSimultaneousExtended" />.</param>
+    /// <exception cref="PersistenceException">The file cannot be read, or has waves in it that cannot be played.</exception>
+    public ExtendedWaves LoadExtended(string fileName)
+    {
+        return WaveTableFile.Load<ExtendedWaves>(GetFilePath(fileName));
     }
 
     /// <summary>Puts files back as they came with the game. Whatever was in them is lost. The other files are left as they are.</summary>
@@ -45,24 +52,41 @@ public sealed class WaveTableFolder(string path)
     public void Revert(IEnumerable<WaveTableFault> waveTableFaults)
     {
         foreach (var waveTableFault in waveTableFaults)
-        {
-            var waveTable = GetTableInCode(waveTableFault.FileName);
-            WaveTableFile.Save(GetFilePath(waveTableFault.FileName), waveTable, WaveTableFormat.Get(waveTableFault.FileName));
-        }
+            Revert(waveTableFault.FileName);
     }
 
-    /// <summary>Gets the table in the code that a file came with the game holding.</summary>
+    /// <summary>Loads a file only to find out whether it can be.</summary>
+    /// <param name="fileName">The file's name, one of <see cref="WaveTableFileNames" />.</param>
+    /// <exception cref="PersistenceException">The file cannot be read, or has waves in it that cannot be played.</exception>
+    private void Check(string fileName)
+    {
+        if (fileName == WaveTableFileNames.Classic)
+            LoadClassic();
+        else
+            LoadExtended(fileName);
+    }
+
+    /// <summary>Puts a file back from the table in the code that it came with the game holding.</summary>
     /// <param name="fileName">The file's name.</param>
     /// <exception cref="ArgumentException">There is no table for a file with that name.</exception>
-    private static WaveTable GetTableInCode(string fileName)
+    /// <exception cref="PersistenceException">The file could not be written.</exception>
+    private void Revert(string fileName)
     {
-        return fileName switch
+        var filePath = GetFilePath(fileName);
+        switch (fileName)
         {
-            WaveTableFileNames.Classic => ClassicWaveTable.Table,
-            WaveTableFileNames.Extended => ExtendedWaveTable.Table,
-            WaveTableFileNames.TwoPlayerSimultaneousExtended => TwoPlayerSimultaneousExtendedWaveTable.Table,
-            _ => throw new ArgumentException($"{fileName} is not a wave table's file.", nameof(fileName))
-        };
+            case WaveTableFileNames.Classic:
+                WaveTableFile.Save(filePath, ClassicWaveTable.Table);
+                break;
+            case WaveTableFileNames.Extended:
+                WaveTableFile.Save(filePath, ExtendedWaveTable.Table);
+                break;
+            case WaveTableFileNames.TwoPlayerSimultaneousExtended:
+                WaveTableFile.Save(filePath, TwoPlayerSimultaneousExtendedWaveTable.Table);
+                break;
+            default:
+                throw new ArgumentException($"{fileName} is not a wave table's file.", nameof(fileName));
+        }
     }
 
     /// <summary>Gets a file's whole path.</summary>

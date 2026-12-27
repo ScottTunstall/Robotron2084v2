@@ -31,7 +31,6 @@ public sealed class WaveTableReader
     /// <exception cref="Persistence.PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
     public WaveParams ReadWave(int waveNumber, GameStyle gameStyle, GameMode gameMode)
     {
-        var waveTableRow = WaveTables.Get(gameStyle, gameMode).GetParameters(waveNumber);
-        return WaveParams.CreateFromWave(waveNumber, waveTableRow);
+        return WaveTables.Get(gameStyle, gameMode).GetWaveParams(waveNumber);
     }
 }

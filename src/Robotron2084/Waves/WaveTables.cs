@@ -8,7 +8,8 @@ namespace Robotron2084.Waves;
 ///     two-player simultaneous game, so each can be changed without the others.
 /// </summary>
 /// <remarks>
-///     Each is a file in the game's <c>Content/Waves</c> folder (<see cref="WaveTableFile" />), read once.
+///     Each is a file in the game's <c>Content/Waves</c> folder (<see cref="WaveTableFile" />), read once. The CLASSIC table and the EXTENDED ones are
+///     different types that have nothing in common, so that nothing done for EXTENDED can change CLASSIC.
 ///     <list type="bullet">
 ///         <item>
 ///             <c>ClassicWaveTable.json</c> is the arcade's own table, for the recommended difficulty, checked against
@@ -22,36 +23,50 @@ namespace Robotron2084.Waves;
 public static class WaveTables
 {
     /// <summary>The waves of a one-player or two-player alternate CLASSIC game.</summary>
-    private static readonly Lazy<WaveTable> Classic = CreateLazyTable(WaveTableFileNames.Classic);
+    private static readonly Lazy<ClassicWaves> Classic = new(WaveTableFolder.Default.LoadClassic);
 
     /// <summary>The waves of a one-player or two-player alternate EXTENDED game.</summary>
-    private static readonly Lazy<WaveTable> Extended = CreateLazyTable(WaveTableFileNames.Extended);
+    private static readonly Lazy<ExtendedWaves> Extended = new(() => WaveTableFolder.Default.LoadExtended(WaveTableFileNames.Extended));
 
     /// <summary>The waves of a two-player simultaneous EXTENDED game.</summary>
-    private static readonly Lazy<WaveTable> TwoPlayerSimultaneousExtended = CreateLazyTable(WaveTableFileNames.TwoPlayerSimultaneousExtended);
+    private static readonly Lazy<ExtendedWaves> TwoPlayerSimultaneousExtended =
+        new(() => WaveTableFolder.Default.LoadExtended(WaveTableFileNames.TwoPlayerSimultaneousExtended));
 
-    /// <summary>Gets the wave table for a game style and game mode.</summary>
+    /// <summary>Gets where the waves of a game come from.</summary>
     /// <param name="gameStyle">The game style.</param>
     /// <param name="gameMode">The game mode.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     ///     <paramref name="gameStyle" /> is not a game style, or cannot be played in that mode (<see cref="Session.PlayableGameModes" />).
     /// </exception>
     /// <exception cref="PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
-    public static WaveTable Get(GameStyle gameStyle, GameMode gameMode)
+    public static IWaveSource Get(GameStyle gameStyle, GameMode gameMode)
     {
         return (gameStyle, gameMode) switch
         {
-            (GameStyle.Classic, GameMode.OnePlayer or GameMode.TwoPlayerAlternate) => Classic.Value,
-            (GameStyle.Extended, GameMode.OnePlayer or GameMode.TwoPlayerAlternate) => Extended.Value,
-            (GameStyle.Extended, GameMode.TwoPlayerSimultaneous) => TwoPlayerSimultaneousExtended.Value,
+            (GameStyle.Classic, GameMode.OnePlayer or GameMode.TwoPlayerAlternate) => new ClassicWaveSource(GetClassic()),
+            (GameStyle.Extended, _) => new ExtendedWaveSource(GetExtended(gameMode)),
             _ => throw new ArgumentOutOfRangeException(nameof(gameStyle), gameStyle, $"There is no wave table for this game style in the mode {gameMode}.")
         };
     }
 
-    /// <summary>Makes a table that is loaded from its file the first time it is asked for.</summary>
-    /// <param name="fileName">The file's name, one of <see cref="WaveTableFileNames" />.</param>
-    private static Lazy<WaveTable> CreateLazyTable(string fileName)
+    /// <summary>Gets the CLASSIC wave table.</summary>
+    /// <exception cref="PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
+    public static ClassicWaves GetClassic()
     {
-        return new Lazy<WaveTable>(() => WaveTableFolder.Default.Load(fileName));
+        return Classic.Value;
+    }
+
+    /// <summary>Gets an EXTENDED wave table.</summary>
+    /// <param name="gameMode">The game mode.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameMode" /> is not a game mode.</exception>
+    /// <exception cref="PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
+    public static ExtendedWaves GetExtended(GameMode gameMode)
+    {
+        return gameMode switch
+        {
+            GameMode.OnePlayer or GameMode.TwoPlayerAlternate => Extended.Value,
+            GameMode.TwoPlayerSimultaneous => TwoPlayerSimultaneousExtended.Value,
+            _ => throw new ArgumentOutOfRangeException(nameof(gameMode), gameMode, "There is no wave table for this game mode.")
+        };
     }
 }
