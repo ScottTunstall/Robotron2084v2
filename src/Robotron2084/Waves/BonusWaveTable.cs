@@ -49,7 +49,7 @@ public static class BonusWaveTable
             MikeyCount: row.MikeyCount,
             GruntMoveDelay: row.GruntMoveDelay,
             GruntSpeedFloor: row.GruntSpeedFloor,
-            IsBonusWave: true,
+            IsEarnedBonusWave: true,
             SayBonusWave: true);
     }
 }

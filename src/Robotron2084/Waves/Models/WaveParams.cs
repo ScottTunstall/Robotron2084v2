@@ -74,9 +74,9 @@ namespace Robotron2084.Waves.Models;
 ///     The most robots that come through a door each time it opens. The difficulty setting gives it
 ///     (<see cref="DoorwayDifficulty" />).
 /// </param>
-/// <param name="IsBonusWave">
-///     Whether this is a bonus wave (port only, <see cref="BonusWaveTable" />). <paramref name="WaveNumber" /> is then the number of
-///     the ordinary wave that comes after it.
+/// <param name="IsEarnedBonusWave">
+///     Whether this is the bonus wave that the players earn (port only, <see cref="BonusWaveTable" />), which is not in a wave table.
+///     <paramref name="WaveNumber" /> is then the number of the ordinary wave that comes after it.
 /// </param>
 /// <param name="EnableEvilOttos">
 ///     Whether the EvilOttos come in to hurry the players up when few robots are left (port only, notes §167). No wave table says
@@ -92,7 +92,7 @@ namespace Robotron2084.Waves.Models;
 /// </param>
 /// <param name="IsSpecialWave">
 ///     Whether the wave is a special one, there to reward the players or to frighten them (port only, notes §177). Nobody is a
-///     chicken for the family left behind on one. It is not the same as a bonus wave (<paramref name="IsBonusWave" />).
+///     chicken for the family left behind on one. It is not the same as an earned bonus wave (<paramref name="IsEarnedBonusWave" />).
 /// </param>
 /// <param name="SayBonusWave">
 ///     Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes
@@ -138,7 +138,7 @@ public sealed record WaveParams(
     int TankReserveCount = 0,
     int BerzerkRobotReserveCount = 0,
     int RobotsPerDoor = DoorwayTuning.RobotsPerDoor,
-    bool IsBonusWave = false,
+    bool IsEarnedBonusWave = false,
     bool EnableEvilOttos = false,
     bool EnableXmasTreeElectrodes = false,
     ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
@@ -227,7 +227,7 @@ public sealed record WaveParams(
             EnableEvilOttos: !waveTableRow.IsSpecialWave,
             ElectrodeType: waveTableRow.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
-            SayBonusWave: waveTableRow.SayBonusWave,
+            SayBonusWave: waveTableRow.IsBonusWave,
             TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);
     }
 }
