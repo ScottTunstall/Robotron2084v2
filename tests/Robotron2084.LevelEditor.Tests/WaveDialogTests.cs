@@ -52,7 +52,7 @@ public sealed class WaveDialogTests
         {
             ShowAndClick(waveDialog, "Cancel", () =>
             {
-                foreach (var cell in waveRowViewModel.Cells.Where(cell => ((IWaveDialog)waveDialog).HasValue(cell.Name) && cell.Name != "MaxDropsX2"))
+                foreach (var cell in waveRowViewModel.Cells.Where(cell => ((IWaveDialog)waveDialog).HasValue(cell.Name)))
                 {
                     var control = (Control)waveDialog.FindName(cell.Name);
                     var valuePanel = (StackPanel)control.Parent;
@@ -66,17 +66,22 @@ public sealed class WaveDialogTests
     }
 
     [Theory]
-    [InlineData(WaveTableFileNames.Classic, "MaxDropsX2", "The most enforcers one spheroid can drop")]
-    [InlineData(WaveTableFileNames.Classic, "QuarkMaxDropsX2", "The most tanks one quark can drop")]
-    [InlineData(WaveTableFileNames.Extended, "MaxDropsX2", "The most enforcers one spheroid can drop")]
-    [InlineData(WaveTableFileNames.Extended, "QuarkMaxDropsX2", "The most tanks one quark can drop")]
+    [InlineData(WaveTableFileNames.Classic, "MaxEnforcersPerSpheroid", "The most enforcers one spheroid can drop")]
+    [InlineData(WaveTableFileNames.Classic, "MaxTanksPerQuark", "The most tanks one quark can drop")]
+    [InlineData(WaveTableFileNames.Extended, "MaxEnforcersPerSpheroid", "The most enforcers one spheroid can drop")]
+    [InlineData(WaveTableFileNames.Extended, "MaxTanksPerQuark", "The most tanks one quark can drop")]
     public void TheMostDrops_SaysWhatIsDropped(string fileName, string controlName, string toolTipStart)
     {
         RunWithDialog(fileName, (waveDialog, _) =>
         {
-            var control = (Control)waveDialog.FindName(controlName);
+            ShowAndClick(waveDialog, "Cancel", () =>
+            {
+                var control = (Control)waveDialog.FindName(controlName);
+                var toolTip = (string)((FrameworkElement)control.Parent).ToolTip;
 
-            Assert.StartsWith(toolTipStart, (string)((FrameworkElement)control.Parent).ToolTip);
+                Assert.StartsWith(toolTipStart, toolTip);
+                Assert.Contains("This number will be multiplied by 2", toolTip);
+            });
         });
     }
 
