@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Session.Models;
 using Robotron2084.Tuning;
@@ -86,9 +87,10 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the electrodes are Christmas trees (port only, notes §168). No wave table says so:
 ///     <see cref="XmasElectrodeSeason" /> switches it on in December.
 /// </param>
-/// <param name="ElectrodeType">
-///     Which type of electrode the wave has (port only, notes §177). Only a <see cref="GameStyle.Extended" /> wave can have
-///     one that is not the arcade's.
+/// <param name="ElectrodeVariant">Which of the arcade's shapes the electrodes are, from 0, or null for the one the arcade has on a wave with this number (notes §181).</param>
+/// <param name="IndestructibleElectrodeType">
+///     Which electrodes that nothing can destroy the wave has instead of the arcade's, or null when it has the arcade's (port
+///     only, notes §177). Only a <see cref="GameStyle.Extended" /> wave can have them.
 /// </param>
 /// <param name="IsSpecialWave">
 ///     Whether the wave is a special one, there to reward the players or to frighten them (port only, notes §177). Nobody is a
@@ -141,7 +143,8 @@ public sealed record WaveParams(
     bool IsEarnedBonusWave = false,
     bool EnableEvilOttos = false,
     bool EnableXmasTreeElectrodes = false,
-    ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
+    int? ElectrodeVariant = null,
+    ExtendedElectrodeType? IndestructibleElectrodeType = null,
     bool IsSpecialWave = false,
     bool SayBonusWave = false,
     int TimeLimitInSeconds = 0,
@@ -180,7 +183,8 @@ public sealed record WaveParams(
             waveTableRow.TankFireDelay,
             waveTableRow.TankShellSpeed,
             waveTableRow.QuarkDropDelay,
-            waveTableRow.QuarkMaxSpeed);
+            waveTableRow.QuarkMaxSpeed,
+            ElectrodeVariant: (int)waveTableRow.ElectrodeType);
     }
 
     /// <summary>Makes the parameters for a wave from an EXTENDED wave table's row.</summary>
@@ -192,6 +196,11 @@ public sealed record WaveParams(
     /// </remarks>
     public static WaveParams CreateFromWave(int waveNumber, ExtendedWaveTableRow waveTableRow)
     {
+        var indestructibleElectrodeTypeRow = IndestructibleElectrodeTypes.Find(waveTableRow.ElectrodeType);
+        int? electrodeVariant = null;
+        if (indestructibleElectrodeTypeRow is null)
+            electrodeVariant = (int)waveTableRow.ElectrodeType;
+
         return new WaveParams(
             waveNumber,
             waveTableRow.GruntCount,
@@ -225,7 +234,8 @@ public sealed record WaveParams(
             QuarkReserveCount: waveTableRow.QuarkReserveCount,
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
             EnableEvilOttos: !waveTableRow.IsSpecialWave,
-            ElectrodeType: waveTableRow.ElectrodeType,
+            ElectrodeVariant: electrodeVariant,
+            IndestructibleElectrodeType: indestructibleElectrodeTypeRow?.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
             SayBonusWave: waveTableRow.IsBonusWave,
             TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);

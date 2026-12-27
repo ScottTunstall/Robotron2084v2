@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using Robotron2084.Core;
-using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Session.Models;
 using Robotron2084.Waves.Models;
 
@@ -24,10 +23,10 @@ public static class XmasElectrodeSeason
     /// <param name="waveParams">The wave as its table gives it.</param>
     /// <param name="gameStyle">The game style.</param>
     /// <param name="timeProvider">Says what month it is, where the player is.</param>
-    /// <remarks>Only the arcade's own electrode is changed. A wave with another type, such as a bonus room, keeps it.</remarks>
+    /// <remarks>They take the place of any of the arcade's shapes. A wave whose electrodes cannot be destroyed, such as a bonus room, keeps them.</remarks>
     public static WaveParams Apply(WaveParams waveParams, GameStyle gameStyle, TimeProvider timeProvider)
     {
-        if (!XmasSeason.IsNow(timeProvider) || waveParams.ElectrodeType != ElectrodeType.Ordinary)
+        if (!XmasSeason.IsNow(timeProvider) || waveParams.IndestructibleElectrodeType is not null)
             return waveParams;
 
         var xmasElectrodeWaves = Waves[gameStyle];
