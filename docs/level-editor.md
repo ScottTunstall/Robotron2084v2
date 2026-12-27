@@ -39,12 +39,27 @@ Double-click a value to open a dialog for its wave, on the tab that has that val
 
 Max Drops X2 is on both the Spheroids and the Quarks tab, because they share it. In the EXTENDED tabs, these have no place in the dialog and are changed in the grid: Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings, Berzerk Speak and the two Berzerk robot counts.
 
-## Copy a row
+## Copy and paste rows
 
-1. Right-click the wave's number, in the first column, and choose **Copy row**.
-2. Right-click the number of the wave to change, and choose **Paste row**. Every value but the wave's number is replaced. You can paste the same row again over other waves.
+The first column of every grid is blank. It stands for the whole row.
 
-A row can only be pasted into the grid it was copied from, so **Paste row** is grey in the other tabs. A row can also be pasted into a spreadsheet, but not from one back into the editor.
+1. Click the blank column to select a row. Hold `Shift` and click another to select every row between them, or hold `Ctrl` to add one row at a time. The top left corner selects them all.
+2. Right-click the blank column of a selected row and choose **Copy Row**, or press `Ctrl+C`.
+3. Select where they are to go, and choose **Paste Row** from the same menu, or press `Ctrl+V`.
+
+Every value but the wave's number is replaced. If only the first row is selected, the copied rows go over it and the ones below it. If more rows are selected than were copied, and the copied ones fit them exactly, they are repeated. So one copied row can be pasted over many.
+
+Rows can only be pasted into the grid they were copied from. When they cannot be pasted, **Paste Row** is grey. Rest the mouse on it to see why.
+
+### To and from Excel
+
+Copied rows can be pasted into Excel or another spreadsheet, with their headings above them. To bring rows back, copy them in the spreadsheet **together with the headings**, then paste them as above.
+
+- Every column of the grid must be there, under its own heading. The order does not matter, and nor do capitals.
+- The rows go where you paste them, whatever is in the Wave Number column.
+- A value that is wrong is pasted, and turns red.
+- A time limit is left out if the wave is not a bonus wave.
+- Rows of the EXTENDED game cannot be pasted into the CLASSIC grid, or the other way round. The two EXTENDED grids have the same headings, so a spreadsheet's rows can go into either.
 
 ## When it will not save
 
