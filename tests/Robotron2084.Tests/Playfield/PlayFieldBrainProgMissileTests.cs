@@ -261,7 +261,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [InlineData(20, 6, new[] { 8, 15, 22, 29, 36 })] // 7.2 ticks
     public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int beatWaitArcadeFrames, int[] expectedTicks)
     {
-        Assert.Equal(beatWaitArcadeFrames, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(wave).BrainBeatWaitArcadeFrames);
+        Assert.Equal(beatWaitArcadeFrames, WaveTables.GetClassic().GetParameters(wave).BrainBeatWaitArcadeFrames);
 
         var playField = CreateField(new WaveParams(1));
         WarmUp(playField);
@@ -807,7 +807,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void WaveFive_EveryBrainStartsOnMikeysFamilySlot()
     {
-        var waveParams = WaveParams.CreateFromWave(5, WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).GetParameters(5));
+        var waveParams = WaveParams.CreateFromWave(5, WaveTables.GetClassic().GetParameters(5));
         Assert.Equal(15, waveParams.BrainCount);
         Assert.Equal(1, waveParams.MikeyCount);
 
