@@ -199,16 +199,12 @@ public static class DifficultyTuning
         var delta = effectiveDifficulty - GameSettings.RecommendedDifficulty;
         var magnitude = Math.Abs(delta);
 
-        // The two fields worked out from the maxDropsX2 value must follow it, as WaveParams.CreateFromWave works them out.
-        var maxDropsX2 = Adjust(waveParams.MaxDropsX2, MaxDropsX2Header, delta, magnitude);
-
         return waveParams with
         {
             GruntMoveDelay = Adjust(waveParams.GruntMoveDelay, GruntMoveDelayHeader, delta, magnitude),
             ShortestGruntMoveDelay = Adjust(waveParams.ShortestGruntMoveDelay, ShortestGruntMoveDelayHeader, delta, magnitude),
-            MaxDropsX2 = maxDropsX2,
-            MaxEnforcersPerSpheroid = (maxDropsX2 + 1) / 2,
-            MaxTanksPerQuark = (maxDropsX2 + 1) / 2,
+            MaxEnforcersPerSpheroidX2 = Adjust(waveParams.MaxEnforcersPerSpheroidX2, MaxDropsX2Header, delta, magnitude),
+            MaxTanksPerQuarkX2 = Adjust(waveParams.MaxTanksPerQuarkX2, MaxDropsX2Header, delta, magnitude),
             EnforcerFireDelay = Adjust(waveParams.EnforcerFireDelay, EnforcerFireDelayHeader, delta, magnitude),
             SpheroidDropDelay = Adjust(waveParams.SpheroidDropDelay, SpheroidDropDelayHeader, delta, magnitude),
             HulkMoveDelay = Adjust(waveParams.HulkMoveDelay, HulkMoveDelayHeader, delta, magnitude),

@@ -31,11 +31,11 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BrainCount">How many brains.</param>
 /// <param name="SpheroidCount">How many spheroids.</param>
 /// <param name="QuarkCount">How many quarks.</param>
-/// <param name="MaxDropsX2">
-///     The arcade's <c>ENFNUM</c>: a spheroid or quark picks a random number up to it and drops half of it, rounded up.
+/// <param name="MaxEnforcersPerSpheroidX2">
+///     Twice the most enforcers a spheroid may drop, which is the arcade's <c>ENFNUM</c>: a spheroid picks a random number up to it and drops half of it, rounded up.
+///     It is kept doubled because the difficulty setting moves it by less than a whole enforcer.
 /// </param>
-/// <param name="MaxEnforcersPerSpheroid">The most enforcers a spheroid may drop, kept in step with <paramref name="MaxDropsX2" />.</param>
-/// <param name="MaxTanksPerQuark">The most tanks a quark may drop, kept in step with <paramref name="MaxDropsX2" />.</param>
+/// <param name="MaxTanksPerQuarkX2">Twice the most tanks a quark may drop. In the arcade it is the same number as <paramref name="MaxEnforcersPerSpheroidX2" />.</param>
 /// <param name="GruntMoveDelay">The most beats a grunt waits between steps.</param>
 /// <param name="ShortestGruntMoveDelay">The fewest beats a grunt's wait can be cut down to as the wave goes on.</param>
 /// <param name="EnforcerFireDelay">The most fire beats an enforcer waits between sparks (<see cref="Robotron2084.Tuning.EnforcerTuning.FireBeatIntervalTicks" />).</param>
@@ -116,9 +116,8 @@ public sealed record WaveParams(
     int BrainCount = 0,
     int SpheroidCount = 0,
     int QuarkCount = 0,
-    int MaxDropsX2 = 10,
-    int MaxEnforcersPerSpheroid = 5,
-    int MaxTanksPerQuark = 5,
+    int MaxEnforcersPerSpheroidX2 = 10,
+    int MaxTanksPerQuarkX2 = 10,
     int GruntMoveDelay = 15,
     int ShortestGruntMoveDelay = 4,
     int EnforcerFireDelay = 24,
@@ -150,13 +149,12 @@ public sealed record WaveParams(
     int TimeLimitInSeconds = 0,
     bool EnableXmasPresentElectrodes = false)
 {
+    /// <summary>What the most that a spheroid or quark may drop is multiplied by, to make the number the arcade picks from.</summary>
+    private const int DropsMultiplier = 2;
+
     /// <summary>Makes the parameters for a wave from the CLASSIC wave table's row. Everything the arcade does not have keeps its default, which is off.</summary>
     /// <param name="waveNumber">The wave number.</param>
     /// <param name="waveTableRow">The wave table's row for it.</param>
-    /// <remarks>
-    ///     <c>MaxEnforcersPerSpheroid</c> and <c>MaxTanksPerQuark</c> are kept in step with <c>MaxDropsX2</c>, for
-    ///     anything that still reads them.
-    /// </remarks>
     public static WaveParams CreateFromWave(int waveNumber, ClassicWaveTableRow waveTableRow)
     {
         return new WaveParams(
@@ -170,9 +168,8 @@ public sealed record WaveParams(
             waveTableRow.BrainCount,
             waveTableRow.SpheroidCount,
             waveTableRow.QuarkCount,
-            waveTableRow.MaxDropsX2,
-            (waveTableRow.MaxDropsX2 + 1) / 2,
-            (waveTableRow.MaxDropsX2 + 1) / 2,
+            waveTableRow.MaxEnforcersPerSpheroid * DropsMultiplier,
+            waveTableRow.MaxTanksPerQuark * DropsMultiplier,
             waveTableRow.GruntMoveDelay,
             waveTableRow.ShortestGruntMoveDelay,
             waveTableRow.EnforcerFireDelay,
@@ -190,10 +187,6 @@ public sealed record WaveParams(
     /// <summary>Makes the parameters for a wave from an EXTENDED wave table's row.</summary>
     /// <param name="waveNumber">The wave number.</param>
     /// <param name="waveTableRow">The wave table's row for it.</param>
-    /// <remarks>
-    ///     <c>MaxEnforcersPerSpheroid</c> and <c>MaxTanksPerQuark</c> are kept in step with <c>MaxDropsX2</c>, for
-    ///     anything that still reads them.
-    /// </remarks>
     public static WaveParams CreateFromWave(int waveNumber, ExtendedWaveTableRow waveTableRow)
     {
         var indestructibleElectrodeTypeRow = IndestructibleElectrodeTypes.Find(waveTableRow.ElectrodeType);
@@ -212,9 +205,8 @@ public sealed record WaveParams(
             waveTableRow.BrainCount,
             waveTableRow.SpheroidCount,
             waveTableRow.QuarkCount,
-            waveTableRow.MaxDropsX2,
-            (waveTableRow.MaxDropsX2 + 1) / 2,
-            (waveTableRow.MaxDropsX2 + 1) / 2,
+            waveTableRow.MaxEnforcersPerSpheroid * DropsMultiplier,
+            waveTableRow.MaxTanksPerQuark * DropsMultiplier,
             waveTableRow.GruntMoveDelay,
             waveTableRow.ShortestGruntMoveDelay,
             waveTableRow.EnforcerFireDelay,

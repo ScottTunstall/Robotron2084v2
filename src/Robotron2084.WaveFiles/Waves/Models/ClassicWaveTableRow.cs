@@ -22,10 +22,12 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BrainCount">How many brains the wave starts with.</param>
 /// <param name="SpheroidCount">How many spheroids the wave starts with.</param>
 /// <param name="QuarkCount">How many quarks the wave starts with.</param>
-/// <param name="MaxDropsX2">
-///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops half of it, rounded up.
+/// <param name="MaxEnforcersPerSpheroid">
+///     The most enforcers a spheroid may drop. The game multiplies it by 2, picks a random number up to that, and drops half of it, rounded up.
+///     The arcade has the doubled number, and shares it with the quarks (notes §182).
 ///     Original source: <c>ENFNUM</c>. Disassembly: <c>$BE5E</c>.
 /// </param>
+/// <param name="MaxTanksPerQuark">The most tanks a quark may drop. It is picked in the same way as a spheroid's enforcers.</param>
 /// <param name="GruntMoveDelay">
 ///     The longest a grunt waits between moves, in beats. A smaller number is a faster grunt. Each grunt waits a random time up to this, so the grunts do not all move at once (notes §29).
 ///     Original source: <c>RRP8.ASM</c> <c>ROBSPD</c>. Disassembly: <c>$BE5C</c>.
@@ -85,7 +87,8 @@ public sealed record ClassicWaveTableRow(
     int BrainCount,
     int SpheroidCount,
     int QuarkCount,
-    int MaxDropsX2,
+    int MaxEnforcersPerSpheroid,
+    int MaxTanksPerQuark,
     int GruntMoveDelay,
     int ShortestGruntMoveDelay,
     int EnforcerFireDelay,
@@ -140,7 +143,8 @@ public sealed record ClassicWaveTableRow(
             (nameof(BrainCount), BrainCount),
             (nameof(SpheroidCount), SpheroidCount),
             (nameof(QuarkCount), QuarkCount),
-            (nameof(MaxDropsX2), MaxDropsX2),
+            (nameof(MaxEnforcersPerSpheroid), MaxEnforcersPerSpheroid),
+            (nameof(MaxTanksPerQuark), MaxTanksPerQuark),
             (nameof(GruntMoveDelay), GruntMoveDelay),
             (nameof(ShortestGruntMoveDelay), ShortestGruntMoveDelay),
             (nameof(EnforcerFireDelay), EnforcerFireDelay),
