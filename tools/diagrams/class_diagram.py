@@ -198,7 +198,7 @@ s.rel([bct.top(0.25), (bct.top(0.25)[0], ict.b)], "realize")
 gen = s.cls(850, 1075, "WaveParamsGenerator", "spawn", methods=[
     "+ Generate(wave, GameStyle, GameMode): WaveParams"], w=370)
 wtab = s.cls(850, 1160, "WaveTables", "spawn", "«static»", methods=[
-    "+ Get(GameStyle, GameMode): WaveTable"], w=270, note="Classic, Extended, two-player tables")
+    "+ Get(GameStyle, GameMode): IWaveSource"], w=270, note="Classic, Extended, two-player tables")
 wparams = s.cls(850, 1290, "WaveParams", "spawn", "«record»", qual="Robotron2084.Waves.Models", fields=[
     "+ WaveNumber, GruntCount, HulkCount, …",
     "+ GruntSpeedFloor, EnforcerFireDelay, …",
