@@ -39,10 +39,10 @@ public sealed class WaveTableFolderTests : IDisposable
 
         _waveTableFolder.Revert(_waveTableFolder.GetFaults());
 
-        Assert.Equal(ClassicWaveTable.Table.Waves, _waveTableFolder.LoadClassic().Waves);
-        Assert.Equal(ClassicWaveTable.Table.RepeatedCount, _waveTableFolder.LoadClassic().RepeatedCount);
-        AssertHolds(ExtendedWaveTable.Table, WaveTableFileNames.Extended);
-        AssertHolds(TwoPlayerSimultaneousExtendedWaveTable.Table, WaveTableFileNames.TwoPlayerSimultaneousExtended);
+        Assert.Equal(ClassicWaveTableDefaults.Table.Waves, _waveTableFolder.LoadClassic().Waves);
+        Assert.Equal(ClassicWaveTableDefaults.Table.RepeatedCount, _waveTableFolder.LoadClassic().RepeatedCount);
+        AssertHolds(ExtendedWaveTableDefaults.Table, WaveTableFileNames.Extended);
+        AssertHolds(TwoPlayerSimultaneousExtendedWaveTableDefaults.Table, WaveTableFileNames.TwoPlayerSimultaneousExtended);
     }
 
     [Theory]

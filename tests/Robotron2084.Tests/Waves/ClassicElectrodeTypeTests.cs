@@ -20,7 +20,7 @@ public sealed class ClassicElectrodeTypeTests
     [Fact]
     public void EveryWave_HasTheShapeTheArcadeHas_EvenAfterTheTableRepeats()
     {
-        var waveSource = new ClassicWaveSource(ClassicWaveTable.Table);
+        var waveSource = new ClassicWaveSource(ClassicWaveTableDefaults.Table);
 
         Assert.All(Enumerable.Range(1, 120), waveNumber =>
             Assert.Equal(WavePaletteTables.GetElectrodeVariant(waveNumber), waveSource.GetWaveParams(waveNumber).ElectrodeVariant));

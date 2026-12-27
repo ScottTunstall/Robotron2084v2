@@ -8,7 +8,7 @@ namespace Robotron2084.Tests.Waves;
 /// <summary>An EXTENDED wave can have any of the arcade's electrodes, or one of the port's own (port only, notes §181).</summary>
 public sealed class ExtendedElectrodeTypeTests
 {
-    private static readonly ExtendedWaveTableRow Wave = ExtendedWaveTable.Table.Waves[0];
+    private static readonly ExtendedWaveTableRow Wave = ExtendedWaveTableDefaults.Table.Waves[0];
 
     [Theory]
     [InlineData(ExtendedElectrodeType.Star, 0)]
