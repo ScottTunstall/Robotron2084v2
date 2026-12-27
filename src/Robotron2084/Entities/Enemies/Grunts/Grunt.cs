@@ -30,7 +30,7 @@ namespace Robotron2084.Entities.Enemies.Grunts;
 ///         Announces <see cref="GameEventKind.EnemyKilled" /> (for a <see cref="EnemyKind.Grunt" />) to the <see cref="IGameEvents" /> it is given.
 ///     </para>
 /// </remarks>
-public sealed class Grunt : IExplodable, IRemovable, IWaveStartRobot, IRunsOff
+public sealed class Grunt : IEntity, IExplodable, IRemovable, IWaveStartRobot, IRunsOff
 {
     /// <summary>How long one <see cref="Robotron2084.Core.ArcadeFrameTimer">beat</see> lasts.</summary>
     internal const int BeatIntervalArcadeFrames = 4;
