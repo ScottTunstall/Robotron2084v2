@@ -203,7 +203,7 @@ public sealed class StripEffect : IEntity
         foreach (var strip in _drawStrips)
         {
             // Each strip is one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.
-            var scale = ScreenSize.PortPixelsPerArcadePixel;
+            const int scale = ScreenSize.PortPixelsPerArcadePixel;
             var left = strip.X * scale;
             var top = strip.Y * scale;
             var source = new Rectangle(strip.SourceIndex, 0, 1, spriteRows);
