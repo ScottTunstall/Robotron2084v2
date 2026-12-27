@@ -108,7 +108,7 @@ public abstract class WaveTableViewModel
         if (copiedWaveRows is null)
             return "There are no copied rows.";
 
-        if (IsFromAnotherTable(copiedWaveRows))
+        if (IsAnotherTable(copiedWaveRows.FilePath))
             return "The copied rows are from another table. Rows can only be pasted into the table they were copied from.";
 
         if (_waveSpreadsheetText.GetProblem(copiedWaveRows.Text) is { } textProblem)
@@ -125,7 +125,7 @@ public abstract class WaveTableViewModel
     /// <param name="copiedWaveRows">The copied waves.</param>
     /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
     /// <returns>The waves that were pasted over (<see cref="GetRowsToChange" />).</returns>
-    /// <exception cref="InvalidOperationException">They cannot be pasted (<see cref="GetPasteProblem" />). Nothing is changed.</exception>
+    /// <exception cref="InvalidOperationException">They cannot be pasted (<see cref="GetPasteProblem(CopiedWaveRows, ImmutableArray{WaveRowViewModel})" />). Nothing is changed.</exception>
     public ImmutableArray<WaveRowViewModel> Paste(CopiedWaveRows copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
     {
         if (GetPasteProblem(copiedWaveRows, selectedRows) is { } problem)
@@ -135,6 +135,57 @@ public abstract class WaveTableViewModel
         var rowsToChange = GetRowsToChange(selectedRows, copiedWaves.Length);
         ChangeTogether(() => PasteOver(rowsToChange, copiedWaves));
         return rowsToChange;
+    }
+
+    /// <summary>Copies one value, as it is on the screen.</summary>
+    /// <param name="cell">The value.</param>
+    public CopiedWaveValue CreateCopy(WaveCellViewModel cell)
+    {
+        return new CopiedWaveValue(cell.Text, FilePath);
+    }
+
+    /// <summary>Gets what stops a copied value being pasted.</summary>
+    /// <param name="copiedWaveValue">The copied value, or null when there is none.</param>
+    /// <param name="cells">The values that are selected. It goes over all of them, or none.</param>
+    /// <returns>A sentence, or null when it can be pasted.</returns>
+    public string? GetPasteProblem(CopiedWaveValue? copiedWaveValue, ImmutableArray<WaveCellViewModel> cells)
+    {
+        if (cells.IsDefaultOrEmpty)
+            return "No value is selected.";
+
+        var text = copiedWaveValue?.Text.Trim();
+        if (string.IsNullOrEmpty(text))
+            return "There is no copied value.";
+
+        if (IsAnotherTable(copiedWaveValue!.FilePath))
+            return "The copied value is from another table. It can only be pasted into the table it was copied from.";
+
+        if (text.Any(char.IsControl))
+            return "More than one value was copied. To paste rows, click the blank first column to select where they go.";
+
+        if (cells.Any(cell => cell.Name == nameof(WaveRowViewModel.WaveNumber)))
+            return "A wave's number cannot be changed.";
+
+        if (cells.FirstOrDefault(cell => !cell.IsEnabled) is { } greyCell)
+            return $"{greyCell.Label} cannot be changed while it is grey.";
+
+        return cells.Select(cell => cell.GetPasteProblem(text)).FirstOrDefault(problem => problem is not null);
+    }
+
+    /// <summary>Changes values to a copied one, as one change.</summary>
+    /// <param name="copiedWaveValue">The copied value.</param>
+    /// <param name="cells">The values that are selected.</param>
+    /// <exception cref="InvalidOperationException">It cannot be pasted (<see cref="GetPasteProblem(CopiedWaveValue, ImmutableArray{WaveCellViewModel})" />). Nothing is changed.</exception>
+    public void Paste(CopiedWaveValue copiedWaveValue, ImmutableArray<WaveCellViewModel> cells)
+    {
+        if (GetPasteProblem(copiedWaveValue, cells) is { } problem)
+            throw new InvalidOperationException(problem);
+
+        ChangeTogether(() =>
+        {
+            foreach (var cell in cells)
+                cell.Paste(copiedWaveValue.Text.Trim());
+        });
     }
 
     /// <summary>Makes the dialog that changes one of the waves. Each game has one of its own.</summary>
@@ -227,9 +278,11 @@ public abstract class WaveTableViewModel
         return new WaveCellViewModel(new WaveParameter(nameof(RepeatedCount), typeof(int), WaveLimit.CreateForRepeatedCount(waveCount), text), repeatedCount.ToString());
     }
 
-    private bool IsFromAnotherTable(CopiedWaveRows copiedWaveRows)
+    /// <summary>Says whether something was copied from another table.</summary>
+    /// <param name="copiedFilePath">The file of the table it was copied from, or null when it is from another program.</param>
+    private bool IsAnotherTable(string? copiedFilePath)
     {
-        return copiedWaveRows.FilePath is { } filePath && !string.Equals(filePath, FilePath, StringComparison.OrdinalIgnoreCase);
+        return copiedFilePath is { } filePath && !string.Equals(filePath, FilePath, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Gets the waves that copied ones go over.</summary>

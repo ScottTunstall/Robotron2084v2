@@ -76,8 +76,8 @@
                 <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}" />
             </DataGrid.Resources>
             <DataGrid.CommandBindings>
-                <CommandBinding Command="Copy" CanExecute="FindWhetherRowsAreSelected" Executed="CopyRows" />
-                <CommandBinding Command="Paste" CanExecute="FindWhetherRowsAreSelected" Executed="PasteRows" />
+                <CommandBinding Command="Copy" CanExecute="FindWhetherCopyIsPossible" Executed="CopySelection" />
+                <CommandBinding Command="Paste" CanExecute="FindWhetherPasteIsPossible" Executed="PasteOverSelection" />
             </DataGrid.CommandBindings>
         </DataGrid>
     </DockPanel>

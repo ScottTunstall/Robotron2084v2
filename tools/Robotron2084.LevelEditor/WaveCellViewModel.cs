@@ -86,13 +86,26 @@ public sealed class WaveCellViewModel(WaveParameter waveParameter, string text)
     /// <returns>The value, or null when what has been typed is not one, or is empty.</returns>
     public object? GetValue()
     {
-        if (waveParameter.ValueType == typeof(int))
-            return int.TryParse(_text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
+        return ParseValue(_text);
+    }
 
-        if (waveParameter.ValueType == typeof(bool))
-            return bool.TryParse(_text, out var isOn) ? isOn : null;
+    /// <summary>Gets what stops a copied value being pasted over this one: it is of another kind, such as a number for the shape of an electrode.</summary>
+    /// <remarks>A number that is too high or too low is not stopped. It is marked, as it is when it is typed.</remarks>
+    /// <param name="text">The copied value.</param>
+    /// <returns>A sentence, or null when it can be pasted.</returns>
+    public string? GetPasteProblem(string text)
+    {
+        if (ParseValue(waveParameter.GetSameSpelling(text)) is null)
+            return $"\"{text}\" cannot be pasted into {Label}, which must be {GetValueDescription()}.";
 
-        return Enum.IsDefined(waveParameter.ValueType, _text) ? Enum.Parse(waveParameter.ValueType, _text) : null;
+        return null;
+    }
+
+    /// <summary>Changes the value to a copied one.</summary>
+    /// <param name="text">The copied value. It must be of the right kind (<see cref="GetPasteProblem" />).</param>
+    public void Paste(string text)
+    {
+        Text = waveParameter.GetSameSpelling(text);
     }
 
     /// <summary>Gets what is wrong with the value on its own, whatever the rest of the wave is.</summary>
@@ -118,6 +131,17 @@ public sealed class WaveCellViewModel(WaveParameter waveParameter, string text)
 
         _waveProblems = problems;
         RaiseErrorsChanged();
+    }
+
+    private object? ParseValue(string text)
+    {
+        if (waveParameter.ValueType == typeof(int))
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+        if (waveParameter.ValueType == typeof(bool))
+            return bool.TryParse(text, out var isOn) ? isOn : null;
+
+        return Enum.IsDefined(waveParameter.ValueType, text) ? Enum.Parse(waveParameter.ValueType, text) : null;
     }
 
     /// <summary>Gets the words for the kind of value that is wanted.</summary>

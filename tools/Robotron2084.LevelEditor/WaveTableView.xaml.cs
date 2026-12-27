@@ -15,6 +15,7 @@ public partial class WaveTableView : UserControl
     private readonly IWaveRowClipboard _waveRowClipboard;
     private readonly WaveRowMenu _waveRowMenu = new();
     private readonly WaveTableViewModel _waveTableViewModel;
+    private readonly WaveValueMenu _waveValueMenu = new();
 
     /// <summary>Makes the view.</summary>
     /// <param name="waveTableViewModel">The table to show.</param>
@@ -32,10 +33,17 @@ public partial class WaveTableView : UserControl
         _waveRowMenu.CopyItem.Click += CopyRows;
         _waveRowMenu.PasteItem.Click += PasteRows;
         WaveGrid.RowHeaderStyle = CreateRowHeaderStyle();
+        _waveValueMenu.Opened += PrepareValueMenu;
+        _waveValueMenu.CopyItem.Click += CopyValue;
+        _waveValueMenu.PasteItem.Click += PasteValue;
 
         var waveGridColumnFactory = new WaveGridColumnFactory(this);
         for (var i = 0; i < waveTableViewModel.Parameters.Length; i++)
-            WaveGrid.Columns.Add(waveGridColumnFactory.Create(waveTableViewModel.Parameters[i], i));
+        {
+            var column = waveGridColumnFactory.Create(waveTableViewModel.Parameters[i], i);
+            column.CellStyle.Setters.Add(new Setter(ContextMenuProperty, _waveValueMenu));
+            WaveGrid.Columns.Add(column);
+        }
 
         DataContext = waveTableViewModel;
         waveTableViewModel.RepeatedCount.PropertyChanged += (_, _) => ShowRepeatNote();
@@ -63,10 +71,15 @@ public partial class WaveTableView : UserControl
         // A tab that has only just been picked has no cells until it is laid out.
         UpdateLayout();
         WaveGrid.ScrollIntoView(waveRowViewModel, column);
+        SelectCell(new DataGridCellInfo(waveRowViewModel, column));
+    }
+
+    private void SelectCell(DataGridCellInfo cell)
+    {
         WaveGrid.UnselectAllCells();
         WaveGrid.Focus();
-        WaveGrid.CurrentCell = new DataGridCellInfo(waveRowViewModel, column);
-        WaveGrid.SelectedCells.Add(WaveGrid.CurrentCell);
+        WaveGrid.CurrentCell = cell;
+        WaveGrid.SelectedCells.Add(cell);
     }
 
     private void FinishTyping(object sender, KeyboardFocusChangedEventArgs e)
@@ -112,7 +125,7 @@ public partial class WaveTableView : UserControl
         {
             e.Handled = EditCell();
         }
-        else if (e.Key == Key.F2 && WaveGrid.SelectedItems.Count > 0)
+        else if (e.Key == Key.F2 && AreRowsSelected())
         {
             e.Handled = true;
             EditWave(GetSelectedRows()[0]);
@@ -210,19 +223,70 @@ public partial class WaveTableView : UserControl
         _waveRowMenu.SetPasteProblem(_waveTableViewModel.GetPasteProblem(_waveRowClipboard.GetRows(), GetSelectedRows()));
     }
 
-    /// <summary>Leaves the keys for copying and pasting to the grid while only cells are selected.</summary>
-    private void FindWhetherRowsAreSelected(object sender, CanExecuteRoutedEventArgs e)
+    /// <summary>Selects the cell the menu is opened on, unless it is one of several that are, and shows what can be done with them.</summary>
+    private void PrepareValueMenu(object sender, RoutedEventArgs e)
     {
-        e.CanExecute = WaveGrid.SelectedItems.Count > 0;
+        FinishEditing();
+        var gridCell = _waveValueMenu.GetCell();
+        if (!gridCell.IsSelected || AreRowsSelected())
+            SelectCell(new DataGridCellInfo(gridCell));
+
+        _waveValueMenu.CopyItem.IsEnabled = WaveGrid.SelectedCells.Count == 1;
+        _waveValueMenu.SetPasteProblem(_waveTableViewModel.GetPasteProblem(_waveRowClipboard.GetValue(), GetSelectedValues()));
+    }
+
+    /// <summary>Finds whether there are rows or one value to copy. The grid copies several values by itself, for a spreadsheet, and a cell being edited copies its own text.</summary>
+    private void FindWhetherCopyIsPossible(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = AreRowsSelected() || (WaveGrid.SelectedCells.Count == 1 && !IsCellBeingEdited);
+    }
+
+    private void FindWhetherPasteIsPossible(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = AreRowsSelected() || (WaveGrid.SelectedCells.Count > 0 && !IsCellBeingEdited);
+    }
+
+    private void CopySelection(object sender, RoutedEventArgs e)
+    {
+        if (AreRowsSelected())
+            CopyRows(sender, e);
+        else
+            CopyValue(sender, e);
+    }
+
+    private void PasteOverSelection(object sender, RoutedEventArgs e)
+    {
+        if (AreRowsSelected())
+            PasteRows(sender, e);
+        else
+            PasteValue(sender, e);
+    }
+
+    private bool AreRowsSelected()
+    {
+        return WaveGrid.SelectedItems.Count > 0;
     }
 
     private void CopyRows(object sender, RoutedEventArgs e)
     {
         FinishEditing();
         var copiedWaveRows = _waveTableViewModel.CreateCopy(GetSelectedRows());
+        Copy(() => _waveRowClipboard.SetRows(copiedWaveRows));
+    }
+
+    private void CopyValue(object sender, RoutedEventArgs e)
+    {
+        var copiedWaveValue = _waveTableViewModel.CreateCopy(GetSelectedValues().Single());
+        Copy(() => _waveRowClipboard.SetValue(copiedWaveValue));
+    }
+
+    /// <summary>Puts something on the clipboard, or says why it cannot.</summary>
+    /// <param name="setClipboard">Puts it there.</param>
+    private void Copy(Action setClipboard)
+    {
         try
         {
-            _waveRowClipboard.SetRows(copiedWaveRows);
+            setClipboard();
         }
         catch (ExternalException)
         {
@@ -243,6 +307,25 @@ public partial class WaveTableView : UserControl
         }
 
         SelectRows(_waveTableViewModel.Paste(copiedWaveRows!, selectedRows));
+    }
+
+    /// <summary>Pastes the copied value over every selected one, or says why it cannot be pasted.</summary>
+    private void PasteValue(object sender, RoutedEventArgs e)
+    {
+        var copiedWaveValue = _waveRowClipboard.GetValue();
+        var cells = GetSelectedValues();
+        if (_waveTableViewModel.GetPasteProblem(copiedWaveValue, cells) is { } problem)
+        {
+            ShowError(problem);
+            return;
+        }
+
+        _waveTableViewModel.Paste(copiedWaveValue!, cells);
+    }
+
+    private ImmutableArray<WaveCellViewModel> GetSelectedValues()
+    {
+        return [.. WaveGrid.SelectedCells.Select(cell => ((WaveRowViewModel)cell.Item).Cells[WaveGrid.Columns.IndexOf(cell.Column)])];
     }
 
     /// <summary>Gets the waves that are selected, in the order of the table. The grid has them in the order they were clicked.</summary>

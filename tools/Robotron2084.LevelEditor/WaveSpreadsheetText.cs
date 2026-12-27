@@ -39,6 +39,9 @@ public sealed class WaveSpreadsheetText(ImmutableArray<WaveParameter> waveParame
         if (lines.Length == 0)
             return "There are no copied rows.";
 
+        if (lines is [{ Length: 1 }])
+            return "Only one value was copied, not a row. Select a value in the grid to paste it there.";
+
         return GetHeadingProblem(GetNames(lines[0])) ?? GetWaveProblem(lines);
     }
 
