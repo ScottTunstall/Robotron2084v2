@@ -136,10 +136,10 @@
                         <TextBox x:Name="GruntMoveDelay" Text="{Binding [GruntMoveDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [GruntMoveDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [GruntSpeedFloor].Description}">
-                        <Label Content="{Binding [GruntSpeedFloor].Label}" Target="{Binding ElementName=GruntSpeedFloor}" />
-                        <TextBox x:Name="GruntSpeedFloor" Text="{Binding [GruntSpeedFloor].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [GruntSpeedFloor].LimitText}" Style="{StaticResource LimitStyle}" />
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [ShortestGruntMoveDelay].Description}">
+                        <Label Content="{Binding [ShortestGruntMoveDelay].Label}" Target="{Binding ElementName=ShortestGruntMoveDelay}" />
+                        <TextBox x:Name="ShortestGruntMoveDelay" Text="{Binding [ShortestGruntMoveDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [ShortestGruntMoveDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
@@ -150,10 +150,10 @@
                         <TextBox x:Name="HulkCount" Text="{Binding [HulkCount].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [HulkCount].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [HulkBeatIntervalArcadeFrames].Description}">
-                        <Label Content="{Binding [HulkBeatIntervalArcadeFrames].Label}" Target="{Binding ElementName=HulkBeatIntervalArcadeFrames}" />
-                        <TextBox x:Name="HulkBeatIntervalArcadeFrames" Text="{Binding [HulkBeatIntervalArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [HulkBeatIntervalArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [HulkMoveDelay].Description}">
+                        <Label Content="{Binding [HulkMoveDelay].Label}" Target="{Binding ElementName=HulkMoveDelay}" />
+                        <TextBox x:Name="HulkMoveDelay" Text="{Binding [HulkMoveDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [HulkMoveDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
@@ -202,10 +202,10 @@
                         <TextBox x:Name="BrainFireDelay" Text="{Binding [BrainFireDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [BrainFireDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [BrainBeatIntervalArcadeFrames].Description}">
-                        <Label Content="{Binding [BrainBeatIntervalArcadeFrames].Label}" Target="{Binding ElementName=BrainBeatIntervalArcadeFrames}" />
-                        <TextBox x:Name="BrainBeatIntervalArcadeFrames" Text="{Binding [BrainBeatIntervalArcadeFrames].Text, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding [BrainBeatIntervalArcadeFrames].LimitText}" Style="{StaticResource LimitStyle}" />
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="{Binding [BrainMoveDelay].Description}">
+                        <Label Content="{Binding [BrainMoveDelay].Label}" Target="{Binding ElementName=BrainMoveDelay}" />
+                        <TextBox x:Name="BrainMoveDelay" Text="{Binding [BrainMoveDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [BrainMoveDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
                 </StackPanel>
             </TabItem>
