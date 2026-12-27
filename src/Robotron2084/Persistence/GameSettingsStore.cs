@@ -192,7 +192,17 @@ public sealed class GameSettingsStore
     }
 
     /// <summary>Applies one key when the value is one the cabinet could hold, ignoring it otherwise.</summary>
+    /// <remarks>Each kind of setting is offered the key, and ignores a name that is not one of its own.</remarks>
     private static void Apply(GameSettings gameSettings, string name, int value)
+    {
+        ApplyNumber(gameSettings, name, value);
+        ApplySwitch(gameSettings, name, value);
+        ApplyChoice(gameSettings, name, value);
+        ApplyVolume(gameSettings, name, value);
+    }
+
+    /// <summary>Applies the key of a setting that is a number with limits of its own, ignoring a value outside them.</summary>
+    private static void ApplyNumber(GameSettings gameSettings, string name, int value)
     {
         switch (name)
         {
@@ -208,39 +218,49 @@ public sealed class GameSettingsStore
             case "difficulty" when value is >= GameSettings.MinimumDifficulty and <= GameSettings.MaxDifficulty:
                 gameSettings.Difficulty = value;
                 break;
+        }
+    }
 
-            case "attractsound" when value is 0 or 1:
-                gameSettings.AttractModeSoundEnabled = value == 1;
+    /// <summary>Applies the key of a setting that is on or off, ignoring a value that is not 1 or 0.</summary>
+    private static void ApplySwitch(GameSettings gameSettings, string name, int value)
+    {
+        if (value is not (0 or 1))
+            return;
+
+        var isOn = value == 1;
+        switch (name)
+        {
+            case "attractsound":
+                gameSettings.AttractModeSoundEnabled = isOn;
                 break;
 
-            case "tankshellbug" when value is 0 or 1:
-                gameSettings.TankShellBugEnabled = value == 1;
+            case "tankshellbug":
+                gameSettings.TankShellBugEnabled = isOn;
                 break;
 
-            case "brainschasemikeybug" when value is 0 or 1:
-                gameSettings.BrainsChaseMikeyBugEnabled = value == 1;
+            case "brainschasemikeybug":
+                gameSettings.BrainsChaseMikeyBugEnabled = isOn;
                 break;
 
-            case "gamestyle" when Enum.IsDefined((Session.Models.GameStyle)value):
-                gameSettings.GameStyle = (Session.Models.GameStyle)value;
-                break;
-
-            case "bozomode" when value is 0 or 1:
-                gameSettings.BozoModeEnabled = value == 1;
-                break;
-
-            default:
-                ApplyPlayerProgChance(gameSettings, name, value);
-                ApplyVolume(gameSettings, name, value);
+            case "bozomode":
+                gameSettings.BozoModeEnabled = isOn;
                 break;
         }
     }
 
-    /// <summary>Applies the PLAYER PROG CHANCE key when the value is one of its stops, ignoring it otherwise.</summary>
-    private static void ApplyPlayerProgChance(GameSettings gameSettings, string name, int value)
+    /// <summary>Applies the key of a setting that is one of a list of choices, ignoring a value that is not on the list.</summary>
+    private static void ApplyChoice(GameSettings gameSettings, string name, int value)
     {
-        if (name == "playerprogchance" && Enum.IsDefined((Session.Models.PlayerProgChance)value))
-            gameSettings.PlayerProgChance = (Session.Models.PlayerProgChance)value;
+        switch (name)
+        {
+            case "gamestyle" when Enum.IsDefined((Session.Models.GameStyle)value):
+                gameSettings.GameStyle = (Session.Models.GameStyle)value;
+                break;
+
+            case "playerprogchance" when Enum.IsDefined((Session.Models.PlayerProgChance)value):
+                gameSettings.PlayerProgChance = (Session.Models.PlayerProgChance)value;
+                break;
+        }
     }
 
     /// <summary>Applies a volume key when the value is a volume, ignoring it otherwise.</summary>
