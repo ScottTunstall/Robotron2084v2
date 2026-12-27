@@ -655,6 +655,7 @@ public sealed class WaveTableViewTests
     private static void ClickRowHeader(WaveTableView waveTableView, int rowIndex)
     {
         var rowHeader = GetRowHeader(waveTableView, rowIndex);
+        KeyboardOfThread.Apply();
         rowHeader.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
         rowHeader.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseUpEvent });
     }
@@ -744,6 +745,7 @@ public sealed class WaveTableViewTests
     private static void Press(WaveTableView waveTableView, Key key)
     {
         var target = waveTableView.WaveGrid.CurrentColumn.GetCellContent(waveTableView.WaveGrid.CurrentItem);
+        KeyboardOfThread.Apply();
         var keyEventArgs = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
         target.RaiseEvent(keyEventArgs);
         if (keyEventArgs.Handled)

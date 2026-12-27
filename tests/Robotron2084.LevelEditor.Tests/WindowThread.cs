@@ -14,7 +14,7 @@ public static class WindowThread
         {
             try
             {
-                KeyboardOfThread.ReleaseAll();
+                KeyboardOfThread.Apply();
                 action();
             }
             catch (Exception exception)

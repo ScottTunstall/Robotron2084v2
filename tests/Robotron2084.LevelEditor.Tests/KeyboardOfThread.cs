@@ -10,36 +10,38 @@ public static class KeyboardOfThread
 
     private const byte HeldDown = 0x80;
 
+    /// <summary>The key the test is holding down, or none.</summary>
+    [ThreadStatic]
+    private static Key _heldKey;
+
     /// <summary>Does something while a key is held down.</summary>
     /// <param name="key">The key.</param>
     /// <param name="action">What to do.</param>
     public static void Hold(Key key, Action action)
     {
-        var before = new byte[KeyCount];
-        GetKeyboardState(before);
-
-        var held = before.ToArray();
-        held[KeyInterop.VirtualKeyFromKey(key)] = HeldDown;
-        SetKeyboardState(held);
+        _heldKey = key;
+        Apply();
         try
         {
             action();
         }
         finally
         {
-            SetKeyboardState(before);
+            _heldKey = Key.None;
+            Apply();
         }
     }
 
-    /// <summary>Lets go of every key, so that one held down on the real keyboard while a test runs makes no difference.</summary>
-    public static void ReleaseAll()
+    /// <summary>Makes the key the test is holding the only one that is down, or none. It goes before every key press and click that a test makes up.</summary>
+    /// <remarks>Windows can bring the real keyboard back at any time, and somebody may be typing on it while the tests run.</remarks>
+    public static void Apply()
     {
-        SetKeyboardState(new byte[KeyCount]);
-    }
+        var keyStates = new byte[KeyCount];
+        if (_heldKey != Key.None)
+            keyStates[KeyInterop.VirtualKeyFromKey(_heldKey)] = HeldDown;
 
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetKeyboardState([Out] byte[] keyStates);
+        SetKeyboardState(keyStates);
+    }
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
