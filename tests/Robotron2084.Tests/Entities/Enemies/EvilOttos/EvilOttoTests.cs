@@ -93,7 +93,7 @@ public sealed class EvilOttoTests
     [Fact]
     public void ItIsSlowerThanAPlayer_EvenAtItsFastest()
     {
-        var pixelsPerSecond = EvilOttoTuning.StepPixels * ArcadeClock.ClockUnitsPerSecond / EvilOttoTuning.MinStepIntervalClockUnits;
+        const int pixelsPerSecond = EvilOttoTuning.StepPixels * ArcadeClock.ClockUnitsPerSecond / EvilOttoTuning.MinStepIntervalClockUnits;
 
         Assert.True(pixelsPerSecond < PlayerTuning.PlayerPixelsPerSecond);
     }
