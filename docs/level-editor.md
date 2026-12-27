@@ -66,6 +66,8 @@ The default waves are inside the program, so changing a file never changes them.
 
 Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. An EXTENDED wave has a Wave tab before them, for the wave itself. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
 
+You can also open it from [the blank column](#edit-copy-and-paste-rows).
+
 **OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
 
 Most Enforcers Per Spheroid, on the Spheroids tab, and Most Tanks Per Quark, on the Quarks tab, are separate numbers, from 4 to 6. Enter the number you want: 5 means up to 5. The game multiplies it by 2, picks a random number up to that, and drops half of it, so there is no need to double it yourself. A harder or easier difficulty setting moves it a little.
@@ -74,9 +76,19 @@ The Wave tab shows the wave's number, which cannot be changed. The values on it 
 
 The two Berzerk robot counts have no place in the dialog and are changed in the grid. Double-clicking a tick box in the grid only changes the tick. Double-click beside it to open the dialog.
 
-## Copy and paste rows
+## Edit, copy and paste rows
 
-The first column of every grid is blank. It stands for the whole row.
+The first column of every grid is blank. It stands for the whole row. Right-click it for these:
+
+| Option | Key | What it does |
+|---|---|---|
+| **Edit Row** | `F2` | Opens [the wave's dialog](#the-waves-dialog). Double-clicking the blank column does the same. If several rows are selected, `F2` opens the first of them |
+| **Copy Row** | `Ctrl+C` | Copies the selected rows |
+| **Paste Row** | `Ctrl+V` | Pastes the copied rows over the selected ones |
+
+The keys work while a row is selected, without opening the menu. They are the ones Excel uses. While only a value is selected, `F2` changes that value in the grid. While the menu is open, the underlined letter picks an option.
+
+To copy rows:
 
 1. Click the blank column to select a row. Hold `Shift` and click another to select every row between them, or hold `Ctrl` to add one row at a time. The top left corner selects them all.
 2. Right-click the blank column of a selected row and choose **Copy Row**, or press `Ctrl+C`.
