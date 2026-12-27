@@ -167,7 +167,7 @@ public sealed class QuarkTankBehaviourTests
         // port ticks — and it does not move, aim or fire until they are done.
         // The old test asserted movement on the FIRST frame,
         // which was the wave-start TNKSTV path this port never uses.
-        var bornTicks = TankTuning.GrowSteps * TankTuning.GrowIntervalArcadeFrames * 6 / 5;
+        const int bornTicks = TankTuning.GrowSteps * TankTuning.GrowIntervalArcadeFrames * 6 / 5;
 
         for (var tick = 0; tick < bornTicks - 1; tick++)
         {
