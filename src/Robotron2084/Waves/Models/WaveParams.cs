@@ -55,10 +55,6 @@ namespace Robotron2084.Waves.Models;
 ///     Whether the Berzerk robot speaks on this wave. Only a <see cref="GameStyle.Extended" /> wave can have it on; a
 ///     <see cref="GameStyle.Classic" /> wave always has it off.
 /// </param>
-/// <param name="EnableGorfSpeak">
-///     Whether Gorf speaks on this wave. Only a <see cref="GameStyle.Extended" /> wave can have it on; a
-///     <see cref="GameStyle.Classic" /> wave always has it off.
-/// </param>
 /// <param name="Openings">
 ///     How many doors open in the playfield's walls each time robots are let in through them (port only, notes §157). Only
 ///     the two-player simultaneous game's tables have any (<see cref="Waves.WaveTables" />).
@@ -83,8 +79,8 @@ namespace Robotron2084.Waves.Models;
 ///     the ordinary wave that comes after it.
 /// </param>
 /// <param name="EnableEvilOttos">
-///     Whether the EvilOttos come in to hurry the players up when few robots are left (port only, notes §167). Only a
-///     <see cref="GameStyle.Extended" /> wave can have it on.
+///     Whether the EvilOttos come in to hurry the players up when few robots are left (port only, notes §167). No wave table says
+///     so: every <see cref="GameStyle.Extended" /> wave has it on but the special ones (<paramref name="IsSpecialWave" />).
 /// </param>
 /// <param name="EnableXmasTreeElectrodes">
 ///     Whether the electrodes are Christmas trees (port only, notes §168). No wave table says so:
@@ -135,7 +131,6 @@ public sealed record WaveParams(
     int TankCount = 0,
     int BerzerkRobotCount = 0,
     bool EnableBerzerkSpeak = false,
-    bool EnableGorfSpeak = false,
     int Openings = 0,
     int GruntReserveCount = 0,
     int SpheroidReserveCount = 0,
@@ -224,13 +219,12 @@ public sealed record WaveParams(
             waveTableRow.QuarkMaxSpeed,
             BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
             EnableBerzerkSpeak: waveTableRow.BerzerkSpeak,
-            EnableGorfSpeak: waveTableRow.GorfSpeak,
             Openings: waveTableRow.Openings,
             GruntReserveCount: waveTableRow.GruntReserveCount,
             SpheroidReserveCount: waveTableRow.SpheroidReserveCount,
             QuarkReserveCount: waveTableRow.QuarkReserveCount,
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
-            EnableEvilOttos: waveTableRow.EvilOttos,
+            EnableEvilOttos: !waveTableRow.IsSpecialWave,
             ElectrodeType: waveTableRow.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
             SayBonusWave: waveTableRow.SayBonusWave,
