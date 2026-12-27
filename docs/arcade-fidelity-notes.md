@@ -11741,10 +11741,10 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 |---|---|
 | `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Block`. `IndestructibleElectrodeTypes` says how to add another |
 | `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
-| `SayBonusWave` | The Berzerk robot says BONUS WAVE as the wave starts, with the words on the playfield |
+| `IsBonusWave` | The wave is a bonus wave: the Berzerk robot says BONUS WAVE as it starts, with the words on the playfield. It was called `SayBonusWave` until `ledger.md` D-180 |
 | `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
 
-They all work on their own, so a frightening wave can have robots, a time limit, both or neither. A wave with a time limit ends when its time is up. It ends sooner if no robots are left to kill and nobody is left to rescue.
+They all work on their own in the game. The level editor lets only a bonus wave have a time limit (§179). A wave with a time limit ends when its time is up. It ends sooner if no robots are left to kill and nobody is left to rescue.
 
 ### The electrodes (`IndestructibleElectrode`)
 
@@ -11795,7 +11795,7 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
 - `Waves`: one object for each wave, wave 1 first. There are as many waves as there are objects, so there is no count to change.
 
-The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. Nor can one that still has `SayBonusWave`, which is now `IsBonusWave` (`ledger.md` D-180). In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `IsBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
 
 ### CLASSIC and EXTENDED have separate models
 
@@ -11845,6 +11845,8 @@ The bonus wave for rescuing whole families (§165), which no game gives at the m
 **Author:** *"create the level editor tool as a simple WPF app which displays all the level parameters in a grid. The user can edit the grid rows inline. There will be a File menu which has Load and Save option. The files you can load and save must be the same format as the game reads. If you need to create a shared Loader/Saver c# .NET 10 solution that produces a DLL that can be shared by both designer and game then do so. You are not permitted to save IF any of the parameters are invalid or excessive"*. Then: *"you need to be able to swap between grids - the CLASSIC single player GRID, the EXTENDED two player alternate configuration GRID, the EXTENDED two player simultaneous GRID"* (`ledger.md` D-168). How to use it is in `docs/level-editor.md`.
 
 - **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. The columns of each grid are taken from its own game's row (§178), so a new setting in `ExtendedWaveTableRow` appears in the EXTENDED grids by itself, and never in the CLASSIC one.
+- **The order of the columns** is the order of the names in the file, but for the EXTENDED grids' first four: `WaveNumber`, `IsSpecialWave`, `IsBonusWave`, `TimeLimitInSeconds` (`ledger.md` D-180). The files keep their own order.
+- **The time limit can only be changed in a bonus wave.** The cell is grey until `IsBonusWave` is ticked, and taking the tick away puts the limit back to 0. This is the editor's rule and not the game's: a file changed by hand may still have a limit on another wave.
 - **The shared DLL** is `Robotron2084.WaveFiles`: loading, saving and checking a wave table. The game and the editor both use it, so they cannot disagree about what a good file is. The editor does not use the game.
 - **Saving is all or nothing for mistakes:** one bad value in any tab stops every tab being saved, and no file is touched.
 
