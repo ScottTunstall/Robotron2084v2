@@ -7,6 +7,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
 using Robotron2084.Palette;
 using Robotron2084.Persistence;
+using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
@@ -17,7 +18,7 @@ using Robotron2084.States.Models;
 namespace Robotron2084.States.Menus;
 
 /// <summary>
-///     The menu page: the title page's logo over the game to start, the CLASSIC or EXTENDED choice, the input
+///     The menu page: the title page's logo over the CLASSIC or EXTENDED choice, the game to start, the input
 ///     definitions, the settings and the developer tools. It works like the GAME ADJUSTMENT page: a row for each choice,
 ///     with its value beside it.
 /// </summary>
@@ -34,7 +35,8 @@ namespace Robotron2084.States.Menus;
 ///         <item>
 ///             The only function keys are shortcuts to start a game. F1, F2 and F3 start a one player, two player
 ///             (alternate) and two player
-///             (simultaneous) game at once. F10 is the game's own key
+///             (simultaneous) game at once, when the game style has that game (<see cref="PlayableGameModes" />).
+///             F10 is the game's own key
 ///             for the DEVELOPER TOOLS page on every screen, so this page does not handle it.
 ///         </item>
 ///         <item>
@@ -122,19 +124,11 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     private static readonly Color LargeTitleLettersRimColour =
         RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[^1]);
 
-    /// <summary>The games LEFT and RIGHT step through, in order.</summary>
-    private static readonly GameMode[] GameModes =
-    [
-        GameMode.OnePlayer,
-        GameMode.TwoPlayerAlternate,
-        GameMode.TwoPlayerSimultaneous
-    ];
-
-    /// <summary>The menu's rows, in order.</summary>
+    /// <summary>The menu's rows, in order. The game style comes first, because it decides which games the row below it offers.</summary>
     private static readonly MainMenuLine[] Lines =
     [
-        MainMenuLine.StartGame,
         MainMenuLine.GameStyle,
+        MainMenuLine.StartGame,
         MainMenuLine.DefineInputs,
         MainMenuLine.Settings,
         MainMenuLine.DeveloperTools
@@ -166,7 +160,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <param name="gameStateParams">The attract screens' shared services.</param>
     /// <param name="gameSettingsStore">Where the game style is saved when it changes, and what SETTINGS hands on.</param>
     /// <param name="line">The place in the menu of the row the cursor starts on, counting from 0.</param>
-    /// <param name="gameMode">The game shown on the first row.</param>
+    /// <param name="gameMode">The game shown on the PLAYER MODE row.</param>
     private MainMenuState(GameStateParams gameStateParams, GameSettingsStore? gameSettingsStore, int line,
         GameMode gameMode)
     {
@@ -184,6 +178,9 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         palette.ResetToDefault(TextPaletteIndex);
         _defineInputsHighlight.Start(palette);
     }
+
+    /// <summary>The game shown on the PLAYER MODE row (test hook).</summary>
+    internal GameMode GameMode => _gameMode;
 
     /// <summary>The place in the menu of the row the cursor is on, counting from 0.</summary>
     internal int Line { get; private set; }
@@ -276,7 +273,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
 
     /// <summary>Gets the words of a row's value, which LEFT and RIGHT change; nothing for a row that has no value.</summary>
     /// <param name="line">The row.</param>
-    /// <param name="gameMode">The game shown on the first row.</param>
+    /// <param name="gameMode">The game shown on the PLAYER MODE row.</param>
     /// <param name="gameStyle">The game style chosen now.</param>
     /// <returns>The words, in characters the small font has, or an empty string.</returns>
     internal static string GetValue(MainMenuLine line, GameMode gameMode, GameStyle gameStyle)
@@ -292,7 +289,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
 
     /// <summary>
     ///     Changes the value of the row the cursor is on, as LEFT (-1) and RIGHT (1) do on the GAME ADJUSTMENT page: the game
-    ///     shown steps through its three, wrapping at either end, and the game style switches whichever way it is pushed.
+    ///     shown steps through those the game style has, wrapping at either end, and the game style switches whichever way it is pushed.
     ///     A row with no value does nothing. It is silent.
     /// </summary>
     /// <param name="step">-1 for LEFT, 1 for RIGHT.</param>
@@ -300,8 +297,8 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     {
         if (Lines[Line] == MainMenuLine.StartGame)
         {
-            var place = Array.IndexOf(GameModes, _gameMode);
-            _gameMode = GameModes[(place + step + GameModes.Length) % GameModes.Length];
+            var gameModes = PlayableGameModes.Get(_gameStateParams.GameSettings.GameStyle);
+            _gameMode = gameModes[(gameModes.IndexOf(_gameMode) + step + gameModes.Length) % gameModes.Length];
             return;
         }
 
@@ -344,6 +341,12 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
                 gameStateManager.TransitionTo(new DeveloperToolsState(_gameStateParams, null, _gameSettingsStore));
                 return true;
         }
+    }
+
+    /// <summary>Gets the row the cursor is on (test hook).</summary>
+    internal MainMenuLine GetSelectedLine()
+    {
+        return Lines[Line];
     }
 
     /// <summary>Moves the cursor up (-1) or down (1) a row, wrapping at either end. It is silent.</summary>
@@ -450,7 +453,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <summary>Gets the width of the longest value any row can show, in port pixels.</summary>
     private int GetWidestValueWidth()
     {
-        var gameModeNames = GameModes.Select(GetGameModeName);
+        var gameModeNames = Enum.GetValues<GameMode>().Select(GetGameModeName);
         var gameStyleNames = new[] { GameStyle.Classic, GameStyle.Extended }.Select(GetGameStyleName);
         var widest = gameModeNames.Concat(gameStyleNames).Max(_textureSet.ArcadeText.MeasureSmallText);
         return ScreenSize.ToPortPixelsFromArcadePixels(widest);
@@ -486,7 +489,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <summary>
     ///     Starts the game a function key names, if one went down: F1 a one player game, F2 a two player game in turn, F3 a
     ///     two
-    ///     player game at once.
+    ///     player game at once. A key for a game the game style does not have does nothing.
     /// </summary>
     /// <param name="now">This tick's input.</param>
     /// <param name="gameStateManager">The screens, for the game it starts.</param>
@@ -495,7 +498,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     {
         foreach (var (key, gameMode) in GameModeKeys)
         {
-            if (!WasKeyPressed(now, key))
+            if (!WasKeyPressed(now, key) || !PlayableGameModes.IsPlayable(_gameStateParams.GameSettings.GameStyle, gameMode))
                 continue;
 
             _gameMode = gameMode;
@@ -536,7 +539,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         return isPushedUp || isPushedDown;
     }
 
-    /// <summary>Gets the name of a game, as the first row shows it.</summary>
+    /// <summary>Gets the name of a game, as the PLAYER MODE row shows it.</summary>
     private static string GetGameModeName(GameMode gameMode)
     {
         return gameMode switch
@@ -547,7 +550,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         };
     }
 
-    /// <summary>Gets the name of a game style, as the second row shows it.</summary>
+    /// <summary>Gets the name of a game style, as the GAME STYLE row shows it.</summary>
     private static string GetGameStyleName(GameStyle gameStyle)
     {
         if (gameStyle == GameStyle.Extended)
@@ -556,11 +559,15 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         return "CLASSIC";
     }
 
-    /// <summary>Switches between CLASSIC and EXTENDED, and saves the choice at once.</summary>
+    /// <summary>
+    ///     Switches between CLASSIC and EXTENDED, and saves the choice at once. When the new style does not have the game
+    ///     shown on the PLAYER MODE row, the last one it does have is shown instead.
+    /// </summary>
     private void SwitchGameStyle()
     {
         _gameStateParams.GameSettings.ToggleGameStyle();
         _gameSettingsStore.Save(_gameStateParams.GameSettings);
+        _gameMode = PlayableGameModes.GetClosest(_gameStateParams.GameSettings.GameStyle, _gameMode);
     }
 
     /// <summary>True on the tick a key goes down.</summary>

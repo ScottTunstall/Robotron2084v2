@@ -160,11 +160,12 @@ public sealed class AttractState : IGameState, IAttractState
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
     }
 
-    /// <summary>Reads a wave of the CLASSIC one-player game, with its Christmas trees put away unless it is December.</summary>
+    /// <summary>Reads a wave of the CLASSIC one-player game, with its Christmas trees when it is December.</summary>
     /// <param name="waveNumber">The wave number.</param>
     private WaveParams ReadFreshWave(int waveNumber)
     {
-        return XmasElectrodeSeason.Apply(_waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer), _gameStateParams.TimeProvider);
+        var waveParams = _waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
+        return XmasElectrodeSeason.Apply(waveParams, GameStyle.Classic, _gameStateParams.TimeProvider);
     }
 
     /// <summary>Gets the wave the demo is playing (test hook).</summary>
