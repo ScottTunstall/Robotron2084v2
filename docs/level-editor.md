@@ -58,7 +58,9 @@ Double-click a value to open a dialog for its wave, on the tab that has that val
 
 **OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
 
-Max Drops X2 is on both the Spheroids and the Quarks tab, because they share it. In the EXTENDED tabs, these have no place in the dialog and are changed in the grid: Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings, Berzerk Speak and the two Berzerk robot counts.
+Max Drops X2 is twice the most enforcers that a spheroid may drop, and twice the most tanks that a quark may drop: 10 means up to 5, and 11 means up to 6. It is on both the Spheroids and the Quarks tab, because they share it.
+
+In the EXTENDED tabs, these have no place in the dialog and are changed in the grid: Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings, Berzerk Speak and the two Berzerk robot counts.
 
 ## Copy and paste rows
 
