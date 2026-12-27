@@ -53,7 +53,7 @@ public sealed class DifficultyTuningTests
         Assert.Equal(23, adjusted.EnforcerFireDelay); // 20 + 3
         Assert.Equal(8, adjusted.HulkBeatIntervalArcadeFrames); // 7 + 1
         Assert.Equal(47, adjusted.BrainFireDelay); // 40 + 7
-        Assert.Equal(160, adjusted.ShellSpeed); // 176 − 29, clamped to the record's floor
+        Assert.Equal(160, adjusted.TankShellSpeed); // 176 − 29, clamped to the record's floor
         Assert.Equal(19, adjusted.QuarkDropDelay); // 16 + 3
         Assert.Equal(42, adjusted.QuarkMaxSpeed); // 50 − 8
     }
@@ -75,7 +75,7 @@ public sealed class DifficultyTuningTests
         Assert.Equal(33, adjusted.BrainFireDelay); // 40 − 7
         Assert.Equal(6, adjusted.BrainBeatWaitArcadeFrames); // 7 − 1
         Assert.Equal(27, adjusted.TankFireDelay); // 32 − 5
-        Assert.Equal(205, adjusted.ShellSpeed); // 176 + 29
+        Assert.Equal(205, adjusted.TankShellSpeed); // 176 + 29
         Assert.Equal(13, adjusted.QuarkDropDelay); // 16 − 3
         Assert.Equal(58, adjusted.QuarkMaxSpeed); // 50 + 8
     }

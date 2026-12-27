@@ -35,7 +35,7 @@ public sealed class ClassicWaveTableRowTests
             "BrainFireDelay",
             "BrainBeatWaitArcadeFrames",
             "TankFireDelay",
-            "ShellSpeed",
+            "TankShellSpeed",
             "QuarkDropDelay",
             "QuarkMaxSpeed"
         ], GetPropertyNames(typeof(ClassicWaveTableRow)));
@@ -67,7 +67,7 @@ public sealed class ClassicWaveTableRowTests
             var arcadeOnly = new WaveParams(wave.WaveNumber, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount,
                 wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, waveParams.MaxEnforcersPerSpheroid, waveParams.MaxTanksPerQuark,
                 wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay,
-                wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.ShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
+                wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
             Assert.Equal(arcadeOnly, waveParams);
         });
     }

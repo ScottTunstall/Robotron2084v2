@@ -98,7 +98,7 @@ public sealed class BonusRoomWaveTableTests
     {
         return new ClassicWaveTableRow(0, wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount, wave.HulkCount, wave.BrainCount,
             wave.SpheroidCount, wave.QuarkCount, wave.MaxDropsX2, wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay,
-            wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay, wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.ShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
+            wave.HulkBeatIntervalArcadeFrames, wave.BrainFireDelay, wave.BrainBeatWaitArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed);
     }
 
     private static ExtendedWaveTableRow[] GetBonusRooms(GameMode gameMode)
