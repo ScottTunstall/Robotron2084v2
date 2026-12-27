@@ -11739,7 +11739,7 @@ Turns a second for the robots, on average, over up to 20 seconds of play:
 
 | Column | What it does |
 |---|---|
-| `ElectrodeTypes` | The type of electrode the wave has: `Ordinary` or `Block`. `IndestructibleElectrodeTypes` says how to add another |
+| `ElectrodeType` | The type of electrode the wave has: one of the arcade's nine shapes, or `Block` (§181). `IndestructibleElectrodeTypes` says how to add another |
 | `IsSpecialWave` | The wave is there to reward the players or to frighten them. Nobody is a chicken after it, and it neither adds to nor breaks the three whole families in a row that earn a bonus wave (§165). Any other rule can ask for it: `WaveParams.IsSpecialWave` |
 | `IsBonusWave` | The wave is a bonus wave: the Berzerk robot says BONUS WAVE as it starts, with the words on the playfield. It was called `SayBonusWave` until `ledger.md` D-180 |
 | `TimeLimitInSeconds` | The longest the wave lasts, or 0 for no limit |
@@ -11795,7 +11795,7 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
 - `Waves`: one object for each wave, wave 1 first. There are as many waves as there are objects, so there is no count to change.
 
-The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, `ShellSpeed` is `TankShellSpeed` (`ledger.md` D-181), and `ElectrodeTypes` is `ElectrodeType`. A file that still has `ShellSpeed` cannot be loaded. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. Nor can one that still has `SayBonusWave`, which is now `IsBonusWave` (`ledger.md` D-180). In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `IsBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, `ShellSpeed` is `TankShellSpeed` (`ledger.md` D-181), and `ElectrodeTypes` is `ElectrodeType`. A file that still has `ShellSpeed` cannot be loaded. The `GorfSpeak` and `EvilOttos` properties are gone from the EXTENDED waves for now (`ledger.md` D-179), and a file that still has them cannot be loaded. Nor can one that still has `SayBonusWave`, which is now `IsBonusWave` (`ledger.md` D-180). In an EXTENDED wave, `IsSpecialWave`, `IsBonusWave` and `TimeLimitInSeconds` may be left out, and are then off or 0. A file from before §181, with no `ElectrodeType` in CLASSIC or with `Ordinary` in EXTENDED, cannot be loaded. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
 
 ### CLASSIC and EXTENDED have separate models
 
@@ -11803,12 +11803,12 @@ Author: *"Classic should have its own data structure"*, then *"I do not want CLA
 
 | | The table | A wave |
 |---|---|---|
-| CLASSIC | `ClassicWaves` | `ClassicWaveTableRow`: the wave's number, the nine counts and the twelve settings that the arcade's own table has |
+| CLASSIC | `ClassicWaves` | `ClassicWaveTableRow`: the wave's number, the nine counts and the twelve settings that the arcade's own table has, and which of the arcade's electrodes it has (§181) |
 | EXTENDED | `ExtendedWaves` | `ExtendedWaveTableRow`: the same, and everything the port adds |
 
 - **They have nothing in common**: no shared record, base class or interface. They share only code that is not a model, which reads and writes files and checks plain numbers.
-- **A CLASSIC file has only what the arcade's table has.** The bonus wave switches (author: *"They will never be used"*, D-174), the reserve counts (author: *"The Reserve counts should not be in CLASSIC either"*), the Berzerk robots, the doors, the speech switches, the EvilOttos, the electrode type and the time limit are gone from it. All of them were off or 0 in all 40 waves, so the game plays as it did. One of them in that file is an error, as an unknown name is.
-- **Nothing can be added to the CLASSIC model.** Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (D-175).
+- **A CLASSIC file has only what the arcade's table has.** The bonus wave switches (author: *"They will never be used"*, D-174), the reserve counts (author: *"The Reserve counts should not be in CLASSIC either"*), the Berzerk robots, the doors, the speech switches, the EvilOttos and the time limit are gone from it. `ElectrodeType` went too, and came back with only the arcade's shapes in it (§181). All of them were off or 0 in all 40 waves, so the game plays as it did. One of them in that file is an error, as an unknown name is.
+- **Nothing can be added to the CLASSIC model.** Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (D-175). The author has allowed one exception, `ElectrodeType` (D-184).
 - The game asks an `IWaveSource` for a wave (`ClassicWaveSource` or `ExtendedWaveSource`) and gets a `WaveParams`, which is what a wave being played has. The playfield is the same for both styles, so that type is too. Whatever the arcade does not have is off in it for CLASSIC.
 
 ### What a file must keep to
@@ -11847,17 +11847,19 @@ The bonus wave for rescuing whole families (§165), which no game gives at the m
 - **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. The columns of each grid are taken from its own game's row (§178), so a new setting in `ExtendedWaveTableRow` appears in the EXTENDED grids by itself, and never in the CLASSIC one.
 - **The order of the columns** is the order of the names in the file, but for the EXTENDED grids' first four: `WaveNumber`, `IsSpecialWave`, `IsBonusWave`, `TimeLimitInSeconds` (`ledger.md` D-180). The files keep their own order.
 - **The time limit can only be changed in a bonus wave.** The cell is grey until `IsBonusWave` is ticked, and taking the tick away puts the limit back to 0. This is the editor's rule and not the game's: a file changed by hand may still have a limit on another wave.
+- **A double click opens a dialog for the wave** (`ledger.md` D-183): `ClassicWaveDialog` or `ExtendedWaveDialog`. They are separate, with no base class in common. Each control is named after the value it changes. A value that has no control there is changed in the grid, so a new setting in `ExtendedWaveTableRow` gets a column by itself but has to be added to the dialog by hand.
+- **A row can be copied and pasted** from the menu on its wave number (`ledger.md` D-182). Everything but the number is pasted, and only into the table it came from: `WaveTableViewModel.IsFromThisTable` compares the file and the names of the values. So nothing goes from EXTENDED to CLASSIC, or from one EXTENDED table to the other.
 - **The shared DLL** is `Robotron2084.WaveFiles`: loading, saving and checking a wave table. The game and the editor both use it, so they cannot disagree about what a good file is. The editor does not use the game.
 - **Saving is all or nothing for mistakes:** one bad value in any tab stops every tab being saved, and no file is touched.
 
 ### The limits
 
-The game applies them too, so a file changed by hand is held to them. They are in `WaveLimits`.
+The game applies them too, so a file changed by hand is held to them. CLASSIC's are in `ClassicWaveLimits` and EXTENDED's in `ExtendedWaveLimits` (`ledger.md` D-186). They have the same values today, but nothing joins them: changing one does not change the other. `Openings`, `TimeLimitInSeconds`, the Berzerk robots and the robots held back are in EXTENDED only.
 
 | What | From | To | Why that much |
 |---|---|---|---|
 | Everything on the playfield as a wave starts | | 150 | With 150 grunts each found a clear place. With 200, 36 of them overlapped |
-| The family | | 40 | The places `FamilyList` has |
+| The family | | 40 | The places `FamilyList` has. A test for each game keeps its limit within them |
 | Grunts, and grunts held back | 0 | 150 | As above |
 | Each kind of family member; electrodes; hulks; brains; Berzerk robots, and those held back | 0 | 40 | |
 | Spheroids, and those held back | 0 | 15 | Each drops several enforcers |
@@ -11866,9 +11868,9 @@ The game applies them too, so a file changed by hand is held to them. They are i
 | `TimeLimitInSeconds` | 0 | 300 | Five minutes; the bonus rooms use 30 |
 | Waves in a table | 1 | 255 | The arcade's wave number is one byte |
 
-The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. The one exception is `GruntMoveDelay`, which may be as low as 3: the arcade's own wave 40 is below its record. The figures are in `WaveLimits`, and in the tooltip of each column's heading.
+The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. The one exception is `GruntMoveDelay`, which may be as low as 3: the arcade's own wave 40 is below its record. The figures are in those two classes, and in the tooltip of each column's heading.
 
-**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`.
+**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`, `WaveDialogTests`.
 
 ## §180 — NO TWO-PLAYER SIMULTANEOUS GAME IN CLASSIC (author, 2026-12-27)
 
@@ -11881,3 +11883,16 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 - Its wave table, `TwoPlayerSimultaneousClassicWaveTable`, is gone (author: *"Remove the two player classic simultaneous table"*, `ledger.md` D-171), so there are three tables. It was the arcade's waves with doors and robots held back (§157). The EXTENDED simultaneous table has the same doors and robots held back.
 
 **Tests:** `PlayableGameModesTests`, `MainMenuStateGameModeTests`, `DirectStartCommandLineTests`.
+
+## §181 — ANY WAVE CAN HAVE ANY SHAPE OF ELECTRODE (author, 2026-12-27)
+
+**Author:** *"I should be able to change the electrode type for any wave. This applies to CLASSIC and EXTENDED modes"*, then *"In CLASSIC mode you should be able to choose from only the electrodes in the original game. In EXTENDED mode you should be able to choose all available"* (`ledger.md` D-184).
+
+- **Every wave says its shape**, in `ElectrodeType` in the wave tables. It used to be worked out from the wave's number, as the arcade does.
+- **CLASSIC has the arcade's nine shapes** (`ClassicElectrodeType`): Star, Snowflake, Square, Triangle, Rectangle, Diamond, TwentyEightyFour, HollowSquare and Spiral. The arcade's source names only the first four; the other names are the port's. **EXTENDED has those and `Block`** (`ExtendedElectrodeType`, §177).
+- **The two lists are separate**, as the models are. Author: *"there MUST be a separation, and touching one should not affect the other"*. Neither is ever converted to the other: each game turns its own into one of the arcade's shapes (`WaveParams.ElectrodeVariant`), and only EXTENDED can ask for electrodes that nothing can destroy (`WaveParams.IndestructibleElectrodeType`).
+- **As it comes, every wave has the shape it had before.** CLASSIC is the arcade's on every wave, because its table repeats every 20 waves and the shapes every 10. In EXTENDED, from wave 48 on, a wave now has the shape of the wave in the table that it repeats.
+- **A shape has its own size**, which goes with it to any wave. The colour still goes by the wave's number.
+- **The Christmas electrodes are not in the lists**, because they are not part of the wave tables (D-169, §168). In December they take the place of any of the nine shapes on the waves that have them: CLASSIC wave 1 and EXTENDED waves 1 to 7. A wave of blocks keeps its blocks.
+
+**Tests:** `ClassicElectrodeTypeTests`, `ExtendedElectrodeTypeTests`, `ElectrodeVariantTests`, `ClassicWaveTableRowTests`, `WaveTableFileTests`, `XmasElectrodeSeasonTests`, `WaveDialogTests`, `WaveTableViewModelTests`.

@@ -104,19 +104,40 @@ mode, the Christmas electrodes of the first waves in December (`XmasElectrodeSea
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
 **FID-7. NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game.** **The CLASSIC and EXTENDED wave
-models are forever separate.** CLASSIC's is `ClassicWaves` and `ClassicWaveTableRow`: the arcade's own values and nothing else. EXTENDED's is
+models are forever separate.** CLASSIC's is `ClassicWaves` and `ClassicWaveTableRow`: the arcade's own values and nothing else but `ElectrodeType` (see below). EXTENDED's is
 `ExtendedWaves` and `ExtendedWaveTableRow`. Anyone changing the waves, an AI agent above all, must keep to this:
 
 - Never add a property or a field to `ClassicWaves` or `ClassicWaveTableRow`, or a name to `ClassicWaveTable.json`. Anything new goes in the
   EXTENDED model.
+- **The one exception is `ElectrodeType`**, which the author allowed (`ledger.md` D-184). It picks one of the arcade's own nine shapes
+  (`ClassicElectrodeType`), and nothing is ever added to that list. EXTENDED has its own (`ExtendedElectrodeType`), and neither is converted to the other. It is not a precedent: anything else needs the author to say so.
 - Never join the two models, by a shared record, a base class, an interface or a generic type, however alike they look. That
   some of their properties have the same names is not a duplication to be tidied away.
 - What they may share is code that is not a model: reading and writing files (`WaveTableFile`), and checks that are given plain numbers
-  (`WaveChecks`, `WaveTableChecks`, `WaveLimits`).
+  (`WaveChecks`, `WaveTableChecks`), which each game gives its own limits (`ClassicWaveLimits`, `ExtendedWaveLimits`).
 - The game reaches either through `IWaveSource`, which gives it a `WaveParams`: what a wave being played has. A property added to
   `WaveParams` for EXTENDED has a default value that means "off", which is what CLASSIC gets.
 - `ClassicWaveTableRowTests` holds the CLASSIC model to what it is, and the two apart. If it fails, undo the change. Never edit the test
   to make it pass.
+
+**FID-8. A change to CLASSIC must not affect EXTENDED, and a change to EXTENDED must not affect CLASSIC.** They are two games.
+Anyone changing one, an AI agent above all, must leave the other exactly as it was:
+
+- **Each has its own models, enums, limits, wave tables and files**, even where the two look alike today. `ClassicElectrodeType` and
+  `ExtendedElectrodeType` have nine names in common and are still two types. Two that look the same are not a duplication to be
+  tidied away.
+- **Neither is made from the other.** Never convert, cast or copy one game's type to the other's, and never read one game's table to
+  fill in, default or check the other's. Where both need a fact about the arcade, each takes it from the arcade's own tables
+  (`WavePaletteTables`, `CollisionSizes`).
+- **What a wave being played has (`WaveParams`) is where they meet.** Each game fills it in from its own row. Something only one game has
+  is a value that is off by default, which the other never sets.
+- **Code that both games run** is changed only when both are meant to change. Otherwise the difference is injected or goes in a subclass
+  (FID-1a), so that the other game's path is not touched.
+- **A test of one game does not read the other's tables.** If changing one game makes a test of the other fail, the two are joined
+  somewhere: take the join out, and do not edit the numbers to agree. A test that the two are kept apart may name both.
+- **A request that names only one game changes only that one.** When it names both, make the change twice, once in each.
+
+This goes further than FID-1a, which protects CLASSIC, and FID-7, which is about the wave models: it holds in both directions, and for everything.
 
 ## 1. Vocabulary: one word per concept
 
@@ -747,6 +768,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **Every project in the solution has a name that starts with `Robotron2084`.** `RobotronSoundPlayer`, `RobotronLevelEditor` and `SpriteExtractor` were renamed. | "Each project in the solution should start with Robotron2084. So RobotronLevelEditor should be Robotron2084.LevelEditor. RobotronSoundPlayer should be Robotron2084.SoundPlayer." The author gave no further reason. | NAM-32; ledger D-172 |
 | **No new properties or fields can be added to the CLASSIC waves model.** A test holds it to what it has. A new one is for EXTENDED only. | "NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game" | FID-7 |
 | **CLASSIC and EXTENDED never share a wave data model.** Each has a table type and a row type of its own, with no base class or interface in common. | "Classic should have its own data structure", then "I do not want CLASSIC sharing a wave data model with EXTENDED. The two must be forever separate" | FID-7; ledger D-176 |
+| **A change to CLASSIC must not affect EXTENDED, and the other way round.** Each has its own models, enums and tables, and neither is made from the other. | "there MUST be a separation, and touching one should not affect the other", then "Add that as a coding rule. A change to CLASSIC must not impact EXTENDED", "and vice versa" | FID-8; ledger D-185 |
 | **A factory's method is called `Create`.** `WaveParamsFactory.GetWaveParams` was renamed. | "In a factory, the factory method should be named Create()". The author gave no further reason. | NAM-31 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.

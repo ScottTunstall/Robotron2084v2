@@ -23,12 +23,28 @@ dotnet run --project tools/Robotron2084.LevelEditor
    | EXTENDED: one player / two player alternate | Both of those, in EXTENDED |
    | EXTENDED: two player simultaneous | Two players together, in EXTENDED |
 
-3. Change the values in the grid. There is a row for each wave. Click a tick box to switch it, and double-click anything else to change it. `Enter` keeps a change and `Esc` puts the old value back. Rest the mouse on a column's heading to see how low and how high it may go.
+3. Change the values in the grid. There is a row for each wave. Click a tick box to switch it. For anything else, either double-click it to open [the wave's dialog](#the-waves-dialog), or click it and type the new value in the grid. `F2` changes the value that is there. `Enter` keeps a change and `Esc` puts the old value back. Rest the mouse on a column's heading to see how low and how high it may go.
    The CLASSIC tab has fewer columns: only what the arcade's own waves have.
+   **Electrode Type** can be changed for any wave. CLASSIC has the nine shapes of the original game: Star, Snowflake, Square, Triangle, Rectangle, Diamond, TwentyEightyFour, HollowSquare and Spiral. EXTENDED has those and Block. In December, Christmas electrodes take the place of the nine shapes on CLASSIC wave 1 and EXTENDED waves 1 to 7, whatever is chosen.
    In the EXTENDED tabs, **Time Limit In Seconds** is grey and cannot be changed until **Is Bonus Wave** is ticked. Taking the tick away puts the time limit back to 0.
 4. Choose **File > Save**. Every tab with changes is saved. A tab with a `*` has changes that are not saved yet.
 
 The game reads the waves as it starts, so start it again to see a change. If you changed the files in the repository, build the game first, which copies them next to the program.
+
+## The wave's dialog
+
+Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
+
+**OK** puts the changes in the grid, and **Cancel** leaves the wave as it was. Nothing is saved to the file until you choose **File > Save**. A value that is wrong turns red, as it does in the grid.
+
+Max Drops X2 is on both the Spheroids and the Quarks tab, because they share it. In the EXTENDED tabs, these have no place in the dialog and are changed in the grid: Is Special Wave, Is Bonus Wave, Time Limit In Seconds, Openings, Berzerk Speak and the two Berzerk robot counts.
+
+## Copy a row
+
+1. Right-click the wave's number, in the first column, and choose **Copy row**.
+2. Right-click the number of the wave to change, and choose **Paste row**. Every value but the wave's number is replaced. You can paste the same row again over other waves.
+
+A row can only be pasted into the grid it was copied from, so **Paste row** is grey in the other tabs. A row can also be pasted into a spreadsheet, but not from one back into the editor.
 
 ## When it will not save
 
