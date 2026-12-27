@@ -60,7 +60,7 @@ them after a check against the ROM, however sure the check is. Only the author m
 | At most 10 sparks on the screen | 20 | `SparkTuning.MaxActiveSparks` | D-058, notes §156 |
 | At most 10 tank shells on the screen | No limit on the screen; 21 a wave | `TankShellTuning.MaxActiveShells` | D-076, notes §163 |
 | An enforcer's wait between sparks is counted on a beat of its own, 5 ticks (83 ms) | On its ordinary beat, 3 frames (50 ms) | `EnforcerTuning.FireBeatIntervalTicks` | D-077, notes §164 |
-| In December, wave 1's electrodes are Christmas trees. Only their look changes | Its ordinary electrodes all year | `ClassicWaveTable.XmasTreeElectrodes` | D-115, notes §168 |
+| In December, wave 1's electrodes are Christmas trees. Only their look changes | Its ordinary electrodes all year | `XmasTreeElectrodes` in `Content/Waves/ClassicWaveTable.json` | D-115, notes §168 |
 
 **FID-2. A timing is counted from the arcade's own event, in the arcade's own unit.** Find the ROM event the count
 starts at (a `NAP`, a `MAKP`, `CLR STATUS`) and start the port's count at the port's version of that event, not at
@@ -95,7 +95,8 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no `with` on a wave's parameters to give it a value its table does not hold;
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
-To change a wave, change its table. The bonus waves have one too (`BonusWaveTable`, notes §165), with a row for each
+To change a wave, change its table, which is a JSON file in `Content/Waves` (notes §178). A new column is a new parameter of `WaveTableRow`,
+with a default value when only some tables have it. The bonus waves have a table too, in the code (`BonusWaveTable`, notes §165), with a row for each
 difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsFactory`
 picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
@@ -1402,6 +1403,6 @@ question that needs the author.
 
 - ROM labels, addresses and `notes §NN` references. These are required (CMT-1).
 - Deliberate deviations marked "do not revert without asking" (e.g. `Human.BeatIntervalArcadeFrames`), unless the marking is missing.
-- Byte tables copied from the ROM (`ClassicWaveTable`, `AttractMovieData`), as long as they have a summary giving the ROM
+- Byte tables copied from the ROM (`ClassicWaveTable.json`, `AttractMovieData`), as long as they have a summary giving the ROM
   address. They are data, not magic numbers.
 - Style choices the `.editorconfig` and analyzers already enforce. The build reports those.

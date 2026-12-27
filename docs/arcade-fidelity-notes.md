@@ -11778,3 +11778,49 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 - The time and the family that are left carry on after a death, if a room is ever given something that can kill.
 
 **Tests:** `BonusRoomWaveTableTests`, `WaveTimeLimitTests`, `IndestructibleElectrodeTests`, `PlayingStateSpecialWaveTests`, `TimeLimitCountdownSpeechListenerTests`, `BonusWaveMessageTests`, `BonusWaveStartedSpeechListenerTests`, `WaveStartedEventTests`.
+
+## §178 — THE WAVE TABLES ARE FILES (author, 2026-12-27)
+
+**Author:** *"I want the robotron waves for classic, extended to be file-driven so I can create a level editor"* (`ledger.md` D-165). Only where the tables are kept has changed. All four were exported from the code, and every value was compared before and after.
+
+| File in `src/Robotron2084/Content/Waves` | The game it is for |
+|---|---|
+| `ClassicWaveTable.json` | CLASSIC, one player or two taking turns: the arcade's own table |
+| `ExtendedWaveTable.json` | EXTENDED, one player or two taking turns |
+| `TwoPlayerSimultaneousClassicWaveTable.json` | CLASSIC, two players together |
+| `TwoPlayerSimultaneousExtendedWaveTable.json` | EXTENDED, two players together |
+
+### What is in a file
+
+- `RepeatedCount`: how many waves at the end repeat for ever after the last one.
+- `WholeFamilyRescuesForBonusWave`: how many whole families in a row earn a bonus wave (§165). `null` when the game has none.
+- `Waves`: one object for each wave, wave 1 first. The parameters of `WaveTableRow` say what each name in it means. There are as many waves as there are objects, so there is no count to change.
+
+The names are those of `WaveTableRow`, which are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. `ElectrodeType`, `IsSpecialWave`, `SayBonusWave`, `TimeLimitInSeconds` and `XmasPresentElectrodes` may be left out of a wave, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
+
+### What an editor must keep to
+
+The game reads all four files as it starts. One that breaks a rule cannot be loaded (see below):
+
+- `WaveNumber` counts up from 1 with no gaps, so adding a wave means renumbering the ones after it.
+- Every name is there once, spelt exactly. An unknown name is an error, not ignored.
+- No count is below 0, and none of the arcade's twelve settings (`MaxDropsX2` to `QuarkMaxSpeed`) is below 1.
+- A family is no bigger than 40 (`FamilyList.SlotCount`).
+- A wave that holds robots back has at least 1 in `Openings`, or it could never be won.
+- `RepeatedCount` is from 1 to the number of waves.
+
+A change is seen the next time the game starts. When running from the source, build first: the build copies the files next to the program.
+
+### A file that cannot be loaded
+
+Author: *"If the file(s) cannot be loaded for any reason, show a message then ask the user if they'd like to revert the file. If they say YES then rewrite the files using wave tables held in memory"* (`ledger.md` D-166).
+
+- Before the game's window opens, a message box says which files cannot be loaded and why (missing, locked, damaged, or breaking a rule above), and asks whether to revert them. There is one question for all of them.
+- **YES** writes those files again from the tables in the code, and the game starts. The changes in them are lost. Files that can be loaded are left alone, with their changes.
+- **NO** changes nothing and closes the game, so the file can be put right by hand. The Return and Escape keys and closing the box are NO as well, so nobody loses their waves by accident.
+- If a file cannot be written either, a message says so and the game closes.
+- **The tables it reverts to are C#**: `ClassicWaveTable`, `ExtendedWaveTable`, `TwoPlayerSimultaneousClassicWaveTable` and `TwoPlayerSimultaneousExtendedWaveTable`. Author: *"the waves that should be used in a revert need to be held IN CODE so they can never be tampered with"*. Nothing is read from a file to make them, at run time or when the game is built. They are the original waves: changing a file does not change them, and no test makes the two agree, so the files can be edited freely.
+
+The bonus waves earned by rescuing whole families (§165) are still in the code, in `BonusWaveTable`: they go by the difficulty setting, not by wave.
+
+**Tests:** `WaveTableFileTests`, `WaveTableFolderTests`, `RevertWaveTablesQuestionTests`, `WaveTableRowTests`, `WaveTableTests`, `WaveTablesTests`.
