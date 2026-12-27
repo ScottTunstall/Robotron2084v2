@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
+using Robotron2084.Input.Extensions;
 using Robotron2084.Input.Models;
 using Robotron2084.Persistence;
 using Robotron2084.States.Attract;
@@ -139,8 +140,7 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
             Change(1);
 
         // Alt+Enter is the full-screen key, so Enter with Alt held edits nothing.
-        var isAltHeld = now.KeyboardState.IsKeyDown(Keys.LeftAlt) || now.KeyboardState.IsKeyDown(Keys.RightAlt);
-        if (WasPressed(now, Keys.Enter, Buttons.A) && !isAltHeld)
+        if (WasPressed(now, Keys.Enter, Buttons.A) && !now.KeyboardState.IsAltHeld())
             Edit(gameStateManager);
 
         if (WasKeyPressed(now, Keys.F10))
