@@ -1,11 +1,10 @@
 using Robotron2084.Entities.Enemies.Electrodes.Models;
-using Robotron2084.Entities.FamilyMembers;
 
 namespace Robotron2084.Waves.Models;
 
 /// <summary>One row of the arcade's wave table: how many of each robot a wave has, and how fast and how often they act.</summary>
 /// <remarks>
-///     The values are the ones for the recommended difficulty. <see cref="DifficultyTuning" />
+///     The values are the ones for the recommended difficulty. <c>DifficultyTuning</c>
 ///     moves them for other settings.
 ///     <list type="bullet">
 ///         <item>Original source: <c>RRG23.ASM</c> <c>GETWV</c>, which reads a wave's counts and settings when it begins.</item>
@@ -35,7 +34,6 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BerzerkSpeak">Whether the Berzerk robots' speech is on (port only).</param>
 /// <param name="GorfSpeak">Whether Gorf's speech is on (port only).</param>
 /// <param name="EvilOttos">Whether the EvilOttos come in to hurry the players up (port only, notes §167).</param>
-/// <param name="XmasTreeElectrodes">Whether the electrodes are Christmas trees in December (port only, notes §168).</param>
 /// <param name="MaxDropsX2">
 ///     Twice the most that a spheroid or quark may drop. Each picks a random number up to this and drops half of it, rounded up.
 ///     Original source: <c>ENFNUM</c>. Disassembly: <c>$BE5E</c>.
@@ -88,7 +86,6 @@ namespace Robotron2084.Waves.Models;
 /// <param name="IsSpecialWave">Whether the wave is a special one, to reward or to frighten the players (port only, notes §177). Nobody is a chicken for the family left behind on one, and it does not count as one of the waves in a row that earn a bonus wave.</param>
 /// <param name="SayBonusWave">Whether the Berzerk robot says "BONUS WAVE" as the wave starts, with the words on the playfield (port only, notes §177). It is said whether or not <paramref name="BerzerkSpeak" /> is on.</param>
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177). The last ten seconds are shown behind everything on the playfield, and spoken.</param>
-/// <param name="XmasPresentElectrodes">Whether some of the Christmas trees are presents instead, at random (port only, notes §168). The wave needs <paramref name="XmasTreeElectrodes" /> on as well.</param>
 public sealed record WaveTableRow(
     int WaveNumber,
     int GruntCount,
@@ -109,7 +106,6 @@ public sealed record WaveTableRow(
     bool BerzerkSpeak,
     bool GorfSpeak,
     bool EvilOttos,
-    bool XmasTreeElectrodes,
     int MaxDropsX2,
     int GruntMoveDelay,
     int GruntSpeedFloor,
@@ -125,37 +121,102 @@ public sealed record WaveTableRow(
     ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
     bool IsSpecialWave = false,
     bool SayBonusWave = false,
-    int TimeLimitInSeconds = 0,
-    bool XmasPresentElectrodes = false)
+    int TimeLimitInSeconds = 0)
 {
-    /// <summary>Gets what would stop the wave from being played: numbers that are too small, too big a family, or robots nothing can let in.</summary>
-    /// <returns>A sentence for each problem, or nothing when the wave can be played.</returns>
-    public IReadOnlyList<string> GetProblems()
+    /// <summary>
+    ///     Gets what is wrong with the wave: numbers that are too small or too big (<see cref="WaveLimits" />), too much on the
+    ///     playfield at once, robots nothing can let in, or nothing for the players to do.
+    /// </summary>
+    /// <returns>The problems, or nothing when the wave can be played.</returns>
+    public IReadOnlyList<WaveProblem> GetProblems()
     {
-        List<string> problems = [.. GetNumbersBelow(0, GetCounts()), .. GetNumbersBelow(1, GetArcadeSettings())];
+        var limitProblems = GetLimitProblems();
+        if (limitProblems.Count > 0)
+            return limitProblems;
 
-        var familyCount = MommyCount + DaddyCount + MikeyCount;
-        if (familyCount > FamilyList.SlotCount)
-            problems.Add($"it has a family of {familyCount}. The most there is room for is {FamilyList.SlotCount}.");
+        List<WaveProblem> problems = [];
+        AddCrowdingProblems(problems);
+        AddDoorProblems(problems);
+        AddNothingToDoProblems(problems);
+        return problems;
+    }
 
-        var robotsHeldBack = GruntReserveCount + SpheroidReserveCount + QuarkReserveCount + BerzerkRobotReserveCount;
-        if (robotsHeldBack > 0 && Openings == 0)
-            problems.Add($"it holds back {robotsHeldBack} robots, but its {nameof(Openings)} is 0, so they could never come in.");
+    /// <summary>Gets a problem for each number that is too small or too big.</summary>
+    private List<WaveProblem> GetLimitProblems()
+    {
+        List<WaveProblem> problems = [];
+        foreach (var (name, value) in GetNumbers())
+        {
+            var waveLimit = WaveLimits.Get(name);
+            if (!waveLimit.IsWithin(value))
+                problems.Add(new WaveProblem($"{name} is {value}. It must be from {waveLimit.Minimum} to {waveLimit.Maximum}.", [name]));
+        }
 
         return problems;
     }
 
-    /// <summary>Gets a sentence for each number that is smaller than it may be.</summary>
-    /// <param name="minimum">The smallest each number may be.</param>
-    /// <param name="numbers">The numbers, with their names.</param>
-    private static IEnumerable<string> GetNumbersBelow(int minimum, IEnumerable<(string Name, int Value)> numbers)
+    /// <summary>Adds a problem when the family, or everything together, is more than there is room for.</summary>
+    /// <param name="problems">The problems found so far.</param>
+    private void AddCrowdingProblems(List<WaveProblem> problems)
     {
-        return numbers.Where(number => number.Value < minimum)
-            .Select(number => $"its {number.Name} is {number.Value}. It must be {minimum} or more.");
+        var familyCount = GetFamilyCount();
+        if (familyCount > WaveLimits.MostFamilyMembers)
+            problems.Add(new WaveProblem($"The family is {familyCount}. There is only room for {WaveLimits.MostFamilyMembers}.",
+                [nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount)]));
+
+        var countAtStart = GetCountOfEnemiesWhoMustDie() + HulkCount + ElectrodeCount + familyCount;
+        if (countAtStart > WaveLimits.MostOnPlayfieldAtStart)
+            problems.Add(new WaveProblem(
+                $"There are {countAtStart} robots, electrodes and family members at the start. There is only room for {WaveLimits.MostOnPlayfieldAtStart}.",
+                [
+                    nameof(GruntCount), nameof(ElectrodeCount), nameof(MommyCount), nameof(DaddyCount), nameof(MikeyCount), nameof(HulkCount),
+                    nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount), nameof(BerzerkRobotCount)
+                ]));
     }
 
-    /// <summary>Gets the numbers that may be 0, with their names.</summary>
-    private (string Name, int Value)[] GetCounts()
+    /// <summary>Adds a problem when the wave holds robots back and has no door to let them in by, so that it could never be won.</summary>
+    /// <param name="problems">The problems found so far.</param>
+    private void AddDoorProblems(List<WaveProblem> problems)
+    {
+        var robotsHeldBack = GetReserveCount();
+        if (robotsHeldBack > 0 && Openings == 0)
+            problems.Add(new WaveProblem($"{robotsHeldBack} robots are held back, but {nameof(Openings)} is 0, so they could never come in.", [nameof(Openings)]));
+    }
+
+    /// <summary>Adds a problem when the wave would be over as soon as it starts.</summary>
+    /// <param name="problems">The problems found so far.</param>
+    private void AddNothingToDoProblems(List<WaveProblem> problems)
+    {
+        var hasRobotsToKill = GetCountOfEnemiesWhoMustDie() + GetReserveCount() > 0;
+        var isTimedRescue = TimeLimitInSeconds > 0 && GetFamilyCount() > 0;
+        if (!hasRobotsToKill && !isTimedRescue)
+            problems.Add(new WaveProblem(
+                "The wave would end at once. It needs a robot that can be killed (not only hulks), or a family to rescue and a time limit.",
+                [
+                    nameof(GruntCount), nameof(BrainCount), nameof(SpheroidCount), nameof(QuarkCount), nameof(BerzerkRobotCount), nameof(TimeLimitInSeconds)
+                ]));
+    }
+
+    /// <summary>Gets how many family members there are, all kinds together.</summary>
+    private int GetFamilyCount()
+    {
+        return MommyCount + DaddyCount + MikeyCount;
+    }
+
+    /// <summary>Gets how many robots on the playfield at the start must be killed to win the wave. Hulks cannot be killed.</summary>
+    private int GetCountOfEnemiesWhoMustDie()
+    {
+        return GruntCount + BrainCount + SpheroidCount + QuarkCount + BerzerkRobotCount;
+    }
+
+    /// <summary>Gets how many robots are held back for the doors.</summary>
+    private int GetReserveCount()
+    {
+        return GruntReserveCount + SpheroidReserveCount + QuarkReserveCount + BerzerkRobotReserveCount;
+    }
+
+    /// <summary>Gets every number that has a limit, with its name. The wave's own number is checked by its place in the table.</summary>
+    private (string Name, int Value)[] GetNumbers()
     {
         return
         [
@@ -174,15 +235,6 @@ public sealed record WaveTableRow(
             (nameof(QuarkReserveCount), QuarkReserveCount),
             (nameof(BerzerkRobotReserveCount), BerzerkRobotReserveCount),
             (nameof(Openings), Openings),
-            (nameof(TimeLimitInSeconds), TimeLimitInSeconds)
-        ];
-    }
-
-    /// <summary>Gets the arcade's twelve settings, with their names. None may be 0, on a wave without the robot it is for too.</summary>
-    private (string Name, int Value)[] GetArcadeSettings()
-    {
-        return
-        [
             (nameof(MaxDropsX2), MaxDropsX2),
             (nameof(GruntMoveDelay), GruntMoveDelay),
             (nameof(GruntSpeedFloor), GruntSpeedFloor),
@@ -194,7 +246,8 @@ public sealed record WaveTableRow(
             (nameof(TankFireDelay), TankFireDelay),
             (nameof(ShellSpeed), ShellSpeed),
             (nameof(QuarkDropDelay), QuarkDropDelay),
-            (nameof(QuarkMaxSpeed), QuarkMaxSpeed)
+            (nameof(QuarkMaxSpeed), QuarkMaxSpeed),
+            (nameof(TimeLimitInSeconds), TimeLimitInSeconds)
         ];
     }
 }

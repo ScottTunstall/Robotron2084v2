@@ -11,12 +11,9 @@ public static class WaveTableFileNames
     /// <summary>The waves of a one-player or two-player alternate EXTENDED game.</summary>
     public const string Extended = "ExtendedWaveTable.json";
 
-    /// <summary>The waves of a two-player simultaneous CLASSIC game.</summary>
-    public const string TwoPlayerSimultaneousClassic = "TwoPlayerSimultaneousClassicWaveTable.json";
-
     /// <summary>The waves of a two-player simultaneous EXTENDED game.</summary>
     public const string TwoPlayerSimultaneousExtended = "TwoPlayerSimultaneousExtendedWaveTable.json";
 
-    /// <summary>All four names.</summary>
-    public static readonly ImmutableArray<string> All = [Classic, Extended, TwoPlayerSimultaneousClassic, TwoPlayerSimultaneousExtended];
+    /// <summary>All the names.</summary>
+    public static readonly ImmutableArray<string> All = [Classic, Extended, TwoPlayerSimultaneousExtended];
 }

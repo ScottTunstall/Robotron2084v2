@@ -5,7 +5,7 @@ namespace Robotron2084.Waves;
 
 /// <summary>
 ///     A table of waves: for each of them, how many of each robot there are, and how fast and how often they
-///     act. Each game style and game mode has its own (<see cref="WaveTables" />), so each can be changed without the
+///     act. Each game style and game mode has its own (<c>WaveTables</c>), so each can be changed without the
 ///     others.
 /// </summary>
 /// <remarks>
@@ -21,21 +21,11 @@ public sealed class WaveTable
     ///     How many waves in a row a player must rescue the whole family in to earn a bonus wave, or null when the game has no bonus waves.
     /// </param>
     /// <exception cref="ArgumentException">
-    ///     There are no waves, they are not numbered in order from 1, one of them cannot be played
-    ///     (<see cref="WaveTableRow.GetProblems" />), or one of the other numbers is out of range. The message lists everything that is wrong.
+    ///     Something is wrong with the table (<see cref="GetProblems" />). The message lists all of it.
     /// </exception>
     public WaveTable(ImmutableArray<WaveTableRow> waves, int repeatedCount, int? wholeFamilyRescuesForBonusWave = null)
     {
-        if (waves.IsDefaultOrEmpty)
-            throw new ArgumentException("There are no waves.", nameof(waves));
-
-        List<string> problems = [.. GetWaveProblems(waves)];
-        if (repeatedCount < 1 || repeatedCount > waves.Length)
-            problems.Add($"{nameof(RepeatedCount)} is {repeatedCount}. It must be from 1 to the number of waves, {waves.Length}.");
-
-        if (wholeFamilyRescuesForBonusWave < 1)
-            problems.Add($"{nameof(WholeFamilyRescuesForBonusWave)} is {wholeFamilyRescuesForBonusWave}. It must be 1 or more.");
-
+        var problems = GetProblems(waves, repeatedCount, wholeFamilyRescuesForBonusWave);
         if (problems.Count > 0)
             throw new ArgumentException(string.Join(Environment.NewLine, problems));
 
@@ -48,7 +38,7 @@ public sealed class WaveTable
     public int RepeatedCount { get; }
 
     /// <summary>
-    ///     How many waves in a row a player must rescue the whole family in to earn a bonus wave (<see cref="BonusWaveTable" />), or null when
+    ///     How many waves in a row a player must rescue the whole family in to earn a bonus wave (<c>BonusWaveTable</c>), or null when
     ///     the game has no bonus waves (port only).
     /// </summary>
     public int? WholeFamilyRescuesForBonusWave { get; }
@@ -85,6 +75,30 @@ public sealed class WaveTable
         return wave;
     }
 
+    /// <summary>
+    ///     Gets what is wrong with a table: no waves or too many, waves that are not numbered in order from 1 or cannot be played
+    ///     (<see cref="WaveTableRow.GetProblems" />), or another number that is too small or too big.
+    /// </summary>
+    /// <param name="waves">The waves, wave 1 first.</param>
+    /// <param name="repeatedCount">How many waves at the end of the table repeat for ever after its last one.</param>
+    /// <param name="wholeFamilyRescuesForBonusWave">How many whole family rescues in a row earn a bonus wave, or null.</param>
+    /// <returns>A sentence for each problem, or nothing when a table can be made.</returns>
+    public static IReadOnlyList<string> GetProblems(ImmutableArray<WaveTableRow> waves, int repeatedCount, int? wholeFamilyRescuesForBonusWave)
+    {
+        if (waves.IsDefaultOrEmpty)
+            return ["There are no waves."];
+
+        List<string> problems = [.. GetWaveProblems(waves)];
+        if (waves.Length > WaveLimits.MostWaves)
+            problems.Add($"There are {waves.Length} waves. The most there can be is {WaveLimits.MostWaves}.");
+
+        AddLimitProblem(problems, nameof(RepeatedCount), repeatedCount, WaveLimits.GetForRepeatedCount(waves.Length));
+        if (wholeFamilyRescuesForBonusWave is { } rescues)
+            AddLimitProblem(problems, nameof(WholeFamilyRescuesForBonusWave), rescues, WaveLimits.WholeFamilyRescuesForBonusWave);
+
+        return problems;
+    }
+
     /// <summary>Gets what is wrong with the waves, each problem with the number of its wave in front.</summary>
     /// <param name="waves">The waves, wave 1 first.</param>
     private static IEnumerable<string> GetWaveProblems(ImmutableArray<WaveTableRow> waves)
@@ -100,10 +114,21 @@ public sealed class WaveTable
             }
 
             if (waveTableRow.WaveNumber != expectedWaveNumber)
-                yield return $"Wave {expectedWaveNumber}: its {nameof(WaveTableRow.WaveNumber)} is {waveTableRow.WaveNumber}. The waves must be numbered in order from 1.";
+                yield return $"Wave {expectedWaveNumber}: {nameof(WaveTableRow.WaveNumber)} is {waveTableRow.WaveNumber}. The waves must be numbered in order from 1.";
 
             foreach (var problem in waveTableRow.GetProblems())
-                yield return $"Wave {expectedWaveNumber}: {problem}";
+                yield return $"Wave {expectedWaveNumber}: {problem.Message}";
         }
+    }
+
+    /// <summary>Adds a problem when a number is too small or too big.</summary>
+    /// <param name="problems">The problems found so far.</param>
+    /// <param name="name">The number's name.</param>
+    /// <param name="value">The number.</param>
+    /// <param name="waveLimit">The number's limit.</param>
+    private static void AddLimitProblem(List<string> problems, string name, int value, WaveLimit waveLimit)
+    {
+        if (!waveLimit.IsWithin(value))
+            problems.Add($"{name} is {value}. It must be from {waveLimit.Minimum} to {waveLimit.Maximum}.");
     }
 }

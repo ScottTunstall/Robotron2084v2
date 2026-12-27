@@ -1,0 +1,14 @@
+namespace Robotron2084.Waves.Models;
+
+/// <summary>The smallest and the biggest a number in a wave table may be.</summary>
+/// <param name="Minimum">The smallest.</param>
+/// <param name="Maximum">The biggest.</param>
+public readonly record struct WaveLimit(int Minimum, int Maximum)
+{
+    /// <summary>Says whether a number is allowed.</summary>
+    /// <param name="value">The number.</param>
+    public bool IsWithin(int value)
+    {
+        return value >= Minimum && value <= Maximum;
+    }
+}
