@@ -369,6 +369,7 @@ public sealed class WaveTableViewTests
     {
         RunOnWindowThread(waveTableView =>
         {
+            ClickRowHeader(waveTableView, 9);
             ClickRowHeader(waveTableView, 5);
             Assert.Equal([5], GetSelectedRowIndexes(waveTableView));
 
@@ -569,10 +570,12 @@ public sealed class WaveTableViewTests
         return waveRowMenu;
     }
 
+    /// <summary>Presses the mouse button on the blank first column, and lets it go. Until then the grid takes the next press for part of a drag.</summary>
     private static void ClickRowHeader(WaveTableView waveTableView, int rowIndex)
     {
-        var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent };
-        GetRowHeader(waveTableView, rowIndex).RaiseEvent(mouseButtonEventArgs);
+        var rowHeader = GetRowHeader(waveTableView, rowIndex);
+        rowHeader.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+        rowHeader.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseUpEvent });
     }
 
     /// <summary>Gets a row's cell of the blank first column.</summary>
