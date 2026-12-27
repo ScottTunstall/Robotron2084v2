@@ -1,4 +1,4 @@
-// SpriteExtractor — ports Robotron 2084 sprite bitmaps into 32-bit
+// Robotron2084.SpriteExtractor — ports Robotron 2084 sprite bitmaps into 32-bit
 // colour+alpha PNG assets under src/Robotron2084/Content/Sprites/.
 //
 // Sprite format: 4 bits per pixel, 2 pixels per byte, row by row.
@@ -21,8 +21,8 @@
 // the PNGs hold plain RGB per palette index.
 //
 // Usage:
-//   dotnet run --project tools/SpriteExtractor                                full run
-//   dotnet run --project tools/SpriteExtractor -- --sprite NAME [NAME ...]    one or more
+//   dotnet run --project tools/Robotron2084.SpriteExtractor                                full run
+//   dotnet run --project tools/Robotron2084.SpriteExtractor -- --sprite NAME [NAME ...]    one or more
 //   [--quiet] suppresses the ASCII previews (summary line per sprite only)
 // NAME is a name from docs/technical/robotronsprites.txt (e.g. "familydeath"),
 // case-insensitive; prints the ASCII preview + PNG path for validation.
@@ -47,9 +47,11 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 
+namespace Robotron2084.SpriteExtractor;
+
 internal static class Program
 {
-    private const string Usage = "usage: SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]";
+    private const string Usage = "usage: Robotron2084.SpriteExtractor [--sprite NAME [NAME ...]] [--quiet]";
 
     private static int Main(string[] args)
     {

@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>SpriteExtractor</RootNamespace>
+    <RootNamespace>Robotron2084.SpriteExtractor</RootNamespace>
   </PropertyGroup>
 
 </Project>

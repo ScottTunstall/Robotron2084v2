@@ -103,7 +103,7 @@ def glyph_pixels(data, offset, width_bytes, height):
     """Yield (x, y, set) for every pixel of the glyph.
 
     HIGH nibble = LEFT pixel (the arcade stores two pixels per byte, and every
-    other extraction path in this repo — tools/SpriteExtractor, the author's
+    other extraction path in this repo — tools/Robotron2084.SpriteExtractor, the author's
     sprite editor — reads them left-to-right within the byte).
     """
     for row in range(height):
