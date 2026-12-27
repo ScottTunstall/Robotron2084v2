@@ -3,7 +3,6 @@ using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Players;
-using Robotron2084.Waves;
 
 namespace Robotron2084.Entities.FamilyMembers;
 
@@ -40,7 +39,7 @@ public sealed class FamilyList : EntityList<FamilyMember>
 
     /// <summary>How many places the family list has.</summary>
     /// <remarks>Disassembly: the list runs from <c>$B354</c> up to, but not including, <c>$B3A4</c>, at two bytes a place.</remarks>
-    internal const int SlotCount = WaveLimits.MostFamilyMembers;
+    internal const int SlotCount = 40;
 
     /// <summary>The next place to give out. The places are given out in order, starting from the first.</summary>
     private int _nextSlot;
