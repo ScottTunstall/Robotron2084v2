@@ -37,8 +37,8 @@ public sealed class PresentationTests
     public void BothModesAgreeWhenTheScreenIsAWholeMultiple()
     {
         // Three canvases exactly: the whole multiple and the exact fraction are the same fit.
-        var width = ScreenSize.Width * 3;
-        var height = ScreenSize.Height * 3;
+        const int width = ScreenSize.Width * 3;
+        const int height = ScreenSize.Height * 3;
 
         Assert.Equal(3f, Presentation.GetScale(width, height, ScaleMode.Integer));
         Assert.Equal(
