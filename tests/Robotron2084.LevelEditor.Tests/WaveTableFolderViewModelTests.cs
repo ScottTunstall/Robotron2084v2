@@ -149,11 +149,92 @@ public sealed class WaveTableFolderViewModelTests : IDisposable
     [Fact]
     public void OnlyTheTablesAskedFor_AreLoaded()
     {
-        WaveTableDefinition waveTableDefinition = new("MINE", WaveTableFileNames.Extended, ExtendedWaveTableViewModel.Load);
+        WaveTableDefinition waveTableDefinition = new(new WaveTableNames("MINE", "_Mine", WaveTableFileNames.Extended), ExtendedWaveTableDefaults.Table, ExtendedWaveTableViewModel.Load);
 
         var waveTableFolderViewModel = WaveTableFolderViewModel.Load(_folderPath, [waveTableDefinition], new WaveTableRepository());
 
         Assert.Equal("MINE", Assert.Single(waveTableFolderViewModel.WaveTables).Title);
+    }
+
+    [Fact]
+    public void ResettingEveryTable_PutsBackTheWavesInTheCode_AndSavesThem()
+    {
+        var waveTableFolderViewModel = LoadChangedFolder();
+
+        waveTableFolderViewModel.ResetToDefaults(WaveTableCatalog.PlayableTables);
+
+        Assert.False(waveTableFolderViewModel.HasUnsavedChanges());
+        Assert.Equal(ClassicWaveTableDefaults.Table.Waves, WaveTableFile.Load<ClassicWaves>(GetPath(WaveTableFileNames.Classic)).Waves);
+        Assert.Equal(ExtendedWaveTableDefaults.Table.Waves, WaveTableFile.Load<ExtendedWaves>(GetPath(WaveTableFileNames.Extended)).Waves);
+        Assert.Equal(TwoPlayerSimultaneousExtendedWaveTableDefaults.Table.Waves, WaveTableFile.Load<ExtendedWaves>(GetPath(WaveTableFileNames.TwoPlayerSimultaneousExtended)).Waves);
+        Assert.All(waveTableFolderViewModel.WaveTables, waveTable => Assert.Equal("15", waveTable.Rows[0]["GruntCount"].Text));
+        Assert.Equal(["20", "24", "24"], waveTableFolderViewModel.WaveTables.Select(waveTable => waveTable.RepeatedCount.Text));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ResettingOneTable_LeavesTheOthersAsTheyWere_WithTheirChanges(int resetIndex)
+    {
+        var waveTableFolderViewModel = LoadChangedFolder();
+        var tablesBefore = waveTableFolderViewModel.WaveTables;
+        var filesBefore = ReadFolder();
+
+        waveTableFolderViewModel.ResetToDefaults([WaveTableCatalog.PlayableTables[resetIndex]]);
+
+        var filesAfter = ReadFolder();
+        for (var i = 0; i < 3; i++)
+        {
+            var isReset = i == resetIndex;
+            Assert.Equal(isReset, tablesBefore[i] != waveTableFolderViewModel.WaveTables[i]);
+            Assert.Equal(!isReset, waveTableFolderViewModel.WaveTables[i].HasUnsavedChanges);
+            Assert.Equal(isReset, filesBefore[i] != filesAfter[i]);
+        }
+
+        waveTableFolderViewModel.Save();
+        Assert.False(waveTableFolderViewModel.HasUnsavedChanges());
+    }
+
+    [Fact]
+    public void AResetTable_CanBeChangedAndSavedAgain()
+    {
+        var waveTableFolderViewModel = LoadChangedFolder();
+        waveTableFolderViewModel.ResetToDefaults([WaveTableCatalog.PlayableTables[0]]);
+
+        ChangeGrunts(waveTableFolderViewModel, 0, "30");
+        waveTableFolderViewModel.Save();
+
+        Assert.Equal(30, WaveTableFile.Load<ClassicWaves>(GetPath(WaveTableFileNames.Classic)).GetParameters(1).GruntCount);
+        Assert.Equal(15, ClassicWaveTableDefaults.Table.GetParameters(1).GruntCount);
+    }
+
+    [Fact]
+    public void ResettingOverAnotherProgramsChange_OrAMistake_StillPutsTheDefaultsBack()
+    {
+        var waveTableFolderViewModel = LoadChangedFolder();
+        ChangeGrunts(waveTableFolderViewModel, 0, "lots");
+        ChangeOutside(WaveTableFileNames.Classic);
+
+        waveTableFolderViewModel.ResetToDefaults([WaveTableCatalog.PlayableTables[0]]);
+
+        Assert.Empty(waveTableFolderViewModel.GetProblems());
+        Assert.Equal(ClassicWaveTableDefaults.Table.Waves, WaveTableFile.Load<ClassicWaves>(GetPath(WaveTableFileNames.Classic)).Waves);
+    }
+
+    [Fact]
+    public void AFileThatCannotBeWritten_StopsAllOfThemBeingReset()
+    {
+        var waveTableFolderViewModel = LoadChangedFolder();
+        var tablesBefore = waveTableFolderViewModel.WaveTables;
+        var filesBefore = ReadFolder();
+
+        using (new FileStream(GetPath(WaveTableFileNames.TwoPlayerSimultaneousExtended), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Throws<PersistenceException>(() => waveTableFolderViewModel.ResetToDefaults(WaveTableCatalog.PlayableTables));
+
+        Assert.Equal(filesBefore, ReadFolder());
+        Assert.Equal(tablesBefore, waveTableFolderViewModel.WaveTables);
+        Assert.All(waveTableFolderViewModel.WaveTables, waveTable => Assert.True(waveTable.HasUnsavedChanges));
     }
 
     [Fact]
@@ -178,6 +259,23 @@ public sealed class WaveTableFolderViewModelTests : IDisposable
     private static void ChangeGrunts(WaveTableFolderViewModel waveTableFolderViewModel, int tableIndex, string text)
     {
         waveTableFolderViewModel.WaveTables[tableIndex].Rows[0].Cells.Single(cell => cell.Name == "GruntCount").Text = text;
+    }
+
+    /// <summary>Loads tables that are all different from the defaults, in their files and again on the screen.</summary>
+    private WaveTableFolderViewModel LoadChangedFolder()
+    {
+        var waveTableFolderViewModel = EditorTables.LoadFolder(_folderPath);
+        for (var i = 0; i < 3; i++)
+        {
+            ChangeGrunts(waveTableFolderViewModel, i, "16");
+            waveTableFolderViewModel.WaveTables[i].RepeatedCount.Text = "3";
+        }
+
+        waveTableFolderViewModel.Save();
+        for (var i = 0; i < 3; i++)
+            ChangeGrunts(waveTableFolderViewModel, i, "17");
+
+        return waveTableFolderViewModel;
     }
 
     /// <summary>Changes a file as another program would.</summary>
