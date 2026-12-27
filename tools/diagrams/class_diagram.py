@@ -331,9 +331,7 @@ irem = s.cls(680, 1735 + E, "IRemovable", "entities", "«interface»", methods=[
 ibv = s.cls(840, 1735 + E, "IBrainVictim", "entities", "«interface»", methods=["+ BeginReprogramming()", "+ CreateProg(EntityParams): Prog"], w=250, italic=True)
 iwsr = s.cls(1120, 1735 + E, "IWaveStartRobot", "entities", "«interface»", methods=["+ BeginPlay(PlayField)"], w=200, italic=True)
 
-s.rel([iexp.top(0.65), (iexp.top(0.65)[0], ient.b + 50), (ient.x + 30, ient.b + 50), (ient.x + 30, ient.b)], "inherit")
 s.rel([iexp.left(0.5), iafs.right(0.5)], "inherit")
-s.rel([ibv.top(0.5), (ibv.top(0.5)[0], ient.b + 50), (ient.x + ient.w * 0.7, ient.b + 50), (ient.x + ient.w * 0.7, ient.b)], "inherit")
 
 concrete = s.note(1350, 1525 + E, 600, [
     "Concrete entities and the interfaces they add to IEntity",
