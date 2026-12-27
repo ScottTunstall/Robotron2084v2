@@ -221,7 +221,7 @@ public sealed class SpheroidEnforcerTimingTests
             for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField) + 17; tick++)
             {
                 playField.Update(OneTick());
-                Assert.True(playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead()) == 0, $"seed {seed}: drop at tick {tick}");
+                Assert.True(playField.PlayfieldEntities.Enforcers.AreAllDead(), $"seed {seed}: drop at tick {tick}");
             }
         }
     }
