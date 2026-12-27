@@ -65,7 +65,7 @@
 
         <DataGrid x:Name="WaveGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" FrozenColumnCount="1"
                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
-                  HeadersVisibility="All" RowHeaderWidth="30" CanUserResizeRows="False" RowValidationErrorTemplate="{x:Null}" SelectionUnit="CellOrRowHeader" BeginningEdit="OnBeginningEdit" GridLinesVisibility="All"
+                  HeadersVisibility="All" RowHeaderWidth="30" CanUserResizeRows="False" RowValidationErrorTemplate="{x:Null}" SelectionUnit="CellOrRowHeader" BeginningEdit="OnBeginningEdit" PreparingCellForEdit="OnPreparingCellForEdit" PreviewKeyDown="EditCellOnEnter" GridLinesVisibility="All"
                   HorizontalGridLinesBrush="#FFDDDDDD" VerticalGridLinesBrush="#FFDDDDDD" AlternatingRowBackground="#FFF5F7FA">
             <!-- Windows makes a selection pale while something else has the focus. The menu takes it, so the rows would look as if they were no longer selected. -->
             <DataGrid.Resources>

@@ -67,6 +67,36 @@ public partial class WaveTableView : UserControl
         e.Cancel = content is { IsEnabled: false };
     }
 
+    /// <summary>Moves the keyboard to a check box as its cell starts to be edited, so that the space bar changes it. The grid does it for the other cells.</summary>
+    private void OnPreparingCellForEdit(object? sender, DataGridPreparingCellForEditEventArgs e)
+    {
+        if (e.EditingElement is ContentPresenter)
+            e.EditingElement.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
+    /// <summary>Starts to edit the current cell when Enter is pressed, if it can be edited, and shows the choices if it has a list of them.</summary>
+    /// <remarks>Otherwise the key is left to the grid, which ends the editing of a cell and moves to the one below.</remarks>
+    private void EditCellOnEnter(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || IsCurrentCellBeingEdited())
+            return;
+
+        e.Handled = WaveGrid.BeginEdit();
+        if (e.Handled && GetCurrentCellContent() is ComboBox comboBox)
+            comboBox.IsDropDownOpen = true;
+    }
+
+    private bool IsCurrentCellBeingEdited()
+    {
+        return GetCurrentCellContent()?.Parent is DataGridCell { IsEditing: true };
+    }
+
+    /// <summary>Gets what is in the current cell: the control that edits it while it is being edited, and otherwise the one that shows it.</summary>
+    private FrameworkElement? GetCurrentCellContent()
+    {
+        return WaveGrid.CurrentColumn?.GetCellContent(WaveGrid.CurrentItem);
+    }
+
     /// <summary>Opens the wave's dialog, unless the value is one that the dialog does not have. That one is changed in the grid.</summary>
     /// <remarks>It leaves a check box alone, because the first of the two clicks has already changed it, and the second changes it back.</remarks>
     private void OnCellDoubleClick(object sender, MouseButtonEventArgs e)
