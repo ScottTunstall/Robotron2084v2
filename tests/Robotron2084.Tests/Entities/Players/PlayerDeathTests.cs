@@ -139,10 +139,10 @@ public sealed class PlayerDeathTests
         var waveParams = new WaveParams(
             1,
             0,
+            ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: 0,
             QuarkCount: 0,
-            ElectrodeCount: 0,
             MaxEnforcersPerSpheroid: 0,
             MaxTanksPerQuark: 0,
             EnemySpeedBonus: 0);

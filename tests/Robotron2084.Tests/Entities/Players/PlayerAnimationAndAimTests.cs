@@ -144,7 +144,7 @@ public sealed class PlayerAnimationAndAimTests
         playField.SkipWaveStart();
 
         // MOVE_PLAYER runs on every redraw of the screen, which is every tick: a turn on the first, then a second of walking left.
-        var ticks = 1 + ArcadeClock.PortTicksPerSecond;
+        const int ticks = 1 + ArcadeClock.PortTicksPerSecond;
         List<int> runs = [playField.Player.GetWalkAnimationFrameIndex()];
         for (var tick = 0; tick < ticks; tick++)
         {
