@@ -22,6 +22,7 @@ using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
+using Robotron2084.States.NotAiSlop;
 using Robotron2084.States.ScoreEntry;
 
 namespace Robotron2084;
@@ -188,7 +189,7 @@ public sealed class RobotronGame : Game
         _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource,
             _gameSettings,
             _random, TimeProvider.System);
-        _gameStateManager = new GameStateManager(new TitleScreenState(_gameStateParams));
+        _gameStateManager = new GameStateManager(CreateFirstScreen());
 
         StartSound();
         StartFamilyChaseMusic();
@@ -222,11 +223,11 @@ public sealed class RobotronGame : Game
         _previousPadOneState = GamePad.GetState(PlayerIndex.One);
         _previousPadTwoState = GamePad.GetState(PlayerIndex.Two);
 
-        // The attract-cycle sound switch (notes §131): while the attract sequence is on screen and
+        // The attract-cycle sound switch (notes §131): while the attract sequence, or a screen before it, is showing and
         // ATTRACT MODE SOUND is off, the sound and speech services ignore every request — a real game keeps its
         // sound and speech. The demo's wave-clear tunnel is part of the attract sequence too: the phony player
         // clearing a wave asks for the wave-end music, and that must obey the setting as well.
-        var isAttractSilent = _gameSettings.IsAttractSilent(_gameStateManager.CurrentGameState is IAttractState
+        var isAttractSilent = _gameSettings.IsAttractSilent(_gameStateManager.CurrentGameState is IAttractState or IBeforeAttractState
                                                             || _gameStateManager.CurrentGameState is WaveClearState
                                                             {
                                                                 IsAttractMode: true
@@ -246,6 +247,12 @@ public sealed class RobotronGame : Game
         Sound.Tick();
         Speech.Tick();
         base.Update(gameTime);
+    }
+
+    /// <summary>Makes the screen the program starts on, which goes on to the title page.</summary>
+    private NotAiSlopState CreateFirstScreen()
+    {
+        return new NotAiSlopState(_gameStateParams, () => new TitleScreenState(_gameStateParams));
     }
 
     /// <summary>
