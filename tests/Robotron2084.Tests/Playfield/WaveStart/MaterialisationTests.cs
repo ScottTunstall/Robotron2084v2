@@ -236,7 +236,6 @@ public class MaterialisationTests
             QuarkCount: quarks,
             MaxEnforcersPerSpheroid: 1,
             MaxTanksPerQuark: 1,
-            EnemySpeedBonus: 0,
             TankCount: tanks);
 
         return new PlayFieldBuilder().WithParameters(waveParams).WithBounds(InnerBounds).WithSeed(1234).Build();

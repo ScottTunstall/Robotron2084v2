@@ -162,8 +162,7 @@ public sealed class PlayFieldSpawnTests
             SpheroidCount: spheroids,
             QuarkCount: quarks,
             MaxEnforcersPerSpheroid: 2,
-            MaxTanksPerQuark: 2,
-            EnemySpeedBonus: 0);
+            MaxTanksPerQuark: 2);
 
         return new PlayFieldBuilder().WithParameters(waveParams).WithBounds(InnerBounds).WithSeed(1234).Build();
     }

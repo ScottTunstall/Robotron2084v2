@@ -78,8 +78,7 @@ public sealed class PlayFieldMovementTests
             SpheroidCount: 0,
             QuarkCount: 0,
             MaxEnforcersPerSpheroid: 1,
-            MaxTanksPerQuark: 1,
-            EnemySpeedBonus: 0);
+            MaxTanksPerQuark: 1);
 
         return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(99).Build();
     }
