@@ -1,6 +1,5 @@
 {
   "RepeatedCount": 20,
-  "WholeFamilyRescuesForBonusWave": null,
   "Waves": [
     {
       "WaveNumber": 1,
@@ -35,8 +34,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -72,8 +69,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -109,8 +104,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -146,8 +139,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -183,8 +174,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -220,8 +209,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -257,8 +244,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -294,8 +279,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -331,8 +314,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -368,8 +349,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -405,8 +384,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -442,8 +419,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -479,8 +454,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -516,8 +489,6 @@
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -553,8 +524,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -590,8 +559,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -627,8 +594,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -664,8 +629,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -701,8 +664,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -738,8 +699,6 @@
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -775,8 +734,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -812,8 +769,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -849,8 +804,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -886,8 +839,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -923,8 +874,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -960,8 +909,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -997,8 +944,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1034,8 +979,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1071,8 +1014,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1108,8 +1049,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1145,8 +1084,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1182,8 +1119,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1219,8 +1154,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1256,8 +1189,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1293,8 +1224,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1330,8 +1259,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1367,8 +1294,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1404,8 +1329,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1441,8 +1364,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     },
     {
@@ -1478,8 +1399,6 @@
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60,
       "ElectrodeType": "Ordinary",
-      "IsSpecialWave": false,
-      "SayBonusWave": false,
       "TimeLimitInSeconds": 0
     }
   ]
