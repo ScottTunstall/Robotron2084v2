@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Globalization;
+using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.Startup.Models;
 
@@ -13,7 +14,10 @@ namespace Robotron2084.Startup;
 ///     <list type="bullet">
 ///         <item><c>--wave 8</c>: the wave to start at. The other options need it.</item>
 ///         <item><c>--style classic</c> or <c>extended</c>: the game style. Without it, the one chosen on the menu page.</item>
-///         <item><c>--players one</c>, <c>alternate</c> or <c>simultaneous</c>: the player mode. Without it, one player.</item>
+///         <item>
+///             <c>--players one</c>, <c>alternate</c> or <c>simultaneous</c>: the player mode. Without it, one player.
+///             <c>simultaneous</c> needs <c>--style extended</c>.
+///         </item>
 ///         <item><c>--invincible</c>: the players cannot be killed. Without it they can, until the Tab key is pressed.</item>
 ///     </list>
 /// </remarks>
@@ -71,7 +75,19 @@ public static class DirectStartCommandLine
                     throw new FormatException($"\"{arguments[i]}\" is not an option. {Usage}");
             }
 
+        CheckIsPlayable(gameStyle, gameMode);
         return new DirectStart(wave ?? throw new FormatException($"There is no --wave. {Usage}"), gameMode, gameStyle, isInvincible);
+    }
+
+    /// <summary>Checks that the game style has the player mode.</summary>
+    /// <param name="gameStyle">The game style, or null when there was no <c>--style</c>.</param>
+    /// <param name="gameMode">The player mode.</param>
+    /// <exception cref="FormatException">The style does not have the mode, or was not given and might not have it.</exception>
+    /// <remarks>The style chosen on the menu page is not known here, so a mode that only one style has needs that style to be given.</remarks>
+    private static void CheckIsPlayable(GameStyle? gameStyle, GameMode gameMode)
+    {
+        if (!PlayableGameModes.IsPlayable(gameStyle ?? GameStyle.Classic, gameMode))
+            throw new FormatException($"--players simultaneous needs --style extended. {Usage}");
     }
 
     /// <summary>Gets the word after an option.</summary>
