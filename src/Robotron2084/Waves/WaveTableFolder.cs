@@ -60,7 +60,6 @@ public sealed class WaveTableFolder(string path)
         {
             WaveTableFileNames.Classic => ClassicWaveTable.Table,
             WaveTableFileNames.Extended => ExtendedWaveTable.Table,
-            WaveTableFileNames.TwoPlayerSimultaneousClassic => TwoPlayerSimultaneousClassicWaveTable.Table,
             WaveTableFileNames.TwoPlayerSimultaneousExtended => TwoPlayerSimultaneousExtendedWaveTable.Table,
             _ => throw new ArgumentException($"{fileName} is not a wave table's file.", nameof(fileName))
         };

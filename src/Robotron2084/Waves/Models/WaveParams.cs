@@ -87,8 +87,8 @@ namespace Robotron2084.Waves.Models;
 ///     <see cref="GameStyle.Extended" /> wave can have it on.
 /// </param>
 /// <param name="EnableXmasTreeElectrodes">
-///     Whether the electrodes are Christmas trees (port only, notes §168). <see cref="XmasElectrodeSeason" /> switches it off
-///     outside December.
+///     Whether the electrodes are Christmas trees (port only, notes §168). No wave table says so:
+///     <see cref="XmasElectrodeSeason" /> switches it on in December.
 /// </param>
 /// <param name="ElectrodeType">
 ///     Which type of electrode the wave has (port only, notes §177). Only a <see cref="GameStyle.Extended" /> wave can have
@@ -105,7 +105,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="TimeLimitInSeconds">How many seconds the wave lasts at the most, or 0 for as long as it takes (port only, notes §177).</param>
 /// <param name="EnableXmasPresentElectrodes">
 ///     Whether some of the Christmas trees are presents instead, at random (port only, notes §168). Only a
-///     <see cref="GameStyle.Extended" /> wave can have it on. <see cref="XmasElectrodeSeason" /> switches it off outside December.
+///     <see cref="GameStyle.Extended" /> wave can have it on. <see cref="XmasElectrodeSeason" /> switches it on in December.
 /// </param>
 public sealed record WaveParams(
     int WaveNumber,
@@ -195,11 +195,9 @@ public sealed record WaveParams(
             QuarkReserveCount: waveTableRow.QuarkReserveCount,
             BerzerkRobotReserveCount: waveTableRow.BerzerkRobotReserveCount,
             EnableEvilOttos: waveTableRow.EvilOttos,
-            EnableXmasTreeElectrodes: waveTableRow.XmasTreeElectrodes,
             ElectrodeType: waveTableRow.ElectrodeType,
             IsSpecialWave: waveTableRow.IsSpecialWave,
             SayBonusWave: waveTableRow.SayBonusWave,
-            TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds,
-            EnableXmasPresentElectrodes: waveTableRow.XmasPresentElectrodes);
+            TimeLimitInSeconds: waveTableRow.TimeLimitInSeconds);
     }
 }
