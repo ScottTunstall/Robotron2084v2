@@ -151,7 +151,7 @@ public static class DifficultyTuning
     ///         <item>Disassembly: the record at <c>$2DA3</c>.</item>
     ///     </list>
     /// </remarks>
-    private static readonly DifficultyTableHeader ShellSpeedHeader = new(0x0E, 160, 255);
+    private static readonly DifficultyTableHeader TankShellSpeedHeader = new(0x0E, 160, 255);
 
     /// <summary>The settings for how long a spheroid waits before dropping an enforcer.</summary>
     /// <remarks>
@@ -216,7 +216,7 @@ public static class DifficultyTuning
             BrainFireDelay = Adjust(waveParams.BrainFireDelay, BrainFireDelayHeader, delta, magnitude),
             BrainBeatWaitArcadeFrames = Adjust(waveParams.BrainBeatWaitArcadeFrames, BrainBeatWaitHeader, delta, magnitude),
             TankFireDelay = Adjust(waveParams.TankFireDelay, TankFireDelayHeader, delta, magnitude),
-            ShellSpeed = Adjust(waveParams.ShellSpeed, ShellSpeedHeader, delta, magnitude),
+            TankShellSpeed = Adjust(waveParams.TankShellSpeed, TankShellSpeedHeader, delta, magnitude),
             QuarkDropDelay = Adjust(waveParams.QuarkDropDelay, QuarkDropDelayHeader, delta, magnitude),
             QuarkMaxSpeed = Adjust(waveParams.QuarkMaxSpeed, QuarkMaxSpeedHeader, delta, magnitude)
         };

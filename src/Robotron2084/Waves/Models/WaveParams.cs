@@ -43,7 +43,7 @@ namespace Robotron2084.Waves.Models;
 /// <param name="BrainFireDelay">The longest a brain waits between cruise missiles, in beats.</param>
 /// <param name="BrainBeatWaitArcadeFrames">How long it is from one of a brain's beats to the next, in arcade frames.</param>
 /// <param name="TankFireDelay">How many beats a tank waits between shots.</param>
-/// <param name="ShellSpeed">The wave's shell setting. A bigger number is a faster shell.</param>
+/// <param name="TankShellSpeed">The wave's shell setting. A bigger number is a faster shell.</param>
 /// <param name="QuarkDropDelay">The most beats a quark waits between tank drops.</param>
 /// <param name="QuarkMaxSpeed">A quark's top drifting speed.</param>
 /// <param name="TankCount">
@@ -125,7 +125,7 @@ public sealed record WaveParams(
     int BrainFireDelay = 40,
     int BrainBeatWaitArcadeFrames = 8,
     int TankFireDelay = 32,
-    int ShellSpeed = 176,
+    int TankShellSpeed = 176,
     int QuarkDropDelay = 16,
     int QuarkMaxSpeed = 50,
     int TankCount = 0,
@@ -178,7 +178,7 @@ public sealed record WaveParams(
             waveTableRow.BrainFireDelay,
             waveTableRow.BrainBeatWaitArcadeFrames,
             waveTableRow.TankFireDelay,
-            waveTableRow.ShellSpeed,
+            waveTableRow.TankShellSpeed,
             waveTableRow.QuarkDropDelay,
             waveTableRow.QuarkMaxSpeed);
     }
@@ -214,7 +214,7 @@ public sealed record WaveParams(
             waveTableRow.BrainFireDelay,
             waveTableRow.BrainBeatWaitArcadeFrames,
             waveTableRow.TankFireDelay,
-            waveTableRow.ShellSpeed,
+            waveTableRow.TankShellSpeed,
             waveTableRow.QuarkDropDelay,
             waveTableRow.QuarkMaxSpeed,
             BerzerkRobotCount: waveTableRow.BerzerkRobotCount,
