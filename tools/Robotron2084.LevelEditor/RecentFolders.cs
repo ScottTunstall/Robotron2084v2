@@ -16,7 +16,7 @@ public sealed class RecentFolders
     /// <param name="folderPaths">The folders, with the one loaded last first.</param>
     public RecentFolders(IEnumerable<string?> folderPaths)
     {
-        var usablePaths = folderPaths.OfType<string>().Where(IsUsable).Select(Path.TrimEndingDirectorySeparator);
+        var usablePaths = folderPaths.OfType<string>().Where(IsUsable).Select(GetPlainPath);
         FolderPaths = [.. usablePaths.Distinct(StringComparer.OrdinalIgnoreCase).Take(MostFolders)];
     }
 
@@ -28,6 +28,12 @@ public sealed class RecentFolders
     public RecentFolders CreateWithFirst(string folderPath)
     {
         return new RecentFolders(FolderPaths.Prepend(folderPath));
+    }
+
+    /// <summary>Gets a path in its plainest form, so that a folder is known to be the same one however its path was written.</summary>
+    private static string GetPlainPath(string folderPath)
+    {
+        return Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
     }
 
     private static bool IsUsable(string folderPath)
