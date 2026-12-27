@@ -111,7 +111,7 @@ public sealed class DoorwayReleaseSchedule
     /// <summary>Gets a number of enemies who must die left, picked at random, at which the next release is due.</summary>
     private int GetRandomEnemiesWhoMustDieLeftForRelease()
     {
-        var range = DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease - DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + 1;
+        const int range = DoorwayTuning.MostEnemiesWhoMustDieLeftForRelease - DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + 1;
         return DoorwayTuning.FewestEnemiesWhoMustDieLeftForRelease + _random.Next(range);
     }
 }
