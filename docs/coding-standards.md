@@ -95,24 +95,28 @@ returns the table's row as it stands. Code must not work out or change a wave's 
 - no `with` on a wave's parameters to give it a value its table does not hold;
 - no test of the game style or game mode to pick or change a value; pick the table instead.
 
-To change a wave, change its table, which is a JSON file in `Content/Waves` (notes §178). A new column is a new parameter of `WaveTableRow`,
-with a default value, and it is for EXTENDED only (FID-7). The bonus waves have a table too, in the code (`BonusWaveTable`, notes §165), with a row for each
-difficulty setting, and each game's wave table says how many whole family rescues in a row earn one. `WaveParamsFactory`
-picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
+To change a wave, change its table, which is a JSON file in `Content/Waves` (notes §178). A new column is a new parameter of `ExtendedWaveTableRow`,
+for EXTENDED only (FID-7). The bonus waves have a table too, in the code (`BonusWaveTable`, notes §165), with a row for each
+difficulty setting. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
 mode, the Christmas electrodes of the first waves in December (`XmasElectrodeSeason`, port only, §168), and what a life leaves for the next
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
-**FID-7. NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game.** What a
-CLASSIC wave table has is finished. It is the list `WaveTableFormat.ClassicNames`, and the same names are in
-`ClassicWaveTable.json`. Anyone adding something to the waves, an AI agent above all, must keep to this:
+**FID-7. NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game.** **The CLASSIC and EXTENDED wave
+models are forever separate.** CLASSIC's is `ClassicWaves` and `ClassicWaveTableRow`: the arcade's own values and nothing else. EXTENDED's is
+`ExtendedWaves` and `ExtendedWaveTableRow`. Anyone changing the waves, an AI agent above all, must keep to this:
 
-- Never add a name to `WaveTableFormat.ClassicNames`, to `ClassicWaveTable.json` or to the rows of `ClassicWaveTable`.
-- A new property of `WaveTableRow` or `WaveTable` is for EXTENDED only. Give it a default value that means "off", so that a
-  CLASSIC wave plays exactly as it did. It is then left out of the CLASSIC file and the CLASSIC tab of the level editor by itself, and the game
-  refuses a CLASSIC file that has it.
-- `WaveTableFormatTests` holds the list to what it is. If it fails, undo the change to CLASSIC. Never edit the test to make it pass.
+- Never add a property or a field to `ClassicWaves` or `ClassicWaveTableRow`, or a name to `ClassicWaveTable.json`. Anything new goes in the
+  EXTENDED model.
+- Never join the two models, by a shared record, a base class, an interface or a generic type, however alike they look. That
+  some of their properties have the same names is not a duplication to be tidied away.
+- What they may share is code that is not a model: reading and writing files (`WaveTableFile`), and checks that are given plain numbers
+  (`WaveChecks`, `WaveTableChecks`, `WaveLimits`).
+- The game reaches either through `IWaveSource`, which gives it a `WaveParams`: what a wave being played has. A property added to
+  `WaveParams` for EXTENDED has a default value that means "off", which is what CLASSIC gets.
+- `ClassicWaveTableRowTests` holds the CLASSIC model to what it is, and the two apart. If it fails, undo the change. Never edit the test
+  to make it pass.
 
 ## 1. Vocabulary: one word per concept
 
@@ -725,7 +729,9 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **Every class that is a strategy has a name that ends in `Strategy`**, and so does its interface. The wave spawners, the contact tests and the pacers were renamed. | "Every class that is a Strategy should have a class name that ends with Strategy". The author gave no further reason. | NAM-30; ledger D-091 |
 | **A class that follows a design pattern says so in its name.** The sound player's requests are commands, and the listener that speaks when a player is killed says it is one. | "I would like any design patterns to be named", and of the Command pattern, "can we name them xyzCommand?" Later: "if you are applying a design pattern, use the design pattern in the class name, e.g. BrainFactory, BrainStrategy, WaveFactory etc". The author gave no further reason. | NAM-31; ledger D-094, D-100 |
 | **Every project in the solution has a name that starts with `Robotron2084`.** `RobotronSoundPlayer`, `RobotronLevelEditor` and `SpriteExtractor` were renamed. | "Each project in the solution should start with Robotron2084. So RobotronLevelEditor should be Robotron2084.LevelEditor. RobotronSoundPlayer should be Robotron2084.SoundPlayer." The author gave no further reason. | NAM-32; ledger D-172 |
-| **No new properties or fields can be added to the CLASSIC waves model.** What a CLASSIC table has is a fixed list, `WaveTableFormat.ClassicNames`, held there by a test. A new one is for EXTENDED only. | "NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game" | FID-7 |
+| **No new properties or fields can be added to the CLASSIC waves model.** A test holds it to what it has. A new one is for EXTENDED only. | "NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game" | FID-7 |
+| **CLASSIC and EXTENDED never share a wave data model.** Each has a table type and a row type of its own, with no base class or interface in common. | "Classic should have its own data structure", then "I do not want CLASSIC sharing a wave data model with EXTENDED. The two must be forever separate" | FID-7; ledger D-176 |
+| **A factory's method is called `Create`.** `WaveParamsFactory.GetWaveParams` was renamed. | "In a factory, the factory method should be named Create()". The author gave no further reason. | NAM-31 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -748,7 +754,7 @@ in a `Models` folder (STR-15). Models that do the same job end the same way, so 
 |---|---|---|
 | A parameter object: values grouped to be passed to a constructor or method (STR-15) | `Params` | `EntityParams`, `GorfDropParams`, `TankShellAimParams`, `QuarkWaveParams`, `WaveParams`, `WaveStartSpawnParams`, `GameStateParams`, `FilteredNoiseParams` |
 | What a check or an operation found or did | `Result` | `LaserHitResult`, `HulkKilledFamilyMemberResult`, `SubmitResult` |
-| One row of a fixed table of data (the arcade's or the port's) | `Row` | `WaveTableRow`, `BozoModeRow`, `EnemyKindRow`, `SoundTableRow`, `SquareWaveSoundRow`, `WaveTableSoundRow` |
+| One row of a fixed table of data (the arcade's or the port's) | `Row` | `ClassicWaveTableRow`, `BozoModeRow`, `EnemyKindRow`, `SoundTableRow`, `SquareWaveSoundRow`, `WaveTableSoundRow` |
 | One item in a list, a queue or a page that changes as the game runs | `Entry` | `HighScoreEntry`, `SpeechChannelEntry`, `SoundTestEntry`, `SpriteTestEntry` |
 | An enum of the steps something goes through, in order | `Phase` | `PlayerDeathPhase`, `HighScorePrintPhase`, `InitialsEntryPhase` |
 | An enum of the sorts of a thing | `Kind` | `EnemyKind`, `FamilyMemberKind`, `GameEventKind`, `InputBindingKind` |
@@ -796,6 +802,8 @@ interface says so too, and its variables follow (NAM-26). The word for each patt
 | Builder | `Builder` | `PlayFieldBuilder` |
 | Null object: a stand-in that does nothing | starts with `Null` | `NullGameEvents` |
 
+- **A factory's method is called `Create`**: `WaveParamsFactory.Create(playerSlot)`, not `GetWaveParams`. The class already says what is made
+  (NAM-18). Only a factory that makes several different things says which, after `Create`: `InterludeSpriteFactory.CreateBrain`, `CreatePlayer`.
 - **A pattern that is not in the table** is named the same way, with its usual name: `...Adapter`, `...Decorator`. Add it to the table.
 - **Only a class that really follows the pattern gets the name.** A record that says what happened, such as `GameEvent` or
   `CollisionResult`, is not a command: it holds nothing to be done, and the code that receives it decides what to do.

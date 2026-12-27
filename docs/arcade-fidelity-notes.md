@@ -11442,6 +11442,8 @@ With many enforcers the limit of 10 sparks on the screen (§156) was already hol
 
 ## §165 — A BONUS WAVE FOR RESCUING EVERYONE IN THREE WAVES IN A ROW, BEYOND THE ARCADE (author, 2026-12-19)
 
+**No game gives this bonus wave since 2026-12-27** (`ledger.md` D-177). Author: *"IsBonusWaveDue can go, because I'm rethinking when the bonus waves should appear"*. Only the check that chose it is gone. What the wave has in it (`BonusWaveTable`) and how it is played are still in the code. So are the counts of rescues (`PlayerStatistics`). The number of rescues that earned it, `WholeFamilyRescuesForBonusWave`, is gone from the EXTENDED tables too. The bonus rooms (§177) are a different thing and still appear. Everything below is as it was before.
+
 **Author:** *"For EXTENDED mode, I want a special level that appears ONLY IF you rescue ALL family members for 3 consecutive waves. It should contain precisely one grunt, but many family members - the harder the difficulty level, the more family members. I want this as a reward for saving the humans"* (`ledger.md` D-098). The arcade has nothing like it.
 
 - **How it is earned:** every family member the wave started with is rescued, in three waves in a row. One killed by a hulk, turned into a prog or left on the field starts the count again. A rescue on an earlier life in the same wave counts, so a death does not spoil it.
@@ -11791,14 +11793,23 @@ Author: *"So when the BONUS WAVE starts I want berzerk speech to say BONUS WAVE"
 ### What is in a file
 
 - `RepeatedCount`: how many waves at the end repeat for ever after the last one.
-- `WholeFamilyRescuesForBonusWave`: how many whole families in a row earn a bonus wave (§165), or `null` for no bonus waves. EXTENDED only.
-- `Waves`: one object for each wave, wave 1 first. The parameters of `WaveTableRow` say what each name in it means. There are as many waves as there are objects, so there is no count to change.
+- `Waves`: one object for each wave, wave 1 first. There are as many waves as there are objects, so there is no count to change.
 
-The names are those of `WaveTableRow`, which are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out of a wave, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything the file has, and the files the game comes with are written that way.
+The parameters of `ClassicWaveTableRow` and `ExtendedWaveTableRow` say what each name in a wave means. They are not all the names the old columns had: the older sections' `Grunts` is `GruntCount`, `GruntsReserve` is `GruntReserveCount`, and `ElectrodeTypes` is `ElectrodeType`. In an EXTENDED wave, `ElectrodeType`, `IsSpecialWave`, `SayBonusWave` and `TimeLimitInSeconds` may be left out, and are then ordinary, off or 0. `WaveTableFile.Save` writes everything, and the files the game comes with have everything in them.
 
-**The CLASSIC file has nothing about bonus waves:** no `WholeFamilyRescuesForBonusWave`, `IsSpecialWave` or `SayBonusWave`. Author: *"The Classic wave table should not have Is Special, Is Bonus, Say Bonus Wave flags. They will never be used"* (`ledger.md` D-174). One of them in that file is an error, as an unknown name is, and the level editor does not show them for CLASSIC. `WaveTableFormat` says what each file has.
+### CLASSIC and EXTENDED have separate models
 
-**Nothing can be added to the CLASSIC table** (coding standard FID-7). Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (`ledger.md` D-175). What it has is a fixed list, so a new setting of `WaveTableRow` is EXTENDED only by itself.
+Author: *"Classic should have its own data structure"*, then *"I do not want CLASSIC sharing a wave data model with EXTENDED. The two must be forever separate"* (`ledger.md` D-176, coding standard FID-7).
+
+| | The table | A wave |
+|---|---|---|
+| CLASSIC | `ClassicWaves` | `ClassicWaveTableRow`: the wave's number, the nine counts and the twelve settings that the arcade's own table has |
+| EXTENDED | `ExtendedWaves` | `ExtendedWaveTableRow`: the same, and everything the port adds |
+
+- **They have nothing in common**: no shared record, base class or interface. They share only code that is not a model, which reads and writes files and checks plain numbers.
+- **A CLASSIC file has only what the arcade's table has.** The bonus wave switches (author: *"They will never be used"*, D-174), the reserve counts (author: *"The Reserve counts should not be in CLASSIC either"*), the Berzerk robots, the doors, the speech switches, the EvilOttos, the electrode type and the time limit are gone from it. All of them were off or 0 in all 40 waves, so the game plays as it did. One of them in that file is an error, as an unknown name is.
+- **Nothing can be added to the CLASSIC model.** Author: *"NO NEW PROPERTIES OR FIELDS CAN BE ADDED TO THE CLASSIC WAVES MODEL. This would break the classic game"* (D-175).
+- The game asks an `IWaveSource` for a wave (`ClassicWaveSource` or `ExtendedWaveSource`) and gets a `WaveParams`, which is what a wave being played has. The playfield is the same for both styles, so that type is too. Whatever the arcade does not have is off in it for CLASSIC.
 
 ### What a file must keep to
 
@@ -11825,15 +11836,15 @@ Author: *"If the file(s) cannot be loaded for any reason, show a message then as
 - If a file cannot be written either, a message says so and the game closes.
 - **The tables it reverts to are C#**: `ClassicWaveTable`, `ExtendedWaveTable` and `TwoPlayerSimultaneousExtendedWaveTable`. Author: *"the waves that should be used in a revert need to be held IN CODE so they can never be tampered with"*. Nothing is read from a file to make them, at run time or when the game is built. They are the original waves: changing a file does not change them, and no test makes the two agree, so the files can be edited freely.
 
-The bonus waves earned by rescuing whole families (§165) are still in the code, in `BonusWaveTable`: they go by the difficulty setting, not by wave.
+The bonus wave for rescuing whole families (§165), which no game gives at the moment, is still in the code, in `BonusWaveTable`: they go by the difficulty setting, not by wave.
 
-**Tests:** `WaveTableFileTests`, `WaveTableFormatTests`, `WaveTableFolderTests`, `RevertWaveTablesQuestionTests`, `WaveTableRowTests`, `WaveTableTests`, `WaveTablesTests`.
+**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableFileTests`, `WaveTableFolderTests`, `RevertWaveTablesQuestionTests`, `WaveTableTests`, `WaveTablesTests`.
 
 ## §179 — THE LEVEL EDITOR, AND THE LIMITS ON A WAVE (author, 2026-12-27)
 
 **Author:** *"create the level editor tool as a simple WPF app which displays all the level parameters in a grid. The user can edit the grid rows inline. There will be a File menu which has Load and Save option. The files you can load and save must be the same format as the game reads. If you need to create a shared Loader/Saver c# .NET 10 solution that produces a DLL that can be shared by both designer and game then do so. You are not permitted to save IF any of the parameters are invalid or excessive"*. Then: *"you need to be able to swap between grids - the CLASSIC single player GRID, the EXTENDED two player alternate configuration GRID, the EXTENDED two player simultaneous GRID"* (`ledger.md` D-168). How to use it is in `docs/level-editor.md`.
 
-- **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. Its columns are taken from `WaveTableRow`, so a new setting there appears in the EXTENDED grids by itself, and never in the CLASSIC one (§178).
+- **The editor** is `tools/Robotron2084.LevelEditor`. It loads the three tables that can be played from one folder, each in a tab. The columns of each grid are taken from its own game's row (§178), so a new setting in `ExtendedWaveTableRow` appears in the EXTENDED grids by itself, and never in the CLASSIC one.
 - **The shared DLL** is `Robotron2084.WaveFiles`: loading, saving and checking a wave table. The game and the editor both use it, so they cannot disagree about what a good file is. The editor does not use the game.
 - **Saving is all or nothing for mistakes:** one bad value in any tab stops every tab being saved, and no file is touched.
 
@@ -11851,12 +11862,11 @@ The game applies them too, so a file changed by hand is held to them. They are i
 | Quarks, and those held back | 0 | 20 | Each drops several tanks |
 | `Openings` | 0 | 4 | One for each wall |
 | `TimeLimitInSeconds` | 0 | 300 | Five minutes; the bonus rooms use 30 |
-| Whole families in a row for a bonus wave | 1 | 255 | Or none |
 | Waves in a table | 1 | 255 | The arcade's wave number is one byte |
 
 The arcade's twelve settings have the smallest and biggest values the arcade itself allows, which it keeps with each setting in the records at `$2C20`. The one exception is `GruntMoveDelay`, which may be as low as 3: the arcade's own wave 40 is below its record. The figures are in `WaveLimits`, and in the tooltip of each column's heading.
 
-**Tests:** `WaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`.
+**Tests:** `ClassicWaveTableRowTests`, `ExtendedWaveTableRowTests`, `WaveTableTests`, `WaveTableViewModelTests`, `WaveTableFolderViewModelTests`, `WaveTableViewTests`.
 
 ## §180 — NO TWO-PLAYER SIMULTANEOUS GAME IN CLASSIC (author, 2026-12-27)
 
