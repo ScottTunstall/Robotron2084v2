@@ -398,6 +398,87 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
+    public void TheMenu_StartsWithEditRow_InBold_AndShowsAKeyForEveryOption()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var menuItems = OpenRowMenu(waveTableView, RowIndex).Items.Cast<MenuItem>().ToArray();
+
+            Assert.Equal(["_Edit Row", "_Copy Row", "_Paste Row"], menuItems.Select(menuItem => (string)menuItem.Header));
+            Assert.Equal(["F2", "Ctrl+C", "Ctrl+V"], menuItems.Select(menuItem => menuItem.InputGestureText));
+            Assert.Equal([true, false, false], menuItems.Select(menuItem => menuItem.FontWeight == FontWeights.Bold));
+        });
+    }
+
+    [Fact]
+    public void ChoosingEditRow_OpensTheDialogOfTheWaveTheMenuIsOn_WhicheverAreSelected()
+    {
+        List<int> editedWaveNumbers = [];
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 3);
+            KeyboardOfThread.Hold(Key.LeftShift, () => ClickRowHeader(waveTableView, 6));
+
+            Click(OpenRowMenu(waveTableView, 5).EditItem);
+            Click(OpenRowMenu(waveTableView, 9).EditItem);
+
+            Assert.Equal([6, 10], editedWaveNumbers);
+        }, editedWaveNumbers: editedWaveNumbers);
+    }
+
+    [Fact]
+    public void PressingF2_OpensTheDialogOfTheFirstSelectedRow()
+    {
+        List<int> editedWaveNumbers = [];
+        RunOnWindowThread(waveTableView =>
+        {
+            ClickRowHeader(waveTableView, 3);
+            Press(waveTableView, Key.F2);
+            Assert.Equal([4], editedWaveNumbers);
+
+            ClickRowHeader(waveTableView, 9);
+            Press(waveTableView, Key.F2);
+            Assert.Equal([4, 10], editedWaveNumbers);
+
+            KeyboardOfThread.Hold(Key.LeftShift, () => ClickRowHeader(waveTableView, 6));
+            Press(waveTableView, Key.F2);
+            Assert.Equal([4, 10, 7], editedWaveNumbers);
+            Assert.False(waveTableView.IsCellBeingEdited);
+        }, editedWaveNumbers: editedWaveNumbers);
+    }
+
+    [Fact]
+    public void PressingF2_EditsTheCell_WhileOnlyCellsAreSelected()
+    {
+        List<int> editedWaveNumbers = [];
+        RunOnWindowThread(waveTableView =>
+        {
+            Select(waveTableView, "GruntCount");
+
+            Press(waveTableView, Key.F2);
+
+            Assert.True(waveTableView.IsCellBeingEdited);
+            Assert.Empty(editedWaveNumbers);
+        }, editedWaveNumbers: editedWaveNumbers);
+    }
+
+    [Theory]
+    [InlineData(MouseButton.Left, new[] { 5 })]
+    [InlineData(MouseButton.Right, new int[0])]
+    public void DoubleClickingTheBlankColumn_OpensTheDialog(MouseButton mouseButton, int[] expectedWaveNumbers)
+    {
+        List<int> editedWaveNumbers = [];
+        RunOnWindowThread(waveTableView =>
+        {
+            var mouseButtonEventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, mouseButton) { RoutedEvent = Control.PreviewMouseDoubleClickEvent };
+
+            GetRowHeader(waveTableView, 4).RaiseEvent(mouseButtonEventArgs);
+
+            Assert.Equal(expectedWaveNumbers, editedWaveNumbers);
+        }, editedWaveNumbers: editedWaveNumbers);
+    }
+
+    [Fact]
     public void SelectedRows_LookTheSame_WhileTheMenuHasTheFocus()
     {
         RunOnWindowThread(waveTableView =>
@@ -689,13 +770,17 @@ public sealed class WaveTableViewTests
 
     /// <summary>Shows a table in a window, off the screen, and does something with it.</summary>
     private static void RunOnWindowThread(Action<WaveTableView> action, string fileName = WaveTableFileNames.Extended, InMemoryWaveRowClipboard? waveRowClipboard = null,
-        FakeWaveDialog? fakeWaveDialog = null)
+        FakeWaveDialog? fakeWaveDialog = null, List<int>? editedWaveNumbers = null)
     {
         WindowThread.Run(() =>
         {
             var waveTableFolderViewModel = EditorTables.LoadFolder(EditorTables.ShippedFolderPath);
             var waveTableViewModel = waveTableFolderViewModel.WaveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName);
-            var waveTableView = new WaveTableView(waveTableViewModel, waveRowClipboard ?? new InMemoryWaveRowClipboard(), _ => fakeWaveDialog ?? new FakeWaveDialog());
+            var waveTableView = new WaveTableView(waveTableViewModel, waveRowClipboard ?? new InMemoryWaveRowClipboard(), waveRowViewModel =>
+            {
+                editedWaveNumbers?.Add(waveRowViewModel.WaveNumber);
+                return fakeWaveDialog ?? new FakeWaveDialog();
+            });
             var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
             window.Show();
             action(waveTableView);
