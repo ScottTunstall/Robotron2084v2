@@ -15,15 +15,19 @@ public partial class MainWindow : Window
     /// <summary>The most problems the message box lists. All of them are in the list at the bottom of the window.</summary>
     private const int MostProblemsInMessage = 10;
 
+    private readonly IRecentFoldersStore _recentFoldersStore;
     private readonly WindowsWaveRowClipboard _waveRowClipboard = new();
 
     /// <summary>The tables on the screen, or null before any are loaded.</summary>
     private WaveTableFolderViewModel? _waveTableFolderViewModel;
 
     /// <summary>Makes the window, with nothing loaded.</summary>
-    public MainWindow()
+    /// <param name="recentFoldersStore">Where the list of recent folders is kept.</param>
+    public MainWindow(IRecentFoldersStore recentFoldersStore)
     {
+        _recentFoldersStore = recentFoldersStore;
         InitializeComponent();
+        ShowRecentFolders();
     }
 
     private void LoadTables(object sender, ExecutedRoutedEventArgs e)
@@ -34,6 +38,12 @@ public partial class MainWindow : Window
         var openFolderDialog = new OpenFolderDialog { Title = "Load the wave tables: pick the game's Content\\Waves folder" };
         if (openFolderDialog.ShowDialog(this) == true)
             Load(openFolderDialog.FolderName);
+    }
+
+    private void LoadRecentFolder(object? sender, string folderPath)
+    {
+        if (IsLosingChangesAllowed())
+            Load(folderPath);
     }
 
     /// <summary>Loads the tables in a folder and shows them, or says why they cannot be loaded and leaves the screen as it is.</summary>
@@ -59,6 +69,37 @@ public partial class MainWindow : Window
 
         TableTabs.SelectedIndex = 0;
         ShowState();
+        RememberFolder(_waveTableFolderViewModel.FolderPath);
+    }
+
+    /// <summary>Puts a folder at the top of the recent ones, or says at the bottom of the window why it cannot. The folder is loaded all the same.</summary>
+    /// <remarks>The list is read again first, because another editor may have added to it.</remarks>
+    /// <param name="folderPath">The folder.</param>
+    private void RememberFolder(string folderPath)
+    {
+        try
+        {
+            var recentFolders = _recentFoldersStore.Load().CreateWithFirst(folderPath);
+            RecentFoldersMenu.SetFolders(recentFolders);
+            _recentFoldersStore.Save(recentFolders);
+        }
+        catch (PersistenceException exception)
+        {
+            StatusText.Text = exception.Message;
+        }
+    }
+
+    /// <summary>Shows the recent folders in the menu, or says at the bottom of the window why it cannot.</summary>
+    private void ShowRecentFolders()
+    {
+        try
+        {
+            RecentFoldersMenu.SetFolders(_recentFoldersStore.Load());
+        }
+        catch (PersistenceException exception)
+        {
+            StatusText.Text = exception.Message;
+        }
     }
 
     private void FindWhetherTablesAreLoaded(object sender, CanExecuteRoutedEventArgs e)
