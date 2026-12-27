@@ -21,7 +21,7 @@
       "BrainFireDelay": 64,
       "BrainBeatWaitArcadeFrames": 8,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -45,7 +45,7 @@
       "BrainFireDelay": 64,
       "BrainBeatWaitArcadeFrames": 8,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -69,7 +69,7 @@
       "BrainFireDelay": 64,
       "BrainBeatWaitArcadeFrames": 8,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -93,7 +93,7 @@
       "BrainFireDelay": 64,
       "BrainBeatWaitArcadeFrames": 8,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -117,7 +117,7 @@
       "BrainFireDelay": 64,
       "BrainBeatWaitArcadeFrames": 8,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -141,7 +141,7 @@
       "BrainFireDelay": 40,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -165,7 +165,7 @@
       "BrainFireDelay": 40,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 32,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -189,7 +189,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -213,7 +213,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -237,7 +237,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -261,7 +261,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -285,7 +285,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 50
     },
@@ -309,7 +309,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 30,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 56
     },
@@ -333,7 +333,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 16,
       "QuarkMaxSpeed": 56
     },
@@ -357,7 +357,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 7,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -381,7 +381,7 @@
       "BrainFireDelay": 38,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -405,7 +405,7 @@
       "BrainFireDelay": 36,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -429,7 +429,7 @@
       "BrainFireDelay": 36,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -453,7 +453,7 @@
       "BrainFireDelay": 36,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -477,7 +477,7 @@
       "BrainFireDelay": 36,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 176,
+      "TankShellSpeed": 176,
       "QuarkDropDelay": 15,
       "QuarkMaxSpeed": 56
     },
@@ -501,7 +501,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -525,7 +525,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -549,7 +549,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -573,7 +573,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -597,7 +597,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -621,7 +621,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 30,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -645,7 +645,7 @@
       "BrainFireDelay": 32,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -669,7 +669,7 @@
       "BrainFireDelay": 30,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 56
     },
@@ -693,7 +693,7 @@
       "BrainFireDelay": 30,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -717,7 +717,7 @@
       "BrainFireDelay": 30,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 184,
+      "TankShellSpeed": 184,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -741,7 +741,7 @@
       "BrainFireDelay": 30,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 28,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -765,7 +765,7 @@
       "BrainFireDelay": 30,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 26,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -789,7 +789,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 26,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -813,7 +813,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 26,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -837,7 +837,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 26,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -861,7 +861,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 26,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -885,7 +885,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 24,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -909,7 +909,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 24,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -933,7 +933,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 24,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     },
@@ -957,7 +957,7 @@
       "BrainFireDelay": 25,
       "BrainBeatWaitArcadeFrames": 6,
       "TankFireDelay": 24,
-      "ShellSpeed": 192,
+      "TankShellSpeed": 192,
       "QuarkDropDelay": 14,
       "QuarkMaxSpeed": 60
     }
