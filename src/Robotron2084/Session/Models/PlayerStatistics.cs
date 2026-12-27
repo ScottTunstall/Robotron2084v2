@@ -2,10 +2,7 @@ using Robotron2084.Waves;
 
 namespace Robotron2084.Session.Models;
 
-/// <summary>
-///     How a player is doing in this game. <see cref="WaveParamsFactory" /> reads it to choose what their next wave has in
-///     it. Port only.
-/// </summary>
+/// <summary>How a player is doing in this game. Port only.</summary>
 /// <remarks>
 ///     A new game starts with every count at 0. <see cref="PlayerSlot.RecordWaveCleared" /> brings the counts up to date each
 ///     time the player clears a wave. Anything may change them, and a new statistic is a new property here.
