@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.134">
+
+  <!-- Builds the level editor's installer: publishes the editor, then packs it into one setup program with Inno Setup.
+       dotnet build installer/Robotron2084.LevelEditor.Installer.Windows -c Release
+       The setup program is written to this project's bin folder. See docs/installer.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EditorProject>$(MSBuildThisFileDirectory)..\..\tools\Robotron2084.LevelEditor\Robotron2084.LevelEditor.csproj</EditorProject>
+    <InstallerScript>$(MSBuildThisFileDirectory)Robotron2084.LevelEditor.iss</InstallerScript>
+  </PropertyGroup>
+
+  <!-- The Inno Setup compiler, so that nothing has to be installed to build this project. -->
+  <ItemGroup>
+    <PackageReference Include="Tools.InnoSetup" Version="7.1.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Robotron2084.LevelEditor.iss" />
+  </ItemGroup>
+
+  <Target Name="BuildInstaller" AfterTargets="Build">
+    <PropertyGroup>
+      <EditorPublishFolder>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)editor</EditorPublishFolder>
+      <EditorBuildFolder>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)build</EditorBuildFolder>
+      <InstallerOutputFolder>$(MSBuildProjectDirectory)\bin\$(Configuration)</InstallerOutputFolder>
+    </PropertyGroup>
+
+    <!-- Emptied first, so that a file the editor no longer has is not packed. -->
+    <RemoveDir Directories="$(EditorPublishFolder)" />
+
+    <!-- .NET is not packed with the editor, which keeps the installer small: setup offers to install it.
+         The build has a folder of its own, because a solution build may be using the ordinary ones at the same time. -->
+    <Exec Command="dotnet publish &quot;$(EditorProject)&quot; --configuration Release --runtime win-x64 --self-contained false --artifacts-path &quot;$(EditorBuildFolder)&quot; --output &quot;$(EditorPublishFolder)&quot; -p:DebugType=none" />
+    <Exec Command="&quot;$(InnoSetupCompiler)&quot; --quiet &quot;--output-dir=$(InstallerOutputFolder)&quot; &quot;/DEditorPublishFolder=$(EditorPublishFolder)&quot; &quot;$(InstallerScript)&quot;" />
+    <Message Importance="high" Text="The level editor's installer is in $(InstallerOutputFolder)" />
+  </Target>
+
+</Project>
