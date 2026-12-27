@@ -32,9 +32,9 @@ public sealed class SparkTests
     {
         // ROM ENFSHT: OXV/OYV are in 1/256 of a column / of a row per frame, and a column is
         // twice a row, so a sideways unit of acceleration is twice an up-and-down one.
-        var subpixelsPerPortPxPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
-        var sidewaysLimit = SparkTuning.SparkAccelArcadeRange * subpixelsPerPortPxPerMove;
-        var upAndDownLimit = sidewaysLimit / 2;
+        const int subpixelsPerPortPxPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
+        const int sidewaysLimit = SparkTuning.SparkAccelArcadeRange * subpixelsPerPortPxPerMove;
+        const int upAndDownLimit = sidewaysLimit / 2;
         var sidewaysUsedMoreThanTheUpAndDownRange = false;
 
         for (var seed = 0; seed < 200; seed++)
@@ -243,8 +243,8 @@ public sealed class SparkTests
 
         // ...and it must be the acceleration the spark was built with, i.e. the
         // ROM's (seed & $1F) - 16 range scaled by the fixed-point factor.
-        var subpixelsPerPortPxPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
-        var maxAccelSubpixels = SparkTuning.SparkAccelArcadeRange * subpixelsPerPortPxPerMove;
+        const int subpixelsPerPortPxPerMove = ScreenSize.SubpixelsPerPixel / SparkTuning.SparkAimDivisor;
+        const int maxAccelSubpixels = SparkTuning.SparkAccelArcadeRange * subpixelsPerPortPxPerMove;
         Assert.InRange(expected.X, -maxAccelSubpixels, maxAccelSubpixels);
         Assert.InRange(expected.Y, -maxAccelSubpixels, maxAccelSubpixels);
     }
