@@ -68,7 +68,7 @@ public sealed class WaveStartHulkSpawnStrategy : IWaveStartSpawnStrategy
                 getTargetPosition = () => playField.PlayfieldEntities.FamilyList.GetMemberInSlot(stalkedSlot)?.Position ??
                                           playField.PlayfieldPlayers.GetNearestPlayerPosition(hulk!.Position);
 
-            hulk = new Hulk(playField.EntityParams, position, playField.WaveParams.HulkBeatIntervalArcadeFrames, getTargetPosition);
+            hulk = new Hulk(playField.EntityParams, position, playField.WaveParams.HulkMoveDelay, getTargetPosition);
             waveStartSpawnParams.PlayfieldEntities.Hulks.Add(hulk);
         }
     }

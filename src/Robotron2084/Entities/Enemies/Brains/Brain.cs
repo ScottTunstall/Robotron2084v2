@@ -196,8 +196,8 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
     /// </remarks>
     private static readonly int[] WalkCycle = { 0, 1, 0, 2 };
 
-    /// <summary>The time from one <see cref="ArcadeFrameTimer">beat</see> to the next.</summary>
-    private readonly int _beatIntervalArcadeFrames;
+    /// <summary>How long the brain waits between steps: the time from one <see cref="ArcadeFrameTimer">beat</see> to the next.</summary>
+    private readonly int _moveDelayArcadeFrames;
 
     /// <summary>
     ///     The longest wait, in <see cref="ArcadeFrameTimer">beats</see>, between cruise missiles.
@@ -281,7 +281,7 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
         _random = entityParams.Random;
         _fireIntervalBeats = settings.FireIntervalBeats;
         _targetSlot = targetFamilySlot;
-        _beatIntervalArcadeFrames = settings.BeatIntervalArcadeFrames;
+        _moveDelayArcadeFrames = settings.MoveDelayArcadeFrames;
         _fireBeatsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, settings.FireIntervalBeats);
     }
 
@@ -349,7 +349,7 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+        if (_beatArcadeFrameTimer.Tick(_moveDelayArcadeFrames))
             ActOnBeat(playField);
     }
 
@@ -380,7 +380,7 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
     /// <param name="playField">The playfield, which works out how long the wait is.</param>
     public void BeginPlay(PlayField playField)
     {
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _beatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, FirstBeatNapArcadeFrames, _moveDelayArcadeFrames);
     }
 
     /// <summary>The box the brain takes up on the screen.</summary>

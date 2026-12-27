@@ -202,7 +202,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>ANIMATE_HULK</c> (<c>$003E</c>).</item>
     ///     </list>
     /// </remarks>
-    private readonly int _beatIntervalArcadeFrames;
+    private readonly int _moveDelayArcadeFrames;
 
     private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
@@ -237,7 +237,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///     What the hulk shares with the rest of the game: its sprites, where it announces what happens to it, and its random numbers. The random numbers: they pick how many steps it takes before it turns, and move its direction a little.
     /// </param>
     /// <param name="position">Where the hulk's top-left corner is.</param>
-    /// <param name="beatIntervalArcadeFrames">
+    /// <param name="moveDelayArcadeFrames">
     ///     How long the hulk waits between steps (ROM: <c>HLKSPD</c>). A bigger number makes a
     ///     slower hulk.
     /// </param>
@@ -258,7 +258,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     public Hulk(
         EntityParams entityParams,
         IntVector2 position,
-        int beatIntervalArcadeFrames,
+        int moveDelayArcadeFrames,
         Func<IntVector2> getTargetPosition)
     {
         _textureSet = entityParams.TextureSet;
@@ -266,7 +266,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         _random = entityParams.Random;
-        _beatIntervalArcadeFrames = beatIntervalArcadeFrames;
+        _moveDelayArcadeFrames = moveDelayArcadeFrames;
         _getTargetPosition = getTargetPosition;
         _newDirectionStepsRemaining = GetRandomNewDirectionSteps();
         Direction = Direction8.Up; // Up is only a stand-in. When the hulk first picks a direction, this changes to left or right.
@@ -312,7 +312,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
             return;
         }
 
-        if (_beatArcadeFrameTimer.Tick(_beatIntervalArcadeFrames))
+        if (_beatArcadeFrameTimer.Tick(_moveDelayArcadeFrames))
             ActOnBeat(playField);
     }
 
@@ -362,7 +362,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     public void BeginPlay(PlayField playField)
     {
         SetFirstDirection(playField);
-        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, _beatIntervalArcadeFrames);
+        _beatArcadeFrameTimer = playField.WaveStartPhase.CreateFirstBeatTimer(LivePollArcadeFrames, 0, _moveDelayArcadeFrames);
     }
 
     /// <summary>The box the hulk takes up on the screen.</summary>

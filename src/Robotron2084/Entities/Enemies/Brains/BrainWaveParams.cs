@@ -4,18 +4,18 @@ namespace Robotron2084.Entities.Enemies.Brains;
 public sealed record BrainWaveParams
 {
     /// <summary>Makes the settings of one wave's brains.</summary>
-    /// <param name="beatIntervalArcadeFrames">
+    /// <param name="moveDelayArcadeFrames">
     ///     How long it is from one of a brain's <see cref="Core.ArcadeFrameTimer">beats</see> to the next, on this wave. A bigger
     ///     number makes a slower brain.
     /// </param>
     /// <param name="fireIntervalBeats">The longest this wave's brains wait between cruise missiles, in <see cref="Core.ArcadeFrameTimer">beats</see>.</param>
     /// <exception cref="ArgumentOutOfRangeException">Either is below 0.</exception>
-    public BrainWaveParams(int beatIntervalArcadeFrames, int fireIntervalBeats)
+    public BrainWaveParams(int moveDelayArcadeFrames, int fireIntervalBeats)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(beatIntervalArcadeFrames);
+        ArgumentOutOfRangeException.ThrowIfNegative(moveDelayArcadeFrames);
         ArgumentOutOfRangeException.ThrowIfNegative(fireIntervalBeats);
 
-        BeatIntervalArcadeFrames = beatIntervalArcadeFrames;
+        MoveDelayArcadeFrames = moveDelayArcadeFrames;
         FireIntervalBeats = fireIntervalBeats;
     }
 
@@ -30,7 +30,7 @@ public sealed record BrainWaveParams
     ///         </item>
     ///     </list>
     /// </remarks>
-    public int BeatIntervalArcadeFrames { get; }
+    public int MoveDelayArcadeFrames { get; }
 
     /// <summary>The longest this wave's brains wait between cruise missiles, in beats.</summary>
     public int FireIntervalBeats { get; }
