@@ -130,6 +130,28 @@ public sealed class WaveDialogTests
     [Theory]
     [InlineData(WaveTableFileNames.Classic)]
     [InlineData(WaveTableFileNames.Extended)]
+    public void ChoosingOk_IsOneChange_HoweverManyValuesWereChanged(string fileName)
+    {
+        RunWithDialog(fileName, (waveDialog, waveRowViewModel) =>
+        {
+            var changeCount = 0;
+            waveRowViewModel.Changed += (_, _) => changeCount++;
+
+            ShowAndClick(waveDialog, "OK", () =>
+            {
+                ((TextBox)waveDialog.FindName("GruntCount")).Text = "31";
+                ((TextBox)waveDialog.FindName("HulkCount")).Text = "9";
+                ((ComboBox)waveDialog.FindName("ElectrodeType")).SelectedItem = "Spiral";
+            });
+
+            Assert.Equal(["31", "9", "Spiral"], new[] { "GruntCount", "HulkCount", "ElectrodeType" }.Select(name => waveRowViewModel[name].Text));
+            Assert.Equal(1, changeCount);
+        });
+    }
+
+    [Theory]
+    [InlineData(WaveTableFileNames.Classic)]
+    [InlineData(WaveTableFileNames.Extended)]
     public void ChoosingCancel_LeavesTheWaveAsItWas(string fileName)
     {
         RunWithDialog(fileName, (waveDialog, waveRowViewModel) =>

@@ -178,6 +178,39 @@ public sealed class WaveTableViewTests
         });
     }
 
+    [Theory]
+    [InlineData("GruntCount", "77")]
+    [InlineData("GruntCount", "lots")]
+    [InlineData("ElectrodeType", "Spiral")]
+    public void EditingACell_IsOneChange_MadeWhenTheEditingEnds(string parameterName, string text)
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var changeCount = 0;
+            ((WaveTableViewModel)waveTableView.DataContext).Changed += (_, _) => changeCount++;
+
+            Edit(waveTableView, parameterName, text);
+            Assert.Equal(0, changeCount);
+            waveTableView.FinishEditing();
+
+            Assert.Equal(1, changeCount);
+        });
+    }
+
+    [Fact]
+    public void ClickingACheckBox_IsOneChange()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var changeCount = 0;
+            ((WaveTableViewModel)waveTableView.DataContext).Changed += (_, _) => changeCount++;
+
+            GetDescendants(GetGridCell(waveTableView, "IsBonusWave", RowIndex)).OfType<CheckBox>().Single().IsChecked = true;
+
+            Assert.Equal(1, changeCount);
+        });
+    }
+
     [Fact]
     public void FinishingEditing_FinishesTypingTheNumberOfWavesToRepeat()
     {

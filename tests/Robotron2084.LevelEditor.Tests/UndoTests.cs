@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.IO;
+using Robotron2084.Entities.Enemies.Electrodes.Models;
 using Robotron2084.Waves;
 using Xunit;
 
@@ -11,6 +12,32 @@ public sealed class UndoTests : IDisposable
     private const int ClassicIndex = 0;
     private const int ExtendedIndex = 1;
     private const int SimultaneousIndex = 2;
+
+    /// <summary>A wave that is a bonus wave with a time limit in the tables that come with the game.</summary>
+    private const int BonusRowIndex = 7;
+
+    /// <summary>Every kind of change there is, by name. Each is given the number of the round it is made in, so that it does something new in every round.</summary>
+    private static readonly OrderedDictionary<string, Action<WaveTableFolderViewModel, int>> ChangeKinds = new()
+    {
+        ["A number in CLASSIC"] = (folder, round) => folder.WaveTables[ClassicIndex].Rows[0]["GruntCount"].Text = $"{30 + round}",
+        ["A number in EXTENDED"] = (folder, round) => folder.WaveTables[ExtendedIndex].Rows[1]["HulkCount"].Text = $"{10 + round}",
+        ["A number in EXTENDED for two players"] = (folder, round) => folder.WaveTables[SimultaneousIndex].Rows[2]["MommyCount"].Text = $"{5 + round}",
+        ["An electrode type in CLASSIC"] = (folder, round) => folder.WaveTables[ClassicIndex].Rows[0]["ElectrodeType"].Text = $"{ClassicElectrodeType.Triangle + round}",
+        ["An electrode type in EXTENDED"] = (folder, round) => folder.WaveTables[ExtendedIndex].Rows[0]["ElectrodeType"].Text = $"{ExtendedElectrodeType.Triangle + round}",
+        ["A tick box"] = (folder, _) => Switch(folder.WaveTables[ExtendedIndex].Rows[0]["BerzerkSpeak"]),
+        ["The tick that allows a time limit"] = (folder, _) => folder.WaveTables[SimultaneousIndex].Rows[0]["IsBonusWave"].Checked = true,
+        ["A time limit"] = (folder, round) => folder.WaveTables[SimultaneousIndex].Rows[BonusRowIndex]["TimeLimitInSeconds"].Text = $"{40 + round}",
+        ["The number of waves to repeat"] = TypeRepeatedCount,
+        ["Everything in a dialog"] = ChangeInDialog,
+        ["One row pasted"] = (folder, round) => Paste(folder.WaveTables[ClassicIndex], 5 + round, 1, 25),
+        ["Several rows pasted"] = (folder, round) => Paste(folder.WaveTables[ExtendedIndex], 2 + round, 4, 30),
+        ["Rows pasted from a spreadsheet"] = PasteFromSpreadsheet,
+        ["The tick off a bonus wave"] = (folder, _) => folder.WaveTables[ExtendedIndex].Rows[BonusRowIndex]["IsBonusWave"].Checked = false,
+        ["Something that is not a number"] = (folder, round) => folder.WaveTables[SimultaneousIndex].Rows[3]["BrainCount"].Text = $"lots{round}",
+        ["A number that is too big"] = (folder, round) => folder.WaveTables[ClassicIndex].Rows[3]["BrainCount"].Text = $"{900 + round}",
+        ["One table reset"] = (folder, _) => folder.ResetToDefaults([WaveTableCatalog.PlayableTables[ClassicIndex]]),
+        ["Every table reset"] = (folder, _) => folder.ResetToDefaults(WaveTableCatalog.PlayableTables)
+    };
 
     private readonly string _folderPath = Path.Combine(Path.GetTempPath(), $"robotron-editor-{Guid.NewGuid():N}");
     private readonly WaveTableFolderViewModel _waveTableFolderViewModel;
@@ -64,6 +91,73 @@ public sealed class UndoTests : IDisposable
         }
 
         Assert.False(_waveTableFolderViewModel.CanRedo);
+    }
+
+    public static TheoryData<string> GetChangeKindNames()
+    {
+        return [.. ChangeKinds.Keys];
+    }
+
+    [Theory]
+    [MemberData(nameof(GetChangeKindNames))]
+    public void EachKindOfChange_IsUndoneAndRedoneInOneStep(string changeKindName)
+    {
+        ChangeEveryTable();
+        var before = GetScreen();
+
+        ChangeKinds[changeKindName](_waveTableFolderViewModel, 0);
+        var after = GetScreen();
+        Assert.NotEqual(before, after);
+
+        _waveTableFolderViewModel.Undo();
+        Assert.Equal(before, GetScreen());
+        _waveTableFolderViewModel.Redo();
+        Assert.Equal(after, GetScreen());
+        Assert.False(_waveTableFolderViewModel.CanRedo);
+    }
+
+    [Fact]
+    public void AChainOfEveryKindOfChange_IsUndoneStepByStep_ThenRedone()
+    {
+        var screens = MakeChain(3);
+
+        for (var i = screens.Count - 2; i >= 0; i--)
+        {
+            _waveTableFolderViewModel.Undo();
+            Assert.Equal(screens[i], GetScreen());
+        }
+
+        Assert.False(_waveTableFolderViewModel.CanUndo);
+        foreach (var screen in screens.Skip(1))
+        {
+            _waveTableFolderViewModel.Redo();
+            Assert.Equal(screen, GetScreen());
+        }
+
+        Assert.False(_waveTableFolderViewModel.CanRedo);
+    }
+
+    [Fact]
+    public void GoingBackAndForthInAChain_ThenChangingSomethingElse_LeavesTheEarlierChangesToUndo()
+    {
+        const int back = 25;
+        const int forward = 10;
+        var screens = MakeChain(2);
+        var place = screens.Count - 1 - back + forward;
+        Repeat(back, () => _waveTableFolderViewModel.Undo());
+        Repeat(forward, () => _waveTableFolderViewModel.Redo());
+        Assert.Equal(screens[place], GetScreen());
+
+        GetCell(SimultaneousIndex, "DaddyCount", 40).Text = "7";
+        Assert.False(_waveTableFolderViewModel.CanRedo);
+
+        for (var i = place; i >= 0; i--)
+        {
+            _waveTableFolderViewModel.Undo();
+            Assert.Equal(screens[i], GetScreen());
+        }
+
+        Assert.False(_waveTableFolderViewModel.CanUndo);
     }
 
     [Fact]
@@ -254,6 +348,84 @@ public sealed class UndoTests : IDisposable
         var changedPlace = new ChangedPlace(SimultaneousIndex, _waveTableFolderViewModel.WaveTables[SimultaneousIndex].Rows[12], "HulkCount");
         Assert.Equal(changedPlace, _waveTableFolderViewModel.Undo());
         Assert.Equal(changedPlace, _waveTableFolderViewModel.Redo());
+    }
+
+    /// <summary>Makes every kind of change, one after another, saving whenever nothing is wrong.</summary>
+    /// <param name="roundCount">How many times to go through them all.</param>
+    /// <returns>What was on the screen at the start, and after each change.</returns>
+    private List<string> MakeChain(int roundCount)
+    {
+        List<string> screens = [GetScreen()];
+        var savedCount = 0;
+        for (var round = 0; round < roundCount; round++)
+        {
+            foreach (var (name, change) in ChangeKinds)
+            {
+                change(_waveTableFolderViewModel, round);
+                screens.Add(GetScreen());
+                Assert.True(screens[^1] != screens[^2], $"\"{name}\" changed nothing in round {round}.");
+                if (_waveTableFolderViewModel.GetProblems().Count > 0)
+                    continue;
+
+                _waveTableFolderViewModel.Save();
+                savedCount++;
+            }
+        }
+
+        Assert.InRange(savedCount, roundCount, screens.Count);
+        return screens;
+    }
+
+    /// <summary>Changes a wave in every table, so that putting any of them back to its defaults does something.</summary>
+    private void ChangeEveryTable()
+    {
+        for (var i = 0; i < 3; i++)
+            GetCell(i, "MikeyCount", 10).Text = "9";
+    }
+
+    private static void Switch(WaveCellViewModel cell)
+    {
+        cell.Checked = !cell.Checked;
+    }
+
+    /// <summary>Types a number of waves to repeat, a key at a time.</summary>
+    private static void TypeRepeatedCount(WaveTableFolderViewModel waveTableFolderViewModel, int round)
+    {
+        var waveTable = waveTableFolderViewModel.WaveTables[ExtendedIndex];
+        waveTable.RepeatedCount.Text = "1";
+        waveTable.RepeatedCount.Text = $"1{round}";
+        waveTable.FinishTyping();
+    }
+
+    /// <summary>Changes several values of a wave as its dialog does: in a copy, and then all at once.</summary>
+    private static void ChangeInDialog(WaveTableFolderViewModel waveTableFolderViewModel, int round)
+    {
+        var row = waveTableFolderViewModel.WaveTables[ExtendedIndex].Rows[3];
+        var editedRow = row.CreateCopy();
+        editedRow["GruntCount"].Text = $"{40 + round}";
+        editedRow["ElectrodeType"].Text = $"{ExtendedElectrodeType.Star + round}";
+        editedRow["IsBonusWave"].Checked = true;
+        editedRow["TimeLimitInSeconds"].Text = $"{45 + round}";
+        row.SetTexts(editedRow.GetTexts());
+    }
+
+    private static void Paste(WaveTableViewModel waveTable, int copiedIndex, int copiedCount, int pastedIndex)
+    {
+        waveTable.Paste(waveTable.CreateCopy(waveTable.Rows.Skip(copiedIndex).Take(copiedCount)), [waveTable.Rows[pastedIndex]]);
+    }
+
+    /// <summary>Pastes rows that do not say which table they are from, as rows from a spreadsheet do not.</summary>
+    private static void PasteFromSpreadsheet(WaveTableFolderViewModel waveTableFolderViewModel, int round)
+    {
+        var copiedWaveRows = waveTableFolderViewModel.WaveTables[ExtendedIndex].CreateCopy(waveTableFolderViewModel.WaveTables[ExtendedIndex].Rows.Skip(14 + round).Take(2));
+        var waveTable = waveTableFolderViewModel.WaveTables[SimultaneousIndex];
+        waveTable.Paste(copiedWaveRows with { FilePath = null }, [waveTable.Rows[35]]);
+    }
+
+    private static void Repeat(int count, Action action)
+    {
+        for (var i = 0; i < count; i++)
+            action();
     }
 
     private void AssertIsOneChange(string before, string after)
