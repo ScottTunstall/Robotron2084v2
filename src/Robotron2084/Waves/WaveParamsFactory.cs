@@ -21,9 +21,8 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
     /// <param name="playerSlot">The player whose turn it is.</param>
     /// <remarks>
     ///     Original source: <c>RRG23.ASM</c> <c>PLRES</c> brings back what <c>PLSAV</c> kept, then eases the first waves for a
-    ///     player on
-    ///     their last lives (Bozo). The difficulty setting is applied once, when the wave is first made (<c>GETWV</c>), so a
-    ///     life after a death does not apply it again.
+    ///     player on their last lives (Bozo). The difficulty setting is applied once, when the wave is first made
+    ///     (<c>GETWV</c>), so a life after a death does not apply it again.
     /// </remarks>
     public WaveParams Create(PlayerSlot playerSlot)
     {
@@ -31,9 +30,11 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
             return ApplyBozoMode(saved, playerSlot);
 
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
-        var waveParams = ApplyBozoMode(_waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode), playerSlot);
-        var adjusted = DifficultyTuning.Apply(waveParams, gameSettings.Difficulty, playerSlot.Lives);
-        return XmasElectrodeSeason.Apply(DoorwayDifficulty.GetWaveParams(adjusted, gameSettings.Difficulty), gameSettings.GameStyle, timeProvider);
+        var tableWave = _waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode);
+        var easedWave = ApplyBozoMode(tableWave, playerSlot);
+        var adjustedWave = DifficultyTuning.Apply(easedWave, gameSettings.Difficulty, playerSlot.Lives);
+        var doorwayWave = DoorwayDifficulty.GetWaveParams(adjustedWave, gameSettings.Difficulty);
+        return XmasElectrodeSeason.Apply(doorwayWave, gameSettings.GameStyle, timeProvider);
     }
 
     /// <summary>Eases the wave for a player losing lives early, unless BOZO MODE is switched off on the GAME ADJUSTMENT page.</summary>
