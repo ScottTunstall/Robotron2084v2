@@ -30,7 +30,7 @@ namespace Robotron2084.Entities.Enemies.Gorfs;
 ///     the ground.
 ///     How many it drops is picked at random, the way a spheroid picks how many enforcers to drop, from the wave's
 ///     <c>ENFNUM</c>
-///     (<see cref="WaveParams.MaxDropsX2" />). So later waves and harder settings drop more. A wave can only hold so
+///     (<see cref="WaveParams.MaxEnforcersPerSpheroidX2" />). So later waves and harder settings drop more. A wave can only hold so
 ///     many
 ///     grunts, so Gorf drops fewer, or none, when the wave is full.
 ///     A Gorf that gets across scores nothing. A Gorf that is shot scores the same as a grunt.

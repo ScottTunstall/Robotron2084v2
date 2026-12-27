@@ -19,7 +19,7 @@ public sealed class WaveStartSpheroidSpawnStrategy : IWaveStartSpawnStrategy
         for (var i = 0; i < playField.WaveParams.SpheroidCount; i++)
         {
             var position = Spheroid.GetStartPosition(playField.GetPlayfieldBounds(), placement, waveStartSpawnParams.Random);
-            var spheroid = new Spheroid(playField.EntityParams, position, playField.WaveParams.MaxDropsX2,
+            var spheroid = new Spheroid(playField.EntityParams, position, playField.WaveParams.MaxEnforcersPerSpheroidX2,
                 playField.WaveParams.SpheroidDropDelay);
             playfieldEntities.Spheroids.Add(spheroid);
         }

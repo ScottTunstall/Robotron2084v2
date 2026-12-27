@@ -19,7 +19,7 @@ public sealed class WaveStartQuarkSpawnStrategy : IWaveStartSpawnStrategy
         {
             var position = Quark.GetStartPosition(playField.GetPlayfieldBounds(), waveStartSpawnParams.SpawnPlacement, waveStartSpawnParams.Random);
             var quark = new Quark(playField.EntityParams, position,
-                new QuarkWaveParams(playField.WaveParams.MaxDropsX2, playField.WaveParams.QuarkDropDelay, playField.WaveParams.QuarkMaxSpeed));
+                new QuarkWaveParams(playField.WaveParams.MaxTanksPerQuarkX2, playField.WaveParams.QuarkDropDelay, playField.WaveParams.QuarkMaxSpeed));
             playfieldEntities.Quarks.Add(quark);
         }
     }

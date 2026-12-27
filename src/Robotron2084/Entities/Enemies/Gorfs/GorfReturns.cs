@@ -54,6 +54,6 @@ internal sealed class GorfReturns
     private void BringBack(GorfReturn gorfReturn)
     {
         _gorfs.Add(new Gorf(_playField.EntityParams, new GorfPlayfieldParams(_playField.GetPlayfieldBounds()),
-            new GorfDropParams(_playField.WaveParams.MaxDropsX2, gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps)));
+            new GorfDropParams(_playField.WaveParams.MaxEnforcersPerSpheroidX2, gorfReturn.GruntsOwed, gorfReturn.DropIntervalSteps)));
     }
 }
