@@ -9,33 +9,28 @@ using Robotron2084.Session;
 using Robotron2084.Session.Models;
 using Robotron2084.States;
 using Robotron2084.States.Gameplay;
+using Robotron2084.Waves;
 using Xunit;
 
 namespace Robotron2084.Tests.States.Gameplay;
 
 /// <summary>
-///     An EXTENDED game plays a bonus wave, with one grunt and a big family, once the whole family has been rescued in three
-///     waves in a row (port only).
+///     How a bonus wave, with one grunt and a big family, is played (port only). No game gives a player one, so each test puts
+///     the player in it.
 /// </summary>
 public sealed class PlayingStateBonusWaveTests
 {
+    private const int WaveAfterTheBonusWave = 4;
+
     private readonly SkipWaveInputSource _skipWaveInputSource = new();
 
     [Theory]
     [InlineData(GameMode.OnePlayer)]
     [InlineData(GameMode.TwoPlayerAlternate)]
     [InlineData(GameMode.TwoPlayerSimultaneous)]
-    public void RescuingEveryoneInThreeWaves_PlaysABonusWave_AndThenWave4(GameMode gameMode)
+    public void ABonusWave_ComesBetweenTwoWaves(GameMode gameMode)
     {
-        var gameSession = CreateGame(GameStyle.Extended, gameMode);
-        for (var wave = 1; wave <= 3; wave++)
-        {
-            PlayWave(gameSession, playField =>
-            {
-                Assert.False(playField.WaveParams.IsBonusWave);
-                RescueEveryone(playField);
-            });
-        }
+        var gameSession = CreateGameInBonusWave(gameMode);
 
         PlayWave(gameSession, playField =>
         {
@@ -52,40 +47,23 @@ public sealed class PlayingStateBonusWaveTests
             Assert.True(playField.IsWaveCleared());
         });
 
-        Assert.Equal(4, gameSession.GetCurrent().Wave);
+        Assert.Equal(WaveAfterTheBonusWave, gameSession.GetCurrent().Wave);
         Assert.Equal(0, gameSession.GetCurrent().Statistics.WholeFamilyRescuesInARow);
-        PlayWave(gameSession, playField => Assert.Equal(34, playField.PlayfieldEntities.Grunts.CountAlive()));
+        PlayWave(gameSession, playField =>
+        {
+            Assert.False(playField.WaveParams.IsBonusWave);
+            Assert.Equal(34, playField.PlayfieldEntities.Grunts.CountAlive());
+        });
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(8)]
-    [InlineData(21)]
-    [InlineData(39)]
-    public void AnyThreeWavesInARow_EarnABonusWave_AndThenItTakesThreeMore(int firstWave)
+    [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Extended, GameMode.OnePlayer)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerAlternate)]
+    [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous)]
+    public void RescuingEveryoneInEveryWave_BringsNoBonusWave(GameStyle gameStyle, GameMode gameMode)
     {
-        var gameSession = CreateGame(GameStyle.Extended, GameMode.OnePlayer);
-        gameSession.GetCurrent().Wave = firstWave;
-        List<bool> areBonusWaves = [];
-
-        while (areBonusWaves.Count < 8)
-            PlayWave(gameSession, playField =>
-            {
-                // A bonus room does not count as one of the waves in a row.
-                if (!playField.WaveParams.IsSpecialWave)
-                    areBonusWaves.Add(playField.WaveParams.IsBonusWave);
-
-                RescueEveryone(playField);
-            });
-
-        Assert.Equal([false, false, false, true, false, false, false, true], areBonusWaves);
-    }
-
-    [Fact]
-    public void AClassicGame_NeverPlaysABonusWave()
-    {
-        var gameSession = CreateGame(GameStyle.Classic, GameMode.OnePlayer);
+        var gameSession = CreateGame(gameStyle, gameMode);
 
         for (var wave = 1; wave <= 7; wave++)
         {
@@ -99,29 +77,9 @@ public sealed class PlayingStateBonusWaveTests
     }
 
     [Fact]
-    public void AFamilyMemberKilledInTheThirdWave_MeansNoBonusWave()
-    {
-        var gameSession = CreateGame(GameStyle.Extended, GameMode.OnePlayer);
-        PlayWave(gameSession, RescueEveryone);
-        PlayWave(gameSession, RescueEveryone);
-
-        PlayWave(gameSession, playField =>
-        {
-            playField.PlayfieldEntities.FamilyList[0].Kill();
-            RescueEveryone(playField);
-        });
-
-        Assert.Equal(4, gameSession.GetCurrent().Wave);
-        PlayWave(gameSession, playField => Assert.False(playField.WaveParams.IsBonusWave));
-    }
-
-    [Fact]
     public void ADeathInTheBonusWave_ComesBackToWhatWasLeftOfIt()
     {
-        var gameSession = CreateGame(GameStyle.Extended, GameMode.OnePlayer);
-        for (var wave = 1; wave <= 3; wave++)
-            PlayWave(gameSession, RescueEveryone);
-
+        var gameSession = CreateGameInBonusWave(GameMode.OnePlayer);
         var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
         var gameStateManager = new GameStateManager(playingState);
         playingState.Update(new GameTime(), gameStateManager);
@@ -137,6 +95,20 @@ public sealed class PlayingStateBonusWaveTests
         Assert.True(playField.WaveParams.IsBonusWave);
         Assert.Equal(1, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(20, playField.PlayfieldEntities.FamilyList.CountAlive());
+    }
+
+    /// <summary>Starts an EXTENDED game in which every player is about to play a bonus wave.</summary>
+    /// <param name="gameMode">The game mode.</param>
+    private GameSession CreateGameInBonusWave(GameMode gameMode)
+    {
+        var gameSession = CreateGame(GameStyle.Extended, gameMode);
+        foreach (var playerSlot in gameSession.PlayerSlots)
+        {
+            playerSlot.Wave = WaveAfterTheBonusWave;
+            playerSlot.SavedWaveParams = BonusWaveTable.GetWaveParams(WaveAfterTheBonusWave, GameSettings.RecommendedDifficulty);
+        }
+
+        return gameSession;
     }
 
     private GameSession CreateGame(GameStyle gameStyle, GameMode gameMode)
