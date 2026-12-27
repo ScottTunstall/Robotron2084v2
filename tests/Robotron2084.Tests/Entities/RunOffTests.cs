@@ -49,9 +49,9 @@ public sealed class RunOffTests
 
         foreach (var runner in playField.PlayfieldEntities.GetAliveRunners())
         {
-            var before = runner.Position;
+            var before = runner.GetBounds();
             runner.UpdateRunningOff();
-            Assert.Equal(before, runner.Position);
+            Assert.Equal(before, runner.GetBounds());
         }
     }
 
@@ -68,10 +68,11 @@ public sealed class RunOffTests
         foreach (var runner in playField.PlayfieldEntities.GetAliveRunners())
         {
             runner.RunOff(way);
-            var before = runner.Position;
+            var before = runner.GetBounds();
             runner.UpdateRunningOff();
             runner.UpdateRunningOff();
-            Assert.Equal(before + step + step, runner.Position);
+            before.Offset(step.X * 2, step.Y * 2);
+            Assert.Equal(before, runner.GetBounds());
         }
     }
 
@@ -82,10 +83,10 @@ public sealed class RunOffTests
 
         foreach (var runner in playField.PlayfieldEntities.GetAliveRunners())
         {
-            var before = runner.Position;
+            var before = runner.GetBounds();
             runner.Face(Direction8.DownLeft);
             runner.UpdateRunningOff();
-            Assert.Equal(before, runner.Position);
+            Assert.Equal(before, runner.GetBounds());
         }
     }
 
