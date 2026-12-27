@@ -11,7 +11,10 @@ public sealed class ExtendedWaveTableViewModel : WaveTableViewModel
         wave => wave.GetProblems(),
         ExtendedWaveLimits.Get,
         ExtendedWaveTexts.Find,
-        [nameof(ExtendedWaveTableRow.WaveNumber), nameof(ExtendedWaveTableRow.IsSpecialWave), nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds)],
+        [
+            nameof(ExtendedWaveTableRow.WaveNumber), nameof(ExtendedWaveTableRow.ElectrodeType), nameof(ExtendedWaveTableRow.IsSpecialWave), nameof(ExtendedWaveTableRow.IsBonusWave),
+            nameof(ExtendedWaveTableRow.TimeLimitInSeconds)
+        ],
         [new WaveParameterSwitch(nameof(ExtendedWaveTableRow.IsBonusWave), nameof(ExtendedWaveTableRow.TimeLimitInSeconds), "0")]);
 
     private ExtendedWaveTableViewModel(string title, string filePath, ExtendedWaves extendedWaves)

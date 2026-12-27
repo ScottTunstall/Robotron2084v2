@@ -7,7 +7,12 @@ namespace Robotron2084.LevelEditor;
 /// <summary>The CLASSIC wave table on the screen.</summary>
 public sealed class ClassicWaveTableViewModel : WaveTableViewModel
 {
-    private static readonly WaveRowType RowType = WaveRowType.Create<ClassicWaveTableRow>(wave => wave.GetProblems(), ClassicWaveLimits.Get, ClassicWaveTexts.Find, [], []);
+    private static readonly WaveRowType RowType = WaveRowType.Create<ClassicWaveTableRow>(
+        wave => wave.GetProblems(),
+        ClassicWaveLimits.Get,
+        ClassicWaveTexts.Find,
+        [nameof(ClassicWaveTableRow.WaveNumber), nameof(ClassicWaveTableRow.ElectrodeType)],
+        []);
 
     private ClassicWaveTableViewModel(string title, string filePath, ClassicWaves classicWaves)
         : base(title, filePath, RowType, [.. classicWaves.Waves.Select(wave => new WaveRowViewModel(RowType, wave.WaveNumber, wave))], classicWaves.RepeatedCount)
