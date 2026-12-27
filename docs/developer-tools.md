@@ -76,7 +76,7 @@ Robotron2084.exe --wave 8 --style extended --invincible
 |---|---|
 | `--wave <1-255>` | The wave to start at. The other options need it |
 | `--style classic` or `extended` | The game style. Without it, the one chosen on the main menu |
-| `--players one`, `alternate` or `simultaneous` | The player mode. Without it, one player |
+| `--players one`, `alternate` or `simultaneous` | The player mode. Without it, one player. `simultaneous` needs `--style extended` |
 | `--invincible` | The players cannot be killed |
 
 A game started this way leaves your settings alone, and keeps its high scores in files of its own. If an option is wrong, the program writes what is wrong to its error output and ends with exit code 2.

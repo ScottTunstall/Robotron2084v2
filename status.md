@@ -779,7 +779,7 @@ tests**.
   the right absolutely) and interact with A9 — also unmeasured.
 - **"WHEN I SHOOT THE PROGS THE EXPLOSION EFFECT LOOKS WEIRD" — two defects, and the loud one
   was the ART (notes §90).** (1) **`ProgBurst.png` decoded to NOISE.** It is the port's only
-  *inline* sprite (`PGXPIC` is not in the R5 ROM, so `tools/SpriteExtractor` carries the
+  *inline* sprite (`PGXPIC` is not in the R5 ROM, so `tools/Robotron2084.SpriteExtractor` carries the
   original source's `PGXD` bytes in the program), and nine of that array's sixteen rows had
   been written as EIGHT bytes instead of six — as if `FDB $AA00,$0000,$0AA0` were four 16-bit
   values. The writer reads exactly `w*h` = 96 bytes, so it walked a misaligned stream out of a
@@ -993,7 +993,7 @@ tests**.
 - **FONT BUG FOUND AND FIXED (notes §60)** — the author looked at the new score digits
   and said "the font characters don't look correct". Every committed glyph PNG had the
   two pixels of each byte **swapped**: `tools/extract-fonts.py` wrote the LOW nibble to
-  the LEFT pixel. All 546 PNGs regenerated, `tools/SpriteExtractor` now skips font
+  the LEFT pixel. All 546 PNGs regenerated, `tools/Robotron2084.SpriteExtractor` now skips font
   glyphs entirely, and `tools/verify-fonts.py` is the new guard (it re-decodes the ROM
   and compares every pixel of all 78 glyphs + 6 cycling variants each).
 - **Open with the author:** playtest the new HUD (1P and 2P), the 2P turn flow (needs
@@ -1484,10 +1484,10 @@ and next time we continue, ask me."*
   (`ref/original-source/sound/`, from `historicalsource/williams-soundroms`) for the 19 sound numbers the
   game sends. `SoundBoard` answers a number as the ROM's `IRQ` does; `SoundBoardRenderer` plays any
   `ISoundBoard`. `RobotronGame.StartSound` reads no file; the csproj copies no ROM.
-- The 6800/6821 emulator now lives only in `tools/RobotronSoundPlayer/Emulation` (`EmulatedSoundBoard`).
-  The **Robotron sound player** (`dotnet run --project tools/RobotronSoundPlayer -- play WaveEnd`) plays any
+- The 6800/6821 emulator now lives only in `tools/Robotron2084.SoundPlayer/Emulation` (`EmulatedSoundBoard`).
+  The **Robotron sound player** (`dotnet run --project tools/Robotron2084.SoundPlayer -- play WaveEnd`) plays any
   game sound or sound number on the emulated board (the real ROM).
-- Fidelity (`tests/RobotronSoundPlayer.Tests`, skip without the ROM): every sound number identical to the
+- Fidelity (`tests/Robotron2084.SoundPlayer.Tests`, skip without the ROM): every sound number identical to the
   real ROM change for change over 4 s; every game sound through the sequencer within 4 cycles over 6 s.
 - **620 tests, 0 failed, 0 skipped** (551 game + 69 player). Not yet heard by the author in the game: a
   playtest by ear is the remaining check.

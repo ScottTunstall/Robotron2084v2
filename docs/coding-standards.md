@@ -60,7 +60,7 @@ them after a check against the ROM, however sure the check is. Only the author m
 | At most 10 sparks on the screen | 20 | `SparkTuning.MaxActiveSparks` | D-058, notes §156 |
 | At most 10 tank shells on the screen | No limit on the screen; 21 a wave | `TankShellTuning.MaxActiveShells` | D-076, notes §163 |
 | An enforcer's wait between sparks is counted on a beat of its own, 5 ticks (83 ms) | On its ordinary beat, 3 frames (50 ms) | `EnforcerTuning.FireBeatIntervalTicks` | D-077, notes §164 |
-| In December, wave 1's electrodes are Christmas trees. Only their look changes | Its ordinary electrodes all year | `XmasTreeElectrodes` in `Content/Waves/ClassicWaveTable.json` | D-115, notes §168 |
+| In December, wave 1's electrodes are Christmas trees. Only their look changes | Its ordinary electrodes all year | `XmasElectrodeSeason` | D-115, D-169, notes §168 |
 
 **FID-2. A timing is counted from the arcade's own event, in the arcade's own unit.** Find the ROM event the count
 starts at (a `NAP`, a `MAKP`, `CLR STATUS`) and start the port's count at the port's version of that event, not at
@@ -101,7 +101,7 @@ difficulty setting, and each game's wave table says how many whole family rescue
 picks the table from how the player is doing (`PlayerStatistics`); it does not change what the table gives. The only changes code makes to a wave's parameters are the ones that come from
 playing it: the arcade's difficulty setting (`DifficultyTuning.Apply`), the difficulty setting's multiplying of the
 robots held back for the doors and of how many come through a door at a time (`DoorwayDifficulty`, port only), bozo
-mode, the putting away of the Christmas electrodes in every month but December (`XmasElectrodeSeason`, port only, §168), and what a life leaves for the next
+mode, the Christmas electrodes of the first waves in December (`XmasElectrodeSeason`, port only, §168), and what a life leaves for the next
 (`PlayField.GetWaveParamsForNextLife`: the survivors, §134, and the robots still held back, §157).
 
 ## 1. Vocabulary: one word per concept
@@ -714,6 +714,7 @@ Most of the decisions below are one principle applied to a particular name, so i
 | **A sprite that belongs to one player is named `Player_1_{whatever}` or `Player_2_{whatever}`**, so a player's sprites are together in the folder. The stretchers were renamed from `Stretcher_Player1_…` to `Player_1_Stretcher_…`. | "Stretcher_Player1_{n} should be Player1_Stretcher_.{n} Same for player 2. Rule: all the sprites for players should be named player_1_{whatever} or player_2_{whatever} so they are congruous in the folder" | NAM-29 |
 | **Every class that is a strategy has a name that ends in `Strategy`**, and so does its interface. The wave spawners, the contact tests and the pacers were renamed. | "Every class that is a Strategy should have a class name that ends with Strategy". The author gave no further reason. | NAM-30; ledger D-091 |
 | **A class that follows a design pattern says so in its name.** The sound player's requests are commands, and the listener that speaks when a player is killed says it is one. | "I would like any design patterns to be named", and of the Command pattern, "can we name them xyzCommand?" Later: "if you are applying a design pattern, use the design pattern in the class name, e.g. BrainFactory, BrainStrategy, WaveFactory etc". The author gave no further reason. | NAM-31; ledger D-094, D-100 |
+| **Every project in the solution has a name that starts with `Robotron2084`.** `RobotronSoundPlayer`, `RobotronLevelEditor` and `SpriteExtractor` were renamed. | "Each project in the solution should start with Robotron2084. So RobotronLevelEditor should be Robotron2084.LevelEditor. RobotronSoundPlayer should be Robotron2084.SoundPlayer." The author gave no further reason. | NAM-32; ledger D-172 |
 
 If you are the author and want to add the story behind any row, add it in the second column in your own words.
 
@@ -787,6 +788,13 @@ interface says so too, and its variables follow (NAM-26). The word for each patt
 - **A pattern that is not in the table** is named the same way, with its usual name: `...Adapter`, `...Decorator`. Add it to the table.
 - **Only a class that really follows the pattern gets the name.** A record that says what happened, such as `GameEvent` or
   `CollisionResult`, is not a command: it holds nothing to be done, and the code that receives it decides what to do.
+
+**NAM-32. Every project in the solution has a name that starts with `Robotron2084`.** The game is `Robotron2084`, and every other
+project is `Robotron2084.` and what it is: `Robotron2084.LevelEditor`, `Robotron2084.SoundPlayer`, `Robotron2084.WaveFiles`. This
+goes for tools, tests and installers too.
+- **The project file, its folder and its assembly all have that same name.** So does its namespace, except in a library that holds
+  part of the game itself: `Robotron2084.WaveFiles` keeps the game's own namespaces, such as `Robotron2084.Waves`.
+- **A test project has the name of the project it tests, then `.Tests`:** `Robotron2084.SoundPlayer.Tests`.
 
 ## 4. Numbers and units (§112, §113)
 

@@ -57,7 +57,7 @@ Not in the arcade game. The first group is in neither style's arcade logic; the 
 
 - **Speech.** The arcade has no speech chip, so a voice separate from the sound board plays the lines in `Content/Speech/` (Berzerk and Gorf, built by the content pipeline). A line is never cut off by a sound effect or by the next line; sound effects still cut each other off, as on the arcade's one-voice board. Speech and effects have their own volume settings.
 - **Two new robots.** The author's own Berzerk robot and Gorf (`Entities/BerzerkRobot.cs`, `Entities/Gorf.cs`; notes §138). Gorf hops across the screen dropping grunts and does not shoot.
-- **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (port only: both players on one field, each with their own lasers and score, through `PlayerState` in `Playfield/PlayerState.cs`; the robots that chase or shoot at a player pick the nearer living one; from wave 2, each robot kind but the hulk, the brain and the electrode is doubled, and the extra robots are held back and come in through doors in the walls whenever the enemies left drop to between 5 and 10, never through a wall a living player is near, notes §157; with PLAYER PROG CHANCE above NEVER, a brain that touches a player may turn them into a prog that hunts the other player, notes §158). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
+- **Player modes.** One player, two player alternate (as on the cabinet) and two player simultaneous (port only, and EXTENDED only: both players on one field, each with their own lasers and score, through `PlayerState` in `Playfield/PlayerState.cs`; the robots that chase or shoot at a player pick the nearer living one; from wave 2, each robot kind but the hulk, the brain and the electrode is doubled, and the extra robots are held back and come in through doors in the walls whenever the enemies left drop to between 5 and 10, never through a wall a living player is near, notes §157; with PLAYER PROG CHANCE above NEVER, a brain that touches a player may turn them into a prog that hunts the other player, notes §158). Each player has their own input source, chosen on the [Define inputs](../define-inputs.md) page.
 - **Menus and test pages.** The [main menu](../main-menu.md), the settings pages, and the [developer tools](../developer-tools.md): sprite test, sound test and the Gorf and Berzerk speech tests.
 - **EXTENDED only:** the Berzerk robot's wave taunts, intruder alert and player-killed lines, and the main menu's idle line.
 
@@ -86,11 +86,16 @@ The method that works: read the routine, distrust the port, find a second witnes
 | `docs/archive/`, `status.md`, `rebuild-ledger.md` | The archived session handoffs, an early statement of the project's state (`status.md` dates from September 2026) and the per-checkpoint ledger |
 | `docs/coding-standards.md`, `docs/code-review/refactoring-ledger.md` | The coding rules, and the record of code changed to meet them: every renamed member, old name to new |
 | `asm/robomame.asm` | The author's annotated 6809 disassembly of the blue-label ROM, the locator and second witness behind most of the notes |
-| `tools/SpriteExtractor/` | Sprite/table extraction (148 PNGs) and the inline passthrough art |
-| `tools/RobotronSoundPlayer/` | The Robotron sound player: plays any game sound or sound number on an emulated sound board running the real sound ROM, to the speakers or a WAV file. The only home of the 6800 emulator; the game itself reads no ROM |
-| `tests/RobotronSoundPlayer.Tests/` | The emulator's tests, and the fidelity tests that hold the game's native sound board to the real ROM (they skip without the ROM) |
+| `tools/Robotron2084.SpriteExtractor/` | Sprite/table extraction (148 PNGs) and the inline passthrough art |
+| `tools/Robotron2084.SoundPlayer/` | The Robotron sound player: plays any game sound or sound number on an emulated sound board running the real sound ROM, to the speakers or a WAV file. The only home of the 6800 emulator; the game itself reads no ROM |
+| `tests/Robotron2084.SoundPlayer.Tests/` | The emulator's tests, and the fidelity tests that hold the game's native sound board to the real ROM (they skip without the ROM) |
+| `src/Robotron2084.WaveFiles/` | A DLL that loads, saves and checks the wave tables. The game and the level editor share it |
+| `tools/Robotron2084.LevelEditor/` | The level editor (Windows only): see [The level editor](../level-editor.md) |
+| `tests/Robotron2084.LevelEditor.Tests/` | The level editor's tests |
 | `tools/*.py` | Render gates and helpers (`verify-playfield`, `verify-fonts`, `extract-fonts`, `generate-mgcb`, `screenshot-map`, and `replace-png-colour`: see [Recolouring a sprite](#recolouring-a-sprite)) |
 | `installer/Robotron2084.Installer.Windows/` | Builds the setup program that installs the game on Windows: see [The Windows installer](../installer.md) |
+| `installer/Robotron2084.LevelEditor.Installer.Windows/` | Builds the setup program for the level editor: see [the level editor's installer](../installer.md#the-level-editors-installer) |
+| `installer/Shared/` | The part of the setup programs that offers to download and install .NET |
 | `ref/` | Committed research notes (palette, MAME, wave tables, the sprite list). `ref/rom/` and `ref/original-source/` are git-ignored: supply your own ROM image and listings to regenerate assets |
 
 ## Recolouring a sprite

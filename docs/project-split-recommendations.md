@@ -185,7 +185,7 @@ per folder.**
 Justification:
 
 - There is exactly one consumer of the game code: the game itself
-  (`tools/RobotronSoundPlayer` is the one partial exception — see R4). REP
+  (`tools/Robotron2084.SoundPlayer` is the one partial exception — see R4). REP
   says the unit of reuse should equal the unit of release; here both are
   the game. Separate repos would buy independent release cycles that do not
   exist, at the cost of cross-repo `ProjectReference`s and version skew.
@@ -308,7 +308,7 @@ emulation (6502 cycles, wave tables, synthesis algorithms) changes for
 arcade-fidelity reasons and for *no other* reason; playback, speech, and
 stereo placement change for completely different ones. It is also the only
 candidate with a second consumer already in the tree:
-`tools/RobotronSoundPlayer` exists to play board sounds "exactly as the
+`tools/Robotron2084.SoundPlayer` exists to play board sounds "exactly as the
 game does" and currently references the whole `WinExe` for them — after
 this extraction it can reference the synthesis library (and `Audio`'s
 tables) instead of dragging in `Content`, `States`, and the window. That
@@ -515,7 +515,7 @@ consumer — the way `Audio.Synthesis` already has one in `tools/`.
 | Step | Action | Gate before proceeding |
 |---|---|---|
 | 0 | Folder moves only: R2, R3, R5, R7, R8 | `dotnet build` green; no namespace/folder mismatch |
-| 1 | R4: `Audio.Synthesis` library | `dotnet build` green; `RobotronSoundPlayer` still builds (retarget its reference when convenient) |
+| 1 | R4: `Audio.Synthesis` library | `dotnet build` green; `Robotron2084.SoundPlayer` still builds (retarget its reference when convenient) |
 | 2 | R6: `IPlayField` contract inversion | `dotnet build` + full test run green; **stop and review before any project moves** |
 | 3 | R6a: `Core` library (+ `Events`, contract, payload move) | No upward `ProjectReference`s; `dotnet build` green |
 | 4 | R6b: `Persistence` library (+ stored-shape DTO) | `Input → Persistence` arrow only; `dotnet build` green |

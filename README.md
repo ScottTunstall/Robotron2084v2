@@ -32,14 +32,14 @@ No. I've kept an eye on the code. Check my [coding standards](docs/coding-standa
 ### Start a game
 
 1. From any title or attract page, press `Enter` or press a fire/start button to open the [main menu](docs/main-menu.md).
-2. Use `Up` / `Down` to select **PLAYER MODE**, then `Left` / `Right` to choose one player, two player alternate, or two player simultaneous.
-3. Optionally, use `Up` / `Down` to select **GAME STYLE**, then `Left` / `Right` to switch between gameplay modes:
+2. The top row, **GAME STYLE**, is selected first. Use `Left` / `Right` to switch between gameplay modes:
    - `CLASSIC` gives you the original Robotron 2084.
    - `EXTENDED`? Well, find out for yourself.
-4. To start the game, select **PLAYER MODE** again, then press `Enter`. Alternatively, use the shortcut keys:
+3. Press `Down` to select **PLAYER MODE**, then `Left` / `Right` to choose one player, two player alternate, or two player simultaneous (`EXTENDED` only).
+4. Press `Enter` to start the game. Alternatively, use the shortcut keys:
    - `F1` for one player
    - `F2` for two player alternate
-   - `F3` for two player simultaneous
+   - `F3` for two player simultaneous (`EXTENDED` only)
 
    In the simultaneous mode both players are on the playfield at once, each with their own controls and score. A player's laser cannot hurt the other player.
 
@@ -65,7 +65,7 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 |---|---|
 | `F1` | Starts a one player game |
 | `F2` | Starts a two player game, players taking turns |
-| `F3` | Starts a two player simultaneous game, both players on the playfield at once |
+| `F3` | Starts a two player simultaneous game, both players on the playfield at once. `EXTENDED` only |
 | `F10` | Opens the [**DEVELOPER TOOLS**](docs/developer-tools.md) page from any screen, including mid-game. **WARNING: Contains spoilers.** Press `F10` again to go back to the title |
 
 `F1` to `F3` work from the main menu and every attract screen.
