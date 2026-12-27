@@ -25,6 +25,17 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Theory]
+    [InlineData(0, "WaveNumber", "ElectrodeType", "GruntCount")]
+    [InlineData(1, "WaveNumber", "ElectrodeType", "IsSpecialWave", "IsBonusWave", "TimeLimitInSeconds")]
+    [InlineData(2, "WaveNumber", "ElectrodeType", "IsSpecialWave", "IsBonusWave", "TimeLimitInSeconds")]
+    public void TheElectrodeType_ComesStraightAfterTheWaveNumber(int tableIndex, params string[] firstParameterNames)
+    {
+        var waveParameters = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables[tableIndex].Parameters;
+
+        Assert.Equal(firstParameterNames, waveParameters.Take(firstParameterNames.Length).Select(waveParameter => waveParameter.Name));
+    }
+
+    [Theory]
     [InlineData("ExtendedWaveTable.json")]
     [InlineData("TwoPlayerSimultaneousExtendedWaveTable.json")]
     public void SavingAnExtendedTableWithNoChanges_WritesTheSameFile(string fileName)
@@ -297,7 +308,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         var lines = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4..6]).Text.TrimEnd().Split(Environment.NewLine);
 
         Assert.Equal(3, lines.Length);
-        Assert.StartsWith("Wave Number\tSpecial Wave\tBonus Wave\tTime Limit In Seconds\tGrunt Count\t", lines[0]);
+        Assert.StartsWith("Wave Number\tElectrode Type\tSpecial Wave\tBonus Wave\tTime Limit In Seconds\tGrunt Count\t", lines[0]);
         Assert.StartsWith("5\t", lines[1]);
         Assert.StartsWith("6\t", lines[2]);
         Assert.All(lines, line => Assert.Equal(waveTableViewModel.Parameters.Length, line.Split('\t').Length));
@@ -336,7 +347,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("", "There are no copied rows")]
     [InlineData("hello", "must be the headings")]
     [InlineData("5\tFalse\tFalse\t0\r\n", "must be the headings")]
-    [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Special Wave, ")]
+    [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Electrode Type, Special Wave, ")]
     public void TextThatIsNotRowsOfTheTable_CannotBePasted(string text, string problem)
     {
         var waveTableViewModel = EditorTables.LoadExtended(_path);

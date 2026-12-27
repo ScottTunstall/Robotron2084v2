@@ -128,10 +128,10 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
-    public void AnExtendedTable_ShowsWhatKindOfWaveItIs_NextToItsNumber()
+    public void AnExtendedTable_StartsWithItsNumber_ItsElectrodeType_AndWhatKindOfWaveItIs()
     {
         RunOnWindowThread(waveTableView =>
-            Assert.Equal(["Wave\nNumber", "Special\nWave", "Bonus\nWave", "Time\nLimit\nIn\nSeconds", "Grunt\nCount"], GetHeadings(waveTableView).Take(5)));
+            Assert.Equal(["Wave\nNumber", "Electrode\nType", "Special\nWave", "Bonus\nWave", "Time\nLimit\nIn\nSeconds", "Grunt\nCount"], GetHeadings(waveTableView).Take(6)));
     }
 
     [Fact]
