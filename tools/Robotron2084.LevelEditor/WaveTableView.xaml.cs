@@ -28,6 +28,7 @@ public partial class WaveTableView : UserControl
         InitializeComponent();
 
         _waveRowMenu.Opened += PrepareRowMenu;
+        _waveRowMenu.EditItem.Click += (_, _) => EditWave(_waveRowMenu.GetRow());
         _waveRowMenu.CopyItem.Click += CopyRows;
         _waveRowMenu.PasteItem.Click += PasteRows;
         WaveGrid.RowHeaderStyle = CreateRowHeaderStyle();
@@ -83,6 +84,7 @@ public partial class WaveTableView : UserControl
     {
         var style = new Style(typeof(DataGridRowHeader), (Style)FindResource("RowHeaderStyle"));
         style.Setters.Add(new Setter(ContextMenuProperty, _waveRowMenu));
+        style.Setters.Add(new EventSetter(PreviewMouseDoubleClickEvent, new MouseButtonEventHandler(OnRowHeaderDoubleClick)));
         return style;
     }
 
@@ -100,16 +102,51 @@ public partial class WaveTableView : UserControl
             e.EditingElement.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
 
-    /// <summary>Starts to edit the current cell when Enter is pressed, if it can be edited, and shows the choices if it has a list of them.</summary>
-    /// <remarks>Otherwise the key is left to the grid, which ends the editing of a cell and moves to the one below.</remarks>
-    private void EditCellOnEnter(object sender, KeyEventArgs e)
+    /// <summary>Does what F2 and Enter do. F2 is for the first selected wave while rows are selected, and otherwise for the cell, which the grid sees to.</summary>
+    private void EditOnKey(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || IsCellBeingEdited)
+        if (Keyboard.Modifiers != ModifierKeys.None || IsCellBeingEdited)
             return;
 
-        e.Handled = WaveGrid.BeginEdit();
-        if (e.Handled && GetCurrentCellContent() is ComboBox comboBox)
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = EditCell();
+        }
+        else if (e.Key == Key.F2 && WaveGrid.SelectedItems.Count > 0)
+        {
+            e.Handled = true;
+            EditWave(GetSelectedRows()[0]);
+        }
+    }
+
+    /// <summary>Starts to edit the current cell, if it can be edited, and shows the choices if it has a list of them.</summary>
+    /// <returns>False when it cannot be edited. The key is then left to the grid, which moves to the cell below.</returns>
+    private bool EditCell()
+    {
+        if (!WaveGrid.BeginEdit())
+            return false;
+
+        if (GetCurrentCellContent() is ComboBox comboBox)
             comboBox.IsDropDownOpen = true;
+
+        return true;
+    }
+
+    private void OnRowHeaderDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        e.Handled = true;
+        EditWave((WaveRowViewModel)((DataGridRowHeader)sender).DataContext);
+    }
+
+    /// <summary>Opens a wave's dialog on its first tab.</summary>
+    /// <param name="waveRowViewModel">The wave.</param>
+    private void EditWave(WaveRowViewModel waveRowViewModel)
+    {
+        FinishEditing();
+        OpenDialog(waveRowViewModel, nameof(WaveRowViewModel.WaveNumber));
     }
 
     /// <summary>Gets what is in the current cell: the control that edits it while it is being edited, and otherwise the one that shows it.</summary>
