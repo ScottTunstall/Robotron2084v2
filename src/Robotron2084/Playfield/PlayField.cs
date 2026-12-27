@@ -114,7 +114,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         GorfReturns = new GorfReturns(this, PlayfieldEntities.Gorfs);
         _playfieldCollisions = new PlayfieldCollisions(this);
         _wallDoorways = new WallDoorways(this, random);
-        GruntSpeedProgression = new GruntSpeedProgression(waveParams.GruntSpeedFloor);
+        GruntSpeedProgression = new GruntSpeedProgression(waveParams.ShortestGruntMoveDelay);
 
         // Each kind's spawn strategy is in its registry row, so a new kind needs no edit here (notes §119). The family goes on after
         // the hulks, the brains and the tanks, and the electrodes and the grunts keep clear of all of them (ROM $2831 to $2858).

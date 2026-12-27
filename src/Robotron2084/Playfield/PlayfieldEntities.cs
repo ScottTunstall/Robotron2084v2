@@ -313,8 +313,8 @@ public sealed class PlayfieldEntities
     /// <remarks>
     ///     What is left is counted as the arcade counts it: a thing that has begun to die is already off the count, and a
     ///     family member in a brain's hold has already gone. Enforcers do not carry over; they turn back into spheroids. The
-    ///     speed floor goes back to the wave's own, and the grunts keep the speed limit they had reached, raised to that
-    ///     floor if it is lower (notes §134).
+    ///     shortest move delay goes back to the wave's own, and the grunts keep the move delay they had reached, raised to
+    ///     that one if it is lower (notes §134).
     /// </remarks>
     public WaveParams GetWaveParamsForSurvivors(WaveParams waveParams)
     {
@@ -333,7 +333,7 @@ public sealed class PlayfieldEntities
             SpheroidCount = Spheroids.CountForNextLife(Enforcers.CountAlive(), waveParams.SpheroidCount),
             QuarkCount = Quarks.CountAlive(),
             TankCount = Tanks.CountAlive(),
-            GruntMoveDelay = Math.Max(gruntMoveInterval, waveParams.GruntSpeedFloor)
+            GruntMoveDelay = Math.Max(gruntMoveInterval, waveParams.ShortestGruntMoveDelay)
         };
     }
 
