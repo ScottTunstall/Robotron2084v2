@@ -97,14 +97,19 @@ public static class AttractStoryline
     /// <returns>A new script. <paramref name="arcadePageScript" /> is not changed.</returns>
     public static byte[] Create(byte[] arcadePageScript)
     {
-        var script = InsertBefore(arcadePageScript, GruntsPageStart, CreateWait(AttractSequence.Family));
-        script = InsertBefore(script, HulkPageStart, CreateWait(AttractSequence.Grunts));
-        script = InsertBefore(script, SpheroidPageStart, CreateWait(AttractSequence.Hulk));
-        script = InsertBefore(script, BrainPageStart, CreateWait(AttractSequence.SpheroidsAndQuarks));
+        var script = InsertWaitBefore(arcadePageScript, GruntsPageStart, AttractSequence.Family);
+        script = InsertWaitBefore(script, HulkPageStart, AttractSequence.Grunts);
+        script = InsertWaitBefore(script, SpheroidPageStart, AttractSequence.Hulk);
+        script = InsertWaitBefore(script, BrainPageStart, AttractSequence.SpheroidsAndQuarks);
+        var ending = CreateEnding();
+        return Replace(script, ElectrodesPageEnd, ending);
+    }
+
+    /// <summary>Creates the page-script bytes that wait for the hero to blow up, pause, then end the movie.</summary>
+    private static byte[] CreateEnding()
+    {
         var waitForHeroToBlowUp = CreateWait(AttractSequence.Electrodes);
-        byte[] pauseThenEnd = [PageScriptOpcodes.Pause, EndPauseArcadeFrames, PageScriptOpcodes.Done];
-        byte[] newEnding = [.. waitForHeroToBlowUp, .. pauseThenEnd];
-        return Replace(script, ElectrodesPageEnd, newEnding);
+        return [.. waitForHeroToBlowUp, PageScriptOpcodes.Pause, EndPauseArcadeFrames, PageScriptOpcodes.Done];
     }
 
     /// <summary>Creates the page-script bytes that wait until a part of the movie is done.</summary>
@@ -113,16 +118,17 @@ public static class AttractStoryline
         return [PageScriptOpcodes.WaitUntilDone, (byte)attractSequence];
     }
 
-    /// <summary>Creates a copy of a script with some bytes put in just before the first place the marker bytes are.</summary>
-    private static byte[] InsertBefore(byte[] script, byte[] marker, byte[] inserted)
+    /// <summary>Creates a copy of a script with a wait put in just before the first place the marker bytes are.</summary>
+    private static byte[] InsertWaitBefore(byte[] script, byte[] marker, AttractSequence attractSequence)
     {
         var index = script.AsSpan().IndexOf(marker);
         if (index < 0)
             return [.. script];
 
+        var wait = CreateWait(attractSequence);
         var bytesBeforeMarker = script[..index];
         var bytesFromMarker = script[index..];
-        return [.. bytesBeforeMarker, .. inserted, .. bytesFromMarker];
+        return [.. bytesBeforeMarker, .. wait, .. bytesFromMarker];
     }
 
     /// <summary>Creates a copy of a script with the first place the marker bytes are replaced by other bytes.</summary>
