@@ -46,8 +46,8 @@ public sealed class WaveTableFolderViewModelTests : IDisposable
         waveTableFolderViewModel.Save();
 
         Assert.False(waveTableFolderViewModel.HasUnsavedChanges());
-        Assert.Equal(16, WaveTableFile.Load(GetPath(WaveTableFileNames.Classic), WaveTableFormat.Classic).GetParameters(1).GruntCount);
-        Assert.Equal(17, WaveTableFile.Load(GetPath(WaveTableFileNames.TwoPlayerSimultaneousExtended), WaveTableFormat.Extended).GetParameters(1).GruntCount);
+        Assert.Equal(16, WaveTableFile.Load<ClassicWaves>(GetPath(WaveTableFileNames.Classic)).GetParameters(1).GruntCount);
+        Assert.Equal(17, WaveTableFile.Load<ExtendedWaves>(GetPath(WaveTableFileNames.TwoPlayerSimultaneousExtended)).GetParameters(1).GruntCount);
         Assert.False(File.Exists(GetPath(WaveTableFileNames.Extended)));
     }
 

@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Robotron2084.Waves;
+using Robotron2084.Waves.Models;
 using Xunit;
 
 namespace Robotron2084.LevelEditor.Tests;
@@ -67,26 +68,18 @@ public sealed class WaveTableViewTests
     }
 
     [Fact]
-    public void TheClassicTable_ShowsNothingAboutBonusWaves()
+    public void EachTable_ShowsItsOwnColumns()
     {
         RunOnWindowThread(waveTableView =>
         {
-            Assert.Equal(WaveParameter.All.Count(waveParameter => WaveTableFormat.Classic.Has(waveParameter.Name)), waveTableView.WaveGrid.Columns.Count);
-            Assert.DoesNotContain("Is\nSpecial\nWave", GetHeadings(waveTableView));
-            Assert.DoesNotContain("Say\nBonus\nWave", GetHeadings(waveTableView));
-            Assert.False(waveTableView.RescuesBox.IsVisible);
+            Assert.Equal(typeof(ClassicWaveTableRow).GetProperties().Length, waveTableView.WaveGrid.Columns.Count);
+            Assert.DoesNotContain("Grunt\nReserve\nCount", GetHeadings(waveTableView));
         }, WaveTableFileNames.Classic);
-    }
 
-    [Fact]
-    public void AnExtendedTable_ShowsEverything()
-    {
         RunOnWindowThread(waveTableView =>
         {
-            Assert.Equal(WaveParameter.All.Length, waveTableView.WaveGrid.Columns.Count);
-            Assert.Contains("Is\nSpecial\nWave", GetHeadings(waveTableView));
-            Assert.Contains("Say\nBonus\nWave", GetHeadings(waveTableView));
-            Assert.True(waveTableView.RescuesBox.IsVisible);
+            Assert.Equal(typeof(ExtendedWaveTableRow).GetProperties().Length, waveTableView.WaveGrid.Columns.Count);
+            Assert.Contains("Grunt\nReserve\nCount", GetHeadings(waveTableView));
         });
     }
 
@@ -98,7 +91,7 @@ public sealed class WaveTableViewTests
     /// <summary>Opens a cell and puts a value in it, without ending the editing.</summary>
     private static void Edit(WaveTableView waveTableView, string parameterName, string text)
     {
-        var columnIndex = WaveParameter.All.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
+        var columnIndex = ((WaveTableViewModel)waveTableView.DataContext).Parameters.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
         var column = waveTableView.WaveGrid.Columns[columnIndex];
         var row = waveTableView.WaveGrid.Items[RowIndex];
         waveTableView.WaveGrid.Focus();
@@ -133,8 +126,8 @@ public sealed class WaveTableViewTests
         {
             try
             {
-                var path = Path.Combine(AppContext.BaseDirectory, "Waves", fileName);
-                var waveTableView = new WaveTableView(WaveTableViewModel.Load(fileName, path, WaveTableFormat.Get(fileName)));
+                var waveTableFolderViewModel = WaveTableFolderViewModel.Load(Path.Combine(AppContext.BaseDirectory, "Waves"));
+                var waveTableView = new WaveTableView(waveTableFolderViewModel.WaveTables.Single(waveTable => Path.GetFileName(waveTable.FilePath) == fileName));
                 var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
                 window.Show();
                 action(waveTableView);

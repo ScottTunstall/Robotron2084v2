@@ -23,47 +23,69 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ClassicWaveTable.json")]
     [InlineData("ExtendedWaveTable.json")]
     [InlineData("TwoPlayerSimultaneousExtendedWaveTable.json")]
-    public void SavingWithNoChanges_WritesTheSameFile(string fileName)
+    public void SavingAnExtendedTableWithNoChanges_WritesTheSameFile(string fileName)
     {
         File.Copy(GetShippedPath(fileName), _path, true);
 
-        WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Get(fileName)).Save();
+        ExtendedWaveTableViewModel.Load("EXTENDED", _path).Save();
 
         Assert.Equal(File.ReadAllBytes(GetShippedPath(fileName)), File.ReadAllBytes(_path));
     }
 
     [Fact]
+    public void SavingTheClassicTableWithNoChanges_WritesTheSameFile()
+    {
+        File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
+
+        ClassicWaveTableViewModel.Load("CLASSIC", _path).Save();
+
+        Assert.Equal(File.ReadAllBytes(GetShippedPath("ClassicWaveTable.json")), File.ReadAllBytes(_path));
+    }
+
+    [Fact]
+    public void AChangeToTheClassicTable_IsInTheFileTheGameReads()
+    {
+        File.Copy(GetShippedPath("ClassicWaveTable.json"), _path, true);
+        var waveTableViewModel = ClassicWaveTableViewModel.Load("CLASSIC", _path);
+        GetCell(waveTableViewModel, 3, "GruntCount").Text = "30";
+        waveTableViewModel.RepeatedCount.Text = "10";
+
+        waveTableViewModel.Save();
+
+        var classicWaves = WaveTableFile.Load<ClassicWaves>(_path);
+        Assert.Equal(30, classicWaves.GetParameters(3).GruntCount);
+        Assert.Equal(10, classicWaves.RepeatedCount);
+    }
+
+    [Fact]
     public void EveryParameterOfAWave_HasACell()
     {
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
 
-        Assert.Equal(typeof(WaveTableRow).GetProperties().Length, waveTableViewModel.Rows[0].Cells.Length);
-        Assert.Equal(WaveTableFile.Load(_path, WaveTableFormat.Extended).Waves, waveTableViewModel.Rows.Select(row => row.GetWaveTableRow()));
+        Assert.Equal(typeof(ExtendedWaveTableRow).GetProperties().Length, waveTableViewModel.Rows[0].Cells.Length);
+        Assert.Equal(WaveTableFile.Load<ExtendedWaves>(_path).Waves, waveTableViewModel.Rows.Select(row => row.GetWave()));
     }
 
     [Fact]
     public void AChange_IsInTheFileTheGameReads()
     {
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
         GetCell(waveTableViewModel, 3, "GruntCount").Text = "99";
         GetCell(waveTableViewModel, 3, "GorfSpeak").Checked = true;
         GetCell(waveTableViewModel, 3, "ElectrodeType").Text = "Block";
         waveTableViewModel.RepeatedCount.Text = "10";
-        waveTableViewModel.WholeFamilyRescuesForBonusWave.Text = "";
         Assert.True(waveTableViewModel.HasUnsavedChanges);
 
         waveTableViewModel.Save();
 
-        var waveTable = WaveTableFile.Load(_path, WaveTableFormat.Extended);
+        var waveTable = WaveTableFile.Load<ExtendedWaves>(_path);
         Assert.False(waveTableViewModel.HasUnsavedChanges);
         Assert.Equal(99, waveTable.GetParameters(3).GruntCount);
         Assert.True(waveTable.GetParameters(3).GorfSpeak);
         Assert.Equal("Block", waveTable.GetParameters(3).ElectrodeType.ToString());
         Assert.Equal(10, waveTable.RepeatedCount);
-        Assert.Null(waveTable.WholeFamilyRescuesForBonusWave);
     }
 
     [Theory]
@@ -81,7 +103,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     public void AnythingInvalidOrExcessive_CannotBeSaved_AndLeavesTheFileAlone(string parameterName, string text)
     {
         var before = File.ReadAllBytes(_path);
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
 
         GetCell(waveTableViewModel, 5, parameterName).Text = text;
 
@@ -97,7 +119,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("x")]
     public void ARepeatedCountThatIsWrong_CannotBeSaved(string text)
     {
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
 
         waveTableViewModel.RepeatedCount.Text = text;
 
@@ -109,7 +131,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [Fact]
     public void PuttingAMistakeRight_LetsTheTableBeSaved()
     {
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
         var cell = GetCell(waveTableViewModel, 5, "GruntCount");
 
         cell.Text = "9999";
@@ -119,13 +141,13 @@ public sealed class WaveTableViewModelTests : IDisposable
         Assert.False(cell.HasErrors);
         Assert.Empty(waveTableViewModel.Problems);
         waveTableViewModel.Save();
-        Assert.Equal(30, WaveTableFile.Load(_path, WaveTableFormat.Extended).GetParameters(5).GruntCount);
+        Assert.Equal(30, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(5).GruntCount);
     }
 
     [Fact]
     public void AFamilyThatIsTooBig_MarksEachOfItsNumbers_AndNoOthers()
     {
-        var waveTableViewModel = WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended);
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
 
         GetCell(waveTableViewModel, 5, "DaddyCount").Text = "30";
 
@@ -139,7 +161,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     {
         File.WriteAllText(_path, "{ }");
 
-        Assert.Throws<PersistenceException>(() => WaveTableViewModel.Load("EXTENDED", _path, WaveTableFormat.Extended));
+        Assert.Throws<PersistenceException>(() => ExtendedWaveTableViewModel.Load("EXTENDED", _path));
     }
 
     private static WaveCellViewModel GetCell(WaveTableViewModel waveTableViewModel, int waveNumber, string parameterName)
