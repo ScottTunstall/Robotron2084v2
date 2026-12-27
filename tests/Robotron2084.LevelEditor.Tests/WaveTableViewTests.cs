@@ -83,6 +83,29 @@ public sealed class WaveTableViewTests
         });
     }
 
+    [Fact]
+    public void AnExtendedTable_ShowsWhatKindOfWaveItIs_NextToItsNumber()
+    {
+        RunOnWindowThread(waveTableView =>
+            Assert.Equal(["Wave\nNumber", "Is\nSpecial\nWave", "Is\nBonus\nWave", "Time\nLimit\nIn\nSeconds", "Grunt\nCount"], GetHeadings(waveTableView).Take(5)));
+    }
+
+    [Fact]
+    public void TheTimeLimitCell_CanOnlyBeEditedInABonusWave()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Select(waveTableView, "TimeLimitInSeconds");
+            Assert.False(waveTableView.WaveGrid.BeginEdit());
+
+            GetCell(waveTableView, "IsBonusWave").Checked = true;
+            Edit(waveTableView, "TimeLimitInSeconds", "45");
+            waveTableView.FinishEditing();
+
+            Assert.Equal("45", GetCell(waveTableView, "TimeLimitInSeconds").Text);
+        });
+    }
+
     private static string[] GetHeadings(WaveTableView waveTableView)
     {
         return [.. waveTableView.WaveGrid.Columns.Select(column => ((TextBlock)column.Header).Text)];
@@ -91,12 +114,7 @@ public sealed class WaveTableViewTests
     /// <summary>Opens a cell and puts a value in it, without ending the editing.</summary>
     private static void Edit(WaveTableView waveTableView, string parameterName, string text)
     {
-        var columnIndex = ((WaveTableViewModel)waveTableView.DataContext).Parameters.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
-        var column = waveTableView.WaveGrid.Columns[columnIndex];
-        var row = waveTableView.WaveGrid.Items[RowIndex];
-        waveTableView.WaveGrid.Focus();
-        waveTableView.WaveGrid.ScrollIntoView(row, column);
-        waveTableView.WaveGrid.CurrentCell = new DataGridCellInfo(row, column);
+        var (row, column) = Select(waveTableView, parameterName);
         Assert.True(waveTableView.WaveGrid.BeginEdit());
 
         var content = column.GetCellContent(row);
@@ -104,6 +122,18 @@ public sealed class WaveTableViewTests
             comboBox.SelectedItem = text;
         else
             Assert.IsType<TextBox>(content).Text = text;
+    }
+
+    /// <summary>Makes a cell the current one.</summary>
+    private static (object Row, DataGridColumn Column) Select(WaveTableView waveTableView, string parameterName)
+    {
+        var columnIndex = ((WaveTableViewModel)waveTableView.DataContext).Parameters.ToList().FindIndex(waveParameter => waveParameter.Name == parameterName);
+        var column = waveTableView.WaveGrid.Columns[columnIndex];
+        var row = waveTableView.WaveGrid.Items[RowIndex];
+        waveTableView.WaveGrid.Focus();
+        waveTableView.WaveGrid.ScrollIntoView(row, column);
+        waveTableView.WaveGrid.CurrentCell = new DataGridCellInfo(row, column);
+        return (row, column);
     }
 
     private static void Press(WaveTableView waveTableView, Key key)

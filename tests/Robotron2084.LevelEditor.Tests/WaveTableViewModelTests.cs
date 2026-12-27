@@ -157,6 +157,38 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheTimeLimit_CanOnlyBeChangedInABonusWave()
+    {
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+
+        Assert.All(waveTableViewModel.Rows, row =>
+            Assert.Equal(GetCell(waveTableViewModel, row.WaveNumber, "IsBonusWave").Checked, GetCell(waveTableViewModel, row.WaveNumber, "TimeLimitInSeconds").IsEnabled));
+        Assert.Contains(waveTableViewModel.Rows, row => GetCell(waveTableViewModel, row.WaveNumber, "TimeLimitInSeconds").IsEnabled);
+        Assert.All(waveTableViewModel.Rows.SelectMany(row => row.Cells).Where(cell => cell.Name != "TimeLimitInSeconds"), cell => Assert.True(cell.IsEnabled));
+    }
+
+    [Fact]
+    public void SwitchingABonusWaveOnAndOff_LetsTheTimeLimitBeChanged_AndPutsItBackToNone()
+    {
+        var waveTableViewModel = ExtendedWaveTableViewModel.Load("EXTENDED", _path);
+        var isBonusWave = GetCell(waveTableViewModel, 3, "IsBonusWave");
+        var timeLimit = GetCell(waveTableViewModel, 3, "TimeLimitInSeconds");
+
+        isBonusWave.Checked = true;
+        Assert.True(timeLimit.IsEnabled);
+        timeLimit.Text = "45";
+        waveTableViewModel.Save();
+        Assert.Equal(45, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(3).TimeLimitInSeconds);
+
+        timeLimit.Text = "lots";
+        isBonusWave.Checked = false;
+        Assert.False(timeLimit.IsEnabled);
+        Assert.Empty(waveTableViewModel.Problems);
+        waveTableViewModel.Save();
+        Assert.Equal(0, WaveTableFile.Load<ExtendedWaves>(_path).GetParameters(3).TimeLimitInSeconds);
+    }
+
+    [Fact]
     public void AFileTheGameWouldRefuse_CannotBeLoaded()
     {
         File.WriteAllText(_path, "{ }");
