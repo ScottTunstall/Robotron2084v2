@@ -345,7 +345,8 @@ public sealed class WaveTableViewModelTests : IDisposable
 
     [Theory]
     [InlineData("", "There are no copied rows")]
-    [InlineData("hello", "must be the headings")]
+    [InlineData("hello", "Only one value was copied")]
+    [InlineData("hello\tthere", "must be the headings")]
     [InlineData("5\tFalse\tFalse\t0\r\n", "must be the headings")]
     [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Electrode Type, Special Wave, ")]
     public void TextThatIsNotRowsOfTheTable_CannotBePasted(string text, string problem)

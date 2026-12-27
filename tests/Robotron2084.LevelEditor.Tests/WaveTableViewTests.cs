@@ -342,7 +342,7 @@ public sealed class WaveTableViewTests
             Assert.Null(rowHeader.Content);
             Assert.Equal(0, rowHeader.TranslatePoint(new Point(0, 0), waveTableView.WaveGrid).X, 1.0);
             Assert.IsType<WaveRowMenu>(rowHeader.ContextMenu);
-            Assert.Null(GetGridCell(waveTableView, "WaveNumber", RowIndex).ContextMenu);
+            Assert.IsNotType<WaveRowMenu>(GetGridCell(waveTableView, "WaveNumber", RowIndex).ContextMenu);
         }, fileName);
     }
 
@@ -513,6 +513,85 @@ public sealed class WaveTableViewTests
             ApplicationCommands.Paste.Execute(null, waveTableView.WaveGrid);
             Assert.Equal(GetRow(waveTableView, 3).GetTexts()[1..], GetRow(waveTableView, 8).GetTexts()[1..]);
         }, waveRowClipboard: waveRowClipboard);
+    }
+
+    [Fact]
+    public void TheKeysForCopyingAndPasting_WorkOnValues_AndFillEveryOneSelected()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Edit(waveTableView, "GruntCount", "77");
+            waveTableView.FinishEditing();
+            SelectCells(waveTableView, (RowIndex, "GruntCount"));
+            ApplicationCommands.Copy.Execute(null, waveTableView.WaveGrid);
+
+            SelectCells(waveTableView, (4, "GruntCount"), (5, "GruntCount"), (6, "ElectrodeCount"));
+            ApplicationCommands.Paste.Execute(null, waveTableView.WaveGrid);
+
+            Assert.Equal(["77", "77", "77"], [GetRow(waveTableView, 4)["GruntCount"].Text, GetRow(waveTableView, 5)["GruntCount"].Text, GetRow(waveTableView, 6)["ElectrodeCount"].Text]);
+        });
+    }
+
+    [Fact]
+    public void ACellBeingEdited_KeepsTheKeysForCopyingAndPasting()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            SelectCells(waveTableView, (RowIndex, "GruntCount"));
+            Assert.True(ApplicationCommands.Paste.CanExecute(null, waveTableView.WaveGrid));
+
+            Edit(waveTableView, "GruntCount", "77");
+
+            Assert.False(ApplicationCommands.Paste.CanExecute(null, waveTableView.WaveGrid));
+        });
+    }
+
+    [Fact]
+    public void TheMenuOfAValue_CopiesAndPastesIt_AndShowsAKeyForEveryOption()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            var waveValueMenu = OpenValueMenu(waveTableView, "ElectrodeType", 1);
+            Assert.Equal(["_Copy Value", "_Paste Value"], waveValueMenu.Items.Cast<MenuItem>().Select(menuItem => (string)menuItem.Header));
+            Assert.Equal(["Ctrl+C", "Ctrl+V"], waveValueMenu.Items.Cast<MenuItem>().Select(menuItem => menuItem.InputGestureText));
+            Assert.False(waveValueMenu.PasteItem.IsEnabled);
+            Click(waveValueMenu.CopyItem);
+
+            waveValueMenu = OpenValueMenu(waveTableView, "ElectrodeType", 5);
+            Assert.True(waveValueMenu.PasteItem.IsEnabled);
+            Click(waveValueMenu.PasteItem);
+
+            Assert.Equal(GetRow(waveTableView, 1)["ElectrodeType"].Text, GetRow(waveTableView, 5)["ElectrodeType"].Text);
+        });
+    }
+
+    [Fact]
+    public void TheMenuOfAValue_SaysWhyANumberCannotBeAnElectrodeType()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Click(OpenValueMenu(waveTableView, "GruntCount", 1).CopyItem);
+
+            var waveValueMenu = OpenValueMenu(waveTableView, "ElectrodeType", 1);
+
+            Assert.False(waveValueMenu.PasteItem.IsEnabled);
+            Assert.Contains("cannot be pasted into Electrode Type", (string)waveValueMenu.PasteItem.ToolTip);
+        });
+    }
+
+    [Fact]
+    public void TheMenuOfAValue_IsForEverySelectedValue_UnlessItIsOpenedOnAnother()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            SelectCells(waveTableView, (4, "GruntCount"), (5, "GruntCount"));
+
+            Assert.False(OpenValueMenu(waveTableView, "GruntCount", 5).CopyItem.IsEnabled);
+            Assert.Equal(2, waveTableView.WaveGrid.SelectedCells.Count);
+
+            Assert.True(OpenValueMenu(waveTableView, "GruntCount", 7).CopyItem.IsEnabled);
+            Assert.Same(GetRow(waveTableView, 7), Assert.Single(waveTableView.WaveGrid.SelectedCells).Item);
+        });
     }
 
     [Theory]
@@ -728,6 +807,24 @@ public sealed class WaveTableViewTests
         var column = waveTableView.WaveGrid.Columns[GetColumnIndex(waveTableView, parameterName)];
         waveTableView.WaveGrid.CurrentCell = new DataGridCellInfo(waveTableView.WaveGrid.Items[rowIndex], column);
         return waveTableView.WaveGrid.BeginEdit();
+    }
+
+    /// <summary>Selects some cells and nothing else.</summary>
+    private static void SelectCells(WaveTableView waveTableView, params (int RowIndex, string ParameterName)[] cells)
+    {
+        waveTableView.WaveGrid.UnselectAllCells();
+        foreach (var (rowIndex, parameterName) in cells)
+            waveTableView.WaveGrid.SelectedCells.Add(new DataGridCellInfo(GetRow(waveTableView, rowIndex), waveTableView.WaveGrid.Columns[GetColumnIndex(waveTableView, parameterName)]));
+    }
+
+    /// <summary>Does what opening the menu on a value does, without putting it on the screen.</summary>
+    private static WaveValueMenu OpenValueMenu(WaveTableView waveTableView, string parameterName, int rowIndex)
+    {
+        var gridCell = GetGridCell(waveTableView, parameterName, rowIndex);
+        var waveValueMenu = (WaveValueMenu)gridCell.ContextMenu!;
+        waveValueMenu.PlacementTarget = gridCell;
+        waveValueMenu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+        return waveValueMenu;
     }
 
     /// <summary>Makes a cell the current one.</summary>
