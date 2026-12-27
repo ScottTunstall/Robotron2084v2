@@ -22,7 +22,7 @@ public sealed class BonusWaveTableTests
 
         Assert.Equal(
             new WaveParams(7, GruntCount: 1, MommyCount: 10, DaddyCount: 10, MikeyCount: 10, GruntMoveDelay: 15, GruntSpeedFloor: 4,
-                IsBonusWave: true, SayBonusWave: true),
+                IsEarnedBonusWave: true, SayBonusWave: true),
             waveParams);
     }
 

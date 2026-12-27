@@ -66,7 +66,7 @@ public sealed class ExtendedWaveTableRowTests
         var waveWithOnlyHulks = PlayableWave with { GruntCount = 0, BerzerkRobotCount = 0, HulkCount = 5 };
 
         Assert.Contains("would end at once", Assert.Single(waveWithOnlyHulks.GetProblems()).Message);
-        Assert.Empty((waveWithOnlyHulks with { TimeLimitInSeconds = 30 }).GetProblems());
+        Assert.Empty((waveWithOnlyHulks with { IsBonusWave = true, TimeLimitInSeconds = 30 }).GetProblems());
         Assert.Empty((waveWithOnlyHulks with { GruntReserveCount = 1, Openings = 1 }).GetProblems());
     }
 

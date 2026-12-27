@@ -22,7 +22,7 @@ public sealed class BonusRoomWaveTableTests
         var waves = GetWaves(gameMode);
 
         Assert.Equal(BonusRooms, waves.Where(wave => wave.IsSpecialWave).Select(wave => wave.WaveNumber));
-        Assert.Equal(BonusRooms, waves.Where(wave => wave.SayBonusWave).Select(wave => wave.WaveNumber));
+        Assert.Equal(BonusRooms, waves.Where(wave => wave.IsBonusWave).Select(wave => wave.WaveNumber));
         Assert.All(BonusRooms, waveNumber =>
         {
             var waveBefore = waves[waveNumber - 2];

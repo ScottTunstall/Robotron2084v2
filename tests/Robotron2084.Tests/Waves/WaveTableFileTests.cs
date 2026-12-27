@@ -51,14 +51,14 @@ public sealed class WaveTableFileTests : IDisposable
     [Fact]
     public void WhatTheFileLeavesOut_IsOff()
     {
-        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "SayBonusWave", "TimeLimitInSeconds"];
+        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "IsBonusWave", "TimeLimitInSeconds"];
         foreach (var optionalName in optionalNames)
             _table["Waves"]![0]!.AsObject().Remove(optionalName);
 
         var waveTableRow = LoadTable().GetParameters(1);
 
         Assert.Equal(ElectrodeType.Ordinary, waveTableRow.ElectrodeType);
-        Assert.False(waveTableRow.IsSpecialWave || waveTableRow.SayBonusWave);
+        Assert.False(waveTableRow.IsSpecialWave || waveTableRow.IsBonusWave);
         Assert.Equal(0, waveTableRow.TimeLimitInSeconds);
     }
 
