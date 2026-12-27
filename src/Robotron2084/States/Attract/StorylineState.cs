@@ -107,51 +107,15 @@ public sealed class StorylineState : IGameState, IAttractState
     {
         // A human at the coin door opens the menu page, as the arcade's coin/start handler
         // takes the machine back while attract is running.
-        var familyMember = _humanPlayerInputSource.Poll();
-        if (_buttonEdgeDetector.Advance(familyMember).AnyPressed())
+        if (WasAnyButtonPressed())
         {
             gameStateManager.TransitionTo(new MainMenuState(_gameStateParams));
             return;
         }
 
-        _attractMovie.Update(gameTime);
-
-        // Page Up held (dev key, notes §97): run the movie's clock extra
-        // times so a later scene can be reached without waiting out the text
-        // crawl. The clock itself is untouched — this is the same accumulator,
-        // just stepped more often.
-        if (DeveloperKeys.AttractFastForward)
-            for (var i = 1; i < DeveloperKeys.AttractFastForwardMultiplier; i++)
-                _attractMovie.Update(gameTime);
-
-        foreach (var exploded in _attractMovie.AttractObjectMachine.DrainExplosions())
-        {
-            // EXPP: the explosion takes the sprite the object was showing and the
-            // direction of a pure HORIZONTAL laser ($FF00), which the Gospel's
-            // dispatch turns into the ROW-splitting fan.
-            var animationFrameTexture =
-                MovieAnimationFrames.Resolve(_textureSet, exploded.Animation, exploded.AnimationFrameIndex);
-            if (animationFrameTexture is null)
-                continue;
-
-            _stripEffects.Add(StripEffect.CreateExplosion(
-                new MovieExplosionSource(
-                    animationFrameTexture,
-                    new Rectangle(
-                        HudLayout.ToPortX(exploded.Column * 2),
-                        HudLayout.ToPortY(exploded.Row),
-                        ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Width),
-                        ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Height))),
-                Direction8.Left,
-                GetClip()));
-        }
-
-        for (var i = _stripEffects.Count - 1; i >= 0; i--)
-        {
-            _stripEffects[i].Update(gameTime);
-            if (!_stripEffects[i].IsAlive())
-                _stripEffects.RemoveAt(i);
-        }
+        UpdateMovie(gameTime);
+        ExplodeShotObjects();
+        UpdateStripEffects(gameTime);
 
         // HISTO ends with DONE2, which the ROM answers with RUNIT: the machine
         // starts its phony-player game.
@@ -177,11 +141,76 @@ public sealed class StorylineState : IGameState, IAttractState
         return new AttractMovie(AttractMovieData.Rom, storylineScript, random);
     }
 
+    /// <summary>Says whether the human has just pressed any button.</summary>
+    private bool WasAnyButtonPressed()
+    {
+        var humanInputState = _humanPlayerInputSource.Poll();
+        return _buttonEdgeDetector.Advance(humanInputState).AnyPressed();
+    }
+
+    /// <summary>Moves the movie on by a tick, or by several while it is fast forwarded (dev key Page Up, notes §97).</summary>
+    /// <param name="gameTime">How much time has passed since the last update.</param>
+    /// <remarks>Fast forward runs the movie's own clock extra times, so a later scene comes without waiting for the text crawl.</remarks>
+    private void UpdateMovie(GameTime gameTime)
+    {
+        _attractMovie.Update(gameTime);
+        if (!DeveloperKeys.AttractFastForward)
+            return;
+
+        for (var extraUpdate = 1; extraUpdate < DeveloperKeys.AttractFastForwardMultiplier; extraUpdate++)
+            _attractMovie.Update(gameTime);
+    }
+
+    /// <summary>Starts an explosion for each object the movie has just had shot.</summary>
+    private void ExplodeShotObjects()
+    {
+        foreach (var exploded in _attractMovie.AttractObjectMachine.DrainExplosions())
+        {
+            var animationFrameTexture = MovieAnimationFrames.Resolve(_textureSet, exploded.Animation, exploded.AnimationFrameIndex);
+            if (animationFrameTexture is null)
+                continue;
+
+            var explosion = CreateExplosion(exploded, animationFrameTexture);
+            _stripEffects.Add(explosion);
+        }
+    }
+
+    /// <summary>
+    ///     Makes the explosion of a shot object, from the sprite it was showing and the direction of a horizontal laser,
+    ///     which splits the sprite into rows.
+    /// </summary>
+    /// <param name="exploded">What was shot, and where.</param>
+    /// <param name="animationFrameTexture">The sprite it was showing.</param>
+    /// <remarks>Original source: <c>EXPP</c>, whose laser direction is always <c>$FF00</c>.</remarks>
+    private static StripEffect CreateExplosion(MovieExplosion exploded, Texture2D animationFrameTexture)
+    {
+        var bounds = new Rectangle(
+            HudLayout.ToPortX(exploded.Column * 2),
+            HudLayout.ToPortY(exploded.Row),
+            ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Width),
+            ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Height));
+        var movieExplosionSource = new MovieExplosionSource(animationFrameTexture, bounds);
+        var clip = GetClip();
+        return StripEffect.CreateExplosion(movieExplosionSource, Direction8.Left, clip);
+    }
+
     /// <summary>The movie interior, in canvas pixels: a strip that falls outside it is dropped (the ROM's clip).</summary>
     private static StripClip GetClip()
     {
         var bounds = PlayfieldLayout.GetInnerBounds();
         return new StripClip(bounds.Left, bounds.Right, bounds.Top, bounds.Bottom);
+    }
+
+    /// <summary>Moves the explosions on by a tick, and takes away the ones that are over.</summary>
+    /// <param name="gameTime">How much time has passed since the last update.</param>
+    private void UpdateStripEffects(GameTime gameTime)
+    {
+        for (var index = _stripEffects.Count - 1; index >= 0; index--)
+        {
+            _stripEffects[index].Update(gameTime);
+            if (!_stripEffects[index].IsAlive())
+                _stripEffects.RemoveAt(index);
+        }
     }
 
     /// <summary>Draws a laser bolt: <c>LASPIC</c>, the rotating laser table's horizontal bar.</summary>

@@ -84,8 +84,7 @@ public sealed class AttractState : IGameState, IAttractState
     {
         // A human at the coin door opens the menu page (arcade: start works
         // any time attract is running; port: the game is chosen on the menu).
-        var humanInputState = _humanPlayerInputSource.Poll();
-        if (_buttonEdgeDetector.Advance(humanInputState).AnyPressed())
+        if (WasAnyButtonPressed())
         {
             gameStateManager.TransitionTo(new MainMenuState(_gameStateParams));
             return;
@@ -102,30 +101,12 @@ public sealed class AttractState : IGameState, IAttractState
 
         if (_playField.IsWaveCleared())
         {
-            var playerSlot = _gameSession.GetCurrent();
-            playerSlot.Wave = (playerSlot.Wave % PlayingState.WaveCounterWrap) + 1; // ROM GEXX: skip 0
-            playerSlot.SavedWaveParams = null;
-            gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession, true));
+            HandleWaveCleared(gameStateManager);
             return;
         }
 
         if (_playField.IsPlayerDead())
-        {
-            _gameSession.GetCurrent().SavedWaveParams = _playField.GetWaveParamsForNextLife();
-
-            if (!_gameSession.AnyPlayerSlotHasLives())
-            {
-                // RRG23 PLEND: the last life gone ends the game — "GAME OVER", then
-                // ENDPRC → GOV → LOGG1, whose first act is the high score TABLE
-                // (`JSR SCRCLR / JSR TABORG`), and only then the family page again
-                // (notes §98.1). The demo's own score is NOT posted (notes §98.4,
-                // open question).
-                gameStateManager.TransitionTo(AttractNavigation.CreateHighScoreTables(_gameStateParams));
-                return;
-            }
-
-            _playField = BuildField();
-        }
+            HandlePlayerDeath(gameStateManager);
     }
 
     /// <summary>Makes a new one-player demo game, driven by a <see cref="DemoPlayerInputSource" />.</summary>
@@ -146,6 +127,56 @@ public sealed class AttractState : IGameState, IAttractState
         throw new ArgumentException("A demo game's player must be driven by a demo player input source.", nameof(demoGameSession));
     }
 
+    /// <summary>Says whether the human has just pressed any button.</summary>
+    private bool WasAnyButtonPressed()
+    {
+        var humanInputState = _humanPlayerInputSource.Poll();
+        return _buttonEdgeDetector.Advance(humanInputState).AnyPressed();
+    }
+
+    /// <summary>Moves the demo's player on to the next wave, through the tunnel.</summary>
+    /// <param name="gameStateManager">Moves the demo on to the tunnel.</param>
+    private void HandleWaveCleared(GameStateManager gameStateManager)
+    {
+        AdvanceToNextWave();
+        gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession, true));
+    }
+
+    /// <summary>Puts the demo's player on the next wave, with nothing kept from the last one.</summary>
+    /// <remarks>Original source: <c>GEXX</c>, where the wave counter skips 0 when it wraps.</remarks>
+    private void AdvanceToNextWave()
+    {
+        var playerSlot = _gameSession.GetCurrent();
+        playerSlot.Wave = (playerSlot.Wave % PlayingState.WaveCounterWrap) + 1;
+        playerSlot.SavedWaveParams = null;
+    }
+
+    /// <summary>Starts the demo player's next life, or shows the high score tables when they have none left.</summary>
+    /// <param name="gameStateManager">Moves the demo on to the high score tables.</param>
+    /// <remarks>
+    ///     Original source: <c>RRG23.ASM</c> <c>PLEND</c>. The last life gone ends the game: "GAME OVER", then <c>ENDPRC</c>,
+    ///     <c>GOV</c> and <c>LOGG1</c>, whose first act is the high score table (<c>JSR SCRCLR / JSR TABORG</c>), and only then
+    ///     the family page again (notes §98.1). The demo's own score is not posted (notes §98.4, open question).
+    /// </remarks>
+    private void HandlePlayerDeath(GameStateManager gameStateManager)
+    {
+        SaveWaveForNextLife();
+        if (!_gameSession.AnyPlayerSlotHasLives())
+        {
+            gameStateManager.TransitionTo(AttractNavigation.CreateHighScoreTables(_gameStateParams));
+            return;
+        }
+
+        _playField = BuildField();
+    }
+
+    /// <summary>Keeps what is left of the wave, for the demo player's next life to start with.</summary>
+    private void SaveWaveForNextLife()
+    {
+        _gameSession.GetCurrent().SavedWaveParams = _playField.GetWaveParamsForNextLife();
+    }
+
+    /// <summary>Builds the playfield for the wave the demo's player is on.</summary>
     private PlayField BuildField()
     {
         var slot = _gameSession.GetCurrent();
