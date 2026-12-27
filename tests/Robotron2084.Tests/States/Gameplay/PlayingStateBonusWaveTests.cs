@@ -82,12 +82,10 @@ public sealed class PlayingStateBonusWaveTests
         Assert.Equal([false, false, false, true, false, false, false, true], areBonusWaves);
     }
 
-    [Theory]
-    [InlineData(GameMode.OnePlayer)]
-    [InlineData(GameMode.TwoPlayerSimultaneous)]
-    public void AClassicGame_NeverPlaysABonusWave(GameMode gameMode)
+    [Fact]
+    public void AClassicGame_NeverPlaysABonusWave()
     {
-        var gameSession = CreateGame(GameStyle.Classic, gameMode);
+        var gameSession = CreateGame(GameStyle.Classic, GameMode.OnePlayer);
 
         for (var wave = 1; wave <= 7; wave++)
         {

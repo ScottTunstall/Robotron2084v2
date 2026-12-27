@@ -35,6 +35,7 @@ public sealed class MainMenuStateSoundTests : IDisposable
     public void ChangingTheGameShownIsQuiet(int step)
     {
         var menu = CreateMenu();
+        MainMenuStateGameModeTests.SelectPlayerMode(menu);
 
         menu.ChangeValue(step);
 

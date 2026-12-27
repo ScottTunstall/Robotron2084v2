@@ -71,7 +71,7 @@ public sealed class PlayingStateChickenTests
         bool expectedIsChicken)
     {
         var skipWaveInputSource = new SkipWaveInputSource();
-        var gameSession = GameSession.CreateNewGame(GameMode.TwoPlayerSimultaneous, skipWaveInputSource, new FakeInputSource());
+        var gameSession = TestGameSessions.CreateTwoPlayerSimultaneous(skipWaveInputSource);
         var playingState = new PlayingState(TestGameStateParams.Create(), gameSession);
         var gameStateManager = new GameStateManager(playingState);
         playingState.Update(new Microsoft.Xna.Framework.GameTime(), gameStateManager);

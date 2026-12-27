@@ -4,7 +4,6 @@ using Robotron2084.Entities.Extensions;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Session;
-using Robotron2084.Session.Models;
 using Robotron2084.States;
 using Robotron2084.States.Gameplay;
 using Xunit;
@@ -20,7 +19,7 @@ public sealed class PlayingStateSimultaneousTests
     [Fact]
     public void BothPlayersAreOnTheField_PlayerTwoAsPlayerTwo()
     {
-        var playingState = CreateState(CreateSession());
+        var playingState = CreateState(TestGameSessions.CreateTwoPlayerSimultaneous());
 
         var players = playingState.GetPlayField().Players;
 
@@ -32,13 +31,13 @@ public sealed class PlayingStateSimultaneousTests
     [Fact]
     public void ATurnStart_ShowsNoPlayerMessage()
     {
-        Assert.False(CreateState(CreateSession(), true).IsAnnouncingTurn());
+        Assert.False(CreateState(TestGameSessions.CreateTwoPlayerSimultaneous(), true).IsAnnouncingTurn());
     }
 
     [Fact]
     public void APlayerAlreadyOutOfLives_IsNotInPlayOnTheNewField()
     {
-        var gameSession = CreateSession();
+        var gameSession = TestGameSessions.CreateTwoPlayerSimultaneous();
         var playerTwoLives = gameSession.PlayerSlots[1].LivesCounter;
         while (playerTwoLives.Lives > 0)
             playerTwoLives.LoseLife();
@@ -52,7 +51,7 @@ public sealed class PlayingStateSimultaneousTests
     [Fact]
     public void APlayerOutOfTheGame_ShowsGameOverWhereTheirScoreIs_WhileThePlayerStillInShowsTheirScore()
     {
-        var gameSession = CreateSession();
+        var gameSession = TestGameSessions.CreateTwoPlayerSimultaneous();
         var playerTwoLives = gameSession.PlayerSlots[1].LivesCounter;
         while (playerTwoLives.Lives > 0)
             playerTwoLives.LoseLife();
@@ -66,7 +65,7 @@ public sealed class PlayingStateSimultaneousTests
     [Fact]
     public void WhenBothPlayersAreIn_NeitherShowsGameOver()
     {
-        var playingState = CreateState(CreateSession());
+        var playingState = CreateState(TestGameSessions.CreateTwoPlayerSimultaneous());
 
         Assert.False(playingState.IsShowingGameOverInScore(1));
         Assert.False(playingState.IsShowingGameOverInScore(2));
@@ -76,7 +75,7 @@ public sealed class PlayingStateSimultaneousTests
     public void ClearingAWave_MovesBothPlayersOnToTheNextWave()
     {
         var skipWaveInputSource = new SkipWaveInputSource();
-        var gameSession = GameSession.CreateNewGame(GameMode.TwoPlayerSimultaneous, skipWaveInputSource, new FakeInputSource());
+        var gameSession = TestGameSessions.CreateTwoPlayerSimultaneous(skipWaveInputSource);
         var playingState = CreateState(gameSession);
         var gameStateManager = new GameStateManager(playingState);
 
@@ -86,11 +85,6 @@ public sealed class PlayingStateSimultaneousTests
         playingState.Update(new GameTime(), gameStateManager);
 
         Assert.All(gameSession.PlayerSlots, playerSlot => Assert.Equal(2, playerSlot.Wave));
-    }
-
-    private static GameSession CreateSession()
-    {
-        return GameSession.CreateNewGame(GameMode.TwoPlayerSimultaneous, new FakeInputSource(), new FakeInputSource());
     }
 
     private static PlayingState CreateState(GameSession gameSession, bool isStartOfTurn = false)
