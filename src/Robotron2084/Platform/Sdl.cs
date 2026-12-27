@@ -20,6 +20,18 @@ internal static partial class Sdl
     /// <summary>The flag that gives a message box its error icon.</summary>
     public const uint MessageBoxError = 0x00000010;
 
+    /// <summary>The flag that gives a message box its warning icon.</summary>
+    public const uint MessageBoxWarning = 0x00000020;
+
+    /// <summary>The flag that puts a message box's buttons in order from the left.</summary>
+    public const uint MessageBoxButtonsLeftToRight = 0x00000080;
+
+    /// <summary>The flag for the message box button that the Return key presses.</summary>
+    public const uint MessageBoxButtonReturnKey = 0x00000001;
+
+    /// <summary>The flag for the message box button that the Escape key presses.</summary>
+    public const uint MessageBoxButtonEscapeKey = 0x00000002;
+
     /// <summary>The library's name on Windows, without its extension.</summary>
     private const string LibraryName = "SDL2";
 
@@ -57,6 +69,13 @@ internal static partial class Sdl
         string title,
         string message,
         IntPtr parentWindow);
+
+    /// <summary>Shows a message with buttons of its own, and waits for one to be pressed.</summary>
+    /// <param name="sdlMessageBox">The message box.</param>
+    /// <param name="buttonId">The number of the button that was pressed, or -1 when the box was closed without one.</param>
+    /// <returns><see cref="Success" />, or a negative number when it could not be shown.</returns>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_ShowMessageBox")]
+    public static partial int ShowMessageBox(in SdlMessageBox sdlMessageBox, out int buttonId);
 
     /// <summary>Finds the library under its Linux name.</summary>
     /// <param name="libraryName">The name of the library being loaded.</param>
