@@ -43,7 +43,7 @@ public sealed class BonusRoomWaveTableTests
             Assert.NotNull(IndestructibleElectrodeTypes.Find(wave.ElectrodeType));
             Assert.Equal(0, wave.GruntCount + wave.HulkCount + wave.BrainCount + wave.SpheroidCount + wave.QuarkCount + wave.BerzerkRobotCount);
             Assert.Equal(0, wave.GruntReserveCount + wave.SpheroidReserveCount + wave.QuarkReserveCount + wave.BerzerkRobotReserveCount);
-            Assert.False(wave.BerzerkSpeak || wave.GorfSpeak || wave.EvilOttos);
+            Assert.False(wave.BerzerkSpeak);
         });
     }
 

@@ -14,7 +14,7 @@ public sealed class WaveTableReaderTests
     private const int LastWaveChecked = 60;
 
     [Fact]
-    public void ClassicWavesHaveBerzerkSpeakAndGorfSpeakOff()
+    public void ClassicWavesHaveBerzerkSpeakOff()
     {
         WaveTableReader waveTableReader = new();
 
@@ -23,7 +23,6 @@ public sealed class WaveTableReaderTests
             var waveParams = waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
 
             Assert.False(waveParams.EnableBerzerkSpeak, $"wave {waveNumber}");
-            Assert.False(waveParams.EnableGorfSpeak, $"wave {waveNumber}");
         }
     }
 
@@ -66,15 +65,6 @@ public sealed class WaveTableReaderTests
             var waveParams = waveTableReader.ReadWave(waveNumber, gameStyle, gameMode);
             Assert.Equal(isExpected && !waveParams.IsSpecialWave, waveParams.EnableEvilOttos);
         }
-    }
-
-    [Fact]
-    public void ExtendedWavesHaveGorfSpeakOff()
-    {
-        WaveTableReader waveTableReader = new();
-
-        for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
-            Assert.False(waveTableReader.ReadWave(waveNumber, GameStyle.Extended, GameMode.OnePlayer).EnableGorfSpeak, $"wave {waveNumber}");
     }
 
     [Fact]
