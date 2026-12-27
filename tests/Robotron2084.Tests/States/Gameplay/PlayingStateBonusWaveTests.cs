@@ -34,7 +34,7 @@ public sealed class PlayingStateBonusWaveTests
 
         PlayWave(gameSession, playField =>
         {
-            Assert.True(playField.WaveParams.IsBonusWave);
+            Assert.True(playField.WaveParams.IsEarnedBonusWave);
             Assert.Equal(1, playField.PlayfieldEntities.Grunts.CountAlive());
             Assert.Equal(1, playField.PlayfieldEntities.CountAliveEnemiesWhoMustDie());
             Assert.Empty(playField.PlayfieldEntities.Hulks);
@@ -51,7 +51,7 @@ public sealed class PlayingStateBonusWaveTests
         Assert.Equal(0, gameSession.GetCurrent().Statistics.WholeFamilyRescuesInARow);
         PlayWave(gameSession, playField =>
         {
-            Assert.False(playField.WaveParams.IsBonusWave);
+            Assert.False(playField.WaveParams.IsEarnedBonusWave);
             Assert.Equal(34, playField.PlayfieldEntities.Grunts.CountAlive());
         });
     }
@@ -69,7 +69,7 @@ public sealed class PlayingStateBonusWaveTests
         {
             PlayWave(gameSession, playField =>
             {
-                Assert.False(playField.WaveParams.IsBonusWave);
+                Assert.False(playField.WaveParams.IsEarnedBonusWave);
                 RescueEveryone(playField);
             });
             Assert.Equal(wave + 1, gameSession.GetCurrent().Wave);
@@ -92,7 +92,7 @@ public sealed class PlayingStateBonusWaveTests
 
         var playField = playingState.GetPlayField();
         Assert.NotSame(firstPlayField, playField);
-        Assert.True(playField.WaveParams.IsBonusWave);
+        Assert.True(playField.WaveParams.IsEarnedBonusWave);
         Assert.Equal(1, playField.PlayfieldEntities.Grunts.CountAlive());
         Assert.Equal(20, playField.PlayfieldEntities.FamilyList.CountAlive());
     }
