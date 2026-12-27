@@ -182,10 +182,10 @@ public sealed class ScoreBurstTests
     {
         var waveParams = new WaveParams(
             1,
+            ElectrodeCount: 0,
             HulkCount: 0,
             SpheroidCount: spheroids,
             QuarkCount: quarks,
-            ElectrodeCount: 0,
             MaxEnforcersPerSpheroid: 0,
             MaxTanksPerQuark: 0,
             EnemySpeedBonus: 0);
