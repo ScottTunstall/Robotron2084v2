@@ -1,8 +1,10 @@
+using System.Windows;
 using System.Windows.Controls;
+using Robotron2084.Waves;
 
 namespace Robotron2084.LevelEditor;
 
-/// <summary>One wave table: a grid with a row for each wave and a column for each thing it says, and the table's own numbers above it.</summary>
+/// <summary>One wave table: a grid with a row for each wave and a column for each thing its file has, and the table's own numbers above it.</summary>
 public partial class WaveTableView : UserControl
 {
     /// <summary>Makes the view.</summary>
@@ -13,7 +15,11 @@ public partial class WaveTableView : UserControl
 
         var waveGridColumnFactory = new WaveGridColumnFactory(this);
         for (var i = 0; i < WaveParameter.All.Length; i++)
-            WaveGrid.Columns.Add(waveGridColumnFactory.Create(WaveParameter.All[i], i));
+            if (waveTableViewModel.Format.Has(WaveParameter.All[i].Name))
+                WaveGrid.Columns.Add(waveGridColumnFactory.Create(WaveParameter.All[i], i));
+
+        if (!waveTableViewModel.Format.Has(nameof(WaveTable.WholeFamilyRescuesForBonusWave)))
+            RescuesPanel.Visibility = Visibility.Collapsed;
 
         DataContext = waveTableViewModel;
     }

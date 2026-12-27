@@ -19,7 +19,7 @@ public sealed class WaveTableFolderViewModel
     private WaveTableFolderViewModel(string folderPath)
     {
         FolderPath = folderPath;
-        WaveTables = [.. Files.Select(file => WaveTableViewModel.Load(file.Title, Path.Combine(folderPath, file.FileName)))];
+        WaveTables = [.. Files.Select(file => WaveTableViewModel.Load(file.Title, Path.Combine(folderPath, file.FileName), WaveTableFormat.Get(file.FileName)))];
     }
 
     /// <summary>The folder.</summary>

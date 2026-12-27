@@ -37,9 +37,11 @@
             <TextBlock Text="Waves at the end that repeat for ever:" VerticalAlignment="Center" />
             <TextBox x:Name="RepeatedCountBox" Style="{StaticResource TableNumberStyle}"
                      Text="{Binding RepeatedCount.Text, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Whole families rescued in a row for a bonus wave (empty for none):" VerticalAlignment="Center" />
-            <TextBox x:Name="RescuesBox" Style="{StaticResource TableNumberStyle}"
-                     Text="{Binding WholeFamilyRescuesForBonusWave.Text, UpdateSourceTrigger=PropertyChanged}" />
+            <StackPanel x:Name="RescuesPanel" Orientation="Horizontal">
+                <TextBlock Text="Whole families rescued in a row for a bonus wave (empty for none):" VerticalAlignment="Center" />
+                <TextBox x:Name="RescuesBox" Style="{StaticResource TableNumberStyle}"
+                         Text="{Binding WholeFamilyRescuesForBonusWave.Text, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
         </StackPanel>
 
         <DataGrid x:Name="WaveGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" FrozenColumnCount="1"

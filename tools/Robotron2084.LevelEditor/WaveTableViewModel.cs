@@ -8,10 +8,11 @@ namespace Robotron2084.LevelEditor;
 /// <remarks>It cannot be saved while anything is wrong. The rules are the game's own (<see cref="WaveTable.GetProblems" />).</remarks>
 public sealed class WaveTableViewModel
 {
-    private WaveTableViewModel(string title, string filePath, WaveTable waveTable)
+    private WaveTableViewModel(string title, string filePath, WaveTableFormat waveTableFormat, WaveTable waveTable)
     {
         Title = title;
         FilePath = filePath;
+        Format = waveTableFormat;
         Rows = [.. waveTable.Waves.Select(waveTableRow => new WaveRowViewModel(waveTableRow))];
         RepeatedCount = new WaveCellViewModel(nameof(WaveTable.RepeatedCount), typeof(int), waveTable.RepeatedCount.ToString(),
             WaveLimits.GetForRepeatedCount(Rows.Length));
@@ -35,6 +36,9 @@ public sealed class WaveTableViewModel
     /// <summary>The file the table was loaded from, and is saved to.</summary>
     public string FilePath { get; }
 
+    /// <summary>What the file has in it. Nothing else is shown.</summary>
+    public WaveTableFormat Format { get; }
+
     /// <summary>The waves, wave 1 first.</summary>
     public ImmutableArray<WaveRowViewModel> Rows { get; }
 
@@ -53,10 +57,11 @@ public sealed class WaveTableViewModel
     /// <summary>Loads a table.</summary>
     /// <param name="title">Which games play the waves.</param>
     /// <param name="filePath">The file.</param>
+    /// <param name="waveTableFormat">What the file has in it.</param>
     /// <exception cref="PersistenceException">The file cannot be read, or the game would not accept it.</exception>
-    public static WaveTableViewModel Load(string title, string filePath)
+    public static WaveTableViewModel Load(string title, string filePath, WaveTableFormat waveTableFormat)
     {
-        return new WaveTableViewModel(title, filePath, WaveTableFile.Load(filePath));
+        return new WaveTableViewModel(title, filePath, waveTableFormat, WaveTableFile.Load(filePath, waveTableFormat));
     }
 
     /// <summary>Saves the table to its file, as the game reads it.</summary>
@@ -70,7 +75,7 @@ public sealed class WaveTableViewModel
         // The table checks everything again as it is made, so one the game would refuse can never reach the file.
         var waves = Rows.Select(row => row.GetWaveTableRow()!).ToImmutableArray();
         var waveTable = new WaveTable(waves, (int)RepeatedCount.GetValue()!, (int?)WholeFamilyRescuesForBonusWave.GetValue());
-        WaveTableFile.Save(FilePath, waveTable);
+        WaveTableFile.Save(FilePath, waveTable, Format);
 
         HasUnsavedChanges = false;
         Changed?.Invoke(this, EventArgs.Empty);
