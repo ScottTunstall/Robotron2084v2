@@ -99,8 +99,8 @@ public sealed class BonusRoomWaveTableTests
         return
         [
             wave.GruntCount, wave.ElectrodeCount, wave.MommyCount, wave.DaddyCount, wave.MikeyCount, wave.HulkCount, wave.BrainCount, wave.SpheroidCount, wave.QuarkCount,
-            wave.MaxDropsX2, wave.GruntMoveDelay, wave.GruntSpeedFloor, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkBeatIntervalArcadeFrames,
-            wave.BrainFireDelay, wave.BrainBeatIntervalArcadeFrames, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed
+            wave.MaxDropsX2, wave.GruntMoveDelay, wave.ShortestGruntMoveDelay, wave.EnforcerFireDelay, wave.SpheroidDropDelay, wave.HulkMoveDelay,
+            wave.BrainFireDelay, wave.BrainMoveDelay, wave.TankFireDelay, wave.TankShellSpeed, wave.QuarkDropDelay, wave.QuarkMaxSpeed
         ];
     }
 

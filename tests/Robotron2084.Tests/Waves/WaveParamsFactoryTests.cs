@@ -47,7 +47,7 @@ public sealed class WaveParamsFactoryTests
         var easedThenAdjusted = DifficultyTuning.Apply(eased, GameSettings.MaxDifficulty, 1);
         Assert.NotEqual(eased.GruntMoveDelay, waveParams.GruntMoveDelay);
         Assert.Equal(easedThenAdjusted.GruntMoveDelay, waveParams.GruntMoveDelay);
-        Assert.Equal(easedThenAdjusted.GruntSpeedFloor, waveParams.GruntSpeedFloor);
+        Assert.Equal(easedThenAdjusted.ShortestGruntMoveDelay, waveParams.ShortestGruntMoveDelay);
         Assert.Equal(easedThenAdjusted.EnforcerFireDelay, waveParams.EnforcerFireDelay);
         Assert.Equal(easedThenAdjusted.SpheroidDropDelay, waveParams.SpheroidDropDelay);
     }

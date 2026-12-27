@@ -21,7 +21,7 @@ public sealed class BonusWaveTableTests
         var waveParams = BonusWaveTable.GetWaveParams(7, GameSettings.RecommendedDifficulty);
 
         Assert.Equal(
-            new WaveParams(7, GruntCount: 1, MommyCount: 10, DaddyCount: 10, MikeyCount: 10, GruntMoveDelay: 15, GruntSpeedFloor: 4,
+            new WaveParams(7, GruntCount: 1, MommyCount: 10, DaddyCount: 10, MikeyCount: 10, GruntMoveDelay: 15, ShortestGruntMoveDelay: 4,
                 IsEarnedBonusWave: true, SayBonusWave: true),
             waveParams);
     }

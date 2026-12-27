@@ -36,6 +36,6 @@ public sealed class BozoModeTests
         Assert.Equal(38, eased.SpheroidDropDelay);
         Assert.Equal(96, eased.EnforcerFireDelay);
         Assert.Equal(30, eased.GruntMoveDelay);
-        Assert.Equal(15, eased.GruntSpeedFloor);
+        Assert.Equal(15, eased.ShortestGruntMoveDelay);
     }
 }

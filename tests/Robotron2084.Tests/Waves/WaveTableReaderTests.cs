@@ -85,7 +85,7 @@ public sealed class WaveTableReaderTests
         Assert.Equal(0, p.QuarkCount);
         // ROM $2C20 wave 1 (notes §11.2).
         Assert.Equal(20, p.GruntMoveDelay);
-        Assert.Equal(9, p.GruntSpeedFloor);
+        Assert.Equal(9, p.ShortestGruntMoveDelay);
         Assert.Equal(10, p.MaxDropsX2);
     }
 
