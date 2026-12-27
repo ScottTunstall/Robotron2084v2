@@ -21,6 +21,51 @@ public sealed class WaveParamsFactoryTests
         Assert.Equal(saved, GetWaveParams(GameStyle.Extended, GameMode.OnePlayer));
     }
 
+    [Fact]
+    public void WhatWasLeftAfterADeath_IsEasedForAPlayerOnTheirLastLife_ButNothingElseIsAppliedAgain()
+    {
+        var saved = new WaveParams(1, GruntCount: 3, GruntReserveCount: 4);
+        _playerSlot.SavedWaveParams = saved;
+        _playerSlot.LivesCounter.SetLives(1);
+
+        var waveParams = GetWaveParams(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, 12, GameSettings.MaxDifficulty);
+
+        var eased = BozoMode.Apply(saved, 0);
+        Assert.NotEqual(saved, eased);
+        Assert.Equal(eased, waveParams);
+    }
+
+    [Fact]
+    public void AFreshWave_IsEasedForAPlayerOnTheirLastLife_AndThenAdjustedForTheDifficulty()
+    {
+        _playerSlot.Wave = 1;
+        _playerSlot.LivesCounter.SetLives(1);
+
+        var waveParams = GetWaveParams(GameStyle.Classic, GameMode.OnePlayer, difficulty: GameSettings.MaxDifficulty);
+
+        var eased = BozoMode.Apply(new WaveParams(1), 0);
+        var easedThenAdjusted = DifficultyTuning.Apply(eased, GameSettings.MaxDifficulty, 1);
+        Assert.NotEqual(eased.GruntMoveDelay, waveParams.GruntMoveDelay);
+        Assert.Equal(easedThenAdjusted.GruntMoveDelay, waveParams.GruntMoveDelay);
+        Assert.Equal(easedThenAdjusted.GruntSpeedFloor, waveParams.GruntSpeedFloor);
+        Assert.Equal(easedThenAdjusted.EnforcerFireDelay, waveParams.EnforcerFireDelay);
+        Assert.Equal(easedThenAdjusted.SpheroidDropDelay, waveParams.SpheroidDropDelay);
+    }
+
+    [Fact]
+    public void AFreshWave_HoldsMoreRobotsBackForItsDoors_AtAHigherDifficulty()
+    {
+        for (var wave = 1; wave <= 60; wave++)
+        {
+            _playerSlot.Wave = wave;
+            var recommended = GetWaveParams(GameStyle.Extended, GameMode.TwoPlayerSimultaneous);
+            var hardest = GetWaveParams(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, difficulty: GameSettings.MaxDifficulty);
+
+            Assert.Equal(recommended.GruntReserveCount * GameSettings.MaxDifficulty / GameSettings.RecommendedDifficulty, hardest.GruntReserveCount);
+            Assert.True(hardest.RobotsPerDoor > recommended.RobotsPerDoor, $"wave {wave}");
+        }
+    }
+
     [Theory]
     [InlineData(GameStyle.Classic, GameMode.OnePlayer)]
     [InlineData(GameStyle.Classic, GameMode.TwoPlayerAlternate)]
@@ -77,10 +122,12 @@ public sealed class WaveParamsFactoryTests
         Assert.Equal(GetWaveParams(GameStyle.Classic, GameMode.OnePlayer, 11), december with { EnableXmasTreeElectrodes = false });
     }
 
-    private WaveParams GetWaveParams(GameStyle gameStyle, GameMode gameMode, int month = 6)
+    private WaveParams GetWaveParams(GameStyle gameStyle, GameMode gameMode, int month = 6,
+        int difficulty = GameSettings.RecommendedDifficulty)
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
+        gameSettings.Difficulty = difficulty;
         return new WaveParamsFactory(gameSettings, gameMode, FakeTimeProvider.CreateForMonth(month)).Create(_playerSlot);
     }
 }
