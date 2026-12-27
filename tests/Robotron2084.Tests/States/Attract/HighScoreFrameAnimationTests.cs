@@ -73,7 +73,7 @@ public sealed class HighScoreFrameAnimationTests
         for (var stroke = frame.GetErasedStroke() + 1; stroke <= frame.GetDrawnStroke(); stroke++)
             paletteIndices[stroke - frame.GetErasedStroke() - 1] = HighScoreTableLayout.GetFrameStrokePaletteIndex(stroke);
 
-        Assert.Equal(new[] { 8, 7, 6, 5, 4, 3, 2, 1 }, paletteIndices);
+        Assert.Equal([8, 7, 6, 5, 4, 3, 2, 1], paletteIndices);
 
         // …and the walk repeats, so the whole page's outer edge came back to $11's palette index.
         Assert.Equal(1, HighScoreTableLayout.GetFrameStrokePaletteIndex(HighScoreTableLayout.FrameLastStroke));
