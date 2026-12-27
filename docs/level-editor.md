@@ -37,6 +37,21 @@ The game reads the waves as it starts, so start it again to see a change. If you
 
 The list is kept in `%LocalAppData%\Robotron2084\LevelEditorSettings.json`. The file is made the first time you load a folder, and the editor works without it. Delete it to empty the list. If the file is damaged, the editor says so at the bottom of the window and leaves it alone, so correct it or delete it.
 
+## Reset to defaults
+
+**File > Reset To Defaults** puts waves back to the ones that came with the game. Load a folder first: it is that folder's files that are reset.
+
+| Choice | The games whose waves are reset |
+|---|---|
+| All | All of them |
+| Classic Mode | CLASSIC: one player / two player alternate |
+| Extended Mode (Single Player) | EXTENDED: one player / two player alternate |
+| Extended Mode (Two Player Simultaneous) | EXTENDED: two player simultaneous |
+
+The editor says what will happen and asks whether you are sure. **Yes** resets the waves and saves them straight away. Every change to them is lost, saved or not, and it cannot be undone. **No** does nothing. The tabs you did not choose keep their changes.
+
+The default waves are inside the program, so changing a file never changes them.
+
 ## The wave's dialog
 
 Double-click a value to open a dialog for its wave, on the tab that has that value. Double-click the wave's number to start on the first tab. The tabs are Family members, Electrodes, Grunts, Hulks, Spheroids, Enforcers, Brains, Quarks and Tanks. Rest the mouse on a value to see what it does. How low and how high it may go is next to it.
