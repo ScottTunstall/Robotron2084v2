@@ -11928,3 +11928,19 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 - `ArcadeWaveValues`, in the tests, still has the arcade's own numbers. The tests compare the tables with half of them, rounded down.
 
 **Tests:** `ClassicWaveTableRowTests`, `ClassicWaveLimitsTests`, `BonusRoomWaveTableTests`, `DifficultyTuningTests`, `WaveDialogTests`.
+
+## §183 — THE NOT AI SLOP SCREEN (author, 2026-12-27)
+
+**Author:** *"The text on the page should be: MADE WITH LOVE (white, red heart sprite) . NOT AI SLOP should colour cycle. When the brain drops the P , no progging animation, it doesn't look right"* (`ledger.md` D-201, D-203).
+
+**This is not the arcade.** The arcade has no such screen.
+
+- **What it shows**, with no walls: MADE WITH LOVE in the LARGE font in white, with a red heart (`Heart.png`) after it, and NOT AI SLO under it, whose colour cycles (palette index 13, the laser's rainbow). A brain walks in from the right with a P in its hand, in the same changing colour. It puts the P down at the end of the line, and then stands still, facing the player. There is no sound.
+- **The brain does not reprogram the text.** It did in the first version, and the author did not like it. Do not put it back.
+- **It is shown once, as the program starts**, and again only from NOT AI SLOP, the top line of the DEVELOPER TOOLS page. A program started straight into a wave (`--wave`) does not show it.
+- **It moves on to the title page** when the brain has stood still for 3 seconds, or at any moment that a key goes down, or a button, pad, trigger or stick of any gamepad (`AnyInputDetector`). What was already held as the screen opened does not count, and neither do the full-screen keys, Alt+Enter.
+- **It is not one of the attract cycle's screens**, because on those Enter opens the menu and F1 starts a game. It is marked `IBeforeAttractState`: it is silent when ATTRACT MODE SOUND is off, and ESC still goes back to the DEVELOPER TOOLS page after it has moved on.
+- Its sizes and timings are its own, in `NotAiSlopTuning`.
+- The DEVELOPER TOOLS page's lines are 17 port pixels apart, not 18, to make room.
+
+**Tests:** `NotAiSlopSceneTests`, `NotAiSlopStateTests`, `AnyInputDetectorTests`, `DeveloperToolsStateTests`, `BackNavigationTests`, `AttractScreenTests`.
