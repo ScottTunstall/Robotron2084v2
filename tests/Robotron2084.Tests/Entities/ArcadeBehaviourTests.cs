@@ -159,7 +159,7 @@ public sealed class ArcadeBehaviourTests
                 tank.Update(new GameTime(), playField);
 
             var ticks = 0;
-            for (; ticks < 400 && !playField.PlayfieldEntities.TankShells.Any(); ticks++)
+            for (; ticks < 400 && playField.PlayfieldEntities.TankShells.Count == 0; ticks++)
                 tank.Update(new GameTime(), playField);
             waits.Add(ticks);
         }
