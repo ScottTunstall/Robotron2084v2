@@ -69,7 +69,7 @@ namespace Robotron2084.Waves.Models;
 ///     How many beats a tank waits between shells. A smaller number is faster fire. A random number of beats is added to it before a tank's first shell.
 ///     Original source: <c>RRTK4.ASM</c> <c>TNKSHT</c>. Disassembly: <c>$BE64</c>.
 /// </param>
-/// <param name="ShellSpeed">
+/// <param name="TankShellSpeed">
 ///     How fast tank shells fly. A bigger number is a faster shell. It also says how well they are aimed (notes §11.5).
 ///     Original source: <c>RRTK4.ASM</c> <c>SHLSPD</c>. Disassembly: <c>$BE65</c>.
 /// </param>
@@ -112,7 +112,7 @@ public sealed record ExtendedWaveTableRow(
     int BrainFireDelay,
     int BrainBeatWaitArcadeFrames,
     int TankFireDelay,
-    int ShellSpeed,
+    int TankShellSpeed,
     int QuarkDropDelay,
     int QuarkMaxSpeed,
     ElectrodeType ElectrodeType = ElectrodeType.Ordinary,
@@ -213,7 +213,7 @@ public sealed record ExtendedWaveTableRow(
             (nameof(BrainFireDelay), BrainFireDelay),
             (nameof(BrainBeatWaitArcadeFrames), BrainBeatWaitArcadeFrames),
             (nameof(TankFireDelay), TankFireDelay),
-            (nameof(ShellSpeed), ShellSpeed),
+            (nameof(TankShellSpeed), TankShellSpeed),
             (nameof(QuarkDropDelay), QuarkDropDelay),
             (nameof(QuarkMaxSpeed), QuarkMaxSpeed),
             (nameof(TimeLimitInSeconds), TimeLimitInSeconds)

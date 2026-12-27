@@ -64,7 +64,7 @@ public static class WaveLimits
         [nameof(ExtendedWaveTableRow.BrainFireDelay)] = new(25, 80),
         [nameof(ExtendedWaveTableRow.BrainBeatWaitArcadeFrames)] = new(6, 10),
         [nameof(ExtendedWaveTableRow.TankFireDelay)] = new(20, 40),
-        [nameof(ExtendedWaveTableRow.ShellSpeed)] = new(160, 255),
+        [nameof(ExtendedWaveTableRow.TankShellSpeed)] = new(160, 255),
         [nameof(ExtendedWaveTableRow.QuarkDropDelay)] = new(12, 48),
         [nameof(ExtendedWaveTableRow.QuarkMaxSpeed)] = new(40, 68),
         [nameof(ExtendedWaveTableRow.TimeLimitInSeconds)] = new(0, 300)
