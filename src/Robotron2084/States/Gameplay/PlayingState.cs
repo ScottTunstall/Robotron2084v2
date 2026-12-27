@@ -314,7 +314,7 @@ public sealed class PlayingState : IGameState
     {
         var playerSlot = _gameSession.GetCurrent();
 
-        var waveParams = _waveParamsFactory.GetWaveParams(playerSlot);
+        var waveParams = _waveParamsFactory.Create(playerSlot);
 
         var firstSlot = playerSlot;
         PlayerStateParams? secondPlayer = null;
