@@ -193,6 +193,19 @@ public sealed class GameSettingsStoreTests
         Assert.True(GameSettingsStore.Parse(["[game]", "tankshellbug=7"]).TankShellBugEnabled);
     }
 
+    [Theory]
+    [InlineData("brainschasemikeybug=-1")]
+    [InlineData("brainschasemikeybug=2")]
+    [InlineData("bozomode=-1")]
+    [InlineData("bozomode=2")]
+    public void ABugOrBozoSwitchThatIsNotOnOrOffIsIgnored(string line)
+    {
+        var loaded = GameSettingsStore.Parse(["[game]", line]);
+
+        Assert.True(loaded.BrainsChaseMikeyBugEnabled);
+        Assert.True(loaded.BozoModeEnabled);
+    }
+
     [Fact]
     public void TheGameStyleIsClassicUnlessTheFileSaysExtended_AndAnythingElseIsIgnored()
     {
