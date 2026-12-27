@@ -296,7 +296,7 @@ public sealed class TextureSet
     public Texture2D[] ElectrodeAnimationFrameTextures { get; }
 
     /// <summary>The electrodes that nothing can destroy, one sprite for each type, in their own colours (port only, notes §177).</summary>
-    public IReadOnlyDictionary<ElectrodeType, Texture2D> IndestructibleElectrodeTextures { get; }
+    public IReadOnlyDictionary<ExtendedElectrodeType, Texture2D> IndestructibleElectrodeTextures { get; }
 
     /// <summary>The electrode that looks like a Christmas present, in its own colours: its full shape, then two smaller ones (notes §168).</summary>
     public Texture2D[] XmasPresentElectrodeAnimationFrameTextures { get; }
