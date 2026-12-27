@@ -259,15 +259,15 @@ public sealed class PlayFieldBrainProgMissileTests
     [InlineData(5, 8, new[] { 10, 20, 29, 39, 48 })] // 9.6 ticks
     [InlineData(10, 7, new[] { 9, 17, 26, 34, 42 })] // 8.4 ticks
     [InlineData(20, 6, new[] { 8, 15, 22, 29, 36 })] // 7.2 ticks
-    public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int beatWaitArcadeFrames, int[] expectedTicks)
+    public void Brain_BeatsAreTheWavesWaitApart_WithNoExtraFrame(int wave, int beatIntervalArcadeFrames, int[] expectedTicks)
     {
-        Assert.Equal(beatWaitArcadeFrames, WaveTables.GetClassic().GetParameters(wave).BrainBeatWaitArcadeFrames);
+        Assert.Equal(beatIntervalArcadeFrames, WaveTables.GetClassic().GetParameters(wave).BrainBeatIntervalArcadeFrames);
 
         var playField = CreateField(new WaveParams(1));
         WarmUp(playField);
         var brain = new Brain(TestEntityParams.Create(new Random(3)),
             playField.Player.Position + new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(60), 0),
-            new BrainWaveParams(beatWaitArcadeFrames, 40), FamilyList.FirstSlot);
+            new BrainWaveParams(beatIntervalArcadeFrames, 40), FamilyList.FirstSlot);
 
         List<int> beatTicks = [];
         for (var tick = 1; tick <= expectedTicks[^1]; tick++)
@@ -339,7 +339,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_AllChaseMikey_EvenWhenAnotherFamilyMemberIsNearer()
     {
-        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 2, BrainBeatWaitArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 2, BrainBeatIntervalArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -394,7 +394,7 @@ public sealed class PlayFieldBrainProgMissileTests
     [Fact]
     public void Brains_TargetTheNearestMember_OnceMikeysSlotIsFree()
     {
-        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 1, BrainBeatWaitArcadeFrames: 1);
+        WaveParams waveParams = new(1, DaddyCount: 1, MikeyCount: 1, BrainCount: 1, BrainBeatIntervalArcadeFrames: 1);
         var playField = CreateField(waveParams);
         WarmUp(playField);
 
@@ -848,7 +848,7 @@ public sealed class PlayFieldBrainProgMissileTests
     /// <summary>
     ///     Ticks past the brain's first beat. ROM <c>BRAIN_AI</c> resolves its target — and tests its catch
     ///     reach — inside its body, so a brain that has not had a beat yet has no target at all. With
-    ///     <c>beatWaitArcadeFrames: 1</c> the period is one fiftieth of a second (6 clock units) and a tick adds 5, so the
+    ///     <c>beatIntervalArcadeFrames: 1</c> the period is one fiftieth of a second (6 clock units) and a tick adds 5, so the
     ///     SECOND tick is the beat (notes §18.8).
     /// </summary>
     private static void RunFirstBeat(PlayField playField)
