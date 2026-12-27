@@ -281,7 +281,7 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
         _random = entityParams.Random;
         _fireIntervalBeats = settings.FireIntervalBeats;
         _targetSlot = targetFamilySlot;
-        _beatIntervalArcadeFrames = settings.BeatWaitArcadeFrames;
+        _beatIntervalArcadeFrames = settings.BeatIntervalArcadeFrames;
         _fireBeatsRemaining = ArcadeRandom.PickUpTo(entityParams.Random, settings.FireIntervalBeats);
     }
 

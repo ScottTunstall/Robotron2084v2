@@ -32,7 +32,7 @@ public sealed class WaveStartBrainSpawnStrategy : IWaveStartSpawnStrategy
             var brain = new Brain(
                 playField.EntityParams,
                 position,
-                new BrainWaveParams(playField.WaveParams.BrainBeatWaitArcadeFrames, playField.WaveParams.BrainFireDelay),
+                new BrainWaveParams(playField.WaveParams.BrainBeatIntervalArcadeFrames, playField.WaveParams.BrainFireDelay),
                 playfieldEntities.FamilyList.GetNearestSlot(position));
             playfieldEntities.Brains.Add(brain);
         }
