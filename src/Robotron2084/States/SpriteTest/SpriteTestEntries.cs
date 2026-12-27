@@ -166,7 +166,7 @@ public static class SpriteTestEntries
             SpriteTestCycle.CreateFromArcadeFrames(
                 Enumerable.Range(0, Brain.WalkCycleLength)
                     .Select(step => textureSet.BrainAnimationFrameTextures[Brain.GetWalkAnimationFrameIndex(walkSequence, step)]),
-                waveParams.BrainBeatIntervalArcadeFrames)) with
+                waveParams.BrainMoveDelay)) with
         {
             WalkOn = new SpriteTestWalkOn([Brain.StepXPixels])
         };
@@ -270,7 +270,7 @@ public static class SpriteTestEntries
         var waveParams = GetFirstWaveWith(waveTableRow => waveTableRow.HulkCount);
         return CreateSteerable("HULK", direction => direction, direction => SpriteTestCycle.CreateFromArcadeFrames(
             Hulk.GetFrames(direction).Select(frame => textureSet.HulkAnimationFrameTextures[frame]),
-            waveParams.HulkBeatIntervalArcadeFrames)) with
+            waveParams.HulkMoveDelay)) with
         {
             WalkOn = new SpriteTestWalkOn([
                 .. Enumerable.Range(0, Hulk.GetFrames(Direction8.Left).Length)
