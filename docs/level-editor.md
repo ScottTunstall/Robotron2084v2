@@ -76,6 +76,18 @@ The Wave tab shows the wave's number, which cannot be changed. The values on it 
 
 The two Berzerk robot counts have no place in the dialog and are changed in the grid. Double-clicking a tick box in the grid only changes the tick. Double-click beside it to open the dialog.
 
+## Copy and paste a value
+
+1. Click a value and press `Ctrl+C`, or right-click it and choose **Copy Value**.
+2. Click where it is to go and press `Ctrl+V`, or right-click there and choose **Paste Value**. If several values are selected, all of them change.
+
+- A value only goes over others of the same kind. A number cannot go in **Electrode Type** or a tick box, an electrode type cannot go in a number, and so on.
+- It can only be pasted into the grid it was copied from. A value from Excel or another program can go into any grid, if it is of the right kind.
+- A wave's number, and a time limit that is grey, cannot be pasted over.
+- A number that is too high or too low is pasted, and turns red.
+
+When it cannot be pasted, **Paste Value** is grey. Rest the mouse on it to see why. With `Ctrl+V`, a message says why.
+
 ## Edit, copy and paste rows
 
 The first column of every grid is blank. It stands for the whole row. Right-click it for these:
