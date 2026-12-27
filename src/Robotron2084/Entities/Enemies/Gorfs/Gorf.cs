@@ -38,7 +38,7 @@ namespace Robotron2084.Entities.Enemies.Gorfs;
 ///         Announces <see cref="GameEventKind.GorfKilled" /> to the <see cref="IGameEvents" /> it is given, when it is killed. It announces nothing when it reaches the end of its path.
 ///     </para>
 /// </remarks>
-public sealed class Gorf : IExplodable, IRemovable, IRunsOff
+public sealed class Gorf : IEntity, IExplodable, IRemovable, IRunsOff
 {
     /// <summary>How far Gorf goes sideways on each step, in port pixels.</summary>
     private const int StepPixels = GorfTuning.StepPixels;
