@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Robotron2084.LevelEditor;
 
@@ -60,12 +61,24 @@ public partial class WaveTableView : UserControl
     }
 
     /// <summary>Opens the wave's dialog, unless the value is one that the dialog does not have. That one is changed in the grid.</summary>
+    /// <remarks>It leaves a check box alone, because the first of the two clicks has already changed it, and the second changes it back.</remarks>
     private void OnCellDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (IsInCheckBox(e.OriginalSource as Visual))
+            return;
+
         FinishEditing();
         var cell = (DataGridCell)sender;
         var parameterName = _waveTableViewModel.Parameters[WaveGrid.Columns.IndexOf(cell.Column)].Name;
         e.Handled = OpenDialog((WaveRowViewModel)cell.DataContext, parameterName);
+    }
+
+    private static bool IsInCheckBox(Visual? visual)
+    {
+        while (visual is not (null or CheckBox or DataGridCell))
+            visual = VisualTreeHelper.GetParent(visual) as Visual;
+
+        return visual is CheckBox;
     }
 
     /// <summary>Shows a wave's dialog and waits for it to be closed.</summary>

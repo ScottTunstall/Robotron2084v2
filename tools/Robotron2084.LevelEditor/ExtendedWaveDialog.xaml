@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:system="clr-namespace:System;assembly=System.Runtime"
         xmlns:electrodes="clr-namespace:Robotron2084.Entities.Enemies.Electrodes.Models;assembly=Robotron2084.WaveFiles"
-        Width="680" Height="320" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+        Width="720" Height="340" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
         <ObjectDataProvider x:Key="ElectrodeTypeNames" ObjectType="{x:Type system:Enum}" MethodName="GetNames">
@@ -57,6 +57,36 @@
 
         <!-- Each control has the name of the value it changes, which is how the dialog finds the one to start on. -->
         <TabControl>
+            <TabItem Header="Wave">
+                <StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The wave's place in the table. It cannot be changed.">
+                        <Label Content="Wave Number" />
+                        <TextBlock x:Name="WaveNumber" Width="60" TextAlignment="Center" VerticalAlignment="Center" Text="{Binding [WaveNumber].Text, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="A special wave is there to reward the players or to frighten them. Nobody is told off for leaving family members behind on it, and it does not count towards earning a bonus wave.">
+                        <Label Content="Is Special Wave" Target="{Binding ElementName=IsSpecialWave}" />
+                        <CheckBox x:Name="IsSpecialWave" VerticalAlignment="Center" IsChecked="{Binding [IsSpecialWave].Checked}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The words BONUS WAVE are shown and spoken as the wave starts. Only a bonus wave can have a time limit.">
+                        <Label Content="Is Bonus Wave" Target="{Binding ElementName=IsBonusWave}" />
+                        <CheckBox x:Name="IsBonusWave" VerticalAlignment="Center" IsChecked="{Binding [IsBonusWave].Checked}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many seconds the wave lasts at the most, or 0 for as long as it takes. Only a bonus wave can have a time limit.">
+                        <Label Content="Time Limit In Seconds" Target="{Binding ElementName=TimeLimitInSeconds}" />
+                        <TextBox x:Name="TimeLimitInSeconds" Text="{Binding [TimeLimitInSeconds].Text, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding [TimeLimitInSeconds].IsEnabled}" />
+                        <TextBlock Text="{Binding [TimeLimitInSeconds].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many doors open each time robots that are held back come in. A wave that holds robots back needs at least 1.">
+                        <Label Content="Openings" Target="{Binding ElementName=Openings}" />
+                        <TextBox x:Name="Openings" Text="{Binding [Openings].Text, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding [Openings].LimitText}" Style="{StaticResource LimitStyle}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Whether the Berzerk robots speak during the wave.">
+                        <Label Content="Berzerk Speak" Target="{Binding ElementName=BerzerkSpeak}" />
+                        <CheckBox x:Name="BerzerkSpeak" VerticalAlignment="Center" IsChecked="{Binding [BerzerkSpeak].Checked}" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Family members">
                 <StackPanel>
                     <StackPanel Style="{StaticResource ValueStyle}" ToolTip="How many Mommies the wave starts with. There is room for 40 family members, all kinds together.">

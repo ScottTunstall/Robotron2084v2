@@ -4,7 +4,7 @@ using System.Windows.Input;
 
 namespace Robotron2084.LevelEditor;
 
-/// <summary>The dialog that changes one wave of an EXTENDED table, with a tab for each kind of character.</summary>
+/// <summary>The dialog that changes one wave of an EXTENDED table, with a tab for the wave itself and one for each kind of character.</summary>
 /// <remarks>It works on a copy of the wave, so that Cancel leaves the wave as it was.</remarks>
 public partial class ExtendedWaveDialog : Window, IWaveDialog
 {
