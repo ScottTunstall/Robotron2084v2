@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Entities;
-using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield;
 using Robotron2084.Waves.Models;
@@ -117,7 +116,7 @@ public sealed class PlayFieldSpawnTests
     public void Constructor_NoTwoElectrodesOverlap()
     {
         var playField = CreateField(4, 2, 2, 1, 6);
-        IReadOnlyList<Electrode> electrodes = playField.PlayfieldEntities.Electrodes;
+        var electrodes = playField.PlayfieldEntities.Electrodes;
 
         for (var i = 0; i < electrodes.Count; i++)
             for (var j = i + 1; j < electrodes.Count; j++)
