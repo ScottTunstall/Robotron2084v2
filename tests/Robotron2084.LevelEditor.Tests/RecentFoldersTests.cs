@@ -19,6 +19,9 @@ public sealed class RecentFoldersTests
     [InlineData(@"C:\one")]
     [InlineData(@"c:\ONE")]
     [InlineData(@"C:\one\")]
+    [InlineData(@"C:\\one\\")]
+    [InlineData("C:/one")]
+    [InlineData(@"C:\two\..\one")]
     public void AFolderThatIsAlreadyThere_MovesToTheTop(string folderPath)
     {
         var recentFolders = new RecentFolders([@"C:\three", @"C:\two", @"C:\one"]).CreateWithFirst(folderPath);
@@ -26,6 +29,12 @@ public sealed class RecentFoldersTests
         Assert.Equal(3, recentFolders.FolderPaths.Length);
         Assert.Equal(@"C:\one", recentFolders.FolderPaths[0], true);
         Assert.Equal([@"C:\three", @"C:\two"], recentFolders.FolderPaths[1..]);
+    }
+
+    [Fact]
+    public void AFolderThatIsTwiceInAFileChangedByHand_IsListedOnce_WhereItWasFirst()
+    {
+        Assert.Equal([@"C:\one", @"C:\two"], new RecentFolders(["C:/one", @"C:\two", @"C:\ONE\", @"C:\two\..\one", @"C:\Two"]).FolderPaths);
     }
 
     [Fact]
