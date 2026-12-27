@@ -133,7 +133,7 @@ public sealed class GruntSpeedProgressTests
     {
         var playField = CreateField();
         for (var i = 0; i < 30; i++)
-            playField.PlayfieldEntities.Grunts.Add(CreateGruntAt(playField, 20 + i % 10 * 24, 20 + i / 10 * 24, i));
+            playField.PlayfieldEntities.Grunts.Add(CreateGruntAt(20 + i % 10 * 24, 20 + i / 10 * 24, i));
 
         // The start of the wave and two full checks with 30 grunts on screen: the $2ACA gate (cur_grunts >= 30, BCC) skips the update.
         Tick(playField, TickOfRomFrameAfterLive(playField, FirstCheckArcadeFrames + CheckIntervalArcadeFrames));
@@ -144,7 +144,7 @@ public sealed class GruntSpeedProgressTests
     [Fact]
     public void SpeedUp_TruncatesTo7Eighths_AndRespectsTheCurrentFloor()
     {
-        var grunt = CreateGruntAt(CreateField(), 100, 100, 1);
+        var grunt = CreateGruntAt(100, 100, 1);
         Assert.Equal(20, grunt.MoveIntervalMaxBeats);
 
         // 20 × 224/256 = 17.5 → the ROM's MUL high byte truncates to 17.
@@ -170,7 +170,7 @@ public sealed class GruntSpeedProgressTests
     [Fact]
     public void SpeedUpAsWaveGoesOn_LowersLimitBy4_ClampedAtTheFloor()
     {
-        var grunt = CreateGruntAt(CreateField(), 100, 100, 2);
+        var grunt = CreateGruntAt(100, 100, 2);
 
         grunt.SpeedUpAsWaveGoesOn(9);
         Assert.Equal(16, grunt.MoveIntervalMaxBeats);
@@ -198,7 +198,7 @@ public sealed class GruntSpeedProgressTests
         return new PlayFieldBuilder().WithParameters(waveParams).WithSeed(1).Build();
     }
 
-    private static Grunt CreateGruntAt(PlayField playField, int x, int y, int seed)
+    private static Grunt CreateGruntAt(int x, int y, int seed)
     {
         return new Grunt(TestEntityParams.Create(new Random(seed)), new IntVector2(x, y), 20);
     }
