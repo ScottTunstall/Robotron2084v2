@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Robotron2084.Waves;
 using Xunit;
 
 namespace Robotron2084.LevelEditor.Tests;
@@ -64,6 +65,35 @@ public sealed class WaveTableViewTests
         });
     }
 
+    [Fact]
+    public void TheClassicTable_ShowsNothingAboutBonusWaves()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.Equal(WaveParameter.All.Count(waveParameter => WaveTableFormat.Classic.Has(waveParameter.Name)), waveTableView.WaveGrid.Columns.Count);
+            Assert.DoesNotContain("Is\nSpecial\nWave", GetHeadings(waveTableView));
+            Assert.DoesNotContain("Say\nBonus\nWave", GetHeadings(waveTableView));
+            Assert.False(waveTableView.RescuesBox.IsVisible);
+        }, WaveTableFileNames.Classic);
+    }
+
+    [Fact]
+    public void AnExtendedTable_ShowsEverything()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            Assert.Equal(WaveParameter.All.Length, waveTableView.WaveGrid.Columns.Count);
+            Assert.Contains("Is\nSpecial\nWave", GetHeadings(waveTableView));
+            Assert.Contains("Say\nBonus\nWave", GetHeadings(waveTableView));
+            Assert.True(waveTableView.RescuesBox.IsVisible);
+        });
+    }
+
+    private static string[] GetHeadings(WaveTableView waveTableView)
+    {
+        return [.. waveTableView.WaveGrid.Columns.Select(column => ((TextBlock)column.Header).Text)];
+    }
+
     /// <summary>Opens a cell and puts a value in it, without ending the editing.</summary>
     private static void Edit(WaveTableView waveTableView, string parameterName, string text)
     {
@@ -94,16 +124,16 @@ public sealed class WaveTableViewTests
         return waveTableViewModel.Rows[RowIndex].Cells.Single(cell => cell.Name == parameterName);
     }
 
-    /// <summary>Shows the EXTENDED table in a window, off the screen, and does something with it. WPF needs a thread of its own kind for that.</summary>
-    private static void RunOnWindowThread(Action<WaveTableView> action)
+    /// <summary>Shows a table in a window, off the screen, and does something with it. WPF needs a thread of its own kind for that.</summary>
+    private static void RunOnWindowThread(Action<WaveTableView> action, string fileName = WaveTableFileNames.Extended)
     {
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
         {
             try
             {
-                var path = Path.Combine(AppContext.BaseDirectory, "Waves", "ExtendedWaveTable.json");
-                var waveTableView = new WaveTableView(WaveTableViewModel.Load("EXTENDED", path));
+                var path = Path.Combine(AppContext.BaseDirectory, "Waves", fileName);
+                var waveTableView = new WaveTableView(WaveTableViewModel.Load(fileName, path, WaveTableFormat.Get(fileName)));
                 var window = new Window { Content = waveTableView, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
                 window.Show();
                 action(waveTableView);
