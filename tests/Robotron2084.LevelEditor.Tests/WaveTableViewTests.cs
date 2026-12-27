@@ -104,21 +104,34 @@ public sealed class WaveTableViewTests
         RunOnWindowThread(waveTableView =>
         {
             Assert.Equal(typeof(ClassicWaveTableRow).GetProperties().Length, waveTableView.WaveGrid.Columns.Count);
-            Assert.DoesNotContain("Grunt\nReserve\nCount", GetHeadings(waveTableView));
+            Assert.DoesNotContain("Grunts\nHeld\nBack", GetHeadings(waveTableView));
         }, WaveTableFileNames.Classic);
 
         RunOnWindowThread(waveTableView =>
         {
             Assert.Equal(typeof(ExtendedWaveTableRow).GetProperties().Length, waveTableView.WaveGrid.Columns.Count);
-            Assert.Contains("Grunt\nReserve\nCount", GetHeadings(waveTableView));
+            Assert.Contains("Grunts\nHeld\nBack", GetHeadings(waveTableView));
         });
+    }
+
+    [Fact]
+    public void TheNoteAboutRepeatedWaves_FollowsWhatIsTyped()
+    {
+        RunOnWindowThread(waveTableView =>
+        {
+            waveTableView.RepeatedCountBox.Text = "20";
+            Assert.StartsWith("Wave 41 plays wave 21 again", waveTableView.RepeatNote.Text);
+
+            waveTableView.RepeatedCountBox.Text = "40";
+            Assert.StartsWith("Wave 41 plays wave 1 again", waveTableView.RepeatNote.Text);
+        }, WaveTableFileNames.Classic);
     }
 
     [Fact]
     public void AnExtendedTable_ShowsWhatKindOfWaveItIs_NextToItsNumber()
     {
         RunOnWindowThread(waveTableView =>
-            Assert.Equal(["Wave\nNumber", "Is\nSpecial\nWave", "Is\nBonus\nWave", "Time\nLimit\nIn\nSeconds", "Grunt\nCount"], GetHeadings(waveTableView).Take(5)));
+            Assert.Equal(["Wave\nNumber", "Special\nWave", "Bonus\nWave", "Time\nLimit\nIn\nSeconds", "Grunt\nCount"], GetHeadings(waveTableView).Take(5)));
     }
 
     [Fact]

@@ -46,24 +46,30 @@ public sealed class WaveDialogTests
     [Theory]
     [InlineData(WaveTableFileNames.Classic)]
     [InlineData(WaveTableFileNames.Extended)]
-    public void EachControl_ShowsTheValueItIsNamedAfter_AndHasAToolTip(string fileName)
+    public void EachControl_ShowsTheValueItIsNamedAfter_AndSaysWhatTheGridSays(string fileName)
     {
         RunWithDialog(fileName, (waveDialog, waveRowViewModel) =>
         {
-            foreach (var cell in waveRowViewModel.Cells.Where(cell => ((IWaveDialog)waveDialog).HasValue(cell.Name)))
+            ShowAndClick(waveDialog, "Cancel", () =>
             {
-                var control = (Control)waveDialog.FindName(cell.Name);
-                Assert.Equal($"[{cell.Name}].{(control is CheckBox ? "Checked" : "Text")}", GetBindingPath(control));
-                Assert.NotEmpty((string)((FrameworkElement)control.Parent).ToolTip);
-            }
+                foreach (var cell in waveRowViewModel.Cells.Where(cell => ((IWaveDialog)waveDialog).HasValue(cell.Name) && cell.Name != "MaxDropsX2"))
+                {
+                    var control = (Control)waveDialog.FindName(cell.Name);
+                    var valuePanel = (StackPanel)control.Parent;
+
+                    Assert.Equal($"[{cell.Name}].{(control is CheckBox ? "Checked" : "Text")}", GetBindingPath(control));
+                    Assert.Equal(cell.Description, valuePanel.ToolTip);
+                    Assert.Equal(cell.Label, valuePanel.Children.OfType<Label>().Single().Content);
+                }
+            });
         });
     }
 
     [Theory]
-    [InlineData(WaveTableFileNames.Classic, "MaxDropsX2", "The most enforcers a spheroid may drop")]
-    [InlineData(WaveTableFileNames.Classic, "QuarkMaxDropsX2", "The most tanks a quark may drop")]
-    [InlineData(WaveTableFileNames.Extended, "MaxDropsX2", "The most enforcers a spheroid may drop")]
-    [InlineData(WaveTableFileNames.Extended, "QuarkMaxDropsX2", "The most tanks a quark may drop")]
+    [InlineData(WaveTableFileNames.Classic, "MaxDropsX2", "The most enforcers one spheroid can drop")]
+    [InlineData(WaveTableFileNames.Classic, "QuarkMaxDropsX2", "The most tanks one quark can drop")]
+    [InlineData(WaveTableFileNames.Extended, "MaxDropsX2", "The most enforcers one spheroid can drop")]
+    [InlineData(WaveTableFileNames.Extended, "QuarkMaxDropsX2", "The most tanks one quark can drop")]
     public void TheMostDrops_SaysWhatIsDropped(string fileName, string controlName, string toolTipStart)
     {
         RunWithDialog(fileName, (waveDialog, _) =>

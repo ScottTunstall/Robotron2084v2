@@ -297,7 +297,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         var lines = waveTableViewModel.CreateCopy(waveTableViewModel.Rows[4..6]).Text.TrimEnd().Split(Environment.NewLine);
 
         Assert.Equal(3, lines.Length);
-        Assert.StartsWith("Wave Number\tIs Special Wave\tIs Bonus Wave\tTime Limit In Seconds\tGrunt Count\t", lines[0]);
+        Assert.StartsWith("Wave Number\tSpecial Wave\tBonus Wave\tTime Limit In Seconds\tGrunt Count\t", lines[0]);
         Assert.StartsWith("5\t", lines[1]);
         Assert.StartsWith("6\t", lines[2]);
         Assert.All(lines, line => Assert.Equal(waveTableViewModel.Parameters.Length, line.Split('\t').Length));
@@ -336,7 +336,7 @@ public sealed class WaveTableViewModelTests : IDisposable
     [InlineData("", "There are no copied rows")]
     [InlineData("hello", "must be the headings")]
     [InlineData("5\tFalse\tFalse\t0\r\n", "must be the headings")]
-    [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Is Special Wave, ")]
+    [InlineData("Wave Number\tGrunt Count\r\n5\t30\r\n", "Missing: Special Wave, ")]
     public void TextThatIsNotRowsOfTheTable_CannotBePasted(string text, string problem)
     {
         var waveTableViewModel = EditorTables.LoadExtended(_path);
@@ -405,7 +405,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         cell.PropertyChanged -= fail;
         cell.Text = "lots";
 
-        Assert.StartsWith("Wave 9: GruntCount", Assert.Single(waveTableViewModel.Problems));
+        Assert.StartsWith("Wave 9: Grunt Count", Assert.Single(waveTableViewModel.Problems));
     }
 
     [Theory]
@@ -424,6 +424,42 @@ public sealed class WaveTableViewModelTests : IDisposable
     }
 
     [Fact]
+    public void HeadingsThatAreTheNamesInTheFile_CanBeRead()
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+        var waveLine = waveTableViewModel.CreateCopy([waveTableViewModel.Rows[4]]).Text.Split(Environment.NewLine)[1];
+        var headingLine = string.Join('\t', waveTableViewModel.Parameters.Select(waveParameter => waveParameter.Name));
+
+        waveTableViewModel.Paste(FromSpreadsheet($"{headingLine}\r\n{waveLine}"), [waveTableViewModel.Rows[8]]);
+
+        Assert.Equal(waveTableViewModel.Rows[4].GetTexts()[1..], waveTableViewModel.Rows[8].GetTexts()[1..]);
+    }
+
+    [Theory]
+    [InlineData("24", "Wave 48 plays wave 24 again, wave 49 plays wave 25, and so on.")]
+    [InlineData("47", "Wave 48 plays wave 1 again, wave 49 plays wave 2, and so on.")]
+    [InlineData("1", "Every wave after wave 47 plays wave 47 again.")]
+    [InlineData("0", "")]
+    [InlineData("lots", "")]
+    public void TheRepeatNote_SaysWhatIsPlayedAfterTheLastWave(string repeatedCount, string repeatNote)
+    {
+        var waveTableViewModel = EditorTables.LoadExtended(_path);
+
+        waveTableViewModel.RepeatedCount.Text = repeatedCount;
+
+        Assert.Equal(repeatNote, waveTableViewModel.GetRepeatNote());
+    }
+
+    [Fact]
+    public void TheRepeatNote_SaysWhatTheGameDoes()
+    {
+        var extendedWaves = WaveTableFile.Load<ExtendedWaves>(_path);
+
+        Assert.Equal($"Wave 48 plays wave {extendedWaves.ResolveWave(48)} again, wave 49 plays wave {extendedWaves.ResolveWave(49)}, and so on.",
+            EditorTables.LoadExtended(_path).GetRepeatNote());
+    }
+
+    [Fact]
     public void MixedLineEndings_CanBeRead()
     {
         var waveTableViewModel = EditorTables.LoadExtended(_path);
@@ -436,8 +472,8 @@ public sealed class WaveTableViewModelTests : IDisposable
 
     public static TheoryData<string, string> MalformedTexts => new()
     {
-        { "{headings}\tGrunt Count\r\n{wave}\t30", "more than one column called: GruntCount" },
-        { "{headings}\tGrunt Colour\r\n{wave}\tred", "does not have: GruntColour" },
+        { "{headings}\tGrunt Count\r\n{wave}\t30", "more than one column called: Grunt Count" },
+        { "{headings}\tGrunt Colour\r\n{wave}\tred", "does not have: Grunt Colour" },
         { "{headings}\t\r\n{wave}\t30", "a column with no heading" },
         { "{headings}\r\n{wave}\r\n\r\n{wave}", "an empty row" },
         { "{headings}\r\n{wave}\t30", "a value for each heading" },
@@ -480,7 +516,7 @@ public sealed class WaveTableViewModelTests : IDisposable
         waveTableViewModel.Paste(FromSpreadsheet(waveTableViewModel.CreateCopy([wave]).Text), [waveTableViewModel.Rows[8]]);
 
         Assert.True(GetCell(waveTableViewModel, 9, "BerzerkSpeak").HasErrors);
-        Assert.StartsWith("Wave 9: BerzerkSpeak is \"maybe\"", Assert.Single(waveTableViewModel.Problems));
+        Assert.StartsWith("Wave 9: Berzerk Robots Talk is \"maybe\"", Assert.Single(waveTableViewModel.Problems));
         Assert.Throws<InvalidOperationException>(waveTableViewModel.CreateWavesToSave);
     }
 

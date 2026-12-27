@@ -59,7 +59,7 @@ public sealed class WaveTableFolderViewModelTests : IDisposable
         ChangeGrunts(waveTableFolderViewModel, 0, "16");
         ChangeGrunts(waveTableFolderViewModel, 2, "151");
 
-        Assert.Equal("EXTENDED: two player simultaneous: Wave 1: GruntCount is 151. It must be from 0 to 150.",
+        Assert.Equal("EXTENDED: two player simultaneous: Wave 1: Grunt Count is 151. It must be from 0 to 150.",
             Assert.Single(waveTableFolderViewModel.GetProblems()));
         Assert.Throws<InvalidOperationException>(waveTableFolderViewModel.Save);
         Assert.Equal(before, File.ReadAllBytes(GetPath(WaveTableFileNames.Classic)));
