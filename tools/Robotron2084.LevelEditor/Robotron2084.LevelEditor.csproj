@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RollForward>Major</RollForward>
+    <AssemblyName>Robotron2084.LevelEditor</AssemblyName>
+    <RootNamespace>Robotron2084.LevelEditor</RootNamespace>
+    <!-- So that the solution still builds on Linux, where the editor cannot run. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <!-- The game's own code for loading, saving and checking wave tables. The editor does not need the game itself. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Robotron2084.WaveFiles\Robotron2084.WaveFiles.csproj" />
+  </ItemGroup>
+
+</Project>

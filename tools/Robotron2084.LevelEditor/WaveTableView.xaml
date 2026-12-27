@@ -1,0 +1,50 @@
+<UserControl x:Class="Robotron2084.LevelEditor.WaveTableView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <Style x:Key="CellTextStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="Padding" Value="4,2" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="Background" Value="#FFFFB3B3" />
+                    <Setter Property="Foreground" Value="Black" />
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)/ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CellEditStyle" TargetType="TextBox">
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="TableNumberStyle" TargetType="TextBox">
+            <Setter Property="Width" Value="50" />
+            <Setter Property="Margin" Value="6,0,24,0" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="Background" Value="#FFFFB3B3" />
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)/ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+            <TextBlock Text="Waves at the end that repeat for ever:" VerticalAlignment="Center" />
+            <TextBox x:Name="RepeatedCountBox" Style="{StaticResource TableNumberStyle}"
+                     Text="{Binding RepeatedCount.Text, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Whole families rescued in a row for a bonus wave (empty for none):" VerticalAlignment="Center" />
+            <TextBox x:Name="RescuesBox" Style="{StaticResource TableNumberStyle}"
+                     Text="{Binding WholeFamilyRescuesForBonusWave.Text, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <DataGrid x:Name="WaveGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" FrozenColumnCount="1"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
+                  HeadersVisibility="Column" SelectionUnit="Cell" GridLinesVisibility="All"
+                  HorizontalGridLinesBrush="#FFDDDDDD" VerticalGridLinesBrush="#FFDDDDDD" AlternatingRowBackground="#FFF5F7FA" />
+    </DockPanel>
+</UserControl>
