@@ -384,9 +384,9 @@ public static class SpriteTestEntries
 
     /// <summary>Gets the parameters of the first CLASSIC wave that has a robot, or of wave 1 when none has.</summary>
     /// <param name="getCount">Gets how many of the robot a wave has.</param>
-    private static WaveParams GetFirstWaveWith(Func<WaveTableRow, int> getCount)
+    private static WaveParams GetFirstWaveWith(Func<ClassicWaveTableRow, int> getCount)
     {
-        var waves = WaveTables.Get(GameStyle.Classic, GameMode.OnePlayer).Waves;
+        var waves = WaveTables.GetClassic().Waves;
         var firstWave = waves.FirstOrDefault(waveTableRow => getCount(waveTableRow) > 0) ?? waves[0];
         return WaveParams.CreateFromWave(firstWave.WaveNumber, firstWave);
     }
