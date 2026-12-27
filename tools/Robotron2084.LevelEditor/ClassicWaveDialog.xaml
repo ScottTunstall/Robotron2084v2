@@ -134,7 +134,7 @@
                         <TextBox x:Name="SpheroidDropDelay" Text="{Binding [SpheroidDropDelay].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [SpheroidDropDelay].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Twice the most that a spheroid or a quark may drop. Each drops a random number, up to half of this. Spheroids and quarks share this value, so it is on both of their tabs.">
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The most enforcers a spheroid may drop, times two: 10 means up to 5 enforcers, and 11 means up to 6. Each spheroid drops a random number of enforcers, from 1 up to that. The quarks use this same value for the tanks they drop, so changing it here changes it for them too.">
                         <Label Content="Max Drops X2" Target="{Binding ElementName=MaxDropsX2}" />
                         <TextBox x:Name="MaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
@@ -186,7 +186,7 @@
                         <TextBox x:Name="QuarkMaxSpeed" Text="{Binding [QuarkMaxSpeed].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [QuarkMaxSpeed].LimitText}" Style="{StaticResource LimitStyle}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="Twice the most that a spheroid or a quark may drop. Each drops a random number, up to half of this. Spheroids and quarks share this value, so it is on both of their tabs.">
+                    <StackPanel Style="{StaticResource ValueStyle}" ToolTip="The most tanks a quark may drop, times two: 10 means up to 5 tanks, and 11 means up to 6. Each quark drops a random number of tanks, from 1 up to that. The spheroids use this same value for the enforcers they drop, so changing it here changes it for them too.">
                         <Label Content="Max Drops X2" Target="{Binding ElementName=QuarkMaxDropsX2}" />
                         <TextBox x:Name="QuarkMaxDropsX2" Text="{Binding [MaxDropsX2].Text, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Text="{Binding [MaxDropsX2].LimitText}" Style="{StaticResource LimitStyle}" />
