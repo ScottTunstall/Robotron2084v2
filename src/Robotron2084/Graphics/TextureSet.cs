@@ -191,6 +191,7 @@ public sealed class TextureSet
         SparkAnimationFrameTextures = textureSource.LoadAll(GetFrameNames("Sprites/Spark", SparkAnimationFrameCount));
         SkullTexture = textureSource.Load("Sprites/Skull");
         SnowflakeTexture = textureSource.Load("Sprites/Snowflake");
+        HeartTexture = textureSource.Load("Sprites/Heart");
         SmallSnowflakeTexture = textureSource.Load("Sprites/Snowflake_Small");
         RescueBonusAnimationFrameTextures = textureSource.LoadAll(
         [
@@ -442,6 +443,9 @@ public sealed class TextureSet
 
     /// <summary>A far-away flake of that snow, too small to show the detail of <see cref="SnowflakeTexture" /> (port only, notes §169).</summary>
     public Texture2D SmallSnowflakeTexture { get; }
+
+    /// <summary>The red heart on the NOT AI SLOP screen (port only, notes §183).</summary>
+    public Texture2D HeartTexture { get; }
 
     /// <summary>
     ///     The arcade's spare-life icon sprite — the LIVES icon (notes §58.2). ROM MNPIC

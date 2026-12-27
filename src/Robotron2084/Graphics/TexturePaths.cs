@@ -188,6 +188,7 @@ public static class TexturePaths
         "Sprites/Grunt_1",
         "Sprites/Grunt_2",
         "Sprites/Grunt_3",
+        "Sprites/Heart",
         "Sprites/Hulk_1",
         "Sprites/Hulk_2",
         "Sprites/Hulk_3",
