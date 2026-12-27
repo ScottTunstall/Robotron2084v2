@@ -57,10 +57,10 @@ public static class EnemyKinds
             static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithStripExplosion(targetEntity, direction),
             SoundTables.PostKill,
             Spawn: new WaveStartElectrodeSpawnStrategy(),
-            WaveStartSpawnOrder: 4,
             IsChasedByDemoPlayer: false,
             DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true),
+            DiesTouchingEvilOtto: true,
+            WaveStartSpawnOrder: 4),
 
         new(EnemyKind.Grunt,
             static parameters => parameters.GruntCount,
@@ -75,16 +75,16 @@ public static class EnemyKinds
             true,
             new WaveStartGruntSpawnStrategy(),
             RobotListSetUpOrder: 4,
-            WaveStartSpawnOrder: 5,
             DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true),
+            DiesTouchingEvilOtto: true,
+            WaveStartSpawnOrder: 5),
 
         // A hulk is never killed and never scored: the laser only knocks it back (RRH11 HULKIL). Walking into a
         // protected player does not kill it either; every other kind but the shots dies.
         new(EnemyKind.Hulk,
             static parameters => parameters.HulkCount,
             0,
-            static (playField, targetEntity, direction) => targetEntity.GetAs<Hulk>().ApplyKnockback(direction),
+            static (_, targetEntity, direction) => targetEntity.GetAs<Hulk>().ApplyKnockback(direction),
             SoundTables.HulkHit,
             true,
             new WaveStartHulkSpawnStrategy(),
@@ -95,15 +95,15 @@ public static class EnemyKinds
         new(EnemyKind.Spheroid,
             static parameters => parameters.SpheroidCount,
             ScoreValues.Spheroid,
-            static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
+            static (playField, targetEntity, _) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
                 ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.CircleKill,
             Spawn: new WaveStartSpheroidSpawnStrategy(),
-            WaveStartSpawnOrder: 7,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true,
-            UnscoredKill: static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
-                ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds(), false))),
+            UnscoredKill: static (playField, targetEntity, _) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
+                ScoreBurst.CreateForSpheroid(playField.TextureSet, targetEntity.GetBounds(), false)),
+            WaveStartSpawnOrder: 7),
 
         new(EnemyKind.Enforcer,
             null,
@@ -116,15 +116,15 @@ public static class EnemyKinds
         new(EnemyKind.Quark,
             static parameters => parameters.QuarkCount,
             ScoreValues.Quark,
-            static (playField, targetEntity, direction) =>
+            static (playField, targetEntity, _) =>
                 playField.PlayfieldEffects.KillWithScoreBurst(targetEntity, ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds())),
             SoundTables.SquareKill,
             Spawn: new WaveStartQuarkSpawnStrategy(),
-            WaveStartSpawnOrder: 8,
             DiesTouchingInvinciblePlayer: true,
             DiesTouchingEvilOtto: true,
-            UnscoredKill: static (playField, targetEntity, direction) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
-                ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds(), false))),
+            UnscoredKill: static (playField, targetEntity, _) => playField.PlayfieldEffects.KillWithScoreBurst(targetEntity,
+                ScoreBurst.CreateForQuark(playField.TextureSet, targetEntity.GetBounds(), false)),
+            WaveStartSpawnOrder: 8),
 
         // The wave table brings no tanks, but a death keeps the ones that were alive (notes §134).
         new(EnemyKind.Tank,
@@ -134,9 +134,9 @@ public static class EnemyKinds
             SoundTables.TankKill,
             Spawn: new WaveStartTankSpawnStrategy(),
             RobotListSetUpOrder: 3,
-            WaveStartSpawnOrder: 3,
             DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true),
+            DiesTouchingEvilOtto: true,
+            WaveStartSpawnOrder: 3),
 
         // A brain killed MID-reprogram releases its victim — the field's own family member phase does that (notes §90).
         new(EnemyKind.Brain,
@@ -147,9 +147,9 @@ public static class EnemyKinds
             true,
             new WaveStartBrainSpawnStrategy(),
             RobotListSetUpOrder: 2,
-            WaveStartSpawnOrder: 2,
             DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true),
+            DiesTouchingEvilOtto: true,
+            WaveStartSpawnOrder: 2),
 
         new(EnemyKind.Prog,
             null,
@@ -170,7 +170,7 @@ public static class EnemyKinds
         new(EnemyKind.Spark,
             null,
             ScoreValues.Spark,
-            static (playField, targetEntity, direction) => targetEntity.GetAs<IRemovable>().Kill(),
+            static (_, targetEntity, _) => targetEntity.GetAs<IRemovable>().Kill(),
             SoundTables.SparkKill,
             true,
             IsChasedByDemoPlayer: false),
@@ -178,7 +178,7 @@ public static class EnemyKinds
         new(EnemyKind.TankShell,
             null,
             ScoreValues.TankShell,
-            static (playField, targetEntity, direction) =>
+            static (playField, targetEntity, _) =>
             {
                 targetEntity.GetAs<IRemovable>().Kill();
                 // Only a laser kill gives one of the wave's shells back (the fizzle bug, notes §53).
@@ -191,7 +191,7 @@ public static class EnemyKinds
         new(EnemyKind.CruiseMissile,
             null,
             ScoreValues.CruiseMissile,
-            static (playField, targetEntity, direction) => targetEntity.GetAs<IRemovable>().Kill(),
+            static (_, targetEntity, _) => targetEntity.GetAs<IRemovable>().Kill(),
             SoundTables.CruiseMissileKill,
             true),
 
@@ -204,15 +204,15 @@ public static class EnemyKinds
             true,
             new WaveStartBerzerkRobotSpawnStrategy(),
             RobotListSetUpOrder: 5,
-            WaveStartSpawnOrder: 6,
             DiesTouchingInvinciblePlayer: true,
-            DiesTouchingEvilOtto: true),
+            DiesTouchingEvilOtto: true,
+            WaveStartSpawnOrder: 6),
 
         // Port only (notes §167): nothing happens to an EvilOtto that is hit. The laser is spent on it, and it scores nothing.
         new(EnemyKind.EvilOtto,
             null,
             0,
-            static (playField, targetEntity, direction) => { },
+            static (_, _, _) => { },
             SoundTables.HulkHit,
             true,
             IsChasedByDemoPlayer: false),
@@ -221,7 +221,7 @@ public static class EnemyKinds
         new(EnemyKind.IndestructibleElectrode,
             null,
             0,
-            static (playField, targetEntity, direction) => { },
+            static (_, _, _) => { },
             SoundTables.HulkHit,
             IsChasedByDemoPlayer: false)
     ];
