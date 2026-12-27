@@ -4,7 +4,7 @@ using Robotron2084.Waves.Models;
 namespace Robotron2084.Waves;
 
 /// <summary>The folder the wave tables' files are in. It can find the files that cannot be loaded, and put them back as they came with the game.</summary>
-/// <remarks>A file is put back from the tables in the code, such as <see cref="ClassicWaveTable" />, which no file can change.</remarks>
+/// <remarks>A file is put back from the tables in the code, such as <see cref="ClassicWaveTableDefaults" />, which no file can change.</remarks>
 /// <param name="path">The folder.</param>
 public sealed class WaveTableFolder(string path)
 {
@@ -76,13 +76,13 @@ public sealed class WaveTableFolder(string path)
         switch (fileName)
         {
             case WaveTableFileNames.Classic:
-                WaveTableFile.Save(filePath, ClassicWaveTable.Table);
+                WaveTableFile.Save(filePath, ClassicWaveTableDefaults.Table);
                 break;
             case WaveTableFileNames.Extended:
-                WaveTableFile.Save(filePath, ExtendedWaveTable.Table);
+                WaveTableFile.Save(filePath, ExtendedWaveTableDefaults.Table);
                 break;
             case WaveTableFileNames.TwoPlayerSimultaneousExtended:
-                WaveTableFile.Save(filePath, TwoPlayerSimultaneousExtendedWaveTable.Table);
+                WaveTableFile.Save(filePath, TwoPlayerSimultaneousExtendedWaveTableDefaults.Table);
                 break;
             default:
                 throw new ArgumentException($"{fileName} is not a wave table's file.", nameof(fileName));

@@ -21,11 +21,11 @@ namespace Robotron2084.Waves;
 ///         The values are copied from the arcade's ROM and checked against <c>ref/robowaves.md</c> (notes §11.1 and §11.2).
 ///     </para>
 ///     <para>
-///         This is data. The game plays the waves in the table's file, and writes this table to the file when the file cannot be
-///         loaded and is put back (<see cref="WaveTableFolder.Revert" />). To change a wave, change the file.
+///         This is data. The game plays the waves in the table's file. This table is written to the file when the file is put back as it
+///         came: by the game when the file cannot be loaded, and by the level editor when it is asked to. To change a wave, change the file.
 ///     </para>
 /// </remarks>
-public static class ClassicWaveTable
+public static class ClassicWaveTableDefaults
 {
     /// <summary>The table, wave 1 first.</summary>
     public static readonly ClassicWaves Table = new(

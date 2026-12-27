@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The wave tables' files: loading them, saving them and checking the waves in them. The game and the level editor
-       both use it, so that they always agree on what a file may hold. The namespaces are the game's own. -->
+  <!-- The wave tables' files: loading them, saving them, checking the waves in them, and the waves they come with. The game
+       and the level editor both use it, so that they always agree on what a file may hold and on what it goes back to. The namespaces are the game's own. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Robotron2084.WaveFiles</AssemblyName>
