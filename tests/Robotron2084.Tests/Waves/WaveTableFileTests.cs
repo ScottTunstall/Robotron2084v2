@@ -24,13 +24,13 @@ public sealed class WaveTableFileTests : IDisposable
     {
         _table["Waves"]![0]!["GruntCount"] = 99;
         _table["Waves"]![0]!["ElectrodeType"] = "Block";
-        _table["WholeFamilyRescuesForBonusWave"] = 4;
+        _table["RepeatedCount"] = 10;
 
         var waveTable = LoadTable();
 
         Assert.Equal(99, waveTable.GetParameters(1).GruntCount);
         Assert.Equal(ElectrodeType.Block, waveTable.GetParameters(1).ElectrodeType);
-        Assert.Equal(4, waveTable.WholeFamilyRescuesForBonusWave);
+        Assert.Equal(10, waveTable.RepeatedCount);
     }
 
     [Fact]
@@ -50,8 +50,7 @@ public sealed class WaveTableFileTests : IDisposable
     [Fact]
     public void WhatTheFileLeavesOut_IsOff()
     {
-        _table.AsObject().Remove("WholeFamilyRescuesForBonusWave");
-        string[] optionalNames = ["ElectrodeType", "IsSpecialWave", "SayBonusWave", "TimeLimitInSeconds"];
+        string[] optionalNames = ["ElectrodeType", "TimeLimitInSeconds"];
         foreach (var optionalName in optionalNames)
             _table["Waves"]![0]!.AsObject().Remove(optionalName);
 
@@ -61,6 +60,42 @@ public sealed class WaveTableFileTests : IDisposable
         Assert.False(waveTableRow.IsSpecialWave || waveTableRow.SayBonusWave);
         Assert.Equal(0, waveTableRow.TimeLimitInSeconds);
         Assert.Null(LoadTable().WholeFamilyRescuesForBonusWave);
+    }
+
+    [Theory]
+    [InlineData("IsSpecialWave")]
+    [InlineData("SayBonusWave")]
+    public void AWaveInAClassicFile_HasNoBonusWaveSwitches(string name)
+    {
+        Assert.All(_table["Waves"]!.AsArray(), wave => Assert.False(wave!.AsObject().ContainsKey(name)));
+
+        _table["Waves"]![4]![name] = false;
+
+        AssertRefused($"{name} is not something this wave table has.");
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("3")]
+    public void AClassicFile_DoesNotSayWhatEarnsABonusWave(string value)
+    {
+        Assert.False(_table.AsObject().ContainsKey("WholeFamilyRescuesForBonusWave"));
+
+        _table["WholeFamilyRescuesForBonusWave"] = JsonNode.Parse(value);
+
+        AssertRefused("WholeFamilyRescuesForBonusWave is not something this wave table has.");
+    }
+
+    [Fact]
+    public void AnExtendedFile_HasEverything()
+    {
+        WaveTableFile.Save(_path, ExtendedWaveTable.Table, WaveTableFormat.Extended);
+
+        var waveTable = WaveTableFile.Load(_path, WaveTableFormat.Extended);
+
+        Assert.Equal(ExtendedWaveTable.Table.Waves, waveTable.Waves);
+        Assert.Equal(3, waveTable.WholeFamilyRescuesForBonusWave);
+        Assert.Contains("\"IsSpecialWave\": false", File.ReadAllText(_path));
     }
 
     [Fact]
@@ -84,7 +119,7 @@ public sealed class WaveTableFileTests : IDisposable
     {
         File.WriteAllText(_path, "{\n  \"RepeatedCount\": 20,\n  \"RepeatCount\": 20\n}");
 
-        Assert.Contains("Line 3:", Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path)).Message);
+        Assert.Contains("Line 3:", Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
     }
 
     [Fact]
@@ -116,13 +151,13 @@ public sealed class WaveTableFileTests : IDisposable
     {
         File.WriteAllText(_path, "GruntCount=15");
 
-        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path)).Message);
+        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
     }
 
     [Fact]
     public void AMissingFile_IsRefused()
     {
-        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path)).Message);
+        Assert.Contains(_path, Assert.Throws<PersistenceException>(() => WaveTableFile.Load(_path, WaveTableFormat.Classic)).Message);
     }
 
     /// <summary>Checks that the changed table is refused, with a message that names the file and the mistake.</summary>
@@ -138,6 +173,6 @@ public sealed class WaveTableFileTests : IDisposable
     private WaveTable LoadTable()
     {
         File.WriteAllText(_path, _table.ToJsonString());
-        return WaveTableFile.Load(_path);
+        return WaveTableFile.Load(_path, WaveTableFormat.Classic);
     }
 }
