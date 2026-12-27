@@ -7,6 +7,7 @@ using Robotron2084.Entities.Enemies.Grunts;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
+using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
 using Xunit;
 
@@ -18,11 +19,11 @@ public sealed class IndestructibleElectrodeTests
     private static readonly GameTime Tick = new();
 
     [Theory]
-    [InlineData(ElectrodeType.Block, 0, 5)]
-    [InlineData(ElectrodeType.Ordinary, 5, 0)]
-    public void TheWavesElectrodeType_DecidesWhichElectrodesItHas(ElectrodeType electrodeType, int ordinaryCount, int indestructibleCount)
+    [InlineData(ExtendedElectrodeType.Block, 0, 5)]
+    [InlineData(null, 5, 0)]
+    public void TheWavesElectrodeType_DecidesWhichElectrodesItHas(ExtendedElectrodeType? electrodeType, int ordinaryCount, int indestructibleCount)
     {
-        var playField = new PlayFieldBuilder().WithParameters(new WaveParams(1, ElectrodeCount: 5, ElectrodeType: electrodeType)).Build();
+        var playField = new PlayFieldBuilder().WithParameters(new WaveParams(1, ElectrodeCount: 5, IndestructibleElectrodeType: electrodeType)).Build();
 
         Assert.Equal(ordinaryCount, playField.PlayfieldEntities.Electrodes.Count);
         Assert.Equal(indestructibleCount, playField.PlayfieldEntities.IndestructibleElectrodes.Count);
@@ -114,7 +115,7 @@ public sealed class IndestructibleElectrodeTests
     [Fact]
     public void TheFamilyNeverWalkIntoOne()
     {
-        var waveParams = new WaveParams(8, ElectrodeCount: 20, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, ElectrodeType: ElectrodeType.Block);
+        var waveParams = new WaveParams(8, ElectrodeCount: 20, MommyCount: 14, DaddyCount: 12, MikeyCount: 14, IndestructibleElectrodeType: ExtendedElectrodeType.Block);
         var playField = new PlayFieldBuilder().WithParameters(waveParams).Build();
         playField.SkipWaveStart();
         var starts = playField.PlayfieldEntities.FamilyList.Select(familyMember => familyMember.Position).ToList();
@@ -130,16 +131,18 @@ public sealed class IndestructibleElectrodeTests
     }
 
     [Fact]
-    public void EveryOrdinaryTypeHasNoRow_AndEveryOtherTypeHasOne()
+    public void EveryArcadeTypeHasNoRow_AndEveryOtherTypeHasOne()
     {
-        Assert.Null(IndestructibleElectrodeTypes.Find(ElectrodeType.Ordinary));
-        Assert.All(Enum.GetValues<ElectrodeType>().Where(electrodeType => electrodeType != ElectrodeType.Ordinary),
+        var arcadeShapeCount = CollisionSizes.ElectrodeCollisionSizeByVariant.Count;
+        var arcadeTypes = Enumerable.Range(0, arcadeShapeCount).Select(variant => (ExtendedElectrodeType)variant).ToArray();
+        Assert.All(arcadeTypes, electrodeType => Assert.Null(IndestructibleElectrodeTypes.Find(electrodeType)));
+        Assert.All(Enum.GetValues<ExtendedElectrodeType>().Except(arcadeTypes),
             electrodeType => Assert.Single(IndestructibleElectrodeTypes.All, row => row.ElectrodeType == electrodeType));
     }
 
     private static IndestructibleElectrode AddElectrode(PlayField playField, IntVector2 position)
     {
-        var electrode = new IndestructibleElectrode(playField.TextureSet, position, IndestructibleElectrodeTypes.Find(ElectrodeType.Block)!);
+        var electrode = new IndestructibleElectrode(playField.TextureSet, position, IndestructibleElectrodeTypes.Find(ExtendedElectrodeType.Block)!);
         playField.PlayfieldEntities.IndestructibleElectrodes.Add(electrode);
         return electrode;
     }
