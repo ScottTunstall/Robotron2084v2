@@ -30,7 +30,7 @@ internal sealed class TankShellSpawner
     {
         _playField.TankShellLimit.CountShellFired();
         var tankShell = new TankShell(_playField.EntityParams, origin,
-            new TankShellAimParams(_playField.PlayfieldPlayers.GetNearestPlayerPosition(origin), _playField.WaveParams.ShellSpeed, _playField.GetPlayfieldBounds()));
+            new TankShellAimParams(_playField.PlayfieldPlayers.GetNearestPlayerPosition(origin), _playField.WaveParams.TankShellSpeed, _playField.GetPlayfieldBounds()));
         _tankShells.Add(tankShell);
         _playField.PlaySoundFrom(SoundTables.TankFire, tankShell.GetBounds());
     }
