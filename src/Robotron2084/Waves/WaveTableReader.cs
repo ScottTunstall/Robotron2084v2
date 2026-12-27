@@ -76,10 +76,10 @@ public sealed class WaveTableReader
         return new WaveParams(
             waveNumber,
             customWaveTableRow.GruntCount,
+            ElectrodeCount: customWaveTableRow.ElectrodeCount,
             HulkCount: customWaveTableRow.HulkCount,
             SpheroidCount: customWaveTableRow.SpheroidCount,
             QuarkCount: customWaveTableRow.QuarkCount,
-            ElectrodeCount: customWaveTableRow.ElectrodeCount,
             MaxEnforcersPerSpheroid: customWaveTableRow.MaxEnforcersPerSpheroid,
             MaxTanksPerQuark: customWaveTableRow.MaxTanksPerQuark,
             EnemySpeedBonus: Math.Min(waveNumber - 1, SpawnTuning.EnemySpeedBonusMaxPerWave));
