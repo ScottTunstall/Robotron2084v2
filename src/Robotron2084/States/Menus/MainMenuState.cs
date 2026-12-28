@@ -5,7 +5,6 @@ using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
-using Robotron2084.Palette;
 using Robotron2084.Persistence;
 using Robotron2084.Session;
 using Robotron2084.Session.Models;
@@ -46,10 +45,7 @@ namespace Robotron2084.States.Menus;
 ///         <item>Left alone for <see cref="IdleSeconds" />, the page goes back to the title, and the attract cycle runs.</item>
 ///         <item>
 ///             The title page's "ROBOTRON: 2084" logo is at the top, on black, with the rows and the instructions
-///             below it. Each time the page opens, the large title letters form up one after another as they do on the
-///             title page, in the title page's first colours, a red body on a yellow rim, which do not cycle here; "2084"
-///             goes up in its own colours once they have settled. The row the cursor is on strobes, as on the DEVELOPER
-///             TOOLS page.
+///             below it (<see cref="MainMenuLogo" />). The row the cursor is on strobes, as on the DEVELOPER TOOLS page.
 ///         </item>
 ///         <item>
 ///             The cursor is player 1, who runs up or down to the row that is selected (<see cref="PlayerMenuCursor" />
@@ -72,17 +68,8 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <summary>How long the page waits with no key or button pressed before going back to the title, in seconds.</summary>
     private const int IdleSeconds = 30;
 
-    /// <summary>The top of the large title letters, "ROBOTRON:", in port pixels from the top.</summary>
-    private const int LargeTitleLettersRow = 28;
-
     /// <summary>The gap from one row of the menu to the next, in port pixels.</summary>
     private const int LineStep = 26;
-
-    /// <summary>
-    ///     The top of the "2084" mark, in port pixels from the top: as far below the large title letters as it is on the
-    ///     title page.
-    /// </summary>
-    private const int Logo2084Row = LargeTitleLettersRow + 66;
 
     private const string SelectLine = "UP DOWN - SELECT   LEFT RIGHT - CHANGE";
 
@@ -116,14 +103,6 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         (Keys.F3, GameMode.TwoPlayerSimultaneous)
     ];
 
-    /// <summary>The colour of the large title letters' body: red, the first of the title page's colours.</summary>
-    private static readonly Color LargeTitleLettersCoreColour =
-        RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[0]);
-
-    /// <summary>The colour of the large title letters' rim: yellow, the last of the title page's colours.</summary>
-    private static readonly Color LargeTitleLettersRimColour =
-        RobotronColour.CreateFromByte(PresentationPagePalette.PageColours[^1]);
-
     /// <summary>The menu's rows, in order. The game style comes first, because it decides which games the row below it offers.</summary>
     private static readonly MainMenuLine[] Lines =
     [
@@ -138,13 +117,11 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     private readonly GameSettingsStore _gameSettingsStore;
     private readonly GameStateParams _gameStateParams;
     private readonly TimeSpan _idleDuration = TimeSpan.FromSeconds(IdleSeconds);
+    private readonly MainMenuLogo _mainMenuLogo = new();
     private readonly TextureSet _textureSet;
     private GameMode _gameMode;
 
     private TimeSpan _idleElapsed;
-
-    /// <summary>The large title letters forming up, or null until the page is first drawn (see <see cref="DrawLogo" />).</summary>
-    private LargeTitleLetterAppear? _largeTitleLetterAppear;
 
     private InputSnapshot _previousSnapshot;
 
@@ -191,7 +168,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <inheritdoc />
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
-        DrawLogo(spriteBatch);
+        _mainMenuLogo.Draw(spriteBatch, _textureSet);
 
         var labelColumn = GetLabelColumn();
         var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ValueGap;
@@ -227,7 +204,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _defineInputsHighlight.Update(palette);
 
-        _largeTitleLetterAppear?.Update();
+        _mainMenuLogo.Update();
 
         var now = InputSnapshot.Read();
         _idleElapsed += gameTime.ElapsedGameTime;
@@ -368,16 +345,6 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         return PlayerMenuCursor.Size.X + CursorGap;
     }
 
-    /// <summary>Gets where a logo goes so that it is in the middle of the screen, at the port's sprite scale.</summary>
-    /// <param name="texture">The logo, in arcade pixels.</param>
-    /// <param name="y">The top of the logo, in port pixels from the top.</param>
-    private static Rectangle GetCentredLogoBounds(Texture2D texture, int y)
-    {
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
-        return new Rectangle((ScreenSize.Width - width) / 2, y, width, height);
-    }
-
     /// <summary>Says whether a row has a value beside it, which LEFT and RIGHT change (see <see cref="GetValue" />).</summary>
     private static bool HasValue(MainMenuLine line)
     {
@@ -395,29 +362,6 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     {
         _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), y,
             TextPaletteIndex);
-    }
-
-    /// <summary>
-    ///     Draws the title page's logo: the large title letters, "ROBOTRON:", forming up one after another as they do on
-    ///     the title page, as a red body on a yellow rim, and then the "2084" mark below them in its own colours once the
-    ///     last letter has settled.
-    /// </summary>
-    /// <remarks>
-    ///     The letters' appear is made on the first draw, not when the page opens, because it reads the letters from the
-    ///     mask's pixels, and a test opens the page with no textures.
-    /// </remarks>
-    private void DrawLogo(SpriteBatch spriteBatch)
-    {
-        var blitterDraw = _textureSet.BlitterDraw;
-        _largeTitleLetterAppear ??= LargeTitleLetterAppear.CreateFromMasks(_textureSet.LargeTitleLettersRimTexture,
-            _textureSet.LargeTitleLettersCoreTexture,
-            GetCentredLogoBounds(_textureSet.LargeTitleLettersRimTexture, LargeTitleLettersRow).Location);
-        _largeTitleLetterAppear.Draw(spriteBatch, blitterDraw, LargeTitleLettersRimColour, LargeTitleLettersCoreColour);
-        if (!_largeTitleLetterAppear.IsFinished())
-            return;
-
-        blitterDraw.DrawSprite(spriteBatch, _textureSet.Title2084Texture,
-            GetCentredLogoBounds(_textureSet.Title2084Texture, Logo2084Row), Color.White);
     }
 
     /// <summary>Gets where a line in the small font starts, so that it is in the middle of the screen.</summary>
