@@ -35,7 +35,7 @@ root = ns(560, 135, 480, 130, "Robotron2084  (the root namespace)", "host", [
     "Program.cs (top-level code, no namespace) runs the game and shows",
     "a message box on a crash. RobotronGame : Game loads content,",
     "settings, audio and input; runs Update/Draw 60 times a second;",
-    "draws a 640×400 canvas scaled to the window; handles global",
+    "draws a 640×512 canvas scaled to the window; handles global",
     "keys (start, full screen, dev)"])
 
 states = ns(60, 315, 1480, 150, "Robotron2084.States", "states", [
