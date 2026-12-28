@@ -26,7 +26,7 @@ The developer tools are a port-only page for jumping to any screen in the game a
 
 | Page | What it shows |
 |---|---|
-| **NOT AI SLOP** | The screen the program starts on the first time. It goes on to the title page after its brain has stood still for 10 seconds, or as soon as you press or push anything |
+| **NOT AI SLOP** | The screen the program starts on the first time. It goes on to the title page as soon as you press or push anything except ESC, which comes back to this page |
 | **MAIN MENU** | The [main menu](main-menu.md), where a game is started and the game style chosen |
 | **TITLE PAGE 1** | The title page as the cabinet prints it |
 | **TITLE PAGE 2** | The title page with the port's credit |

@@ -220,6 +220,10 @@ Companion to `plan.md`. Rules:
 | D-216 | 2026-12-28 | **The NOT AI SLOP page is shown the first time the program starts, and never again.** Leaving it, by any way out, saves `nevershownotaisloppageagain=1` in `gameSettings.ini`. RESTORE FACTORY SETTINGS leaves the flag alone, and the DEVELOPER TOOLS page can still open the page. (Supersedes D-201 for when the page is shown.) Notes §183. | Author: *"After the "Not ai slop" page has shown, a flag should be written to the configuration file saying "Never show the Not AI slop page again""* |
 | D-217 | 2026-12-28 | **A Release build starts in full screen.** A Debug build still starts in the window, and Alt+Enter still switches between the two. Notes §184. | Author: *"In release mode, the game should start fullscreen."* |
 | D-218 | 2026-12-28 | **Full screen cuts off the 12 empty rows at the top and the bottom of the screen**, so everything is about 10% bigger. The high score tables use those rows, so they are shown whole. The window, the screen of 640 by 512 (D-211) and the playfield have not changed. (Adds to D-212.) Notes §184. | Author: *"Its a shame because the game runs so small when its full screen. I'd kind of hoped it would look bigger"*, then *"Yes, trim the empty rows"* |
+| D-219 | 2026-12-28 | **The NOT AI SLOP page says THIS GAME WAS MADE WITH LOVE and a heart, SAY NO TO AI SLOP, REGARDS, SCOTT TUNSTALL. and PRESS ANY KEY, and it waits for a key.** The brain still brings the P. SAY NO TO AI SLOP and the name cycle in colour, and PRESS ANY KEY flashes. Any key but ESC, or anything on any gamepad, moves on. The page no longer moves on by itself. (Supersedes D-203 for the text, and D-205.) Notes §183. | Author: *"It needs to say, in large robotron font: THIS GAME WAS MADE WITH LOVE(heart)(Newline)(Colour cycling) SAY NO TO AI SLO (and then the P is dropped to make SLOP) (Newline) REGARDS, (Colour cycling)SCOTT TUNSTALL.(newline)(newline)(Flashing)PRESS ANY KEY. Then change the page to accept any key (except ESC) to continue"* |
+| D-220 | 2026-12-28 | **The NOT AI SLOP page has no REGARDS, SCOTT TUNSTALL. line.** PRESS ANY KEY has moved up, with one empty line still above it. (Supersedes that part of D-219.) Notes §183. | Author: *"Remove the REGARDS, SCOTT TUNSTALL."* |
+| D-221 | 2026-12-28 | **The NOT AI SLOP page says THIS SCREEN WILL NOT SHOW AGAIN. in small white letters at the bottom.** Notes §183. | Author: *"Can you put in small letters at the bottom, "THIS SCREEN WILL NOT SHOW AGAIN.""* |
+| D-222 | 2026-12-28 | **THIS SCREEN WILL NOT SHOW AGAIN. is yellow, not white**, so that it stands out from the snow in December. (Supersedes D-221 for the colour.) Notes §183. | Author: *"Change the colour to be something other than white, but visible among snowflakes (if its december)"* |
 
 ## Open questions
 
@@ -510,3 +514,7 @@ Companion to `plan.md`. Rules:
 | 2026-12-28 | **THE NOT AI SLOP PAGE IS SHOWN ONCE, AND NEVER AGAIN** (D-216, notes §183). |
 | 2026-12-28 | **A RELEASE BUILD STARTS IN FULL SCREEN** (D-217, notes §184). |
 | 2026-12-28 | **FULL SCREEN CUTS OFF THE EMPTY ROWS, SO THE GAME IS BIGGER** (D-218, notes §184). |
+| 2026-12-28 | **THE NOT AI SLOP PAGE HAS NEW TEXT, AND WAITS FOR A KEY** (D-219, notes §183). |
+| 2026-12-28 | **THE SIGNATURE IS OFF THE NOT AI SLOP PAGE** (D-220, notes §183). |
+| 2026-12-28 | **THE NOT AI SLOP PAGE SAYS IT WILL NOT SHOW AGAIN** (D-221, notes §183). |
+| 2026-12-28 | **THE NOTICE ON THE NOT AI SLOP PAGE IS YELLOW** (D-222, notes §183). |
