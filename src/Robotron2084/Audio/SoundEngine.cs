@@ -4,7 +4,7 @@ namespace Robotron2084.Audio;
 
 /// <summary>
 ///     Decides which sound the sound board plays. The board plays one sound at a time, so a new sound
-///     only takes over when it is more important than the one playing; then it sends that sound's
+///     only takes over when it is at least as important as the one playing; then it sends that sound's
 ///     numbers to the board, one by one, at the right moments.
 /// </summary>
 /// <remarks>
@@ -18,7 +18,8 @@ namespace Robotron2084.Audio;
 ///             <c>$D3B6</c> (send).
 ///         </item>
 ///     </list>
-///     A request plays only when its priority is strictly higher than the one playing (<c>BLO SNDLDX</c>).
+///     A request is turned down only when its priority is lower than the one playing (<c>BLO SNDLDX</c>), so a sound cuts
+///     off another of the same priority.
 ///     The step counts <c>SNDTMR</c> down each vblank; at zero it counts <c>SNDREP</c> down and sends the
 ///     same number again, and when both are spent it moves to the next line. A repeat count of zero ends
 ///     the table and frees the voice. Each sound also carries where it is heard between the speakers,
@@ -47,8 +48,8 @@ public sealed class SoundEngine
     /// <summary>
     ///     Keeps the voice for <paramref name="ticks" /> more port ticks. A table's end normally frees the
     ///     voice, but some sounds outlive their table on the BOARD — the wave-end music is a looping sound
-    ///     the board plays on until another number arrives — so this stops a lower-priority sound cutting
-    ///     one short (notes §128). A sound important enough to take the voice anyway cancels the hold.
+    ///     the board plays on until another number arrives — so this stops a sound of the same or a lower
+    ///     priority cutting one short (notes §128). A more important sound takes the voice anyway, and cancels the hold.
     /// </summary>
     /// <param name="ticks">How many port ticks to keep the voice for.</param>
     public void HoldVoice(int ticks)
@@ -69,14 +70,14 @@ public sealed class SoundEngine
     }
 
     /// <summary>
-    ///     Asks for a sound. It takes the voice only if it is more important than the one playing; its first
+    ///     Asks for a sound. It takes the voice unless it is less important than the one playing; its first
     ///     sound number goes to the board on the next <see cref="Tick" />.
     /// </summary>
     /// <param name="sequence">The sound's table.</param>
     /// <param name="pan">Where the sound is heard: -1 is wholly left, 0 the middle, 1 wholly right.</param>
     public void Play(SoundSequence sequence, float pan)
     {
-        if (sequence.Priority <= CurrentPriority)
+        if (!CanTakeVoice(sequence.Priority))
             return;
 
         _holdTicksLeft = 0;
@@ -151,6 +152,16 @@ public sealed class SoundEngine
     {
         if (_holdTicksLeft > 0 && --_holdTicksLeft == 0)
             CurrentPriority = 0;
+    }
+
+    /// <summary>Says whether a sound may take the voice. A held voice is only given up to a more important sound (port only).</summary>
+    /// <param name="priority">The sound's priority.</param>
+    private bool CanTakeVoice(int priority)
+    {
+        if (IsVoiceHeld())
+            return priority > CurrentPriority;
+
+        return priority >= CurrentPriority;
     }
 
     /// <summary>Frees the voice: the table has ended (<c>STA SNDPRI</c> with the zero repeat count).</summary>
