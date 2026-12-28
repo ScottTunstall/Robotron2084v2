@@ -34,7 +34,7 @@ public static class NotAiSlopTuning
     public const int LoweringIntervalArcadeFrames = 6;
 
     /// <summary>How many seconds the brain stands still at the end, before the next screen takes over.</summary>
-    public const int StandingStillSeconds = 3;
+    public const int StandingStillSeconds = 10;
 
     /// <summary>The palette index of the line with the heart: white.</summary>
     public const int WhiteTextPaletteIndex = 9;
