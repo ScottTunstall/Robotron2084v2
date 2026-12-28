@@ -93,10 +93,13 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         var waveParams = waveStart.WaveParams;
         var random = entityParams.Random;
         var innerBounds = display.InnerBounds;
-        var playerStart = new IntVector2(innerBounds.Center.X, innerBounds.Center.Y) +
-                          new IntVector2(
-                              ScreenSize.ToPortPixelsFromColumns(PlayerTuning.StartColumnsFromMiddle),
-                              ScreenSize.ToPortPixelsFromArcadePixels(PlayerTuning.StartRowsFromMiddle));
+        var middleColumn = ScreenSize.ToWholeColumns(innerBounds.Width / 2);
+        var middleRow = ScreenSize.ToWholeRows(innerBounds.Height / 2);
+
+        // On a whole column and row, or the player could never stand exactly against a wall.
+        var playerStart = new IntVector2(
+            innerBounds.X + ScreenSize.ToPortPixelsFromColumns(middleColumn + PlayerTuning.StartColumnsFromMiddle),
+            innerBounds.Y + ScreenSize.ToPortPixelsFromArcadePixels(middleRow + PlayerTuning.StartRowsFromMiddle));
 
         // The entities announce what happens to them to the playfield, which passes it on.
         _gameEvents = entityParams.GameEvents;
@@ -435,7 +438,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     }
 
     /// <summary>Starts a flash of colour where a laser ran into the wall (notes §63).</summary>
-    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
+    /// <param name="laserBounds">The laser's box before the move that took it into the wall.</param>
     /// <param name="direction">The way the laser was going.</param>
     internal void SpawnLaserWallFlare(Rectangle laserBounds, Direction8 direction)
     {

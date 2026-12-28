@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
+using Robotron2084.Core.Extensions;
 using Robotron2084.Graphics;
 using Robotron2084.Playfield.Walls.Models;
 using Robotron2084.Tuning;
@@ -20,23 +21,17 @@ namespace Robotron2084.Playfield.Walls;
 ///         </item>
 ///         <item>Disassembly: <c>LASER_HIT_WALL</c> ($3389), with <c>RESTORE_WALL_VERTICAL</c> ($331C) and <c>RESTORE_WALL_HORIZONTAL</c> ($337A)</item>
 ///     </list>
-///     Where a laser runs off the field, the arcade
-///     paints the last pixels in the wave's laser wall colour (<c>LASCOL</c>) for two fiftieths of a second, then
-///     paints them back in the wall's colour (<c>WALCOL</c>). A side wall is painted solid. On the top
-///     and bottom walls the colours are mixed, so the wall shows through every other row (notes §63).
+///     Where a laser runs off the field, the arcade paints a mark in the wave's laser wall colour (<c>LASCOL</c>), as thick
+///     as the wall and 3 arcade pixels along it. After two fiftieths of a second only the middle pixel of the 3 is left,
+///     and a fiftieth later that is painted back in the wall's colour (<c>WALCOL</c>) (notes §186).
 /// </remarks>
 internal sealed class LaserWallFlares
 {
-    /// <summary>The height of each coloured band in a flash on the top or bottom wall, in port pixels.</summary>
-    private static readonly int DitherBandHeight = ScreenSize.ToPortPixelsFromColumns(1);
+    /// <summary>How long a flash is along the wall, in arcade pixels.</summary>
+    private const int LengthArcadePixels = 3;
 
-    /// <summary>How long a flash is, along the wall, in port pixels.</summary>
-    /// <remarks>It is two bytes of the arcade's video memory.</remarks>
-    private static readonly int FlareLength = ScreenSize.ToPortPixelsFromArcadePixels(4);
-
-    /// <summary>How thick a flash is, across the wall, in port pixels.</summary>
-    /// <remarks>It is two bytes of the arcade's video memory.</remarks>
-    private static readonly int FlareThickness = ScreenSize.ToPortPixelsFromColumns(2);
+    /// <summary>One arcade pixel, in port pixels.</summary>
+    private static readonly int Pixel = ScreenSize.ToPortPixelsFromArcadePixels(1);
 
     /// <summary>The flashes that are showing.</summary>
     private readonly List<LaserWallFlare> _flares = [];
@@ -61,63 +56,50 @@ internal sealed class LaserWallFlares
 
         var flareColour = textureSet.BlitterDraw.GetPaletteIndexColour(WavePaletteTables.GetLaserWallPaletteIndex(waveNumber));
         foreach (var flare in _flares)
-        {
-            if (!flare.Dithered)
-            {
-                textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, flare.Bounds, flareColour);
-                continue;
-            }
-
-            // LASDIV: the ROM's mixed nibble — one band in LASCOL, the next left as WALCOL. Draw only the LASCOL bands.
-            for (var y = flare.Bounds.Y; y < flare.Bounds.Bottom; y += DitherBandHeight * 2)
-                textureSet.BlitterDraw.DrawSolidRectangle(
-                    spriteBatch,
-                    new Rectangle(flare.Bounds.X, y, flare.Bounds.Width, DitherBandHeight),
-                    flareColour);
-        }
+            textureSet.BlitterDraw.DrawSolidRectangle(spriteBatch, flare.GetVisibleBounds(), flareColour);
     }
 
     /// <summary>Starts a flash where a laser ran into the wall.</summary>
-    /// <param name="laserBounds">The laser's box when it hit the wall.</param>
-    /// <param name="direction">The way the laser was going, which picks the wall when the box alone does not.</param>
+    /// <param name="laserBounds">The laser's box before the move that took it into the wall.</param>
+    /// <param name="direction">The way the laser was going.</param>
     /// <param name="playfieldWall">The wall round the playfield.</param>
+    /// <remarks>
+    ///     Disassembly: <c>$3324</c> to <c>$3381</c> for the top and bottom walls, where the middle of the flash is 2 arcade
+    ///     pixels right of the start of the laser's column, and <c>$32F5</c> to <c>$3321</c> for the side walls, where it is
+    ///     on the laser's row.
+    /// </remarks>
     public void Spawn(Rectangle laserBounds, Direction8 direction, PlayfieldWall playfieldWall)
     {
         var inner = playfieldWall.PlayfieldBounds;
         var outer = playfieldWall.GetOuterBounds();
+        var tip = GetTipInWall(laserBounds, direction, inner);
 
-        // Which wall did it cross? A laser whose bounds are outside the TOP/BOTTOM edges died against a horizontal
-        // wall (the ROM's LASDIV, dithered); one outside the LEFT/RIGHT edges died against a vertical wall (LASDIH).
-        var horizontalWall = laserBounds.Top < inner.Top || laserBounds.Bottom > inner.Bottom;
-        var verticalWall = laserBounds.Left < inner.Left || laserBounds.Right > inner.Right;
-        if (!horizontalWall && !verticalWall)
-            // Only called when the wall really was hit. Fall back to the travel axis so a caller mistake cannot
-            // paint a flare in mid-air.
-            horizontalWall = direction is Direction8.Up or Direction8.Down;
-
-        Rectangle bounds;
-        if (horizontalWall)
+        Rectangle middle;
+        var alongWall = new IntVector2(Pixel, 0);
+        if (tip.Y < inner.Top || tip.Y >= inner.Bottom)
         {
-            var y = outer.Bottom - FlareThickness;
-            var isAtTopWall = laserBounds.Top < inner.Top;
-            if (isAtTopWall)
+            var column = ScreenSize.ToWholeColumns(tip.X - inner.X);
+            var x = inner.X + ScreenSize.ToPortPixelsFromColumns(column + 1);
+            var y = inner.Bottom;
+            if (tip.Y < inner.Top)
                 y = outer.Y;
 
-            var x = Math.Clamp(laserBounds.Center.X - (FlareThickness / 2), inner.Left, inner.Right - FlareThickness);
-            bounds = new Rectangle(x, y, FlareThickness, FlareLength);
+            middle = new Rectangle(x, y, Pixel, PlayfieldWall.Thickness);
         }
         else
         {
-            var x = outer.Right - FlareThickness;
-            var isAtLeftWall = laserBounds.Left < inner.Left;
-            if (isAtLeftWall)
+            alongWall = new IntVector2(0, Pixel);
+            var x = inner.Right;
+            if (tip.X < inner.Left)
                 x = outer.X;
 
-            var y = Math.Clamp(laserBounds.Center.Y - (FlareThickness / 2), inner.Top, inner.Bottom - FlareLength);
-            bounds = new Rectangle(x, y, FlareThickness, FlareLength);
+            middle = new Rectangle(x, tip.Y, PlayfieldWall.Thickness, Pixel);
         }
 
-        _flares.Add(new LaserWallFlare(bounds, horizontalWall));
+        const int eachSide = (LengthArcadePixels - 1) / 2;
+        var full = middle;
+        full.Inflate(alongWall.X * eachSide, alongWall.Y * eachSide);
+        _flares.Add(new LaserWallFlare(full, middle));
     }
 
     /// <summary>
@@ -137,5 +119,28 @@ internal sealed class LaserWallFlares
             else
                 _flares[i] = flare;
         }
+    }
+
+    /// <summary>Follows the front end of a laser, an arcade pixel at a time, until it is in the wall.</summary>
+    /// <param name="laserBounds">The laser's box before the move that took it into the wall.</param>
+    /// <param name="direction">The way the laser was going.</param>
+    /// <param name="playfieldBounds">The inside of the wall.</param>
+    /// <returns>The first place outside the playfield that the front end comes to.</returns>
+    /// <remarks>Disassembly: <c>$3389</c> to <c>$33B6</c>, which starts from the offsets at <c>$33B8</c> to <c>$33D7</c>.</remarks>
+    private static IntVector2 GetTipInWall(Rectangle laserBounds, Direction8 direction, Rectangle playfieldBounds)
+    {
+        var step = direction.ToIntVector() * Pixel;
+        var tip = new IntVector2(laserBounds.X, laserBounds.Y);
+        if (step.X > 0)
+            tip = tip with { X = laserBounds.Right - ScreenSize.ToPortPixelsFromColumns(1) };
+        if (step.Y > 0)
+            tip = tip with { Y = laserBounds.Bottom - Pixel };
+
+        do
+        {
+            tip += step;
+        } while (playfieldBounds.Contains(tip.X, tip.Y));
+
+        return tip;
     }
 }
