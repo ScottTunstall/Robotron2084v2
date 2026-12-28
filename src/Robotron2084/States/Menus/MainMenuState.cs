@@ -43,7 +43,7 @@ namespace Robotron2084.States.Menus;
 ///             The game style is saved as soon as it changes. The game shown starts as one player each time the page
 ///             opens, unless the player has come back to it.
 ///         </item>
-///         <item>Left alone for <see cref="IdleSeconds" />, the page goes back to the title, and the attract cycle runs.</item>
+///         <item>Left alone for <see cref="IdleSeconds" />, the page goes back to the title page, on its first text pane, and the attract cycle goes on from there.</item>
 ///         <item>
 ///             The title page's "ROBOTRON: 2084" logo is at the top, on black, with the rows and the instructions
 ///             below it (<see cref="MainMenuLogo" />). The row the cursor is on strobes, as on the DEVELOPER TOOLS page.
@@ -67,7 +67,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     private const int FirstLineRow = 95;
 
     /// <summary>How long the page waits with no key or button pressed before going back to the title, in seconds.</summary>
-    private const int IdleSeconds = 30;
+    private const int IdleSeconds = 120;
 
     /// <summary>The gap from one row of the menu to the next, in arcade pixels.</summary>
     private const int LineStep = 13;
