@@ -92,19 +92,6 @@ public sealed class EntityOwnRulesTests
     }
 
     [Fact]
-    public void ATanksSpot_IsMovedSoItsWholeBoxIsInsideThePlayfield()
-    {
-        var bounds = new Rectangle(20, 30, 400, 300);
-        var width = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Width);
-        var height = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Height);
-
-        Assert.Equal(new IntVector2(20, 30), Tank.GetPositionInside(bounds, new IntVector2(0, 0)));
-        Assert.Equal(new IntVector2(bounds.Right - width, bounds.Bottom - height),
-            Tank.GetPositionInside(bounds, new IntVector2(900, 900)));
-        Assert.Equal(new IntVector2(100, 100), Tank.GetPositionInside(bounds, new IntVector2(100, 100)));
-    }
-
-    [Fact]
     public void DistancesBetweenTwoPoints_InPixelsAndInColumnsAndRows()
     {
         var from = new IntVector2(10, 10);

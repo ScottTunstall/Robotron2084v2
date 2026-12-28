@@ -53,10 +53,8 @@ public sealed class PlayerAnimationAndAimTests
     }
 
     /// <summary>
-    ///     ROM LTAB muzzle offsets (RRG23; notes 2026-09-12 (19) + 2026-09-13 (21)):
-    ///     the laser box top-left spawns at the player box top-left plus the
-    ///     per-direction offset (arcade pixels), then moves one LaserSpeed step in the
-    ///     same field update it is fired (Player updates before PlayerLasers).
+    ///     ROM <c>$3237</c>: a laser starts so many columns and rows from the player's top-left corner, then moves one step
+    ///     in the update it is fired in.
     /// </summary>
     [Theory]
     [InlineData(Direction8.Up, 2, -1)]
@@ -64,10 +62,10 @@ public sealed class PlayerAnimationAndAimTests
     [InlineData(Direction8.Left, 0, 4)]
     [InlineData(Direction8.Right, 2, 4)]
     [InlineData(Direction8.UpLeft, 0, 0)]
-    [InlineData(Direction8.DownLeft, 0, 8)]
+    [InlineData(Direction8.DownLeft, 0, 4)]
     [InlineData(Direction8.UpRight, 2, 0)]
-    [InlineData(Direction8.DownRight, 2, 12)]
-    public void Fire_LaserSpawnsAtTheArcadeLtabMuzzleOffset(Direction8 direction, int offsetXSpec, int offsetYSpec)
+    [InlineData(Direction8.DownRight, 2, 4)]
+    public void Fire_LaserSpawnsAtTheArcadeStartingPlace(Direction8 direction, int columns, int rows)
     {
         var playField = CreateField(
             new FakeInputSource(new PlayerInputState(IntVector2.Zero, direction.ToIntVector(), true)));
@@ -77,9 +75,9 @@ public sealed class PlayerAnimationAndAimTests
 
         var laser = Assert.Single(playField.PlayfieldPlayers.FirstPlayerState.LaserSlots);
         Assert.Equal(direction, laser.Direction);
-        IntVector2 muzzle = new(start.X + ScreenSize.ToPortPixelsFromArcadePixels(offsetXSpec),
-            start.Y + ScreenSize.ToPortPixelsFromArcadePixels(offsetYSpec));
-        Assert.Equal(muzzle + direction.ToIntVector() * PlayerTuning.LaserSpeed, laser.Position);
+        IntVector2 laserStart = new(start.X + ScreenSize.ToPortPixelsFromColumns(columns),
+            start.Y + ScreenSize.ToPortPixelsFromArcadePixels(rows));
+        Assert.Equal(laserStart + direction.ToIntVector() * PlayerTuning.LaserSpeed, laser.Position);
     }
 
     [Fact]

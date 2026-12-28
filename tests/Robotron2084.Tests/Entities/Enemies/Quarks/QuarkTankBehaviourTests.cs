@@ -17,7 +17,7 @@ namespace Robotron2084.Tests.Entities.Enemies.Quarks;
 ///     a dart; <c>SQVEL</c> has no distance term at all.
 ///     - quark = a random-speed DRIFT (RND(1..SQSPD) per axis, picked again every
 ///     RND(1..32) beats), never a constant-speed chase of the player;
-///     - tank birth = quark position + (4, 12) screen px, clamped in-field, and
+///     - tank birth = the quark's whole column and row + 2 columns and 5 rows, and
 ///     the tank picks its destination immediately (moves on its first frame).
 /// </summary>
 public sealed class QuarkTankBehaviourTests
@@ -127,25 +127,14 @@ public sealed class QuarkTankBehaviourTests
         // first frame" behaviour needed.
         // TNKDRP: +2 COLUMNS and +6 ROWS, with the row decremented first unless the
         // quark sits on the top wall — this quark is mid-field, so it is +5 rows.
-        var spawn = quark.Position + new IntVector2(
-            ScreenSize.ToPortPixelsFromColumns(TankTuning.BirthOffsetColumns),
-            ScreenSize.ToPortPixelsFromArcadePixels(TankTuning.BirthOffsetRowsOffTopWall));
+        // The quark's part of a column and of a row are dropped.
+        var bounds = playField.GetPlayfieldBounds();
+        var column = ScreenSize.ToWholeColumns(quark.Position.X - bounds.X) + TankTuning.BirthOffsetColumns;
+        var row = ScreenSize.ToWholeRows(quark.Position.Y - bounds.Y) + TankTuning.BirthOffsetRowsOffTopWall;
+        var spawn = new IntVector2(
+            bounds.X + ScreenSize.ToPortPixelsFromColumns(column),
+            bounds.Y + ScreenSize.ToPortPixelsFromArcadePixels(row));
         Assert.Equal(spawn, tank.Position);
-    }
-
-    [Fact]
-    public void Tank_BirthIsClampedInsideThePlayfield()
-    {
-        var playField = CreateField(1);
-        var bounds = playField.PlayfieldWall.PlayfieldBounds;
-
-        playField.MidWaveSpawners.TankSpawner.Spawn(new IntVector2(bounds.Right + 100, bounds.Bottom + 100));
-
-        var tank = Assert.Single(playField.PlayfieldEntities.Tanks);
-        Assert.True(tank.GetBounds().X >= bounds.X && tank.GetBounds().Right <= bounds.Right,
-            "tank not inside horizontally");
-        Assert.True(tank.GetBounds().Y >= bounds.Y && tank.GetBounds().Bottom <= bounds.Bottom,
-            "tank not inside vertically");
     }
 
     [Fact]

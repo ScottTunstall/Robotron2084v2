@@ -50,6 +50,49 @@ public sealed class HulkListTests
         Assert.Empty(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
     }
 
+    /// <summary>ROM <c>$0082</c>: the look for a family member comes after a step, and at no other time.</summary>
+    [Fact]
+    public void AFamilyMemberWhoWalksIntoAHulk_IsSafeUntilItMovesAgain()
+    {
+        var hulk = CreateHulk(new IntVector2(100, 100));
+        HulkList hulks = [hulk];
+        FamilyList familyList = [];
+        Assert.Empty(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+
+        familyList.Add(CreateFamilyMember(new IntVector2(100, 100)));
+        Assert.Empty(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+
+        hulk.MoveTo(new IntVector2(104, 100));
+        Assert.Single(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+    }
+
+    /// <summary>ROM <c>$00F1</c>: a hulk that a laser shoves onto a family member stomps them.</summary>
+    [Fact]
+    public void AHulkShovedOntoAFamilyMember_StompsThem()
+    {
+        var hulk = CreateHulk(new IntVector2(100, 100));
+        HulkList hulks = [hulk];
+        FamilyList familyList = [];
+        Assert.Empty(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+        familyList.Add(CreateFamilyMember(new IntVector2(100, 100)));
+
+        hulk.ApplyKnockback(Direction8.Right);
+
+        Assert.Single(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+    }
+
+    /// <summary>ROM <c>$D889</c>: the look through the family list ends at the first one found.</summary>
+    [Fact]
+    public void AHulkOnTwoFamilyMembers_StompsOneOfThemEachTimeItMoves()
+    {
+        var hulk = CreateHulk(new IntVector2(100, 100));
+        HulkList hulks = [hulk];
+        FamilyList familyList = [CreateFamilyMember(new IntVector2(100, 100)), CreateFamilyMember(new IntVector2(104, 100))];
+
+        Assert.Single(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+        Assert.Empty(hulks.GetFamilyMembersStomped(familyList, new FakeRobotFreeze(false)));
+    }
+
     [Fact]
     public void AFamilyMemberTwoHulksStandOn_IsStompedOnce_ByTheFirstHulk_WhenEachStompIsDoneBeforeTheNext()
     {
@@ -88,9 +131,13 @@ public sealed class HulkListTests
         Assert.Same(electrodeUnderSecondHulk, hits[1].Electrode);
     }
 
+    /// <summary>Makes a hulk that has just moved to a place, as only a hulk that has moved stomps anyone.</summary>
+    /// <param name="position">The place.</param>
     private static Hulk CreateHulk(IntVector2 position)
     {
-        return new Hulk(TestEntityParams.Create(new Random(1)), position, 2, () => position);
+        var hulk = new Hulk(TestEntityParams.Create(new Random(1)), position, 2, () => position);
+        hulk.MoveTo(position);
+        return hulk;
     }
 
     private static FamilyMember CreateFamilyMember(IntVector2 position)

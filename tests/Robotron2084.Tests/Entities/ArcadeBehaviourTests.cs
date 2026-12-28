@@ -10,6 +10,7 @@ using Robotron2084.Entities.Missiles.CruiseMissiles;
 using Robotron2084.Playfield;
 using Robotron2084.Playfield.Walls;
 using Robotron2084.Session.Models;
+using Robotron2084.Tuning;
 using Robotron2084.Waves;
 using Robotron2084.Waves.Models;
 using Xunit;
@@ -117,7 +118,12 @@ public sealed class ArcadeBehaviourTests
         {
             var playField = CreateLiveField();
             var bounds = playField.PlayfieldWall.PlayfieldBounds;
-            var tank = new Tank(TestEntityParams.Create(new Random(seed)), new IntVector2(bounds.X + 4, bounds.Y + 100), 200, true);
+            var tankWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Width);
+            var lastTankX = bounds.Right - tankWidth - ScreenSize.ToPortPixelsFromColumns(1);
+            var tank = new Tank(TestEntityParams.Create(new Random(seed)), new IntVector2(lastTankX, bounds.Y + 100), 200, true);
+
+            // The player stands against the right wall, so that a tank heading for them walks into it.
+            playField.Player.MoveTo(new IntVector2(bounds.Right - playField.Player.GetBounds().Width, bounds.Y + 100));
             var ticksSinceStep = 0;
             for (var tick = 0; tick < 600; tick++)
             {
