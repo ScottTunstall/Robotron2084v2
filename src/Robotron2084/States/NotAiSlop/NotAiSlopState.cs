@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Robotron2084.Audio;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input;
@@ -19,10 +20,18 @@ namespace Robotron2084.States.NotAiSlop;
 ///             It is not one of the attract cycle's screens, which start a game or open the menu page on some keys. Here every
 ///             key does the same thing.
 ///         </item>
+///         <item>
+///             The sound board's crowd roar plays as the letter settles into its place. Like every sound on the screens before
+///             a game, it is silent when ATTRACT MODE SOUND is off (<see cref="IBeforeAttractState" />). It is over before the
+///             scene is, and leaving the screen early stops it.
+///         </item>
 ///     </list>
 /// </remarks>
-internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
+internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
 {
+    /// <summary>The sound board's number for the crowd roar: <c>CDR</c>, "CROWD ROAR" (see <see cref="BoardSounds" />).</summary>
+    private const int CrowdRoarSoundNumber = 0x3A;
+
     private readonly AnyInputDetector _anyInputDetector = new();
     private readonly Func<IGameState> _createNextState;
     private readonly NotAiSlopScene _scene;
@@ -54,6 +63,14 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
 
         // The screen this one was opened from may have left the entry holding any colour.
         _textureSet.BlitterDraw.GamePalette?.ResetToDefault(NotAiSlopTuning.WhiteTextPaletteIndex);
+    }
+
+    /// <summary>Stops the crowd roar, if it is still playing, so that it does not play on over the next screen.</summary>
+    /// <remarks>When there is nothing to stop, the sound board is left alone, because stopping it makes a click.</remarks>
+    public void Close()
+    {
+        if (IsLetterInPlace() && Sound.IsPlaying())
+            Sound.StopRobotronSounds();
     }
 
     /// <summary>Draws the scene, and in December the snow: the far flakes behind the brain, the near ones in front, and none over the text.</summary>
@@ -88,7 +105,7 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
             return;
         }
 
-        _scene.Update();
+        UpdateScene();
         _snowstorm?.Update();
     }
 
@@ -111,6 +128,21 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
     private static GamePadState[] ReadGamePads()
     {
         return [.. Enumerable.Range(0, GamePad.MaximumGamePadCount).Select(GamePad.GetState)];
+    }
+
+    /// <summary>Says whether the brain has put the letter down in its place.</summary>
+    private bool IsLetterInPlace()
+    {
+        return _scene.Phase == NotAiSlopPhase.StandingStill;
+    }
+
+    /// <summary>Moves the scene on by a tick, and plays the crowd roar if that is the tick the letter settles on.</summary>
+    private void UpdateScene()
+    {
+        var wasLetterInPlace = IsLetterInPlace();
+        _scene.Update();
+        if (!wasLetterInPlace && IsLetterInPlace())
+            Sound.SendDirect(CrowdRoarSoundNumber);
     }
 
     /// <summary>Says whether it is snowing on the screen (test hook).</summary>
