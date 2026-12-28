@@ -525,30 +525,36 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         LifeState = EntityLifeState.Dead;
     }
 
-    /// <summary>Works out where a laser fired in a direction starts, measured from the player's top-left corner.</summary>
+    /// <summary>Works out where the top-left corner of a laser starts.</summary>
     /// <param name="direction">The way the laser is fired.</param>
-    /// <returns>How far to the right of the player's top-left corner, and how far below it, the laser starts, in port pixels.</returns>
+    /// <param name="playfieldBounds">The inside of the wall. Columns are counted from its left edge.</param>
+    /// <returns>The place, in port pixels. It is always on a whole column, even when the player is half a column along.</returns>
     /// <remarks>
     ///     <list type="bullet">
-    ///         <item>Original source: <c>RRG23.ASM</c>, the table of where each shot starts.</item>
-    ///         <item>Disassembly: <c>asm/robomame.asm</c> <c>MOVE_PLAYER_LASER_RIGHT</c> (<c>$3279</c>) area.</item>
+    ///         <item>Original source: <c>RRG23.ASM</c> <c>LTAB</c>, the table of where each shot starts.</item>
+    ///         <item>
+    ///             Disassembly: the table at <c>$3237</c>, 6 bytes for each direction, of which the third is the columns and
+    ///             the fourth is the rows. <c>$3215</c> to <c>$321D</c> adds them to the player's whole column and row.
+    ///         </item>
     ///     </list>
     /// </remarks>
-    private static IntVector2 GetMuzzleOffset(Direction8 direction)
+    private IntVector2 GetLaserStart(Direction8 direction, Rectangle playfieldBounds)
     {
-        (int x, int y) offset = direction switch
+        (int Columns, int Rows) offset = direction switch
         {
             Direction8.Up => (2, DirectionSigns.Up),
             Direction8.Down => (2, 4),
             Direction8.Left => (0, 4),
             Direction8.Right => (2, 4),
             Direction8.UpLeft => (0, 0),
-            Direction8.DownLeft => (0, 8),
+            Direction8.DownLeft => (0, 4),
             Direction8.UpRight => (2, 0),
-            _ => (2, 12) // Down and to the right.
+            _ => (2, 4) // Down and to the right.
         };
-        return new IntVector2(ScreenSize.ToPortPixelsFromArcadePixels(offset.x),
-            ScreenSize.ToPortPixelsFromArcadePixels(offset.y));
+        var playerColumn = ScreenSize.ToWholeColumns(_position.X - playfieldBounds.X);
+        return new IntVector2(
+            playfieldBounds.X + ScreenSize.ToPortPixelsFromColumns(playerColumn + offset.Columns),
+            _position.Y + ScreenSize.ToPortPixelsFromArcadePixels(offset.Rows));
     }
 
     /// <summary>Makes a move either sideways or up-and-down, unless the wall or an indestructible electrode is in the way.</summary>
@@ -781,8 +787,8 @@ public sealed class Player : IEntity, IAnimationFrameSource, IBrainVictim
         if (!_laserFireTimer.Tick(playerInputState.FireHeld ? fireDirection : null))
             return;
 
-        var muzzle = _position + GetMuzzleOffset(fireDirection);
-        FiredLaserThisUpdate = playField.PlayfieldPlayers.TryFireLaser(this, muzzle, fireDirection);
+        var laserStart = GetLaserStart(fireDirection, playField.GetPlayfieldBounds());
+        FiredLaserThisUpdate = playField.PlayfieldPlayers.TryFireLaser(this, laserStart, fireDirection);
         if (!FiredLaserThisUpdate)
             _laserFireTimer.TryAgainOnNextArcadeFrame();
     }

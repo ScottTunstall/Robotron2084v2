@@ -32,12 +32,14 @@ namespace Robotron2084.Entities.Players;
 /// </remarks>
 public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
 {
-    private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.MissileSizeArcadePixels);
     private readonly IContactTestStrategy _contactTestStrategy;
     private readonly IGameEvents _gameEvents;
 
     /// <summary>Times the laser's moves.</summary>
     private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
+
+    /// <summary>How big the laser is, in port pixels: the size of its picture, which depends on the way it flies.</summary>
+    private readonly (int Width, int Height) _size;
 
     private readonly TextureSet _textureSet;
     private IntVector2 _position;
@@ -56,6 +58,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
         _contactTestStrategy = entityParams.ContactTestStrategy;
         _position = position;
         Direction = direction;
+        _size = GetSize(direction);
     }
 
     /// <summary>The way the laser flies. It never changes.</summary>
@@ -87,7 +90,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
         if (playField.HitsWall(Rectangle.Union(boundsBeforeMove, GetBounds())))
         {
             // The laser stops at the wall and leaves a short flash there (ROM: RRG23 LASDIE).
-            playField.SpawnLaserWallFlare(GetBounds(), Direction);
+            playField.SpawnLaserWallFlare(boundsBeforeMove, Direction);
             Kill();
         }
     }
@@ -107,7 +110,7 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
     /// <summary>The box the laser takes up on the screen.</summary>
     public Rectangle GetBounds()
     {
-        return new Rectangle(_position.X, _position.Y, Size, Size);
+        return new Rectangle(_position.X, _position.Y, _size.Width, _size.Height);
     }
 
     /// <summary>The sprite for the way this laser is flying.</summary>
@@ -168,5 +171,19 @@ public sealed class PlayerLaser : IEntity, IAnimationFrameSource, IRemovable
             return null;
 
         return new LaserHitResult(this, targetEntity, enemyKindRow);
+    }
+
+    /// <summary>Works out how big a laser is.</summary>
+    /// <param name="direction">The way it flies.</param>
+    /// <returns>How wide and how tall it is, in port pixels.</returns>
+    private static (int Width, int Height) GetSize(Direction8 direction)
+    {
+        var (width, height) = direction switch
+        {
+            Direction8.Left or Direction8.Right => CollisionSizes.LaserSidewaysSize,
+            Direction8.Up or Direction8.Down => CollisionSizes.LaserUpAndDownSize,
+            _ => CollisionSizes.LaserDiagonalSize
+        };
+        return (ScreenSize.ToPortPixelsFromArcadePixels(width), ScreenSize.ToPortPixelsFromArcadePixels(height));
     }
 }
