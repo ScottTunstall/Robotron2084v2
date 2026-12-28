@@ -22,8 +22,8 @@ using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
-using Robotron2084.States.NotAiSlop;
 using Robotron2084.States.ScoreEntry;
+using Robotron2084.Tuning;
 
 namespace Robotron2084;
 
@@ -32,9 +32,10 @@ namespace Robotron2084;
 ///     Port-only (no arcade counterpart). Every state draws into a <see cref="ScreenSize.Width" /> x
 ///     <see cref="ScreenSize.Height" /> canvas, which is blitted to the window at ONE uniform scale and centred
 ///     there, so the game screen is never stretched. The window is the canvas at the largest whole multiple that fits
-///     the desktop and cannot be resized. Full screen scales the canvas to fit the monitor, with black bars on
-///     whichever sides it does not reach when the monitor is a different shape. <b>Alt+Enter</b> toggles
-///     full screen, <b>Escape</b> goes back (<see cref="BackNavigation" />). It also owns the shared instances every state
+///     the desktop and cannot be resized. Full screen scales the canvas to fit the monitor, less the rows that are empty
+///     at its top and bottom (<see cref="HudLayout.EmptyEdgeRows" />), with black bars on whichever sides it does not reach
+///     when the monitor is a different shape. A Release build starts in full screen,
+///     and any other build in the window. <b>Alt+Enter</b> toggles full screen, <b>Escape</b> goes back (<see cref="BackNavigation" />). It also owns the shared instances every state
 ///     passes onward:
 ///     <see cref="TextureSet" />, the input source and the high score store, all created once in LoadContent.
 /// </remarks>
@@ -42,9 +43,6 @@ namespace Robotron2084;
 /// <seealso cref="ScreenSize" />
 public sealed class RobotronGame : Game
 {
-    /// <summary>How the canvas is scaled to fill the window.</summary>
-    private const ScaleMode CanvasScaleMode = ScaleMode.Fill;
-
     /// <summary>The title of the game's window.</summary>
     private const string WindowTitle = "ScottOTron 2084";
 
@@ -64,7 +62,6 @@ public sealed class RobotronGame : Game
     /// <summary>The one source of random numbers the whole game shares.</summary>
     private readonly Random _random = new();
 
-    private Rectangle _canvasBounds = new(0, 0, ScreenSize.Width, ScreenSize.Height);
     private ControlSettings _controlSettings = null!;
     private ControlSettingsStore _controlSettingsStore = null!;
 
@@ -129,12 +126,12 @@ public sealed class RobotronGame : Game
         // 2. Blit the scene to the window at the canvas's fit: uniform, centred, the bars
         // black. The client area can change at any moment (a dragged window, a monitor
         // switch), so the fit is re-solved here — it is pure arithmetic.
-        FitCanvas();
+        var canvasBounds = GetCanvasBounds();
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Color.Black);
 
         _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
-        _spriteBatch.Draw(_renderTarget2D, _canvasBounds, Color.White);
+        _spriteBatch.Draw(_renderTarget2D, canvasBounds, Color.White);
         _spriteBatch.End();
 
         base.Draw(gameTime);
@@ -149,7 +146,8 @@ public sealed class RobotronGame : Game
         // cannot be resized. Full screen (Alt+Enter) scales the canvas to fit the monitor.
         var room = DisplayInfo.GetRoomInsideWindow(Window.Handle);
         _windowedScale = ScreenSize.ComputeMaxIntegerScale(room.X, room.Y);
-        ApplyBackBuffer(ScreenSize.Width * _windowedScale, ScreenSize.Height * _windowedScale, false);
+        ShowInWindow();
+        StartFullScreen();
 
         base.Initialize();
     }
@@ -251,10 +249,31 @@ public sealed class RobotronGame : Game
         base.Update(gameTime);
     }
 
-    /// <summary>Makes the screen the program starts on, which goes on to the title page.</summary>
-    private NotAiSlopState CreateFirstScreen()
+    /// <summary>Makes the screen the program starts on.</summary>
+    /// <remarks>
+    ///     A program started straight into a game is given the title page, which the game replaces before it is ever drawn. The
+    ///     NOT AI SLOP page would count as shown without anybody having seen it.
+    /// </remarks>
+    private IGameState CreateFirstScreen()
     {
-        return new NotAiSlopState(_gameStateParams, () => new TitleScreenState(_gameStateParams));
+        if (_directStart is not null)
+            return new TitleScreenState(_gameStateParams);
+
+        return FirstScreen.Create(_gameStateParams, () => new TitleScreenState(_gameStateParams), SaveNotAiSlopPageShown);
+    }
+
+    /// <summary>Saves that the NOT AI SLOP page has been shown.</summary>
+    /// <remarks>If the file cannot be written the game goes on, as the only harm is that the page is shown again next time.</remarks>
+    private void SaveNotAiSlopPageShown()
+    {
+        try
+        {
+            _gameSettingsStore.Save(_gameSettings);
+        }
+        catch (PersistenceException exception)
+        {
+            Debug.WriteLine($"The NOT AI SLOP page will be shown again: {exception.Message}");
+        }
     }
 
     /// <summary>
@@ -294,14 +313,43 @@ public sealed class RobotronGame : Game
         _graphicsDeviceManager.PreferredBackBufferHeight = height;
         _graphicsDeviceManager.IsFullScreen = isFullScreen;
         _graphicsDeviceManager.ApplyChanges();
-        FitCanvas();
     }
 
-    /// <summary>Re-solves where the canvas sits in the window's current client area.</summary>
-    private void FitCanvas()
+    /// <summary>Shows the game in its window.</summary>
+    private void ShowInWindow()
     {
-        _canvasBounds =
-            Presentation.CanvasDestination(Window.ClientBounds.Width, Window.ClientBounds.Height, CanvasScaleMode);
+        ApplyBackBuffer(ScreenSize.Width * _windowedScale, ScreenSize.Height * _windowedScale, false);
+    }
+
+    /// <summary>Shows the game in borderless full screen, at the desktop's own mode.</summary>
+    private void ShowFullScreen()
+    {
+        var desktopSize = DisplayInfo.GetDesktopResolution();
+        ApplyBackBuffer(desktopSize.X, desktopSize.Y, true);
+    }
+
+    /// <summary>Goes to full screen as the program starts.</summary>
+    /// <remarks>
+    ///     Only a Release build does this. The .NET SDK defines <c>RELEASE</c> for it, and without that the compiler leaves out
+    ///     the call, so a build for debugging stays in the window.
+    /// </remarks>
+    [Conditional("RELEASE")]
+    private void StartFullScreen()
+    {
+        ShowFullScreen();
+    }
+
+    /// <summary>Works out where the canvas goes in the window's current client area.</summary>
+    private Rectangle GetCanvasBounds()
+    {
+        return Presentation.CanvasDestination(Window.ClientBounds.Width, Window.ClientBounds.Height, GetCanvasScaleMode());
+    }
+
+    /// <summary>Gets how the canvas is scaled: full screen cuts off the empty rows, unless the screen that is showing uses them.</summary>
+    private ScaleMode GetCanvasScaleMode()
+    {
+        var isTrimmed = _isFullScreen && _gameStateManager.CurrentGameState is not IUntrimmedState;
+        return isTrimmed ? ScaleMode.FillTrimmed : ScaleMode.Fill;
     }
 
     /// <summary>
@@ -504,13 +552,9 @@ public sealed class RobotronGame : Game
     private void ToggleFullScreen()
     {
         if (_isFullScreen)
-        {
-            ApplyBackBuffer(ScreenSize.Width * _windowedScale, ScreenSize.Height * _windowedScale, false);
-            return;
-        }
-
-        var desktopSize = DisplayInfo.GetDesktopResolution();
-        ApplyBackBuffer(desktopSize.X, desktopSize.Y, true);
+            ShowInWindow();
+        else
+            ShowFullScreen();
     }
 
     /// <summary>True on the tick a button goes down on either controller.</summary>
