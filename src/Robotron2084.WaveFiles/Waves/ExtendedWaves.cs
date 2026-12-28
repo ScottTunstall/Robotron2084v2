@@ -44,6 +44,12 @@ public sealed class ExtendedWaves
         return Waves[index];
     }
 
+    /// <summary>Gets the number of the first wave with robots that come in through doors, or null when no wave has any.</summary>
+    public int? GetFirstWaveWithDoors()
+    {
+        return Waves.FirstOrDefault(wave => wave.HasRobotsHeldBack())?.WaveNumber;
+    }
+
     /// <summary>Works out which row of the table a wave uses: its own up to the last, then the ones that repeat, over and over.</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
     /// <returns>The wave number, from 1 to the table's last.</returns>

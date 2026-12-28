@@ -24,7 +24,6 @@ using Robotron2084.Session;
 using Robotron2084.Session.GeneralSpeech;
 using Robotron2084.Session.Models;
 using Robotron2084.Session.RobotSpeech;
-using Robotron2084.States.Attract;
 using Robotron2084.States.Models;
 using Robotron2084.States.ScoreEntry;
 using Robotron2084.Tuning;
@@ -63,7 +62,6 @@ public sealed class PlayingState : IGameState
     private readonly GameStateParams _gameStateParams;
     private readonly GameSettings _gameSettings;
 
-    private readonly HighScorePages _highScorePages;
     private readonly PauseToggle _pauseToggle = new();
     private readonly Random _random;
     private readonly SkipWaveDetector _skipWaveDetector = new();
@@ -97,7 +95,6 @@ public sealed class PlayingState : IGameState
     {
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
-        _highScorePages = gameStateParams.HighScorePages;
         _gameSession = gameSession;
         _random = gameStateParams.Random;
         _gameSettings = gameSession.GameSettings;
@@ -125,29 +122,28 @@ public sealed class PlayingState : IGameState
     ///     A <see cref="GameStyle.Classic" /> game starts with the arcade's start sound. An
     ///     <see cref="GameStyle.Extended" /> game starts without it, so nothing plays over the Berzerk robot's speech.
     /// </summary>
-    /// <param name="controlSettings">The keys and buttons the players have chosen.</param>
+    /// <param name="gameStateParams">
+    ///     What the screens share. The game takes the keys and buttons the players have chosen from it, and offers its scores to its
+    ///     style's high score table when it ends.
+    /// </param>
     /// <param name="gameSettings">
     ///     The GAME ADJUSTMENT settings (notes §131): TURNS PER PLAYER is the lives each player starts
     ///     with, EXTRA MAN EVERY the score that earns a spare life, and DIFFICULTY OF PLAY nudges every
     ///     wave's tuning.
     /// </param>
     /// <param name="mode">How many people are playing, and whether two of them take turns.</param>
-    /// <param name="textureSet">The texture set that everything is drawn with.</param>
-    /// <param name="highScorePages">The high score tables, one for each game style; the game's scores are offered to its style's table when it ends.</param>
-    /// <param name="random">The game's shared source of random numbers.</param>
     /// <param name="startingWave">The wave the game starts at.</param>
-    public static PlayingState CreateNewGame(ControlSettings controlSettings, GameSettings gameSettings, GameMode mode,
-        TextureSet textureSet, HighScorePages highScorePages, Random random, int startingWave = PlayerTuning.StartingWaveNumber)
+    public static PlayingState CreateNewGame(GameStateParams gameStateParams, GameSettings gameSettings, GameMode mode,
+        int startingWave = PlayerTuning.StartingWaveNumber)
     {
+        var controlSettings = gameStateParams.ControlSettings;
         var playerOneBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 0);
         var playerTwoBoundPlayerInputSource = new BoundPlayerInputSource(controlSettings, 1);
         if (gameSettings.GameStyle == GameStyle.Classic)
             Sound.Play(StartSoundFor(mode));
-        return new PlayingState(
-            new GameStateParams(textureSet, highScorePages, controlSettings, playerOneBoundPlayerInputSource, gameSettings, random,
-                TimeProvider.System),
-            GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings, gameSettings,
-                startingWave), true);
+        var gameSession = GameSession.CreateNewGame(mode, playerOneBoundPlayerInputSource, playerTwoBoundPlayerInputSource, controlSettings,
+            gameSettings, startingWave);
+        return new PlayingState(GameStateParams.CreateFrom(gameSession, gameStateParams, playerOneBoundPlayerInputSource), gameSession, true);
     }
 
     /// <summary>True while the player has paused the game (port only, notes §101).</summary>
@@ -509,8 +505,7 @@ public sealed class PlayingState : IGameState
     /// </summary>
     private GameStateParams CreateGameOverParams()
     {
-        return GameStateParams.CreateFrom(_gameSession, _textureSet, _highScorePages, _gameSession.GetCurrent().PlayerInputSource,
-            _random, TimeProvider.System);
+        return GameStateParams.CreateFrom(_gameSession, _gameStateParams, _gameSession.GetCurrent().PlayerInputSource);
     }
 
     /// <summary>

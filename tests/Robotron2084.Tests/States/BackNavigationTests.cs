@@ -26,7 +26,7 @@ public sealed class BackNavigationTests
     private const int StoryLine = 4;
 
     /// <summary>The place of SPRITE TEST in the DEVELOPER TOOLS page's list, counting from 0.</summary>
-    private const int SpriteTestLine = 11;
+    private const int SpriteTestLine = 12;
 
     private readonly GameStateManager _gameStateManager;
 
@@ -155,9 +155,7 @@ public sealed class BackNavigationTests
     public void FromAGame_NothingIsLeft()
     {
         _gameStateManager.TransitionTo(new MainMenuState(_gameStateParams));
-        var playingState = PlayingState.CreateNewGame(_gameStateParams.ControlSettings, _gameStateParams.GameSettings,
-            GameMode.OnePlayer,
-            _gameStateParams.TextureSet, _gameStateParams.HighScorePages, _gameStateParams.Random);
+        var playingState = PlayingState.CreateNewGame(_gameStateParams, _gameStateParams.GameSettings, GameMode.OnePlayer);
         _gameStateManager.TransitionTo(playingState);
 
         GoBack();

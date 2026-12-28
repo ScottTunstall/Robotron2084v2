@@ -4,6 +4,8 @@ using Robotron2084.Core.Models;
 using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Models;
+using Robotron2084.Session;
 using Robotron2084.States.Attract;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
@@ -153,6 +155,46 @@ public sealed class DemoPlayerInputSourceTests
     }
 
     [Fact]
+    public void Constructor_WithAPlayerNumberBelowOne_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DemoPlayerInputSource(new Random(7), 0));
+    }
+
+    [Theory]
+    [InlineData(1, -1)]
+    [InlineData(2, 1)]
+    public void Poll_WithTwoPlayersInTheMiddle_EachGoesToTheirOwnHalf(int playerNumber, int expectedMoveX)
+    {
+        var playField = EmptyTwoPlayerField();
+        var centre = playField.PlayfieldWall.PlayfieldBounds.Center;
+        foreach (var player in playField.Players)
+            player.MoveTo(new IntVector2(centre.X, centre.Y));
+
+        var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7), playerNumber);
+        demoPlayerInputSource.Bind(playField);
+
+        Assert.Equal(new IntVector2(expectedMoveX, 0), demoPlayerInputSource.Poll().MoveDirection);
+    }
+
+    [Fact]
+    public void Poll_ForPlayerTwo_FleesTheRobotNearPlayerTwo()
+    {
+        var playField = EmptyTwoPlayerField();
+        var centre = playField.PlayfieldWall.PlayfieldBounds.Center;
+        var playerTwoPosition = new IntVector2(centre.X, centre.Y);
+        playField.Players[1].MoveTo(playerTwoPosition);
+        var robotOffsetFromPlayer = new IntVector2(0, -ScreenSize.ToPortPixelsFromArcadePixels(30));
+        playField.MidWaveSpawners.EnforcerSpawner.Spawn(playerTwoPosition + robotOffsetFromPlayer);
+
+        var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7), 2);
+        demoPlayerInputSource.Bind(playField);
+        var playerInputState = demoPlayerInputSource.Poll();
+
+        Assert.Equal(new IntVector2(0, 1), playerInputState.MoveDirection);
+        Assert.Equal(new IntVector2(0, -1), playerInputState.ShootDirection);
+    }
+
+    [Fact]
     public void Poll_WithoutABoundField_IsIdle()
     {
         var demoPlayerInputSource = new DemoPlayerInputSource(new Random(7));
@@ -166,6 +208,12 @@ public sealed class DemoPlayerInputSourceTests
     private static PlayField EmptyField(Rectangle bounds)
     {
         return EmptyFieldWithInput(bounds, new FakeInputSource());
+    }
+
+    private static PlayField EmptyTwoPlayerField()
+    {
+        var secondPlayer = new PlayerStateParams(new FakeInputSource(), new LivesCounter(3), new ScoreBoard(0));
+        return new PlayFieldBuilder().WithParameters(new WaveParams(1)).WithSecondPlayer(secondPlayer).WithBounds(FullBounds).Build();
     }
 
     private static PlayField EmptyFieldWithInput(Rectangle bounds, IPlayerInputSource playerInputSource)

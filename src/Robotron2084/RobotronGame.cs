@@ -188,7 +188,7 @@ public sealed class RobotronGame : Game
         _highScorePages = _directStart is null ? HighScorePages.CreateDefault() : HighScorePages.CreateForDirectStart();
         _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource,
             _gameSettings,
-            _random, TimeProvider.System);
+            _random, TimeProvider.System, new DemoGameFactory(_random));
         _gameStateManager = new GameStateManager(CreateFirstScreen());
 
         StartSound();
@@ -492,9 +492,7 @@ public sealed class RobotronGame : Game
             if (!WasKeyPressed(keyboardState, key) || !PlayableGameModes.IsPlayable(_gameSettings.GameStyle, gameMode))
                 continue;
 
-            _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, _gameSettings, gameMode,
-                _textureSet,
-                _highScorePages, _random));
+            _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams, _gameSettings, gameMode));
             return;
         }
 
@@ -526,9 +524,7 @@ public sealed class RobotronGame : Game
     {
         var gameSettings = _gameSettingsStore.Load();
         gameSettings.GameStyle = directStart.GameStyle ?? gameSettings.GameStyle;
-        _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_controlSettings, gameSettings, directStart.GameMode,
-            _textureSet,
-            _highScorePages, _random, directStart.Wave));
+        _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams, gameSettings, directStart.GameMode, directStart.Wave));
     }
 
     /// <summary>

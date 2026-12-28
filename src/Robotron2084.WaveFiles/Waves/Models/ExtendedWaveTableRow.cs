@@ -146,6 +146,12 @@ public sealed record ExtendedWaveTableRow(
         return problems;
     }
 
+    /// <summary>Says whether the wave holds robots back, to come in through the doors.</summary>
+    public bool HasRobotsHeldBack()
+    {
+        return GetReserveCount() > 0;
+    }
+
     /// <summary>Adds a problem when the wave holds robots back and has no door to let them in by, so that it could never be won.</summary>
     /// <param name="problems">The problems found so far.</param>
     private void AddDoorProblems(List<WaveProblem> problems)

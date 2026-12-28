@@ -21,14 +21,19 @@ namespace Robotron2084.States.Attract;
 
 /// <summary>
 ///     The arcade's FANCY ATTRACT MODE (notes §94; the listing gives this game no page label, §123) — the machine plays
-///     itself. A one-player game driven by <see cref="DemoPlayerInputSource" />
+///     itself. Every player is driven by a <see cref="DemoPlayerInputSource" />
 ///     (the port's phony player; the ROM's real one is the OS ROM's ATRSW2 writer).
+///     Which game it is comes from the <see cref="DemoGameFactory" />: the arcade's one-player game, or two players
+///     together (port only, notes §187).
 ///     The field, waves and death handling are the real <see cref="PlayField" /> /
 ///     <see cref="GameSession" /> machinery — the demo is a game, not a cutscene.
 ///     The arcade's attract rules, kept:
 ///     <list type="bullet">
 ///         <item>wave clears advance the wave, through the same tunnel state;</item>
-///         <item>a death rebuilds the field for the next life;</item>
+///         <item>
+///             a death rebuilds the field for the next life, but with two players together the one who died comes back on
+///             the same field while the other plays on, as in a real game;
+///         </item>
 ///         <item>
 ///             losing ALL lives silently starts a NEW game — never a high-score entry
 ///             (the OS ROM just replays the demo);
@@ -42,7 +47,7 @@ namespace Robotron2084.States.Attract;
 public sealed class AttractState : IGameState, IAttractState
 {
     private readonly ButtonEdgeDetector _buttonEdgeDetector = new();
-    private readonly DemoPlayerInputSource _demoPlayerInputSource;
+    private readonly DemoPlayerInputSource[] _demoPlayerInputSources;
     private readonly GameSession _gameSession;
     private readonly GameStateParams _gameStateParams;
     private readonly IPlayerInputSource _humanPlayerInputSource;
@@ -51,22 +56,22 @@ public sealed class AttractState : IGameState, IAttractState
     private readonly WaveTableReader _waveTableReader = new();
     private PlayField _playField;
 
-    /// <summary>Starts a new demo game at its first wave.</summary>
+    /// <summary>Starts a new demo game, of the kind whose turn it is.</summary>
     /// <param name="gameStateParams">The attract screens' shared things; its player input is the human's, watched for a press.</param>
     public AttractState(GameStateParams gameStateParams)
-        : this(gameStateParams, CreateDemoGame(gameStateParams.Random))
+        : this(gameStateParams, gameStateParams.DemoGameFactory.Create())
     {
     }
 
-    /// <summary>Carries on a demo game, at the wave its player is on: after its tunnel, the demo plays its next wave.</summary>
+    /// <summary>Plays a demo game from the wave its players are on: a new game, or one that goes on after its tunnel.</summary>
     /// <param name="gameStateParams">The attract screens' shared things; its player input is the human's, watched for a press.</param>
-    /// <param name="demoGameSession">The demo game, whose one player is driven by a <see cref="DemoPlayerInputSource" />.</param>
-    /// <exception cref="ArgumentException">The game's player is not driven by a <see cref="DemoPlayerInputSource" />.</exception>
+    /// <param name="demoGameSession">The demo game, whose players are each driven by a <see cref="DemoPlayerInputSource" />.</param>
+    /// <exception cref="ArgumentException">A player of the game is not driven by a <see cref="DemoPlayerInputSource" />.</exception>
     public AttractState(GameStateParams gameStateParams, GameSession demoGameSession)
     {
         _gameStateParams = gameStateParams;
         _random = gameStateParams.Random;
-        _demoPlayerInputSource = GetDemoPlayerInputSource(demoGameSession);
+        _demoPlayerInputSources = [.. demoGameSession.PlayerSlots.Select(GetDemoPlayerInputSource)];
         _textureSet = gameStateParams.TextureSet;
         _humanPlayerInputSource = gameStateParams.PlayerInputSource;
         _gameSession = demoGameSession;
@@ -90,10 +95,10 @@ public sealed class AttractState : IGameState, IAttractState
             return;
         }
 
-        // The phony player reasons about the field BEFORE it moves this tick —
+        // The phony players reason about the field BEFORE they move this tick —
         // the same order PlayingState polls after its Update, except the AI needs
         // the pre-move sprite to decide its own move.
-        _demoPlayerInputSource.Bind(_playField);
+        BindDemoPlayers();
         _playField.Update(gameTime);
 
         // The demo's HUD is drawn from the session slot, whose score board and lives counter the field changes
@@ -105,26 +110,24 @@ public sealed class AttractState : IGameState, IAttractState
             return;
         }
 
+        if (IsSimultaneous())
+        {
+            HandleSimultaneousDeaths(gameStateManager);
+            return;
+        }
+
         if (_playField.IsPlayerDead())
             HandlePlayerDeath(gameStateManager);
     }
 
-    /// <summary>Makes a new one-player demo game, driven by a <see cref="DemoPlayerInputSource" />.</summary>
-    /// <param name="random">The game's shared source of random numbers.</param>
-    private static GameSession CreateDemoGame(Random random)
+    /// <summary>Gets the input source that drives a player of a demo game.</summary>
+    /// <param name="playerSlot">The player.</param>
+    private static DemoPlayerInputSource GetDemoPlayerInputSource(PlayerSlot playerSlot)
     {
-        var demoPlayerInputSource = new DemoPlayerInputSource(random);
-        return GameSession.CreateNewGame(demoPlayerInputSource, 1);
-    }
-
-    /// <summary>Gets the input source that drives a demo game's player.</summary>
-    /// <param name="demoGameSession">The demo game.</param>
-    private static DemoPlayerInputSource GetDemoPlayerInputSource(GameSession demoGameSession)
-    {
-        if (demoGameSession.GetCurrent().PlayerInputSource is DemoPlayerInputSource demoPlayerInputSource)
+        if (playerSlot.PlayerInputSource is DemoPlayerInputSource demoPlayerInputSource)
             return demoPlayerInputSource;
 
-        throw new ArgumentException("A demo game's player must be driven by a demo player input source.", nameof(demoGameSession));
+        throw new ArgumentException("A demo game's player must be driven by a demo player input source.", nameof(playerSlot));
     }
 
     /// <summary>Says whether the human has just pressed any button.</summary>
@@ -134,7 +137,14 @@ public sealed class AttractState : IGameState, IAttractState
         return _buttonEdgeDetector.Advance(humanInputState).AnyPressed();
     }
 
-    /// <summary>Moves the demo's player on to the next wave, through the tunnel.</summary>
+    /// <summary>Shows the phony players the playfield as it is now.</summary>
+    private void BindDemoPlayers()
+    {
+        foreach (var demoPlayerInputSource in _demoPlayerInputSources)
+            demoPlayerInputSource.Bind(_playField);
+    }
+
+    /// <summary>Moves the demo on to the next wave, through the tunnel.</summary>
     /// <param name="gameStateManager">Moves the demo on to the tunnel.</param>
     private void HandleWaveCleared(GameStateManager gameStateManager)
     {
@@ -142,13 +152,38 @@ public sealed class AttractState : IGameState, IAttractState
         gameStateManager.TransitionTo(new WaveClearState(_gameStateParams, _gameSession, true));
     }
 
-    /// <summary>Puts the demo's player on the next wave, with nothing kept from the last one.</summary>
+    /// <summary>Puts every player of the demo on the next wave, with nothing kept from the last one.</summary>
     /// <remarks>Original source: <c>GEXX</c>, where the wave counter skips 0 when it wraps.</remarks>
     private void AdvanceToNextWave()
     {
-        var playerSlot = _gameSession.GetCurrent();
-        playerSlot.Wave = (playerSlot.Wave % PlayingState.WaveCounterWrap) + 1;
-        playerSlot.SavedWaveParams = null;
+        foreach (var playerSlot in _gameSession.PlayerSlots)
+        {
+            playerSlot.Wave = (playerSlot.Wave % PlayingState.WaveCounterWrap) + 1;
+            playerSlot.SavedWaveParams = null;
+        }
+    }
+
+    /// <summary>Says whether two players are on the playfield together (port only).</summary>
+    private bool IsSimultaneous()
+    {
+        return _gameSession.GameMode == GameMode.TwoPlayerSimultaneous;
+    }
+
+    /// <summary>
+    ///     Shows the high score tables when both players of a two-player simultaneous demo are out of lives (port only). Until then
+    ///     the playfield brings back a player who has died, and the turn passes to the one still in the game, whose score stays lit.
+    /// </summary>
+    /// <param name="gameStateManager">Moves the demo on to the high score tables.</param>
+    private void HandleSimultaneousDeaths(GameStateManager gameStateManager)
+    {
+        if (_playField.Players.AreAllDead() && !_gameSession.AnyPlayerSlotHasLives())
+        {
+            gameStateManager.TransitionTo(AttractNavigation.CreateHighScoreTables(_gameStateParams));
+            return;
+        }
+
+        if (!_gameSession.GetCurrent().HasLives())
+            _gameSession.SwitchToPlayerWithLives();
     }
 
     /// <summary>Starts the demo player's next life, or shows the high score tables when they have none left.</summary>
@@ -176,32 +211,60 @@ public sealed class AttractState : IGameState, IAttractState
         _gameSession.GetCurrent().SavedWaveParams = _playField.GetWaveParamsForNextLife();
     }
 
-    /// <summary>Builds the playfield for the wave the demo's player is on.</summary>
+    /// <summary>Builds the playfield for the wave the demo is on, with a player who is already out of lives taken out of play.</summary>
     private PlayField BuildField()
     {
         var slot = _gameSession.GetCurrent();
-        // The demo is the same game, so a death keeps the survivors here too (notes §134). It is the arcade's demo, so it
-        // plays the CLASSIC waves whatever the game style.
+        // The demo is the same game, so a death keeps the survivors here too (notes §134).
         var waveParams = BozoMode.Apply(slot.SavedWaveParams ?? ReadFreshWave(slot.Wave), slot.GetSpareLives());
         WallColourCycle wallColourCycle = new();
-        return new PlayField(
+        var playField = new PlayField(
             new EntityParams(_textureSet, NullGameEvents.Instance, _random, new PixelContactTestStrategy(new SpriteCollision())),
             new WaveStartParams(waveParams, new ArcadeBugParams()),
-            new PlayfieldPlayersParams(new PlayerStateParams(_demoPlayerInputSource, slot.LivesCounter, slot.ScoreBoard), invincibleForTesting: false),
+            CreatePlayfieldPlayersParams(),
             new PlayfieldDisplayParams(PlayfieldLayout.GetInnerBounds(), wallColourCycle, _textureSet.BlitterDraw.GamePalette));
+
+        foreach (var player in playField.Players.GetPlayersWithNoLivesRemaining())
+            player.TakeOutOfPlay();
+
+        return playField;
     }
 
-    /// <summary>Reads a wave of the CLASSIC one-player game, with its Christmas trees when it is December.</summary>
+    /// <summary>Makes what the playfield needs to put the demo's players on it, one or two. They can be killed.</summary>
+    private PlayfieldPlayersParams CreatePlayfieldPlayersParams()
+    {
+        PlayerStateParams[] playerStateParams =
+        [
+            .. _gameSession.PlayerSlots.Select(playerSlot =>
+                new PlayerStateParams(playerSlot.PlayerInputSource, playerSlot.LivesCounter, playerSlot.ScoreBoard))
+        ];
+        return new PlayfieldPlayersParams(playerStateParams[0], playerStateParams.ElementAtOrDefault(1), invincibleForTesting: false);
+    }
+
+    /// <summary>Reads a wave of the demo's own game style and game mode, with its Christmas extras when it is December.</summary>
     /// <param name="waveNumber">The wave number.</param>
     private WaveParams ReadFreshWave(int waveNumber)
     {
-        var waveParams = _waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
-        return XmasElectrodeSeason.Apply(waveParams, GameStyle.Classic, _gameStateParams.TimeProvider);
+        var gameStyle = _gameSession.GameSettings.GameStyle;
+        var waveParams = _waveTableReader.ReadWave(waveNumber, gameStyle, _gameSession.GameMode);
+        return XmasElectrodeSeason.Apply(waveParams, gameStyle, _gameStateParams.TimeProvider);
     }
 
     /// <summary>Gets the wave the demo is playing (test hook).</summary>
     internal int GetDemoWave()
     {
         return _gameSession.GetCurrent().Wave;
+    }
+
+    /// <summary>Gets the playfield the demo is being played on (test hook).</summary>
+    internal PlayField GetPlayField()
+    {
+        return _playField;
+    }
+
+    /// <summary>Gets the game the demo is playing (test hook).</summary>
+    internal GameSession GetGameSession()
+    {
+        return _gameSession;
     }
 }

@@ -1,6 +1,7 @@
 using Robotron2084.Audio;
 using Robotron2084.Input;
 using Robotron2084.Persistence;
+using Robotron2084.States.Attract;
 using Robotron2084.States;
 using Robotron2084.States.Menus;
 using Robotron2084.States.Menus.Models;
@@ -84,7 +85,7 @@ public sealed class MainMenuStateSoundTests : IDisposable
     private static MainMenuState CreateMenu()
     {
         var gameStateParams = new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
-            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), TimeProvider.System);
+            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), TimeProvider.System, new DemoGameFactory(new Random(1)));
         return new MainMenuState(gameStateParams);
     }
 

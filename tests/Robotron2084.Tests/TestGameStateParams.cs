@@ -1,6 +1,7 @@
 using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Persistence;
+using Robotron2084.States.Attract;
 using Robotron2084.States.Models;
 
 namespace Robotron2084.Tests;
@@ -26,6 +27,6 @@ internal static class TestGameStateParams
     public static GameStateParams Create(TextureSet textureSet, int month)
     {
         return new GameStateParams(textureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
-            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), FakeTimeProvider.CreateForMonth(month));
+            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), FakeTimeProvider.CreateForMonth(month), new DemoGameFactory(new Random(1)));
     }
 }

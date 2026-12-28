@@ -30,11 +30,12 @@ namespace Robotron2084.States.DeveloperTools;
 ///     the cycle
 ///     shows them: the title page on its arcade pane (the ROBOTRON 2084 presentation page as the cabinet
 ///     prints it), the title page on the pane that carries the port's credit, the STORY movie, the
-///     machine playing itself, the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page), the
+///     machine playing itself (the CLASSIC demo with one player, and the EXTENDED one with two together), the CLASSIC and the EXTENDED HIGH SCORE tables (each on its own, then the title page), the
 ///     EXTENDED table as it celebrates a new high score, with its fireworks,
 ///     the DEFINE INPUTS page, the GAME ADJUSTMENT
 ///     page with the gameplay settings (notes §131), the SPRITE TEST page, the SOUND TEST page and the GORF, BERZERK and
 ///     GENERAL SPEECH TEST pages (notes §149). The lines after the tenth have no number keys.
+///     The list is longer than the page has room for, so it scrolls to keep the cursor in sight, and a line under it says so.
 ///     Keys: Up/Down (or the stick) moves the cursor, Enter (or A) chooses, and 1 to 9, then 0, choose a line
 ///     directly. F10 (or B) closes the page — back to the title, the one attract screen this page's options
 ///     do not already reach — which is why the shell's F10 switch leaves this page to the page itself.
@@ -59,15 +60,15 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int HeadingPaletteIndex = 9;
 
-    /// <summary>
-    ///     How far the first instruction line is below the row an option after the last one would take, in arcade pixels, so
-    ///     the instructions always start under the list however long it is.
-    /// </summary>
-    private const int InstructionsOffset = 1;
+    /// <summary>How far the first instruction line is below the line that says the list scrolls, in arcade pixels.</summary>
+    private const int InstructionsOffset = 9;
 
     private const int LabelColumn = 37;
 
     private const int LineStep = 9;
+
+    /// <summary>How many options the list shows at once.</summary>
+    private const int MostOptionsShown = 15;
 
     // The page's own colours (notes §108) are the GAME ADJUSTMENT page's: WHITE (palette index 9) for the
     // heading, the instructions and the exit line, GREEN (palette index 6) for the options themselves. No palette index
@@ -75,6 +76,14 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     // from may have left them holding anything — so the page writes the two itself on entry.
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int OptionPaletteIndex = 6;
+
+    private const string ScrollLine = "USE CURSOR KEYS TO SCROLL";
+
+    /// <summary>
+    ///     How far the line that says the list scrolls is below the row an option after the last one shown would take, in arcade
+    ///     pixels.
+    /// </summary>
+    private const int ScrollLineOffset = 1;
 
     /// <summary>How far the second instruction line is below the first, in arcade pixels.</summary>
     private const int SecondInstructionOffset = 9;
@@ -106,7 +115,8 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
         "TITLE PAGE 1",
         "TITLE PAGE 2",
         "STORY",
-        "DEMO",
+        "DEMO (SINGLE PLAYER CLASSIC)",
+        "DEMO (TWO PLAYER SIMULTANEOUS, EXTENDED)",
         "HIGH SCORE (CLASSIC)",
         "HIGH SCORE (EXTENDED)",
         "HIGH SCORE (FIREWORKS)",
@@ -169,9 +179,11 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     {
         DrawHeading(spriteBatch, Title, TitleRow);
 
-        for (var line = 0; line < Options.Length; line++)
-            DrawOption(spriteBatch, line, GetOptionRow(line));
+        var firstLineShown = GetFirstLineShown();
+        for (var shownIndex = 0; shownIndex < MostOptionsShown; shownIndex++)
+            DrawOption(spriteBatch, firstLineShown + shownIndex, GetOptionRow(shownIndex));
 
+        DrawInstruction(spriteBatch, ScrollLine, GetScrollLineRow());
         var instructionsRow = GetInstructionsRow();
         DrawInstruction(spriteBatch, ChooseLine, instructionsRow);
         DrawInstruction(spriteBatch, DirectLine, instructionsRow + SecondInstructionOffset);
@@ -245,23 +257,45 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
         return GetInstructionsRow() + ExitLineOffset;
     }
 
-    /// <summary>Where the first instruction line is drawn, in arcade pixels down the page: just under the list (test hook).</summary>
+    /// <summary>Where the first instruction line is drawn, in arcade pixels down the page (test hook).</summary>
     internal static int GetInstructionsRow()
     {
-        return GetOptionRow(Options.Length) + InstructionsOffset;
+        return GetScrollLineRow() + InstructionsOffset;
     }
 
-    /// <summary>How many options the page lists (test hook).</summary>
+    /// <summary>Where the line that says the list scrolls is drawn, in arcade pixels down the page: just under the list (test hook).</summary>
+    internal static int GetScrollLineRow()
+    {
+        return GetOptionRow(MostOptionsShown) + ScrollLineOffset;
+    }
+
+    /// <summary>How many options the page has, shown or not (test hook).</summary>
     internal static int GetOptionCount()
     {
         return Options.Length;
     }
 
-    /// <summary>Where an option's line is drawn, in arcade pixels down the page (test hook).</summary>
-    /// <param name="line">The option's place in the list, counting from 0.</param>
-    internal static int GetOptionRow(int line)
+    /// <summary>How many options the page shows at once (test hook).</summary>
+    internal static int GetShownOptionCount()
     {
-        return FirstLineRow + line * LineStep;
+        return MostOptionsShown;
+    }
+
+    /// <summary>Where an option's line is drawn, in arcade pixels down the page (test hook).</summary>
+    /// <param name="shownIndex">The option's place among the ones shown, counting from 0.</param>
+    internal static int GetOptionRow(int shownIndex)
+    {
+        return FirstLineRow + (shownIndex * LineStep);
+    }
+
+    /// <summary>
+    ///     Gets the option at the top of the part of the list that is shown (test hook). The cursor is in the middle of that part,
+    ///     except near either end of the list.
+    /// </summary>
+    /// <returns>The option's place in the list, counting from 0.</returns>
+    internal int GetFirstLineShown()
+    {
+        return Math.Clamp(Line - (MostOptionsShown / 2), 0, Options.Length - MostOptionsShown);
     }
 
     /// <summary>Says whether the page was closed: F10, or a controller's B button.</summary>
@@ -287,7 +321,10 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
             // The title page on the pane that carries the port's credit.
             () => new TitleScreenState(_gameStateParams, TitleTextPane.Port),
             () => new StorylineState(_gameStateParams),
-            () => new AttractState(_gameStateParams),
+            // Each demo is asked for by name, so the attract cycle's turns are left as they were (notes §187).
+            () => new AttractState(_gameStateParams, _gameStateParams.DemoGameFactory.CreateClassicOnePlayer()),
+            // Port only: the EXTENDED demo.
+            () => new AttractState(_gameStateParams, _gameStateParams.DemoGameFactory.CreateExtendedTwoPlayerSimultaneous()),
             () => CreateHighScoreTable(GameStyle.Classic),
             () => CreateHighScoreTable(GameStyle.Extended),
             // Port only: the EXTENDED table as it comes up after a game that put a score into it.

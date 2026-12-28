@@ -298,9 +298,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         switch (line)
         {
             case MainMenuLine.StartGame:
-                gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams.ControlSettings,
-                    _gameStateParams.GameSettings,
-                    _gameMode, _textureSet, _gameStateParams.HighScorePages, _gameStateParams.Random));
+                gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams, _gameStateParams.GameSettings, _gameMode));
                 return true;
 
             case MainMenuLine.GameStyle:

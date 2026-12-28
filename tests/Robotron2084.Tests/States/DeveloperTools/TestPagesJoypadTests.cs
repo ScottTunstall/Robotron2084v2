@@ -5,6 +5,7 @@ using Robotron2084.Input;
 using Robotron2084.Input.Models;
 using Robotron2084.Persistence;
 using Robotron2084.States;
+using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest;
@@ -17,7 +18,7 @@ namespace Robotron2084.Tests.States.DeveloperTools;
 public sealed class TestPagesJoypadTests
 {
     /// <summary>The place of SPRITE TEST in the DEVELOPER TOOLS page's list, counting from 0.</summary>
-    private const int SpriteTestLine = 11;
+    private const int SpriteTestLine = 12;
 
     private static readonly InputSnapshot StickDown = TestSnapshots.WithPad(TestPads.Pad(new Vector2(0, -1)));
 
@@ -121,7 +122,7 @@ public sealed class TestPagesJoypadTests
     private static GameStateParams CreateGameStateParams()
     {
         return new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
-            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), TimeProvider.System);
+            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), TimeProvider.System, new DemoGameFactory(new Random(1)));
     }
 
     /// <summary>Gives a page one tick with something pressed, then one with it let go.</summary>

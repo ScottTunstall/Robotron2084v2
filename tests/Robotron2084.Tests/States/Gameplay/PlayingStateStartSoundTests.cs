@@ -1,5 +1,4 @@
 using Robotron2084.Audio;
-using Robotron2084.Input;
 using Robotron2084.Persistence;
 using Robotron2084.Session.Models;
 using Robotron2084.States.Gameplay;
@@ -53,8 +52,7 @@ public sealed class PlayingStateStartSoundTests : IDisposable
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
         gameSettings.GameStyle = gameStyle;
-        _ = PlayingState.CreateNewGame(ControlSettings.CreateDefaults(), gameSettings, GameMode.OnePlayer,
-            TestTextures.SharedTextureSet, TestHighScorePages.Create(), new Random(1));
+        _ = PlayingState.CreateNewGame(TestGameStateParams.Create(), gameSettings, GameMode.OnePlayer);
         for (var tick = 0; tick < TicksToListen; tick++)
             Sound.Tick();
 
