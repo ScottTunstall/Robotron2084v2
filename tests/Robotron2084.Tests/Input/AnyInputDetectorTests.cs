@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Robotron2084.Tests.Input;
 
-/// <summary>Any key, and any button, trigger or stick of any gamepad, counts as a press. Port only.</summary>
+/// <summary>Any key but Escape, and any button, trigger or stick of any gamepad, counts as a press. Port only.</summary>
 public sealed class AnyInputDetectorTests
 {
     /// <summary>More gamepads than the game is played with.</summary>
@@ -16,7 +16,6 @@ public sealed class AnyInputDetectorTests
     [Theory]
     [InlineData(Keys.Enter)]
     [InlineData(Keys.Q)]
-    [InlineData(Keys.Escape)]
     public void AnyKey_IsAPress_OnceUntilItIsLetGo(Keys key)
     {
         Assert.False(Advance());
@@ -34,6 +33,15 @@ public sealed class AnyInputDetectorTests
         Assert.False(Advance(new KeyboardState(Keys.Enter)));
 
         Assert.True(Advance(new KeyboardState(Keys.Enter, Keys.A)));
+    }
+
+    [Fact]
+    public void Escape_IsNotAPress_ButAnotherKeyIsWhileItIsHeld()
+    {
+        Assert.False(Advance());
+
+        Assert.False(Advance(new KeyboardState(Keys.Escape)));
+        Assert.True(Advance(new KeyboardState(Keys.Escape, Keys.A)));
     }
 
     [Fact]

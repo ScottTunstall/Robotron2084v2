@@ -4,11 +4,12 @@ using Robotron2084.Input.Extensions;
 
 namespace Robotron2084.Input;
 
-/// <summary>Notices when anything at all is pressed: any key, or any button, pad, trigger or stick of any gamepad.</summary>
+/// <summary>Notices when anything at all is pressed: any key but Escape, or any button, pad, trigger or stick of any gamepad.</summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>Something that is already down on the first look does not count until it is let go and pressed again.</item>
 ///         <item>Nothing on the keyboard counts while Alt is held, because Alt+Enter is the full-screen key.</item>
+///         <item>Escape never counts, because it is the key that goes back.</item>
 ///     </list>
 /// </remarks>
 internal sealed class AnyInputDetector
@@ -58,10 +59,10 @@ internal sealed class AnyInputDetector
         return AllButtons.Any(button => gamePadState.IsButtonDown(button) && !previousGamePadState.IsButtonDown(button));
     }
 
-    /// <summary>Says whether a key went down, with Alt not held.</summary>
+    /// <summary>Says whether a key other than Escape went down, with Alt not held.</summary>
     private static bool WasAnyKeyPressed(KeyboardState keyboardState, KeyboardState previousKeyboardState)
     {
         return !keyboardState.IsAltHeld()
-               && keyboardState.GetPressedKeys().Any(key => !previousKeyboardState.IsKeyDown(key));
+               && keyboardState.GetPressedKeys().Any(key => key != Keys.Escape && !previousKeyboardState.IsKeyDown(key));
     }
 }
