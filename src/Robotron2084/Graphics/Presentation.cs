@@ -13,8 +13,7 @@ namespace Robotron2084.Graphics;
 ///     Port-only: the arcade's canvas IS its screen, so it has no fit to choose. The canvas is never
 ///     stretched — it keeps the shape <see cref="ScreenSize.WidthInArcadePixels" />:
 ///     <see cref="ScreenSize.HeightInArcadePixels" />
-///     gives it — and a client area smaller than the canvas crops it rather than scaling below 1x. Pure, so
-///     any client size can be checked without a graphics device.
+///     gives it. Pure, so any client size can be checked without a graphics device.
 /// </remarks>
 /// <seealso cref="ScreenSize" />
 public static class Presentation

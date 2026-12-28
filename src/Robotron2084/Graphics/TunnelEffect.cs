@@ -90,15 +90,6 @@ public sealed class TunnelEffect
     /// <summary>It is the starting value of <see cref="_topRow" />.</summary>
     private const int StartTopRow = 0x80;
 
-    /// <summary>
-    ///     The ROM's screen is 304 px (152 columns) by 256 rows, and the port's SCREEN is
-    ///     <see cref="ScreenSize.Width" />x<see cref="ScreenSize.Height" /> real pixels, so a ROM pixel is
-    ///     that ratio across and that ratio down (notes §84).
-    /// </summary>
-    private const float ArcadePixelToScreenX = ScreenSize.Width / (float)HudLayout.ArcadeScreenWidth;
-
-    private const float ArcadePixelToScreenY = ScreenSize.Height / (float)HudLayout.ArcadeScreenHeight;
-
     /// <summary>The erase pass's rings, drawn ON TOP of the coloured ones in black.</summary>
     private readonly List<TunnelRing> _blackRings = [];
 
@@ -193,9 +184,13 @@ public sealed class TunnelEffect
         return ((packed >> 4) & 0x0F, packed & 0x0F);
     }
 
+    /// <summary>
+    ///     The port row a ROM row starts at: its place on the arcade's screen (<see cref="HudLayout.ArcadeScreen" />), which
+    ///     is 304 px (152 columns) by 256 rows wherever the port's screen puts it.
+    /// </summary>
     internal static int GetRowY(int arcadeRow)
     {
-        return (int)MathF.Round(arcadeRow * ArcadePixelToScreenY);
+        return HudLayout.ToPortY(arcadeRow);
     }
 
     /// <summary>
@@ -214,7 +209,7 @@ public sealed class TunnelEffect
     }
 
     /// <summary>
-    ///     The port pixel a ROM pixel starts at, and the port row a ROM row starts at.
+    ///     The port pixel a ROM pixel starts at, on the arcade's screen (<see cref="HudLayout.ArcadeScreen" />).
     ///     Every span below is drawn from its own first pixel to the NEXT pixel's first — so two
     ///     adjacent rows (or columns) tile edge to edge and cannot leave a seam. Truncating each
     ///     one to a whole pixel is what drew a black line between every band and made the inner
@@ -222,7 +217,7 @@ public sealed class TunnelEffect
     /// </summary>
     internal static int ToPixelX(int arcadePixel)
     {
-        return (int)MathF.Round(arcadePixel * ArcadePixelToScreenX);
+        return HudLayout.ToPortX(arcadePixel);
     }
 
     /// <summary>
