@@ -104,13 +104,15 @@ public sealed class PresentationTests
     [Fact]
     public void IntegerModeLetterboxesWhereFillModeWouldFitExactly()
     {
-        // 1440x900 has the canvas's own 8:5 shape, so the exact fraction fills it at EVERY scale
-        // while the whole multiple leaves bars unless that shape happens to be a whole multiple too.
-        var fill = Presentation.CanvasDestination(1440, 900, ScaleMode.Fill);
-        Assert.Equal(new Rectangle(0, 0, 1440, 900), fill);
+        // A client area of the canvas's own shape, one and a half times its size: the exact fraction fills it,
+        // while the whole multiple leaves bars, since one and a half is not a whole multiple.
+        var clientWidth = ScreenSize.Width * 3 / 2;
+        var clientHeight = ScreenSize.Height * 3 / 2;
+        var fill = Presentation.CanvasDestination(clientWidth, clientHeight, ScaleMode.Fill);
+        Assert.Equal(new Rectangle(0, 0, clientWidth, clientHeight), fill);
 
-        var whole = ScreenSize.ComputeMaxIntegerScale(1440, 900);
-        var integer = Presentation.CanvasDestination(1440, 900, ScaleMode.Integer);
+        var whole = ScreenSize.ComputeMaxIntegerScale(clientWidth, clientHeight);
+        var integer = Presentation.CanvasDestination(clientWidth, clientHeight, ScaleMode.Integer);
         Assert.Equal(whole * ScreenSize.Width, integer.Width);
         Assert.Equal(whole * ScreenSize.Height, integer.Height);
 

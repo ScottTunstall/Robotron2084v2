@@ -1,5 +1,6 @@
 using Robotron2084.Core;
 using Robotron2084.Graphics;
+using Robotron2084.Tuning;
 using Xunit;
 
 namespace Robotron2084.Tests.Graphics;
@@ -44,10 +45,12 @@ public sealed class TunnelEffectTests
             Assert.True(TunnelEffect.ToPixelX(pixel + 1) > TunnelEffect.ToPixelX(pixel),
                 $"ROM pixel {pixel} must be at least one port pixel wide");
 
-        // The ROM's 256 rows fill the port's whole screen height, and no more.
-        Assert.Equal(0, TunnelEffect.GetRowY(0));
-        Assert.Equal(ScreenSize.Height, TunnelEffect.GetRowY(256));
-        Assert.Equal(ScreenSize.Width, TunnelEffect.ToPixelX(304));
+        // The ROM's 256 rows and 304 pixels fill the arcade's screen, wherever the port's screen puts it, and no more.
+        var arcadeScreen = HudLayout.ArcadeScreen.GetPortBounds();
+        Assert.Equal(arcadeScreen.Top, TunnelEffect.GetRowY(0));
+        Assert.Equal(arcadeScreen.Bottom, TunnelEffect.GetRowY(256));
+        Assert.Equal(arcadeScreen.Left, TunnelEffect.ToPixelX(0));
+        Assert.Equal(arcadeScreen.Right, TunnelEffect.ToPixelX(304));
     }
 
     [Fact]
