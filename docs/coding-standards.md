@@ -903,6 +903,15 @@ caller.
 AND COS FROM THIS SOURCE CODE ENTIRELY. Everything should be done in integers."* A curve such as Gorf's hop is
 whole-number arithmetic (`GorfPath.GetHopHeight`), as the arcade's own code is. `tools/lint-conventions.ps1` checks it.
 
+**NUM-9. Every layout copes with any screen resolution and window size.** The author: *"any layouts MUST accommodate
+for screen resolution/window size changes"*. Nothing is placed at fixed screen coordinates. Lay things out in arcade
+pixels in a `ScreenArea`, centred on the screen: `HudLayout.ArcadeScreen` for anything on the arcade's own screen (the
+playfield, the HUD and the arcade's pages), `PageLayout.Page` for the port's own pages. Or place them relative to
+`ScreenSize.Width` and `ScreenSize.Height`, as centring does. Changing `ScreenSize`'s constants, or the size of the
+window, must never move anything off the screen, make two things overlap, or change the playfield's size, which is
+always the arcade's (`PlayfieldLayout`). A test of a page's layout checks it against its area, never against fixed
+screen numbers.
+
 ## 5. Time and state
 
 **TIME-1. One timer idiom.** Anything that happens every so many fiftieths of a second is timed by a
@@ -1357,6 +1366,9 @@ grep -rnE '(\+=|-=) 5;|\* 6\b|>= 6\b|< 6\b|= 6;|SixthsPer|Fifths|_sixths|_fifths
 
 # Column literal and hand-rolled scaling (NUM-3, NUM-4)
 grep -rnE 'ToPortPixelsFromArcadePixels\(2\b|ToPortPixelsFromArcadePixels\(2 \*|\* ScreenSize\.PortPixelsPerArcadePixel|/ 256\b|>> 8\b|<< 8\b' src --include=*.cs
+
+# Fixed screen sizes (NUM-9): the old canvas's numbers must not come back; each hit needs a look
+grep -rnE '\b(640|400|512)\b' src --include=*.cs | grep -v '///'
 
 # Unit-suffix mistakes (NAM-2)
 grep -rnoE '\w*ArcadeTicks\w*' src tests --include=*.cs

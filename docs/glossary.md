@@ -24,10 +24,10 @@ Never call the clock unit "fifths", "sixths" or "6ths".
 
 | Word | What it means | Name ending in code |
 |---|---|---|
-| **arcade pixel** | One dot on the original arcade screen, which was 304 dots across and 256 down. This game's own screen is `WidthInArcadePixels` by `HeightInArcadePixels` of them (320 by 200). Sizes and distances copied from the arcade are in these. | `...ArcadePixels` |
+| **arcade pixel** | One dot on the original arcade screen, which was 304 dots across and 256 down. This game's own screen is `WidthInArcadePixels` by `HeightInArcadePixels` of them (320 by 256), just enough to hold the arcade's whole screen and the port's own pages. Sizes and distances copied from the arcade are in these. | `...ArcadePixels` |
 | **column** | The arcade's way of counting across: one column is one byte of the arcade's video memory across, which holds `ArcadePixelsPerByte` (2) arcade pixels. | `...Columns` |
 | **row** | The arcade's way of counting down: one row is 1 arcade pixel tall. | `...Rows` |
-| **port pixel** | One dot on the 640 by 400 screen this version of the game draws. Everything in the game is measured in these. `PortPixelsPerArcadePixel` (2) of them across make one arcade pixel, and `ScreenSize.ToPortPixelsFromArcadePixels` does the sum. | `...PortPixels` |
+| **port pixel** | One dot on the 640 by 512 screen this version of the game draws. Everything in the game is measured in these. `PortPixelsPerArcadePixel` (2) of them across make one arcade pixel, and `ScreenSize.ToPortPixelsFromArcadePixels` does the sum. | `...PortPixels` |
 | **canvas pixel** | One dot on the real window, after that screen is stretched to fit it. Only used inside `Presentation`. | (none) |
 | **subpixel** | A 256th of a pixel. The arcade kept positions this precisely. | `...Subpixels` |
 

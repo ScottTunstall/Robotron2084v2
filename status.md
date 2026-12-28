@@ -1458,7 +1458,7 @@ mechanism rather than a special case:
   `Brains_TargetTheNearestMember_OnceMikeysSlotIsFree` (**509 tests, 0 failed, 0 skipped**; Debug + Release 0
   warnings; 12 s launch smoke green).
 
-## OPEN — ASK THE AUTHOR NEXT SESSION (2026-09-27) — notes §129, ledger Q-007: the sound sequencer's tempo
+## CLOSED 2026-12-28 (notes §129.1): the sound sequencer's tempo is right — was OPEN (2026-09-27), notes §129, ledger Q-007
 
 **Do not change this without asking.** Found while answering whether the sound runs independently of the
 game (it does: playback is on XNA's audio thread, and the sequencer is frame-locked exactly as the arcade's

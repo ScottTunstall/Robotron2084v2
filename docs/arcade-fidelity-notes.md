@@ -2570,8 +2570,8 @@ P+3      : note  (0..63)
 P+4..    : (dur, len, note) triplets until dur == 0
 ```
 
-**Priority preemption** (`$56` = current priority): new sound plays only if its
-priority is strictly higher; the interrupt (`$D3E0`, every vblank) decrements
+**Priority preemption** (`$56` = current priority): new sound plays unless its
+priority is lower (`BCS` at `$D3CF`; corrected 2026-12-28, §129); the interrupt (`$D3E0`, every vblank) decrements
 `$57` (note remaining); at 0 it decrements `$58` (notes remaining in the entry)
 and, at 0, advances X by 3 and loads the next entry.
 
@@ -5173,7 +5173,7 @@ previously drew the cyan `WallColorCycle`.
   The ROM's `LASDIE` dispatches on the crossed edge: `LASDIH` (a LEFT/RIGHT wall)
   paints a SOLID 2-column x 4-row block in LASCOL for 2 frames then repaints it in
   WALCOL; `LASDIV` (a TOP/BOTTOM wall) instead ANDs WALCOL's HIGH nibble onto
-  LASCOL's LOW nibble — a vertical DITHER, so the wall shows through alternate
+  LASCOL's LOW nibble — (WRONG, see §186: it is solid) a vertical DITHER, so the wall shows through alternate
   rows. The port paints over the wall band for 2 port ticks, solid for vertical
   walls, alternating arcade rows for horizontal ones.
 
@@ -10432,6 +10432,17 @@ earlier in the final phrase). Measure against MAME first, then judge by ear.
 **ASK THE AUTHOR NEXT SESSION** before changing anything (their words: *"Make a note of it, and next time
 we continue, ask me"*). Also recorded as Q-007 in `ledger.md` and in `status.md`.
 
+### 129.1 Measured in MAME: the tempo is right, and equal sounds cut each other off (2026-12-28)
+
+**Author:** *"The player laser doesn't sound right"* (`ledger.md` D-210). The ROM was run in MAME with the fire stick held, and every write to `SNDX`, `SNDPRI` and the sound board's port was logged.
+
+- **The tempo is right.** `LASSND`'s 8 units last 133 ms, which is 16.67 ms a unit, as the source's comment says and as the port plays it. The 150 ms above was wrong. Q-007 is closed, with nothing to change.
+- **A sound of the same priority takes over.** `SNDPRI` was `$D0` and was written `$D0` again 118 times in 15 seconds. The check is `CMPA $56 / BCS $D3DE`, which turns down a lower priority only. The port turned down an equal one too, so a shot made no sound while a robot's explosion was playing, and an explosion made none during a shot. `SoundEngine` now goes by the ROM's rule.
+- **Port only, kept:** the wave-end music's hold (§128) is given up only to a more important sound.
+- **Not changed:** a held laser fires every 133 ms in the arcade, 8 redraws at 60 a second. The port's is every 160 ms, because its rate of fire is 50 frames a second (§176).
+
+**Tests:** `SoundEngineTests`.
+
 ## §130 — THE SOUND BOARD IS NATIVE C#, PORTED FROM ITS OWN SOURCE; THE EMULATOR MOVES TO A TOOL (2026-10-03)
 
 The author: *"I do not want dependencies on ROMs, I do not want emulators. I want native Windows/Linux
@@ -11952,6 +11963,113 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 - **It is not one of the attract cycle's screens**, because on those Enter opens the menu and F1 starts a game. It is marked `IBeforeAttractState`: it is silent when ATTRACT MODE SOUND is off, and ESC still goes back to the DEVELOPER TOOLS page after it has moved on.
 - **In December it snows**, as on the title page (§169). Author: *"If the current month is december, then on the NOT AI SLOP page, show the snowflakes as it would be on the old start page"* (`ledger.md` D-204). The biggest flakes fall in front of the brain, the others behind it, and none over the text or the heart. The screen has a snowstorm of its own, so the snow starts afresh on the title page.
 - Its sizes and timings are its own, in `NotAiSlopTuning`.
-- The DEVELOPER TOOLS page's lines are 17 port pixels apart, not 18, to make room.
+- The DEVELOPER TOOLS page's list starts 6 arcade pixels higher than it did, to make room.
 
 **Tests:** `NotAiSlopSceneTests`, `NotAiSlopStateTests`, `NotAiSlopStateSoundTests`, `AnyInputDetectorTests`, `DeveloperToolsStateTests`, `BackNavigationTests`, `AttractScreenTests`.
+
+## §184 — THE SCREEN AND THE PLAYFIELD ARE THE ARCADE'S SIZE (author, 2026-12-28)
+
+**Author:** *"I already said the screen should be scaled to be arcade accurate."* (`ledger.md` D-211, D-212).
+
+This was done on 2026-12-19 and lost the same day, when the main branch was taken back to undo work on the doors. **If the main branch is ever taken back again, check that this is still there.**
+
+| | Before | Now | The arcade |
+|---|---|---|---|
+| Screen, in arcade pixels | 320 x 200 | 320 x 256 | 304 x 256 |
+| Inside the walls, in arcade pixels | 280 x 160 | 274 x 211 | 274 x 211 |
+
+- **The screen** is 640 x 512, two port pixels to an arcade pixel. Anything from the arcade is laid out on the arcade's own 304 x 256 screen (`HudLayout.ArcadeScreen`), and the port's own pages on a 320 x 200 page (`PageLayout.Page`). Both are a `ScreenArea`, centred on the screen. Coding standard NUM-9 keeps it so.
+- **The walls** are where `$3526` draws them: the inside runs from column `$07` and row `$18` up to the right wall at column `$90` and the bottom wall at row `$EB`. `WallLimits.IsClearOfWall` keeps the column and row that the arcade leaves empty next to the right and bottom walls, so the bounds do not leave them out as well.
+- **Why it matters:** in a field three quarters of the height, everyone is packed closer together, and everything that crosses it up or down does so too soon.
+- **The window** opens at the largest whole multiple of the screen that fits the desktop, title bar and all, and cannot be resized. Full screen scales the screen to fit the monitor.
+- **The wall's thickness** is in §186.
+
+**Tests:** `ScreenSizeTests`, `PlayfieldLayoutTests`, `PresentationTests`, `TunnelEffectTests`, `DeveloperToolsStateTests`.
+
+## §185 — HULKS AND THE FAMILY, AND THE BRAIN'S REACH (author, 2026-12-28)
+
+**Author:** *"I think the hulk stalking logic is wrong. They are too lethal against the family. Also the brain can grab a family member with a 2 pixel gap"* (`ledger.md` D-213).
+
+### The hulks
+
+**How a hulk stalks was right.** Its targets, its turns and its steps match the ROM. Two other things made it too deadly:
+
+1. **The playfield was too small** (§184).
+2. **It looked for a family member on every tick.** The arcade's hulk looks only after a step (`$0082`) or after a laser has shoved it (`$00F1`), and the search ends at the first one it finds (`$D889`). So a family member can walk into a hulk that is standing still and out again, and two who stand together are not killed by the same step. `Hulk.GetFamilyMemberStomped` does the same now.
+
+**Measured** with a player who never moves: how many of the family have been killed after 5, 10, 20 and 30 seconds. The arcade's are from MAME, 42 to 69 waves each; the port's are from 400 waves each.
+
+| Wave | The arcade | The port before | The port now |
+|---|---|---|---|
+| 4, new game (6 family) | 1.5 / 2.3 to 2.6 / 3.2 to 3.3 / 3.7 to 4.0 | 2.0 / 2.9 / 3.7 / 4.1 | 1.6 / 2.3 / 3.2 / 3.7 |
+| 4, 6 left over in the hulks' list | 1.6 to 1.8 / 2.6 to 2.7 / 4.0 / 4.8 to 4.9 | 2.3 / 3.5 / 4.7 / 5.3 | 1.9 / 2.8 / 4.2 / 4.9 |
+| 7, new game (12 family) | 5.4 / 6.8 / 8.7 / 9.5 | 5.7 / 7.6 / 9.1 / 9.8 | 4.5 / 6.4 / 8.3 / 9.1 |
+| 7, 9 left over in the hulks' list | 5.3 to 5.4 / 7.2 to 7.3 / 9.8 to 9.9 / 10.9 to 11.0 | 6.2 / 8.1 / 10.2 / 11.0 | 4.9 / 6.9 / 9.3 / 10.5 |
+
+On wave 7 the port is now a little kinder than the arcade, because its hulks take 5.9 steps a second there and the arcade's take 6.9: the crowd slows them more (§176). That is in the player's favour, so it stays.
+
+### The brain
+
+**The gap is the arcade's own, and nothing was changed.** The arcade does not test whether the pictures touch. A brain catches a family member when their top left corners are within 3 columns and 3 rows of each other (`$1C48` to `$1C56`). It then stands its victim 1 column, which is 2 arcade pixels, away from it (`$1CCD` on the left, `$1CDA` on the right). The port does both.
+
+**Tests:** `HulkListTests`, `PlayFieldFamilyMemberTests`.
+
+## §186 — THE WALL, AND HOW EVERYTHING REACHES IT (author, 2026-12-28)
+
+**Author:** *"The wall needs to be in sync with the arcade. Fix it. And also ensure the sprites can walk up to the wall correctly"* (`ledger.md` D-214, D-215).
+
+### The wall
+
+Read from the arcade's video memory, and the same in `$3526`:
+
+| | Where |
+|---|---|
+| Left wall | column `$06`: 2 pixels, at x 12 and 13 |
+| Right wall | column `$90`: x 288 and 289 |
+| Top wall | rows `$16` and `$17` |
+| Bottom wall | rows `$EB` and `$EC` |
+| Scores | from row `$0E` |
+| Spare lives | rows `$0E` to `$15`, touching the wall |
+| Wave message | from row `$EE`, one empty row below the wall |
+
+The port's wall was 4 pixels thick, from the old spec. It is 2 now, and everything in the table matches.
+
+### How near everything gets
+
+The highest and lowest places of every object on waves 2, 4, 5 and 7, over a minute each, with the player pushed round the walls. The arcade's are from MAME, and the port's from its own playfield without a screen. **Every one matches**, to the half column. (Not every brain and family member was seen at every wall in the arcade in that time. For those, the ROM's own check at `$009E` gives the limit.)
+
+| Who | Columns | Rows |
+|---|---|---|
+| Player | `$07` to `$8C` and a half | `$18` to `$DF` |
+| Grunt | `$07` to `$8A` | `$18` to `$DE` |
+| Hulk, tank | `$07` to `$88` and a half | `$18` to `$DA` |
+| Brain | `$07` to `$88` | `$18` to `$DA` |
+| Mommy; Daddy; Mikey | to `$8B`; `$8A`; `$8C`, each and a half | to `$DC`; `$DD`; `$DF` |
+| Spheroid, quark | `$07` to `$88` | `$18` to `$DC` |
+| Enforcer | `$07` to `$8B` | `$18` to `$E0` |
+| Spark, tank shell | `$07` to `$8C` | `$18` to `$E4` |
+
+Things that drift (the last three rows) can go a further part of a column in the arcade, so it draws them a pixel over the right wall. The port does not (§174).
+
+Three things were out:
+
+- **The player** started half a row and half a column out, because the middle of a field 211 rows tall is half a row. The player moves by whole rows, so they stayed half a row out for the whole wave, with their feet in the bottom wall and a gap at the top. They start on column `$4A`, row `$7C` now.
+- **A tank dropped by a quark** started where the quark was, to a part of a pixel, and could then be half a pixel over the top wall. The arcade gives it the quark's whole column and row (`$4CCF`). The port also moved a tank dropped near the right or bottom wall inwards. The arcade does not, because a tank moves up and to the left as it grows.
+- **A laser** had a box of 4 by 4, smaller than its picture, so it was drawn over the wall before it went out. Its box is its picture now, as in the arcade: 6 by 1 sideways, 2 by 6 up and down, 6 by 6 on a diagonal.
+
+### Where lasers start
+
+The table at `$3237` was misread before. It has 6 bytes for each direction: the routine, the columns, the rows and the picture. The columns had been taken for pixels, and for the two downward diagonals the number of the picture (`$08`, `$0C`) for the rows. Checked in MAME, every direction:
+
+| | Up | Down | Left | Right | Up left | Up right | Down left | Down right |
+|---|---|---|---|---|---|---|---|---|
+| Columns | 2 | 2 | 0 | 2 | 0 | 2 | 0 | 2 |
+| Rows | -1 | 4 | 4 | 4 | 0 | 0 | 4 | 4 |
+
+They are added to the player's whole column and row (`$3215`), so a laser is always on a whole column.
+
+### The flash where a laser hits the wall
+
+As thick as the wall and 3 pixels along it, all in `LASCOL`, for 2 frames. Then only the middle pixel of the 3, for 1 more frame. Then the wall's colour again (`$32F5` to `$3381`). On the top and bottom walls the middle is 2 pixels right of the start of the laser's column. §63 said that it is dithered there. It is not: the mixed bytes are how the arcade paints half of a column.
+
+**Tests:** `ReachingTheWallTests`, `PlayfieldLayoutTests`, `PlayFieldCollisionTests`, `PlayerAnimationAndAimTests`, `QuarkTankBehaviourTests`.
