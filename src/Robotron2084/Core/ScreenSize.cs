@@ -4,8 +4,8 @@ namespace Robotron2084.Core;
 
 /// <summary>
 ///     Port playfield geometry — the single source of truth for resolution. "Port" means this C# version of the
-///     game, as opposed to the original arcade machine, so a <b>port pixel</b> is one dot of the 640 by 400 screen
-///     this game draws (see docs/glossary.md).
+///     game, as opposed to the original arcade machine, so a <b>port pixel</b> is one dot of the <see cref="Width" /> by
+///     <see cref="Height" /> screen this game draws (see docs/glossary.md).
 ///     The game's screen is <see cref="WidthInArcadePixels" /> by <see cref="HeightInArcadePixels" /> arcade pixels. It is
 ///     made
 ///     bigger by <see cref="PortPixelsPerArcadePixel" /> for sharper rendering; every size, speed, and position in the
@@ -20,9 +20,12 @@ namespace Robotron2084.Core;
 ///             automatically.
 ///         </item>
 ///         <item>
-///             <see cref="WidthInArcadePixels" />/<see cref="HeightInArcadePixels" /> — the game's layout
-///             itself. Changing them changes how much playfield the game has (a design
-///             decision, not just a resolution bump).
+///             <see cref="WidthInArcadePixels" />/<see cref="HeightInArcadePixels" /> — how much screen there is around
+///             what the game lays out. Nothing is laid out against the screen's own edges: the arcade's screen, with
+///             its playfield and HUD, and the port's own pages are each laid out in a <see cref="ScreenArea" /> centred
+///             on the screen, so a bigger screen only gives them a wider border. The playfield is always the
+///             arcade's own size. The screen is just big enough to hold them all: the arcade's 304 by 256 screen and the
+///             port's 320 by 200 pages, so the game fills it with no border of its own.
 ///         </item>
 ///     </list>
 ///     Pure and unit-testable.
@@ -46,7 +49,7 @@ public static class ScreenSize
     ///     How tall the game's screen is, in arcade pixels, before it is made bigger by
     ///     <see cref="PortPixelsPerArcadePixel" />.
     /// </summary>
-    public const int HeightInArcadePixels = 200;
+    public const int HeightInArcadePixels = 256;
 
     /// <summary>How many port pixels wide and tall one arcade pixel is drawn. Raise it to draw the same screen sharper.</summary>
     public const int PortPixelsPerArcadePixel = 2;
