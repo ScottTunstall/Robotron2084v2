@@ -31,8 +31,9 @@ namespace Robotron2084;
 /// <remarks>
 ///     Port-only (no arcade counterpart). Every state draws into a <see cref="ScreenSize.Width" /> x
 ///     <see cref="ScreenSize.Height" /> canvas, which is blitted to the window at ONE uniform scale and centred
-///     there, so the game screen is never stretched and the window may be any size. The canvas is the largest whole
-///     multiple that fits. <b>Alt+Enter</b> toggles
+///     there, so the game screen is never stretched. The window is the canvas at the largest whole multiple that fits
+///     the desktop and cannot be resized. Full screen scales the canvas to fit the monitor, with black bars on
+///     whichever sides it does not reach when the monitor is a different shape. <b>Alt+Enter</b> toggles
 ///     full screen, <b>Escape</b> goes back (<see cref="BackNavigation" />). It also owns the shared instances every state
 ///     passes onward:
 ///     <see cref="TextureSet" />, the input source and the high score store, all created once in LoadContent.
@@ -42,7 +43,7 @@ namespace Robotron2084;
 public sealed class RobotronGame : Game
 {
     /// <summary>How the canvas is scaled to fill the window.</summary>
-    private const ScaleMode CanvasScaleMode = ScaleMode.Integer;
+    private const ScaleMode CanvasScaleMode = ScaleMode.Fill;
 
     /// <summary>The title of the game's window.</summary>
     private const string WindowTitle = "ScottOTron 2084";
@@ -94,6 +95,8 @@ public sealed class RobotronGame : Game
     private RenderTarget2D _renderTarget2D = null!;
     private SpriteBatch _spriteBatch = null!;
     private TextureSet _textureSet = null!;
+
+    /// <summary>The whole multiple of the canvas the window is when it is not full screen.</summary>
     private int _windowedScale = 1;
 
     /// <summary>Makes the program.</summary>
@@ -140,13 +143,12 @@ public sealed class RobotronGame : Game
     protected override void Initialize()
     {
         Window.Title = GetWindowTitle();
-        Window.AllowUserResizing = true;
-        Window.ClientSizeChanged += (_, _) => FitCanvas();
+        Window.AllowUserResizing = false;
 
-        // The windowed window is the canvas at the largest whole multiple that fits the
-        // desktop; the window can be dragged to any size afterwards and the fit follows.
-        var workArea = DisplayInfo.GetWorkArea();
-        _windowedScale = ScreenSize.ComputeMaxIntegerScale(workArea.X, workArea.Y);
+        // The window is the canvas at the largest whole multiple that fits the desktop, title bar and all, and it
+        // cannot be resized. Full screen (Alt+Enter) scales the canvas to fit the monitor.
+        var room = DisplayInfo.GetRoomInsideWindow(Window.Handle);
+        _windowedScale = ScreenSize.ComputeMaxIntegerScale(room.X, room.Y);
         ApplyBackBuffer(ScreenSize.Width * _windowedScale, ScreenSize.Height * _windowedScale, false);
 
         base.Initialize();
