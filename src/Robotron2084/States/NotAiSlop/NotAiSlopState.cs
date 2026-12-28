@@ -11,19 +11,22 @@ using Robotron2084.Tuning;
 
 namespace Robotron2084.States.NotAiSlop;
 
-/// <summary>The NOT AI SLOP screen: a brain finishes the words, and then another screen takes over.</summary>
+/// <summary>The NOT AI SLOP screen: a brain finishes the words, and the screen waits for a key.</summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>Port only: the arcade has no such screen (notes §183).</item>
-///         <item>It moves on by itself when its scene is over, or as soon as anything is pressed or pushed.</item>
+///         <item>
+///             It stays until something is pressed or pushed, and then another screen takes over. Escape does not count
+///             (<see cref="AnyInputDetector" />).
+///         </item>
 ///         <item>
 ///             It is not one of the attract cycle's screens, which start a game or open the menu page on some keys. Here every
-///             key does the same thing.
+///             other key does the same thing.
 ///         </item>
 ///         <item>
 ///             The sound board's crowd roar plays as the letter settles into its place. Like every sound on the screens before
-///             a game, it is silent when ATTRACT MODE SOUND is off (<see cref="IBeforeAttractState" />). It is over before the
-///             scene is, and leaving the screen early stops it.
+///             a game, it is silent when ATTRACT MODE SOUND is off (<see cref="IBeforeAttractState" />). Leaving
+///             the screen while it is playing stops it.
 ///         </item>
 ///     </list>
 /// </remarks>
@@ -66,8 +69,9 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
         if (XmasSeason.IsNow(gameStateParams.TimeProvider))
             _snowstorm = new Snowstorm(_textureSet.SnowflakeTexture, _textureSet.SmallSnowflakeTexture, gameStateParams.Random);
 
-        // The screen this one was opened from may have left the entry holding any colour.
-        _textureSet.BlitterDraw.GamePalette?.ResetToDefault(NotAiSlopTuning.WhiteTextPaletteIndex);
+        // The screen this one was opened from may have left the entries holding any colours.
+        _textureSet.BlitterDraw.GamePalette?.ResetToDefault(
+            [NotAiSlopTuning.WhiteTextPaletteIndex, NotAiSlopTuning.NoticePaletteIndex]);
     }
 
     /// <summary>
@@ -85,7 +89,7 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
 
     /// <summary>Draws the scene, and in December the snow: the far flakes behind the brain, the near ones in front, and none over the text.</summary>
     /// <param name="spriteBatch">What the screen is drawn with.</param>
-    /// <param name="font">Not used: the text is in the arcade's large font.</param>
+    /// <param name="font">Not used: the text is in the arcade's own fonts.</param>
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
         _snowstorm?.DrawBehindLogos(spriteBatch, _textureSet.BlitterDraw);
@@ -109,7 +113,7 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
     internal void Advance(KeyboardState keyboardState, IReadOnlyList<GamePadState> gamePadStates, GameStateManager gameStateManager)
     {
         var wasAnythingPressed = _anyInputDetector.Advance(keyboardState, gamePadStates);
-        if (wasAnythingPressed || _scene.IsOver())
+        if (wasAnythingPressed)
         {
             gameStateManager.TransitionTo(_createNextState());
             return;
@@ -119,19 +123,22 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
         _snowstorm?.Update();
     }
 
-    /// <summary>Makes the scene, with its lines measured in the arcade's large font.</summary>
+    /// <summary>Makes the scene, with its lines measured in the arcade's fonts.</summary>
     private static NotAiSlopScene CreateScene(TextureSet textureSet)
     {
         var arcadeText = textureSet.ArcadeText;
         var heartOffset = arcadeText.MeasureLargeText(NotAiSlopScene.HeartLineText);
         var letterOffset = arcadeText.MeasureLargeText(NotAiSlopScene.LineWithoutLetter);
         var letterWidth = arcadeText.MeasureLargeText(NotAiSlopScene.Letter) - HudLayout.LargeFontTrailingBlankPixels;
+        var promptWidth = arcadeText.MeasureLargeText(NotAiSlopScene.Prompt) - HudLayout.LargeFontTrailingBlankPixels;
 
         return new NotAiSlopScene(new NotAiSlopTextSizes(
             ScreenSize.ToPortPixelsFromArcadePixels(heartOffset),
             ScreenSize.ToPortPixelsFromArcadePixels(heartOffset + textureSet.HeartTexture.Width),
             ScreenSize.ToPortPixelsFromArcadePixels(letterOffset),
-            ScreenSize.ToPortPixelsFromArcadePixels(letterOffset + letterWidth)));
+            ScreenSize.ToPortPixelsFromArcadePixels(letterOffset + letterWidth),
+            ScreenSize.ToPortPixelsFromArcadePixels(promptWidth),
+            ScreenSize.ToPortPixelsFromArcadePixels(arcadeText.MeasureSmallText(NotAiSlopScene.Notice))));
     }
 
     /// <summary>Reads every gamepad there can be, not only the two the game is played with.</summary>

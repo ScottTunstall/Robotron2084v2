@@ -15,13 +15,13 @@ public sealed class NotAiSlopStateSoundTests : IDisposable
     /// <summary>The sound board's number for the crowd roar, CDR.</summary>
     private const int CrowdRoarSoundNumber = 0x3A;
 
-    /// <summary>More ticks than the whole scene takes.</summary>
-    private const int MaxTicks = 2000;
+    /// <summary>Many more ticks than the brain takes to put the letter down.</summary>
+    private const int ManyTicks = 5000;
 
     private readonly GameStateManager _gameStateManager;
     private readonly NotAiSlopState _notAiSlopState;
     private readonly RecordingSink _recordingSink = new();
-    private readonly NotAiSlopScene _scene = new(new NotAiSlopTextSizes(200, 214, 120, 130));
+    private readonly NotAiSlopScene _scene = new(new NotAiSlopTextSizes(200, 214, 120, 130, 90, 150));
     private readonly bool _wasAttractMuted = Sound.AttractMuted;
     private readonly bool _wasEnabled = Sound.Enabled;
 
@@ -58,7 +58,7 @@ public sealed class NotAiSlopStateSoundTests : IDisposable
     [Fact]
     public void TheCrowdRoars_OnlyOnce()
     {
-        AdvanceUntilTheSceneIsOver();
+        AdvanceForALongTime();
 
         Assert.Equal([CrowdRoarSoundNumber], _recordingSink.SoundNumbers());
     }
@@ -68,7 +68,7 @@ public sealed class NotAiSlopStateSoundTests : IDisposable
     {
         Sound.AttractMuted = true;
 
-        AdvanceUntilTheSceneIsOver();
+        AdvanceForALongTime();
 
         Assert.Empty(_recordingSink.Sends);
     }
@@ -91,9 +91,9 @@ public sealed class NotAiSlopStateSoundTests : IDisposable
     [Fact]
     public void MovingOnAfterTheRoar_LeavesTheSoundBoardAlone()
     {
-        AdvanceUntilTheSceneIsOver();
+        AdvanceForALongTime();
 
-        Advance();
+        Advance(new KeyboardState(Keys.Space));
 
         Assert.NotSame(_notAiSlopState, _gameStateManager.CurrentGameState);
         Assert.Equal(0, _recordingSink.StopCount);
@@ -106,12 +106,12 @@ public sealed class NotAiSlopStateSoundTests : IDisposable
         Sound.Tick();
     }
 
-    /// <summary>Lets the whole scene play out, with nothing pressed.</summary>
-    private void AdvanceUntilTheSceneIsOver()
+    /// <summary>Lets the brain put the letter down and stand still for a long time, with nothing pressed.</summary>
+    private void AdvanceForALongTime()
     {
-        for (var tick = 0; tick < MaxTicks && !_scene.IsOver(); tick++)
+        for (var tick = 0; tick < ManyTicks; tick++)
             Advance();
 
-        Assert.True(_scene.IsOver());
+        Assert.Equal(NotAiSlopPhase.StandingStill, _scene.Phase);
     }
 }

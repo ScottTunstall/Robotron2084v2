@@ -8,15 +8,15 @@ using Xunit;
 
 namespace Robotron2084.Tests.States.NotAiSlop;
 
-/// <summary>The NOT AI SLOP screen moves on when its scene is over, or as soon as anything is pressed, and has snow in December. Port only.</summary>
+/// <summary>The NOT AI SLOP screen moves on as soon as anything but Escape is pressed, and never by itself. It has snow in December. Port only.</summary>
 public sealed class NotAiSlopStateTests
 {
-    /// <summary>More ticks than the whole scene takes.</summary>
-    private const int MaxTicks = 2000;
+    /// <summary>Many more ticks than the brain takes to put the letter down.</summary>
+    private const int ManyTicks = 5000;
 
     private readonly GameStateManager _gameStateManager;
     private readonly FakeClosableGameState _nextScreen = new();
-    private readonly NotAiSlopScene _scene = new(new NotAiSlopTextSizes(200, 214, 120, 130));
+    private readonly NotAiSlopScene _scene = new(new NotAiSlopTextSizes(200, 214, 120, 130, 90, 150));
     private readonly NotAiSlopState _notAiSlopState;
 
     /// <summary>Starts each test on the screen.</summary>
@@ -27,17 +27,23 @@ public sealed class NotAiSlopStateTests
     }
 
     [Fact]
-    public void LeftAlone_ItMovesOnOnlyWhenTheSceneIsOver()
+    public void LeftAlone_ItStays()
     {
-        for (var tick = 0; tick < MaxTicks && !_scene.IsOver(); tick++)
-        {
+        for (var tick = 0; tick < ManyTicks; tick++)
             Advance();
-            Assert.Same(_notAiSlopState, _gameStateManager.CurrentGameState);
-        }
 
+        Assert.Equal(NotAiSlopPhase.StandingStill, _scene.Phase);
+        Assert.Same(_notAiSlopState, _gameStateManager.CurrentGameState);
+    }
+
+    [Fact]
+    public void Escape_DoesNotMoveItOn()
+    {
         Advance();
 
-        Assert.Same(_nextScreen, _gameStateManager.CurrentGameState);
+        Advance(new KeyboardState(Keys.Escape));
+
+        Assert.Same(_notAiSlopState, _gameStateManager.CurrentGameState);
     }
 
     [Fact]

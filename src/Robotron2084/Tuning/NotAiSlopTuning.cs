@@ -33,9 +33,18 @@ public static class NotAiSlopTuning
     /// </summary>
     public const int LoweringIntervalArcadeFrames = 6;
 
-    /// <summary>How many seconds the brain stands still at the end, before the next screen takes over.</summary>
-    public const int StandingStillSeconds = 10;
+    /// <summary>How far the top of the notice is above the empty rows at the bottom of the screen, in arcade pixels.</summary>
+    public const int NoticeHeightAboveEmptyRowsArcadePixels = 14;
 
-    /// <summary>The palette index of the line with the heart: white.</summary>
+    /// <summary>The palette index of the notice: yellow, which stands out from the white and grey snow.</summary>
+    public const int NoticePaletteIndex = 5;
+
+    /// <summary>
+    ///     How long the prompt is shown for, and then hidden for, in each flash, in
+    ///     <see cref="Robotron2084.Core.ArcadeClock.ArcadeFramesPerSecond">fiftieths of a second</see>.
+    /// </summary>
+    public const int PromptFlashIntervalArcadeFrames = 20;
+
+    /// <summary>The palette index of the rest of the text: white.</summary>
     public const int WhiteTextPaletteIndex = 9;
 }

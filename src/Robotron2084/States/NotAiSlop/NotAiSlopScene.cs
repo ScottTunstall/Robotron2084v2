@@ -12,38 +12,57 @@ namespace Robotron2084.States.NotAiSlop;
 
 /// <summary>
 ///     The action of the NOT AI SLOP screen: under a line of white text with a red heart, a brain brings the last letter of
-///     a line whose colour cycles, and puts it in its place.
+///     a line whose colour cycles, and puts it in its place. Below is a flashing prompt,
+///     and at the bottom of the screen a notice in small letters.
 /// </summary>
 /// <remarks>Port only.</remarks>
 internal sealed class NotAiSlopScene
 {
     /// <summary>The line above, which the heart follows. The space at its end is the gap before the heart.</summary>
-    public const string HeartLineText = "MADE WITH LOVE ";
+    public const string HeartLineText = "THIS GAME WAS MADE WITH LOVE ";
 
     /// <summary>The line the brain finishes, without the letter it brings.</summary>
-    public const string LineWithoutLetter = "NOT AI SLO";
+    public const string LineWithoutLetter = "SAY NO TO AI SLO";
 
     /// <summary>The letter the brain brings.</summary>
     public const string Letter = "P";
 
+    /// <summary>The words in small letters at the bottom of the screen.</summary>
+    public const string Notice = "THIS SCREEN WILL NOT SHOW AGAIN.";
+
+    /// <summary>The words that ask for a key.</summary>
+    public const string Prompt = "PRESS ANY KEY";
+
     /// <summary>How tall the large font's letters are, in arcade pixels.</summary>
     private const int LetterHeightArcadePixels = 6;
+
+    /// <summary>How many lines down from the line with the heart the prompt is. The line above it is empty.</summary>
+    private const int PromptLineIndex = 3;
 
     /// <summary>How big the brain is, in port pixels.</summary>
     private static readonly Point BrainSize = new(
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Width),
         ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.BrainCollisionSize.Height));
 
-    /// <summary>The top of the line with the heart, in port pixels. The two lines together are in the middle of the screen.</summary>
+    /// <summary>The top of the line with the heart, in port pixels. All the large lines together are in the middle of the screen.</summary>
     private static readonly int HeartLineY = (ScreenSize.Height - ScreenSize.ToPortPixelsFromArcadePixels(
-        NotAiSlopTuning.LineStepArcadePixels + LetterHeightArcadePixels)) / 2;
+        (PromptLineIndex * NotAiSlopTuning.LineStepArcadePixels) + LetterHeightArcadePixels)) / 2;
 
     /// <summary>The top of the line the brain finishes, in port pixels.</summary>
     private static readonly int LetterLineY =
         HeartLineY + ScreenSize.ToPortPixelsFromArcadePixels(NotAiSlopTuning.LineStepArcadePixels);
 
+    /// <summary>The top of the notice, in port pixels. It is above the rows that full screen cuts off.</summary>
+    private static readonly int NoticeY = ScreenSize.Height - ScreenSize.ToPortPixelsFromArcadePixels(
+        HudLayout.EmptyEdgeRows + NotAiSlopTuning.NoticeHeightAboveEmptyRowsArcadePixels);
+
+    /// <summary>The top of the prompt, in port pixels.</summary>
+    private static readonly int PromptLineY =
+        HeartLineY + ScreenSize.ToPortPixelsFromArcadePixels(PromptLineIndex * NotAiSlopTuning.LineStepArcadePixels);
+
     private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
     private readonly ArcadeFrameTimer _loweringArcadeFrameTimer = new();
+    private readonly ArcadeFrameTimer _promptArcadeFrameTimer = new();
     private readonly NotAiSlopTextSizes _textSizes;
 
     /// <summary>Where the brain's top-left corner is, in port pixels.</summary>
@@ -52,17 +71,14 @@ internal sealed class NotAiSlopScene
     /// <summary>How far the letter still has to be lowered, in arcade pixels.</summary>
     private int _loweringLeftArcadePixels = NotAiSlopTuning.LetterLoweringArcadePixels;
 
-    /// <summary>How long the brain has stood still at the end, in ticks.</summary>
-    private int _standingStillTicks;
-
     /// <summary>Where the brain is in its walking pattern.</summary>
     private int _walkCycleIndex;
 
     /// <summary>Which walk the brain is showing.</summary>
     private WalkSequence _walkSequence = WalkSequence.Left;
 
-    /// <summary>Sets the scene: the two lines in the middle of the screen, and the brain just off its right-hand edge.</summary>
-    /// <param name="textSizes">How wide the lines are, and where the heart and the letter go in them.</param>
+    /// <summary>Sets the scene: the lines in the middle of the screen, and the brain just off its right-hand edge.</summary>
+    /// <param name="textSizes">How wide the lines are, and where things go along them.</param>
     public NotAiSlopScene(NotAiSlopTextSizes textSizes)
     {
         _textSizes = textSizes;
@@ -70,6 +86,8 @@ internal sealed class NotAiSlopScene
         HeartPosition = HeartLinePosition + new IntVector2(textSizes.HeartOffset, 0);
         LetterLinePosition = new IntVector2((ScreenSize.Width - textSizes.LetterLineWidth) / 2, LetterLineY);
         LetterRestingPosition = LetterLinePosition + new IntVector2(textSizes.LetterOffset, 0);
+        NoticePosition = new IntVector2((ScreenSize.Width - textSizes.NoticeWidth) / 2, NoticeY);
+        PromptPosition = new IntVector2((ScreenSize.Width - textSizes.PromptWidth) / 2, PromptLineY);
 
         var brainY = LetterLineY - ScreenSize.ToPortPixelsFromArcadePixels(
             NotAiSlopTuning.CarriedLetterDropArcadePixels + NotAiSlopTuning.LetterLoweringArcadePixels);
@@ -79,6 +97,9 @@ internal sealed class NotAiSlopScene
 
     /// <summary>The box the brain takes up on the screen.</summary>
     public Rectangle BrainBounds => new(_brainPosition.X, _brainPosition.Y, BrainSize.X, BrainSize.Y);
+
+    /// <summary>Whether the prompt is showing now. It flashes on and off.</summary>
+    public bool IsPromptVisible { get; private set; } = true;
 
     /// <summary>Where the line with the heart is: its top-left corner.</summary>
     public IntVector2 HeartLinePosition { get; }
@@ -92,8 +113,14 @@ internal sealed class NotAiSlopScene
     /// <summary>Where the letter the brain brings belongs: its top-left corner.</summary>
     public IntVector2 LetterRestingPosition { get; }
 
+    /// <summary>Where the notice is: its top-left corner.</summary>
+    public IntVector2 NoticePosition { get; }
+
     /// <summary>What is happening now.</summary>
     public NotAiSlopPhase Phase { get; private set; } = NotAiSlopPhase.CarryingLetter;
+
+    /// <summary>Where the prompt is: its top-left corner.</summary>
+    public IntVector2 PromptPosition { get; }
 
     /// <summary>Draws the brain.</summary>
     /// <param name="spriteBatch">What the brain is drawn with.</param>
@@ -105,7 +132,7 @@ internal sealed class NotAiSlopScene
     }
 
     /// <summary>
-    ///     Draws the two lines, with the heart, and the letter wherever the brain has got it to. Each line has a black backing,
+    ///     Draws the lines, with the heart, and the letter wherever the brain has got it to. Each line has a black backing,
     ///     so that nothing drawn before it shows between its letters.
     /// </summary>
     /// <param name="spriteBatch">What the text is drawn with.</param>
@@ -114,6 +141,8 @@ internal sealed class NotAiSlopScene
     {
         DrawHeartLine(spriteBatch, textureSet);
         DrawLetterLine(spriteBatch, textureSet);
+        DrawPrompt(spriteBatch, textureSet);
+        DrawNotice(spriteBatch, textureSet);
     }
 
     /// <summary>Gets which of the brain's animation frames is showing, counting from 0.</summary>
@@ -130,15 +159,12 @@ internal sealed class NotAiSlopScene
         return new IntVector2(x, y);
     }
 
-    /// <summary>Says whether the brain has stood still for long enough at the end.</summary>
-    public bool IsOver()
-    {
-        return _standingStillTicks >= NotAiSlopTuning.StandingStillSeconds * ArcadeClock.PortTicksPerSecond;
-    }
-
     /// <summary>Moves the scene on by one <see cref="ArcadeClock.PortTicksPerSecond">tick</see>.</summary>
     public void Update()
     {
+        if (_promptArcadeFrameTimer.Tick(NotAiSlopTuning.PromptFlashIntervalArcadeFrames))
+            IsPromptVisible = !IsPromptVisible;
+
         switch (Phase)
         {
             case NotAiSlopPhase.CarryingLetter:
@@ -146,9 +172,6 @@ internal sealed class NotAiSlopScene
                 break;
             case NotAiSlopPhase.PuttingLetterDown:
                 UpdatePuttingLetterDown();
-                break;
-            case NotAiSlopPhase.StandingStill:
-                _standingStillTicks++;
                 break;
         }
     }
@@ -214,5 +237,24 @@ internal sealed class NotAiSlopScene
             NotAiSlopTuning.CyclingTextPaletteIndex);
         textureSet.ArcadeText.DrawLargeFontText(spriteBatch, Letter, letterPosition.X, letterPosition.Y,
             NotAiSlopTuning.CyclingTextPaletteIndex);
+    }
+
+    /// <summary>Draws the notice in small letters.</summary>
+    private void DrawNotice(SpriteBatch spriteBatch, TextureSet textureSet)
+    {
+        textureSet.ArcadeText.DrawTextBacking(spriteBatch, NoticePosition.X, NoticePosition.X + _textSizes.NoticeWidth,
+            NoticePosition.Y, false);
+        textureSet.ArcadeText.DrawSmallFontText(spriteBatch, Notice, NoticePosition.X, NoticePosition.Y,
+            NotAiSlopTuning.NoticePaletteIndex);
+    }
+
+    /// <summary>Draws the prompt, when it is showing. Its backing is always there, so that the snow behind it does not come and go.</summary>
+    private void DrawPrompt(SpriteBatch spriteBatch, TextureSet textureSet)
+    {
+        textureSet.ArcadeText.DrawTextBacking(spriteBatch, PromptPosition.X, PromptPosition.X + _textSizes.PromptWidth,
+            PromptPosition.Y, true);
+        if (IsPromptVisible)
+            textureSet.ArcadeText.DrawLargeFontText(spriteBatch, Prompt, PromptPosition.X, PromptPosition.Y,
+                NotAiSlopTuning.WhiteTextPaletteIndex);
     }
 }
