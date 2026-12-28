@@ -129,7 +129,7 @@ public sealed class SettingsMenuTests
 
         settingsMenu.MoveDown();
         settingsMenu.Change(gameSettings, -1);
-        Assert.Equal(4, gameSettings.Difficulty);
+        Assert.Equal(2, gameSettings.Difficulty);
     }
 
     [Fact]
@@ -139,20 +139,20 @@ public sealed class SettingsMenuTests
         var gameSettings = new GameSettings();
         GoTo(settingsMenu, SettingsRow.AttractSound);
 
-        Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, SettingsRow.AttractSound));
-
-        settingsMenu.Change(gameSettings, 1);
-        Assert.True(gameSettings.AttractModeSoundEnabled);
         Assert.Equal("ON", settingsMenu.GetValue(gameSettings, SettingsRow.AttractSound));
 
         settingsMenu.Change(gameSettings, -1);
         Assert.False(gameSettings.AttractModeSoundEnabled);
+        Assert.Equal("OFF", settingsMenu.GetValue(gameSettings, SettingsRow.AttractSound));
 
-        settingsMenu.Edit(gameSettings);
+        settingsMenu.Change(gameSettings, 1);
         Assert.True(gameSettings.AttractModeSoundEnabled);
 
         settingsMenu.Edit(gameSettings);
         Assert.False(gameSettings.AttractModeSoundEnabled);
+
+        settingsMenu.Edit(gameSettings);
+        Assert.True(gameSettings.AttractModeSoundEnabled);
     }
 
     [Fact]
@@ -160,15 +160,15 @@ public sealed class SettingsMenuTests
     {
         var settingsMenu = new SettingsMenu();
         var gameSettings = new GameSettings
-        { ExtraLifeEvery = 0, TurnsPerPlayer = 20, Difficulty = 10, AttractModeSoundEnabled = true };
+        { ExtraLifeEvery = 0, TurnsPerPlayer = 20, Difficulty = 10, AttractModeSoundEnabled = false };
         GoTo(settingsMenu, SettingsRow.RestoreFactory);
         settingsMenu.Change(gameSettings, 1);
 
         Assert.Equal(SettingsAction.RestoreFactorySettings, settingsMenu.Edit(gameSettings));
         Assert.Equal(25, gameSettings.ExtraLifeEvery);
         Assert.Equal(3, gameSettings.TurnsPerPlayer);
-        Assert.Equal(5, gameSettings.Difficulty);
-        Assert.False(gameSettings.AttractModeSoundEnabled);
+        Assert.Equal(3, gameSettings.Difficulty);
+        Assert.True(gameSettings.AttractModeSoundEnabled);
         Assert.False(settingsMenu.IsArmed(SettingsRow.RestoreFactory));
     }
 
