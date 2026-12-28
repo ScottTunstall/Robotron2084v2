@@ -148,13 +148,11 @@ public sealed class GameSettings
     public const int RecommendedDifficulty = 5;
 
     /// <summary>
-    ///     Factory ATTRACT MODE SOUND: off. The arcade's attract demo is a real game and makes its real
-    ///     noises, but the port's demo plays on a machine someone is usually sitting at, so it is silent
-    ///     until the operator turns it on (notes §140). The setting is on the GAME ADJUSTMENT page.
+    ///     Factory ATTRACT MODE SOUND: on (notes §140). The arcade has no such setting. It is on the SOUND SETTINGS page.
     ///     It is the starting value of <see cref="AttractModeSoundEnabled" />, and the value it is set back to when the
     ///     settings are restored.
     /// </summary>
-    private const bool FactoryAttractModeSoundEnabled = false;
+    private const bool FactoryAttractModeSoundEnabled = true;
 
     /// <summary>
     ///     Factory BOZO MODE: on, as the arcade's second release is. It is the starting value of
@@ -163,10 +161,11 @@ public sealed class GameSettings
     private const bool FactoryBozoModeEnabled = true;
 
     /// <summary>
-    ///     Factory DIFFICULTY OF PLAY: 5, the ROM's "RECOMMENDED". It is the starting value of <see cref="Difficulty" />,
-    ///     and the value it is set back to when the settings are restored.
+    ///     Factory DIFFICULTY OF PLAY: 3, the ROM's "LIBERAL", from its table of factory settings (<c>$6F53</c>). The value
+    ///     its GAME ADJUSTMENT page recommends is 5 (<see cref="RecommendedDifficulty" />). It is the starting value of
+    ///     <see cref="Difficulty" />, and the value it is set back to when the settings are restored.
     /// </summary>
-    private const int FactoryDifficulty = RecommendedDifficulty;
+    private const int FactoryDifficulty = 3;
 
     /// <summary>
     ///     The factory EXTRA MAN EVERY: 25 (25000 points), the ROM's "RECOMMENDED" stop. It is the starting value of

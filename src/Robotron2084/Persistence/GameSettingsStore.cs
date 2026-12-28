@@ -5,15 +5,15 @@ namespace Robotron2084.Persistence;
 
 /// <summary>
 ///     Persists the port's game settings (notes §131) in a plain INI file beside the controls and the
-///     high score table: <c>%LocalAppData%\Robotron2084\settings.ini</c>. The INI form is deliberate, as
+///     high score table: <c>%LocalAppData%\Robotron2084\gameSettings.ini</c>. The INI form is deliberate, as
 ///     for <see cref="ControlSettingsStore" />: the file can be read and hand-edited, and every value uses
 ///     the same words the GAME ADJUSTMENT page shows.
 ///     <code>
 /// [game]
 /// extramanevery=25
 /// turnsperplayer=3
-/// difficulty=5
-/// attractsound=0
+/// difficulty=3
+/// attractsound=1
 /// tankshellbug=1
 /// brainschasemikeybug=1
 /// bozomode=1
