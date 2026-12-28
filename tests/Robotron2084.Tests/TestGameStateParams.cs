@@ -1,3 +1,4 @@
+using Robotron2084.Graphics;
 using Robotron2084.Input;
 using Robotron2084.Persistence;
 using Robotron2084.States.Models;
@@ -16,7 +17,15 @@ internal static class TestGameStateParams
     /// <summary>Makes what a game state is given.</summary>
     public static GameStateParams Create()
     {
-        return new GameStateParams(TestTextures.SharedTextureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
-            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), FakeTimeProvider.CreateForMonth(OrdinaryMonth));
+        return Create(TestTextures.SharedTextureSet, OrdinaryMonth);
+    }
+
+    /// <summary>Makes what a game state is given, with some sprites and in a month of the test's choice.</summary>
+    /// <param name="textureSet">The sprites.</param>
+    /// <param name="month">The month, from 1 to 12.</param>
+    public static GameStateParams Create(TextureSet textureSet, int month)
+    {
+        return new GameStateParams(textureSet, TestHighScorePages.Create(), ControlSettings.CreateDefaults(),
+            new FakeInputSource(), GameSettings.CreateFactoryDefaults(), new Random(1), FakeTimeProvider.CreateForMonth(month));
     }
 }
