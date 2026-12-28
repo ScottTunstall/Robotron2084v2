@@ -36,4 +36,4 @@ CLASSIC is the default.
 
 ## Idle behaviour
 
-If the menu is left alone for 30 seconds it returns to the title screen and the attract sequence resumes.
+If the menu is left alone for 2 minutes it goes back to the title page, and the attract sequence carries on from there.

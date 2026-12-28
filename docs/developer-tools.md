@@ -18,7 +18,7 @@ The developer tools are a port-only page for jumping to any screen in the game a
 
 ## Choosing a page
 
-- `Up` / `Down` (or the controller's pad or left stick) move the cursor, and it wraps at either end of the list.
+- `Up` / `Down` (or the controller's pad or left stick) move the cursor, and it wraps at either end of the list. The list is longer than the page, so it scrolls with the cursor.
 - `Enter` (or the controller's A button) opens the highlighted page.
 - The number keys `1` to `9`, then `0` for the tenth, open a line directly. The lines after the tenth have no number key.
 
@@ -31,7 +31,8 @@ The developer tools are a port-only page for jumping to any screen in the game a
 | **TITLE PAGE 1** | The title page as the cabinet prints it |
 | **TITLE PAGE 2** | The title page with the port's credit |
 | **STORY** | The storyline movie |
-| **DEMO** | The demo game |
+| **DEMO (SINGLE PLAYER CLASSIC)** | The CLASSIC demo game, with one player |
+| **DEMO (TWO PLAYER SIMULTANEOUS, EXTENDED)** | The EXTENDED demo game, with two players together on a wave with doors |
 | **HIGH SCORE (CLASSIC)** | The CLASSIC high score table |
 | **HIGH SCORE (EXTENDED)** | The EXTENDED high score table |
 | **HIGH SCORE (FIREWORKS)** | The EXTENDED high score table as it looks after a game that put a score into it, with fireworks behind it |

@@ -120,7 +120,7 @@ Some colours in the PNGs are not the colours on the screen, because a pixel shad
 
 Port-only keys for inspecting the attract sequence (notes §97/§98):
 
-- `End` jumps into the storyline movie, `Home` into the demo game, `Ins` to the high score tables, and `Del` to the end of a game (the GAME OVER page and the initials ceremony).
+- `End` jumps into the storyline movie, `Home` into the demo game (CLASSIC with one player, then EXTENDED with two together, in turn), `Ins` to the high score tables, and `Del` to the end of a game (the GAME OVER page and the initials ceremony).
 - `PgUp` (held) fast-forwards the movie 8×, so the hulk's walk arrives in about 7 s instead of about 51 s.
 - `Right` and `Left` step through the whole sequence by hand: the title page on its two text panes, the seven pages of the story, the demo game, the high score tables (CLASSIC, then EXTENDED), and round again.
 

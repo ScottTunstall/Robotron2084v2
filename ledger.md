@@ -224,6 +224,9 @@ Companion to `plan.md`. Rules:
 | D-220 | 2026-12-28 | **The NOT AI SLOP page has no REGARDS, SCOTT TUNSTALL. line.** PRESS ANY KEY has moved up, with one empty line still above it. (Supersedes that part of D-219.) Notes §183. | Author: *"Remove the REGARDS, SCOTT TUNSTALL."* |
 | D-221 | 2026-12-28 | **The NOT AI SLOP page says THIS SCREEN WILL NOT SHOW AGAIN. in small white letters at the bottom.** Notes §183. | Author: *"Can you put in small letters at the bottom, "THIS SCREEN WILL NOT SHOW AGAIN.""* |
 | D-222 | 2026-12-28 | **THIS SCREEN WILL NOT SHOW AGAIN. is yellow, not white**, so that it stands out from the snow in December. (Supersedes D-221 for the colour.) Notes §183. | Author: *"Change the colour to be something other than white, but visible among snowflakes (if its december)"* |
+| D-223 | 2026-12-28 | **The demo takes turns: CLASSIC with one player first, then EXTENDED with two players together, from the first wave with doors, and round again.** The turns last as long as the program runs. Notes §187. | Author: *"I want the attract mode which shows the player shooting robots, to also show two player simultaneous in extended mode. So the first one should show CLASSIC MODE single player, then the next time the attract mode appears (during a session) it should show EXTENDED MODE two player simultaneous on a level which has doors in it."* |
+| D-224 | 2026-12-28 | **The DEVELOPER TOOLS page has a line for each demo: DEMO (SINGLE PLAYER CLASSIC), which was DEMO, and DEMO (TWO PLAYER SIMULTANEOUS, EXTENDED) below it. The list scrolls with the cursor keys, and the page says USE CURSOR KEYS TO SCROLL.** Notes §187. | Author: *"Add to the DEV TOOLS page DEMO (TWO PLAYER SIMULTANEOUS, EXTENDED) below DEMO (which should be renamed to DEMO (SINGLE PLAYER CLASSIC)- if there's not enough screen space, make the menu items scroll with the cursor keys and display a message "USE CURSOR KEYS TO SCROLL""* |
+| D-225 | 2026-12-28 | **The MAIN MENU page goes back to the title page after 2 minutes with nothing pressed, and the attract sequence goes on from there.** It was 30 seconds. The title page opens on its first text, which is TITLE PAGE 1 on the DEVELOPER TOOLS page. Port only. | Author: *"When the MAIN MENU page is idle for 2 minutes, it needs to go back to the TITLE PAGE 1 page, then continue the attract sequence"* |
 
 ## Open questions
 
@@ -518,3 +521,6 @@ Companion to `plan.md`. Rules:
 | 2026-12-28 | **THE SIGNATURE IS OFF THE NOT AI SLOP PAGE** (D-220, notes §183). |
 | 2026-12-28 | **THE NOT AI SLOP PAGE SAYS IT WILL NOT SHOW AGAIN** (D-221, notes §183). |
 | 2026-12-28 | **THE NOTICE ON THE NOT AI SLOP PAGE IS YELLOW** (D-222, notes §183). |
+| 2026-12-28 | **THE DEMO TAKES TURNS: CLASSIC WITH ONE PLAYER, THEN EXTENDED WITH TWO** (D-223, notes §187). |
+| 2026-12-28 | **DEVELOPER TOOLS HAS A LINE FOR EACH DEMO, AND ITS LIST SCROLLS** (D-224, notes §187). |
+| 2026-12-28 | **THE MAIN MENU WAITS 2 MINUTES BEFORE IT GOES BACK TO THE TITLE PAGE** (D-225). |

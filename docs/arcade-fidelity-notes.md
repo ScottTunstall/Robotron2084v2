@@ -12076,3 +12076,18 @@ They are added to the player's whole column and row (`$3215`), so a laser is alw
 As thick as the wall and 3 pixels along it, all in `LASCOL`, for 2 frames. Then only the middle pixel of the 3, for 1 more frame. Then the wall's colour again (`$32F5` to `$3381`). On the top and bottom walls the middle is 2 pixels right of the start of the laser's column. §63 said that it is dithered there. It is not: the mixed bytes are how the arcade paints half of a column.
 
 **Tests:** `ReachingTheWallTests`, `PlayfieldLayoutTests`, `PlayFieldCollisionTests`, `PlayerAnimationAndAimTests`, `QuarkTankBehaviourTests`.
+
+## §187 — THE DEMO TAKES TURNS: CLASSIC WITH ONE PLAYER, THEN EXTENDED WITH TWO (author, 2026-12-28)
+
+**Author:** *"I want the attract mode which shows the player shooting robots, to also show two player simultaneous in extended mode. So the first one should show CLASSIC MODE single player, then the next time the attract mode appears (during a session) it should show EXTENDED MODE two player simultaneous on a level which has doors in it."* (`ledger.md` D-223).
+
+- **The first demo after the program starts is the CLASSIC one**, with one player from wave 1. It is the arcade's (§94), and nothing about it has changed: over 30 seeds it plays exactly as it did before, to the tick and the point.
+- **The next is EXTENDED, with two players together** (port only). Then CLASSIC again, and so on. The turns go on for as long as the program runs, and a game played in between does not start them again. `DemoGameFactory` keeps the turn.
+- **It starts at the first wave with doors in the table for two players together**, which is wave 2 now. The table is asked, so it is still right when the waves are changed. If no wave has doors, it starts at wave 1.
+- **The doors are always seen.** Over 30 seeds they first opened 3 to 11 seconds in, and the demo lasted 35 to 118 seconds, 66 on average.
+- **Both are played by the machine's own player** (`DemoPlayerInputSource`). Alone, it drifts to the middle when nothing is near. With two, each drifts to the middle of their own half, or they would stand on top of each other.
+- **A death is as in a real game for two together** (§157): the one who died comes back on the same playfield while the other plays on. The high score tables follow when both are out of lives.
+- **It uses the factory settings and the table's own numbers**, whatever the player has chosen, as the CLASSIC demo does. The robots do not speak in it.
+- **Each has a line of its own on the DEVELOPER TOOLS page** (`ledger.md` D-224): DEMO (SINGLE PLAYER CLASSIC) and DEMO (TWO PLAYER SIMULTANEOUS, EXTENDED). They always open that game, and do not use up a turn. The page has no room for 17 lines, so it shows 15 at once and scrolls with the cursor, and USE CURSOR KEYS TO SCROLL is under the list.
+
+**Tests:** `DemoGameFactoryTests`, `AttractStateTests`, `DemoPlayerInputSourceTests`, `ExtendedWavesTests`, `DeveloperToolsStateTests`.
