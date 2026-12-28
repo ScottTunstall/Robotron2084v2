@@ -216,6 +216,9 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
 
     private ArcadeFrameTimer _beatArcadeFrameTimer = new();
 
+    /// <summary>True when the hulk has moved and has not yet looked for a family member under its feet.</summary>
+    private bool _hasMovedSinceStompCheck;
+
     private bool _hasPickedFirstDirection;
     private bool _isMovingHorizontally;
 
@@ -349,7 +352,10 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         var position = _position + new IntVector2(ScreenSize.ToPortPixelsFromColumns(columns), ScreenSize.ToPortPixelsFromArcadePixels(rows));
         var shovedBox = new Rectangle(position.X, position.Y, CollisionSize.Width, CollisionSize.Height);
         if (_playfieldBounds is not { } bounds || WallLimits.IsClearOfWall(bounds, shovedBox))
+        {
             _position = position;
+            _hasMovedSinceStompCheck = true;
+        }
 
         _gameEvents.Raise(new GameEvent(GameEventKind.HulkKnockedBack, Position));
     }
@@ -475,18 +481,37 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         return new HulkHitElectrodeResult(this, electrode);
     }
 
-    /// <summary>Finds the family members this hulk is standing on. Each one dies at once and leaves a skull.</summary>
+    /// <summary>
+    ///     Finds the family member this hulk has just trodden on. They die at once and leave a skull. A hulk treads on somebody only
+    ///     by moving, and on no more than one of them each time it moves.
+    /// </summary>
     /// <param name="familyList">The family.</param>
-    /// <returns>One result for each family member stomped, found one at a time.</returns>
+    /// <returns>The meeting, or null when the hulk has not moved since it was last asked, or has trodden on nobody.</returns>
     /// <remarks>
-    ///     Original source: <c>RRH11.ASM</c> <c>HULK</c>, the only robot whose collision check walks the family list,
-    ///     and <c>HUMKIL</c> for the skull and the sound. A family member in a brain's hold cannot be stomped.
+    ///     A family member who walks into a hulk that is standing still is safe until the hulk's next step. One in a brain's hold
+    ///     cannot be stomped.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             Original source: <c>RRH11.ASM</c> <c>HULK</c>, the only robot whose collision check walks the family list,
+    ///             and <c>HUMKIL</c> for the skull and the sound.
+    ///         </item>
+    ///         <item>
+    ///             Disassembly: <c>$0082</c>, after a step, and <c>$00F1</c>, after a shove. Each looks through the list once, and
+    ///             <c>$D889</c> ends the look at the first one found.
+    ///         </item>
+    ///     </list>
     /// </remarks>
-    internal IEnumerable<HulkKilledFamilyMemberResult> GetFamilyMembersStomped(FamilyList familyList)
+    internal HulkKilledFamilyMemberResult? GetFamilyMemberStomped(FamilyList familyList)
     {
+        if (!_hasMovedSinceStompCheck)
+            return null;
+
+        _hasMovedSinceStompCheck = false;
         foreach (var familyMember in familyList)
             if (familyMember.IsGraspable() && _contactTestStrategy.Touches(this, familyMember))
-                yield return new HulkKilledFamilyMemberResult(this, familyMember);
+                return new HulkKilledFamilyMemberResult(this, familyMember);
+
+        return null;
     }
 
     /// <summary>
@@ -506,6 +531,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     internal void MoveTo(IntVector2 position)
     {
         _position = position;
+        _hasMovedSinceStompCheck = true;
     }
 
     /// <summary>
@@ -563,6 +589,7 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
             return false;
 
         _position = next;
+        _hasMovedSinceStompCheck = true;
         return true;
     }
 

@@ -18,12 +18,12 @@ public sealed class HulkList : EntityList<Hulk>
                 yield return hit;
     }
 
-    /// <summary>Finds the family members the hulks are standing on, hulk by hulk in list order.</summary>
+    /// <summary>Finds the family members the hulks have just trodden on, hulk by hulk in list order.</summary>
     /// <param name="familyList">The family.</param>
     /// <param name="robotFreeze">Says whether the robots are held still. No hulk stomps anyone while they are.</param>
     /// <returns>
     ///     One result for each family member stomped, found one at a time. Each is responded to before the next is looked
-    ///     for, so a family member two hulks stand on is stomped once, by the first hulk in the list.
+    ///     for, so a family member two hulks tread on is stomped once, by the first hulk in the list.
     /// </returns>
     internal IEnumerable<HulkKilledFamilyMemberResult> GetFamilyMembersStomped(FamilyList familyList, IRobotFreeze robotFreeze)
     {
@@ -31,7 +31,7 @@ public sealed class HulkList : EntityList<Hulk>
             yield break;
 
         foreach (var hulk in this)
-            foreach (var result in hulk.GetFamilyMembersStomped(familyList))
-                yield return result;
+            if (hulk.GetFamilyMemberStomped(familyList) is { } stomped)
+                yield return stomped;
     }
 }
