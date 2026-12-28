@@ -48,6 +48,38 @@ public class SoundEngineTests
     }
 
     [Fact]
+    public void ASoundOfTheSamePriority_TakesOverAtOnce()
+    {
+        // R5 $D3CF is BCS: only a lower priority is turned down. The laser and a robot being hit are both $D0.
+        var recordingSink = new RecordingSink();
+        var soundEngine = new SoundEngine(recordingSink);
+
+        soundEngine.Play(SoundTables.RobotHit, 0f);
+        soundEngine.Tick();
+        soundEngine.Play(SoundTables.PlayerLaser, 0f);
+        soundEngine.Tick();
+
+        Assert.Equal(SoundTables.RobotHit.Priority, SoundTables.PlayerLaser.Priority);
+        Assert.Equal([SoundTables.RobotHit.Entries[0].SoundNumber, SoundTables.PlayerLaser.Entries[0].SoundNumber], recordingSink.SoundNumbers());
+    }
+
+    [Fact]
+    public void AHeldVoice_IsNotTakenByASoundOfTheSamePriority()
+    {
+        var recordingSink = new RecordingSink();
+        var soundEngine = new SoundEngine(recordingSink);
+
+        soundEngine.Play(SoundTables.WaveEnd, 0f);
+        soundEngine.HoldVoice(SoundTuning.WaveEndMusicTicks);
+        soundEngine.Tick();
+        soundEngine.Play(SoundTables.SaveAHuman, 0f);
+        soundEngine.Tick();
+
+        Assert.Equal(SoundTables.WaveEnd.Priority, SoundTables.SaveAHuman.Priority);
+        Assert.DoesNotContain(SoundTables.SaveAHuman.Entries[0].SoundNumber, recordingSink.SoundNumbers());
+    }
+
+    [Fact]
     public void AnIgnoredRequestDoesNotMoveTheSoundThatIsPlaying()
     {
         var recordingSink = new RecordingSink();
@@ -121,21 +153,6 @@ public class SoundEngineTests
         RunTicks(soundEngine, 20);
 
         Assert.All(recordingSink.Sends, send => Assert.Equal(-0.5f, send.Pan));
-    }
-
-    [Fact]
-    public void TheSamePriorityIsIgnoredWhileASoundPlays()
-    {
-        var recordingSink = new RecordingSink();
-        var soundEngine = new SoundEngine(recordingSink);
-        var sound = Sequence(208, (1, 16, 0x25));
-
-        soundEngine.Play(sound, 0f);
-        soundEngine.Tick();
-        soundEngine.Play(sound, 0f); // 208 against 208: not strictly higher (BLO SNDLDX)
-        RunTicks(soundEngine, 16);
-
-        Assert.Single(recordingSink.Sends);
     }
 
     [Fact]
