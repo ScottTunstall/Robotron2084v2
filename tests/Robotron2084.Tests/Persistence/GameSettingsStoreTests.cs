@@ -60,7 +60,7 @@ public sealed class GameSettingsStoreTests
         {
             var loaded = GameSettingsStore.Load(path);
 
-            Assert.Equal(5, loaded.Difficulty);
+            Assert.Equal(3, loaded.Difficulty);
         }
         finally
         {
@@ -150,9 +150,7 @@ public sealed class GameSettingsStoreTests
     {
         var loaded = GameSettingsStore.Load(TempFile());
 
-        Assert.Equal(25, loaded.ExtraLifeEvery);
-        Assert.Equal(3, loaded.TurnsPerPlayer);
-        Assert.Equal(5, loaded.Difficulty);
+        Assert.Equivalent(GameSettings.CreateFactoryDefaults(), loaded, strict: true);
     }
 
     [Theory]
@@ -170,8 +168,8 @@ public sealed class GameSettingsStoreTests
     {
         Assert.False(GameSettingsStore.Parse(["[game]", "attractsound=0"]).AttractModeSoundEnabled);
         Assert.True(GameSettingsStore.Parse(["[game]", "attractsound=1"]).AttractModeSoundEnabled);
-        Assert.False(GameSettingsStore.Parse(["[game]", "attractsound=7"])
-            .AttractModeSoundEnabled); // ignored: the factory value (off) stays
+        Assert.True(GameSettingsStore.Parse(["[game]", "attractsound=7"])
+            .AttractModeSoundEnabled); // ignored: the factory value (on) stays
     }
 
     [Fact]
@@ -327,7 +325,7 @@ public sealed class GameSettingsStoreTests
         var loaded = GameSettingsStore.Parse(["[game]", line]);
 
         Assert.Equal(3, loaded.TurnsPerPlayer);
-        Assert.Equal(5, loaded.Difficulty);
+        Assert.Equal(3, loaded.Difficulty);
     }
 
     private static string TempFile()

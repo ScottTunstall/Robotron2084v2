@@ -62,15 +62,20 @@ public sealed class GameSettingsTests
     }
 
     [Fact]
-    public void FactorySettingsAreTheArcardsRecommendedStops()
+    public void FactorySettings_AreTheArcadesOwn_WithTheAttractSoundOn()
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
 
         Assert.Equal(25, gameSettings.ExtraLifeEvery);
         Assert.Equal(25_000, gameSettings.GetExtraLifeEveryPoints());
         Assert.Equal(3, gameSettings.TurnsPerPlayer);
-        Assert.Equal(GameSettings.RecommendedDifficulty, gameSettings.Difficulty);
-        Assert.False(gameSettings.AttractModeSoundEnabled); // the port's demo is silent until the operator turns it on
+        Assert.Equal(3, gameSettings.Difficulty);
+        Assert.True(gameSettings.BozoModeEnabled);
+        Assert.True(gameSettings.BrainsChaseMikeyBugEnabled);
+        Assert.True(gameSettings.TankShellBugEnabled);
+        Assert.Equal(GameStyle.Classic, gameSettings.GameStyle);
+        Assert.Equal(PlayerProgChance.Never, gameSettings.PlayerProgChance);
+        Assert.True(gameSettings.AttractModeSoundEnabled);
     }
 
     [Theory]
@@ -129,7 +134,7 @@ public sealed class GameSettingsTests
             ExtraLifeEvery = 0,
             TurnsPerPlayer = 20,
             Difficulty = 10,
-            AttractModeSoundEnabled = true,
+            AttractModeSoundEnabled = false,
             TankShellBugEnabled = false,
             BrainsChaseMikeyBugEnabled = false,
             BozoModeEnabled = false,
@@ -145,8 +150,8 @@ public sealed class GameSettingsTests
 
         Assert.Equal(25, gameSettings.ExtraLifeEvery);
         Assert.Equal(3, gameSettings.TurnsPerPlayer);
-        Assert.Equal(5, gameSettings.Difficulty);
-        Assert.False(gameSettings.AttractModeSoundEnabled);
+        Assert.Equal(3, gameSettings.Difficulty);
+        Assert.True(gameSettings.AttractModeSoundEnabled);
         Assert.True(gameSettings.TankShellBugEnabled);
         Assert.True(gameSettings.BrainsChaseMikeyBugEnabled);
         Assert.True(gameSettings.BozoModeEnabled);
