@@ -10736,6 +10736,8 @@ the letter's middle row (`StripEffect.CreateAppear`, the wave-start appear), in 
 A finished letter is drawn whole. The "2084" mark waits until `$20` frames after the last letter has started. One fan on the whole
 letter closing on its middle row is the same picture as the ROM's two pieces closing on the seam, so each letter is one effect.
 
+**The menu page** (port only) has the same letters. They form up in the same way and go through the same colours, with the white flash. Author, 2026-12-28: *"The ROBOTRON on the main menu page should animate like it does on TITLE PAGE 1"* (`ledger.md` D-206). `MainMenuLogo` keeps the colours in a palette of its own.
+
 **Not modelled:** the CMOS FANCY ATTRACT setting that can switch the appear off, and the ROM's wait for the beam. Not checked on screen: this
 was built from the listing and unit-tested (`WordmarkAppearTests`: the letters found, the 8-frame stagger, the `$20`-frame wait).
 

@@ -207,6 +207,7 @@ Companion to `plan.md`. Rules:
 | D-203 | 2026-12-27 | **The first screen says MADE WITH LOVE, in white with a red heart, over NOT AI SLOP, whose colour cycles, and the brain no longer reprograms the text.** It puts the P down and stands still. Notes §183. | Author: *"The text on the page should be: MADE WITH LOVE (white, red heart sprite) . NOT AI SLOP should colour cycle. When the brain drops the P , no progging animation, it doesn't look right"* |
 | D-204 | 2026-12-28 | **In December it snows on the NOT AI SLOP screen, as it does on the title page.** The biggest flakes are in front of the brain, the others behind it, and none are over the text. Notes §169, §183. | Author: *"If the current month is december, then on the NOT AI SLOP page, show the snowflakes as it would be on the old start page"* |
 | D-205 | 2026-12-28 | **The brain on the NOT AI SLOP screen stands still for 10 seconds, not 3, before the title page takes over.** A press of anything still moves on at once. Notes §183. | Author: *"Change the 3 second delay to be 10 seconds"* |
+| D-206 | 2026-12-28 | **The big ROBOTRON letters on the menu page change colour as they do on the title page**, through its seven colours with its white flash. They formed up as they do there already, but stayed a red body on a yellow rim (that part of D-063 is superseded). The logo is a class of its own, `MainMenuLogo`, with a palette of its own, so neither page can change the other (STR-20). Notes §135. | Author: *"The ROBOTRON on the main menu page should animate like it does on TITLE PAGE 1"* |
 
 ## Open questions
 
@@ -484,3 +485,4 @@ Companion to `plan.md`. Rules:
 | 2026-12-27 | **THE FIRST SCREEN SAYS MADE WITH LOVE, NOT AI SLOP, WITH NO REPROGRAMMING** (D-203, notes §183). |
 | 2026-12-28 | **IN DECEMBER IT SNOWS ON THE NOT AI SLOP SCREEN** (D-204, notes §169, §183). |
 | 2026-12-28 | **THE NOT AI SLOP SCREEN STAYS UP FOR 10 SECONDS AT THE END** (D-205, notes §183). |
+| 2026-12-28 | **THE ROBOTRON ON THE MENU PAGE CHANGES COLOUR AS ON THE TITLE PAGE** (D-206, notes §135). |
