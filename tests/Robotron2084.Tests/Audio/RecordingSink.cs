@@ -16,8 +16,11 @@ internal sealed class RecordingSink : IAudioSink
     /// <summary>How many times active audio was stopped.</summary>
     public int StopCount { get; private set; }
 
-    /// <summary>Always false: this sink only records, and plays nothing.</summary>
-    public bool IsPlaying() => false;
+    /// <summary>What <see cref="IsPlaying" /> says. It is false unless a test sets it, because this sink only records.</summary>
+    public bool IsSoundPlaying { get; set; }
+
+    /// <summary>Says what the test has set.</summary>
+    public bool IsPlaying() => IsSoundPlaying;
 
     public void Pause()
     {
