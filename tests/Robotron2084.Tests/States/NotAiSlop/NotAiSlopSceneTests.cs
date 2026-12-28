@@ -55,14 +55,14 @@ public sealed class NotAiSlopSceneTests
     }
 
     [Fact]
-    public void OnceTheLetterIsInItsPlace_TheBrainStandsStillFacingThePlayer_ForThreeSeconds()
+    public void OnceTheLetterIsInItsPlace_TheBrainStandsStillFacingThePlayer_ForTenSeconds()
     {
         UpdateUntil(NotAiSlopPhase.StandingStill);
 
         var brainBounds = _scene.BrainBounds;
         Assert.Equal(_scene.LetterRestingPosition, _scene.GetLetterPosition());
         Assert.Equal(Brain.GetWalkAnimationFrameIndex(WalkSequence.Down, 0), _scene.GetBrainAnimationFrameIndex());
-        for (var tick = 0; tick < 3 * ArcadeClock.PortTicksPerSecond; tick++)
+        for (var tick = 0; tick < 10 * ArcadeClock.PortTicksPerSecond; tick++)
         {
             Assert.False(_scene.IsOver());
             _scene.Update();

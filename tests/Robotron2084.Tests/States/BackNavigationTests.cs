@@ -132,7 +132,7 @@ public sealed class BackNavigationTests
         var developerToolsState = new DeveloperToolsState(_gameStateParams);
         _gameStateManager.TransitionTo(developerToolsState);
         _gameStateManager.OpenFromPage(developerToolsState,
-            new NotAiSlopState(_gameStateParams, CreateAttractScreen, new NotAiSlopScene(default)));
+            new NotAiSlopState(TestGameStateParams.Create(), CreateAttractScreen, new NotAiSlopScene(default)));
         _gameStateManager.TransitionTo(CreateAttractScreen());
 
         GoBack();
