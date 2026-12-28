@@ -31,4 +31,4 @@ This row works in two steps, as on the cabinet. Press `Right` to change it to **
 
 ## Not affected
 
-The high score table, the control definitions and the game style chosen on the [main menu](../main-menu.md) are left as they are. To clear the scores use [HIGH SCORE TABLE RESET](high-score-table-reset.md).
+The high score table, the control definitions and the game style chosen on the [main menu](../main-menu.md) are left as they are. The NOT AI SLOP page does not come back either. To clear the scores use [HIGH SCORE TABLE RESET](high-score-table-reset.md).

@@ -67,6 +67,7 @@ The keys, buttons and sticks can be changed on the [Define inputs](docs/define-i
 | `F2` | Starts a two player game, players taking turns |
 | `F3` | Starts a two player simultaneous game, both players on the playfield at once. `EXTENDED` only |
 | `F10` | Opens the [**DEVELOPER TOOLS**](docs/developer-tools.md) page from any screen, including mid-game. **WARNING: Contains spoilers.** Press `F10` again to go back to the title |
+| `Alt+Enter` | Switches between full screen and a window |
 
 `F1` to `F3` work from the main menu and every attract screen.
 

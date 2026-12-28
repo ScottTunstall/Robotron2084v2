@@ -40,7 +40,7 @@ These are the arcade features the port reproduces.
 
 | | |
 |---|---|
-| **Playfield** | The arcade's 304×256 screen drawn at exactly two port pixels per arcade pixel, centred on a 640×512 canvas (a 320×256 layout), so the playfield is always the arcade's own 272×210 whatever the resolution; shown in a window at the largest whole multiple that fits the desktop (not resizable), or scaled to fit the monitor in full screen, 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
+| **Playfield** | The arcade's 304×256 screen drawn at exactly two port pixels per arcade pixel, centred on a 640×512 canvas (a 320×256 layout), so the playfield is always the arcade's own 272×210 whatever the resolution; shown in a window at the largest whole multiple that fits the desktop (not resizable), or scaled to fit the monitor in full screen, less the empty rows at the top and bottom, which is how a Release build starts, 16-colour palette, ROM wave tables, 50 fps ROM pacing on an exact-6ths tick clock |
 | **Robots** | Grunts (with the kill-driven speed ramp), hulks, spheroids that pulse, give birth to enforcers and then flee sideways, quarks that drop tanks, tanks and their shells, brains that reprogram humans into progs, cruise missiles, electrodes/posts, sparks |
 | **Humans** | Mommy, Daddy and Mikey, walking their ROM cadence, rescued or lost for score, and converted into progs when a brain catches them |
 | **Effects** | The three-engine strip explosion (rows, columns, diagonal chevron), the wave-start materialisation, the wave-complete colour-cycling tunnel, the score bursts, the player's own `PDTHV` flash-and-fade |

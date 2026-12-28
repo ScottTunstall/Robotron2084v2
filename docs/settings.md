@@ -52,6 +52,8 @@ The rows specific to this port are three switches for behaviours that the arcade
 
 Settings are saved to `%LocalAppData%\Robotron2084\gameSettings.ini`. The file can be edited by hand and is read when the game starts. Control definitions are kept separately in `controls.ini`.
 
+The NOT AI SLOP page is shown only the first time the game starts. Once you leave it, `nevershownotaisloppageagain=1` is saved in the file. Change it to 0 to see the page at the next start.
+
 ## A note on accuracy
 
 The factory values reproduce the arcade as it shipped. They are used when there is no settings file. Changing a setting moves the game away from the original, with one qualification: a value chosen within the arcade's own range (for example DIFFICULTY OF PLAY) behaves as the original ROM would behave at that value.
