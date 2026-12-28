@@ -17,8 +17,8 @@ This row works in two steps, as on the cabinet. Press `Right` to change it to **
 |---|---|
 | [EXTRA MAN EVERY](extra-man-every.md) | 25000 |
 | [TURNS PER PLAYER](turns-per-player.md) | 3 |
-| [DIFFICULTY OF PLAY](difficulty-of-play.md) | 5 |
-| [ATTRACT MODE SOUND](attract-mode-sound.md) | OFF |
+| [DIFFICULTY OF PLAY](difficulty-of-play.md) | 3 |
+| [ATTRACT MODE SOUND](attract-mode-sound.md) | ON |
 | [BOZO MODE](bozo-mode.md) | ON |
 | [BRAINS CHASE MIKEY BUG](brains-chase-mikey-bug.md) | ON |
 | [TANK SHELL BUG](tank-shell-bug.md) | ON |

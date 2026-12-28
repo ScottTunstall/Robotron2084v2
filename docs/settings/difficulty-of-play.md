@@ -7,7 +7,7 @@ Makes the waves easier or harder by moving the speeds and delays that the wave t
 | | |
 |---|---|
 | **Values** | 0 (extra liberal) to 10 (extra conservative) |
-| **Factory value** | 5 ("RECOMMENDED") |
+| **Factory value** | 3 ("LIBERAL"), as in the arcade's own factory settings. The value the page recommends is 5. |
 | **Origin** | The arcade's own row (`difficulty_of_play`, CMOS `$CC14`) |
 
 ## What it changes

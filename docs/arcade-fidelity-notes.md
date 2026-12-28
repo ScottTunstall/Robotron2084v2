@@ -10586,8 +10586,13 @@ tests' hook.
 not hold (an EXTRA MAN EVERY stop off the ROM's list, a turns count outside 1-20, a difficulty outside
 0-10) is ignored rather than applied.
 
-**Factory values** are the arcade's RECOMMENDED stops: difficulty 5, three turns, EXTRA MAN EVERY
-25000. That last one is a deliberate change: the port had used a flat 10000 points, which is not one
+**Factory values** are the arcade's own, from its table of factory settings at `$6F53`: EXTRA MAN EVERY
+25000, three turns, difficulty 3. A game with no settings file uses them. Difficulty was 5 until 2026-12-28,
+because the page calls 5 RECOMMENDED, but the table has 3 ("LIBERAL"), and so does the settings memory (`$CC14`) of a
+cabinet started in MAME. Author: *"You should use arcade settings as default with exception ATTRACT MODE SOUND should
+be ON"* (`ledger.md` D-209). Bozo mode and the two bugs are on, as the arcade always has them.
+
+On EXTRA MAN EVERY: 25000 is a deliberate change: the port had used a flat 10000 points, which is not one
 of the ROM's five stops (0, 20000, 25000, 30000, 50000) — the arcade's factory value is the 25000
 "RECOMMENDED" stop.
 
@@ -10863,7 +10868,9 @@ The one place the extra digit would not fit was the HUD: an 8-digit score ends a
 This is an extension of the arcade, not a correction of the port. **Not checked on screen.**
 
 
-## §140 — THE ATTRACT DEMO IS SILENT BY DEFAULT (author, 2026-10-03)
+## §140 — THE ATTRACT DEMO'S SOUND, AND ITS DEFAULT (author, 2026-10-03, changed 2026-12-28)
+
+**It is on by default again.** Author, 2026-12-28: *"ATTRACT MODE SOUND should be ON by default"* (`ledger.md` D-208). The arcade has no such setting. Its sound routine (`$D3C7`) does not check whether the demo is playing, but nobody has yet heard the arcade's demo make a sound (see "MAME's attract loop" above). **RESTORE FACTORY SETTINGS** turns it on, and so does an unreadable value in the file. A `gameSettings.ini` that already says `attractsound=0` keeps the sound off. The rest of this section is how it was from 2026-10-03 until then.
 
 **Author:** *"The sound is playing during attract mode (where it simulates the player) - if its on by default, turn it off in the settings. And if its not in the settings - it should be."*
 
@@ -11937,7 +11944,8 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 
 **This is not the arcade.** The arcade has no such screen.
 
-- **What it shows**, with no walls: MADE WITH LOVE in the LARGE font in white, with a red heart (`Heart.png`) after it, and NOT AI SLO under it, whose colour cycles (palette index 13, the laser's rainbow). A brain walks in from the right with a P in its hand, in the same changing colour. It puts the P down at the end of the line, and then stands still, facing the player. There is no sound.
+- **What it shows**, with no walls: MADE WITH LOVE in the LARGE font in white, with a red heart (`Heart.png`) after it, and NOT AI SLO under it, whose colour cycles (palette index 13, the laser's rainbow). A brain walks in from the right with a P in its hand, in the same changing colour. It puts the P down at the end of the line, and then stands still, facing the player.
+- **The crowd roars** on the tick the P settles into its place, if ATTRACT MODE SOUND is on. Author, 2026-12-28: *"As soon as the brain drops the P, and the P settles on the intro page, the CROWD ROAR tune should play (if attract sound turned on)"* (`ledger.md` D-207). It is the sound board's `CDR` (`$3A`), and the screen's only sound. It lasts 7.8 seconds, so it is over before the brain has stood still for 10. Leaving the screen early stops it, so it does not play on over the title page.
 - **The brain does not reprogram the text.** It did in the first version, and the author did not like it. Do not put it back.
 - **It is shown once, as the program starts**, and again only from NOT AI SLOP, the top line of the DEVELOPER TOOLS page. A program started straight into a wave (`--wave`) does not show it.
 - **It moves on to the title page** when the brain has stood still for 10 seconds (`ledger.md` D-205), or at any moment that a key goes down, or a button, pad, trigger or stick of any gamepad (`AnyInputDetector`). What was already held as the screen opened does not count, and neither do the full-screen keys, Alt+Enter.
@@ -11946,4 +11954,4 @@ The arcade's twelve settings have the smallest and biggest values the arcade its
 - Its sizes and timings are its own, in `NotAiSlopTuning`.
 - The DEVELOPER TOOLS page's lines are 17 port pixels apart, not 18, to make room.
 
-**Tests:** `NotAiSlopSceneTests`, `NotAiSlopStateTests`, `AnyInputDetectorTests`, `DeveloperToolsStateTests`, `BackNavigationTests`, `AttractScreenTests`.
+**Tests:** `NotAiSlopSceneTests`, `NotAiSlopStateTests`, `NotAiSlopStateSoundTests`, `AnyInputDetectorTests`, `DeveloperToolsStateTests`, `BackNavigationTests`, `AttractScreenTests`.

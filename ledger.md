@@ -208,6 +208,9 @@ Companion to `plan.md`. Rules:
 | D-204 | 2026-12-28 | **In December it snows on the NOT AI SLOP screen, as it does on the title page.** The biggest flakes are in front of the brain, the others behind it, and none are over the text. Notes §169, §183. | Author: *"If the current month is december, then on the NOT AI SLOP page, show the snowflakes as it would be on the old start page"* |
 | D-205 | 2026-12-28 | **The brain on the NOT AI SLOP screen stands still for 10 seconds, not 3, before the title page takes over.** A press of anything still moves on at once. Notes §183. | Author: *"Change the 3 second delay to be 10 seconds"* |
 | D-206 | 2026-12-28 | **The big ROBOTRON letters on the menu page change colour as they do on the title page**, through its seven colours with its white flash. They formed up as they do there already, but stayed a red body on a yellow rim (that part of D-063 is superseded). The logo is a class of its own, `MainMenuLogo`, with a palette of its own, so neither page can change the other (STR-20). Notes §135. | Author: *"The ROBOTRON on the main menu page should animate like it does on TITLE PAGE 1"* |
+| D-207 | 2026-12-28 | **The crowd roars as the P settles into its place on the NOT AI SLOP screen**, when ATTRACT MODE SOUND is on. The sound is the sound board's `CDR` (`$3A`), as on the initials page (D-064). It lasts 7.8 seconds, so it is over before the title page takes over. Leaving the screen early stops it. Notes §183. | Author: *"As soon as the brain drops the P, and the P settles on the intro page, the CROWD ROAR tune should play (if attract sound turned on)"* |
+| D-208 | 2026-12-28 | **ATTRACT MODE SOUND is on by default.** It had been off since 2026-10-03. A settings file that already says it is off is left alone. Notes §140. | Author: *"ATTRACT MODE SOUND should be ON by default"* |
+| D-209 | 2026-12-28 | **With no settings file, the game uses the arcade's own factory settings, except that ATTRACT MODE SOUND, which the arcade does not have, is on.** All of them already matched but DIFFICULTY OF PLAY, which was 5, the value the arcade's page recommends. The arcade's factory table (`$6F53`) has 3, so now ours does. RESTORE FACTORY SETTINGS gives the same values. A settings file that is already there is left alone. Notes §131. | Author: *"You should use arcade settings as default with exception ATTRACT MODE SOUND should be ON"* |
 
 ## Open questions
 
@@ -486,3 +489,6 @@ Companion to `plan.md`. Rules:
 | 2026-12-28 | **IN DECEMBER IT SNOWS ON THE NOT AI SLOP SCREEN** (D-204, notes §169, §183). |
 | 2026-12-28 | **THE NOT AI SLOP SCREEN STAYS UP FOR 10 SECONDS AT THE END** (D-205, notes §183). |
 | 2026-12-28 | **THE ROBOTRON ON THE MENU PAGE CHANGES COLOUR AS ON THE TITLE PAGE** (D-206, notes §135). |
+| 2026-12-28 | **THE CROWD ROARS AS THE P SETTLES ON THE NOT AI SLOP SCREEN** (D-207, notes §183). |
+| 2026-12-28 | **ATTRACT MODE SOUND IS ON BY DEFAULT** (D-208, notes §140). |
+| 2026-12-28 | **DIFFICULTY OF PLAY IS 3 BY DEFAULT, AS IN THE ARCADE'S FACTORY SETTINGS** (D-209, notes §131). |

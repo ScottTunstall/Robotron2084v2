@@ -23,7 +23,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 |---|---|---|---|
 | [EXTRA MAN EVERY](settings/extra-man-every.md) | none, 20000, 25000, 30000, 50000 | 25000 | Arcade |
 | [TURNS PER PLAYER](settings/turns-per-player.md) | 1 to 20 | 3 | Arcade |
-| [DIFFICULTY OF PLAY](settings/difficulty-of-play.md) | 0 to 10 | 5 | Arcade |
+| [DIFFICULTY OF PLAY](settings/difficulty-of-play.md) | 0 to 10 | 3 | Arcade |
 | [BOZO MODE](settings/bozo-mode.md) | ON / OFF | ON | Arcade behaviour, switchable |
 | [BRAINS CHASE MIKEY BUG](settings/brains-chase-mikey-bug.md) | ON / OFF | ON | Arcade behaviour, switchable |
 | [TANK SHELL BUG](settings/tank-shell-bug.md) | ON / OFF | ON | Arcade behaviour, switchable |
@@ -38,7 +38,7 @@ The rows specific to this port are three switches for behaviours that the arcade
 | [BERZERK SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [GORF SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
 | [GENERAL SPEECH VOLUME](settings/volumes.md) | 0 to 10 | 10 | Port only |
-| [ATTRACT MODE SOUND](settings/attract-mode-sound.md) | ON / OFF | OFF | Port only |
+| [ATTRACT MODE SOUND](settings/attract-mode-sound.md) | ON / OFF | ON | Port only |
 
 ## Controls
 
@@ -54,4 +54,4 @@ Settings are saved to `%LocalAppData%\Robotron2084\gameSettings.ini`. The file c
 
 ## A note on accuracy
 
-The factory values reproduce the arcade as it shipped. Changing a setting moves the game away from the original, with one qualification: a value chosen within the arcade's own range (for example DIFFICULTY OF PLAY) behaves as the original ROM would behave at that value.
+The factory values reproduce the arcade as it shipped. They are used when there is no settings file. Changing a setting moves the game away from the original, with one qualification: a value chosen within the arcade's own range (for example DIFFICULTY OF PLAY) behaves as the original ROM would behave at that value.
