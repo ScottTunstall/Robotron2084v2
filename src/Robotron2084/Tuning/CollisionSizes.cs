@@ -24,16 +24,16 @@ public static class CollisionSizes
     /// </remarks>
     public const int EntitySizeArcadePixels = 16;
 
-    /// <summary>The width and height of a missile's collision box, in arcade pixels.</summary>
-    /// <remarks>The arcade spec gives lasers and missiles a 4 by 4 box.</remarks>
-    public const int MissileSizeArcadePixels = 4;
-
-    /// <summary>How far the playfield's edge sits in from the edge of the screen, in arcade pixels.</summary>
-    public const int PlayfieldMarginArcadePixels = 20;
+    /// <summary>The width and height of a spark's collision box, in arcade pixels.</summary>
+    /// <remarks>It is smaller than the spark's sprite, <see cref="SparkSpriteSize" />.</remarks>
+    public const int SparkBoxSizeArcadePixels = 4;
 
     /// <summary>How thick the wall around the playfield is, in arcade pixels.</summary>
-    /// <remarks>The arcade spec gives the wall a width of 4 pixels.</remarks>
-    public const int WallThicknessArcadePixels = 4;
+    /// <remarks>
+    ///     Disassembly: <c>DRAW_BORDER_WALLS</c> (<c>$3526</c>). The side walls are columns <c>$06</c> and <c>$90</c>, and
+    ///     the top and bottom walls are rows <c>$16</c> to <c>$17</c> and <c>$EB</c> to <c>$EC</c>.
+    /// </remarks>
+    public const int WallThicknessArcadePixels = 2;
 
     /// <summary>The EvilOtto's collision box, in arcade pixels. It is the size of its animation frames.</summary>
     /// <remarks>Port only: the arcade has no EvilOtto, so this has no ROM source.</remarks>
@@ -94,6 +94,18 @@ public static class CollisionSizes
     /// <summary>The son's collision box, in arcade pixels.</summary>
     public static readonly (int Width, int Height) MikeyCollisionSize = (6, 11);
 
+    /// <summary>The box of a laser going diagonally, in arcade pixels.</summary>
+    /// <remarks>Disassembly: the pictures at <c>$35B6</c> and <c>$35BA</c>, 3 bytes by 6 rows.</remarks>
+    public static readonly (int Width, int Height) LaserDiagonalSize = (6, 6);
+
+    /// <summary>The box of a laser going left or right, in arcade pixels.</summary>
+    /// <remarks>Disassembly: the picture at <c>$35AE</c>, 3 bytes by 1 row.</remarks>
+    public static readonly (int Width, int Height) LaserSidewaysSize = (6, 1);
+
+    /// <summary>The box of a laser going up or down, in arcade pixels.</summary>
+    /// <remarks>Disassembly: the picture at <c>$35B2</c>, 1 byte by 6 rows.</remarks>
+    public static readonly (int Width, int Height) LaserUpAndDownSize = (2, 6);
+
     /// <summary>The mother's collision box, in arcade pixels.</summary>
     public static readonly (int Width, int Height) MommyCollisionSize = (8, 14);
 
@@ -118,7 +130,7 @@ public static class CollisionSizes
     /// <summary>The size of the spark's sprite, in arcade pixels. It is bigger than the spark's collision box.</summary>
     /// <remarks>
     ///     This is the size of <c>Sprites/Spark_1</c> to <c>Spark_4</c>. The sprite is drawn centred on the
-    ///     <see cref="MissileSizeArcadePixels" /> box, and it is the sprite, not the box, that stops at the wall.
+    ///     <see cref="SparkBoxSizeArcadePixels" /> box, and it is the sprite, not the box, that stops at the wall.
     /// </remarks>
     public static readonly (int Width, int Height) SparkSpriteSize = (8, 7);
 

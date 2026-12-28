@@ -2,7 +2,7 @@ using Robotron2084.Core;
 
 namespace Robotron2084.Tuning;
 
-/// <summary>Where the arcade's HUD and on-screen messages sit, and the arcade-to-port coordinate mapping.</summary>
+/// <summary>Where the arcade's HUD and on-screen messages sit, and where the arcade's screen sits on the port's.</summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>
@@ -11,7 +11,9 @@ namespace Robotron2084.Tuning;
 ///         </item>
 ///     </list>
 ///     The arcade screen is 304 by 256 pixels: pair-major, 4 bits a pixel, 152 two-pixel columns (<c>mame-notes</c>).
-///     Arcade coordinates map to the port screen by screen proportion, in integer arithmetic.
+///     The arcade's whole screen is laid out in <see cref="ArcadeScreen" />, centred on the port's screen, so arcade
+///     coordinates map to the port screen at <see cref="ScreenSize.PortPixelsPerArcadePixel" /> port pixels each, whatever
+///     size the port's screen is.
 ///     <para>
 ///         The score for player 1 has its cursor at column 21 (x 42) on row 14, and player 2's at column 85 (x 170) on
 ///         row 14 (<c>LEAX -$300,X</c> from the <c>$180E</c> and <c>$580E</c> blit destinations). The four BCD score
@@ -87,10 +89,8 @@ public static class HudLayout
     /// <summary>How far above the top of the wall the HUD is drawn, in arcade pixels.</summary>
     /// <remarks>
     ///     The ROM draws the whole HUD on row 14 (<c>col*256 + 14</c>) while the top wall sits on row 22, which is eight
-    ///     rows above the wall, so the 8-row spare-life icons finish on row 21, exactly next to the wall. The port gets
-    ///     its HUD row the same way (the wall's top minus this many arcade pixels) and not from the screen proportion of
-    ///     <see cref="ToPortY" />. The port's wall comes from the spec's margin and is not at the arcade's 22 of 256
-    ///     height, so the 12-pixel score glyphs and 16-pixel icons would otherwise run through the wall band.
+    ///     rows above the wall, so the 8-row spare-life icons finish on row 21, exactly next to the wall. The port
+    ///     measures its HUD row from the wall, which gives the same row.
     /// </remarks>
     public const int HudRowAboveWallPixels = 8;
 
@@ -146,7 +146,7 @@ public static class HudLayout
     public const int HudWaveTextPaletteIndex = 0x0B;
 
     /// <summary>The row of the wave message, in arcade pixels.</summary>
-    /// <remarks>Original source: string 104, cursor <c>$3EEE</c>.</remarks>
+    /// <remarks>Original source: string 104, cursor <c>$3EEE</c>, which leaves one empty row below the bottom wall.</remarks>
     public const int HudWaveTextRow = 238;
 
     /// <summary>
@@ -167,6 +167,9 @@ public static class HudLayout
     /// <remarks>Original source: string 103, cursor <c>$3F7A</c>.</remarks>
     public const int PlayerTurnMessageRow = 122;
 
+    /// <summary>The arcade's screen, centred on the port's: everything laid out in arcade coordinates is drawn in it.</summary>
+    public static ScreenArea ArcadeScreen { get; } = new(ArcadeScreenWidth, ArcadeScreenHeight);
+
     /// <summary>
     ///     An arcade COLUMN to the port screen's x — a column is <see cref="ScreenSize.ArcadePixelsPerByte" /> arcade
     ///     pixels.
@@ -176,15 +179,15 @@ public static class HudLayout
         return ToPortX(column * ScreenSize.ArcadePixelsPerByte);
     }
 
-    /// <summary>Arcade screen x (of 304) mapped to the port screen (proportional, integer math).</summary>
+    /// <summary>An arcade screen x (of 304) on the port screen: its place in <see cref="ArcadeScreen" />.</summary>
     public static int ToPortX(int arcadePx)
     {
-        return arcadePx * ScreenSize.Width / ArcadeScreenWidth;
+        return ArcadeScreen.ToPortX(arcadePx);
     }
 
-    /// <summary>Arcade screen y (of 256) mapped to the port screen (proportional, integer math).</summary>
+    /// <summary>An arcade screen y (of 256) on the port screen: its place in <see cref="ArcadeScreen" />.</summary>
     public static int ToPortY(int arcadePx)
     {
-        return arcadePx * ScreenSize.Height / ArcadeScreenHeight;
+        return ArcadeScreen.ToPortY(arcadePx);
     }
 }
