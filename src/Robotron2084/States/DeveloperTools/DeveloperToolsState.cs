@@ -13,6 +13,7 @@ using Robotron2084.States.Menus;
 using Robotron2084.States.Models;
 using Robotron2084.States.NotAiSlop;
 using Robotron2084.States.SpriteTest;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.DeveloperTools;
 
@@ -45,28 +46,28 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
 
     // The cursor sits just left of the label column, exactly where the arcade's GAME ADJUSTMENT page
     // prints its cursor (column $0C), and it is that page's own cursor glyph — the small font's "->".
-    private const int CursorColumn = 57;
+    private const int CursorColumn = 28;
 
     private const string DirectLine = "1 TO 9 AND 0 - CHOOSE AN OPTION DIRECTLY";
     private const string ExitLine = "ESC - BACK   F10 OR JOYPAD B - CLOSE THIS PAGE";
 
-    /// <summary>How far the exit line is below the first instruction line, in port pixels.</summary>
-    private const int ExitLineOffset = 48;
+    /// <summary>How far the exit line is below the first instruction line, in arcade pixels.</summary>
+    private const int ExitLineOffset = 24;
 
-    private const int FirstLineRow = 58;
+    private const int FirstLineRow = 23;
 
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int HeadingPaletteIndex = 9;
 
     /// <summary>
-    ///     How far the first instruction line is below the row an option after the last one would take, in port pixels, so the
-    ///     instructions always start under the list however long it is.
+    ///     How far the first instruction line is below the row an option after the last one would take, in arcade pixels, so
+    ///     the instructions always start under the list however long it is.
     /// </summary>
-    private const int InstructionsOffset = 2;
+    private const int InstructionsOffset = 1;
 
-    private const int LabelColumn = 75;
+    private const int LabelColumn = 37;
 
-    private const int LineStep = 17;
+    private const int LineStep = 9;
 
     // The page's own colours (notes §108) are the GAME ADJUSTMENT page's: WHITE (palette index 9) for the
     // heading, the instructions and the exit line, GREEN (palette index 6) for the options themselves. No palette index
@@ -75,11 +76,11 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int OptionPaletteIndex = 6;
 
-    /// <summary>How far the second instruction line is below the first, in port pixels.</summary>
-    private const int SecondInstructionOffset = 18;
+    /// <summary>How far the second instruction line is below the first, in arcade pixels.</summary>
+    private const int SecondInstructionOffset = 9;
 
     private const string Title = "DEVELOPER TOOLS";
-    private const int TitleRow = 12;
+    private const int TitleRow = 6;
 
     /// <summary>
     ///     The number keys that choose a line directly, in list order: 1 to 9, then 0 for the tenth. A line after the
@@ -238,13 +239,13 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
             Choose(Line, gameStateManager);
     }
 
-    /// <summary>Where the exit line is drawn, in port pixels down the screen (test hook).</summary>
+    /// <summary>Where the exit line is drawn, in arcade pixels down the page (test hook).</summary>
     internal static int GetExitRow()
     {
         return GetInstructionsRow() + ExitLineOffset;
     }
 
-    /// <summary>Where the first instruction line is drawn, in port pixels down the screen: just under the list (test hook).</summary>
+    /// <summary>Where the first instruction line is drawn, in arcade pixels down the page: just under the list (test hook).</summary>
     internal static int GetInstructionsRow()
     {
         return GetOptionRow(Options.Length) + InstructionsOffset;
@@ -256,7 +257,7 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
         return Options.Length;
     }
 
-    /// <summary>Where an option's line is drawn, in port pixels down the screen (test hook).</summary>
+    /// <summary>Where an option's line is drawn, in arcade pixels down the page (test hook).</summary>
     /// <param name="line">The option's place in the list, counting from 0.</param>
     internal static int GetOptionRow(int line)
     {
@@ -337,14 +338,14 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
-            HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, PageLayout.ToPortX(CursorColumn),
+            PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>The heading: the arcade's LARGE font, centred, in the page's WHITE.</summary>
     private void DrawHeading(SpriteBatch spriteBatch, string text, int y)
     {
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), y, HeadingPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>An instruction line under the list: the SMALL font, centred, in the page's WHITE.</summary>
@@ -366,12 +367,13 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
         if (Line == line)
             paletteIndex = DefineInputsHighlight.PaletteIndex;
 
-        DrawText(spriteBatch, Options[line], LabelColumn, y, paletteIndex);
+        DrawText(spriteBatch, Options[line], PageLayout.ToPortX(LabelColumn), y, paletteIndex);
     }
 
+    /// <summary>A line of the small font at a column on the screen, in port pixels, and a row on the page, in arcade pixels.</summary>
     private int DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
     {
-        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
+        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, PageLayout.ToPortY(y), paletteIndex);
     }
 
     /// <summary>The X that centres a line of the given font on the canvas.</summary>

@@ -7,6 +7,7 @@ using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
 using Robotron2084.States.DeveloperTools.Models;
 using Robotron2084.States.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.DeveloperTools;
 
@@ -39,17 +40,17 @@ namespace Robotron2084.States.DeveloperTools;
 /// </remarks>
 public sealed class SoundTestState : IGameState
 {
-    private const int DescriptionRow = 170;
+    private const int DescriptionRow = 85;
 
-    private const int ExitRow = 342;
+    private const int ExitRow = 171;
 
-    private const int InstructionsRow = 276;
+    private const int InstructionsRow = 138;
 
-    private const int NameRow = 120;
+    private const int NameRow = 60;
 
-    private const int NumberRow = 70;
+    private const int NumberRow = 35;
 
-    private const int PositionRow = 200;
+    private const int PositionRow = 100;
 
     /// <summary>
     ///     The ticks the board must have been finished for before the sound is started again: the audio already queued
@@ -60,9 +61,9 @@ public sealed class SoundTestState : IGameState
     /// <summary>The vblanks a sound is left alone before it is started again (<c>LDA #$40</c>).</summary>
     private const int RepeatTicks = 0x40;
 
-    private const int SecondInstructionRow = 294;
+    private const int SecondInstructionRow = 147;
 
-    private const int ThirdInstructionRow = 312;
+    private const int ThirdInstructionRow = 156;
 
     /// <summary>
     ///     The vblanks the board is given to settle between stopping it and sending the number (<c>NAP 1</c> three
@@ -202,13 +203,13 @@ public sealed class SoundTestState : IGameState
     private void DrawLarge(SpriteBatch spriteBatch, string text, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(text));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, PageLayout.ToPortY(y), TextPaletteIndex);
     }
 
     private void DrawSmall(SpriteBatch spriteBatch, string text, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, PageLayout.ToPortY(y), TextPaletteIndex);
     }
 
     /// <summary>Moves to a sound, wrapping at either end, and starts it.</summary>

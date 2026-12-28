@@ -9,6 +9,7 @@ using Robotron2084.Input.Models;
 using Robotron2084.Persistence;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.Menus;
 
@@ -41,11 +42,11 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     // The two columns are centred on the page (notes §102). The cursor sits just left of the label
     // column, exactly where the arcade's GAME ADJUSTMENT page prints its cursor (column $0C), and it
     // is that page's own cursor glyph — the small font's "->" (notes §108.4).
-    private const int CursorColumn = 57;
+    private const int CursorColumn = 28;
 
     private const string ExitLine = "ESC - BACK   F10 - DEVELOPER TOOLS";
-    private const int ExitRow = 342;
-    private const int FirstLineRow = 70;
+    private const int ExitRow = 171;
+    private const int FirstLineRow = 35;
 
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int HeadingPaletteIndex = 9;
@@ -68,19 +69,19 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
 
     // The instructions and the exit line sit under the list in the SMALL font, the way the arcade's
     // adjustment page ends — the exit line on its own, a blank line below them.
-    private const int InstructionsRow = 294;
+    private const int InstructionsRow = 147;
 
-    private const int LabelColumn = 75;
-    private const int LineStep = 26;
+    private const int LabelColumn = 37;
+    private const int LineStep = 13;
 
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int SeparatorPaletteIndex = 7;
 
     private const string SetAndClear = "ENTER - SET THE INPUT   DEL - CLEAR   R - DEFAULTS";
-    private const int SetAndClearRow = 312;
+    private const int SetAndClearRow = 156;
     private const string Title = "DEFINE INPUTS";
-    private const int TitleRow = 12;
-    private const int ValueColumn = 285;
+    private const int TitleRow = 6;
+    private const int ValueColumn = 142;
 
     /// <summary>
     ///     The three entries this page draws with STATICALLY. It writes them itself on entry (see
@@ -220,8 +221,8 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
-            HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, PageLayout.ToPortX(CursorColumn),
+            PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>
@@ -229,7 +230,7 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     /// </summary>
     private void DrawHeading(SpriteBatch spriteBatch, string text, int y)
     {
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), y, HeadingPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>
@@ -263,13 +264,14 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
         if (_defineInputsMenu.Line == line)
             labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
 
-        DrawText(spriteBatch, GetLabel(line), LabelColumn, y, labelPaletteIndex);
+        DrawText(spriteBatch, GetLabel(line), PageLayout.ToPortX(LabelColumn), y, labelPaletteIndex);
         DrawValue(spriteBatch, line, isArmed, InputPaletteIndex, y);
     }
 
+    /// <summary>A line of the small font at a column on the screen, in port pixels, and a row on the page, in arcade pixels.</summary>
     private int DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
     {
-        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
+        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, PageLayout.ToPortY(y), paletteIndex);
     }
 
     /// <summary>
@@ -280,7 +282,7 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     {
         if (isArmed)
         {
-            DrawText(spriteBatch, ArmedPrompt, ValueColumn, y, paletteIndex);
+            DrawText(spriteBatch, ArmedPrompt, PageLayout.ToPortX(ValueColumn), y, paletteIndex);
             return;
         }
 
@@ -290,11 +292,11 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
 
         if (!hasKeyBinding && !hasPadBinding)
         {
-            DrawText(spriteBatch, "NONE", ValueColumn, y, paletteIndex);
+            DrawText(spriteBatch, "NONE", PageLayout.ToPortX(ValueColumn), y, paletteIndex);
             return;
         }
 
-        var x = ValueColumn;
+        var x = PageLayout.ToPortX(ValueColumn);
         if (hasKeyBinding)
             x = DrawText(spriteBatch, binding.KeyBinding.GetDisplayName(), x, y, paletteIndex);
 

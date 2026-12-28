@@ -6,6 +6,7 @@ using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Input.Models;
 using Robotron2084.States.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.DeveloperTools;
 
@@ -30,26 +31,26 @@ namespace Robotron2084.States.DeveloperTools;
 /// </remarks>
 public sealed class SpeechTestState : IGameState
 {
-    private const int DescriptionRow = 170;
+    private const int DescriptionRow = 85;
     private const string DescriptionWords = "SPEECH SAMPLE";
-    private const int ExitRow = 342;
+    private const int ExitRow = 171;
 
     private const string HeadingWord = "SPEECH ";
 
-    private const int InstructionsRow = 276;
+    private const int InstructionsRow = 138;
 
-    private const int NameRow = 120;
+    private const int NameRow = 60;
 
-    private const int NumberRow = 70;
+    private const int NumberRow = 35;
 
-    private const int PositionRow = 200;
+    private const int PositionRow = 100;
 
     /// <summary>How many port ticks a line is left alone, after it has finished, before it is spoken again.</summary>
     private const int RepeatTicks = 64;
 
-    private const int SecondInstructionRow = 294;
+    private const int SecondInstructionRow = 147;
 
-    private const int ThirdInstructionRow = 312;
+    private const int ThirdInstructionRow = 156;
 
     /// <summary>The palette index the page draws in: the game's white, as the SOUND TEST page does.</summary>
     private const int TextPaletteIndex = 9;
@@ -142,13 +143,13 @@ public sealed class SpeechTestState : IGameState
     private void DrawLarge(SpriteBatch spriteBatch, string text, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(text));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, PageLayout.ToPortY(y), TextPaletteIndex);
     }
 
     private void DrawSmall(SpriteBatch spriteBatch, string text, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, PageLayout.ToPortY(y), TextPaletteIndex);
     }
 
     /// <summary>Moves to a line, wrapping at either end, and speaks it.</summary>

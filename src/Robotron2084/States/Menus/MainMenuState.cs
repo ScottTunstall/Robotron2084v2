@@ -13,6 +13,7 @@ using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Gameplay;
 using Robotron2084.States.Menus.Models;
 using Robotron2084.States.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.Menus;
 
@@ -57,23 +58,23 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
 {
     private const string ChooseLine = "ENTER - DO IT   ESC - BACK";
 
-    private const int ChooseLineRow = 348;
+    private const int ChooseLineRow = 174;
 
-    /// <summary>The gap between the cursor and the start of the rows, in port pixels.</summary>
-    private const int CursorGap = 8;
+    /// <summary>The gap between the cursor and the start of the rows, in arcade pixels.</summary>
+    private const int CursorGap = 4;
 
-    /// <summary>Where the first row of the menu is, in port pixels from the top.</summary>
-    private const int FirstLineRow = 190;
+    /// <summary>Where the first row of the menu is, in arcade pixels from the top of the page.</summary>
+    private const int FirstLineRow = 95;
 
     /// <summary>How long the page waits with no key or button pressed before going back to the title, in seconds.</summary>
     private const int IdleSeconds = 30;
 
-    /// <summary>The gap from one row of the menu to the next, in port pixels.</summary>
-    private const int LineStep = 26;
+    /// <summary>The gap from one row of the menu to the next, in arcade pixels.</summary>
+    private const int LineStep = 13;
 
     private const string SelectLine = "UP DOWN - SELECT   LEFT RIGHT - CHANGE";
 
-    private const int SelectLineRow = 330;
+    private const int SelectLineRow = 165;
 
     /// <summary>
     ///     The sound board's number for the sound played whenever an option on the page is selected: ED12 (see
@@ -92,8 +93,8 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <remarks>Port only.</remarks>
     private const int TapIdleSeconds = 5;
 
-    /// <summary>The gap between the longest label of a row that has a value and the values, in port pixels.</summary>
-    private const int ValueGap = 24;
+    /// <summary>The gap between the longest label of a row that has a value and the values, in arcade pixels.</summary>
+    private const int ValueGap = 12;
 
     /// <summary>The function keys that start a game at once, each with the game it starts.</summary>
     private static readonly (Keys Key, GameMode GameMode)[] GameModeKeys =
@@ -171,7 +172,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         _mainMenuLogo.Draw(spriteBatch, _textureSet);
 
         var labelColumn = GetLabelColumn();
-        var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ValueGap;
+        var valueColumn = labelColumn + GetWidestValueRowLabelWidth() + ScreenSize.ToPortPixelsFromArcadePixels(ValueGap);
         PlayerMenuCursor.Draw(spriteBatch, _textureSet, labelColumn - GetCursorWidth(),
             ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.FontSmallTextures[0].Height));
         for (var index = 0; index < Lines.Length; index++)
@@ -336,13 +337,13 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <param name="line">The row's place in the menu, counting from 0.</param>
     internal static int GetRowY(int line)
     {
-        return FirstLineRow + line * LineStep;
+        return PageLayout.ToPortY(FirstLineRow + (line * LineStep));
     }
 
     /// <summary>Gets how much room the cursor takes at the left of the rows, with the gap after it, in port pixels.</summary>
     private static int GetCursorWidth()
     {
-        return PlayerMenuCursor.Size.X + CursorGap;
+        return PlayerMenuCursor.Size.X + ScreenSize.ToPortPixelsFromArcadePixels(CursorGap);
     }
 
     /// <summary>Says whether a row has a value beside it, which LEFT and RIGHT change (see <see cref="GetValue" />).</summary>
@@ -357,10 +358,10 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         Sound.SendDirect(SelectSoundNumber);
     }
 
-    /// <summary>Draws a line in the small font, in the middle of the screen.</summary>
+    /// <summary>Draws a line in the small font, in the middle of the screen, on a row of the page in arcade pixels.</summary>
     private void DrawCentredSmallText(SpriteBatch spriteBatch, string text, int y)
     {
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), y,
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, GetCentredSmallTextColumn(text), PageLayout.ToPortY(y),
             TextPaletteIndex);
     }
 
@@ -382,9 +383,9 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
         var widestLabel =
             ScreenSize.ToPortPixelsFromArcadePixels(Lines.Max(line =>
                 _textureSet.ArcadeText.MeasureSmallText(GetLabel(line))));
-        var valueRowsWidth = GetWidestValueRowLabelWidth() + ValueGap + GetWidestValueWidth();
+        var valueRowsWidth = GetWidestValueRowLabelWidth() + ScreenSize.ToPortPixelsFromArcadePixels(ValueGap) + GetWidestValueWidth();
         var width = GetCursorWidth() + Math.Max(widestLabel, valueRowsWidth);
-        return (ScreenSize.Width - width) / 2 + GetCursorWidth();
+        return ((ScreenSize.Width - width) / 2) + GetCursorWidth();
     }
 
     /// <summary>Gets the width of the longest label of a row that has a value, in port pixels: the values start after it.</summary>

@@ -10,6 +10,7 @@ using Robotron2084.States.Attract;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Menus.Models;
 using Robotron2084.States.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.Menus;
 
@@ -33,12 +34,12 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
 
     // The cursor sits just left of the label column, exactly where the arcade's GAME ADJUSTMENT page
     // prints its cursor (column $0C), and it is that page's own cursor glyph — the small font's "->".
-    private const int CursorColumn = 57;
+    private const int CursorColumn = 28;
 
     private const string ExitToDeveloperToolsLine = "ESC - BACK   F10 - DEVELOPER TOOLS";
     private const string ExitToGameAdjustmentLine = "ESC OR F10 - GAME ADJUSTMENT";
-    private const int ExitRow = 342;
-    private const int FirstLineRow = 76;
+    private const int ExitRow = 171;
+    private const int FirstLineRow = 38;
 
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int HeadingPaletteIndex = 9;
@@ -51,18 +52,19 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
     /// <summary>It is one of the palette indices in <see cref="OwnedPaletteIndices" />.</summary>
     private const int InputPaletteIndex = 6;
 
-    private const int InstructionsRow = 294;
-    private const int LabelColumn = 75;
-    private const int LineStep = 24;
+    private const int InstructionsRow = 147;
+    private const int LabelColumn = 37;
+    private const int LineStep = 12;
 
     // The value column clears the longest label ("RESTORE FACTORY SETTINGS", 24 small-font glyphs
-    // ≈ 240 px from LabelColumn), and the descriptive word column clears the longest value.
-    private const int NoteColumn = 440;
+    // ≈ 120 arcade pixels from LabelColumn), and the descriptive word column clears the longest value. All the rows
+    // and columns are arcade pixels on the page (PageLayout).
+    private const int NoteColumn = 220;
 
-    private const int SecondInstructionRow = 312;
+    private const int SecondInstructionRow = 156;
 
-    private const int TitleRow = 12;
-    private const int ValueColumn = 340;
+    private const int TitleRow = 6;
+    private const int ValueColumn = 170;
     private const string VolumeLine = "LEFT RIGHT - REDUCE OR INCREASE THE VOLUME";
 
     /// <summary>
@@ -267,14 +269,14 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
     /// </summary>
     private void DrawCursor(SpriteBatch spriteBatch, int y)
     {
-        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
-            HeadingPaletteIndex);
+        _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, PageLayout.ToPortX(CursorColumn),
+            PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>The heading: the arcade's LARGE font, centred, in the page's WHITE.</summary>
     private void DrawHeading(SpriteBatch spriteBatch, string text, int y)
     {
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), y, HeadingPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, GetCentredX(text, true), PageLayout.ToPortY(y), HeadingPaletteIndex);
     }
 
     /// <summary>An instruction line under the list: the SMALL font, centred, in the page's WHITE.</summary>
@@ -298,11 +300,11 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
             labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
 
         var row = _settingsMenu.GetRow(line);
-        DrawText(spriteBatch, SettingsMenu.GetLabel(row), LabelColumn, y, labelPaletteIndex);
+        DrawText(spriteBatch, SettingsMenu.GetLabel(row), PageLayout.ToPortX(LabelColumn), y, labelPaletteIndex);
 
         var value = _settingsMenu.GetValue(_gameSettings, row);
         if (value.Length > 0)
-            DrawText(spriteBatch, value, ValueColumn, y, InputPaletteIndex);
+            DrawText(spriteBatch, value, PageLayout.ToPortX(ValueColumn), y, InputPaletteIndex);
 
         string note;
         if (SettingsMenu.IsActionRow(row))
@@ -311,12 +313,13 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
             note = SettingsMenu.GetNote(_gameSettings, row);
 
         if (note.Length > 0)
-            DrawText(spriteBatch, note, NoteColumn, y, HeadingPaletteIndex);
+            DrawText(spriteBatch, note, PageLayout.ToPortX(NoteColumn), y, HeadingPaletteIndex);
     }
 
+    /// <summary>A line of the small font at a column on the screen, in port pixels, and a row on the page, in arcade pixels.</summary>
     private int DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
     {
-        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
+        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, PageLayout.ToPortY(y), paletteIndex);
     }
 
     /// <summary>The X that centres a line of the given font on the canvas.</summary>

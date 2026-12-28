@@ -8,6 +8,7 @@ using Robotron2084.Input.Models;
 using Robotron2084.States.DeveloperTools;
 using Robotron2084.States.Models;
 using Robotron2084.States.SpriteTest.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.SpriteTest;
 
@@ -38,22 +39,22 @@ namespace Robotron2084.States.SpriteTest;
 /// </remarks>
 public sealed class SpriteTestState : IClosableGameState
 {
-    /// <summary>Where the cursor is drawn, in port pixels from the left: just left of the names.</summary>
-    private const int CursorColumn = 24;
+    /// <summary>Where the cursor is drawn, in arcade pixels from the left of the page: just left of the names.</summary>
+    private const int CursorColumn = 12;
 
-    /// <summary>Where the way held and the frame showing are, in port pixels from the top.</summary>
-    private const int DetailsRow = 230;
+    /// <summary>Where the way held and the frame showing are, in arcade pixels from the top of the page.</summary>
+    private const int DetailsRow = 115;
 
     private const string ExitLine = "ESC OR F10 OR JOYPAD B - DEVELOPER TOOLS";
 
-    private const int ExitRow = 342;
+    private const int ExitRow = 171;
 
-    /// <summary>Where the first name shown in the list is, in port pixels from the top.</summary>
-    private const int FirstListRow = 58;
+    /// <summary>Where the first name shown in the list is, in arcade pixels from the top of the page.</summary>
+    private const int FirstListRow = 29;
 
     private const string IdleLine = "LEAVE ALONE 10 SECONDS - WATCH IT WALK ON";
 
-    private const int IdleLineRow = 312;
+    private const int IdleLineRow = 156;
 
     /// <summary>
     ///     How long the keyboard and the controllers must be left alone before the sprite walks on, in
@@ -63,32 +64,32 @@ public sealed class SpriteTestState : IClosableGameState
 
     private const string JoypadLine = "JOYPAD STICK - WALK   SHOULDERS - SELECT   TRIGGERS - 5 AT A TIME";
 
-    private const int JoypadLineRow = 294;
+    private const int JoypadLineRow = 147;
 
     /// <summary>The palette index of the names in the list: green. It is one of <see cref="OwnedPaletteIndices" />.</summary>
     private const int ListPaletteIndex = 6;
 
-    /// <summary>The gap from one name in the list to the next, in port pixels.</summary>
-    private const int ListRowStep = 18;
+    /// <summary>The gap from one name in the list to the next, in arcade pixels.</summary>
+    private const int ListRowStep = 9;
 
-    /// <summary>Where the names in the list start, in port pixels from the left.</summary>
-    private const int NameColumn = 42;
+    /// <summary>Where the names in the list start, in arcade pixels from the left of the page.</summary>
+    private const int NameColumn = 21;
 
-    /// <summary>Where the sprite's name is, in port pixels from the top.</summary>
-    private const int NameRow = 58;
+    /// <summary>Where the sprite's name is, in arcade pixels from the top of the page.</summary>
+    private const int NameRow = 29;
 
     private const string SelectLine = "UP DOWN - SELECT   PAGE UP PAGE DOWN - 5 AT A TIME";
 
-    private const int SelectLineRow = 258;
+    private const int SelectLineRow = 129;
 
     /// <summary>
-    ///     Where the middle of the sprite is when it is in its place, and of its name and details, in port pixels from the
+    ///     Where the middle of the sprite is when it is in its place, and of its name and details, in arcade pixels from the page's
     ///     left.
     /// </summary>
-    private const int SpriteCentreColumn = 415;
+    private const int SpriteCentreColumn = 207;
 
-    /// <summary>Where the middle of the sprite is, in port pixels from the top, when it is on the ground.</summary>
-    private const int SpriteCentreRow = 140;
+    /// <summary>Where the middle of the sprite is, in arcade pixels from the top of the page, when it is on the ground.</summary>
+    private const int SpriteCentreRow = 70;
 
     /// <summary>
     ///     The palette index of the heading, the instructions, the cursor and the details: white. It is one of
@@ -99,15 +100,15 @@ public sealed class SpriteTestState : IClosableGameState
     /// <summary>The page's heading.</summary>
     private const string Title = "SPRITE TEST";
 
-    /// <summary>Where the heading is, in port pixels from the top.</summary>
-    private const int TitleRow = 12;
+    /// <summary>Where the heading is, in arcade pixels from the top of the page.</summary>
+    private const int TitleRow = 6;
 
     /// <summary>How many names the list shows at once. The list scrolls to keep the cursor in it.</summary>
     private const int VisibleListRows = 11;
 
     private const string WayLine = "CTRL AND CURSOR KEYS - WALK THAT WAY";
 
-    private const int WayLineRow = 276;
+    private const int WayLineRow = 138;
 
     /// <summary>
     ///     The palette indices the page draws its words in, put back on their usual values when the page opens, since the
@@ -159,9 +160,9 @@ public sealed class SpriteTestState : IClosableGameState
         DrawList(spriteBatch);
 
         var entry = _entries[Index];
-        DrawSmallCentred(spriteBatch, entry.Name, SpriteCentreColumn, NameRow, TextPaletteIndex);
+        DrawSmallCentred(spriteBatch, entry.Name, PageLayout.ToPortX(SpriteCentreColumn), NameRow, TextPaletteIndex);
         DrawSprite(spriteBatch, entry);
-        DrawSmallCentred(spriteBatch, GetDetails(entry), SpriteCentreColumn, DetailsRow, TextPaletteIndex);
+        DrawSmallCentred(spriteBatch, GetDetails(entry), PageLayout.ToPortX(SpriteCentreColumn), DetailsRow, TextPaletteIndex);
 
         DrawSmallCentred(spriteBatch, SelectLine, ScreenSize.Width / 2, SelectLineRow, TextPaletteIndex);
         DrawSmallCentred(spriteBatch, WayLine, ScreenSize.Width / 2, WayLineRow, TextPaletteIndex);
@@ -256,11 +257,11 @@ public sealed class SpriteTestState : IClosableGameState
         };
     }
 
-    /// <summary>Draws a line in the large font, centred on a column.</summary>
+    /// <summary>Draws a line in the large font, centred on a column of the screen in port pixels, on a row of the page in arcade pixels.</summary>
     private void DrawLargeCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureLargeText(text));
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - width / 2, y, TextPaletteIndex);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, centreColumn - (width / 2), PageLayout.ToPortY(y), TextPaletteIndex);
     }
 
     /// <summary>
@@ -273,24 +274,24 @@ public sealed class SpriteTestState : IClosableGameState
         var lastShown = Math.Min(_entries.Count, firstShown + VisibleListRows);
         for (var index = firstShown; index < lastShown; index++)
         {
-            var y = FirstListRow + (index - firstShown) * ListRowStep;
+            var y = PageLayout.ToPortY(FirstListRow + ((index - firstShown) * ListRowStep));
             var paletteIndex = ListPaletteIndex;
             if (index == Index)
             {
-                _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, CursorColumn, y,
+                _textureSet.BlitterDraw.DrawGlyphStatic(spriteBatch, _textureSet.CursorArrowTexture, PageLayout.ToPortX(CursorColumn), y,
                     TextPaletteIndex);
                 paletteIndex = DefineInputsHighlight.PaletteIndex;
             }
 
-            _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, _entries[index].Name, NameColumn, y, paletteIndex);
+            _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, _entries[index].Name, PageLayout.ToPortX(NameColumn), y, paletteIndex);
         }
     }
 
-    /// <summary>Draws a line in the small font, centred on a column.</summary>
+    /// <summary>Draws a line in the small font, centred on a column of the screen in port pixels, on a row of the page in arcade pixels.</summary>
     private void DrawSmallCentred(SpriteBatch spriteBatch, string text, int centreColumn, int y, int paletteIndex)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.ArcadeText.MeasureSmallText(text));
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - width / 2, y, paletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, centreColumn - (width / 2), PageLayout.ToPortY(y), paletteIndex);
     }
 
     /// <summary>
@@ -351,7 +352,8 @@ public sealed class SpriteTestState : IClosableGameState
         var texture = _animator.GetCurrentAnimationFrameTexture();
         var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
-        return new Rectangle(SpriteCentreColumn - width / 2, SpriteCentreRow - height / 2, width, height);
+        return new Rectangle(PageLayout.ToPortX(SpriteCentreColumn) - (width / 2), PageLayout.ToPortY(SpriteCentreRow) - (height / 2), width,
+            height);
     }
 
     /// <summary>Puts the page's own palette indices back on their usual values.</summary>

@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
 using Robotron2084.Graphics;
 using Robotron2084.Palette;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.States.Menus;
 
@@ -23,11 +24,11 @@ namespace Robotron2084.States.Menus;
 /// </remarks>
 internal sealed class MainMenuLogo
 {
-    /// <summary>The top of the large title letters, in port pixels from the top.</summary>
-    private const int LargeTitleLettersRow = 28;
+    /// <summary>The top of the large title letters, in arcade pixels from the top of the page.</summary>
+    private const int LargeTitleLettersRow = 14;
 
-    /// <summary>The top of the "2084" mark, in port pixels from the top.</summary>
-    private const int Logo2084Row = LargeTitleLettersRow + 66;
+    /// <summary>The top of the "2084" mark, in arcade pixels from the top of the page.</summary>
+    private const int Logo2084Row = LargeTitleLettersRow + 33;
 
     /// <summary>The logo's own palette, which only the large title letters are drawn from.</summary>
     private readonly GamePalette _logoPalette = new();
@@ -84,11 +85,11 @@ internal sealed class MainMenuLogo
 
     /// <summary>Gets where a sprite goes so that it is in the middle of the screen, at the port's sprite scale.</summary>
     /// <param name="texture">The sprite, in arcade pixels.</param>
-    /// <param name="y">The top of the sprite, in port pixels from the top.</param>
+    /// <param name="y">The top of the sprite, in arcade pixels from the top of the page.</param>
     private static Rectangle GetCentredBounds(Texture2D texture, int y)
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
-        return new Rectangle((ScreenSize.Width - width) / 2, y, width, height);
+        return new Rectangle((ScreenSize.Width - width) / 2, PageLayout.ToPortY(y), width, height);
     }
 }

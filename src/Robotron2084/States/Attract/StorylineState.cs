@@ -194,11 +194,10 @@ public sealed class StorylineState : IGameState, IAttractState
         return StripEffect.CreateExplosion(movieExplosionSource, Direction8.Left, clip);
     }
 
-    /// <summary>The movie interior, in canvas pixels: a strip that falls outside it is dropped (the ROM's clip).</summary>
+    /// <summary>The movie interior: a strip that falls outside it is dropped (the ROM's clip).</summary>
     private static StripClip GetClip()
     {
-        var bounds = PlayfieldLayout.GetInnerBounds();
-        return new StripClip(bounds.Left, bounds.Right, bounds.Top, bounds.Bottom);
+        return StripClip.CreateFromPortPixels(PlayfieldLayout.GetInnerBounds());
     }
 
     /// <summary>Moves the explosions on by a tick, and takes away the ones that are over.</summary>

@@ -53,7 +53,7 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     /// </summary>
     private const int CopyrightPaletteIndex = 2;
 
-    private const int CopyrightRow = 308;
+    private const int CopyrightRow = 197;
 
     /// <summary>
     ///     The port's own credit, which sits among these (notes §102.1). The
@@ -78,22 +78,22 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     /// </summary>
     private const string DesignedByLine = "ORIGINALLY DESIGNED BY VID KIDZ";
 
-    private const int DesignedByRow = 268;
+    private const int DesignedByRow = 172;
 
     private const string ForWilliamsLine = "FOR WILLIAMS ELECTRONICS INC.";
 
-    private const int ForWilliamsRow = 284;
+    private const int ForWilliamsRow = 182;
 
-    // Layout of the presentation page (notes §103/§107). It sits inside the border of moving W logos, between
-    // the top row's bottom edge (canvas row 66) and the bottom row's top edge (row 323). The large title letters is drawn at the port's 2x sprite
-    // scale, which is why the large title letters is 58 canvas px tall. The page's TEXT alternates between two
+    // Layout of the presentation page (notes §103/§107), in arcade pixels on the arcade's screen (HudLayout.ArcadeScreen),
+    // where the border of moving W logos is drawn. It sits inside that border, between the top row's bottom edge (arcade
+    // row 42) and the bottom row's top edge (row 207). The large title letters are drawn at the port's sprite scale. The page's TEXT alternates between two
     // panes, swapping after TitleArcadeTextSeconds and TitlePortTextSeconds: there is no room for both at
     // once — and that is exactly what lets the arcade's two message lines have an EMPTY ROW between
     // them (the ROM prints them from cursors `$86` and `$96`, 16 rows apart on
     // an 8-row line grid, i.e. one blank line).
-    private const int LargeTitleLettersRow = 72;
+    private const int LargeTitleLettersRow = 46;
 
-    private const int Logo2084Row = 138;
+    private const int Logo2084Row = 88;
 
     /// <summary>The prompt that takes the copyright line's place now and then (port only).</summary>
     private const string MenuPromptLine = "PRESS ENTER FOR GAME MENU";
@@ -114,9 +114,9 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     // Pane 1 — the arcade's own lines: the welcome message (LARGE font), then the credit strings
     // (SMALL font) with the copyright on its own line below them. An empty 18-px row sits between
     // the two message lines, and an empty 16-px row between the credits and the copyright.
-    private const int WelcomeRowOne = 214;
+    private const int WelcomeRowOne = 137;
 
-    private const int WelcomeRowTwo = 244;
+    private const int WelcomeRowTwo = 156;
     private readonly TimeSpan _arcadeTextDuration = TimeSpan.FromSeconds(AttractTuning.TitleArcadeTextSeconds);
     private readonly ButtonEdgeDetector _buttonEdgeDetector = new();
     private readonly GameStateParams _gameStateParams;
@@ -172,8 +172,8 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
             _textureSet.LargeTitleLettersRimTexture,
             _textureSet.LargeTitleLettersCoreTexture,
             new Point(
-                (ScreenSize.Width - (_textureSet.LargeTitleLettersRimTexture.Width * ScreenSize.PortPixelsPerArcadePixel)) / 2,
-                LargeTitleLettersRow));
+                (ScreenSize.Width - ScreenSize.ToPortPixelsFromArcadePixels(_textureSet.LargeTitleLettersRimTexture.Width)) / 2,
+                HudLayout.ToPortY(LargeTitleLettersRow)));
 
         // The presentation page runs its OWN decoded colour set (notes §106): entries 1-7 come
         // from the original's seven-byte table (LCTAB, $8A70 in the disassembly) with a white flash running through them every
@@ -335,16 +335,17 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     private void DrawCentredLargeText(SpriteBatch spriteBatch, string text, int y, int paletteIndex)
     {
         var x = GetCentredX(text, true);
-        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, y, true);
-        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, y, paletteIndex);
+        var portY = HudLayout.ToPortY(y);
+        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, portY, true);
+        _textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, x, portY, paletteIndex);
     }
 
     /// <summary>Centres one traced logo horizontally, at the port's 2x sprite scale.</summary>
     private void DrawCentredLogo(SpriteBatch spriteBatch, Texture2D texture, int y)
     {
-        var width = texture.Width * ScreenSize.PortPixelsPerArcadePixel;
-        var height = texture.Height * ScreenSize.PortPixelsPerArcadePixel;
-        var bounds = new Rectangle((ScreenSize.Width - width) / 2, y, width, height);
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(texture.Width);
+        var height = ScreenSize.ToPortPixelsFromArcadePixels(texture.Height);
+        var bounds = new Rectangle((ScreenSize.Width - width) / 2, HudLayout.ToPortY(y), width, height);
         _textureSet.BlitterDraw.DrawSprite(spriteBatch, texture, bounds, Color.White);
     }
 
@@ -352,8 +353,9 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     private void DrawCentredSmallText(SpriteBatch spriteBatch, string text, int y, int paletteIndex)
     {
         var x = GetCentredX(text, false);
-        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, y, false);
-        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, y, paletteIndex);
+        var portY = HudLayout.ToPortY(y);
+        _textureSet.ArcadeText.DrawTextBacking(spriteBatch, x, ScreenSize.Width - x, portY, false);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, portY, paletteIndex);
     }
 
     /// <summary>
