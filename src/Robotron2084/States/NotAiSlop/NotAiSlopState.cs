@@ -26,6 +26,10 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
     private readonly AnyInputDetector _anyInputDetector = new();
     private readonly Func<IGameState> _createNextState;
     private readonly NotAiSlopScene _scene;
+
+    /// <summary>The snow behind and in front of the brain, or null out of season (notes §169).</summary>
+    private readonly Snowstorm? _snowstorm;
+
     private readonly TextureSet _textureSet;
 
     /// <summary>Opens the screen.</summary>
@@ -45,17 +49,22 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
         _createNextState = createNextState;
         _scene = scene;
         _textureSet = gameStateParams.TextureSet;
+        if (XmasSeason.IsNow(gameStateParams.TimeProvider))
+            _snowstorm = new Snowstorm(_textureSet.SnowflakeTexture, _textureSet.SmallSnowflakeTexture, gameStateParams.Random);
 
         // The screen this one was opened from may have left the entry holding any colour.
         _textureSet.BlitterDraw.GamePalette?.ResetToDefault(NotAiSlopTuning.WhiteTextPaletteIndex);
     }
 
-    /// <summary>Draws the scene. There is no wall around it.</summary>
+    /// <summary>Draws the scene, and in December the snow: the far flakes behind the brain, the near ones in front, and none over the text.</summary>
     /// <param name="spriteBatch">What the screen is drawn with.</param>
     /// <param name="font">Not used: the text is in the arcade's large font.</param>
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)
     {
-        _scene.Draw(spriteBatch, _textureSet);
+        _snowstorm?.DrawBehindLogos(spriteBatch, _textureSet.BlitterDraw);
+        _scene.DrawBrain(spriteBatch, _textureSet);
+        _snowstorm?.DrawInFrontOfLogos(spriteBatch, _textureSet.BlitterDraw);
+        _scene.DrawText(spriteBatch, _textureSet);
     }
 
     /// <summary>Reads the keyboard and every gamepad, and moves the scene on, or moves on to the next screen.</summary>
@@ -80,6 +89,7 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
         }
 
         _scene.Update();
+        _snowstorm?.Update();
     }
 
     /// <summary>Makes the scene, with its lines measured in the arcade's large font.</summary>
@@ -101,5 +111,11 @@ internal sealed class NotAiSlopState : IGameState, IBeforeAttractState
     private static GamePadState[] ReadGamePads()
     {
         return [.. Enumerable.Range(0, GamePad.MaximumGamePadCount).Select(GamePad.GetState)];
+    }
+
+    /// <summary>Says whether it is snowing on the screen (test hook).</summary>
+    internal bool IsSnowing()
+    {
+        return _snowstorm is not null;
     }
 }

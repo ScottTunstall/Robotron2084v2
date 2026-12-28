@@ -44,6 +44,7 @@ internal sealed class NotAiSlopScene
 
     private readonly ArcadeFrameTimer _beatArcadeFrameTimer = new();
     private readonly ArcadeFrameTimer _loweringArcadeFrameTimer = new();
+    private readonly NotAiSlopTextSizes _textSizes;
 
     /// <summary>Where the brain's top-left corner is, in port pixels.</summary>
     private IntVector2 _brainPosition;
@@ -64,6 +65,7 @@ internal sealed class NotAiSlopScene
     /// <param name="textSizes">How wide the lines are, and where the heart and the letter go in them.</param>
     public NotAiSlopScene(NotAiSlopTextSizes textSizes)
     {
+        _textSizes = textSizes;
         HeartLinePosition = new IntVector2((ScreenSize.Width - textSizes.HeartLineWidth) / 2, HeartLineY);
         HeartPosition = HeartLinePosition + new IntVector2(textSizes.HeartOffset, 0);
         LetterLinePosition = new IntVector2((ScreenSize.Width - textSizes.LetterLineWidth) / 2, LetterLineY);
@@ -93,14 +95,25 @@ internal sealed class NotAiSlopScene
     /// <summary>What is happening now.</summary>
     public NotAiSlopPhase Phase { get; private set; } = NotAiSlopPhase.CarryingLetter;
 
-    /// <summary>Draws the two lines, the heart, the brain, and the letter wherever the brain has got it to.</summary>
-    /// <param name="spriteBatch">What the scene is drawn with.</param>
-    /// <param name="textureSet">The sprites and the letters.</param>
-    public void Draw(SpriteBatch spriteBatch, TextureSet textureSet)
+    /// <summary>Draws the brain.</summary>
+    /// <param name="spriteBatch">What the brain is drawn with.</param>
+    /// <param name="textureSet">The sprites.</param>
+    public void DrawBrain(SpriteBatch spriteBatch, TextureSet textureSet)
+    {
+        textureSet.BlitterDraw.DrawSprite(spriteBatch, textureSet.BrainAnimationFrameTextures[GetBrainAnimationFrameIndex()],
+            BrainBounds, Color.White);
+    }
+
+    /// <summary>
+    ///     Draws the two lines, with the heart, and the letter wherever the brain has got it to. Each line has a black backing,
+    ///     so that nothing drawn before it shows between its letters.
+    /// </summary>
+    /// <param name="spriteBatch">What the text is drawn with.</param>
+    /// <param name="textureSet">The heart and the letters.</param>
+    public void DrawText(SpriteBatch spriteBatch, TextureSet textureSet)
     {
         DrawHeartLine(spriteBatch, textureSet);
         DrawLetterLine(spriteBatch, textureSet);
-        DrawBrain(spriteBatch, textureSet);
     }
 
     /// <summary>Gets which of the brain's animation frames is showing, counting from 0.</summary>
@@ -171,16 +184,11 @@ internal sealed class NotAiSlopScene
         Phase = NotAiSlopPhase.StandingStill;
     }
 
-    /// <summary>Draws the brain.</summary>
-    private void DrawBrain(SpriteBatch spriteBatch, TextureSet textureSet)
-    {
-        textureSet.BlitterDraw.DrawSprite(spriteBatch, textureSet.BrainAnimationFrameTextures[GetBrainAnimationFrameIndex()],
-            BrainBounds, Color.White);
-    }
-
     /// <summary>Draws the white line and its heart.</summary>
     private void DrawHeartLine(SpriteBatch spriteBatch, TextureSet textureSet)
     {
+        textureSet.ArcadeText.DrawTextBacking(spriteBatch, HeartLinePosition.X, HeartLinePosition.X + _textSizes.HeartLineWidth,
+            HeartLinePosition.Y, true);
         textureSet.ArcadeText.DrawLargeFontText(spriteBatch, HeartLineText, HeartLinePosition.X, HeartLinePosition.Y,
             NotAiSlopTuning.WhiteTextPaletteIndex);
 
@@ -193,6 +201,14 @@ internal sealed class NotAiSlopScene
     /// <summary>Draws the line the brain finishes, and its last letter wherever it is, in the same changing colour.</summary>
     private void DrawLetterLine(SpriteBatch spriteBatch, TextureSet textureSet)
     {
+        // The backing goes under the letter only once it is in its place, so it never hides a part of the brain's hand.
+        var backingWidth = _textSizes.LetterOffset;
+        if (Phase == NotAiSlopPhase.StandingStill)
+            backingWidth = _textSizes.LetterLineWidth;
+
+        textureSet.ArcadeText.DrawTextBacking(spriteBatch, LetterLinePosition.X, LetterLinePosition.X + backingWidth,
+            LetterLinePosition.Y, true);
+
         var letterPosition = GetLetterPosition();
         textureSet.ArcadeText.DrawLargeFontText(spriteBatch, LineWithoutLetter, LetterLinePosition.X, LetterLinePosition.Y,
             NotAiSlopTuning.CyclingTextPaletteIndex);
