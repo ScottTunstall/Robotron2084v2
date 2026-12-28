@@ -20,6 +20,21 @@ public static class DisplayInfo
         return new Point(sdlDisplayMode.Width, sdlDisplayMode.Height);
     }
 
+    /// <summary>
+    ///     Works out how much room there is on the desktop for the inside of a window: the work area, less the window's title bar
+    ///     and edges.
+    /// </summary>
+    /// <param name="windowHandle">SDL's handle for the window.</param>
+    /// <returns>The room. It is the whole work area when the sizes of the title bar and edges cannot be read.</returns>
+    public static Point GetRoomInsideWindow(IntPtr windowHandle)
+    {
+        var workArea = GetWorkArea();
+        if (Sdl.GetWindowBordersSize(windowHandle, out var top, out var left, out var bottom, out var right) != Sdl.Success)
+            return workArea;
+
+        return new Point(workArea.X - left - right, workArea.Y - top - bottom);
+    }
+
     /// <summary>Available desktop area (work area) as width/height in pixels. It leaves out the taskbar.</summary>
     /// <returns>The work area, or the whole monitor when it cannot be read.</returns>
     public static Point GetWorkArea()

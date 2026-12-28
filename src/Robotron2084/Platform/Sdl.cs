@@ -57,6 +57,16 @@ internal static partial class Sdl
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetDisplayUsableBounds")]
     public static partial int GetDisplayUsableBounds(int displayIndex, out SdlRect sdlRect);
 
+    /// <summary>Gets how thick a window's title bar and edges are.</summary>
+    /// <param name="windowHandle">SDL's handle for the window.</param>
+    /// <param name="top">How tall the title bar is, in pixels.</param>
+    /// <param name="left">How wide the left edge is, in pixels.</param>
+    /// <param name="bottom">How tall the bottom edge is, in pixels.</param>
+    /// <param name="right">How wide the right edge is, in pixels.</param>
+    /// <returns><see cref="Success" />, or a negative number when they could not be read.</returns>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowBordersSize")]
+    public static partial int GetWindowBordersSize(IntPtr windowHandle, out int top, out int left, out int bottom, out int right);
+
     /// <summary>Shows a message with an OK button, and waits for it to be closed.</summary>
     /// <param name="flags">Which icon to show.</param>
     /// <param name="title">The words in the title bar.</param>
