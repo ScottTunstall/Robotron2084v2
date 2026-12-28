@@ -43,8 +43,8 @@ namespace Robotron2084.Persistence;
 ///             that touches a player turns them into a prog, from NEVER to ALWAYS (notes §158). NEVER from the factory.
 ///         </item>
 ///     </list>
-///     It also keeps the game style chosen on the menu page (<see cref="GameStyle" />), which is not a GAME ADJUSTMENT
-///     row.
+///     It also keeps the game style chosen on the menu page (<see cref="GameStyle" />), and whether the NOT AI SLOP page has
+///     had its one showing (<see cref="NeverShowNotAiSlopPageAgain" />). Neither is a GAME ADJUSTMENT row.
 ///     The ranges and the factory values are the ROM's (<c>GAME_ADJUSTMENT_SETTING_METADATA</c>, $6FD5;
 ///     the recommended stops are named in the option lists at $7041/$7079). The ROM packs each value into
 ///     two CMOS bytes as BCD digits; the port keeps plain integers and writes them beside the controls and
@@ -247,6 +247,10 @@ public sealed class GameSettings
     /// <summary>Which game is played: the arcade's, or the one with the author's changes (port only).</summary>
     public GameStyle GameStyle { get; set; } = FactoryGameStyle;
 
+    /// <summary>Whether the program starts without the NOT AI SLOP page, because it has been shown already (port only).</summary>
+    /// <remarks>Restoring the factory settings leaves it alone, as it is not a GAME ADJUSTMENT row.</remarks>
+    public bool NeverShowNotAiSlopPageAgain { get; set; }
+
     /// <summary>
     ///     Whether the arcade's tank shell bug is kept (port-only switch). On, a shell that fizzles out is never taken
     ///     off the wave's shell count, so the tanks stop firing once the count is used up. Off, only the shells on
@@ -396,7 +400,7 @@ public sealed class GameSettings
         return isAttractVisible && !AttractModeSoundEnabled;
     }
 
-    /// <summary>Restores every setting to its factory value.</summary>
+    /// <summary>Restores every GAME ADJUSTMENT setting to its factory value.</summary>
     public void ResetToFactory()
     {
         ExtraLifeEvery = FactoryExtraLifeEveryThousands;

@@ -11,7 +11,7 @@ using Robotron2084.Tuning;
 
 namespace Robotron2084.States.NotAiSlop;
 
-/// <summary>The NOT AI SLOP screen: the first thing the program shows, once, before the title page.</summary>
+/// <summary>The NOT AI SLOP screen: a brain finishes the words, and then another screen takes over.</summary>
 /// <remarks>
 ///     <list type="bullet">
 ///         <item>Port only: the arcade has no such screen (notes §183).</item>
@@ -34,6 +34,7 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
 
     private readonly AnyInputDetector _anyInputDetector = new();
     private readonly Func<IGameState> _createNextState;
+    private readonly Action? _onClosed;
     private readonly NotAiSlopScene _scene;
 
     /// <summary>The snow behind and in front of the brain, or null out of season (notes §169).</summary>
@@ -44,8 +45,9 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
     /// <summary>Opens the screen.</summary>
     /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
     /// <param name="createNextState">Makes the screen that comes after this one.</param>
-    public NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState)
-        : this(gameStateParams, createNextState, CreateScene(gameStateParams.TextureSet))
+    /// <param name="onClosed">Called when the screen is left, however it is left. Null when nothing needs to know.</param>
+    public NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState, Action? onClosed = null)
+        : this(gameStateParams, createNextState, CreateScene(gameStateParams.TextureSet), onClosed)
     {
     }
 
@@ -53,9 +55,12 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
     /// <param name="gameStateParams">The attract screens' shared dependencies.</param>
     /// <param name="createNextState">Makes the screen that comes after this one.</param>
     /// <param name="scene">The scene.</param>
-    internal NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState, NotAiSlopScene scene)
+    /// <param name="onClosed">Called when the screen is left, however it is left. Null when nothing needs to know.</param>
+    internal NotAiSlopState(GameStateParams gameStateParams, Func<IGameState> createNextState, NotAiSlopScene scene,
+        Action? onClosed = null)
     {
         _createNextState = createNextState;
+        _onClosed = onClosed;
         _scene = scene;
         _textureSet = gameStateParams.TextureSet;
         if (XmasSeason.IsNow(gameStateParams.TimeProvider))
@@ -65,12 +70,17 @@ internal sealed class NotAiSlopState : IClosableGameState, IBeforeAttractState
         _textureSet.BlitterDraw.GamePalette?.ResetToDefault(NotAiSlopTuning.WhiteTextPaletteIndex);
     }
 
-    /// <summary>Stops the crowd roar, if it is still playing, so that it does not play on over the next screen.</summary>
+    /// <summary>
+    ///     Stops the crowd roar, if it is still playing, so that it does not play on over the next screen, and says that the
+    ///     screen has been left.
+    /// </summary>
     /// <remarks>When there is nothing to stop, the sound board is left alone, because stopping it makes a click.</remarks>
     public void Close()
     {
         if (IsLetterInPlace() && Sound.IsPlaying())
             Sound.StopRobotronSounds();
+
+        _onClosed?.Invoke();
     }
 
     /// <summary>Draws the scene, and in December the snow: the far flakes behind the brain, the near ones in front, and none over the text.</summary>

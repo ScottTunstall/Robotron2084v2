@@ -224,6 +224,25 @@ public sealed class GameSettingsStoreTests
     }
 
     [Fact]
+    public void TheNotAiSlopPageIsShownUnlessTheFileSaysNeverAgain_AndAnythingElseIsIgnored()
+    {
+        Assert.False(GameSettingsStore.Parse(["[game]"]).NeverShowNotAiSlopPageAgain);
+        Assert.True(GameSettingsStore.Parse(["[game]", "nevershownotaisloppageagain=1"]).NeverShowNotAiSlopPageAgain);
+        Assert.False(GameSettingsStore.Parse(["[game]", "nevershownotaisloppageagain=0"]).NeverShowNotAiSlopPageAgain);
+        Assert.False(GameSettingsStore.Parse(["[game]", "nevershownotaisloppageagain=7"]).NeverShowNotAiSlopPageAgain);
+    }
+
+    [Fact]
+    public void NeverShowingTheNotAiSlopPageAgainSurvivesARoundTrip()
+    {
+        var gameSettings = new GameSettings { NeverShowNotAiSlopPageAgain = true };
+
+        var loaded = GameSettingsStore.Parse(GameSettingsStore.Write(gameSettings).Split('\n'));
+
+        Assert.True(loaded.NeverShowNotAiSlopPageAgain);
+    }
+
+    [Fact]
     public void TheSpeechIsLouderThanTheEffectsFromTheFactory_AndBothSpeakersMatch()
     {
         var factory = GameSettingsStore.Parse(["[game]"]);

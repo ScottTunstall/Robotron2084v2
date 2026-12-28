@@ -24,6 +24,7 @@ namespace Robotron2084.Persistence;
 /// generalvolume=10
 /// gamestyle=0
 /// playerprogchance=0
+/// nevershownotaisloppageagain=0
 /// </code>
 ///     A missing file yields the factory settings — the same "a fresh cabinet comes up with its
 ///     defaults" rule the other stores follow. A value outside the arcade's own range (or, for
@@ -44,7 +45,7 @@ public sealed class GameSettingsStore
     [
         "extramanevery", "turnsperplayer", "difficulty", "attractsound", "tankshellbug", "brainschasemikeybug", "bozomode",
         "mastervolume", "effectsvolume", "berzerkvolume", "gorfvolume", "generalvolume",
-        "gamestyle", "playerprogchance"
+        "gamestyle", "playerprogchance", "nevershownotaisloppageagain"
     ]);
 
     /// <summary>Loads from a given file — the seam the tests use.</summary>
@@ -117,6 +118,7 @@ public sealed class GameSettingsStore
         text.AppendLine("; mastervolume is how loud everything is. The other four are tenths of it.");
         text.AppendLine("; playerprogchance is how likely a brain is to turn a player into a prog in a two-player simultaneous game:");
         text.AppendLine("; 0 never, 1 unlikely, 2 fifty-fifty, 3 likely, 4 always.");
+        text.AppendLine("; nevershownotaisloppageagain is 1 once the NOT AI SLOP page has been shown. Make it 0 to see the page once more.");
         text.AppendLine();
         text.AppendLine($"[{Section}]");
         text.AppendLine($"extramanevery={gameSettings.ExtraLifeEvery}");
@@ -133,6 +135,7 @@ public sealed class GameSettingsStore
         text.AppendLine($"generalvolume={gameSettings.GeneralSpeechVolume}");
         text.AppendLine($"gamestyle={(int)gameSettings.GameStyle}");
         text.AppendLine($"playerprogchance={(int)gameSettings.PlayerProgChance}");
+        text.AppendLine($"nevershownotaisloppageagain={GetFlag(gameSettings.NeverShowNotAiSlopPageAgain)}");
         return text.ToString();
     }
 
@@ -244,6 +247,10 @@ public sealed class GameSettingsStore
 
             case "bozomode":
                 gameSettings.BozoModeEnabled = isOn;
+                break;
+
+            case "nevershownotaisloppageagain":
+                gameSettings.NeverShowNotAiSlopPageAgain = isOn;
                 break;
         }
     }

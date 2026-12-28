@@ -203,6 +203,16 @@ public sealed class GameSettingsTests
         Assert.Equal(GameStyle.Classic, gameSettings.GameStyle);
     }
 
+    [Fact]
+    public void RestoringTheFactorySettings_DoesNotBringTheNotAiSlopPageBack()
+    {
+        var gameSettings = new GameSettings { NeverShowNotAiSlopPageAgain = true };
+
+        gameSettings.ResetToFactory();
+
+        Assert.True(gameSettings.NeverShowNotAiSlopPageAgain);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(20)]
