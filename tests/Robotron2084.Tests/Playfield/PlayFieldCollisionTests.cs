@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Enemies.Electrodes;
@@ -7,6 +8,7 @@ using Robotron2084.Entities.Enemies.Hulks;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Events;
 using Robotron2084.Playfield;
+using Robotron2084.Playfield.Walls;
 using Robotron2084.Tests.Entities.Extensions;
 using Robotron2084.Tuning;
 using Robotron2084.Waves.Models;
@@ -18,23 +20,47 @@ public sealed class PlayFieldCollisionTests
 {
     private static readonly GameTime TickGameTime = new(TimeSpan.FromMilliseconds(16), TimeSpan.FromMilliseconds(16));
 
-    [Fact]
-    public void AFlareOnAVerticalWall_IsSolid_NotDithered()
+    /// <summary>
+    ///     ROM <c>$32F5</c> and <c>$3324</c>: a flash is as thick as the wall and 3 arcade pixels along it, and no part of it is
+    ///     on the playfield.
+    /// </summary>
+    [Theory]
+    [InlineData(Direction8.Up)]
+    [InlineData(Direction8.Down)]
+    [InlineData(Direction8.Left)]
+    [InlineData(Direction8.Right)]
+    [InlineData(Direction8.UpLeft)]
+    [InlineData(Direction8.UpRight)]
+    [InlineData(Direction8.DownLeft)]
+    [InlineData(Direction8.DownRight)]
+    public void ALasersFlash_FitsTheWall(Direction8 direction)
     {
         var playField = CreateEmptyField();
-        var inner = playField.PlayfieldWall.PlayfieldBounds;
+        var wall = playField.PlayfieldWall;
+        var length = ScreenSize.ToPortPixelsFromArcadePixels(3);
 
-        // A laser that crossed the RIGHT wall: LASDIH — a solid fill.
-        playField.SpawnLaserWallFlare(new Rectangle(inner.Right - 2, inner.Center.Y, 4, 4), Direction8.Right);
-        Assert.Single(playField.LaserWallFlares.Flares);
-        var flare = playField.LaserWallFlares.Flares[0];
-        Assert.False(flare.Dithered);
-        Assert.True(flare.Bounds.Right > inner.Right, $"flare {flare.Bounds} is not on the right wall band");
+        playField.SpawnLaserWallFlare(new Rectangle(wall.PlayfieldBounds.Center.X, wall.PlayfieldBounds.Center.Y, 4, 4), direction);
 
-        // A diagonal that ran off the same wall is still a vertical-wall death:
-        // only the CROSSED EDGE decides, not the travel axis.
-        playField.SpawnLaserWallFlare(new Rectangle(inner.Right - 2, inner.Center.Y, 4, 4), Direction8.UpRight);
-        Assert.False(playField.LaserWallFlares.Flares[1].Dithered);
+        var bounds = Assert.Single(playField.LaserWallFlares.Flares).GetVisibleBounds();
+        Assert.False(bounds.Intersects(wall.PlayfieldBounds), $"{bounds} is on the playfield");
+        Assert.True(wall.GetOuterBounds().Contains(bounds), $"{bounds} is outside the wall");
+        Assert.Equal(PlayfieldWall.Thickness, Math.Min(bounds.Width, bounds.Height));
+        Assert.Equal(length, Math.Max(bounds.Width, bounds.Height));
+    }
+
+    /// <summary>ROM <c>$3327</c> to <c>$334A</c>: read from the arcade's screen, for a laser going up from column <c>$4B</c>.</summary>
+    [Fact]
+    public void AFlashOnTheTopWall_IsWhereTheArcadePaintsIt()
+    {
+        var playField = new PlayFieldBuilder().WithBounds(PlayfieldLayout.GetInnerBounds()).Build();
+        var laserX = HudLayout.ToPortColumnX(0x4B);
+
+        playField.SpawnLaserWallFlare(new Rectangle(laserX, playField.PlayfieldWall.PlayfieldBounds.Y, 4, 12), Direction8.Up);
+
+        var bounds = Assert.Single(playField.LaserWallFlares.Flares).GetVisibleBounds();
+        Assert.Equal(HudLayout.ToPortX((0x4B * ScreenSize.ArcadePixelsPerByte) + 1), bounds.X);
+        Assert.Equal(HudLayout.ToPortY(0x16), bounds.Y);
+        Assert.Equal(HudLayout.ToPortY(0x18), bounds.Bottom);
     }
 
     [Fact]
@@ -210,7 +236,7 @@ public sealed class PlayFieldCollisionTests
     }
 
     [Fact]
-    public void LaserLeavingThePlayfield_LeavesAFlareOnTheWall_ForTwoPortTicks()
+    public void LaserLeavingThePlayfield_LeavesAFlashOnTheWall_ThatShrinksThenGoes()
     {
         var playField = CreateEmptyField();
         var slots = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots;
@@ -223,22 +249,23 @@ public sealed class PlayFieldCollisionTests
         while (laser!.IsAlive() && guard++ < 200)
             playField.Update(TickGameTime);
 
-        // The laser is gone and its flare sits in the TOP wall band, dithered
-        // (LASDIV — the ROM mixes WALCOL into LASCOL there).
+        // The laser is gone and its flash is on the top wall.
         Assert.Equal(EntityLifeState.Dead, laser.LifeState);
         Assert.Single(playField.LaserWallFlares.Flares);
         var flare = playField.LaserWallFlares.Flares[0];
-        Assert.True(flare.Bounds.Y < playField.PlayfieldWall.PlayfieldBounds.Top,
-            $"flare {flare.Bounds} is not on the top wall band");
-        Assert.True(flare.Dithered);
+        Assert.Equal(playField.PlayfieldWall.GetOuterBounds().Y, flare.GetVisibleBounds().Y);
 
-        // It lives 2 fiftieths of a second = 12 clock units, so it survives two ticks and is
-        // dropped on the third (the ROM's `NAP 2`).
-        playField.Update(TickGameTime);
-        Assert.Single(playField.LaserWallFlares.Flares);
-        playField.Update(TickGameTime);
-        Assert.Single(playField.LaserWallFlares.Flares);
-        playField.Update(TickGameTime);
+        // The whole of it for two fiftieths of a second, its middle for one more, and then nothing.
+        for (var units = 3 * ArcadeClock.UnitsPerArcadeFrame; units > 0; units -= ArcadeClock.UnitsPerPortTick)
+        {
+            var expected = flare.FullBounds;
+            if (units <= ArcadeClock.UnitsPerArcadeFrame)
+                expected = flare.MiddleBounds;
+
+            Assert.Equal(expected, Assert.Single(playField.LaserWallFlares.Flares).GetVisibleBounds());
+            playField.Update(TickGameTime);
+        }
+
         Assert.Empty(playField.LaserWallFlares.Flares);
     }
 

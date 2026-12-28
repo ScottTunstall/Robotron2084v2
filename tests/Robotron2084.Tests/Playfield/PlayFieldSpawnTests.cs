@@ -67,16 +67,21 @@ public sealed class PlayFieldSpawnTests
         }
     }
 
-    /// <summary>ROM <c>$1B57</c>: 1 to 16 columns from a side wall, or 1 to 32 rows from the top or the bottom.</summary>
+    /// <summary>
+    ///     ROM <c>$1B57</c>: 1 to 16 columns from a side wall, or 1 to 32 rows from the top or the bottom. On the right and at the
+    ///     bottom that is counted from column <c>$8F</c> and row <c>$EA</c>, one short of the wall.
+    /// </summary>
     [Fact]
     public void EveryBrainStartsNearAWall()
     {
+        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
+        var rowHeight = ScreenSize.ToPortPixelsFromArcadePixels(1);
         for (var seed = 1; seed <= 30; seed++)
             foreach (var brain in new PlayFieldBuilder().WithParameters(new WaveParams(5, BrainCount: 10)).WithSeed(seed).Build().PlayfieldEntities.Brains)
             {
                 var bounds = brain.GetBounds();
-                var columns = Math.Min(bounds.X - InnerBounds.X, InnerBounds.Right - bounds.Right) / ScreenSize.ToPortPixelsFromColumns(1);
-                var rows = Math.Min(bounds.Y - InnerBounds.Y, InnerBounds.Bottom - bounds.Bottom) / ScreenSize.ToPortPixelsFromArcadePixels(1);
+                var columns = Math.Min(bounds.X - InnerBounds.X, InnerBounds.Right - columnWidth - bounds.Right) / columnWidth;
+                var rows = Math.Min(bounds.Y - InnerBounds.Y, InnerBounds.Bottom - rowHeight - bounds.Bottom) / rowHeight;
                 Assert.True(columns is >= 1 and <= 16 || rows is >= 1 and <= 32, $"seed {seed}: a brain {columns} columns and {rows} rows from the walls");
             }
     }

@@ -136,7 +136,7 @@ public sealed class PlayFieldFamilyMemberTests
 
         var familyMember = playField.PlayfieldEntities.FamilyList[0];
         var scoreBefore = playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score;
-        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
+        playField.PlayfieldEntities.Hulks[0].MoveTo(familyMember.Position);
 
         playField.Update(OneTick());
 
@@ -156,7 +156,7 @@ public sealed class PlayFieldFamilyMemberTests
         for (var tick = 0; tick < WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
         var familyMember = playField.PlayfieldEntities.FamilyList[0];
-        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
+        playField.PlayfieldEntities.Hulks[0].MoveTo(familyMember.Position);
 
         playField.Update(OneTick());
 
@@ -232,7 +232,7 @@ public sealed class PlayFieldFamilyMemberTests
             playField.Update(OneTick()); // the hulk cannot act until the game is live (notes §88)
 
         var familyMember = playField.PlayfieldEntities.FamilyList[0];
-        familyMember.MoveTo(playField.PlayfieldEntities.Hulks[0].Position);
+        playField.PlayfieldEntities.Hulks[0].MoveTo(familyMember.Position);
         playField.Update(OneTick());
         Assert.Single(playField.PlayfieldEntities.Skulls);
 
