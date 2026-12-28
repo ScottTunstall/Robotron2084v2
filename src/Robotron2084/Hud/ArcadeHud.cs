@@ -178,8 +178,8 @@ public static class ArcadeHud
     }
 
     /// <summary>
-    ///     ROM string 104: the wave number in $AA at the BOTTOM of the screen (row
-    ///     238, well below the playfield), then +6 px, then " WAVE" in $BB. The ROM
+    ///     ROM string 104: the wave number in $AA at the BOTTOM of the screen (just
+    ///     below the wall), then +6 px, then " WAVE" in $BB. The ROM
     ///     draws it at each wave start and leaves it up while the wave runs.
     /// </summary>
     public static void DrawWaveMessage(SpriteBatch spriteBatch, TextureSet textureSet, int wave)
