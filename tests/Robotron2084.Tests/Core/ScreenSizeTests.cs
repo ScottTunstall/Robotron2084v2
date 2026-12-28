@@ -1,4 +1,5 @@
 using Robotron2084.Core;
+using Robotron2084.Tuning;
 using Xunit;
 
 namespace Robotron2084.Tests.Core;
@@ -6,9 +7,8 @@ namespace Robotron2084.Tests.Core;
 /// <summary>
 ///     Resolution invariants. These must hold at ANY PortPixelsPerArcadePixel, so the suite
 ///     stays green when the render scale is raised (ScreenSize is the single
-///     source of truth). The 320 by 200 screen size IS pinned — that is the game's
-///     layout. PortPixelsPerArcadePixel is deliberately NOT pinned: it is the knob
-///     a resolution increase turns.
+///     source of truth). The 640 by 512 screen IS pinned — that is the screen the game draws.
+///     PortPixelsPerArcadePixel is deliberately NOT pinned: it is the knob a resolution increase turns.
 /// </summary>
 public sealed class ScreenSizeTests
 {
@@ -47,10 +47,17 @@ public sealed class ScreenSizeTests
     }
 
     [Fact]
-    public void ScreenSizeInArcadePixels_IsTheGameLayout_320x200()
+    public void TheScreen_Is640By512()
     {
-        Assert.Equal(320, ScreenSize.WidthInArcadePixels);
-        Assert.Equal(200, ScreenSize.HeightInArcadePixels);
+        Assert.Equal(640, ScreenSize.Width);
+        Assert.Equal(512, ScreenSize.Height);
+    }
+
+    [Fact]
+    public void TheScreen_HoldsTheArcadesScreenAndThePortsPages()
+    {
+        Assert.True(ScreenSize.WidthInArcadePixels >= HudLayout.ArcadeScreenWidth && ScreenSize.HeightInArcadePixels >= HudLayout.ArcadeScreenHeight);
+        Assert.True(ScreenSize.WidthInArcadePixels >= PageLayout.PageWidth && ScreenSize.HeightInArcadePixels >= PageLayout.PageHeight);
     }
 
     [Theory]
