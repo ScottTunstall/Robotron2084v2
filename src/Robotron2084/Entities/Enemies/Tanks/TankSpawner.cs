@@ -27,14 +27,16 @@ internal sealed class TankSpawner
         return _tanks.CountOnPlayfield() < SpawnTuning.MaxTanks;
     }
 
-    /// <summary>A quark drops a tank. The tank is kept inside the playfield, because the quark can be against a wall.</summary>
-    /// <param name="position">Where the quark is.</param>
+    /// <summary>A quark drops a tank.</summary>
+    /// <param name="position">
+    ///     Where the tank starts to grow. It moves up and to the left as it grows, so one dropped by a quark against a wall
+    ///     ends up inside the playfield.
+    /// </param>
     /// <returns>The new tank.</returns>
     /// <remarks>Original source: <c>RRTK4.ASM</c>, which asks for <c>TKDSND</c>.</remarks>
     public Tank Spawn(IntVector2 position)
     {
-        Tank tank = new(_playField.EntityParams, Tank.GetPositionInside(_playField.GetPlayfieldBounds(), position),
-            _playField.WaveParams.TankFireDelay, false);
+        Tank tank = new(_playField.EntityParams, position, _playField.WaveParams.TankFireDelay, false);
         _tanks.Add(tank);
         _playField.PlaySoundFrom(SoundTables.TankDrop, tank.GetBounds());
         return tank;

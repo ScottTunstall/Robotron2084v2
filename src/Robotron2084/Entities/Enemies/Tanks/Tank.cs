@@ -358,17 +358,6 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
             AdvanceTreads();
     }
 
-    /// <summary>Moves a spot so that a tank standing on it is wholly inside the playfield.</summary>
-    /// <param name="playfieldBounds">The inside of the playfield wall.</param>
-    /// <param name="position">Where the tank would stand, which may be against or past a wall.</param>
-    /// <returns>The nearest spot where the whole tank fits.</returns>
-    internal static IntVector2 GetPositionInside(Rectangle playfieldBounds, IntVector2 position)
-    {
-        return new IntVector2(
-            Math.Clamp(position.X, playfieldBounds.X, playfieldBounds.Right - CollisionSize.Width),
-            Math.Clamp(position.Y, playfieldBounds.Y, playfieldBounds.Bottom - CollisionSize.Height));
-    }
-
     /// <summary>Works out which tread animation frame a tank shows, as a place in <see cref="TextureSet.TankAnimationFrameTextures" />.</summary>
     /// <param name="treadAnimationFrameCounter">How many beats the treads have moved on, counting from 0.</param>
     /// <param name="animationFrameCount">How many tread animation frames there are.</param>

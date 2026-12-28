@@ -410,20 +410,23 @@ public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource
 
     /// <summary>
     ///     Drops a tank a little to the right of the quark and below it. It is one row lower when the quark is against the top
-    ///     wall.
+    ///     wall. The quark drifts by parts of a pixel, but the tank starts on a whole column and row.
     /// </summary>
     /// <param name="playField">The playfield.</param>
     /// <remarks>Disassembly: <c>SPAWN_TANK</c> (<c>$4CAC</c>), <c>$4CD4</c> to <c>$4CDB</c>.</remarks>
     private void DropTank(PlayField playField)
     {
+        var bounds = playField.GetPlayfieldBounds();
+        var column = ScreenSize.ToWholeColumns(_position.X - bounds.X);
+        var row = ScreenSize.ToWholeRows(_position.Y - bounds.Y);
         var rowOffset = TankTuning.BirthOffsetRowsOffTopWall;
-        var isAgainstTopWall = _position.Y == playField.GetPlayfieldBounds().Y;
+        var isAgainstTopWall = row == 0;
         if (isAgainstTopWall)
             rowOffset = TankTuning.BirthOffsetRowsOnTopWall;
 
-        playField.MidWaveSpawners.TankSpawner.Spawn(_position + new IntVector2(
-            ScreenSize.ToPortPixelsFromColumns(TankTuning.BirthOffsetColumns),
-            ScreenSize.ToPortPixelsFromArcadePixels(rowOffset)));
+        playField.MidWaveSpawners.TankSpawner.Spawn(new IntVector2(
+            bounds.X + ScreenSize.ToPortPixelsFromColumns(column + TankTuning.BirthOffsetColumns),
+            bounds.Y + ScreenSize.ToPortPixelsFromArcadePixels(row + rowOffset)));
     }
 
     /// <summary>Picks at random the wait before the next drop. This is done even when no tank could be dropped.</summary>
