@@ -30,7 +30,7 @@ namespace Robotron2084.Entities.Missiles.Sparks;
 /// </remarks>
 public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
 {
-    private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.MissileSizeArcadePixels);
+    private static readonly int Size = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.SparkBoxSizeArcadePixels);
 
     // How far the spark's sprite sticks out beyond each side of its box.
     private static readonly int OverhangX =
