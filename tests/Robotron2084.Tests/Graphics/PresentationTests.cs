@@ -2,17 +2,22 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Graphics;
+using Robotron2084.Playfield;
+using Robotron2084.Tuning;
 using Xunit;
 
 namespace Robotron2084.Tests.Graphics;
 
 /// <summary>
 ///     The window fit: the canvas is drawn at ONE scale for both axes, centred with black bars, at any
-///     client size — including one smaller than the canvas — and the two fit modes differ only in how
+///     client size — including one smaller than the canvas — and the fit modes differ only in how
 ///     the scale is chosen. These are invariants, not 2x numbers, so they hold at any PortPixelsPerArcadePixel.
 /// </summary>
 public sealed class PresentationTests
 {
+    /// <summary>How thick the wall above the playfield is, in arcade pixels.</summary>
+    private const int WallRows = 2;
+
     /// <summary>Client areas to check: a 1920 by 1200 screen, the classics, cramped, tiny and empty.</summary>
     public static TheoryData<int, int> ClientAreas()
     {
@@ -50,7 +55,7 @@ public sealed class PresentationTests
     [MemberData(nameof(ClientAreas))]
     public void CanvasIsDrawableCentredAndNeverStretched(int width, int height)
     {
-        foreach (var mode in new[] { ScaleMode.Integer, ScaleMode.Fill })
+        foreach (var mode in new[] { ScaleMode.Integer, ScaleMode.Fill, ScaleMode.FillTrimmed })
         {
             var canvas = Presentation.CanvasDestination(width, height, mode);
 
@@ -124,6 +129,35 @@ public sealed class PresentationTests
         var squashedFill = Presentation.CanvasDestination(1280, 720, ScaleMode.Fill);
         Assert.InRange(squashedFill.Width, 1, 1280);
         Assert.InRange(squashedFill.Height, 1, 720);
+    }
+
+    [Theory]
+    [InlineData(3440, 1440)]
+    [InlineData(1920, 1080)]
+    [InlineData(1920, 1200)]
+    public void FillTrimmedMode_IsBiggerOnAWideMonitor_WithNothingButTheEmptyRowsCutOff(int width, int height)
+    {
+        const int smallTextRows = 5;
+        var scale = Presentation.GetScale(width, height, ScaleMode.FillTrimmed);
+        var canvas = Presentation.CanvasDestination(width, height, ScaleMode.FillTrimmed);
+        var scoreRowTop = PlayfieldLayout.GetInnerBounds().Top - ScreenSize.ToPortPixelsFromArcadePixels(
+            WallRows + HudLayout.HudRowAboveWallPixels);
+        var waveTextBottom = HudLayout.ToPortY(HudLayout.HudWaveTextRow + smallTextRows);
+
+        Assert.InRange(scale / Presentation.GetScale(width, height, ScaleMode.Fill), 1.1f, 1.11f);
+        Assert.InRange(canvas.Width, 1, width);
+        Assert.True(canvas.Y + (scoreRowTop * scale) >= 0, "the score is cut off");
+        Assert.True(canvas.Y + (waveTextBottom * scale) <= height, "the wave number is cut off");
+        Assert.True(canvas.Y + (HudLayout.ToPortY(HudLayout.EmptyEdgeRows) * scale) >= -1, "more than the empty rows is cut off");
+    }
+
+    [Theory]
+    [InlineData(1280, 1024)]
+    [InlineData(1200, 1920)]
+    public void FillTrimmedMode_IsTheSameAsFill_WhenTheWidthIsTheLimit(int width, int height)
+    {
+        Assert.Equal(Presentation.CanvasDestination(width, height, ScaleMode.Fill),
+            Presentation.CanvasDestination(width, height, ScaleMode.FillTrimmed));
     }
 
     private static bool Fits(int scale, int width, int height)

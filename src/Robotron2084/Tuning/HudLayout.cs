@@ -48,6 +48,13 @@ public static class HudLayout
     /// <summary>How wide the arcade screen is, in arcade pixels.</summary>
     public const int ArcadeScreenWidth = 304;
 
+    /// <summary>
+    ///     How many rows are empty at the top of the arcade's screen, above the score, and at the bottom, below the wave number.
+    ///     Full screen may cut them off. Port only.
+    /// </summary>
+    /// <remarks>A screen that draws in them is an <see cref="States.IUntrimmedState" />.</remarks>
+    public const int EmptyEdgeRows = 12;
+
     /// <summary>The column of the "GAME OVER" message, in arcade pixels.</summary>
     /// <remarks>Original source: <c>RRG23.ASM</c> <c>PLEND</c>, string 40 (<c>GOMP</c>), cursor <c>$3E80</c>.</remarks>
     public const int GameOverMessageColumn = 62;

@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
-
 using Robotron2084.Core.Models;
+using Robotron2084.Tuning;
 
 namespace Robotron2084.Graphics;
 
@@ -21,7 +21,8 @@ public static class Presentation
     /// <summary>The canvas's destination rect in the client area: scaled uniformly and centred.</summary>
     /// <remarks>
     ///     The leftover on the wider axis is the black bars. The rect starts off-screen (negative)
-    ///     when the canvas is larger than the client area, which crops it evenly.
+    ///     when the canvas is larger than the client area, which crops it evenly. <see cref="ScaleMode.FillTrimmed" /> cuts
+    ///     off the empty rows this way.
     /// </remarks>
     public static Rectangle CanvasDestination(int clientWidth, int clientHeight, ScaleMode mode)
     {
@@ -35,8 +36,9 @@ public static class Presentation
     /// <remarks>
     ///     <see cref="ScaleMode.Integer" /> is the largest whole multiple that fits and never less
     ///     than 1, so a window smaller than the canvas crops it; <see cref="ScaleMode.Fill" /> is the exact
-    ///     fraction of the limiting axis. A client area with no area at all falls back to 1, so nothing here
-    ///     can divide by zero.
+    ///     fraction of the limiting axis. <see cref="ScaleMode.FillTrimmed" /> is the same, but only the rows inside the
+    ///     canvas's empty edges have to fit. A client area with no area at all falls back to 1, so nothing here can divide
+    ///     by zero.
     /// </remarks>
     public static float GetScale(int clientWidth, int clientHeight, ScaleMode mode)
     {
@@ -46,6 +48,16 @@ public static class Presentation
         if (mode == ScaleMode.Integer)
             return ScreenSize.ComputeMaxIntegerScale(clientWidth, clientHeight);
 
-        return Math.Min((float)clientWidth / ScreenSize.Width, (float)clientHeight / ScreenSize.Height);
+        return Math.Min((float)clientWidth / ScreenSize.Width, (float)clientHeight / GetHeightToFit(mode));
+    }
+
+    /// <summary>Gets how much of the canvas's height has to fit in the client area, in port pixels.</summary>
+    private static int GetHeightToFit(ScaleMode mode)
+    {
+        if (mode != ScaleMode.FillTrimmed)
+            return ScreenSize.Height;
+
+        var emptyEdgeHeight = HudLayout.ToPortY(HudLayout.EmptyEdgeRows);
+        return ScreenSize.Height - (2 * emptyEdgeHeight);
     }
 }

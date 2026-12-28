@@ -7,5 +7,8 @@ public enum ScaleMode
     Integer,
 
     /// <summary>The exact uniform fraction, so the canvas fills as much of the window as its shape allows.</summary>
-    Fill
+    Fill,
+
+    /// <summary>As <see cref="Fill" />, but bigger where there is room at the sides: the empty rows at the top and bottom may be cut off.</summary>
+    FillTrimmed
 }

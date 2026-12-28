@@ -54,7 +54,7 @@ namespace Robotron2084.States.Attract;
 ///     drawn behind everything, and every line of text sits on a black backing so that nothing behind it can cross a
 ///     letter. It knows nothing of game styles (see <see cref="HighScorePages" />).
 /// </summary>
-public sealed class HighScoreTableState : IClosableGameState, IAttractState
+public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUntrimmedState
 {
     private readonly IPageBackground? _background;
     private readonly Func<IGameState> _createNextScreen;
