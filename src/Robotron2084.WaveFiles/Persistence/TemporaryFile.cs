@@ -28,9 +28,11 @@ internal static class TemporaryFile
         }
         catch (IOException)
         {
+            // Left where it is: the next save writes over it.
         }
         catch (UnauthorizedAccessException)
         {
+            // Left where it is: the next save writes over it.
         }
     }
 }
