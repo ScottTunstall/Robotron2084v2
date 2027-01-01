@@ -77,16 +77,11 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
 
         var position = playField.Players[_playerIndex].Position;
         var nearest = playField.PlayfieldEntities.GetNearestLivingRobotPosition(position);
-        var move = HoldDirection(ChooseDirection(playField, position, nearest));
-
-        if (move != IntVector2.Zero && _random.Next(AttractTuning.DemoStutterChanceDenominator) == 0)
-            move = IntVector2.Zero;
+        var move = GetRandomlyStutteredMove(HoldDirection(ChooseDirection(playField, position, nearest)));
 
         // Fire at the nearest robot in range; the aim stick points at it so the
         // port's facing-follow fire rule never overrides the AI's aim.
-        if (nearest is { } target &&
-            Math.Abs(target.X - position.X) + Math.Abs(target.Y - position.Y)
-            < ScreenSize.ToPortPixelsFromArcadePixels(AttractTuning.DemoFireRangeArcadePixels))
+        if (nearest is { } target && IsInFireRange(target, position))
         {
             // 8-way digital: exactly -1/0/1 per component (PlayerInputState contract).
             IntVector2 aim = new(Math.Sign(target.X - position.X), Math.Sign(target.Y - position.Y));
@@ -94,6 +89,22 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
         }
 
         return new PlayerInputState(move, false);
+    }
+
+    /// <summary>Gets the move to make this tick: now and then the demo's player stands still for one.</summary>
+    /// <param name="move">The move the stick is held in.</param>
+    private IntVector2 GetRandomlyStutteredMove(IntVector2 move)
+    {
+        if (move != IntVector2.Zero && _random.Next(AttractTuning.DemoStutterChanceDenominator) == 0)
+            return IntVector2.Zero;
+
+        return move;
+    }
+
+    private static bool IsInFireRange(IntVector2 target, IntVector2 position)
+    {
+        var distance = Math.Abs(target.X - position.X) + Math.Abs(target.Y - position.Y);
+        return distance < ScreenSize.ToPortPixelsFromArcadePixels(AttractTuning.DemoFireRangeArcadePixels);
     }
 
     /// <summary>Picks this tick's raw direction: flee a robot inside the threat distance, else drift to the resting position.</summary>
@@ -201,24 +212,30 @@ public sealed class DemoPlayerInputSource : IPlayerInputSource
     private IntVector2 HoldDirection(IntVector2 move)
     {
         if (move == _heldMove)
-        {
             _directionVotes = 0;
-        }
-        else if (_heldMove == IntVector2.Zero ||
-                 (_holdTicks <= 0 && ++_directionVotes >= AttractTuning.DemoDirectionSwitchTicks))
-        {
-            // An empty stick is "no decision yet", not a direction to defend, so the
-            // first move (and the first stop) is adopted at once.
-            _heldMove = move;
-            _directionVotes = 0;
-            _holdTicks = AttractTuning.DemoDirectionHoldTicks;
-            if (move == IntVector2.Zero)
-                _holdTicks = 0;
-        }
+        else
+            AdoptDirectionIfDue(move);
 
         if (_holdTicks > 0)
             _holdTicks--;
 
         return _heldMove;
+    }
+
+    /// <summary>Counts a tick's vote for a new direction, and holds it once it has won enough of them in a row.</summary>
+    /// <param name="move">The new direction.</param>
+    private void AdoptDirectionIfDue(IntVector2 move)
+    {
+        // An empty stick is "no decision yet", not a direction to defend, so the
+        // first move (and the first stop) is adopted at once.
+        var isStickEmpty = _heldMove == IntVector2.Zero;
+        if (!isStickEmpty && (_holdTicks > 0 || ++_directionVotes < AttractTuning.DemoDirectionSwitchTicks))
+            return;
+
+        _heldMove = move;
+        _directionVotes = 0;
+        _holdTicks = AttractTuning.DemoDirectionHoldTicks;
+        if (move == IntVector2.Zero)
+            _holdTicks = 0;
     }
 }

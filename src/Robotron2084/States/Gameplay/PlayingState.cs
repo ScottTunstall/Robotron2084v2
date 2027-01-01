@@ -226,21 +226,7 @@ public sealed class PlayingState : IGameState
             return;
         }
 
-        if (IsLastLifeJustLostWithAStretcher())
-        {
-            StartLastLifeLost(gameStateManager);
-            return;
-        }
-
-        if (IsSimultaneous())
-        {
-            HandleSimultaneousDeaths(gameStateManager);
-            return;
-        }
-
-        // Death animation finished this frame.
-        if (_playField.IsPlayerDead())
-            HandlePlayerDeath(gameStateManager);
+        HandleDeaths(gameStateManager);
     }
 
     /// <summary>
@@ -329,6 +315,27 @@ public sealed class PlayingState : IGameState
             player.TakeOutOfPlay();
 
         return playField;
+    }
+
+    /// <summary>Goes on to what follows when a player has been hit or has finished dying. Nothing happens on any other tick.</summary>
+    /// <param name="gameStateManager">Moves the game on.</param>
+    private void HandleDeaths(GameStateManager gameStateManager)
+    {
+        if (IsLastLifeJustLostWithAStretcher())
+        {
+            StartLastLifeLost(gameStateManager);
+            return;
+        }
+
+        if (IsSimultaneous())
+        {
+            HandleSimultaneousDeaths(gameStateManager);
+            return;
+        }
+
+        // Death animation finished this frame.
+        if (_playField.IsPlayerDead())
+            HandlePlayerDeath(gameStateManager);
     }
 
     /// <summary>

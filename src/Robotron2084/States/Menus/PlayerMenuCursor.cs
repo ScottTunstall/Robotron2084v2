@@ -77,13 +77,7 @@ internal sealed class PlayerMenuCursor
             return;
         }
 
-        var walkSequence = rowY > Y ? WalkSequence.Down : WalkSequence.Up;
-        if (walkSequence != _walkSequence)
-            StartWalk(walkSequence);
-        else if (_walkArcadeFrameTimer.TickInClockUnits(Player.WalkAnimationIntervalTicks * ArcadeClock.UnitsPerPortTick))
-            _walkCycleIndex = (_walkCycleIndex + 1) % Player.WalkCycleLength;
-
-        Y += Math.Clamp(rowY - Y, -PlayerTuning.PlayerStepPixels, PlayerTuning.PlayerStepPixels);
+        WalkTowards(rowY);
     }
 
     /// <summary>Draws him with his middle level with the middle of a row's words.</summary>
@@ -98,6 +92,19 @@ internal sealed class PlayerMenuCursor
             ? textureSet.PlayerTappingAnimationFrameTextures[TappingAnimationFrameIndex]
             : textureSet.PlayerAnimationFrameTextures[GetAnimationFrameIndex()];
         textureSet.BlitterDraw.DrawSprite(spriteBatch, texture, new Rectangle(new Point(x, top), Size), Color.White);
+    }
+
+    /// <summary>Takes a tick's walk up or down towards a row, without going past it.</summary>
+    /// <param name="rowY">How far down the row is, in port pixels.</param>
+    private void WalkTowards(int rowY)
+    {
+        var walkSequence = rowY > Y ? WalkSequence.Down : WalkSequence.Up;
+        if (walkSequence != _walkSequence)
+            StartWalk(walkSequence);
+        else if (_walkArcadeFrameTimer.TickInClockUnits(Player.WalkAnimationIntervalTicks * ArcadeClock.UnitsPerPortTick))
+            _walkCycleIndex = (_walkCycleIndex + 1) % Player.WalkCycleLength;
+
+        Y += Math.Clamp(rowY - Y, -PlayerTuning.PlayerStepPixels, PlayerTuning.PlayerStepPixels);
     }
 
     /// <summary>Shows the first animation frame of a walk.</summary>

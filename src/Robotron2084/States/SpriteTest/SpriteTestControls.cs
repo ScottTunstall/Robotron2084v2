@@ -30,45 +30,23 @@ public static class SpriteTestControls
     /// <param name="presses">What went down this tick.</param>
     public static int GetStep(InputPresses presses)
     {
-        // With Ctrl held, the arrow keys steer the sprite instead.
-        var isControlHeld = IsControlHeld(presses.Now);
-        if (presses.WasPressed(Keys.Enter, Buttons.RightShoulder) ||
-            (!isControlHeld && presses.WasKeyPressed(Keys.Down)))
+        if (presses.WasPressed(Keys.Enter, Buttons.RightShoulder) || WasArrowPressed(presses, Keys.Down))
             return 1;
 
-        if (presses.WasPressed(Keys.Back, Buttons.LeftShoulder) || (!isControlHeld && presses.WasKeyPressed(Keys.Up)))
+        if (WasPreviousPressed(presses))
             return -1;
 
         if (presses.WasPressed(Keys.PageDown, Buttons.RightTrigger))
             return PageStep;
 
-        if (presses.WasPressed(Keys.PageUp, Buttons.LeftTrigger))
-            return -PageStep;
-
-        return 0;
+        return presses.WasPressed(Keys.PageUp, Buttons.LeftTrigger) ? -PageStep : 0;
     }
 
     /// <summary>Says whether any key is down, or any button, pad, stick or trigger on either controller is in use.</summary>
     /// <param name="now">This tick's input.</param>
     public static bool IsAnyControlTouched(InputSnapshot now)
     {
-        if (now.KeyboardState.GetPressedKeyCount() > 0)
-            return true;
-
-        foreach (var pad in new[] { now.PlayerOneGamePadState, now.PlayerTwoGamePadState })
-        {
-            if (!pad.IsConnected)
-                continue;
-
-            var isButtonDown = pad.Buttons != new GamePadButtons() || pad.DPad != new GamePadDPad();
-            var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero ||
-                                GamePadSticks.Read(pad, true) != IntVector2.Zero;
-            var isTriggerPulled = pad.Triggers.Left > TriggerTouchedAt || pad.Triggers.Right > TriggerTouchedAt;
-            if (isButtonDown || isStickPushed || isTriggerPulled)
-                return true;
-        }
-
-        return false;
+        return now.KeyboardState.GetPressedKeyCount() > 0 || IsPadTouched(now.PlayerOneGamePadState) || IsPadTouched(now.PlayerTwoGamePadState);
     }
 
     /// <summary>
@@ -102,6 +80,33 @@ public static class SpriteTestControls
     public static bool WasClosePressed(InputPresses presses)
     {
         return presses.WasButtonPressed(Buttons.B);
+    }
+
+    private static bool WasPreviousPressed(InputPresses presses)
+    {
+        return presses.WasPressed(Keys.Back, Buttons.LeftShoulder) || WasArrowPressed(presses, Keys.Up);
+    }
+
+    /// <summary>Says whether an arrow key went down to move through the list. With Ctrl held, the arrow keys steer the sprite instead.</summary>
+    /// <param name="presses">What went down this tick.</param>
+    /// <param name="arrowKey">The arrow key.</param>
+    private static bool WasArrowPressed(InputPresses presses, Keys arrowKey)
+    {
+        return !IsControlHeld(presses.Now) && presses.WasKeyPressed(arrowKey);
+    }
+
+    /// <summary>Says whether anything on a controller is pressed, pushed or pulled.</summary>
+    /// <param name="pad">The controller.</param>
+    private static bool IsPadTouched(GamePadState pad)
+    {
+        if (!pad.IsConnected)
+            return false;
+
+        var isButtonDown = pad.Buttons != new GamePadButtons() || pad.DPad != new GamePadDPad();
+        var isStickPushed = GamePadSticks.Read(pad, false) != IntVector2.Zero ||
+                            GamePadSticks.Read(pad, true) != IntVector2.Zero;
+        var isTriggerPulled = pad.Triggers.Left > TriggerTouchedAt || pad.Triggers.Right > TriggerTouchedAt;
+        return isButtonDown || isStickPushed || isTriggerPulled;
     }
 
     /// <summary>Adds what one control is holding to the sideways and up-and-down totals.</summary>

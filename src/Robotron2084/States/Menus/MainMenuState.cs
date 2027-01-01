@@ -411,10 +411,10 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     /// <returns>True when the page has been left for another.</returns>
     private bool HandleCursorKeys(InputSnapshot now, GameStateManager gameStateManager)
     {
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp) || WasPressed(now, Keys.Up, Buttons.LeftThumbstickUp))
+        if (WasUpPressed(now))
             MoveCursor(-1);
 
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown) || WasPressed(now, Keys.Down, Buttons.LeftThumbstickDown))
+        if (WasDownPressed(now))
             MoveCursor(1);
 
         if (WasPressed(now, Keys.Left, Buttons.DPadLeft))
@@ -427,6 +427,16 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
             return Choose(Lines[Line], gameStateManager);
 
         return false;
+    }
+
+    private bool WasUpPressed(InputSnapshot now)
+    {
+        return WasPressed(now, Keys.Up, Buttons.DPadUp) || WasPressed(now, Keys.Up, Buttons.LeftThumbstickUp);
+    }
+
+    private bool WasDownPressed(InputSnapshot now)
+    {
+        return WasPressed(now, Keys.Down, Buttons.DPadDown) || WasPressed(now, Keys.Down, Buttons.LeftThumbstickDown);
     }
 
     /// <summary>

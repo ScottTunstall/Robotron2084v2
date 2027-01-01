@@ -81,18 +81,7 @@ public sealed class StorylineState : IGameState, IAttractState
         foreach (var explosion in _stripEffects)
             explosion.Draw(spriteBatch);
 
-        foreach (var cell in _attractMovie.AttractPageMachine.TextCells)
-        {
-            var index = ArcadeText.GetGlyphIndex(cell.Character);
-            if (index >= 0 && index < _textureSet.FontLargeTextures.Length)
-                _textureSet.BlitterDraw.DrawGlyphPaletteIndex(
-                    spriteBatch,
-                    _textureSet.FontLargeTextures,
-                    index,
-                    HudLayout.ToPortX(cell.X),
-                    HudLayout.ToPortY(cell.Y),
-                    cell.PaletteIndex);
-        }
+        DrawTextCells(spriteBatch);
 
         if (_attractMovie.AttractPageMachine.Message is { } message)
             _textureSet.ArcadeText.DrawSmallFontText(
@@ -241,36 +230,64 @@ public sealed class StorylineState : IGameState, IAttractState
     private void DrawObjects(SpriteBatch spriteBatch)
     {
         foreach (var movieObject in _attractMovie.AttractObjectMachine.Objects)
+            DrawObject(spriteBatch, movieObject);
+    }
+
+    /// <summary>Draws one of the movie's objects, if it is shown just now.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="movieObject">The object.</param>
+    private void DrawObject(SpriteBatch spriteBatch, MovieObject movieObject)
+    {
+        if (!IsShown(movieObject))
+            return;
+
+        if (movieObject.IsLaser)
         {
-            if (movieObject.IsDead || (!movieObject.IsOnList && !movieObject.IsMonoActive))
-                continue;
+            DrawLaser(spriteBatch, movieObject);
+            return;
+        }
 
-            if (movieObject.IsLaser)
-            {
-                DrawLaser(spriteBatch, movieObject);
-                continue;
-            }
+        if (GetAnimationFrameTexture(movieObject) is not { } animationFrameTexture)
+            return;
 
-            if (movieObject.Descriptor is not { } descriptor)
-                continue;
+        var bounds = new Rectangle(
+            HudLayout.ToPortX(movieObject.GetArcadeX()),
+            HudLayout.ToPortY(movieObject.GetArcadeY()),
+            ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Width),
+            ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Height));
 
-            var animationFrameTexture = MovieAnimationFrames.Resolve(_textureSet, descriptor.Animation, movieObject.AnimationFrameIndex);
-            if (animationFrameTexture is null)
-                continue;
-
-            var bounds = new Rectangle(
-                HudLayout.ToPortX(movieObject.GetArcadeX()),
-                HudLayout.ToPortY(movieObject.GetArcadeY()),
-                ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Width),
-                ScreenSize.ToPortPixelsFromArcadePixels(animationFrameTexture.Height));
-
-            if (movieObject.IsMonoActive)
-            {
-                DrawMonoBox(spriteBatch, movieObject, animationFrameTexture, bounds);
-                continue;
-            }
-
+        if (movieObject.IsMonoActive)
+            DrawMonoBox(spriteBatch, movieObject, animationFrameTexture, bounds);
+        else
             _textureSet.BlitterDraw.DrawSprite(spriteBatch, animationFrameTexture, bounds, Color.White);
+    }
+
+    private static bool IsShown(MovieObject movieObject)
+    {
+        return !movieObject.IsDead && (movieObject.IsOnList || movieObject.IsMonoActive);
+    }
+
+    private Texture2D? GetAnimationFrameTexture(MovieObject movieObject)
+    {
+        if (movieObject.Descriptor is not { } descriptor)
+            return null;
+
+        return MovieAnimationFrames.Resolve(_textureSet, descriptor.Animation, movieObject.AnimationFrameIndex);
+    }
+
+    private void DrawTextCells(SpriteBatch spriteBatch)
+    {
+        foreach (var cell in _attractMovie.AttractPageMachine.TextCells)
+        {
+            var index = ArcadeText.GetGlyphIndex(cell.Character);
+            if (index >= 0 && index < _textureSet.FontLargeTextures.Length)
+                _textureSet.BlitterDraw.DrawGlyphPaletteIndex(
+                    spriteBatch,
+                    _textureSet.FontLargeTextures,
+                    index,
+                    HudLayout.ToPortX(cell.X),
+                    HudLayout.ToPortY(cell.Y),
+                    cell.PaletteIndex);
         }
     }
 }

@@ -232,12 +232,9 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
             Line = Move(Line, 1);
 
         var chosen = presses.WasPressed(Keys.Enter, Buttons.A);
-        for (var key = 0; key < DirectKeys.Length; key++)
+        if (GetLineOfPressedKey(presses) is { } lineOfKey)
         {
-            if (!presses.WasKeyPressed(DirectKeys[key]))
-                continue;
-
-            Line = key;
+            Line = lineOfKey;
             chosen = true;
         }
 
@@ -343,6 +340,20 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
             () => new SpeechTestState(_gameStateParams, SpeechFolders.Game)
         ];
         return screenMakers[line]();
+    }
+
+    /// <summary>Gets the option whose own key went down this tick. When several did, it is the lowest on the page.</summary>
+    /// <param name="presses">What went down this tick.</param>
+    /// <returns>The option's place in the list, or null when none of the keys did.</returns>
+    private static int? GetLineOfPressedKey(InputPresses presses)
+    {
+        for (var line = DirectKeys.Length - 1; line >= 0; line--)
+        {
+            if (presses.WasKeyPressed(DirectKeys[line]))
+                return line;
+        }
+
+        return null;
     }
 
     /// <summary>Moves the cursor, wrapping at either end of the list.</summary>

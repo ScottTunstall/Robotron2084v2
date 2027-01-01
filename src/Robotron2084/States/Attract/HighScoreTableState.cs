@@ -169,12 +169,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUn
 
         if (_highScorePrintSequence.IsDone())
         {
-            if (!_rampsStarted)
-            {
-                _rampsStarted = true;
-                if (_textureSet.BlitterDraw.GamePalette is { } livePalette)
-                    _highScorePalette.StartRamps(livePalette);
-            }
+            StartRampsOnce();
 
             // TAB888's 200 x NAP 3 with NO switch check at all, then TAB777/TAB999 —
             // which leave the moment the switches are CLEAR and are delayed, not
@@ -489,6 +484,16 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUn
             return highlightPaletteIndex;
 
         return normalPaletteIndex;
+    }
+
+    private void StartRampsOnce()
+    {
+        if (_rampsStarted)
+            return;
+
+        _rampsStarted = true;
+        if (_textureSet.BlitterDraw.GamePalette is { } livePalette)
+            _highScorePalette.StartRamps(livePalette);
     }
 
     private void Leave(GameStateManager gameStateManager)

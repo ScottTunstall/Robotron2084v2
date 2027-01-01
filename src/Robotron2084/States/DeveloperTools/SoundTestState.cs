@@ -229,23 +229,12 @@ public sealed class SoundTestState : IGameState
     {
         if (_settleTicksLeft > 0)
         {
-            _settleTicksLeft--;
-            if (_settleTicksLeft == 0)
-            {
-                Play(GetCurrentSoundTestEntry());
-                _repeatTicksLeft = RepeatTicks;
-            }
-
+            CountSettleTick();
             return;
         }
 
         _repeatTicksLeft--;
-        var isSoundActive = Sound.IsPlaying() || Sound.IsTransporterRunning();
-        if (isSoundActive)
-            _quietTicks = 0;
-        else
-            _quietTicks++;
-
+        CountQuietTick();
         if (_repeatTicksLeft > 0 || _quietTicks < QuietTicksNeeded)
             return;
 
@@ -253,6 +242,27 @@ public sealed class SoundTestState : IGameState
             MoveTo(_index + 1);
         else
             StartSound();
+    }
+
+    /// <summary>Counts a tick of the wait after the sound was changed, and plays the sound when the wait is over.</summary>
+    private void CountSettleTick()
+    {
+        _settleTicksLeft--;
+        if (_settleTicksLeft > 0)
+            return;
+
+        Play(GetCurrentSoundTestEntry());
+        _repeatTicksLeft = RepeatTicks;
+    }
+
+    /// <summary>Counts how many ticks in a row nothing has been heard.</summary>
+    private void CountQuietTick()
+    {
+        var isSoundActive = Sound.IsPlaying() || Sound.IsTransporterRunning();
+        if (isSoundActive)
+            _quietTicks = 0;
+        else
+            _quietTicks++;
     }
 
     /// <summary>Silences the board; the sound itself is sent <see cref="SettleTicks" /> vblanks later (<c>SNDCYC</c>).</summary>

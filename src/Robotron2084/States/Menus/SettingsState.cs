@@ -128,18 +128,7 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
             _defineInputsHighlight.Update(palette);
 
         var now = InputSnapshot.Read();
-
-        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
-            _settingsMenu.MoveUp();
-
-        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
-            _settingsMenu.MoveDown();
-
-        if (WasPressed(now, Keys.Left, Buttons.DPadLeft))
-            Change(-1);
-
-        if (WasPressed(now, Keys.Right, Buttons.DPadRight))
-            Change(1);
+        MoveOrChange(now);
 
         // Alt+Enter is the full-screen key, so Enter with Alt held edits nothing.
         if (WasPressed(now, Keys.Enter, Buttons.A) && !now.KeyboardState.IsAltHeld())
@@ -168,6 +157,23 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
             SettingsPage.SoundSettings => MenuPageKind.SoundSettings,
             _ => MenuPageKind.GameAdjustment
         };
+    }
+
+    /// <summary>Moves the highlight on up and down, and changes the highlighted value on left and right.</summary>
+    /// <param name="now">This tick's input.</param>
+    private void MoveOrChange(InputSnapshot now)
+    {
+        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
+            _settingsMenu.MoveUp();
+
+        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
+            _settingsMenu.MoveDown();
+
+        if (WasPressed(now, Keys.Left, Buttons.DPadLeft))
+            Change(-1);
+
+        if (WasPressed(now, Keys.Right, Buttons.DPadRight))
+            Change(1);
     }
 
     /// <summary>Edits the highlighted row and does what that asks for.</summary>
@@ -292,12 +298,12 @@ public sealed class SettingsState : IClosableGameState, IMenuPage
     /// </summary>
     private void DrawLine(SpriteBatch spriteBatch, int line, int y)
     {
-        if (_settingsMenu.Line == line)
-            DrawCursor(spriteBatch, y);
-
         var labelPaletteIndex = InputPaletteIndex;
         if (_settingsMenu.Line == line)
+        {
+            DrawCursor(spriteBatch, y);
             labelPaletteIndex = DefineInputsHighlight.PaletteIndex;
+        }
 
         var row = _settingsMenu.GetRow(line);
         DrawText(spriteBatch, SettingsMenu.GetLabel(row), PageLayout.ToPortX(LabelColumn), y, labelPaletteIndex);

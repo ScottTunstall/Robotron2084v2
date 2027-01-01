@@ -286,7 +286,16 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
             return;
         }
 
-        var binding = GetBinding(line);
+        DrawBinding(spriteBatch, GetBinding(line), paletteIndex, y);
+    }
+
+    /// <summary>Draws the key and the controller input an action has, with OR between them, or NONE.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="binding">The two inputs.</param>
+    /// <param name="paletteIndex">The colour of the inputs' names.</param>
+    /// <param name="y">How far down the line is, in port pixels.</param>
+    private void DrawBinding(SpriteBatch spriteBatch, ActionBinding binding, int paletteIndex, int y)
+    {
         var hasKeyBinding = binding.KeyBinding.Kind != InputBindingKind.None;
         var hasPadBinding = binding.PadBinding.Kind != InputBindingKind.None;
 
@@ -300,11 +309,13 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
         if (hasKeyBinding)
             x = DrawText(spriteBatch, binding.KeyBinding.GetDisplayName(), x, y, paletteIndex);
 
-        if (hasKeyBinding && hasPadBinding)
+        if (!hasPadBinding)
+            return;
+
+        if (hasKeyBinding)
             x = DrawText(spriteBatch, " OR ", x, y, SeparatorPaletteIndex);
 
-        if (hasPadBinding)
-            DrawText(spriteBatch, binding.PadBinding.GetDisplayName(), x, y, paletteIndex);
+        DrawText(spriteBatch, binding.PadBinding.GetDisplayName(), x, y, paletteIndex);
     }
 
     private ActionBinding GetBinding(int line)
@@ -366,14 +377,19 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     /// <summary>Moves the highlight up or down, or arms the highlighted row for a new binding.</summary>
     private void ScrollOrArm(InputSnapshot now)
     {
-        if (WasKeyPressed(now, Keys.Up) || WasPadPressed(now, Buttons.DPadUp))
+        if (WasPressed(now, Keys.Up, Buttons.DPadUp))
             _defineInputsMenu.MoveUp();
 
-        if (WasKeyPressed(now, Keys.Down) || WasPadPressed(now, Buttons.DPadDown))
+        if (WasPressed(now, Keys.Down, Buttons.DPadDown))
             _defineInputsMenu.MoveDown();
 
-        if (WasKeyPressed(now, Keys.Enter) || WasPadPressed(now, Buttons.A))
+        if (WasPressed(now, Keys.Enter, Buttons.A))
             _defineInputsMenu.Arm();
+    }
+
+    private bool WasPressed(InputSnapshot now, Keys key, Buttons button)
+    {
+        return WasKeyPressed(now, key) || WasPadPressed(now, button);
     }
 
     private bool WasKeyPressed(InputSnapshot now, Keys key)

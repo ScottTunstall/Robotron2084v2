@@ -102,40 +102,39 @@ public sealed class HighScorePrintSequence
     /// <summary>Prints one group and walks the ROM's phase order on to the next.</summary>
     private void Advance(int todayCount, int allTimeCount)
     {
-        while (true)
-            switch (_phase)
-            {
-                case HighScorePrintPhase.Today:
-                    TodayRows = Math.Min(todayCount, TodayRows + RowsPerGroup);
-                    if (TodayRows < todayCount)
-                        return;
+        if (_phase == HighScorePrintPhase.Today)
+            PrintTodayRows(todayCount);
 
-                    _phase = HighScorePrintPhase.Top;
-                    continue;
+        if (_phase == HighScorePrintPhase.Top)
+        {
+            // TABLE prints "( NAME ) SCORE" itself, between the two lists.
+            TopPrinted = true;
+            _phase = HighScorePrintPhase.AllTime;
+        }
 
-                case HighScorePrintPhase.Top:
-                    // TABLE prints "( NAME ) SCORE" itself, between the two lists.
-                    TopPrinted = true;
-                    _phase = HighScorePrintPhase.AllTime;
-                    continue;
+        if (_phase == HighScorePrintPhase.AllTime)
+            PrintAllTimeRows(allTimeCount);
 
-                case HighScorePrintPhase.AllTime:
-                    AllTimeRows = Math.Min(allTimeCount, AllTimeRows + RowsPerGroup);
-                    if (AllTimeRows < allTimeCount)
-                        return;
+        if (_phase == HighScorePrintPhase.Headers)
+        {
+            // SCRMES/WRD7V: the two "ROBOTRON HEROES" / "ALL TIME HEROES" lines
+            // are the very last thing the ROM prints on this page.
+            HeadersPrinted = true;
+            _phase = HighScorePrintPhase.Done;
+        }
+    }
 
-                    _phase = HighScorePrintPhase.Headers;
-                    continue;
+    private void PrintTodayRows(int todayCount)
+    {
+        TodayRows = Math.Min(todayCount, TodayRows + RowsPerGroup);
+        if (TodayRows >= todayCount)
+            _phase = HighScorePrintPhase.Top;
+    }
 
-                case HighScorePrintPhase.Headers:
-                    // SCRMES/WRD7V: the two "ROBOTRON HEROES" / "ALL TIME HEROES" lines
-                    // are the very last thing the ROM prints on this page.
-                    HeadersPrinted = true;
-                    _phase = HighScorePrintPhase.Done;
-                    return;
-
-                default:
-                    return;
-            }
+    private void PrintAllTimeRows(int allTimeCount)
+    {
+        AllTimeRows = Math.Min(allTimeCount, AllTimeRows + RowsPerGroup);
+        if (AllTimeRows >= allTimeCount)
+            _phase = HighScorePrintPhase.Headers;
     }
 }

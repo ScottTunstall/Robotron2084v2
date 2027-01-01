@@ -111,30 +111,9 @@ public sealed class SettingsMenu
     {
         return row switch
         {
-            SettingsRow.ExtraLife => gameSettings.ExtraLifeEvery switch
-            {
-                < 20 => "NO EXTRA MEN",
-                < 25 => "LIBERAL",
-                < 30 => "RECOMMENDED",
-                < 50 => "CONSERVATIVE",
-                _ => "EXTRA CONSERVATIVE"
-            },
-            SettingsRow.Turns => gameSettings.TurnsPerPlayer switch
-            {
-                < 2 => string.Empty,
-                < 3 => "HIGH VOLUME ARCADES",
-                < 4 => "RECOMMENDED",
-                < 5 => "FOR WEAKER PLAYERS",
-                _ => string.Empty
-            },
-            SettingsRow.Difficulty => gameSettings.Difficulty switch
-            {
-                < 3 => "EXTRA LIBERAL",
-                < 5 => "LIBERAL",
-                < 6 => "RECOMMENDED",
-                < 8 => "CONSERVATIVE",
-                _ => "EXTRA CONSERVATIVE"
-            },
+            SettingsRow.ExtraLife => GetExtraLifeNote(gameSettings.ExtraLifeEvery),
+            SettingsRow.Turns => GetTurnsNote(gameSettings.TurnsPerPlayer),
+            SettingsRow.Difficulty => GetDifficultyNote(gameSettings.Difficulty),
             SettingsRow.TankShellBug => GetArcadeNote(gameSettings.TankShellBugEnabled),
             SettingsRow.BrainsChaseMikeyBug => GetArcadeNote(gameSettings.BrainsChaseMikeyBugEnabled),
             SettingsRow.BozoMode => GetArcadeNote(gameSettings.BozoModeEnabled),
@@ -332,6 +311,45 @@ public sealed class SettingsMenu
     public void MoveUp()
     {
         Line = (Line + _rows.Length - 1) % _rows.Length;
+    }
+
+    /// <summary>The arcade's word for a value of EXTRA MAN EVERY.</summary>
+    private static string GetExtraLifeNote(int extraLifeEvery)
+    {
+        return extraLifeEvery switch
+        {
+            < 20 => "NO EXTRA MEN",
+            < 25 => "LIBERAL",
+            < 30 => "RECOMMENDED",
+            < 50 => "CONSERVATIVE",
+            _ => "EXTRA CONSERVATIVE"
+        };
+    }
+
+    /// <summary>The arcade's word for a value of TURNS PER PLAYER.</summary>
+    private static string GetTurnsNote(int turnsPerPlayer)
+    {
+        return turnsPerPlayer switch
+        {
+            < 2 => string.Empty,
+            < 3 => "HIGH VOLUME ARCADES",
+            < 4 => "RECOMMENDED",
+            < 5 => "FOR WEAKER PLAYERS",
+            _ => string.Empty
+        };
+    }
+
+    /// <summary>The arcade's word for a value of DIFFICULTY OF PLAY.</summary>
+    private static string GetDifficultyNote(int difficulty)
+    {
+        return difficulty switch
+        {
+            < 3 => "EXTRA LIBERAL",
+            < 5 => "LIBERAL",
+            < 6 => "RECOMMENDED",
+            < 8 => "CONSERVATIVE",
+            _ => "EXTRA CONSERVATIVE"
+        };
     }
 
     /// <summary>The word beside a row that is ON in the arcade: "RECOMMENDED" while it is on.</summary>

@@ -200,16 +200,7 @@ public sealed class SpriteTestState : IClosableGameState
             return;
         }
 
-        if (SpriteTestControls.IsAnyControlTouched(now))
-        {
-            _idleTicks = 0;
-            _walkOnRun = null;
-        }
-        else
-        {
-            _idleTicks++;
-        }
-
+        CountIdleTick(now);
         var step = SpriteTestControls.GetStep(presses);
         if (step != 0)
             MoveTo(Index + step);
@@ -217,17 +208,36 @@ public sealed class SpriteTestState : IClosableGameState
         if (_walkOnRun is null && _idleTicks >= IdleTicksBeforeWalkOn)
             StartWalkOn();
 
+        TickSprite(now);
+        TickHunterKillerFlames();
+    }
+
+    /// <summary>Counts a tick with nothing touched. Touching anything starts the count again, and ends a walk on.</summary>
+    /// <param name="now">This tick's input.</param>
+    private void CountIdleTick(InputSnapshot now)
+    {
+        if (!SpriteTestControls.IsAnyControlTouched(now))
+        {
+            _idleTicks++;
+            return;
+        }
+
+        _idleTicks = 0;
+        _walkOnRun = null;
+    }
+
+    /// <summary>Moves the sprite on by a tick: its walk on, or the way the controls hold it.</summary>
+    /// <param name="now">This tick's input.</param>
+    private void TickSprite(InputSnapshot now)
+    {
         if (_walkOnRun is { } walkOnRun)
         {
             TickWalkOn(walkOnRun);
-        }
-        else
-        {
-            _heldDirection = SpriteTestControls.ReadHeldDirection(now);
-            _animator.Tick(_heldDirection);
+            return;
         }
 
-        TickHunterKillerFlames();
+        _heldDirection = SpriteTestControls.ReadHeldDirection(now);
+        _animator.Tick(_heldDirection);
     }
 
     /// <summary>Moves to a sprite, wrapping at either end of the list, and starts its animation from the beginning.</summary>

@@ -80,24 +80,25 @@ public sealed class HighScoreFrameAnimation
     private void Advance(int strokes)
     {
         for (var i = 0; i < strokes; i++)
-            if (!_isErasing)
-            {
-                if (_strokesDrawn == HighScoreTableLayout.FrameStrokeCount)
-                {
-                    // FRBYE → FRCONT: the growing pass is done, so the ROM clears the
-                    // flavour and jumps back to its start — the erase's first two strokes
-                    // are drawn at once, exactly as the growing pass's were.
-                    _isErasing = true;
-                    _strokesDrawn = HighScoreTableLayout.FrameStrokesPerArcadeFrame;
-                }
-                else
-                {
-                    _strokesDrawn++;
-                }
-            }
-            else if (!IsFinished())
-            {
-                _strokesDrawn++;
-            }
+            AdvanceOneStroke();
+    }
+
+    private void AdvanceOneStroke()
+    {
+        if (IsFinished())
+            return;
+
+        var isGrowingDone = !_isErasing && _strokesDrawn == HighScoreTableLayout.FrameStrokeCount;
+        if (!isGrowingDone)
+        {
+            _strokesDrawn++;
+            return;
+        }
+
+        // FRBYE → FRCONT: the growing pass is done, so the ROM clears the
+        // flavour and jumps back to its start — the erase's first two strokes
+        // are drawn at once, exactly as the growing pass's were.
+        _isErasing = true;
+        _strokesDrawn = HighScoreTableLayout.FrameStrokesPerArcadeFrame;
     }
 }

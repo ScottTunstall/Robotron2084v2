@@ -110,14 +110,7 @@ public sealed class WaveClearState : IClosableGameState
         // black pass — 53 + 53 rings, about 0.9 s. The state still honours the display time as
         // a floor, so the tunnel is never cut off.
         if (!_tunnelEffect.IsFinished)
-        {
-            // The palette task runs beside the walker's, on the same delay of 1, so the ramp's
-            // window slides once per ring pass (notes §86).
-            if (_ringsPaletted != _tunnelEffect.RingsDrawn)
-                AdvancePalette();
-
-            _tunnelEffect.Update();
-        }
+            UpdateTunnel();
 
         if (--_ticksRemaining <= 0 && _tunnelEffect.IsFinished)
             gameStateManager.TransitionTo(CreateNextGameState());
@@ -134,28 +127,40 @@ public sealed class WaveClearState : IClosableGameState
         return new PlayingState(_gameStateParams, _gameSession);
     }
 
+    private void UpdateTunnel()
+    {
+        // The palette task runs beside the walker's, on the same delay of 1, so the ramp's
+        // window slides once per ring pass (notes §86).
+        if (_ringsPaletted != _tunnelEffect.RingsDrawn)
+            AdvancePalette();
+
+        _tunnelEffect.Update();
+    }
+
     /// <summary>One pass of the ROM's palette task: pick the ramp once, then slide its window.</summary>
     private void AdvancePalette()
     {
         _ringsPaletted = _tunnelEffect.RingsDrawn;
 
         if (_paletteStarted)
-        {
             _tunnelPalette.Advance();
-        }
         else
-        {
-            _paletteStarted = true;
-            _tunnelPalette.Start();
-
-            // While the ramp runs it owns every palette index, so the six colour processes must not fight
-            // it for palette indices 10-15 (the ROM's own palette task writes all fifteen every pass).
-            if (_textureSet.BlitterDraw.GamePalette is { } live)
-                for (var paletteIndex = FontPaletteIndices.FirstCyclingPaletteIndex; paletteIndex <= 15; paletteIndex++)
-                    live.SuspendPaletteIndex(paletteIndex);
-        }
+            StartPalette();
 
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
             _tunnelPalette.Apply(palette);
+    }
+
+    private void StartPalette()
+    {
+        _paletteStarted = true;
+        _tunnelPalette.Start();
+        if (_textureSet.BlitterDraw.GamePalette is not { } live)
+            return;
+
+        // While the ramp runs it owns every palette index, so the six colour processes must not fight
+        // it for palette indices 10-15 (the ROM's own palette task writes all fifteen every pass).
+        for (var paletteIndex = FontPaletteIndices.FirstCyclingPaletteIndex; paletteIndex <= 15; paletteIndex++)
+            live.SuspendPaletteIndex(paletteIndex);
     }
 }
