@@ -118,7 +118,7 @@ public sealed class DefineInputsMenuTests
         defineInputsMenu.Arm();
         defineInputsMenu.Assign(controlSettings, InputBinding.CreateKey(Keys.Escape));
 
-        defineInputsMenu.ResetAll(controlSettings);
+        controlSettings.ResetToDefaults();
 
         Assert.Equal("W", controlSettings[0][InputAction.MoveUp].KeyBinding.GetDisplayName());
         Assert.Equal("NUMPAD8", controlSettings[1][InputAction.ShootUp].KeyBinding.GetDisplayName());

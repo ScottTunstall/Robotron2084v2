@@ -79,7 +79,7 @@ public sealed class MainMenuStateSoundTests : IDisposable
 
         menu.Choose(line, new GameStateManager(menu));
 
-        Assert.Equal(Ed12SoundNumber, GetSoundsPlayed().First());
+        Assert.Equal(Ed12SoundNumber, GetSoundsPlayed()[0]);
     }
 
     private static MainMenuState CreateMenu()

@@ -68,7 +68,7 @@ public sealed class SpriteTestWalkOnRunTests
         var entry = SpriteTestEntries.Create(TestTextures.SharedTextureSet).Single(candidate => candidate.Name == name);
 
         Assert.NotNull(entry.WalkOn);
-        Assert.All(entry.WalkOn!.StepPortPixels, step => Assert.True(step > 0, "every step goes left"));
+        Assert.All(entry.WalkOn.StepPortPixels, step => Assert.True(step > 0, "every step goes left"));
     }
 
     [Fact]
