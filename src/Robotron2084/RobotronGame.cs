@@ -72,7 +72,6 @@ public sealed class RobotronGame : Game
     private GameSettingsStore _gameSettingsStore = null!;
     private GameStateManager _gameStateManager = null!;
     private GameStateParams _gameStateParams = null!;
-    private HighScorePages _highScorePages = null!;
 
     /// <summary>True while the game fills the whole desktop.</summary>
     private bool _isFullScreen;
@@ -91,7 +90,6 @@ public sealed class RobotronGame : Game
 
     private RenderTarget2D _renderTarget2D = null!;
     private SpriteBatch _spriteBatch = null!;
-    private TextureSet _textureSet = null!;
 
     /// <summary>The whole multiple of the canvas the window is when it is not full screen.</summary>
     private int _windowedScale = 1;
@@ -165,7 +163,7 @@ public sealed class RobotronGame : Game
         // (Content/Effects/ColourCycle.fx — notes §3.3, §34).
         GamePalette gamePalette = new();
         _paletteAnimator = new PaletteAnimator(gamePalette, _random);
-        _textureSet = new TextureSet(new ContentTextureSource(GraphicsDevice, Content))
+        var textureSet = new TextureSet(new ContentTextureSource(GraphicsDevice, Content))
         {
             BlitterDraw =
             {
@@ -185,8 +183,13 @@ public sealed class RobotronGame : Game
         _gameSettingsStore = new GameSettingsStore();
         _gameSettings = _gameSettingsStore.Load();
         _playerInputSource = new BoundPlayerInputSource(_controlSettings, 0);
-        _highScorePages = _directStart is null ? HighScorePages.CreateDefault() : HighScorePages.CreateForDirectStart();
-        _gameStateParams = new GameStateParams(_textureSet, _highScorePages, _controlSettings, _playerInputSource,
+        HighScorePages highScorePages;
+        if (_directStart is null)
+            highScorePages = HighScorePages.CreateDefault();
+        else
+            highScorePages = HighScorePages.CreateForDirectStart();
+
+        _gameStateParams = new GameStateParams(textureSet, highScorePages, _controlSettings, _playerInputSource,
             _gameSettings,
             _random, TimeProvider.System, new DemoGameFactory(_random));
         _gameStateManager = new GameStateManager(CreateFirstScreen());

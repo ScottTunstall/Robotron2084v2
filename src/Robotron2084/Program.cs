@@ -12,8 +12,7 @@ try
 }
 catch (FormatException formatException)
 {
-    // Not a message box: whatever started the program with options may have nobody there to close it.
-    Console.Error.WriteLine(formatException.Message);
+    ReportBadOptions(formatException);
     return 2;
 }
 
@@ -45,3 +44,9 @@ catch (Exception exception)
 }
 
 return 0;
+
+// Not a message box: whatever started the program with options may have nobody there to close it.
+static void ReportBadOptions(FormatException formatException)
+{
+    Console.Error.WriteLine(formatException.Message);
+}
