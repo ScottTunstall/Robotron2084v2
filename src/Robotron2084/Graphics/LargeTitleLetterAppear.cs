@@ -92,19 +92,14 @@ public sealed class LargeTitleLetterAppear
     public static IReadOnlyList<LetterSpan> FindLetters(IReadOnlyList<bool> columnHasPixel)
     {
         List<LetterSpan> letters = [];
-        var start = -1;
-        for (var column = 0; column <= columnHasPixel.Count; column++)
+        var column = 0;
+        while (column < columnHasPixel.Count)
         {
-            var isFilled = column < columnHasPixel.Count && columnHasPixel[column];
-            if (isFilled && start < 0)
-            {
-                start = column;
-            }
-            else if (!isFilled && start >= 0)
-            {
-                letters.Add(new LetterSpan(start, column - start));
-                start = -1;
-            }
+            var letterEnd = GetLetterEnd(columnHasPixel, column);
+            if (letterEnd > column)
+                letters.Add(new LetterSpan(column, letterEnd - column));
+
+            column = letterEnd + 1;
         }
 
         return letters;
@@ -123,10 +118,7 @@ public sealed class LargeTitleLetterAppear
             if (arcadeFrames < GetStartFrame(index))
                 continue;
 
-            if (_effects[index].IsAlive())
-                DrawStrips(spriteBatch, blitterDraw, index, rimColour, coreColour);
-            else
-                DrawWhole(spriteBatch, blitterDraw, _letterSpans[index], rimColour, coreColour);
+            DrawLetter(spriteBatch, blitterDraw, index, rimColour, coreColour);
         }
     }
 
@@ -155,6 +147,32 @@ public sealed class LargeTitleLetterAppear
     private static int GetStartFrame(int index)
     {
         return index * ArcadeFramesBetweenLetters;
+    }
+
+    /// <summary>Gets the first blank column at or after a column, or the end of the word when there is none.</summary>
+    /// <param name="columnHasPixel">For each column of the word, whether it has anything drawn in it.</param>
+    /// <param name="start">The column to start from.</param>
+    private static int GetLetterEnd(IReadOnlyList<bool> columnHasPixel, int start)
+    {
+        var column = start;
+        while (column < columnHasPixel.Count && columnHasPixel[column])
+            column++;
+
+        return column;
+    }
+
+    /// <summary>Draws one letter: in strips while it is still appearing, and whole once it has.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="blitterDraw">What draws the masks in a colour.</param>
+    /// <param name="index">The letter's place in the word.</param>
+    /// <param name="rimColour">The outline's colour.</param>
+    /// <param name="coreColour">The body's colour.</param>
+    private void DrawLetter(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int index, Color rimColour, Color coreColour)
+    {
+        if (_effects[index].IsAlive())
+            DrawStrips(spriteBatch, blitterDraw, index, rimColour, coreColour);
+        else
+            DrawWhole(spriteBatch, blitterDraw, _letterSpans[index], rimColour, coreColour);
     }
 
     private void DrawStrips(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int index, Color rimColour, Color coreColour)

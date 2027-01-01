@@ -98,27 +98,7 @@ public sealed class WilliamsLogoBorder
     public void Draw(SpriteBatch spriteBatch, BlitterDraw blitterDraw)
     {
         for (var y = 0; y < Height; y++)
-        {
-            var top = HudLayout.ToPortY(y);
-            var bottom = HudLayout.ToPortY(y + 1);
-            var x = 0;
-            while (x < Width)
-            {
-                var paletteIndex = _paletteIndices[(y * Width) + x];
-                var runEnd = x + 1;
-                while (runEnd < Width && _paletteIndices[(y * Width) + runEnd] == paletteIndex)
-                    runEnd++;
-
-                if (paletteIndex != 0)
-                {
-                    var left = HudLayout.ToPortX(x);
-                    Rectangle runBounds = new(left, top, HudLayout.ToPortX(runEnd) - left, bottom - top);
-                    blitterDraw.DrawSolidRectangle(spriteBatch, runBounds, blitterDraw.GetPaletteIndexColour(paletteIndex));
-                }
-
-                x = runEnd;
-            }
-        }
+            DrawRow(spriteBatch, blitterDraw, y);
     }
 
     /// <summary>True once the second phase has run its course; the ROM then goes on to the next page.</summary>
@@ -136,6 +116,44 @@ public sealed class WilliamsLogoBorder
             _clockUnits -= ArcadeClock.UnitsPerArcadeFrame;
             AdvanceArcadeFrame();
         }
+    }
+
+    /// <summary>Draws one row, each run of pixels of one colour as a single rectangle.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="blitterDraw">What draws a solid rectangle, and knows the palette.</param>
+    /// <param name="y">The row, in arcade pixels.</param>
+    private void DrawRow(SpriteBatch spriteBatch, BlitterDraw blitterDraw, int y)
+    {
+        var top = HudLayout.ToPortY(y);
+        var bottom = HudLayout.ToPortY(y + 1);
+        var x = 0;
+        while (x < Width)
+        {
+            var paletteIndex = _paletteIndices[(y * Width) + x];
+            var runEnd = GetRunEnd(x, y);
+            if (paletteIndex != 0)
+            {
+                var left = HudLayout.ToPortX(x);
+                Rectangle runBounds = new(left, top, HudLayout.ToPortX(runEnd) - left, bottom - top);
+                blitterDraw.DrawSolidRectangle(spriteBatch, runBounds, blitterDraw.GetPaletteIndexColour(paletteIndex));
+            }
+
+            x = runEnd;
+        }
+    }
+
+    /// <summary>Gets where the run of pixels of one colour that starts at a pixel ends.</summary>
+    /// <param name="x">The first pixel of the run.</param>
+    /// <param name="y">The row it is on.</param>
+    /// <returns>The first pixel after the run.</returns>
+    private int GetRunEnd(int x, int y)
+    {
+        var paletteIndex = _paletteIndices[(y * Width) + x];
+        var runEnd = x + 1;
+        while (runEnd < Width && _paletteIndices[(y * Width) + runEnd] == paletteIndex)
+            runEnd++;
+
+        return runEnd;
     }
 
     private void AdvanceArcadeFrame()
@@ -156,14 +174,24 @@ public sealed class WilliamsLogoBorder
     private void Blit(int column, int row, int paletteIndex)
     {
         var left = column * ScreenSize.ArcadePixelsPerByte;
-        for (var y = 0; y < _logoSpriteMask.Height; y++)
-            for (var x = 0; x < _logoSpriteMask.Width; x++)
-            {
-                var screenX = left + x;
-                var screenY = row + y;
-                if (_logoSpriteMask.IsOpaque(x, y) && screenX < Width && screenY < Height)
-                    _paletteIndices[(screenY * Width) + screenX] = (byte)paletteIndex;
-            }
+        var rows = Math.Min(_logoSpriteMask.Height, Height - row);
+        for (var logoRow = 0; logoRow < rows; logoRow++)
+            BlitRow(left, row, logoRow, paletteIndex);
+    }
+
+    /// <summary>Draws one row of a logo into the picture, up to the picture's right edge.</summary>
+    /// <param name="left">Where the logo's left edge is, in arcade pixels.</param>
+    /// <param name="top">Where the logo's top edge is.</param>
+    /// <param name="logoRow">The row of the logo, counting from 0 at its top.</param>
+    /// <param name="paletteIndex">The colour to draw it in.</param>
+    private void BlitRow(int left, int top, int logoRow, int paletteIndex)
+    {
+        var columns = Math.Min(_logoSpriteMask.Width, Width - left);
+        for (var logoColumn = 0; logoColumn < columns; logoColumn++)
+        {
+            if (_logoSpriteMask.IsOpaque(logoColumn, logoRow))
+                _paletteIndices[((top + logoRow) * Width) + left + logoColumn] = (byte)paletteIndex;
+        }
     }
 
     /// <summary>ROM <c>$87DF</c>: draw a W, step the path, sleep; after the 28th the ring starts moving.</summary>

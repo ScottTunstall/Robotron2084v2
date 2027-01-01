@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Robotron2084.Graphics.Models;
 
 namespace Robotron2084.Graphics;
 
@@ -83,11 +84,10 @@ public sealed class SpriteMask
         var cell = firstDrawnBounds.Width / firstSpriteMask.Width;
         for (var y = top; y < bottom; y++)
         {
-            var rowA = (y - firstDrawnBounds.Y) / cell;
-            var rowB = (y - secondDrawnBounds.Y) / cell;
-            for (var x = left; x < right; x++)
-                if (firstSpriteMask.IsOpaque((x - firstDrawnBounds.X) / cell, rowA) && secondSpriteMask.IsOpaque((x - secondDrawnBounds.X) / cell, rowB))
-                    return true;
+            var firstRow = new SpriteMaskRow(firstSpriteMask, (y - firstDrawnBounds.Y) / cell, firstDrawnBounds.X, cell);
+            var secondRow = new SpriteMaskRow(secondSpriteMask, (y - secondDrawnBounds.Y) / cell, secondDrawnBounds.X, cell);
+            if (HasSharedPixel(firstRow, secondRow, left, right))
+                return true;
         }
 
         return false;
@@ -99,6 +99,22 @@ public sealed class SpriteMask
     public bool IsOpaque(int x, int y)
     {
         return x >= 0 && y >= 0 && x < Width && y < Height && _opaquePixels[(y * Width) + x];
+    }
+
+    /// <summary>Says whether two sprites are both solid anywhere along one row of the screen.</summary>
+    /// <param name="first">The first sprite's row.</param>
+    /// <param name="second">The second sprite's row.</param>
+    /// <param name="left">Where the part that both sprites cover starts.</param>
+    /// <param name="right">Where that part ends. This column is not looked at.</param>
+    private static bool HasSharedPixel(SpriteMaskRow first, SpriteMaskRow second, int left, int right)
+    {
+        for (var x = left; x < right; x++)
+        {
+            if (first.IsOpaqueAt(x) && second.IsOpaqueAt(x))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>

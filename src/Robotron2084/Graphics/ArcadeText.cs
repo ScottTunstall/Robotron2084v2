@@ -77,19 +77,11 @@ public sealed class ArcadeText
     {
         foreach (var character in text)
         {
-            if (character == ' ')
-            {
-                x += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontBlankAdvancePixels);
-                continue;
-            }
-
             var index = GetGlyphIndex(character);
-            if (index < 0 || index >= _fontLargeTextures.Length)
-                continue;
+            if (HasGlyph(_fontLargeTextures, index))
+                _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, _fontLargeTextures, index, x, y, paletteIndex);
 
-            _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, _fontLargeTextures, index, x, y, paletteIndex);
-            x += ScreenSize.ToPortPixelsFromArcadePixels(_fontLargeTextures[index].Width +
-                                                         HudLayout.HudSmallFontGlyphGapPixels);
+            x += ScreenSize.ToPortPixelsFromArcadePixels(GetAdvance(_fontLargeTextures, character));
         }
 
         return x;
@@ -183,33 +175,21 @@ public sealed class ArcadeText
     {
         foreach (var character in text)
         {
-            if (character == ' ')
-            {
-                x += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontSpaceAdvancePixels);
-                continue;
-            }
-
-            var index = GetGlyphIndex(character);
-            if (index >= 0 && index < _fontSmallTextures.Length)
-            {
-                _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, _fontSmallTextures, index, x, y, paletteIndex);
-                x += ScreenSize.ToPortPixelsFromArcadePixels(_fontSmallTextures[index].Width +
-                                                             HudLayout.HudSmallFontGlyphGapPixels);
-                continue;
-            }
-
             // The arcade's SMALL font stops at ')' — 38 glyphs: digits, A-Z and the two brackets
             // — so it has no ':' of its own (the ROM's ':' lives in the LARGE font). Rather than
             // drop the character, draw the large font's glyph in its place: that is the arcade's
             // own sprites, and it is why the DEFINE INPUTS page can print "ENTER: SET THE INPUT"
             // (notes §101.11). The colon is one row taller than the capitals, exactly as the two
             // arcade fonts differ.
-            if (index >= 0 && index < _fontLargeTextures.Length)
-            {
-                _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, _fontLargeTextures, index, x, y, paletteIndex);
-                x += ScreenSize.ToPortPixelsFromArcadePixels(_fontLargeTextures[index].Width +
-                                                             HudLayout.HudSmallFontGlyphGapPixels);
-            }
+            var index = GetGlyphIndex(character);
+            var glyphTextures = _fontSmallTextures;
+            if (!HasGlyph(glyphTextures, index))
+                glyphTextures = _fontLargeTextures;
+
+            if (HasGlyph(glyphTextures, index))
+                _blitterDraw.DrawGlyphPaletteIndex(spriteBatch, glyphTextures, index, x, y, paletteIndex);
+
+            x += ScreenSize.ToPortPixelsFromArcadePixels(GetSmallFontAdvance(character));
         }
 
         return x;
@@ -312,32 +292,39 @@ public sealed class ArcadeText
         if (character == ' ')
             return HudLayout.HudSmallFontSpaceAdvancePixels;
 
-        var index = GetGlyphIndex(character);
-        if (index >= 0 && index < _fontSmallTextures.Length)
-            return _fontSmallTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels;
+        if (HasGlyph(_fontSmallTextures, GetGlyphIndex(character)))
+            return GetAdvance(_fontSmallTextures, character);
 
-        if (index >= 0 && index < _fontLargeTextures.Length)
-            return _fontLargeTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels;
-
-        return 0;
+        return GetAdvance(_fontLargeTextures, character);
     }
 
     private static int MeasureText(Texture2D[] glyphTextures, string text)
     {
         var width = 0;
         foreach (var character in text)
-        {
-            if (character == ' ')
-            {
-                width += HudLayout.HudSmallFontBlankAdvancePixels;
-                continue;
-            }
-
-            var index = GetGlyphIndex(character);
-            if (index >= 0 && index < glyphTextures.Length)
-                width += glyphTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels;
-        }
+            width += GetAdvance(glyphTextures, character);
 
         return width;
+    }
+
+    /// <summary>
+    ///     Gets how far a font moves on past a character, in arcade pixels: the blank's width for a space, a glyph's width
+    ///     plus the gap, and 0 for a character the font has no glyph for.
+    /// </summary>
+    /// <param name="glyphTextures">The font.</param>
+    /// <param name="character">The character.</param>
+    /// <returns>The advance, in arcade pixels.</returns>
+    private static int GetAdvance(Texture2D[] glyphTextures, char character)
+    {
+        if (character == ' ')
+            return HudLayout.HudSmallFontBlankAdvancePixels;
+
+        var index = GetGlyphIndex(character);
+        return HasGlyph(glyphTextures, index) ? glyphTextures[index].Width + HudLayout.HudSmallFontGlyphGapPixels : 0;
+    }
+
+    private static bool HasGlyph(Texture2D[] glyphTextures, int index)
+    {
+        return index >= 0 && index < glyphTextures.Length;
     }
 }

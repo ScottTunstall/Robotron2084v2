@@ -162,14 +162,13 @@ public sealed class TextureFactory
     public static Color[] BuildQuarkPattern(Color colour)
     {
         var canvas = CreateCanvas();
-        for (var y = 0; y < DesignSize; y++)
-            for (var x = 0; x < DesignSize; x++)
-            {
-                var dx = x - 15;
-                var dy = y - 15;
-                if (Math.Abs(dx) + Math.Abs(dy) <= 13)
-                    canvas[(y * DesignSize) + x] = colour;
-            }
+        for (var pixel = 0; pixel < canvas.Length; pixel++)
+        {
+            var dx = (pixel % DesignSize) - 15;
+            var dy = (pixel / DesignSize) - 15;
+            if (Math.Abs(dx) + Math.Abs(dy) <= 13)
+                canvas[pixel] = colour;
+        }
 
         return ScalePattern(canvas);
     }
@@ -179,14 +178,13 @@ public sealed class TextureFactory
     public static Color[] BuildSpheroidPattern(Color colour)
     {
         var canvas = CreateCanvas();
-        for (var y = 0; y < DesignSize; y++)
-            for (var x = 0; x < DesignSize; x++)
-            {
-                var dx = x - 15;
-                var dy = y - 15;
-                if ((dx * dx) + (dy * dy) <= 13 * 13)
-                    canvas[(y * DesignSize) + x] = colour;
-            }
+        for (var pixel = 0; pixel < canvas.Length; pixel++)
+        {
+            var dx = (pixel % DesignSize) - 15;
+            var dy = (pixel / DesignSize) - 15;
+            if ((dx * dx) + (dy * dy) <= 13 * 13)
+                canvas[pixel] = colour;
+        }
 
         return ScalePattern(canvas);
     }

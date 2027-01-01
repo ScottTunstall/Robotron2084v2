@@ -264,18 +264,7 @@ public sealed class TunnelEffect
         // 5751/5754: `CMPX #$0616 / BEQ $5764` — the top-left has reached the middle.
         if (_leftColumn == EndLeftColumn && _topRow == EndTopRow)
         {
-            if (_packedColourPair == 0)
-            {
-                IsFinished = true; // 5765/576A: black and at the middle — done
-                return;
-            }
-
-            // 5767: `CLRA / BRA $5710` — start the whole walk again, in black, to erase it.
-            _leftColumn = StartLeftColumn;
-            _topRow = StartTopRow;
-            _rightColumn = StartRightColumn;
-            _bottomRow = StartBottomRow;
-            _packedColourPair = 0;
+            EndWalk();
             return;
         }
 
@@ -284,6 +273,23 @@ public sealed class TunnelEffect
         _topRow -= 2;
         _rightColumn++;
         _bottomRow += 2;
+    }
+
+    /// <summary>Ends a walk that has reached the middle: the first is followed by another in black, and that one is the last.</summary>
+    private void EndWalk()
+    {
+        if (_packedColourPair == 0)
+        {
+            IsFinished = true; // 5765/576A: black and at the middle — done
+            return;
+        }
+
+        // 5767: `CLRA / BRA $5710` — start the whole walk again, in black, to erase it.
+        _leftColumn = StartLeftColumn;
+        _topRow = StartTopRow;
+        _rightColumn = StartRightColumn;
+        _bottomRow = StartBottomRow;
+        _packedColourPair = 0;
     }
 
     /// <summary>
