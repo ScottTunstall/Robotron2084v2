@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Robotron2084.Core;
 using Robotron2084.Entities.Players;
 using Robotron2084.Entities.StripEffects;
@@ -119,6 +120,8 @@ public sealed class PlayerAppear
     ///         </item>
     ///     </list>
     /// </remarks>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Runs during play, once for each row: LINQ would make a delegate and an iterator each time.")]
     private static void StartLeaningStrips(Player player, PlayfieldEntities playfieldEntities, StripClip clip, int startClockUnits)
     {
         for (var rowsLeft = GetSpriteRows(player); rowsLeft >= 0; rowsLeft -= LeaningStripRowStep)

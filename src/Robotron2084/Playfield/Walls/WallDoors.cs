@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
@@ -36,6 +37,8 @@ public sealed class WallDoors
     }
 
     /// <summary>The doors that are not shut: opening, open or closing.</summary>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick and every draw: LINQ would make an iterator each time, even with every door shut.")]
     public IReadOnlyList<WallDoor> Doors
     {
         get

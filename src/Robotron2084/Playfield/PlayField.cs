@@ -65,7 +65,7 @@ namespace Robotron2084.Playfield;
 public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 {
     /// <summary>Where the playfield passes on what happens on it, for the rest of the game.</summary>
-    private readonly IGameEvents _gameEvents;
+    private readonly IGameEvents _outerGameEvents;
 
     /// <summary>Finds and deals with everything that touches.</summary>
     private readonly PlayfieldCollisions _playfieldCollisions;
@@ -102,7 +102,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
             innerBounds.Y + ScreenSize.ToPortPixelsFromArcadePixels(middleRow + PlayerTuning.StartRowsFromMiddle));
 
         // The entities announce what happens to them to the playfield, which passes it on.
-        _gameEvents = entityParams.GameEvents;
+        _outerGameEvents = entityParams.GameEvents;
         EntityParams = new EntityParams(entityParams.TextureSet, this, random, entityParams.ContactTestStrategy);
         WaveParams = waveParams;
         GamePalette = display.GamePalette;
@@ -546,7 +546,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
     /// <param name="gameEvent">What happened and where.</param>
     void IGameEvents.Raise(GameEvent gameEvent)
     {
-        _gameEvents.Raise(gameEvent);
+        _outerGameEvents.Raise(gameEvent);
         _wallDoorways.Handle(gameEvent);
     }
 

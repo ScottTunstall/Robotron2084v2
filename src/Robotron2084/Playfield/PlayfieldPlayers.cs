@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -80,6 +81,8 @@ internal sealed class PlayfieldPlayers
     ///     once, with no wait, as soon as the prog they were turned into is gone, or the other player is not on the
     ///     playfield to shoot it (notes §158).
     /// </summary>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Runs on every tick: LINQ would make an iterator each time.")]
     public void BringBackDeadPlayers()
     {
         if (_playerStates.Count == 1)
@@ -197,6 +200,8 @@ internal sealed class PlayfieldPlayers
     /// <summary>Gets the player whose laser it is.</summary>
     /// <param name="laser">A laser in flight.</param>
     /// <returns>The player who fired it.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked during play: a LINQ lambda would capture the laser and make a delegate on every call.")]
     public Player GetLaserOwner(PlayerLaser laser)
     {
         foreach (var playerState in _playerStates)

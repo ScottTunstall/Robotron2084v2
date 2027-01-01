@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -92,6 +93,8 @@ public sealed class PlayfieldWall
     ///     The whole of each strip counts, doors included, open or shut: an open door lets robots in, but nothing on the
     ///     field may walk out through it.
     /// </remarks>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked for everything that moves, on every tick: a LINQ lambda would capture the box and make a delegate each time.")]
     public bool Intersects(Rectangle bounds)
     {
         foreach (var side in AllWallDoorSides)

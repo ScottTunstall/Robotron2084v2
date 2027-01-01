@@ -2,6 +2,7 @@ using Robotron2084.Audio;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Enemies.Brains;
 using Robotron2084.Entities.Extensions;
@@ -21,14 +22,14 @@ namespace Robotron2084.Playfield;
 internal sealed class CollisionResponder
 {
     private readonly PlayField _playField;
-    private readonly Dictionary<Type, Action<CollisionResult>> _responses;
+    private readonly Dictionary<Type, Action<ICollisionResult>> _responses;
 
     /// <summary>Makes a responder for one field.</summary>
     /// <param name="playField">The field that responds.</param>
     public CollisionResponder(PlayField playField)
     {
         _playField = playField;
-        _responses = new Dictionary<Type, Action<CollisionResult>>
+        _responses = new Dictionary<Type, Action<ICollisionResult>>
         {
             [typeof(LaserHitResult)] = collisionResult => RespondToLaserHit((LaserHitResult)collisionResult),
             [typeof(GruntHitElectrodeResult)] = collisionResult => RespondToGruntHittingElectrode((GruntHitElectrodeResult)collisionResult),
@@ -54,7 +55,7 @@ internal sealed class CollisionResponder
     ///     The result is one the field has no response for. A new result needs a
     ///     response in the constructor.
     /// </exception>
-    public void Respond(CollisionResult collisionResult)
+    public void Respond(ICollisionResult collisionResult)
     {
         ArgumentNullException.ThrowIfNull(collisionResult);
 
@@ -181,7 +182,7 @@ internal sealed class CollisionResponder
 
     /// <summary>The player and the electrode both die.</summary>
     /// <param name="playerHitElectrodeResult">The hit.</param>
-    private void RespondToPlayerHittingElectrode(PlayerHitElectrodeResult playerHitElectrodeResult)
+    private static void RespondToPlayerHittingElectrode(PlayerHitElectrodeResult playerHitElectrodeResult)
     {
         playerHitElectrodeResult.Player.Kill();
         playerHitElectrodeResult.Electrode.Kill();

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
@@ -106,6 +107,8 @@ public sealed class SpawnPlacement
 
         return PickRandomPosition(arcadeSize);
 
+        [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+            Justification = "Asked for every place tried: a LINQ lambda would capture the position and make a delegate each time.")]
         bool IsAllowed(IntVector2 position)
         {
             foreach (var playerStart in _playerStarts)

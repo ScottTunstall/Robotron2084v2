@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Extensions;
 using Robotron2084.Entities.Extensions;
@@ -18,6 +19,8 @@ internal static class DeniedRescues
     /// <param name="rescuer">The player who is rescuing them.</param>
     /// <param name="playField">The playfield they are on.</param>
     /// <returns>True when the rescuer and another living player were both going for the family member.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked during play: a LINQ lambda would capture the arguments and make a delegate on every call.")]
     public static bool IsAnyoneDenied(FamilyMember familyMember, Player rescuer, PlayField playField)
     {
         // Asked first, because a rescuer the family member walked into was not going for them.

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
@@ -122,6 +123,8 @@ public sealed class ReserveDoorwaySpawnStrategy : IDoorwaySpawnStrategy
     }
 
     /// <summary>Takes out the doorways that have let all their robots through, and then reports each, in order.</summary>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Runs on every tick: LINQ would make an iterator each time, even when no doorway has finished.")]
     private void ReportFinishedDoorways()
     {
         // A loop, not LINQ: this is asked on every tick, and a list is made only when a doorway has finished.

@@ -1,3 +1,4 @@
+using Robotron2084.Entities.Collisions;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Players;
 
@@ -46,12 +47,12 @@ internal sealed class PlayfieldCollisions
     ///     Lasers against the wall are not here: a laser tests the wall itself as it moves. No check makes a spheroid, an
     ///     enforcer, a quark or a tank fatal to touch; they harm the player only through what they drop and fire.
     /// </remarks>
-    private IEnumerable<CollisionResult> GetCollisionResultsInArcadeOrder()
+    private IEnumerable<ICollisionResult> GetCollisionResultsInArcadeOrder()
     {
         var entities = _playField.PlayfieldEntities;
         var electrodes = entities.Electrodes;
         var players = _playField.Players;
-        IEnumerable<CollisionResult>[] resultsInArcadeOrder =
+        IEnumerable<ICollisionResult>[] resultsInArcadeOrder =
         [
             _playField.PlayfieldPlayers.GetLaserHits(),
             _playField.PlayfieldPlayers.GetHeldPlayerHits(),
