@@ -26,6 +26,8 @@ dotnet_diagnostic.CA1502.severity = error
 
 # Roslynator: enforce the style rules that matter for this codebase
 dotnet_diagnostic.RCS1090.severity = warning
+# RCS1090 reports nothing without this option: true asks for ConfigureAwait(false) on every await.
+roslynator_configure_await = true
 dotnet_diagnostic.RCS1102.severity = warning
 dotnet_diagnostic.RCS1168.severity = warning
 dotnet_diagnostic.RCS1192.severity = warning
