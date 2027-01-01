@@ -60,6 +60,8 @@ public sealed class GameEventHubTests
     [Fact]
     public void TheNullGameEventsTellsNobody()
     {
-        NullGameEvents.Instance.Raise(AnEvent);
+        var exception = Record.Exception(() => NullGameEvents.Instance.Raise(AnEvent));
+
+        Assert.Null(exception);
     }
 }
