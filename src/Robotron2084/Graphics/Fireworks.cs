@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
@@ -153,6 +154,8 @@ public sealed class Fireworks : IPageBackground
     }
 
     /// <inheritdoc />
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Runs on every frame: LINQ would make an iterator each time.")]
     public void Draw(SpriteBatch spriteBatch, BlitterDraw blitterDraw)
     {
         foreach (var shell in _shells)
@@ -262,6 +265,8 @@ public sealed class Fireworks : IPageBackground
     /// <summary>Says whether the display draws at a pixel: on the screen, and outside every area it keeps out of.</summary>
     /// <param name="column">The pixel's column, in arcade pixels.</param>
     /// <param name="row">The pixel's row, in arcade pixels.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked for every dot on every frame: a LINQ lambda would capture the arguments and make a delegate each time.")]
     internal bool IsDrawnAt(int column, int row)
     {
         if (column < 0 || column >= HudLayout.ArcadeScreenWidth || row < 0 || row >= HudLayout.ArcadeScreenHeight)

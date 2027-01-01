@@ -143,7 +143,7 @@ public sealed class LargeTitleLetterAppear
         var arcadeFrames = GetArcadeFrames();
         for (var index = 0; index < _effects.Length; index++)
             if (arcadeFrames >= GetStartFrame(index))
-                _effects[index].Update(new GameTime());
+                _effects[index].Update(new GameTime(), null);
     }
 
     /// <summary>How many letters have started to appear (test hook).</summary>

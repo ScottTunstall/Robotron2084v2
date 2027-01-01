@@ -22,11 +22,11 @@ public sealed record LargeTitleLetterAppearParams
         ArgumentNullException.ThrowIfNull(letters);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(spriteSize.X);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(spriteSize.Y);
-        foreach (var letter in letters)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegative(letter.Start, nameof(letters));
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(letter.Width, nameof(letters));
-        }
+        if (letters.Any(letter => letter.Start < 0))
+            throw new ArgumentOutOfRangeException(nameof(letters), "A letter cannot start before the first column.");
+
+        if (letters.Any(letter => letter.Width <= 0))
+            throw new ArgumentOutOfRangeException(nameof(letters), "A letter must be at least one column wide.");
 
         RimTexture = rimTexture;
         CoreTexture = coreTexture;

@@ -59,7 +59,7 @@ public sealed class DefineInputsHighlight
 
     /// <summary>Puts the palette index back on the value the game's palette starts with, when the page is left.</summary>
     /// <param name="gamePalette">The palette to restore.</param>
-    public void Stop(GamePalette gamePalette)
+    public static void Stop(GamePalette gamePalette)
     {
         gamePalette.ResetToDefault(PaletteIndex);
     }

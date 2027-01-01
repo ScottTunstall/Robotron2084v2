@@ -63,8 +63,7 @@ public sealed class TunnelEffect
     internal const int PassClockUnits = 17;
 
     /// <summary>
-    ///     ROM `LDB #$02 / STB $000E,U` — two rings per task pass. It is the starting value of
-    ///     <see cref="_ringsThisPass" />, which counts down.
+    ///     ROM `LDB #$02 / STB $000E,U` — two rings per task pass (the ROM's counter at `$000E,U`, which counts down).
     /// </summary>
     internal const int RingsPerPass = 2;
 
@@ -116,9 +115,6 @@ public sealed class TunnelEffect
 
     private int _rightColumn = StartRightColumn;
 
-    /// <summary>Rings still to draw in this pass (the ROM's counter at `$000E,U`).</summary>
-    private int _ringsThisPass = RingsPerPass;
-
     private int _topRow = StartTopRow;
 
     /// <summary>True once the black pass has reached the middle — the effect is over.</summary>
@@ -165,12 +161,8 @@ public sealed class TunnelEffect
 
         _clockUnits -= PassClockUnits;
 
-        _ringsThisPass = RingsPerPass;
-        while (_ringsThisPass > 0 && !IsFinished)
-        {
-            _ringsThisPass--;
+        for (var ringsLeft = RingsPerPass; ringsLeft > 0 && !IsFinished; ringsLeft--)
             AdvanceRing();
-        }
     }
 
     /// <summary>
@@ -299,7 +291,7 @@ public sealed class TunnelEffect
     ///     <paramref name="right" /> inclusive. <paramref name="isInset" /> is the `$5AAA` form — the
     ///     same row one column to the right and one column narrower, i.e. a column in from each end.
     /// </summary>
-    private void DrawHorizontalLine(
+    private static void DrawHorizontalLine(
         SpriteBatch spriteBatch, TextureSet textureSet, int left, int right, int row, Color colour, bool isInset)
     {
         if (row < 0 || row > 255)
@@ -327,7 +319,7 @@ public sealed class TunnelEffect
     ///     `LDA #$05`/`#$05` height/width fields XOR 4 are 1 byte), so successive rows and
     ///     columns tile instead of leaving seams (see the class comment).
     /// </summary>
-    private void DrawRing(SpriteBatch spriteBatch, TextureSet textureSet, TunnelRing ring)
+    private static void DrawRing(SpriteBatch spriteBatch, TextureSet textureSet, TunnelRing ring)
     {
         var (paletteIndex0, paletteIndex1) = GetColourPaletteIndices(ring.PackedColourPair); // $5A13 / $5A19
         var colour0 = textureSet.BlitterDraw.GetPaletteIndexColour(paletteIndex0);
@@ -366,7 +358,7 @@ public sealed class TunnelEffect
     ///     to <paramref name="bottomRow" /> inclusive. <paramref name="first" /> is the left of those
     ///     two pixels, <paramref name="second" /> the right.
     /// </summary>
-    private void DrawVerticalEdge(
+    private static void DrawVerticalEdge(
         SpriteBatch spriteBatch, TextureSet textureSet, int column, int topRow, int bottomRow, Color first, Color second)
     {
         if (column < 0 || column > 151 || bottomRow < topRow)
