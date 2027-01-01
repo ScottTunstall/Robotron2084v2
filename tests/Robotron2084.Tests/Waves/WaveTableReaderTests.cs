@@ -7,20 +7,15 @@ namespace Robotron2084.Tests.Waves;
 
 public sealed class WaveTableReaderTests
 {
-    /// <summary>The waves in the arcade's wave table.</summary>
-    private const int ArcadeWaveCount = 40;
-
     /// <summary>The last wave the style tests look at: past the table's end, since waves 41 to 60 repeat 21 to 40.</summary>
     private const int LastWaveChecked = 60;
 
     [Fact]
     public void ClassicWavesHaveBerzerkSpeakOff()
     {
-        WaveTableReader waveTableReader = new();
-
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
-            var waveParams = waveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
+            var waveParams = WaveTableReader.ReadWave(waveNumber, GameStyle.Classic, GameMode.OnePlayer);
 
             Assert.False(waveParams.EnableBerzerkSpeak, $"wave {waveNumber}");
         }
@@ -31,11 +26,9 @@ public sealed class WaveTableReaderTests
     [InlineData(GameMode.TwoPlayerAlternate)]
     public void ReadWave_ReadsAClassicWaveFromTheClassicTable(GameMode gameMode)
     {
-        WaveTableReader waveTableReader = new();
-
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
             Assert.Equal(WaveParams.CreateFromWave(waveNumber, WaveTables.GetClassic().GetParameters(waveNumber)),
-                waveTableReader.ReadWave(waveNumber, GameStyle.Classic, gameMode));
+                WaveTableReader.ReadWave(waveNumber, GameStyle.Classic, gameMode));
     }
 
     [Theory]
@@ -44,11 +37,9 @@ public sealed class WaveTableReaderTests
     [InlineData(GameMode.TwoPlayerSimultaneous)]
     public void ReadWave_ReadsAnExtendedWaveFromTheTableForItsMode(GameMode gameMode)
     {
-        WaveTableReader waveTableReader = new();
-
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
             Assert.Equal(WaveParams.CreateFromWave(waveNumber, WaveTables.GetExtended(gameMode).GetParameters(waveNumber)),
-                waveTableReader.ReadWave(waveNumber, GameStyle.Extended, gameMode));
+                WaveTableReader.ReadWave(waveNumber, GameStyle.Extended, gameMode));
     }
 
     [Theory]
@@ -59,10 +50,9 @@ public sealed class WaveTableReaderTests
     [InlineData(GameStyle.Extended, GameMode.TwoPlayerSimultaneous, true)]
     public void EveryExtendedWaveButABonusRoomHasEvilOttos_AndNoClassicWaveDoes(GameStyle gameStyle, GameMode gameMode, bool isExpected)
     {
-        var waveTableReader = new WaveTableReader();
         for (var waveNumber = 1; waveNumber <= 60; waveNumber++)
         {
-            var waveParams = waveTableReader.ReadWave(waveNumber, gameStyle, gameMode);
+            var waveParams = WaveTableReader.ReadWave(waveNumber, gameStyle, gameMode);
             Assert.Equal(isExpected && !waveParams.IsSpecialWave, waveParams.EnableEvilOttos);
         }
     }
@@ -70,7 +60,7 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_UsesArcadeWaveTable_ExactValues()
     {
-        var p = new WaveTableReader().ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
+        var p = WaveTableReader.ReadWave(1, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(1, p.WaveNumber);
         // ROM $2E24 wave 1 (arcade-fidelity-notes §11.1).
@@ -93,7 +83,7 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_Wave5_BrainAndSpheroidWave()
     {
-        var p = new WaveTableReader().ReadWave(5, GameStyle.Classic, GameMode.OnePlayer);
+        var p = WaveTableReader.ReadWave(5, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(20, p.GruntCount);
         Assert.Equal(20, p.ElectrodeCount);
@@ -108,7 +98,7 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_Wave9_HeavyGruntWave()
     {
-        var p = new WaveTableReader().ReadWave(9, GameStyle.Classic, GameMode.OnePlayer);
+        var p = WaveTableReader.ReadWave(9, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(60, p.GruntCount);
         Assert.Equal(0, p.ElectrodeCount);
@@ -118,13 +108,11 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_WavesAbove40_RepeatWaves21To40()
     {
-        WaveTableReader waveTableReader = new();
-
-        var w41 = waveTableReader.ReadWave(41, GameStyle.Classic, GameMode.OnePlayer);
-        var w21 = waveTableReader.ReadWave(21, GameStyle.Classic, GameMode.OnePlayer);
-        var w60 = waveTableReader.ReadWave(60, GameStyle.Classic, GameMode.OnePlayer);
-        var w40 = waveTableReader.ReadWave(40, GameStyle.Classic, GameMode.OnePlayer);
-        var w61 = waveTableReader.ReadWave(61, GameStyle.Classic, GameMode.OnePlayer);
+        var w41 = WaveTableReader.ReadWave(41, GameStyle.Classic, GameMode.OnePlayer);
+        var w21 = WaveTableReader.ReadWave(21, GameStyle.Classic, GameMode.OnePlayer);
+        var w60 = WaveTableReader.ReadWave(60, GameStyle.Classic, GameMode.OnePlayer);
+        var w40 = WaveTableReader.ReadWave(40, GameStyle.Classic, GameMode.OnePlayer);
+        var w61 = WaveTableReader.ReadWave(61, GameStyle.Classic, GameMode.OnePlayer);
 
         Assert.Equal(w21.GruntCount, w41.GruntCount);
         Assert.Equal(w40.GruntCount, w60.GruntCount);
@@ -134,7 +122,7 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_RejectsAGameStyleThatIsNotOne()
     {
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new WaveTableReader().ReadWave(1, (GameStyle)99, GameMode.OnePlayer));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => WaveTableReader.ReadWave(1, (GameStyle)99, GameMode.OnePlayer));
 
         Assert.Equal("gameStyle", exception.ParamName);
     }
@@ -144,11 +132,9 @@ public sealed class WaveTableReaderTests
     [InlineData(GameMode.TwoPlayerAlternate)]
     public void ReadWave_ForAClassicOnePlayerOrAlternateGame_HoldsNoRobotsBack(GameMode gameMode)
     {
-        WaveTableReader waveTableReader = new();
-
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
-            var waveParams = waveTableReader.ReadWave(waveNumber, GameStyle.Classic, gameMode);
+            var waveParams = WaveTableReader.ReadWave(waveNumber, GameStyle.Classic, gameMode);
 
             Assert.Equal([0, 0, 0, 0, 0],
             [
@@ -161,16 +147,14 @@ public sealed class WaveTableReaderTests
     [Fact]
     public void ReadWave_GivesOpeningsOnlyToATwoPlayerSimultaneousGame()
     {
-        WaveTableReader waveTableReader = new();
-
         for (var waveNumber = 1; waveNumber <= LastWaveChecked; waveNumber++)
         {
             var expectedOpenings = WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).GetParameters(waveNumber).Openings;
-            Assert.Equal(expectedOpenings, waveTableReader.ReadWave(waveNumber, GameStyle.Extended, GameMode.TwoPlayerSimultaneous).Openings);
+            Assert.Equal(expectedOpenings, WaveTableReader.ReadWave(waveNumber, GameStyle.Extended, GameMode.TwoPlayerSimultaneous).Openings);
             foreach (var gameStyle in Enum.GetValues<GameStyle>())
             {
-                Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.OnePlayer).Openings);
-                Assert.Equal(0, waveTableReader.ReadWave(waveNumber, gameStyle, GameMode.TwoPlayerAlternate).Openings);
+                Assert.Equal(0, WaveTableReader.ReadWave(waveNumber, gameStyle, GameMode.OnePlayer).Openings);
+                Assert.Equal(0, WaveTableReader.ReadWave(waveNumber, gameStyle, GameMode.TwoPlayerAlternate).Openings);
             }
         }
     }
