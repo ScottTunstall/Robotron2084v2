@@ -51,12 +51,7 @@ public sealed class TunnelPaletteTests
         for (var group = 0; group < 3; group++)
         {
             var first = TunnelPalette.FirstPaletteIndex + group * 5;
-            var blacks = 0;
-            for (var paletteIndex = first; paletteIndex < first + 5; paletteIndex++)
-                if (gamePalette.GetPaletteIndexValue(paletteIndex) == 0x00)
-                    blacks++;
-
-            Assert.Equal(1, blacks);
+            Assert.Single(Enumerable.Range(first, 5), paletteIndex => gamePalette.GetPaletteIndexValue(paletteIndex) == 0x00);
         }
 
         // Palette index 0 is not part of the ramp (the ROM starts at $9801) and is left alone.

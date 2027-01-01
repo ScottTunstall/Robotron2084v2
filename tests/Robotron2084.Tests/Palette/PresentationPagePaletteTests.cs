@@ -21,10 +21,7 @@ public sealed class PresentationPagePaletteTests
             for (var tick = 0; tick < 4; tick++)
                 presentationPagePalette.Update(gamePalette);
 
-            var white = WhitePaletteIndex(gamePalette);
-            for (var paletteIndex = PresentationPagePalette.FirstPaletteIndex; paletteIndex <= PresentationPagePalette.LastPaletteIndex; paletteIndex++)
-                if (paletteIndex != white)
-                    Assert.Equal(PresentationPagePalette.PageColours[paletteIndex - 1], gamePalette.GetPaletteIndexValue(paletteIndex));
+            AssertEveryEntryButTheWhiteOneIsOnTheTable(gamePalette);
         }
     }
 
@@ -122,10 +119,8 @@ public sealed class PresentationPagePaletteTests
             // Once the white flash has started, exactly one entry is white at a time — and it walks
             // 2,3,…,7,1 and round.
             var white = WhitePaletteIndex(gamePalette);
-            if (current != 0)
-                Assert.NotEqual(0, white);
-
-            if (white != current && white != 0)
+            Assert.True(current == 0 || white != 0, $"tick {tick}: no entry is white");
+            if (white != current)
             {
                 moves.Add((white, tick));
                 current = white;
@@ -139,6 +134,14 @@ public sealed class PresentationPagePaletteTests
         // the third or the fourth tick — never earlier and never later.
         var gaps = moves.Zip(moves.Skip(1), (first, second) => second.Tick - first.Tick).ToArray();
         Assert.All(gaps, gap => Assert.InRange(gap, 3, 4));
+    }
+
+    private static void AssertEveryEntryButTheWhiteOneIsOnTheTable(GamePalette gamePalette)
+    {
+        var white = WhitePaletteIndex(gamePalette);
+        for (var paletteIndex = PresentationPagePalette.FirstPaletteIndex; paletteIndex <= PresentationPagePalette.LastPaletteIndex; paletteIndex++)
+            if (paletteIndex != white)
+                Assert.Equal(PresentationPagePalette.PageColours[paletteIndex - 1], gamePalette.GetPaletteIndexValue(paletteIndex));
     }
 
     private static (GamePalette GamePalette, PresentationPagePalette PresentationPagePalette) Started()
