@@ -51,8 +51,8 @@ public sealed class PresentationPagePaletteTests
     [Fact]
     public void Stop_StandsCrtabBackUpOverThePagesSevenEntries()
     {
-        var (gamePalette, presentationPagePalette) = Started();
-        presentationPagePalette.Stop(gamePalette);
+        var (gamePalette, _) = Started();
+        PresentationPagePalette.Stop(gamePalette);
 
         for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++)
             Assert.Equal(GamePalette.DefaultPaletteValues[paletteIndex], gamePalette.GetPaletteIndexValue(paletteIndex));
@@ -145,7 +145,7 @@ public sealed class PresentationPagePaletteTests
     {
         var gamePalette = new GamePalette();
         var presentationPagePalette = new PresentationPagePalette();
-        presentationPagePalette.Start(gamePalette);
+        PresentationPagePalette.Start(gamePalette);
         return (gamePalette, presentationPagePalette);
     }
 

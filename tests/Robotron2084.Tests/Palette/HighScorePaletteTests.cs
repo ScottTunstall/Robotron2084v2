@@ -80,7 +80,7 @@ public sealed class HighScorePaletteTests
         for (var tick = 0; tick < 40; tick++)
             cycleHighScorePalette.Update(gamePalette);
 
-        cycleHighScorePalette.Stop(gamePalette);
+        HighScorePalette.Stop(gamePalette);
 
         for (var paletteIndex = 0; paletteIndex <= 15; paletteIndex++)
         {
