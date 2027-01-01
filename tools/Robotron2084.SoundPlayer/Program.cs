@@ -111,25 +111,53 @@ internal static class Program
     /// <returns>An exit code.</returns>
     private static int PlayOrShowMenu(CommandLine commandLine)
     {
-        if (commandLine.Command != "play" && commandLine.WavPath is not null)
-            return Fail("--wav needs a sound to write. Run 'Robotron2084.SoundPlayer play <sound> --wav <file>'.");
-
         var soundCatalog = new SoundCatalog();
-        ISoundCommand? soundCommand = null;
-        if (commandLine.Command == "play")
-        {
-            soundCommand = soundCatalog.Find(commandLine.Choice ?? string.Empty);
-            if (soundCommand is null)
-                return Fail(
-                    $"There is no sound called '{commandLine.Choice}'. Run 'Robotron2084.SoundPlayer list' to see them all.");
-        }
+        var soundCommand = FindSound(soundCatalog, commandLine);
+        if (GetProblem(commandLine, soundCommand) is { } problem)
+            return Fail(problem);
 
-        var romPath = SoundRomLocator.Find(commandLine.RomPath);
+        if (ReadRom(commandLine.RomPath) is not { } romBytes)
+            return CannotPlay;
+
+        return Play(soundCatalog, soundCommand, commandLine, new SoundPlayback(romBytes));
+    }
+
+    /// <summary>Finds the sound the command line asks to play.</summary>
+    /// <param name="soundCatalog">Every sound.</param>
+    /// <param name="commandLine">The command line.</param>
+    /// <returns>The sound, or null when it names none, or one there is not.</returns>
+    private static ISoundCommand? FindSound(SoundCatalog soundCatalog, CommandLine commandLine)
+    {
+        return commandLine.Command == "play" ? soundCatalog.Find(commandLine.Choice ?? string.Empty) : null;
+    }
+
+    /// <summary>Gets what is wrong with the command line.</summary>
+    /// <param name="commandLine">The command line.</param>
+    /// <param name="soundCommand">The sound it names, or null when there is none.</param>
+    /// <returns>What to tell the user, or null when nothing is wrong.</returns>
+    private static string? GetProblem(CommandLine commandLine, ISoundCommand? soundCommand)
+    {
+        var isPlaying = commandLine.Command == "play";
+        if (!isPlaying && commandLine.WavPath is not null)
+            return "--wav needs a sound to write. Run 'Robotron2084.SoundPlayer play <sound> --wav <file>'.";
+
+        if (isPlaying && soundCommand is null)
+            return $"There is no sound called '{commandLine.Choice}'. Run 'Robotron2084.SoundPlayer list' to see them all.";
+
+        return null;
+    }
+
+    /// <summary>Reads the sound ROM, and says what is wrong when it cannot be used.</summary>
+    /// <param name="chosenRomPath">The ROM file the command line gives, or null to look for it.</param>
+    /// <returns>The ROM's bytes, or null when it cannot be used.</returns>
+    private static byte[]? ReadRom(string? chosenRomPath)
+    {
+        var romPath = SoundRomLocator.Find(chosenRomPath);
         if (romPath is null)
         {
             Console.Error.WriteLine(
                 $"The sound ROM ({SoundRomLocator.RomFileName}) was not found. Copy it into ref/rom, or pass --rom <file>.");
-            return CannotPlay;
+            return null;
         }
 
         byte[] romBytes;
@@ -140,17 +168,17 @@ internal static class Program
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"The sound ROM {romPath} could not be read: {exception.Message}");
-            return CannotPlay;
+            return null;
         }
 
         if (romBytes.Length != EmulatedSoundBoard.RomLength)
         {
             Console.Error.WriteLine(
                 $"The sound ROM {romPath} is {romBytes.Length} bytes long. It must be {EmulatedSoundBoard.RomLength} bytes.");
-            return CannotPlay;
+            return null;
         }
 
-        return Play(soundCatalog, soundCommand, commandLine, new SoundPlayback(romBytes));
+        return romBytes;
     }
 
     /// <summary>Prints how to use the player.</summary>
