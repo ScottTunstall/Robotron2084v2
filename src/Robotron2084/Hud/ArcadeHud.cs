@@ -27,23 +27,7 @@ public static class ArcadeHud
     /// </summary>
     public static void DrawCentredLargeText(SpriteBatch spriteBatch, TextureSet textureSet, string text, int y, int paletteIndex)
     {
-        var width = 0;
-        foreach (var character in text)
-        {
-            if (character == ' ')
-            {
-                width += ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudSmallFontBlankAdvancePixels);
-                continue;
-            }
-
-            var index = ArcadeText.GetGlyphIndex(character);
-            if (index < 0 || index >= textureSet.FontLargeTextures.Length)
-                continue;
-
-            width += ScreenSize.ToPortPixelsFromArcadePixels(textureSet.FontLargeTextures[index].Width +
-                                                             HudLayout.HudSmallFontGlyphGapPixels);
-        }
-
+        var width = ScreenSize.ToPortPixelsFromArcadePixels(textureSet.ArcadeText.MeasureLargeText(text));
         textureSet.ArcadeText.DrawLargeFontText(spriteBatch, text, (ScreenSize.Width - width) / 2, y, paletteIndex);
     }
 
@@ -126,33 +110,10 @@ public static class ArcadeHud
 
         foreach (var playerSlot in gameSession.PlayerSlots)
         {
-            var isPlayerOne = playerSlot.Number == 1;
-            var scoreColumn = HudLayout.HudScoreOriginColumnP2;
-            var livesColumn = HudLayout.HudLivesOriginColumnP2;
-            if (isPlayerOne)
-            {
-                scoreColumn = HudLayout.HudScoreOriginColumnP1;
-                livesColumn = HudLayout.HudLivesOriginColumnP1;
-            }
-
-            // ROM $DC13/$DC19: the player whose turn it is blits their score with
-            // $AA (palette index 10 — one of the colour-CYCLING palette indices); an idle player's
-            // uses $11 (palette index 1). Port only: in a simultaneous game every player still in it is playing, so
-            // each of their scores is lit.
-            var paletteIndex = HudLayout.HudScorePaletteIndexIdle;
-            var isCurrentPlayer = ReferenceEquals(playerSlot, gameSession.GetCurrent());
-            var isPlayingAlongside = gameSession.GameMode == GameMode.TwoPlayerSimultaneous && playerSlot.HasLives();
-            if (isCurrentPlayer || isPlayingAlongside)
-                paletteIndex = HudLayout.HudScorePaletteIndexCurrent;
-
-            var scoreX = HudLayout.ToPortX(scoreColumn * 2);
-            if (playerNumbersShowingGameOver?.Contains(playerSlot.Number) == true)
-                textureSet.ArcadeText.DrawLargeFontText(spriteBatch, "GAME OVER", scoreX, hudY, HudLayout.HudGameOverPaletteIndex);
-            else
-                DrawScore(spriteBatch, textureSet, playerSlot.Score, scoreX, hudY, paletteIndex);
-
+            var isGameOverShown = playerNumbersShowingGameOver?.Contains(playerSlot.Number) == true;
+            DrawScoreOrGameOver(spriteBatch, textureSet, gameSession, playerSlot, hudY, isGameOverShown);
             if (isSpareLivesVisible)
-                DrawSpareLives(spriteBatch, textureSet, playerSlot.GetDisplayedSpareLives(), HudLayout.ToPortX(livesColumn * 2), hudY);
+                DrawSpareLives(spriteBatch, textureSet, playerSlot.GetDisplayedSpareLives(), GetSpareLivesX(playerSlot), hudY);
         }
     }
 
@@ -221,6 +182,58 @@ public static class ArcadeHud
     {
         return innerBounds.Top - ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.WallThicknessArcadePixels) -
                ScreenSize.ToPortPixelsFromArcadePixels(HudLayout.HudRowAboveWallPixels);
+    }
+
+    /// <summary>Draws one player's score, or GAME OVER in its place.</summary>
+    /// <param name="spriteBatch">The batch to draw into.</param>
+    /// <param name="textureSet">The game's sprites and fonts.</param>
+    /// <param name="gameSession">The game, which says whose turn it is.</param>
+    /// <param name="playerSlot">The player.</param>
+    /// <param name="hudY">How far down the scores are, in port pixels.</param>
+    /// <param name="isGameOverShown">True to draw GAME OVER.</param>
+    private static void DrawScoreOrGameOver(SpriteBatch spriteBatch, TextureSet textureSet, GameSession gameSession, PlayerSlot playerSlot, int hudY, bool isGameOverShown)
+    {
+        var scoreX = GetScoreX(playerSlot);
+        if (isGameOverShown)
+        {
+            textureSet.ArcadeText.DrawLargeFontText(spriteBatch, "GAME OVER", scoreX, hudY, HudLayout.HudGameOverPaletteIndex);
+            return;
+        }
+
+        DrawScore(spriteBatch, textureSet, playerSlot.Score, scoreX, hudY, GetScorePaletteIndex(gameSession, playerSlot));
+    }
+
+    private static int GetScoreX(PlayerSlot playerSlot)
+    {
+        var column = HudLayout.HudScoreOriginColumnP2;
+        if (playerSlot.Number == 1)
+            column = HudLayout.HudScoreOriginColumnP1;
+
+        return HudLayout.ToPortX(column * 2);
+    }
+
+    private static int GetSpareLivesX(PlayerSlot playerSlot)
+    {
+        var column = HudLayout.HudLivesOriginColumnP2;
+        if (playerSlot.Number == 1)
+            column = HudLayout.HudLivesOriginColumnP1;
+
+        return HudLayout.ToPortX(column * 2);
+    }
+
+    /// <summary>Gets the palette index a player's score is drawn in: a cycling colour while they are playing, and a still one while they wait.</summary>
+    /// <param name="gameSession">The game, which says whose turn it is.</param>
+    /// <param name="playerSlot">The player.</param>
+    /// <remarks>
+    ///     ROM <c>$DC13</c>/<c>$DC19</c>: the player whose turn it is blits their score with <c>$AA</c> (palette index 10), and an
+    ///     idle player's uses <c>$11</c> (palette index 1). Port only: in a simultaneous game every player still in it is
+    ///     playing, so each of their scores is lit.
+    /// </remarks>
+    private static int GetScorePaletteIndex(GameSession gameSession, PlayerSlot playerSlot)
+    {
+        var isCurrentPlayer = ReferenceEquals(playerSlot, gameSession.GetCurrent());
+        var isPlayingAlongside = gameSession.GameMode == GameMode.TwoPlayerSimultaneous && playerSlot.HasLives();
+        return isCurrentPlayer || isPlayingAlongside ? HudLayout.HudScorePaletteIndexCurrent : HudLayout.HudScorePaletteIndexIdle;
     }
 
     /// <summary>
