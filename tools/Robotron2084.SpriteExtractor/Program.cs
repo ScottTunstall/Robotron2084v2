@@ -30,8 +30,8 @@
 // Pass A (primary): the DEFINITIVE sprite source is
 //   C:\Users\scott\source\repos\WmsGfxSpriteEditor\WmsGfxSpriteEditor.Roms.Robotron2084\
 //   Shared\Sprites\RobotronBlueLabelSpriteRepository.cs
-// (_sprites.Add(new(id, name, offset, widthInBytes, height, BitsPerPixel));
-//  id and BitsPerPixel ignored — bpp is always 4). docs/technical/robotronsprites.txt
+// Each entry there gives an id, a name, an offset, a width in bytes, a height and the bits
+// per pixel. The id and the bits per pixel are ignored, as there are always 4 bits per pixel. docs/technical/robotronsprites.txt
 // is a committed mirror verified byte-identical to it (215
 // entries: name, DECIMAL offset into the 64K ROM, width bytes, height px).
 // Data is read straight from ref/rom/robotron64k.bin (byte-level authority).
@@ -45,7 +45,6 @@
 
 using System.IO.Compression;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Robotron2084.SpriteExtractor;
 
@@ -91,24 +90,25 @@ internal static class Program
     {
         spriteNames = new List<string>();
         quiet = false;
-        for (int i = 0; i < args.Length; i++)
+        int i = 0;
+        while (i < args.Length)
         {
-            if (args[i] == "--quiet")
+            string option = args[i];
+            i++;
+            if (option == "--quiet")
             {
                 quiet = true;
             }
-            else if (args[i] == "--sprite")
+            else if (option == "--sprite")
             {
-                int namesBefore = spriteNames.Count;
-                while (i + 1 < args.Length && !args[i + 1].StartsWith("--"))
-                {
-                    spriteNames.Add(args[++i]);
-                }
-
-                if (spriteNames.Count == namesBefore)
+                string[] names = args.Skip(i).TakeWhile(word => !word.StartsWith("--")).ToArray();
+                if (names.Length == 0)
                 {
                     return false;
                 }
+
+                spriteNames.AddRange(names);
+                i += names.Length;
             }
             else
             {
@@ -182,7 +182,6 @@ internal static class Program
         {
             _rom = rom;
             _pngDir = pngDir;
-            var map = new StringBuilder();
             _map.AppendLine("# Sprite map — extracted from robotron64k.bin (Release 5 solid blue)");
             _map.AppendLine();
             _map.AppendLine("24-bit colour PNGs at 1:1 arcade pixel size (4 bits/pixel; high nibble = left pixel).");
@@ -319,14 +318,14 @@ internal static class Program
         /// <summary>Looks at the line of a source listing for a sprite header, and extracts the sprite it heads.</summary>
         private void ExtractFromHeader(string[] lines, int i, string fileName, HashSet<string> seenData, HashSet<string> emitted)
         {
-            if (TryParseHeader(lines[i]) is not { } header || !WantedB(header.Label))
+            if (SourceListing.TryParseHeader(lines[i]) is not { } header || !WantedB(header.Label))
             {
                 return;
             }
 
             // Pass B only supplements Pass A: skip labels already covered.
             int expected = header.Width * header.Height;
-            byte[]? data = CollectData(lines, i, expected);
+            byte[]? data = SourceListing.CollectData(lines, i, expected);
             if (data is null)
             {
                 _warnings.Add($"{fileName}:{i + 1} {header.Label}: could not collect {expected} bytes");
@@ -370,6 +369,64 @@ internal static class Program
             _written++;
             _map.AppendLine($"| {name} | {source} | {offsetText} | {widthBytes * 2}×{height} | {png}.png | {notePrefix}{(solid ? "solid blit" : "")} |");
         }
+
+        // NOTE: `MTNKP1..4` are deliberately absent — Pass B cannot parse their
+        // 6-byte animated descriptors (it reported "could not collect 8 bytes" /
+        // "NOT FOUND in ROM"), and their frame data IS in the ROM: Pass C carries
+        // `MTNKD1..4` at $5036/$503E/$505A/$507A. Ask for them there, not here.
+        private static bool WantedB(string label) =>
+            label is "SHLP1"
+                or "CMPIC" or "CMP1" or "MNPIC" or "NULLP" or "CRUSB"; // PGXPIC: pass C (R5 re-drew it)
+
+        private static int FindBytes(byte[] haystack, byte[] needle)
+        {
+            if (needle.Length == 0 || needle.Length > haystack.Length)
+            {
+                return -1;
+            }
+
+            byte first = needle[0];
+            for (int i = 0; i + needle.Length <= haystack.Length; i++)
+            {
+                if (haystack[i] != first)
+                {
+                    continue;
+                }
+
+                bool ok = true;
+                for (int k = 1; k < needle.Length; k++)
+                {
+                    if (haystack[i + k] != needle[k])
+                    {
+                        ok = false;
+                        break;
+                    }
+                }
+
+                if (ok)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private static string MapNameB(string label) => label switch
+        {
+            "SHLP1" => "TankShell",
+            "PGXPIC" => "ProgBurst",
+            "MTNKP1" => "TankGrow_1",
+            "MTNKP2" => "TankGrow_2",
+            "MTNKP3" => "TankGrow_3",
+            "MTNKP4" => "TankGrow_4",
+            "CMPIC" => "MissileSmall_0",
+            "CMP1" => "MissileSmall_1",
+            "MNPIC" => "SpareLife",
+            "NULLP" => "Dot",
+            "CRUSB" => "AttractCruise",
+            _ => label,
+        };
     }
 
     private static readonly (string Name, int Off, int W, int H, byte[]? Inline)[] Extras =
@@ -441,11 +498,14 @@ internal static class Program
         int missing = 0;
         foreach (string name in names)
         {
-            if (!ExtractOne(rom, listLines, pngDir, name, quiet))
+            bool isExtracted = ExtractOne(rom, listLines, pngDir, name, quiet);
+            if (isExtracted)
             {
-                Console.WriteLine($"not extracted from {listPath}: '{name}'");
-                missing++;
+                continue;
             }
+
+            Console.WriteLine($"not extracted from {listPath}: '{name}'");
+            missing++;
         }
 
         return missing == 0 ? 0 : 1;
@@ -580,198 +640,6 @@ internal static class Program
     }
 
     // ------------------------------------------------------------------
-    // Pass B helpers (source-listing parsing).
-
-    // NOTE: `MTNKP1..4` are deliberately absent — Pass B cannot parse their
-    // 6-byte animated descriptors (it reported "could not collect 8 bytes" /
-    // "NOT FOUND in ROM"), and their frame data IS in the ROM: Pass C carries
-    // `MTNKD1..4` at $5036/$503E/$505A/$507A. Ask for them there, not here.
-    private static bool WantedB(string label) =>
-        label is "SHLP1"
-            or "CMPIC" or "CMP1" or "MNPIC" or "NULLP" or "CRUSB"; // PGXPIC: pass C (R5 re-drew it)
-
-    private static (int Width, int Height, string Label)? TryParseHeader(string line)
-    {
-        Match m = Regex.Match(line, @"^\s*([A-Z][A-Z0-9]{0,9})\s+FCB\s+([0-9]{1,2}),([0-9]{1,2})(?=\s|$)");
-        if (!m.Success)
-        {
-            return null;
-        }
-
-        int w = int.Parse(m.Groups[2].Value);
-        int h = int.Parse(m.Groups[3].Value);
-        if (w < 1 || w > 16 || h < 1 || h > 32)
-        {
-            return null;
-        }
-
-        return (w, h, m.Groups[1].Value);
-    }
-
-    /// <summary>Collects w*h bytes for a header at lines[hi]. Handles the optional
-    /// `FDB symbol` pointer (+ delta line) then data from the symbol definition.</summary>
-    private static byte[]? CollectData(string[] lines, int hi, int expected)
-    {
-        int? start = FindDataStart(lines, hi);
-        if (start is null)
-        {
-            return null;
-        }
-
-        List<byte> bytes = new(expected);
-        for (int j = start.Value; j < lines.Length; j++)
-        {
-            int[]? values = DataValues(lines[j], out bool isFdb);
-            if (values is not null && AppendValues(bytes, values, isFdb, expected))
-            {
-                return bytes.ToArray();
-            }
-
-            // Stop if we drift into another sprite header.
-            if (values is not null && TryParseHeader(lines[j]) is not null)
-            {
-                break;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Finds the line where a header's data starts: the next line, or the definition of the symbol the next line points at.</summary>
-    /// <returns>The line, or null when the symbol is never defined.</returns>
-    private static int? FindDataStart(string[] lines, int hi)
-    {
-        int j = hi + 1;
-        string[] t = j < lines.Length ? Tokenize(lines[j]) : Array.Empty<string>();
-        if (t.Length != 2 || t[0] != "FDB" || !IsSymbol(t[1]))
-        {
-            return j;
-        }
-
-        string symbol = t[1];
-        for (j++; j < lines.Length; j++)
-        {
-            if (Tokenize(lines[j]).FirstOrDefault() == symbol)
-            {
-                return j;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Adds a line's values to the bytes collected so far.</summary>
-    /// <returns>True when the bytes reach the count wanted.</returns>
-    private static bool AppendValues(List<byte> bytes, int[] values, bool isFdb, int expected)
-    {
-        foreach (int v in values)
-        {
-            bytes.Add((byte)(v & 0xFF));
-            if (isFdb)
-            {
-                bytes.Add((byte)((v >> 8) & 0xFF));
-            }
-
-            if (bytes.Count == expected)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static int[]? DataValues(string line, out bool isFdb)
-    {
-        isFdb = false;
-        string[] t = Tokenize(line);
-        if (t.Length == 0)
-        {
-            return null;
-        }
-
-        int start;
-        if (t[0] is "FCB" or "FDB")
-        {
-            isFdb = t[0] == "FDB";
-            start = 1;
-        }
-        else if (t.Length >= 2 && t[1] is "FCB" or "FDB")
-        {
-            isFdb = t[1] == "FDB";
-            start = 2;
-        }
-        else
-        {
-            return null;
-        }
-
-        List<int> values = new();
-        foreach (string token in t.Skip(start))
-        {
-            foreach (string part in token.Split(','))
-            {
-                if (!IsHex(part) && !IsDecimal(part))
-                {
-                    goto done;
-                }
-
-                values.Add(ParseValue(part));
-            }
-        }
-
-    done:
-        return values.Count > 0 ? values.ToArray() : null;
-    }
-
-    private static string[] Tokenize(string line) =>
-        line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-    private static bool IsSymbol(string token) =>
-        token.Length > 0 && token.Length <= 10 && char.IsUpper(token[0]) && token.All(c => char.IsUpper(c) || char.IsDigit(c));
-
-    private static bool IsHex(string token) =>
-        token.Length >= 2 && token[0] == '$' && token.Skip(1).All(c => c is >= '0' and <= '9' or >= 'A' and <= 'F' or >= 'a' and <= 'f');
-
-    private static bool IsDecimal(string token) => token.Length >= 1 && token.All(char.IsDigit);
-
-    private static int ParseValue(string token) => token[0] == '$' ? Convert.ToInt32(token[1..], 16) : int.Parse(token);
-
-    private static int FindBytes(byte[] haystack, byte[] needle)
-    {
-        if (needle.Length == 0 || needle.Length > haystack.Length)
-        {
-            return -1;
-        }
-
-        byte first = needle[0];
-        for (int i = 0; i + needle.Length <= haystack.Length; i++)
-        {
-            if (haystack[i] != first)
-            {
-                continue;
-            }
-
-            bool ok = true;
-            for (int k = 1; k < needle.Length; k++)
-            {
-                if (haystack[i + k] != needle[k])
-                {
-                    ok = false;
-                    break;
-                }
-            }
-
-            if (ok)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    // ------------------------------------------------------------------
     // Naming.
 
     private static string MapNameA(string name)
@@ -834,22 +702,6 @@ internal static class Program
     private static bool IsFontGlyph(string png) => png.StartsWith("Font_L_", StringComparison.Ordinal)
         || png.StartsWith("Font_S_", StringComparison.Ordinal);
 
-    private static string MapNameB(string label) => label switch
-    {
-        "SHLP1" => "TankShell",
-        "PGXPIC" => "ProgBurst",
-        "MTNKP1" => "TankGrow_1",
-        "MTNKP2" => "TankGrow_2",
-        "MTNKP3" => "TankGrow_3",
-        "MTNKP4" => "TankGrow_4",
-        "CMPIC" => "MissileSmall_0",
-        "CMP1" => "MissileSmall_1",
-        "MNPIC" => "SpareLife",
-        "NULLP" => "Dot",
-        "CRUSB" => "AttractCruise",
-        _ => label,
-    };
-
     // ------------------------------------------------------------------
     // ASCII preview.
 
@@ -880,7 +732,8 @@ internal static class Program
                 raw[rowStart + 1 + x * 4] = c.R;
                 raw[rowStart + 2 + x * 4] = c.G;
                 raw[rowStart + 3 + x * 4] = c.B;
-                raw[rowStart + 4 + x * 4] = nibble == 0 && solid ? (byte)0xFF : (byte)(nibble == 0 ? 0 : 0xFF);
+                bool isOpaque = nibble != 0 || solid;
+                raw[rowStart + 4 + x * 4] = isOpaque ? (byte)0xFF : (byte)0;
             }
         }
 
