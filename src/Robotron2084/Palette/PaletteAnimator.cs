@@ -158,8 +158,16 @@ public sealed class PaletteAnimator
     /// <summary>Moves every process on by one game tick, and changes a colour when a process's cycle is due.</summary>
     public void Update()
     {
-        // The laser flash (entry 10): white for a short time, then a random colour for longer, and round again. Like the
-        // original, it goes white straight away when it starts.
+        UpdateLaserFlash();
+        UpdateColourProcesses();
+    }
+
+    /// <summary>
+    ///     Moves the laser flash (entry 10) on by one game tick: white for a short time, then a random colour for longer, and
+    ///     round again. Like the original, it goes white straight away when it starts.
+    /// </summary>
+    private void UpdateLaserFlash()
+    {
         _laserFlashClockUnits += ArcadeClock.UnitsPerPortTick;
         var waitClockUnits = ArcadeClock.ToClockUnits(_laserFlashWaitArcadeFrames);
         while (_laserFlashClockUnits >= waitClockUnits)
@@ -183,7 +191,11 @@ public sealed class PaletteAnimator
 
             _gamePalette.SetPaletteIndexValue(10, flashColour);
         }
+    }
 
+    /// <summary>Moves the other processes on by one game tick.</summary>
+    private void UpdateColourProcesses()
+    {
         foreach (var process in _colourProcesses)
         {
             // A suspended entry is a process the original has ended: it does not advance either, so resuming picks it up

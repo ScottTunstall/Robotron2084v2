@@ -226,13 +226,9 @@ public sealed class HighScorePalette
     /// <param name="gamePalette">The palette to change.</param>
     public void Update(GamePalette gamePalette)
     {
-        for (var i = 0; i < _colourProcesses.Length; i++)
+        var runningProcessCount = GetRunningProcessCount();
+        for (var i = 0; i < runningProcessCount; i++)
         {
-            // The pulsing processes do not exist until the page has finished printing.
-            if (i >= RampProcessStart &&
-                !RampsStarted)
-                continue;
-
             var process = _colourProcesses[i];
             process.ClockUnits += ArcadeClock.UnitsPerPortTick;
             var period = ArcadeClock.ToClockUnits(process.ArcadeFramesPerCycle);
@@ -243,6 +239,12 @@ public sealed class HighScorePalette
             process.ColourIndex = Advance(process.ColourTable, process.ColourIndex);
             Apply(gamePalette, process, process.ColourTable[process.ColourIndex]);
         }
+    }
+
+    /// <summary>Gets how many of the processes are running. The pulsing ones, at the end, do not exist until the page has finished printing.</summary>
+    private int GetRunningProcessCount()
+    {
+        return RampsStarted ? _colourProcesses.Length : RampProcessStart;
     }
 
     /// <summary>Finds the next colour in a table. A zero in the table is skipped, so the process goes back to the start.</summary>
