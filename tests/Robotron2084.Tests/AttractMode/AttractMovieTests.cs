@@ -212,10 +212,7 @@ public sealed class AttractMovieTests
         for (var tick = 0; tick < 60_000 && !attractMovie.IsFinished(); tick++)
         {
             attractMovie.Update(Tick());
-            foreach (var item in attractMovie.AttractObjectMachine.Objects)
-                if (item.Descriptor is { } descriptor)
-                    seen.Add(descriptor.Animation);
-
+            AddAnimations(seen, attractMovie.AttractObjectMachine);
             if (attractMovie.AttractPageMachine.Message is { } message)
                 messages.Add(message.Text);
 
@@ -238,6 +235,13 @@ public sealed class AttractMovieTests
         Assert.Contains("MOMMY", messages);
         Assert.Contains("DADDY", messages);
         Assert.Contains("MIKEY", messages);
+    }
+
+    private static void AddAnimations(HashSet<MovieAnimation> seen, AttractObjectMachine attractObjectMachine)
+    {
+        foreach (var item in attractObjectMachine.Objects)
+            if (item.Descriptor is { } descriptor)
+                seen.Add(descriptor.Animation);
     }
 
     /// <summary>The story text as lines: cells grouped by row, in pen order.</summary>
