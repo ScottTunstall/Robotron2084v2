@@ -186,7 +186,7 @@ public sealed class RobotTaunts
     /// </summary>
     public static RobotTaunts CreateWithGameSpeech()
     {
-        return new RobotTaunts(new Random(), Speech.IsBusy, Sound.IsWaveEndMusicPlaying,
+        return new RobotTaunts(Random.Shared, Speech.IsBusy, Sound.IsWaveEndMusicPlaying,
             (berzerkVoiceSetting, speechPriority, berzerkWords) => Speech.SayBerzerk(berzerkVoiceSetting, speechPriority, [.. berzerkWords]));
     }
 
