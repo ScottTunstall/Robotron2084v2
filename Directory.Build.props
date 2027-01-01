@@ -6,10 +6,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- Roslynator and the threading analyzers (VSTHRD) for every project. -->
+  <!-- Roslynator, the threading analyzers (VSTHRD) and SonarAnalyzer for every project. -->
   <ItemGroup>
     <PackageReference Include="Roslynator.Analyzers" Version="5.0.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="all" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- CA1502's threshold lives in a code-metrics config file, not in .editorconfig
