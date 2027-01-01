@@ -105,8 +105,7 @@ public sealed class EvilOtto : IEntity, IAnimationFrameSource, IRunsOff
             return;
         }
 
-        if (_animationArcadeFrameTimer.Tick(EvilOttoTuning.AnimationIntervalArcadeFrames))
-            ShowNextAnimationFrame();
+        ShowNextAnimationFrameIfDue();
 
         var playfieldBounds = playField.GetPlayfieldBounds();
         _evilOttoSpeedProgression.Update();
@@ -232,6 +231,12 @@ public sealed class EvilOtto : IEntity, IAnimationFrameSource, IRunsOff
     private bool IsTargetPlayerOut()
     {
         return TargetPlayer.IsDead() && TargetPlayer.Lives <= 0;
+    }
+
+    private void ShowNextAnimationFrameIfDue()
+    {
+        if (_animationArcadeFrameTimer.Tick(EvilOttoTuning.AnimationIntervalArcadeFrames))
+            ShowNextAnimationFrame();
     }
 
     /// <summary>Moves the animation on to its next frame, and from the last back to the first.</summary>

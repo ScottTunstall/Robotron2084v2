@@ -193,33 +193,11 @@ public sealed class StripEffect : IEntity
         if (!this.IsAlive() || !IsVisible())
             return;
 
+        // FillStrips works in the sprite's own pixels, so it is given the sprite's own width and height.
         var animationFrameTexture = _getAnimationFrame();
-
-        // GetStrips works in the sprite's own pixels, so it is given the sprite's own width and height.
-        var spriteWidth = animationFrameTexture.Width;
-        var spriteRows = animationFrameTexture.Height;
-
-        FillStrips(_drawStrips, spriteWidth, spriteRows);
+        FillStrips(_drawStrips, animationFrameTexture.Width, animationFrameTexture.Height);
         foreach (var strip in _drawStrips)
-        {
-            // Each strip is one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.
-            const int scale = ScreenSize.PortPixelsPerArcadePixel;
-            var left = strip.X * scale;
-            var top = strip.Y * scale;
-            var source = new Rectangle(strip.SourceIndex, 0, 1, spriteRows);
-            var destination = new Rectangle(left, top, scale, spriteRows * scale);
-            var isOneRow = Axis == StripFanAxis.Rows;
-            if (isOneRow)
-            {
-                source = new Rectangle(0, strip.SourceIndex, spriteWidth, 1);
-                destination = new Rectangle(left, top, spriteWidth * scale, scale);
-            }
-
-            if (_stripDrawer is { } stripDrawer)
-                stripDrawer.DrawStrip(spriteBatch, animationFrameTexture, source, destination);
-            else
-                spriteBatch.Draw(animationFrameTexture, destination, source, Color.White);
-        }
+            DrawStrip(spriteBatch, animationFrameTexture, strip);
     }
 
     /// <summary>Makes an appear for an entity. The strips start far apart and close up to make the sprite.</summary>
@@ -477,15 +455,11 @@ public sealed class StripEffect : IEntity
     /// <param name="spriteRows">The sprite's height, in its own pixels.</param>
     internal void FillStrips(List<Strip> strips, int spriteWidth, int spriteRows)
     {
-        var fansByRows = Axis == StripFanAxis.Rows;
-        var extent = spriteWidth;
-        if (fansByRows)
-            extent = spriteRows;
-
         strips.Clear();
-        var spacing = _spacingAccumulator >> 8;
-        if (spacing < 1)
-            spacing = 1;
+        var extent = GetExtent(spriteWidth, spriteRows);
+
+        // The gap is counted in the sprite's own pixels, for rows and for columns alike. Counting a column as 2 pixels wide would make the strips fly apart twice as fast as in the arcade.
+        var spacing = GetSpacing();
 
         // The strips spread out from one chosen strip, or from the middle strip when none was chosen.
         var split = GetCentreStripIndex(extent);
@@ -493,42 +467,18 @@ public sealed class StripEffect : IEntity
         // The sprite is drawn in the middle of its box, so this finds where the sprite's own top-left corner is.
         var (spriteLeft, spriteTop) = GetSpritePlacement(_bounds, spriteWidth, spriteRows);
 
-        // Where the chosen strip is on the screen: its row, or its column when the sprite is cut into columns.
-        var spriteStart = spriteLeft;
-        if (fansByRows)
-            spriteStart = spriteTop;
-
-        var centre = spriteStart + split;
-
-        // The gap is counted in the sprite's own pixels, for rows and for columns alike. Counting a column as 2 pixels wide would make the strips fly apart twice as fast as in the arcade.
-        var step = spacing;
-
-        // Where the first strip goes. The arcade has a bug here, and it is kept: when the chosen strip is the very first strip, the half gap is left out.
-        var half = spacing >> 1;
-        if (split == 0)
-            half = 0;
-
-        var fanBase = centre - (spacing * split) + half;
-
         // How far each strip slides to the side for a diagonal shot. A strip slides further the further it is from the chosen strip, and strips on opposite sides of the chosen strip slide opposite ways.
         // The slide is not scaled up with the screen, because then the strips would slide too far.
         var drift = Slope * (spacing >> 1) * ScreenSize.ArcadePixelsPerByte;
 
+        var fanOffset = split - (spacing * split) + GetHalfGap(spacing, split);
         for (var i = 0; i < extent; i++)
         {
-            var along = fanBase + (i * step);
+            var along = fanOffset + (i * spacing);
             var lateral = (i - split) * drift;
-
-            var x = along;
-            var y = spriteTop + lateral;
-            if (fansByRows)
-            {
-                x = spriteLeft + lateral;
-                y = along;
-            }
-
-            if (IsInside(x, y, spriteWidth, spriteRows))
-                strips.Add(new Strip(i, x, y));
+            var strip = CreateStrip(i, along, lateral, new Point(spriteLeft, spriteTop));
+            if (IsInside(strip.X, strip.Y, spriteWidth, spriteRows))
+                strips.Add(strip);
         }
     }
 
@@ -538,12 +488,66 @@ public sealed class StripEffect : IEntity
         return Kind == StripEffectKind.Explode || _hasAppearBeenDrawn;
     }
 
+    /// <summary>Draws one strip: one row or one column of the sprite, drawn PortPixelsPerArcadePixel times bigger on the screen.</summary>
+    /// <param name="spriteBatch">What to draw with.</param>
+    /// <param name="animationFrameTexture">The sprite.</param>
+    /// <param name="strip">The strip.</param>
+    private void DrawStrip(SpriteBatch spriteBatch, Texture2D animationFrameTexture, Strip strip)
+    {
+        const int scale = ScreenSize.PortPixelsPerArcadePixel;
+        var left = strip.X * scale;
+        var top = strip.Y * scale;
+        var source = new Rectangle(strip.SourceIndex, 0, 1, animationFrameTexture.Height);
+        var destination = new Rectangle(left, top, scale, animationFrameTexture.Height * scale);
+        var isOneRow = Axis == StripFanAxis.Rows;
+        if (isOneRow)
+        {
+            source = new Rectangle(0, strip.SourceIndex, animationFrameTexture.Width, 1);
+            destination = new Rectangle(left, top, animationFrameTexture.Width * scale, scale);
+        }
+
+        if (_stripDrawer is { } stripDrawer)
+            stripDrawer.DrawStrip(spriteBatch, animationFrameTexture, source, destination);
+        else
+            spriteBatch.Draw(animationFrameTexture, destination, source, Color.White);
+    }
+
+    /// <summary>Gets how many strips the sprite is cut into: its rows, or its columns.</summary>
+    /// <param name="spriteWidth">How wide the sprite is, in its own pixels.</param>
+    /// <param name="spriteRows">How tall the sprite is, in its own rows.</param>
+    private int GetExtent(int spriteWidth, int spriteRows)
+    {
+        return Axis == StripFanAxis.Rows ? spriteRows : spriteWidth;
+    }
+
     /// <summary>Gets which strip the others close in on or fly away from.</summary>
     /// <param name="extent">How many strips the sprite is cut into.</param>
     /// <returns>The strip the effect was given, or the middle one when it was given none.</returns>
     private int GetCentreStripIndex(int extent)
     {
         return _getCentreStripIndex?.Invoke(extent) ?? (extent / 2);
+    }
+
+    /// <summary>Gets the half gap that every strip is moved on by.</summary>
+    /// <param name="spacing">The gap between the strips, in the sprite's own pixels.</param>
+    /// <param name="split">The chosen strip.</param>
+    /// <remarks>The arcade has a bug here, and it is kept: when the chosen strip is the very first strip, the half gap is left out.</remarks>
+    private static int GetHalfGap(int spacing, int split)
+    {
+        return split == 0 ? 0 : spacing >> 1;
+    }
+
+    /// <summary>Makes one strip, from where it is along the way the strips spread out and how far it has slid to the side.</summary>
+    /// <param name="sourceIndex">The row or column of the sprite the strip is.</param>
+    /// <param name="along">How far the strip is down from the sprite's top, or across from its left when the sprite is cut into columns.</param>
+    /// <param name="lateral">How far the strip has slid the other way.</param>
+    /// <param name="spriteTopLeft">Where the sprite's own top-left corner is.</param>
+    private Strip CreateStrip(int sourceIndex, int along, int lateral, Point spriteTopLeft)
+    {
+        if (Axis == StripFanAxis.Rows)
+            return new Strip(sourceIndex, spriteTopLeft.X + lateral, spriteTopLeft.Y + along);
+
+        return new Strip(sourceIndex, spriteTopLeft.X + along, spriteTopLeft.Y + lateral);
     }
 
     /// <summary>Says whether a strip is inside the area strips may be drawn in. A strip outside it is not drawn.</summary>

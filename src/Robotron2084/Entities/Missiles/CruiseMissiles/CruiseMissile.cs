@@ -273,35 +273,52 @@ public sealed class CruiseMissile : IEntity, IRemovable
     {
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         var positionBeforeMove = _position;
+        MoveSideways(bounds);
+        MoveUpOrDown(bounds);
+        LeaveMark(positionBeforeMove);
+    }
+
+    /// <summary>Moves the missile left or right, and turns it round at a wall.</summary>
+    /// <param name="bounds">The inside of the wall.</param>
+    private void MoveSideways(Rectangle bounds)
+    {
+        if (_velocity.X == 0)
+            return;
+
+        var x = _position.X + _velocity.X;
         var lastX = bounds.Right - ScreenSize.ToPortPixelsFromColumns(ColumnsFromRightWallMin);
-        var rowPixels = ScreenSize.ToPortPixelsFromArcadePixels(1);
-
-        if (_velocity.X != 0)
+        if (x < bounds.X || x > lastX)
         {
-            var x = _position.X + _velocity.X;
-            if (x < bounds.X || x > lastX)
-            {
-                _velocity = _velocity with { X = -_velocity.X };
-                x = _position.X + _velocity.X;
-            }
-
-            _position = _position with { X = Math.Clamp(x, bounds.X, lastX) };
+            _velocity = _velocity with { X = -_velocity.X };
+            x = _position.X + _velocity.X;
         }
 
-        if (_velocity.Y != 0)
-        {
-            var y = _position.Y + _velocity.Y;
-            if (y < bounds.Y || y > bounds.Bottom - rowPixels)
-            {
-                _velocity = _velocity with { Y = -_velocity.Y };
-                y = _position.Y + _velocity.Y;
-            }
+        _position = _position with { X = Math.Clamp(x, bounds.X, lastX) };
+    }
 
-            _position = _position with { Y = Math.Clamp(y, bounds.Y, bounds.Bottom - rowPixels) };
+    /// <summary>Moves the missile up or down, and turns it round at a wall.</summary>
+    /// <param name="bounds">The inside of the wall.</param>
+    private void MoveUpOrDown(Rectangle bounds)
+    {
+        if (_velocity.Y == 0)
+            return;
+
+        var y = _position.Y + _velocity.Y;
+        var lastY = bounds.Bottom - ScreenSize.ToPortPixelsFromArcadePixels(1);
+        if (y < bounds.Y || y > lastY)
+        {
+            _velocity = _velocity with { Y = -_velocity.Y };
+            y = _position.Y + _velocity.Y;
         }
 
-        // Leave a mark where the missile just was. When there are too many marks, the oldest one is taken away.
-        _trail.Add(positionBeforeMove);
+        _position = _position with { Y = Math.Clamp(y, bounds.Y, lastY) };
+    }
+
+    /// <summary>Leaves a mark where the missile just was. When there are too many marks, the oldest one is taken away.</summary>
+    /// <param name="position">Where the missile was.</param>
+    private void LeaveMark(IntVector2 position)
+    {
+        _trail.Add(position);
         if (_trail.Count > CruiseMissileTuning.TrailMarks)
             _trail.RemoveAt(0);
     }

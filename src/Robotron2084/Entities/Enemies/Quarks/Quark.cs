@@ -206,20 +206,13 @@ public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource
         if (!this.IsAlive())
             return;
 
-        if (!_hasPickedFirstDirection)
-        {
-            _hasPickedFirstDirection = true;
-            SetRandomVelocity(playField.GetPlayfieldBounds());
-        }
+        PickFirstDirectionIfNeeded(playField);
 
         // Everything stops when the player dies (ROM: $30F9, which ends every task).
         if (playField.IsLive() && playField.RobotsFrozen())
             return;
 
-        // Before the wave has started, the quark spins but does not move (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-
+        MoveIfDue(playField);
         if (_beatArcadeFrameTimer.Tick(QuarkTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
     }
@@ -321,6 +314,24 @@ public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource
         return new IntVector2(x, y);
     }
 
+    private void PickFirstDirectionIfNeeded(PlayField playField)
+    {
+        if (_hasPickedFirstDirection)
+            return;
+
+        _hasPickedFirstDirection = true;
+        SetRandomVelocity(playField.GetPlayfieldBounds());
+    }
+
+    /// <summary>Moves the quark when it is time to. Before the wave has started, it spins but does not move.</summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>ROM: <c>RRS22.ASM</c> <c>OPRC80</c>; <c>STATUS</c> bit 3.</remarks>
+    private void MoveIfDue(PlayField playField)
+    {
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+    }
+
     /// <summary>
     ///     What the quark does on its <see cref="ArcadeFrameTimer">beat</see>. It spins, drops tanks or flees, and picks a new direction when its countdown runs out.
     /// </summary>
@@ -333,23 +344,26 @@ public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource
     private void ActOnBeat(PlayField playField)
     {
         if (!_isFleeing)
-        {
-            if (!_isDroppingTanks && IsSpinCountdownOver(playField))
-            {
-                _isDroppingTanks = true;
-                SetRandomDropCountdown();
-                AdvanceDropping(playField);
-            }
-            else if (_isDroppingTanks)
-            {
-                AdvanceDropping(playField);
-            }
-        }
+            SpinOrDrop(playField);
 
         if (_isFleeing)
             ActOnFleeBeat(playField);
         else if (--_newDirectionBeatsRemaining <= 0)
             SetRandomVelocity(playField.GetPlayfieldBounds());
+    }
+
+    /// <summary>Spins until the countdown to the dropping is over, and then drops tanks.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void SpinOrDrop(PlayField playField)
+    {
+        if (!_isDroppingTanks && IsSpinCountdownOver(playField))
+        {
+            _isDroppingTanks = true;
+            SetRandomDropCountdown();
+        }
+
+        if (_isDroppingTanks)
+            AdvanceDropping(playField);
     }
 
     /// <summary>
@@ -392,20 +406,26 @@ public sealed class Quark : IEntity, IAnimationFrameSource, ICollisionMaskSource
     {
         for (var tries = 0; tries < DropTriesPerBeatMax && --_dropBeatsRemaining <= 0; tries++)
         {
-            if (playField.MidWaveSpawners.TankSpawner.CanSpawn())
-            {
-                DropTank(playField);
-                if (--_tanksRemaining <= 0)
-                {
-                    StartFlee();
-                    return;
-                }
-            }
+            DropTankIfRoom(playField);
+            if (_isFleeing)
+                return;
 
             SetRandomDropCountdown();
         }
 
         _animationFrameIndex = (_animationFrameIndex + 1) % QuarkTuning.TotalAnimationFrames;
+    }
+
+    /// <summary>Drops a tank if the playfield has room for one. After its last tank the quark flees.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void DropTankIfRoom(PlayField playField)
+    {
+        if (!playField.MidWaveSpawners.TankSpawner.CanSpawn())
+            return;
+
+        DropTank(playField);
+        if (--_tanksRemaining <= 0)
+            StartFlee();
     }
 
     /// <summary>

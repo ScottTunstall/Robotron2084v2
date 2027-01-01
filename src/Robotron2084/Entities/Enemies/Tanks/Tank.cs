@@ -220,13 +220,9 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
             return;
 
         // A growing tank cannot move or fire. It may finish growing on this tick, and then it has a beat at once.
+        GrowIfDue();
         if (IsGrowing())
-        {
-            if (_growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
-                TakeGrowStep();
-            if (IsGrowing())
-                return;
-        }
+            return;
 
         if (_beatArcadeFrameTimer.Tick(TankTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
@@ -382,6 +378,13 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
         return 1 + random.Next(NewDestinationBeatsMax);
     }
 
+    /// <summary>Takes a step of the growing when it is time for one. A grown tank is left alone.</summary>
+    private void GrowIfDue()
+    {
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(TankTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep();
+    }
+
     /// <summary>
     ///     What the tank does on its <see cref="ArcadeFrameTimer">beat</see>. It fires if it is time to, and takes a step. When it cannot take the step,
     ///     or its countdown runs out, it picks a new place to go.
@@ -479,19 +482,31 @@ public sealed class Tank : IEntity, IExplodable, IRemovable, IWaveStartRobot, IR
         _newDestinationBeatsRemaining = GetRandomNewDestinationBeats(_random);
 
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
-        IntVector2 destination;
-        var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
-        if (isHeadingForPlayer)
-            destination = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
-        else
-            destination = SpawnPlacement.PickRandomPosition(_random, bounds,
-                IsGrowing() ? TankTuning.GrowSizes[_growStep] : CollisionSizes.TankCollisionSize);
-
+        var destination = GetRandomDestination(playField);
         var columnsToGo = ScreenSize.ToWholeColumns(destination.X - bounds.X) - ScreenSize.ToWholeColumns(_position.X - bounds.X);
         var rowsToGo = ScreenSize.ToWholeRows(destination.Y - bounds.Y) - ScreenSize.ToWholeRows(_position.Y - bounds.Y);
         var dx = columnsToGo >= 0 ? 1 : -1;
         var dy = Math.Abs(rowsToGo) >= UpOrDownRowsMin ? Math.Sign(rowsToGo) : 0;
         _stepDirection = new IntVector2(dx, dy);
+    }
+
+    /// <summary>Gets where the tank goes next: sometimes where the nearest player is, and otherwise a random place.</summary>
+    /// <param name="playField">The playfield.</param>
+    /// <returns>The place, in port pixels.</returns>
+    private IntVector2 GetRandomDestination(PlayField playField)
+    {
+        var isHeadingForPlayer = _random.Next(DestinationRandomRange) <= PlayerDestinationRandomAtMost;
+        if (isHeadingForPlayer)
+            return playField.PlayfieldPlayers.GetNearestPlayerPosition(_position);
+
+        return SpawnPlacement.PickRandomPosition(_random, playField.PlayfieldWall.PlayfieldBounds, GetShownArcadeSize());
+    }
+
+    /// <summary>Gets the size of the picture showing, which is smaller while the tank is growing.</summary>
+    /// <returns>The size, in arcade pixels.</returns>
+    private (int Width, int Height) GetShownArcadeSize()
+    {
+        return IsGrowing() ? TankTuning.GrowSizes[_growStep] : CollisionSizes.TankCollisionSize;
     }
 
     /// <summary>Shows the next growing animation frame.</summary>

@@ -239,15 +239,23 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
 
         for (var doublings = 0; doublings < TankShellTuning.ReboundMaxDoublings; doublings++)
         {
-            var fastEnoughSideways = velocity.X <= sidewaysLow || velocity.X >= sidewaysHigh;
-            var fastEnoughUpAndDown = velocity.Y <= upAndDownLow || velocity.Y >= upAndDownHigh;
-            if (fastEnoughSideways || fastEnoughUpAndDown)
+            if (IsOutside(velocity.X, sidewaysLow, sidewaysHigh) || IsOutside(velocity.Y, upAndDownLow, upAndDownHigh))
                 break;
 
             velocity = new IntVector2(velocity.X * 2, velocity.Y * 2);
         }
 
         return velocity;
+    }
+
+    /// <summary>Says whether a speed is at or past either of two limits, which makes it fast enough.</summary>
+    /// <param name="speed">The speed, which is negative for left or up.</param>
+    /// <param name="low">The limit for left or up.</param>
+    /// <param name="high">The limit for right or down.</param>
+    /// <returns>True when the speed is not between the limits.</returns>
+    private static bool IsOutside(int speed, int low, int high)
+    {
+        return speed <= low || speed >= high;
     }
 
     /// <summary>Divides, rounding towards the lower number.</summary>
@@ -360,43 +368,66 @@ public sealed class TankShell : IEntity, IAnimationFrameSource, IRemovable
     /// </remarks>
     private IntVector2 GetReboundVelocity(IntVector2 playerPosition, int shellSpeed, Random random)
     {
-        var shellColumn = GetQuotientRoundedDown(_position.X, ColumnPixels);
-        var shellRow = GetQuotientRoundedDown(_position.Y, RowPixels);
-        var playerColumn = GetQuotientRoundedDown(playerPosition.X, ColumnPixels);
-        var playerRow = GetQuotientRoundedDown(playerPosition.Y, RowPixels);
-        var leftColumn = GetQuotientRoundedDown(_playfieldBounds.X, ColumnPixels);
-        var rightColumn = GetQuotientRoundedDown(_playfieldBounds.Right, ColumnPixels);
-        var topRow = GetQuotientRoundedDown(_playfieldBounds.Y, RowPixels);
-        var bottomRow = GetQuotientRoundedDown(_playfieldBounds.Bottom, RowPixels);
-
+        var shellCell = GetCell(_position.X, _position.Y);
+        var playerCell = GetCell(playerPosition.X, playerPosition.Y);
         var aimAtTopOrBottom = random.Next(2) == 1;
         var farSide = random.Next(TankShellTuning.ReboundSideRandomRange) == TankShellTuning.ReboundFarSideRandom;
-        int targetColumn;
-        int targetRow;
+        IntVector2 targetCell;
         if (aimAtTopOrBottom)
-        {
-            var missColumns = random.Next(2 * TankShellTuning.ReboundWidthMissRange) -
-                              TankShellTuning.ReboundWidthMissRange;
-            targetColumn = GetQuotientRoundedDown(missColumns + shellColumn + playerColumn, 2);
-            var playerInBottomHalf = playerRow >= (topRow + bottomRow) / 2;
-            var aimsAtBottomRow = playerInBottomHalf != farSide;
-            targetRow = topRow;
-            if (aimsAtBottomRow)
-                targetRow = bottomRow - 1; // The last row inside the wall (ROM: $4F1E).
-        }
+            targetCell = GetTopOrBottomTargetCell(shellCell, playerCell, farSide, random);
         else
-        {
-            var missRows = random.Next(2 * TankShellTuning.ReboundHeightMissRange) -
-                           TankShellTuning.ReboundHeightMissRange;
-            targetRow = GetQuotientRoundedDown(missRows + shellRow + playerRow, 2);
-            var playerInRightHalf = playerColumn >= (leftColumn + rightColumn) / 2;
-            var aimsAtRightColumn = playerInRightHalf != farSide;
-            targetColumn = leftColumn;
-            if (aimsAtRightColumn)
-                targetColumn = rightColumn - 1; // The last column inside the wall (ROM: $4EF5).
-        }
+            targetCell = GetSideTargetCell(shellCell, playerCell, farSide, random);
 
-        return GetBoostedVelocity(new IntVector2(targetColumn - shellColumn, targetRow - shellRow), shellSpeed);
+        return GetBoostedVelocity(targetCell - shellCell, shellSpeed);
+    }
+
+    /// <summary>Gets the spot on the top or bottom wall that a shot is aimed at: about half way from the shell to the player.</summary>
+    /// <param name="shellCell">The shell's column and row.</param>
+    /// <param name="playerCell">The player's column and row.</param>
+    /// <param name="isFarSide">True to aim at the wall the player is further from.</param>
+    /// <param name="random">How far the aim is out.</param>
+    /// <returns>The spot's column and row.</returns>
+    private IntVector2 GetTopOrBottomTargetCell(IntVector2 shellCell, IntVector2 playerCell, bool isFarSide, Random random)
+    {
+        var missColumns = random.Next(2 * TankShellTuning.ReboundWidthMissRange) - TankShellTuning.ReboundWidthMissRange;
+        var targetColumn = GetQuotientRoundedDown(missColumns + shellCell.X + playerCell.X, 2);
+        var topRow = GetQuotientRoundedDown(_playfieldBounds.Y, RowPixels);
+        var bottomRow = GetQuotientRoundedDown(_playfieldBounds.Bottom, RowPixels);
+        var playerInBottomHalf = playerCell.Y >= (topRow + bottomRow) / 2;
+        var aimsAtBottomRow = playerInBottomHalf != isFarSide;
+        if (!aimsAtBottomRow)
+            return new IntVector2(targetColumn, topRow);
+
+        return new IntVector2(targetColumn, bottomRow - 1); // The last row inside the wall (ROM: $4F1E).
+    }
+
+    /// <summary>Gets the spot on the left or right wall that a shot is aimed at: about half way from the shell to the player.</summary>
+    /// <param name="shellCell">The shell's column and row.</param>
+    /// <param name="playerCell">The player's column and row.</param>
+    /// <param name="isFarSide">True to aim at the wall the player is further from.</param>
+    /// <param name="random">How far the aim is out.</param>
+    /// <returns>The spot's column and row.</returns>
+    private IntVector2 GetSideTargetCell(IntVector2 shellCell, IntVector2 playerCell, bool isFarSide, Random random)
+    {
+        var missRows = random.Next(2 * TankShellTuning.ReboundHeightMissRange) - TankShellTuning.ReboundHeightMissRange;
+        var targetRow = GetQuotientRoundedDown(missRows + shellCell.Y + playerCell.Y, 2);
+        var leftColumn = GetQuotientRoundedDown(_playfieldBounds.X, ColumnPixels);
+        var rightColumn = GetQuotientRoundedDown(_playfieldBounds.Right, ColumnPixels);
+        var playerInRightHalf = playerCell.X >= (leftColumn + rightColumn) / 2;
+        var aimsAtRightColumn = playerInRightHalf != isFarSide;
+        if (!aimsAtRightColumn)
+            return new IntVector2(leftColumn, targetRow);
+
+        return new IntVector2(rightColumn - 1, targetRow); // The last column inside the wall (ROM: $4EF5).
+    }
+
+    /// <summary>Gets the column and row that a point is in, counting from the corner of the screen.</summary>
+    /// <param name="x">How far across the point is, in port pixels.</param>
+    /// <param name="y">How far down the point is, in port pixels.</param>
+    /// <returns>The column and the row.</returns>
+    private static IntVector2 GetCell(int x, int y)
+    {
+        return new IntVector2(GetQuotientRoundedDown(x, ColumnPixels), GetQuotientRoundedDown(y, RowPixels));
     }
 
     /// <summary>Makes one move, as long as it stays inside the wall (see <see cref="ObjectMover" />).</summary>

@@ -641,26 +641,35 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         if (_isMovingHorizontally)
         {
-            var destinationX = target.X + ScreenSize.ToPortPixelsFromColumns(offsetFromTarget);
-            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(DestinationWrapColumnsPastRightWall))
-                destinationX = bounds.X;
-
-            Direction = Direction8.Right;
-            var isDestinationLeftOrLevel = destinationX <= _position.X;
-            if (isDestinationLeftOrLevel)
-                Direction = Direction8.Left;
+            Direction = GetSidewaysDirection(target.X + ScreenSize.ToPortPixelsFromColumns(offsetFromTarget), bounds);
+            return;
         }
-        else
-        {
-            var destinationY = target.Y + ScreenSize.ToPortPixelsFromArcadePixels(offsetFromTarget);
-            if (destinationY < bounds.Y - ScreenSize.ToPortPixelsFromArcadePixels(DestinationWrapRowsAboveTopWall))
-                destinationY = bounds.Bottom;
 
-            Direction = Direction8.Down;
-            var isDestinationAboveOrLevel = destinationY <= _position.Y;
-            if (isDestinationAboveOrLevel)
-                Direction = Direction8.Up;
-        }
+        Direction = GetUpOrDownDirection(target.Y + ScreenSize.ToPortPixelsFromArcadePixels(offsetFromTarget), bounds);
+    }
+
+    /// <summary>Gets whether the hulk goes left or right to reach a spot.</summary>
+    /// <param name="destinationX">How far across the spot is. One far past the right wall counts as being at the left wall.</param>
+    /// <param name="bounds">The inside of the wall.</param>
+    /// <returns>Right when the spot is to the right of the hulk, or left.</returns>
+    private Direction8 GetSidewaysDirection(int destinationX, Rectangle bounds)
+    {
+        if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(DestinationWrapColumnsPastRightWall))
+            destinationX = bounds.X;
+
+        return destinationX > _position.X ? Direction8.Right : Direction8.Left;
+    }
+
+    /// <summary>Gets whether the hulk goes up or down to reach a spot.</summary>
+    /// <param name="destinationY">How far down the spot is. One far above the top wall counts as being at the bottom wall.</param>
+    /// <param name="bounds">The inside of the wall.</param>
+    /// <returns>Down when the spot is below the hulk, or up.</returns>
+    private Direction8 GetUpOrDownDirection(int destinationY, Rectangle bounds)
+    {
+        if (destinationY < bounds.Y - ScreenSize.ToPortPixelsFromArcadePixels(DestinationWrapRowsAboveTopWall))
+            destinationY = bounds.Bottom;
+
+        return destinationY > _position.Y ? Direction8.Down : Direction8.Up;
     }
 
     /// <summary>

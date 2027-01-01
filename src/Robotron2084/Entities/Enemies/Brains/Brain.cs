@@ -344,8 +344,7 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
 
         if (_victim is { } victim)
         {
-            if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
-                TakeReprogramStep(playField, victim);
+            TakeReprogramStepIfDue(playField, victim);
             return;
         }
 
@@ -774,6 +773,15 @@ public sealed class Brain : IEntity, IExplodable, IRemovable, IWaveStartRobot, I
     private FamilyMember? GetTarget(PlayField playField)
     {
         return playField.PlayfieldEntities.FamilyList.GetMemberInSlot(_targetSlot);
+    }
+
+    /// <summary>Does a step of the reprogramming when it is time for one.</summary>
+    /// <param name="playField">The playfield the brain is on.</param>
+    /// <param name="victim">The family member or player being reprogrammed.</param>
+    private void TakeReprogramStepIfDue(PlayField playField, IBrainVictim victim)
+    {
+        if (_reprogramArcadeFrameTimer.Tick(ReprogramTuning.StepIntervalArcadeFrames))
+            TakeReprogramStep(playField, victim);
     }
 
     /// <summary>

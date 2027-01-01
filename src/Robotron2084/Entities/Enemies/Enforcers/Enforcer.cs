@@ -180,23 +180,9 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
             return;
 
         // A growing enforcer cannot move or shoot. It may finish growing on this tick, and then it moves at once.
-        if (IsGrowing())
-        {
-            if (_growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
-                TakeGrowStep(playField);
-            if (IsGrowing())
-                return;
-        }
-
-        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
-            ActOnBeat(playField);
-        if (--_ticksToFireBeat <= 0)
-        {
-            _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
-            FireIfDue(playField);
-        }
+        GrowIfDue(playField);
+        if (!IsGrowing())
+            MoveAndFire(playField);
     }
 
     /// <summary>Draws the enforcer: a growing animation frame while it grows, and the full-size one after that.</summary>
@@ -295,6 +281,31 @@ public sealed class Enforcer : IEntity, IExplodable, IRemovable, IRunsOff
     {
         var beats = random.Next(NewDestinationBeatsMaxExclusive);
         return beats == 0 ? BeatsWhenCountdownIsZero : beats;
+    }
+
+    /// <summary>Takes a step of the growing when it is time for one. A grown enforcer is left alone.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void GrowIfDue(PlayField playField)
+    {
+        if (IsGrowing() && _growArcadeFrameTimer.Tick(EnforcerTuning.GrowIntervalArcadeFrames))
+            TakeGrowStep(playField);
+    }
+
+    /// <summary>What a grown enforcer does on a tick: it moves, acts on its beat and fires, each when it is time to.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void MoveAndFire(PlayField playField)
+    {
+        if (_moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+
+        if (_beatArcadeFrameTimer.Tick(EnforcerTuning.BeatIntervalArcadeFrames))
+            ActOnBeat(playField);
+
+        if (--_ticksToFireBeat <= 0)
+        {
+            _ticksToFireBeat = EnforcerTuning.FireBeatIntervalTicks;
+            FireIfDue(playField);
+        }
     }
 
     /// <summary>

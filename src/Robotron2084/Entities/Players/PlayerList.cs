@@ -85,9 +85,7 @@ public sealed class PlayerList : EntityList<Player>
             if (!player.IsAlive() || player == playerLeftOut)
                 continue;
 
-            if (nearest is null || IntVector2.ComputeDistanceSquared(player.Position, from) <
-                IntVector2.ComputeDistanceSquared(nearest.Position, from))
-                nearest = player;
+            nearest = GetNearer(player, nearest, from);
         }
 
         return nearest;
@@ -133,5 +131,19 @@ public sealed class PlayerList : EntityList<Player>
         foreach (var player in GetPlayersThatCanBeHurt())
             if (player.GetDeadlyTouch(playfieldEntities) is { } touch)
                 yield return touch;
+    }
+
+    /// <summary>Gets whichever of two players is nearer a point.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="nearest">The nearest so far, or null when none has been found.</param>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The player when it is nearer or is the first, or the nearest so far.</returns>
+    private static Player GetNearer(Player player, Player? nearest, IntVector2 from)
+    {
+        if (nearest is null)
+            return player;
+
+        var distanceSquared = IntVector2.ComputeDistanceSquared(player.Position, from);
+        return distanceSquared < IntVector2.ComputeDistanceSquared(nearest.Position, from) ? player : nearest;
     }
 }

@@ -96,17 +96,17 @@ public sealed class Gorf : IEntity, IExplodable, IRemovable, IRunsOff
         _random = entityParams.Random;
         _maxDropsX2 = drops.MaxDropsX2;
         _directionSignX = DirectionSigns.Left;
+        var startX = playfield.Bounds.Right;
         var isEnteringFromLeft = entityParams.Random.Next(2) == 0;
         if (isEnteringFromLeft)
+        {
             _directionSignX = DirectionSigns.Right;
+            startX = playfield.Bounds.X - CollisionSize.Width;
+        }
 
         var highest = playfield.Bounds.Y + HopPixels;
         var lowest = Math.Max(highest, playfield.Bounds.Bottom - CollisionSize.Height);
         _groundY = ChooseGroundY(highest, lowest, playfield.PlayerBoxToAvoid);
-        var startX = playfield.Bounds.Right;
-        if (isEnteringFromLeft)
-            startX = playfield.Bounds.X - CollisionSize.Width;
-
         _position = new IntVector2(startX, _groundY);
         _totalSteps = (playfield.Bounds.Width + CollisionSize.Width) / StepPixels;
 

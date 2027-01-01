@@ -111,21 +111,7 @@ public sealed class ScoreBurst : IEntity
 
         if (!IsVisible)
         {
-            // When the burst's steps run out, the burst goes and the points, if there are any, are shown in its place.
-            if (--_burstStepsRemaining <= 0)
-            {
-                if (!_showsPoints)
-                {
-                    LifeState = EntityLifeState.Dead;
-                    return;
-                }
-
-                IsVisible = true;
-                PointsStepsRemaining = ScoreBurstTuning.PointsSteps;
-                return;
-            }
-
-            _animationFrameIndex++;
+            TakeBurstStep();
             return;
         }
 
@@ -195,5 +181,24 @@ public sealed class ScoreBurst : IEntity
     public Rectangle GetBounds()
     {
         return _bounds;
+    }
+
+    /// <summary>Shows the burst's next animation frame. When its steps run out, the burst goes and the points, if there are any, are shown in its place.</summary>
+    private void TakeBurstStep()
+    {
+        if (--_burstStepsRemaining > 0)
+        {
+            _animationFrameIndex++;
+            return;
+        }
+
+        if (!_showsPoints)
+        {
+            LifeState = EntityLifeState.Dead;
+            return;
+        }
+
+        IsVisible = true;
+        PointsStepsRemaining = ScoreBurstTuning.PointsSteps;
     }
 }

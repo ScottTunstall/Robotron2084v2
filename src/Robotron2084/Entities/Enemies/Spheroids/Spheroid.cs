@@ -319,10 +319,7 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
         if (playField.IsLive() && playField.RobotsFrozen())
             return;
 
-        // Before the wave has started, the spheroid spins but does not move (ROM: RRS22.ASM OPRC80; STATUS bit 3).
-        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
-            MoveOnce(playField);
-
+        MoveIfDue(playField);
         if (_beatArcadeFrameTimer.Tick(SpheroidTuning.BeatIntervalArcadeFrames))
             ActOnBeat(playField);
     }
@@ -463,6 +460,15 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
         return position with { X = playfieldBounds.Right - ScreenSize.ToPortPixelsFromColumns(StartColumnsFromRightWall) };
     }
 
+    /// <summary>Moves the spheroid when it is time to. Before the wave has started, it spins but does not move.</summary>
+    /// <param name="playField">The playfield.</param>
+    /// <remarks>ROM: <c>RRS22.ASM</c> <c>OPRC80</c>; <c>STATUS</c> bit 3.</remarks>
+    private void MoveIfDue(PlayField playField)
+    {
+        if (!playField.RobotsFrozen() && _moveArcadeFrameTimer.Tick(ArcadeClock.MoveIntervalArcadeFrames))
+            MoveOnce(playField);
+    }
+
     /// <summary>
     ///     What the spheroid does on its <see cref="ArcadeFrameTimer">beat</see>. It spins, drops enforcers or escapes, and its speed changes.
     /// </summary>
@@ -475,23 +481,26 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
     private void ActOnBeat(PlayField playField)
     {
         if (!_isEscaping)
-        {
-            if (!_isDropping && IsSpinCountdownOver(playField))
-            {
-                _isDropping = true;
-                SetRandomDropCountdown();
-                AdvanceDropping(playField);
-            }
-            else if (_isDropping)
-            {
-                AdvanceDropping(playField);
-            }
-        }
+            SpinOrDrop(playField);
 
         if (_isEscaping)
             ActOnEscapeBeat(playField);
         else
             ChangeSpeed();
+    }
+
+    /// <summary>Spins until the countdown to the dropping is over, and then drops enforcers.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void SpinOrDrop(PlayField playField)
+    {
+        if (!_isDropping && IsSpinCountdownOver(playField))
+        {
+            _isDropping = true;
+            SetRandomDropCountdown();
+        }
+
+        if (_isDropping)
+            AdvanceDropping(playField);
     }
 
     /// <summary>
@@ -540,20 +549,26 @@ public sealed class Spheroid : IEntity, IAnimationFrameSource, ICollisionMaskSou
 
         for (var tries = 0; tries < DropTriesPerBeatMax && --_dropRotationsRemaining <= 0; tries++)
         {
-            if (playField.MidWaveSpawners.EnforcerSpawner.CanSpawn())
-            {
-                playField.MidWaveSpawners.EnforcerSpawner.Spawn(_position);
-                if (--_enforcersRemaining <= 0)
-                {
-                    StartEscape(); // The animation carries on from the frame it is on.
-                    return;
-                }
-            }
+            DropEnforcerIfRoom(playField);
+            if (_isEscaping)
+                return; // The animation carries on from the frame it is on.
 
             SetRandomDropCountdown();
         }
 
         _animationFrameIndex = 0;
+    }
+
+    /// <summary>Drops an enforcer if the playfield has room for one. After its last enforcer the spheroid escapes.</summary>
+    /// <param name="playField">The playfield.</param>
+    private void DropEnforcerIfRoom(PlayField playField)
+    {
+        if (!playField.MidWaveSpawners.EnforcerSpawner.CanSpawn())
+            return;
+
+        playField.MidWaveSpawners.EnforcerSpawner.Spawn(_position);
+        if (--_enforcersRemaining <= 0)
+            StartEscape();
     }
 
     /// <summary>

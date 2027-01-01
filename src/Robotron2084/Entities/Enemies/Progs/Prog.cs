@@ -662,19 +662,33 @@ public sealed class Prog : IEntity, IExplodable, IRemovable, IRunsOff
         var bounds = playField.PlayfieldWall.PlayfieldBounds;
         // A prog that was a player goes for the other player (port only, notes §158).
         var playerPosition = playField.PlayfieldPlayers.GetNearestPlayerPosition(_position, FormerPlayer);
+        return _random.Next(AxisFlipSides) == 0
+            ? GetSidewaysDirection(playerPosition.X, bounds)
+            : GetUpOrDownDirection(playerPosition.Y, bounds);
+    }
 
-        if (_random.Next(AxisFlipSides) == 0)
-        {
-            // The player can be half a column along, but the arcade only looks at whole columns.
-            var playerColumn = ScreenSize.ToWholeColumns(playerPosition.X - bounds.X);
-            var destinationX = bounds.X + ScreenSize.ToPortPixelsFromColumns(playerColumn + _offsetX);
-            if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(WrapMarginXColumns))
-                destinationX = bounds.Left;
+    /// <summary>Gets whether the prog goes left or right to reach the spot it is heading for.</summary>
+    /// <param name="playerX">How far across the player is.</param>
+    /// <param name="bounds">The inside of the wall.</param>
+    /// <returns>Right when the spot is to the right of the prog, or left.</returns>
+    private Direction8 GetSidewaysDirection(int playerX, Rectangle bounds)
+    {
+        // The player can be half a column along, but the arcade only looks at whole columns.
+        var playerColumn = ScreenSize.ToWholeColumns(playerX - bounds.X);
+        var destinationX = bounds.X + ScreenSize.ToPortPixelsFromColumns(playerColumn + _offsetX);
+        if (destinationX > bounds.Right + ScreenSize.ToPortPixelsFromColumns(WrapMarginXColumns))
+            destinationX = bounds.Left;
 
-            return destinationX <= _position.X ? Direction8.Left : Direction8.Right;
-        }
+        return destinationX <= _position.X ? Direction8.Left : Direction8.Right;
+    }
 
-        var destinationY = playerPosition.Y + ScreenSize.ToPortPixelsFromArcadePixels(_offsetY);
+    /// <summary>Gets whether the prog goes up or down to reach the spot it is heading for.</summary>
+    /// <param name="playerY">How far down the player is.</param>
+    /// <param name="bounds">The inside of the wall.</param>
+    /// <returns>Down when the spot is below the prog, or up.</returns>
+    private Direction8 GetUpOrDownDirection(int playerY, Rectangle bounds)
+    {
+        var destinationY = playerY + ScreenSize.ToPortPixelsFromArcadePixels(_offsetY);
         if (destinationY > bounds.Bottom + ScreenSize.ToPortPixelsFromArcadePixels(WrapMarginYRows))
             destinationY = bounds.Top;
 

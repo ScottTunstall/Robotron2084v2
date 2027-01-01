@@ -80,18 +80,7 @@ internal static class GruntChaseStep
         if (columnsRightOfPlayer > 0)
             dx = -StepXPixels;
 
-        var dy = 0;
-        if (rowsBelowPlayer > 0)
-        {
-            var isFarBelowPlayer = rowsBelowPlayer > StayPutGapRows;
-            if (isFarBelowPlayer)
-                dy = -StepYPixels;
-        }
-        else if (rowsBelowPlayer != -StayPutGapRows)
-        {
-            dy = StepYPixels;
-        }
-
+        var dy = GetStepY(rowsBelowPlayer);
         var y = position.Y + dy;
         if (dy != 0 && y >= playfieldBounds.Y && y + size.Height <= playfieldBounds.Bottom)
             position = position with { Y = y };
@@ -102,6 +91,17 @@ internal static class GruntChaseStep
             position = position with { X = x };
 
         return position;
+    }
+
+    /// <summary>Gets how far the step goes up or down.</summary>
+    /// <param name="rowsBelowPlayer">How many rows the robot is below the player, or a negative number when it is above.</param>
+    /// <returns>The distance in port pixels, which is negative for up and 0 when the robot stays on its row.</returns>
+    private static int GetStepY(int rowsBelowPlayer)
+    {
+        if (rowsBelowPlayer > 0)
+            return rowsBelowPlayer > StayPutGapRows ? -StepYPixels : 0;
+
+        return rowsBelowPlayer != -StayPutGapRows ? StepYPixels : 0;
     }
 
     /// <summary>Divides, rounding towards the lower number, so a gap in pixels becomes a whole number of columns or rows.</summary>
