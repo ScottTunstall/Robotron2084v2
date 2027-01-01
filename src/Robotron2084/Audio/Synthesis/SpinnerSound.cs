@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Robotron2084.Audio.Synthesis.Models;
 
 using static Robotron2084.Audio.Synthesis.InstructionCycles;
@@ -53,6 +54,8 @@ internal static class SpinnerSound
     /// <param name="boardMemory">The board's lasting variables, which hold the send count.</param>
     /// <param name="boardOutput">The board's output port.</param>
     /// <returns>The sound's output changes; they never end.</returns>
+    [SuppressMessage("Blocker Bug", "S2190:Loops and recursions should not be infinite",
+        Justification = "The sound never ends, as on the arcade's board. The caller stops reading it when the next sound starts.")]
     public static IEnumerable<OutputChange> Play(BoardMemory boardMemory, BoardOutput boardOutput)
     {
         var squareWaveSound = new SquareWaveSound(boardOutput);

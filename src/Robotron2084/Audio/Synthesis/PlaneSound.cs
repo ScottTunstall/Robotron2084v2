@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Robotron2084.Audio.Synthesis.Models;
 
 using static Robotron2084.Audio.Synthesis.InstructionCycles;
@@ -42,6 +43,8 @@ internal static class PlaneSound
     /// <summary>Plays the diving plane (sound <c>PLANE</c>).</summary>
     /// <param name="boardOutput">The board's output port.</param>
     /// <returns>The sound's output changes.</returns>
+    [SuppressMessage("Blocker Bug", "S2190:Loops and recursions should not be infinite",
+        Justification = "The sound never ends, as on the arcade's board. The caller stops reading it when the next sound starts.")]
     public static IEnumerable<OutputChange> Play(BoardOutput boardOutput)
     {
         boardOutput.Wait(SetUpCycles);

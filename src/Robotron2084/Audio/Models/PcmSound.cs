@@ -98,7 +98,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
 
     private static byte[] RequireWholeFrames(byte[] samples, AudioChannels channels)
     {
-        ArgumentNullException.ThrowIfNull(samples, nameof(Samples));
+        ArgumentNullException.ThrowIfNull(samples);
         var bytesPerFrame = BytesPerSample * (int)RequireDefined(channels);
         if (samples.Length % bytesPerFrame != 0)
             throw new ArgumentException("The samples do not fill whole frames.", nameof(samples));
@@ -108,7 +108,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
 
     private static int RequirePositive(int sampleRate)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate, nameof(SampleRate));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
         return sampleRate;
     }
 

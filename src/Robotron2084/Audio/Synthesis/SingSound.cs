@@ -128,8 +128,6 @@ internal sealed class SingSound
     private readonly BoardOutput _boardOutput;
     private byte _cyclesAtLoudness;
     private byte _cyclesAtPitch;
-    private byte _delay;
-    private bool _hasEnded;
     private byte _lastPitch;
     private byte _level;
     private byte _loudness = StartLoudness;
@@ -138,7 +136,6 @@ internal sealed class SingSound
     private byte _nextPitch;
     private byte _pitch;
     private byte _pitchChange;
-    private byte _pitchCyclesLeft;
 
     /// <summary>Creates the sound on the board's memory and output port.</summary>
     /// <param name="boardMemory">The board's lasting variables, for the random numbers.</param>
@@ -310,11 +307,10 @@ internal sealed class SingSound
     {
         _boardOutput.Wait(SingStartCycles);
         _loudnessCyclesLeft = _cyclesAtLoudness;
-        _hasEnded = false;
-        _pitchCyclesLeft = _cyclesAtPitch;
+        var pitchCyclesLeft = _cyclesAtPitch;
         _level = _loudness;
         var isStartOfCycle = true;
-        _delay = 0;
+        byte delay = 0;
         while (true)
         {
             if (isStartOfCycle)
@@ -322,21 +318,24 @@ internal sealed class SingSound
                 _level = (byte)~_level;
                 _boardOutput.Wait(FirstHalfCycles);
                 yield return _boardOutput.Store(_level);
-                _delay = _pitch;
+                delay = _pitch;
             }
 
-            _boardOutput.Wait(CountdownLoop.Runs(_delay) * DelayCountCycles);
+            _boardOutput.Wait(CountdownLoop.Runs(delay) * DelayCountCycles);
             _level = (byte)~_level;
             _boardOutput.Wait(SecondHalfCycles);
             yield return _boardOutput.Store(_level);
             _boardOutput.Wait(CountdownLoop.Runs(_pitch) * DelayCountCycles);
 
             _boardOutput.Wait(CountPitchCycles);
-            _pitchCyclesLeft--;
-            if (_pitchCyclesLeft == 0)
+            pitchCyclesLeft--;
+            bool hasEnded;
+            if (pitchCyclesLeft == 0)
             {
-                foreach (var change in StepPitch())
-                    yield return change;
+                yield return FlipLevel(PitchBeforeWriteCycles);
+                StepPitch();
+                pitchCyclesLeft = _cyclesAtPitch;
+                hasEnded = _nextPitch == _lastPitch;
             }
             else
             {
@@ -346,49 +345,46 @@ internal sealed class SingSound
                 if (isStartOfCycle)
                     continue;
 
-                foreach (var change in StepLoudness())
-                    yield return change;
+                yield return FlipLevel(LoudnessBeforeWriteCycles);
+                StepLoudness();
+                hasEnded = _level >= SignBit;
             }
 
-            if (_hasEnded)
+            if (hasEnded)
             {
                 _boardOutput.Wait(EndSingCycles);
                 yield break;
             }
 
             _boardOutput.Wait(RejoinCycles);
-            _delay = (byte)(_nextPitch - RejoinAdjustment);
+            delay = (byte)(_nextPitch - RejoinAdjustment);
             _pitch = _nextPitch;
         }
     }
 
-    /// <summary>
-    ///     The loudness steps on (<c>SING</c>, after <c>DEC C$AMP$</c> reaches zero): the level flips and the loudness
-    ///     changes.
-    /// </summary>
+    /// <summary>Flips the level and writes it to the port, as the pitch or the loudness is about to step on.</summary>
+    /// <param name="cyclesBeforeWrite">The clock cycles the board spends before it writes.</param>
     /// <returns>The write.</returns>
-    private IEnumerable<OutputChange> StepLoudness()
+    private OutputChange FlipLevel(int cyclesBeforeWrite)
     {
         _level = (byte)~_level;
-        _boardOutput.Wait(LoudnessBeforeWriteCycles);
-        yield return _boardOutput.Store(_level);
+        _boardOutput.Wait(cyclesBeforeWrite);
+        return _boardOutput.Store(_level);
+    }
+
+    /// <summary>The loudness steps on (<c>SING</c>, after <c>DEC C$AMP$</c> reaches zero).</summary>
+    private void StepLoudness()
+    {
         _loudnessCyclesLeft = _cyclesAtLoudness;
         _nextPitch = _pitch;
         _boardOutput.Wait(LoudnessAfterWriteCycles);
         _level += _loudnessChange;
-        _hasEnded = _level >= SignBit;
     }
 
-    /// <summary>The pitch steps on (<c>SING4</c>): the level flips and the pitch moves on, or the sound ends.</summary>
-    /// <returns>The write.</returns>
-    private IEnumerable<OutputChange> StepPitch()
+    /// <summary>The pitch steps on (<c>SING4</c>).</summary>
+    private void StepPitch()
     {
-        _level = (byte)~_level;
-        _boardOutput.Wait(PitchBeforeWriteCycles);
-        yield return _boardOutput.Store(_level);
-        _pitchCyclesLeft = _cyclesAtPitch;
         _nextPitch = (byte)(_pitch - _pitchChange);
         _boardOutput.Wait(PitchAfterWriteCycles);
-        _hasEnded = _nextPitch == _lastPitch;
     }
 }

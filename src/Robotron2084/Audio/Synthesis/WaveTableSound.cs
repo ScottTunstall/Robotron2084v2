@@ -523,7 +523,8 @@ internal sealed class WaveTableSound
     /// <returns>The output changes.</returns>
     private IEnumerable<OutputChange> PlayPattern()
     {
-        for (var place = _patternStart; ; place++)
+        var place = _patternStart;
+        while (true)
         {
             _boardOutput.Wait(ReadPitchCycles);
             if (place == _patternEnd)
@@ -533,6 +534,8 @@ internal sealed class WaveTableSound
             _boardOutput.Wait(StartPitchCycles);
             foreach (var change in PlayAtPitch(wait))
                 yield return change;
+
+            place++;
         }
     }
 
@@ -541,7 +544,8 @@ internal sealed class WaveTableSound
     private int? SearchPattern()
     {
         var hasStart = false;
-        for (var place = _patternStart; ; place++)
+        var place = _patternStart;
+        while (true)
         {
             _boardOutput.Wait(CheckDirectionCycles);
             var isPlayable = IsPlayable(WaveTableData.Patterns[place]);
@@ -560,12 +564,13 @@ internal sealed class WaveTableSound
             }
 
             _boardOutput.Wait(NextPitchCycles);
-            if (place + 1 != _patternEnd)
+            place++;
+            if (place != _patternEnd)
                 continue;
 
             _boardOutput.Wait(CheckFoundCycles);
             if (hasStart)
-                return place + 1;
+                return place;
 
             return null;
         }
