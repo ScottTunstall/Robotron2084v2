@@ -38,10 +38,7 @@ public sealed class ArcadeMovementSpeedTests
         {
             var playField = CreateLiveField();
             var spheroid = new Spheroid(TestEntityParams.Create(new Random(seed)), GetMiddle(playField), 1, 3);
-            for (var tick = 0; tick < 4000 && !spheroid.IsEscaping; tick++)
-                spheroid.Update(new GameTime(), playField);
-
-            Assert.True(spheroid.IsEscaping);
+            UpdateUntilItEscapes(spheroid, playField);
             var start = spheroid.Position;
             if (start.X < bounds.X + 150 || start.X > bounds.Right - 150)
                 continue;
@@ -180,6 +177,14 @@ public sealed class ArcadeMovementSpeedTests
                 ticks.Add(tick);
 
         Assert.Equal(ThreeFrameBeatTicks, ticks);
+    }
+
+    private static void UpdateUntilItEscapes(Spheroid spheroid, PlayField playField)
+    {
+        for (var tick = 0; tick < 4000 && !spheroid.IsEscaping; tick++)
+            spheroid.Update(new GameTime(), playField);
+
+        Assert.True(spheroid.IsEscaping);
     }
 
     private static PlayField CreateLiveField()

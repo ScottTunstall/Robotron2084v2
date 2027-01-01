@@ -187,21 +187,11 @@ public sealed class SparkTests
             playField.MidWaveSpawners.SparkSpawner.Spawn(centre, new IntVector2(centre.X + 1, centre.Y)); // +1 keeps vx non-zero
             var spark = playField.PlayfieldEntities.Sparks[^1];
 
-            var diedAt = -1;
-            for (var tick = 1; tick <= 400; tick++)
-            {
-                playField.Update(OneTick());
-                if (spark.IsDead())
-                {
-                    diedAt = tick;
-                    break;
-                }
-            }
-
-            Assert.True(diedAt > 0, $"seed {seed}: spark never died");
+            var diedAt = GetTicksToDeath(spark, playField);
+            Assert.True(diedAt is not null, $"seed {seed}: spark never died");
             var minTicks = ArcadeClock.ToPortTicks(SparkTuning.SparkLifeMinArcadeFrames);
             var maxTicks = ArcadeClock.ToPortTicks(SparkTuning.SparkLifeMaxArcadeFrames);
-            Assert.InRange(diedAt, minTicks, maxTicks);
+            Assert.InRange(diedAt.Value, minTicks, maxTicks);
         }
     }
 
@@ -247,6 +237,18 @@ public sealed class SparkTests
         const int maxAccelSubpixels = SparkTuning.SparkAccelArcadeRange * subpixelsPerPortPxPerMove;
         Assert.InRange(expected.X, -maxAccelSubpixels, maxAccelSubpixels);
         Assert.InRange(expected.Y, -maxAccelSubpixels, maxAccelSubpixels);
+    }
+
+    private static int? GetTicksToDeath(Spark spark, PlayField playField)
+    {
+        for (var tick = 1; tick <= 400; tick++)
+        {
+            playField.Update(OneTick());
+            if (spark.IsDead())
+                return tick;
+        }
+
+        return null;
     }
 
     private static PlayField CreateField(int seed)

@@ -91,8 +91,7 @@ public sealed class ArcadeBehaviourTests
         {
             var playField = CreateLiveField();
             var quark = new Quark(TestEntityParams.Create(new Random(seed)), GetMiddle(playField), new QuarkWaveParams(10, 1));
-            for (var tick = 0; tick < 200 && playField.PlayfieldEntities.Tanks.CountAlive() == 0; tick++)
-                quark.Update(new GameTime(), playField);
+            UpdateUntilItDropsATank(quark, playField);
 
             var drops = playField.PlayfieldEntities.Tanks.CountAlive();
             for (var tick = 0; tick < 200; tick++)
@@ -116,32 +115,10 @@ public sealed class ArcadeBehaviourTests
         var stops = 0;
         for (var seed = 1; seed <= 20; seed++)
         {
-            var playField = CreateLiveField();
-            var bounds = playField.PlayfieldWall.PlayfieldBounds;
-            var tankWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Width);
-            var lastTankX = bounds.Right - tankWidth - ScreenSize.ToPortPixelsFromColumns(1);
-            var tank = new Tank(TestEntityParams.Create(new Random(seed)), new IntVector2(lastTankX, bounds.Y + 100), 200, true);
-
-            // The player stands against the right wall, so that a tank heading for them walks into it.
-            playField.Player.MoveTo(new IntVector2(bounds.Right - playField.Player.GetBounds().Width, bounds.Y + 100));
-            var ticksSinceStep = 0;
-            for (var tick = 0; tick < 600; tick++)
-            {
-                var position = tank.Position;
-                var treads = tank.TreadFrameIndex;
-                tank.Update(new GameTime(), playField);
-
-                Assert.Equal(tank.Position != position, tank.TreadFrameIndex != treads);
-                ticksSinceStep++;
-                if (tank.Position == position)
-                    continue;
-
-                Assert.Equal(ScreenSize.ToPortPixelsFromArcadePixels(1), Math.Abs(tank.Position.X - position.X));
-                steps++;
-                if (ticksSinceStep > 3)
-                    stops++;
-                ticksSinceStep = 0;
-            }
+            var (playField, tank) = CreateTankNextToTheWall(seed);
+            var ticksPerStep = GetTicksPerStep(tank, playField);
+            steps += ticksPerStep.Count;
+            stops += ticksPerStep.Count(ticks => ticks > 3);
         }
 
         Assert.True(steps > 0 && stops > 0, $"{steps} steps and {stops} stops at a wall");
@@ -162,13 +139,7 @@ public sealed class ArcadeBehaviourTests
         {
             var playField = CreateLiveField();
             var tank = new Tank(TestEntityParams.Create(new Random(seed)), GetMiddle(playField), FireIntervalBeats, startsTheWave);
-            while (tank.IsGrowing())
-                tank.Update(new GameTime(), playField);
-
-            var ticks = 0;
-            for (; ticks < 400 && playField.PlayfieldEntities.TankShells.Count == 0; ticks++)
-                tank.Update(new GameTime(), playField);
-            waits.Add(ticks);
+            waits.Add(GetTicksToFirstShot(tank, playField));
         }
 
         if (startsTheWave)
@@ -277,6 +248,61 @@ public sealed class ArcadeBehaviourTests
         Assert.Equal(3, WaveTables.GetClassic().Waves[^1].GruntMoveDelay);
         Assert.Equal(3, WaveTables.GetExtended(GameMode.OnePlayer).Waves[^1].GruntMoveDelay);
         Assert.Equal(3, WaveTables.GetExtended(GameMode.TwoPlayerSimultaneous).Waves[^1].GruntMoveDelay);
+    }
+
+    private static void UpdateUntilItDropsATank(Quark quark, PlayField playField)
+    {
+        for (var tick = 0; tick < 200 && playField.PlayfieldEntities.Tanks.CountAlive() == 0; tick++)
+            quark.Update(new GameTime(), playField);
+    }
+
+    /// <summary>Makes a tank near the right wall, with the player standing against that wall, so that a tank heading for them walks into it.</summary>
+    private static (PlayField PlayField, Tank Tank) CreateTankNextToTheWall(int seed)
+    {
+        var playField = CreateLiveField();
+        var bounds = playField.PlayfieldWall.PlayfieldBounds;
+        var tankWidth = ScreenSize.ToPortPixelsFromArcadePixels(CollisionSizes.TankCollisionSize.Width);
+        var lastTankX = bounds.Right - tankWidth - ScreenSize.ToPortPixelsFromColumns(1);
+        var tank = new Tank(TestEntityParams.Create(new Random(seed)), new IntVector2(lastTankX, bounds.Y + 100), 200, true);
+        playField.Player.MoveTo(new IntVector2(bounds.Right - playField.Player.GetBounds().Width, bounds.Y + 100));
+        return (playField, tank);
+    }
+
+    /// <summary>Moves a tank for ten seconds, checks each of its steps, and gets how many ticks each one took to come.</summary>
+    private static List<int> GetTicksPerStep(Tank tank, PlayField playField)
+    {
+        List<int> ticksPerStep = [];
+        var ticksSinceStep = 0;
+        for (var tick = 0; tick < 600; tick++)
+        {
+            var position = tank.Position;
+            var treads = tank.TreadFrameIndex;
+            tank.Update(new GameTime(), playField);
+
+            Assert.Equal(tank.Position != position, tank.TreadFrameIndex != treads);
+            ticksSinceStep++;
+            if (tank.Position == position)
+                continue;
+
+            Assert.Equal(ScreenSize.ToPortPixelsFromArcadePixels(1), Math.Abs(tank.Position.X - position.X));
+            ticksPerStep.Add(ticksSinceStep);
+            ticksSinceStep = 0;
+        }
+
+        return ticksPerStep;
+    }
+
+    /// <summary>Gets how many ticks a tank takes to fire once it has finished growing.</summary>
+    private static int GetTicksToFirstShot(Tank tank, PlayField playField)
+    {
+        while (tank.IsGrowing())
+            tank.Update(new GameTime(), playField);
+
+        var ticks = 0;
+        for (; ticks < 400 && playField.PlayfieldEntities.TankShells.Count == 0; ticks++)
+            tank.Update(new GameTime(), playField);
+
+        return ticks;
     }
 
     private static PlayField CreateLiveField()

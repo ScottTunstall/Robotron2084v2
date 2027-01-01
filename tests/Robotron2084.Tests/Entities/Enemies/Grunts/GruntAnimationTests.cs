@@ -146,14 +146,10 @@ public sealed class GruntAnimationTests
         // Now let it walk: exactly one frame advance per completed step. (Check
         // that the frame CHANGED at least once rather than what it ended on: the
         // 4-frame cycle wraps, so an exact multiple of 4 steps lands back on 1.)
-        var last = grunt.Position;
         var advanced = false;
         for (var tick = 0; tick < 6000; tick++)
         {
             grunt.Update(OneTick(), playField);
-            if (grunt.Position != last)
-                last = grunt.Position;
-
             if (grunt.WalkAnimationFrameNumber != 1)
                 advanced = true;
         }

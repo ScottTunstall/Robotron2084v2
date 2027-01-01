@@ -3,6 +3,7 @@ using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities;
 using Robotron2084.Entities.Enemies.Enforcers;
+using Robotron2084.Entities.Enemies.Spheroids;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.Missiles.Sparks;
 using Robotron2084.Playfield;
@@ -73,17 +74,7 @@ public sealed class SpheroidEnforcerTimingTests
         for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
             playField.Update(OneTick());
 
-        var seen = new HashSet<Spark>();
-        var fireTicks = new List<int>();
-
-        for (var tick = 1; tick <= 3000 && fireTicks.Count < 10; tick++)
-        {
-            enforcer.Update(OneTick(), playField);
-            foreach (var spark in playField.PlayfieldEntities.Sparks)
-                if (seen.Add(spark) && spark.IsAlive() && fireTicks.Count < 10)
-                    fireTicks.Add(tick);
-        }
-
+        var fireTicks = GetFireTicks(enforcer, playField);
         Assert.True(fireTicks.Count >= 4, $"only {fireTicks.Count} sparks observed in 3000 ticks");
         for (var i = 1; i < fireTicks.Count; i++)
         {
@@ -193,8 +184,7 @@ public sealed class SpheroidEnforcerTimingTests
             for (var tick = 1; tick <= WaveStartTicks.UntilLive(playField); tick++)
                 playField.Update(OneTick());
 
-            for (var tick = 0; tick < 2000 && !spheroid.IsDead(); tick++)
-                spheroid.Update(OneTick(), playField);
+            UpdateUntilDead(spheroid, playField);
 
             Assert.Equal(EntityLifeState.Dead, spheroid.LifeState);
             var dropped = playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead());
@@ -224,6 +214,28 @@ public sealed class SpheroidEnforcerTimingTests
                 Assert.True(playField.PlayfieldEntities.Enforcers.AreAllDead(), $"seed {seed}: drop at tick {tick}");
             }
         }
+    }
+
+    /// <summary>Gets the ticks an enforcer fires its first ten sparks on.</summary>
+    private static List<int> GetFireTicks(Enforcer enforcer, PlayField playField)
+    {
+        const int sparkCount = 10;
+        var seen = new HashSet<Spark>();
+        var fireTicks = new List<int>();
+        for (var tick = 1; tick <= 3000 && fireTicks.Count < sparkCount; tick++)
+        {
+            enforcer.Update(OneTick(), playField);
+            var newSparkCount = playField.PlayfieldEntities.Sparks.Count(spark => seen.Add(spark) && spark.IsAlive());
+            fireTicks.AddRange(Enumerable.Repeat(tick, newSparkCount));
+        }
+
+        return [.. fireTicks.Take(sparkCount)];
+    }
+
+    private static void UpdateUntilDead(Spheroid spheroid, PlayField playField)
+    {
+        for (var tick = 0; tick < 2000 && !spheroid.IsDead(); tick++)
+            spheroid.Update(OneTick(), playField);
     }
 
     private static PlayField CreateField(int seed, int spheroids = 0, int enfnum = 10, int cdpTim = 30)

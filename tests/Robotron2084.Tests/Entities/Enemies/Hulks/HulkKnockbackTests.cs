@@ -49,60 +49,55 @@ public sealed class HulkKnockbackTests
     public void Hulk_Knockback_UsesOnlyTheArcadePerAxisMagnitudes_OnAllEightDirections()
     {
         var playField = CreateField();
-        var spot = Center(playField);
+
+        // ROM HULKIL: each active axis moves by exactly ±1 or ±2 columns (X) /
+        // ±1 or ±2 rows (Y); the inactive axis never moves.
+        int[] sizesX = [ScreenSize.ToPortPixelsFromColumns(1), ScreenSize.ToPortPixelsFromColumns(2)];
+        int[] sizesY = [ScreenSize.ToPortPixelsFromArcadePixels(1), ScreenSize.ToPortPixelsFromArcadePixels(2)];
 
         foreach (var direction in Enum.GetValues<Direction8>())
         {
-            var hulk = new Hulk(TestEntityParams.Create(new Random(1000 + (int)direction)), spot, 2, () => spot);
-            playField.PlayfieldEntities.Hulks.Add(hulk);
-            playField.SkipWaveStart();
-            playField.Update(new GameTime()); // caches the playfield bounds
-
             var unit = direction.ToIntVector();
-            var observed = new HashSet<IntVector2>();
+            var observed = GetKnockbacks(playField, direction);
 
-            for (var i = 0; i < 400; i++)
-            {
-                hulk.MoveTo(spot); // reset each hit so the hulk never drifts toward a wall
-                hulk.ApplyKnockback(direction);
-                observed.Add(hulk.Position - spot);
-            }
-
-            var oneX = ScreenSize.ToPortPixelsFromColumns(1);
-            var twoX = ScreenSize.ToPortPixelsFromColumns(2);
-            var oneY = ScreenSize.ToPortPixelsFromArcadePixels(1);
-            var twoY = ScreenSize.ToPortPixelsFromArcadePixels(2);
-
-            // ROM HULKIL: each active axis moves by exactly ±1 or ±2 columns (X) /
-            // ±1 or ±2 rows (Y); the inactive axis never moves.
-            Assert.All(
-                observed,
-                d =>
-                {
-                    var ax = Math.Abs(d.X);
-                    var ay = Math.Abs(d.Y);
-                    Assert.True(
-                        unit.X == 0 ? ax == 0 : ax == oneX || ax == twoX,
-                        $"dx {d.X} for {direction}");
-                    Assert.True(
-                        unit.Y == 0 ? ay == 0 : ay == oneY || ay == twoY,
-                        $"dy {d.Y} for {direction}");
-                });
-
-            // 400 seeded hits: the small AND the large magnitude must both
-            // appear on every active axis (P(missing one) <= 0.75^400).
-            if (unit.X != 0)
-            {
-                Assert.Contains(unit.X * oneX, observed.Select(d => d.X));
-                Assert.Contains(unit.X * twoX, observed.Select(d => d.X));
-            }
-
-            if (unit.Y != 0)
-            {
-                Assert.Contains(unit.Y * oneY, observed.Select(d => d.Y));
-                Assert.Contains(unit.Y * twoY, observed.Select(d => d.Y));
-            }
+            AssertDistancesAreTheArcades([.. observed.Select(d => d.X)], unit.X, sizesX, $"dx for {direction}");
+            AssertDistancesAreTheArcades([.. observed.Select(d => d.Y)], unit.Y, sizesY, $"dy for {direction}");
         }
+    }
+
+    /// <summary>Hits a hulk 400 times from the middle of the playfield, and gets every distance a hit moved it.</summary>
+    private static HashSet<IntVector2> GetKnockbacks(PlayField playField, Direction8 direction)
+    {
+        var spot = Center(playField);
+        var hulk = new Hulk(TestEntityParams.Create(new Random(1000 + (int)direction)), spot, 2, () => spot);
+        playField.PlayfieldEntities.Hulks.Add(hulk);
+        playField.SkipWaveStart();
+        playField.Update(new GameTime()); // caches the playfield bounds
+
+        var observed = new HashSet<IntVector2>();
+        for (var i = 0; i < 400; i++)
+        {
+            hulk.MoveTo(spot); // reset each hit so the hulk never drifts toward a wall
+            hulk.ApplyKnockback(direction);
+            observed.Add(hulk.Position - spot);
+        }
+
+        return observed;
+    }
+
+    private static void AssertDistancesAreTheArcades(int[] distances, int unit, int[] sizes, string name)
+    {
+        if (unit == 0)
+        {
+            Assert.All(distances, distance => Assert.True(distance == 0, $"{name}: {distance}"));
+            return;
+        }
+
+        Assert.All(distances, distance => Assert.True(sizes.Contains(Math.Abs(distance)), $"{name}: {distance}"));
+
+        // 400 seeded hits: the small AND the large magnitude must both
+        // appear on every active axis (P(missing one) <= 0.75^400).
+        Assert.All(sizes, size => Assert.Contains(unit * size, distances));
     }
 
     /// <summary>The field centre — far enough from every wall that clamping never interferes.</summary>

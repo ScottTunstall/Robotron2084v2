@@ -112,13 +112,7 @@ public sealed class GorfTests
         var groundTop = gorf.Position.Y;
 
         // Electrodes right under the middle of Gorf's way across, so the drops that fall there must wait.
-        var electrodes = new List<Electrode>();
-        for (var x = bounds.X + bounds.Width / 2 - 60; x < bounds.X + bounds.Width / 2 + 60; x += 16)
-        {
-            var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(x, groundTop + bodyHeight / 2));
-            electrodes.Add(electrode);
-            playField.PlayfieldEntities.Electrodes.Add(electrode);
-        }
+        var electrodes = AddRowOfElectrodes(playField, new IntVector2(bounds.X + bounds.Width / 2, groundTop + bodyHeight / 2));
 
         var known = new HashSet<Grunt>();
         for (var tick = 0; tick < 6000 && (gorf.IsAlive() || playField.PlayfieldEntities.Gorfs.Any(other => other.IsAlive())); tick++)
@@ -325,6 +319,19 @@ public sealed class GorfTests
             .Any(gorf => gorf.Position.Y + bodyHeight >= playerBox.Y && gorf.Position.Y - hop <= playerBox.Bottom);
 
         Assert.True(meetsThePlayer);
+    }
+
+    private static List<Electrode> AddRowOfElectrodes(PlayField playField, IntVector2 middle)
+    {
+        var electrodes = new List<Electrode>();
+        for (var x = middle.X - 60; x < middle.X + 60; x += 16)
+        {
+            var electrode = new Electrode(TestTextures.SharedTextureSet, NullGameEvents.Instance, new IntVector2(x, middle.Y));
+            electrodes.Add(electrode);
+            playField.PlayfieldEntities.Electrodes.Add(electrode);
+        }
+
+        return electrodes;
     }
 
     private static PlayField CreateFieldInPlay(WaveParams? waveParams = null)

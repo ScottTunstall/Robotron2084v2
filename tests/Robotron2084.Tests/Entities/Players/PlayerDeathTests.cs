@@ -118,12 +118,7 @@ public sealed class PlayerDeathTests
         List<(bool IsWhite, int Ticks)> runs = [];
         for (var tick = 0; tick < 200 && !player.IsInDeathFade(); tick++)
         {
-            var isWhite = player.GetDeathSolidPaletteIndex() == PlayerTuning.PlayerDeathWhitePaletteIndex;
-            if (runs.Count > 0 && runs[^1].IsWhite == isWhite)
-                runs[^1] = (isWhite, runs[^1].Ticks + 1);
-            else
-                runs.Add((isWhite, 1));
-
+            AddTick(runs, player.GetDeathSolidPaletteIndex() == PlayerTuning.PlayerDeathWhitePaletteIndex);
             playField.Update(TickGameTime);
         }
 
@@ -132,6 +127,14 @@ public sealed class PlayerDeathTests
         Assert.Equal(PlayerTuning.PlayerDeathFlashIterations - 1, runs.Count(run => !run.IsWhite));
         Assert.All(runs.Where(run => run.IsWhite), run => Assert.InRange(run.Ticks, 2, 3));
         Assert.All(runs.Where(run => !run.IsWhite), run => Assert.InRange(run.Ticks, 7, 8));
+    }
+
+    private static void AddTick(List<(bool IsWhite, int Ticks)> runs, bool isWhite)
+    {
+        if (runs.Count > 0 && runs[^1].IsWhite == isWhite)
+            runs[^1] = (isWhite, runs[^1].Ticks + 1);
+        else
+            runs.Add((isWhite, 1));
     }
 
     private static (PlayField PlayField, GamePalette GamePalette) CreateField()

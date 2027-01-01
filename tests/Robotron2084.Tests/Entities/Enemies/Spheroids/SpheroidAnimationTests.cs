@@ -50,45 +50,11 @@ public sealed class SpheroidAnimationTests
         // hide in the short escapes.
         for (var seed = 1; seed <= 40; seed++)
         {
-            var (playField, spheroid) = DriveToEscape(seed);
-
-            var previous = spheroid.AnimationFrameIndex;
-            var lastChangeTick = 0;
-            var changes = 0;
-            var seen = new HashSet<int>();
-
-            for (var tick = 1; tick <= 600 && !spheroid.IsDead(); tick++)
-            {
-                spheroid.Update(OneTick(), playField);
-
-                if (spheroid.AnimationFrameIndex == previous)
-                    continue;
-
-                // One animation frame per `NAP 2` beat: 2.4 port ticks each, which the
-                // clock-unit clock lands 2 and 3 ticks apart. The per-tick strobe was 1.
-                Assert.True(
-                    tick - lastChangeTick >= 2,
-                    $"seed {seed}: animation frame changed {tick - lastChangeTick} tick(s) after the last one");
-
-                // The chain only ever advances one entry (`ADDD #4`) or wraps to CIRP0.
-                Assert.True(
-                    spheroid.AnimationFrameIndex == 0 || spheroid.AnimationFrameIndex == previous + 1,
-                    $"seed {seed}: animation frame jumped {previous} -> {spheroid.AnimationFrameIndex}");
-
-                // CIRC3L wraps at CIRP4, so the escape shows 0..4 and NEVER a
-                // drop-phase animation frame.
-                Assert.InRange(spheroid.AnimationFrameIndex, 0, 4);
-
-                lastChangeTick = tick;
-                previous = spheroid.AnimationFrameIndex;
-                changes++;
-                seen.Add(previous);
-            }
-
-            if (changes >= 5)
+            var shown = GetEscapeAnimationFrames(seed);
+            if (shown.Count >= 5)
             {
                 // CIRP4 — the frame the port never showed — is part of the cycle.
-                Assert.Contains(4, seen);
+                Assert.Contains(4, shown);
                 return;
             }
         }
@@ -105,10 +71,7 @@ public sealed class SpheroidAnimationTests
         var playField = CreateField(3);
         var spheroid = playField.PlayfieldEntities.Spheroids[0];
 
-        var spinAnimationFrames = new HashSet<int>();
-        var dropAnimationFrames = new HashSet<int>();
-        var dropping = false;
-
+        var shown = new List<int>();
         for (var tick = 1; tick <= 4000 && !spheroid.IsEscaping; tick++)
         {
             if (tick <= WaveStartTicks.UntilLive(playField))
@@ -116,16 +79,53 @@ public sealed class SpheroidAnimationTests
             else
                 spheroid.Update(OneTick(), playField);
 
-            if (spheroid.AnimationFrameIndex > 4)
-                dropping = true;
-
-            (dropping ? dropAnimationFrames : spinAnimationFrames).Add(spheroid.AnimationFrameIndex);
+            shown.Add(spheroid.AnimationFrameIndex);
         }
 
+        var spinAnimationFrames = shown.TakeWhile(index => index <= 4).ToHashSet();
+        var dropAnimationFrames = shown.SkipWhile(index => index <= 4).ToHashSet();
         Assert.NotEmpty(spinAnimationFrames);
         Assert.All(spinAnimationFrames, index => Assert.InRange(index, 0, 4));
         Assert.Contains(5, dropAnimationFrames);
         Assert.Contains(7, dropAnimationFrames);
+    }
+
+    /// <summary>Follows a spheroid's whole escape, checks each change of its animation frame, and gets every frame it changed to.</summary>
+    private static List<int> GetEscapeAnimationFrames(int seed)
+    {
+        var (playField, spheroid) = DriveToEscape(seed);
+        var previous = spheroid.AnimationFrameIndex;
+        var lastChangeTick = 0;
+        var shown = new List<int>();
+
+        for (var tick = 1; tick <= 600 && !spheroid.IsDead(); tick++)
+        {
+            spheroid.Update(OneTick(), playField);
+
+            if (spheroid.AnimationFrameIndex == previous)
+                continue;
+
+            // One animation frame per `NAP 2` beat: 2.4 port ticks each, which the
+            // clock-unit clock lands 2 and 3 ticks apart. The per-tick strobe was 1.
+            Assert.True(
+                tick - lastChangeTick >= 2,
+                $"seed {seed}: animation frame changed {tick - lastChangeTick} tick(s) after the last one");
+
+            // The chain only ever advances one entry (`ADDD #4`) or wraps to CIRP0.
+            Assert.True(
+                spheroid.AnimationFrameIndex == 0 || spheroid.AnimationFrameIndex == previous + 1,
+                $"seed {seed}: animation frame jumped {previous} -> {spheroid.AnimationFrameIndex}");
+
+            // CIRC3L wraps at CIRP4, so the escape shows 0..4 and NEVER a
+            // drop-phase animation frame.
+            Assert.InRange(spheroid.AnimationFrameIndex, 0, 4);
+
+            lastChangeTick = tick;
+            previous = spheroid.AnimationFrameIndex;
+            shown.Add(previous);
+        }
+
+        return shown;
     }
 
     /// <summary>

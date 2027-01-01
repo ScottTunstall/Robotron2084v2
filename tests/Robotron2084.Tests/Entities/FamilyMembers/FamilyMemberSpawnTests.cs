@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework;
+using Robotron2084.Entities.Enemies.Electrodes;
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Playfield;
 using Robotron2084.Session.Models;
 using Robotron2084.Waves;
@@ -29,21 +31,9 @@ public sealed class FamilyMemberSpawnTests
         {
             playField.Update(OneTick());
 
-            foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
-            {
-                if (!familyMember.IsAlive() || familyMember.IsBeingReprogrammed)
-                    continue;
-
-                foreach (var electrode in playField.PlayfieldEntities.Electrodes)
-                {
-                    if (!electrode.IsAlive())
-                        continue;
-
-                    Assert.False(
-                        electrode.GetBounds().Intersects(familyMember.GetBounds()),
-                        $"tick {tick}: a {familyMember.Kind} walked into an electrode");
-                }
-            }
+            var walkers = playField.PlayfieldEntities.FamilyList.Where(familyMember => familyMember.IsAlive() && !familyMember.IsBeingReprogrammed);
+            var electrodes = playField.PlayfieldEntities.Electrodes.Where(electrode => electrode.IsAlive());
+            AssertNoneIsOnAnElectrode(walkers, electrodes, $"tick {tick}");
         }
     }
 
@@ -56,14 +46,8 @@ public sealed class FamilyMemberSpawnTests
         foreach (var wave in new[] { 1, 5, 6, 7, 12, 20, 33 })
             for (var seed = 1; seed <= 120; seed++)
             {
-                var playField = CreateField(seed, wave);
-
-                foreach (var familyMember in playField.PlayfieldEntities.FamilyList)
-                    foreach (var electrode in playField.PlayfieldEntities.Electrodes)
-                        Assert.False(
-                            electrode.GetBounds().Intersects(familyMember.GetBounds()),
-                            $"wave {wave} seed {seed}: {familyMember.Kind} at {familyMember.GetBounds()} spawns on an "
-                            + $"electrode at {electrode.GetBounds()}");
+                var playfieldEntities = CreateField(seed, wave).PlayfieldEntities;
+                AssertNoneIsOnAnElectrode(playfieldEntities.FamilyList, playfieldEntities.Electrodes, $"wave {wave} seed {seed}");
             }
     }
 
@@ -87,6 +71,15 @@ public sealed class FamilyMemberSpawnTests
 
         var moved = familyMembers.Count(h => h.IsAlive() && h.Position != start[h]);
         Assert.True(moved > 0, "the family was still standing after half a second");
+    }
+
+    private static void AssertNoneIsOnAnElectrode(IEnumerable<FamilyMember> familyMembers, IEnumerable<Electrode> electrodes, string when)
+    {
+        foreach (var familyMember in familyMembers)
+            foreach (var electrode in electrodes)
+                Assert.False(
+                    electrode.GetBounds().Intersects(familyMember.GetBounds()),
+                    $"{when}: {familyMember.Kind} at {familyMember.GetBounds()} is on an electrode at {electrode.GetBounds()}");
     }
 
     /// <summary>The ROM's own wave table, so the family, electrodes and robots are the arcade's.</summary>

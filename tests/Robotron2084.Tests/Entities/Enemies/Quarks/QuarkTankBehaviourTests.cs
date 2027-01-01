@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.Quarks;
+using Robotron2084.Entities.Enemies.Tanks;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Playfield;
 using Robotron2084.Tuning;
@@ -207,12 +208,7 @@ public sealed class QuarkTankBehaviourTests
 
         // ROM MTANK: the tank plays four birth animation frames before it can move, aim or
         // fire, so no beat happens while it is being born either.
-        while (tank.IsGrowing())
-        {
-            playField.Update(OneTick());
-            if (tank.IsGrowing())
-                Assert.Equal(treadAtSpawn, tank.TreadFrameIndex);
-        }
+        AssertTreadIsStillWhileGrowing(tank, playField);
 
         // The tank's own routine takes over in the same pass, so its first beat is at once.
         Assert.NotEqual(treadAtSpawn, tank.TreadFrameIndex);
@@ -232,6 +228,17 @@ public sealed class QuarkTankBehaviourTests
         }
 
         Assert.True(advanced, "the tread never advanced after the tank was born");
+    }
+
+    private static void AssertTreadIsStillWhileGrowing(Tank tank, PlayField playField)
+    {
+        var treadAtSpawn = tank.TreadFrameIndex;
+        while (tank.IsGrowing())
+        {
+            playField.Update(OneTick());
+            if (tank.IsGrowing())
+                Assert.Equal(treadAtSpawn, tank.TreadFrameIndex);
+        }
     }
 
     private static PlayField CreateField(int seed)

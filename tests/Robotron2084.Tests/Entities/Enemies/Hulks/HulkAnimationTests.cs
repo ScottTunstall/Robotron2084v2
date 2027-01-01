@@ -57,29 +57,9 @@ public sealed class HulkAnimationTests
                 // any re-aim this cycle (a post-step re-aim flips the axis,
                 // so the moved direction and the new direction differ).
                 var stepEntry = entry;
-                var isUpOrDown = lastDirection is Direction8.Up or Direction8.Down;
-                var isEvenEntry = (stepEntry & 1) == 0;
-                var stepArcadePx = 4;
-                if (isUpOrDown)
-                    stepArcadePx = 2;
-                else if (isEvenEntry)
-                    stepArcadePx = 3;
-
-                var step = ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePx);
-                var expectedDeltaX = lastDirection switch
-                {
-                    Direction8.Left => -step,
-                    Direction8.Right => step,
-                    _ => 0
-                };
-                var expectedDeltaY = lastDirection switch
-                {
-                    Direction8.Up => -step,
-                    Direction8.Down => step,
-                    _ => 0
-                };
-                Assert.Equal(lastPosition.X + expectedDeltaX, hulk.Position.X);
-                Assert.Equal(lastPosition.Y + expectedDeltaY, hulk.Position.Y);
+                var expectedMove = GetExpectedMove(lastDirection, stepEntry);
+                Assert.Equal(lastPosition.X + expectedMove.X, hulk.Position.X);
+                Assert.Equal(lastPosition.Y + expectedMove.Y, hulk.Position.Y);
                 expectedFrame = ExpectedFrame(lastDirection, stepEntry);
                 entry = (stepEntry + 1) & 3;
             }
@@ -119,6 +99,35 @@ public sealed class HulkAnimationTests
             Direction8.Right => new[] { 6, 7, 6, 8 }[entry],
             _ => new[] { 3, 4, 3, 5 }[entry] // Down and Up share the ROM's block
         };
+    }
+
+    /// <summary>Gets how far one step moves the hulk from where it was, in port pixels.</summary>
+    /// <param name="direction">The way the hulk was walking before the step.</param>
+    /// <param name="entry">The animation entry it was on before the step.</param>
+    private static IntVector2 GetExpectedMove(Direction8 direction, int entry)
+    {
+        var step = ScreenSize.ToPortPixelsFromArcadePixels(GetStepArcadePixels(direction, entry));
+        return direction switch
+        {
+            Direction8.Left => new IntVector2(-step, 0),
+            Direction8.Right => new IntVector2(step, 0),
+            Direction8.Up => new IntVector2(0, -step),
+            Direction8.Down => new IntVector2(0, step),
+            _ => IntVector2.Zero
+        };
+    }
+
+    /// <summary>Gets how long one step is: the same every time up or down, and by turns shorter and longer sideways.</summary>
+    /// <param name="direction">The way the hulk was walking before the step.</param>
+    /// <param name="entry">The animation entry it was on before the step.</param>
+    private static int GetStepArcadePixels(Direction8 direction, int entry)
+    {
+        var isUpOrDown = direction is Direction8.Up or Direction8.Down;
+        if (isUpOrDown)
+            return 2;
+
+        var isEvenEntry = (entry & 1) == 0;
+        return isEvenEntry ? 3 : 4;
     }
 
     private static bool IsFullyInside(Rectangle innerBounds, Rectangle outerBounds)
