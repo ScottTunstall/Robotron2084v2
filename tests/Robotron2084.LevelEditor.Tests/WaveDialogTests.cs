@@ -53,14 +53,7 @@ public sealed class WaveDialogTests
             ShowAndClick(waveDialog, "Cancel", () =>
             {
                 foreach (var cell in waveRowViewModel.Cells.Where(cell => ((IWaveDialog)waveDialog).HasValue(cell.Name)))
-                {
-                    var control = (Control)waveDialog.FindName(cell.Name);
-                    var valuePanel = (StackPanel)control.Parent;
-
-                    Assert.Equal($"[{cell.Name}].{(control is CheckBox ? "Checked" : "Text")}", GetBindingPath(control));
-                    Assert.Equal(cell.Description, valuePanel.ToolTip);
-                    Assert.Equal(cell.Label, valuePanel.Children.OfType<Label>().Single().Content);
-                }
+                    AssertShows(cell, (Control)waveDialog.FindName(cell.Name));
             });
         });
     }
@@ -196,6 +189,20 @@ public sealed class WaveDialogTests
             Assert.True(waveRowViewModel["IsBonusWave"].Checked);
             Assert.Equal("45", waveRowViewModel["TimeLimitInSeconds"].Text);
         });
+    }
+
+    private static void AssertShows(WaveCellViewModel cell, Control control)
+    {
+        var valuePanel = (StackPanel)control.Parent;
+
+        Assert.Equal($"[{cell.Name}].{GetBoundPropertyName(control)}", GetBindingPath(control));
+        Assert.Equal(cell.Description, valuePanel.ToolTip);
+        Assert.Equal(cell.Label, valuePanel.Children.OfType<Label>().Single().Content);
+    }
+
+    private static string GetBoundPropertyName(Control control)
+    {
+        return control is CheckBox ? "Checked" : "Text";
     }
 
     /// <summary>Shows the dialog as the editor does, types a number of grunts in it, and ends it with one of its buttons.</summary>

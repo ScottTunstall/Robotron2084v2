@@ -252,9 +252,7 @@ public sealed class WaveTableViewTests
         {
             var waveTables = EditorTables.LoadFolder(EditorTables.ShippedFolderPath).WaveTables;
             var waveTableViews = waveTables.Select(waveTable => new WaveTableView(waveTable, new InMemoryWaveRowClipboard(), _ => new FakeWaveDialog())).ToArray();
-            var tabControl = new TabControl();
-            foreach (var waveTableView in waveTableViews)
-                tabControl.Items.Add(new TabItem { Content = waveTableView });
+            var tabControl = CreateTabControl(waveTableViews);
             var window = new Window { Content = tabControl, Width = 3000, Height = 600, Left = -10000, ShowInTaskbar = false, ShowActivated = false };
             window.Show();
 
@@ -699,6 +697,15 @@ public sealed class WaveTableViewTests
 
             Assert.Equal("77", GetCell(waveTableView, "GruntCount").Text);
         });
+    }
+
+    private static TabControl CreateTabControl(IEnumerable<WaveTableView> waveTableViews)
+    {
+        var tabControl = new TabControl();
+        foreach (var waveTableView in waveTableViews)
+            tabControl.Items.Add(new TabItem { Content = waveTableView });
+
+        return tabControl;
     }
 
     /// <summary>Double-clicks a cell, and says whether that did something other than what the grid does by itself.</summary>
