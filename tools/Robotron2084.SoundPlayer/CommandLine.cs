@@ -14,8 +14,9 @@ internal sealed class CommandLine
     /// <param name="args">The words after the player's name.</param>
     public CommandLine(IReadOnlyList<string> args)
     {
-        for (var i = 0; i < args.Count && Error is null; i++)
-            i = ReadWord(args, i);
+        var index = 0;
+        while (index < args.Count && Error is null)
+            index = ReadWord(args, index);
 
         if (Error is null && _words.Count > 2)
             Error = $"Too many words: {string.Join(" ", _words)}";
@@ -81,23 +82,23 @@ internal sealed class CommandLine
     /// <summary>Reads one word, or one option and its value.</summary>
     /// <param name="args">The words.</param>
     /// <param name="index">Where the word is.</param>
-    /// <returns>Where the last word read is.</returns>
+    /// <returns>Where the next word to read is.</returns>
     private int ReadWord(IReadOnlyList<string> args, int index)
     {
         var word = args[index];
         if (!word.StartsWith("--", StringComparison.Ordinal))
         {
             _words.Add(word);
-            return index;
+            return index + 1;
         }
 
         if (index + 1 >= args.Count)
         {
             Error = $"{word} needs a value after it.";
-            return index;
+            return index + 1;
         }
 
         ReadOption(word, args[index + 1]);
-        return index + 1;
+        return index + 2;
     }
 }

@@ -42,9 +42,6 @@ internal static class Mc6800InstructionSet
     /// <summary>Cycles for a 16-bit store at a full address.</summary>
     private const int ExtendedWordStoreCycles = 6;
 
-    /// <summary>Cycles for an 8-bit operation with its value in the next byte.</summary>
-    private const int ImmediateByteCycles = 2;
-
     /// <summary>Cycles for a 16-bit load or compare with its value in the next two bytes.</summary>
     private const int ImmediateWordCycles = 3;
 
