@@ -45,22 +45,7 @@ public sealed class SnowflakeTests
     public void EveryFlake_OnlyEverFalls_AndGoesRightOffTheBottomBeforeItStartsAgainAtTheTop()
     {
         foreach (var snowflake in CreateOneOfEachSize())
-        {
-            var timesRestarted = 0;
-            for (var tick = 0; tick < TicksToRun; tick++)
-            {
-                var previousY = snowflake.Y;
-                snowflake.Update();
-                if (snowflake.Y > previousY)
-                    continue;
-
-                timesRestarted++;
-                Assert.True(previousY > ScreenBottom);
-                Assert.Equal(-GetSize(snowflake), snowflake.Y);
-            }
-
-            Assert.True(timesRestarted > 1);
-        }
+            Assert.True(CountRestarts(snowflake) > 1);
     }
 
     [Fact]
@@ -118,6 +103,25 @@ public sealed class SnowflakeTests
         Assert.All(shades, shade => Assert.True(shade.R == shade.G && shade.G == shade.B));
         Assert.All(shades.Zip(shades.Skip(1)), pair => Assert.True(pair.First.R < pair.Second.R));
         Assert.Equal(Color.White, shades[^1]);
+    }
+
+    /// <summary>Lets a flake fall, checks that it only starts again once it is off the bottom, and counts how often it does.</summary>
+    private static int CountRestarts(Snowflake snowflake)
+    {
+        var timesRestarted = 0;
+        for (var tick = 0; tick < TicksToRun; tick++)
+        {
+            var previousY = snowflake.Y;
+            snowflake.Update();
+            if (snowflake.Y > previousY)
+                continue;
+
+            timesRestarted++;
+            Assert.True(previousY > ScreenBottom);
+            Assert.Equal(-GetSize(snowflake), snowflake.Y);
+        }
+
+        return timesRestarted;
     }
 
     /// <summary>Makes a flake of each size in the snowstorm.</summary>

@@ -212,16 +212,19 @@ public sealed class FireworksTests
     private static IEnumerable<(int Column, int Row)> GetFinishedFramePixels()
     {
         for (var stroke = HighScoreTableLayout.FrameEraseLastStroke + 1; stroke <= HighScoreTableLayout.FrameLastStroke; stroke++)
-        {
-            var (left, top, right, bottom) = HighScoreTableLayout.GetFrameStroke(stroke);
-            for (var column = left; column <= right; column++)
-                foreach (var row in new[] { top, top + 1, bottom - 1, bottom })
-                    yield return (column, row);
+            foreach (var pixel in GetStrokePixels(stroke))
+                yield return pixel;
+    }
 
-            for (var row = top; row <= bottom; row++)
-                foreach (var column in new[] { left, left + 1, right - 2, right - 1 })
-                    yield return (column, row);
-        }
+    private static IEnumerable<(int Column, int Row)> GetStrokePixels(int stroke)
+    {
+        var (left, top, right, bottom) = HighScoreTableLayout.GetFrameStroke(stroke);
+        int[] sideColumns = [left, left + 1, right - 2, right - 1];
+        int[] topAndBottomRows = [top, top + 1, bottom - 1, bottom];
+
+        var topAndBottom = Enumerable.Range(left, right - left + 1).SelectMany(column => topAndBottomRows.Select(row => (column, row)));
+        var sides = Enumerable.Range(top, bottom - top + 1).SelectMany(row => sideColumns.Select(column => (column, row)));
+        return topAndBottom.Concat(sides);
     }
 
     private static Fireworks RunDisplay()

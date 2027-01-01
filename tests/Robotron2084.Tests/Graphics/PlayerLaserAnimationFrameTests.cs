@@ -43,13 +43,7 @@ public sealed class PlayerLaserAnimationFrameTests
     {
         var pattern = TextureFactory.BuildLaserDiagonalAntiPattern(Color.White);
 
-        Assert.Equal(N * N, pattern.Length);
-        for (var y = 0; y < N; y++)
-            for (var x = 0; x < N; x++)
-            {
-                var lit = x == N - 1 - y;
-                Assert.Equal(lit ? Color.White : Color.Transparent, pattern[y * N + x]);
-            }
+        AssertIsLitOnlyWhere((x, y) => x == N - 1 - y, pattern);
     }
 
     [Fact]
@@ -57,12 +51,19 @@ public sealed class PlayerLaserAnimationFrameTests
     {
         var pattern = TextureFactory.BuildLaserDiagonalMainPattern(Color.White);
 
+        AssertIsLitOnlyWhere((x, y) => x == y, pattern);
+    }
+
+    private static void AssertIsLitOnlyWhere(Func<int, int, bool> isLit, Color[] pattern)
+    {
         Assert.Equal(N * N, pattern.Length);
         for (var y = 0; y < N; y++)
             for (var x = 0; x < N; x++)
-            {
-                var lit = x == y;
-                Assert.Equal(lit ? Color.White : Color.Transparent, pattern[y * N + x]);
-            }
+                Assert.Equal(GetColour(isLit(x, y)), pattern[y * N + x]);
+    }
+
+    private static Color GetColour(bool isLit)
+    {
+        return isLit ? Color.White : Color.Transparent;
     }
 }
