@@ -136,12 +136,22 @@ public sealed class WaveCellViewModel(WaveParameter waveParameter, string text)
     private object? ParseValue(string text)
     {
         if (waveParameter.ValueType == typeof(int))
-            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
+            return ParseWholeNumber(text);
 
         if (waveParameter.ValueType == typeof(bool))
-            return bool.TryParse(text, out var isOn) ? isOn : null;
+            return ParseSwitch(text);
 
         return Enum.IsDefined(waveParameter.ValueType, text) ? Enum.Parse(waveParameter.ValueType, text) : null;
+    }
+
+    private static int? ParseWholeNumber(string text)
+    {
+        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
+    }
+
+    private static bool? ParseSwitch(string text)
+    {
+        return bool.TryParse(text, out var isOn) ? isOn : null;
     }
 
     /// <summary>Gets the words for the kind of value that is wanted.</summary>

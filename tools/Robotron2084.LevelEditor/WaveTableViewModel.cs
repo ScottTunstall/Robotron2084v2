@@ -138,11 +138,8 @@ public abstract class WaveTableViewModel
     /// <returns>A sentence, or null when they can be pasted.</returns>
     public string? GetPasteProblem(CopiedWaveRows? copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
     {
-        if (selectedRows.IsDefaultOrEmpty)
-            return "No waves are selected.";
-
-        if (!selectedRows.All(Rows.Contains))
-            return "The selected waves are not in this table.";
+        if (GetSelectionProblem(selectedRows) is { } selectionProblem)
+            return selectionProblem;
 
         if (copiedWaveRows is null)
             return "There are no copied rows.";
@@ -179,13 +176,7 @@ public abstract class WaveTableViewModel
         if (text.Any(char.IsControl))
             return "More than one value was copied. To paste rows, click the blank first column to select where they go.";
 
-        if (cells.Any(cell => cell.Name == nameof(WaveRowViewModel.WaveNumber)))
-            return "A wave's number cannot be changed.";
-
-        if (cells.FirstOrDefault(cell => !cell.IsEnabled) is { } greyCell)
-            return $"{greyCell.Label} cannot be changed while it is grey.";
-
-        return cells.Select(cell => cell.GetPasteProblem(text)).FirstOrDefault(problem => problem is not null);
+        return GetCellsProblem(text, cells);
     }
 
     /// <summary>Makes the dialog that changes one of the waves. Each game has one of its own.</summary>
@@ -276,6 +267,32 @@ public abstract class WaveTableViewModel
         var text = new WaveParameterText("The number of waves to repeat",
             "The game does not end after the last wave. It goes back and plays the last few waves again, round and round. This is how many of them it repeats.");
         return new WaveCellViewModel(new WaveParameter(nameof(RepeatedCount), typeof(int), WaveLimit.CreateForRepeatedCount(waveCount), text), repeatedCount.ToString());
+    }
+
+    /// <summary>Gets what is wrong with the waves that are selected to be pasted over.</summary>
+    /// <param name="selectedRows">The waves that are selected.</param>
+    /// <returns>A sentence, or null when nothing is.</returns>
+    private string? GetSelectionProblem(ImmutableArray<WaveRowViewModel> selectedRows)
+    {
+        if (selectedRows.IsDefaultOrEmpty)
+            return "No waves are selected.";
+
+        return selectedRows.All(Rows.Contains) ? null : "The selected waves are not in this table.";
+    }
+
+    /// <summary>Gets what stops a text being pasted into values of this table.</summary>
+    /// <param name="text">The copied text, trimmed.</param>
+    /// <param name="cells">The values that are selected.</param>
+    /// <returns>A sentence, or null when it can be pasted.</returns>
+    private static string? GetCellsProblem(string text, ImmutableArray<WaveCellViewModel> cells)
+    {
+        if (cells.Any(cell => cell.Name == nameof(WaveRowViewModel.WaveNumber)))
+            return "A wave's number cannot be changed.";
+
+        if (cells.FirstOrDefault(cell => !cell.IsEnabled) is { } greyCell)
+            return $"{greyCell.Label} cannot be changed while it is grey.";
+
+        return cells.Select(cell => cell.GetPasteProblem(text)).FirstOrDefault(problem => problem is not null);
     }
 
     /// <summary>Says whether something was copied from another table.</summary>

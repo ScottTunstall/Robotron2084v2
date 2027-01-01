@@ -282,18 +282,24 @@ public partial class MainWindow : Window
         if (_waveTableFolderViewModel is null)
             return;
 
-        for (var i = 0; i < TableTabs.Items.Count; i++)
-        {
-            var waveTableViewModel = _waveTableFolderViewModel.WaveTables[i];
-            ((TabItem)TableTabs.Items[i]).Header = waveTableViewModel.HasUnsavedChanges ? $"{waveTableViewModel.Title} *" : waveTableViewModel.Title;
-        }
-
+        ShowTabTitles(_waveTableFolderViewModel);
         var problems = _waveTableFolderViewModel.GetProblems();
         ProblemList.ItemsSource = problems;
         ProblemList.Visibility = problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         StatusText.Text = problems.Count > 0
             ? $"Nothing can be saved until this is put right. Problems: {problems.Count}"
             : _waveTableFolderViewModel.FolderPath;
+    }
+
+    /// <summary>Shows each table's title on its tab, with a star after it while the table has changes that are not saved.</summary>
+    /// <param name="waveTableFolderViewModel">The tables that are open.</param>
+    private void ShowTabTitles(WaveTableFolderViewModel waveTableFolderViewModel)
+    {
+        for (var i = 0; i < TableTabs.Items.Count; i++)
+        {
+            var waveTableViewModel = waveTableFolderViewModel.WaveTables[i];
+            ((TabItem)TableTabs.Items[i]).Header = waveTableViewModel.HasUnsavedChanges ? $"{waveTableViewModel.Title} *" : waveTableViewModel.Title;
+        }
     }
 
     private static string GetRefusal(IReadOnlyList<string> problems)
