@@ -62,11 +62,7 @@ public sealed class GameSettingsStore
         try
         {
             var lines = File.ReadAllLines(path);
-            var entries = ReadEntries(lines);
-            var hasNoKnownSetting = entries.Count > 0 && !entries.Any(IsKnownSetting);
-            if (hasNoKnownSetting)
-                throw new PersistenceException($"The game settings file {path} has no setting the game knows. Correct it or delete it.");
-
+            CheckAnySettingIsKnown(path, lines);
             return Parse(lines);
         }
         catch (FileNotFoundException)
@@ -89,7 +85,7 @@ public sealed class GameSettingsStore
     public static GameSettings Parse(IEnumerable<string> lines)
     {
         var gameSettings = GameSettings.CreateFactoryDefaults();
-        foreach (var (section, name, text) in ReadEntries(lines))
+        foreach (var (section, name, text) in IniFile.GetEntries(lines))
         {
             if (section != Section || !int.TryParse(text, out var value))
                 continue;
@@ -153,35 +149,16 @@ public sealed class GameSettingsStore
         Save(_filePath, gameSettings);
     }
 
-    /// <summary>Gets every <c>name=value</c> line of the file, with the section it is in. Blank lines and comments are left out.</summary>
+    /// <summary>Checks that a file with settings in it has at least one that this store knows.</summary>
+    /// <param name="path">The file, for the message.</param>
     /// <param name="lines">The file's lines.</param>
-    /// <returns>Each entry's section and name in lower case, and its value as written, trimmed.</returns>
-    private static List<(string Section, string Name, string Value)> ReadEntries(IEnumerable<string> lines)
+    /// <exception cref="PersistenceException">The file has settings in it, and not one of them is known.</exception>
+    private static void CheckAnySettingIsKnown(string path, string[] lines)
     {
-        var entries = new List<(string Section, string Name, string Value)>();
-        var section = string.Empty;
-        foreach (var raw in lines)
-        {
-            var line = raw.Trim();
-            if (line.Length == 0 || line[0] is ';' or '#')
-                continue;
-
-            if (line[0] == '[' && line[^1] == ']')
-            {
-                section = line[1..^1].Trim().ToLowerInvariant();
-                continue;
-            }
-
-            var separator = line.IndexOf('=');
-            if (separator <= 0)
-                continue;
-
-            var name = line[..separator].Trim().ToLowerInvariant();
-            var value = line[(separator + 1)..].Trim();
-            entries.Add((section, name, value));
-        }
-
-        return entries;
+        var entries = IniFile.GetEntries(lines);
+        var hasNoKnownSetting = entries.Count > 0 && !entries.Any(IsKnownSetting);
+        if (hasNoKnownSetting)
+            throw new PersistenceException($"The game settings file {path} has no setting the game knows. Correct it or delete it.");
     }
 
     /// <summary>

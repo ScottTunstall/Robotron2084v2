@@ -63,30 +63,11 @@ public sealed class ControlSettingsStore
     public static ControlSettings Parse(IEnumerable<string> lines)
     {
         var controlSettings = ControlSettings.CreateDefaults();
-        var section = string.Empty;
-
-        foreach (var raw in lines)
+        foreach (var (section, name, value) in IniFile.GetEntries(lines))
         {
-            var line = raw.Trim();
-            if (line.Length == 0 || line[0] is ';' or '#')
-                continue;
-
-            if (line[0] == '[' && line[^1] == ']')
-            {
-                section = line[1..^1].Trim().ToLowerInvariant();
-                continue;
-            }
-
-            var separator = line.IndexOf('=');
-            if (separator <= 0)
-                continue;
-
-            var name = line[..separator].Trim().ToLowerInvariant();
-            if (!InputBinding.TryParse(line[(separator + 1)..].Trim(),
-                    out var binding))
-                continue; // an unrecognised value leaves that slot at its default
-
-            Apply(controlSettings, section, name, binding);
+            // An unrecognised value leaves that slot at its default.
+            if (InputBinding.TryParse(value, out var binding))
+                Apply(controlSettings, section, name, binding);
         }
 
         return controlSettings;
@@ -142,11 +123,7 @@ public sealed class ControlSettingsStore
     {
         if (section == "pause")
         {
-            // PAUSE is a single binding with no dot in its name, so any of these names,
-            // old or new, sets the whole line.
-            if (name is "input" or "key" or "pad")
-                controlSettings.Pause = binding;
-
+            ApplyPause(controlSettings, name, binding);
             return;
         }
 
@@ -155,17 +132,30 @@ public sealed class ControlSettingsStore
             return;
 
         var key = name[..name.LastIndexOf('.')];
-
-        if (!section.StartsWith("player", StringComparison.Ordinal)
-            || !int.TryParse(section["player".Length..], out var number)
-            || number is < 1 or > ControlSettings.PlayerCount)
-            return;
-
-        if (FindAction(key) is not { } action)
+        if (GetPlayerNumber(section) is not { } number || FindAction(key) is not { } action)
             return;
 
         var controls = controlSettings[number - 1];
         controls[action] = AssignSlot(controls[action], isPadSlot, binding);
+    }
+
+    private static void ApplyPause(ControlSettings controlSettings, string name, InputBinding binding)
+    {
+        // PAUSE is a single binding with no dot in its name, so any of these names,
+        // old or new, sets the whole line.
+        if (name is "input" or "key" or "pad")
+            controlSettings.Pause = binding;
+    }
+
+    /// <summary>Gets the player that a section such as "player1" is about.</summary>
+    /// <param name="section">The section's name, in lower case.</param>
+    /// <returns>The player's number, counting from 1, or null when the section is not about a player.</returns>
+    private static int? GetPlayerNumber(string section)
+    {
+        if (!section.StartsWith("player", StringComparison.Ordinal) || !int.TryParse(section["player".Length..], out var number))
+            return null;
+
+        return number is >= 1 and <= ControlSettings.PlayerCount ? number : null;
     }
 
     /// <summary>Sets ONE device slot of a line — which is why <c>key=-</c> cannot wipe the pad.</summary>
