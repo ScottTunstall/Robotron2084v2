@@ -112,7 +112,7 @@ internal static class AttractNavigation
     private static IGameState CreateHighScoreTable(GameStateParams gameStateParams, int pageIndex)
     {
         var pages = gameStateParams.HighScorePages.All;
-        if (pageIndex == pages.Count)
+        if (pageIndex == pages.Length)
             return new TitleScreenState(gameStateParams);
 
         return new HighScoreTableState(gameStateParams, pages[pageIndex], () => CreateHighScoreTable(gameStateParams, pageIndex + 1));

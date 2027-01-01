@@ -142,7 +142,7 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
     private TimeSpan _idleElapsed;
 
     /// <summary>True while the ARCADE's text pane is up; it alternates with the port's (notes §107).</summary>
-    private bool _isShowingArcadeText = true;
+    private bool _isShowingArcadeText;
 
     /// <summary>True while the prompt, not the copyright line, is on the page's bottom row.</summary>
     private bool _isShowingMenuPrompt;
@@ -180,14 +180,14 @@ public sealed class TitleScreenState : IClosableGameState, IAttractState
         // 3 frames, and the message sits in entry 6. The message reads as "cycling between orange
         // and white", which is what this white flash does (notes §106).
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _presentationPagePalette.Start(palette);
+            PresentationPagePalette.Start(palette);
     }
 
     /// <summary>Puts the palette entries the page's own colours took over back on the game's usual colours.</summary>
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _presentationPagePalette.Stop(palette);
+            PresentationPagePalette.Stop(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)

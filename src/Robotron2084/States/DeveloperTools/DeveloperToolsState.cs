@@ -194,7 +194,7 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _defineInputsHighlight.Stop(palette);
+            DefineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
@@ -408,9 +408,9 @@ public sealed class DeveloperToolsState : IClosableGameState, IMenuPage
     }
 
     /// <summary>A line of the small font at a column on the screen, in port pixels, and a row on the page, in arcade pixels.</summary>
-    private int DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
+    private void DrawText(SpriteBatch spriteBatch, string text, int x, int y, int paletteIndex)
     {
-        return _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, PageLayout.ToPortY(y), paletteIndex);
+        _textureSet.ArcadeText.DrawSmallFontText(spriteBatch, text, x, PageLayout.ToPortY(y), paletteIndex);
     }
 
     /// <summary>The X that centres a line of the given font on the canvas.</summary>

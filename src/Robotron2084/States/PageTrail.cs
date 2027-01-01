@@ -24,7 +24,10 @@ internal sealed class PageTrail
     /// <exception cref="InvalidOperationException">There is none. Ask <see cref="HasPreviousPage" /> first.</exception>
     public IMenuPage GetPreviousPage()
     {
-        return _menuPages.Last();
+        if (!HasPreviousPage())
+            throw new InvalidOperationException("There is no page to go back to.");
+
+        return _menuPages[^1];
     }
 
     /// <summary>Says whether there is a page to go back to.</summary>

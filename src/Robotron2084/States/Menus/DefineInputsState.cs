@@ -145,7 +145,7 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _defineInputsHighlight.Stop(palette);
+            DefineInputsHighlight.Stop(palette);
     }
 
     public void Update(GameTime gameTime, GameStateManager gameStateManager)
@@ -339,7 +339,7 @@ public sealed class DefineInputsState : IClosableGameState, IMenuPage
 
         if (WasKeyPressed(now, Keys.R))
         {
-            _defineInputsMenu.ResetAll(_controlSettings);
+            _controlSettings.ResetToDefaults();
             _controlSettingsStore.Save(_controlSettings);
         }
 

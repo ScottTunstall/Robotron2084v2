@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using Robotron2084.Graphics;
 using Robotron2084.Graphics.Models;
 using Robotron2084.Persistence;
@@ -33,15 +34,17 @@ public sealed class HighScorePages
     {
         ArgumentNullException.ThrowIfNull(pages);
         var ownPages = pages.ToFrozenDictionary();
-        foreach (var gameStyle in Enum.GetValues<GameStyle>())
-            if (!ownPages.ContainsKey(gameStyle))
-                throw new ArgumentException($"The game style {gameStyle} has no high score table.", nameof(pages));
+        var gameStyles = Enum.GetValues<GameStyle>();
+        var gameStylesWithoutPages = gameStyles.Where(gameStyle => !ownPages.ContainsKey(gameStyle)).ToList();
+        if (gameStylesWithoutPages.Count > 0)
+            throw new ArgumentException($"The game style {gameStylesWithoutPages[0]} has no high score table.", nameof(pages));
 
         _pages = ownPages;
+        All = [.. gameStyles.Select(gameStyle => ownPages[gameStyle])];
     }
 
     /// <summary>The pages in the order the attract cycle shows them: the game styles' own order.</summary>
-    public IReadOnlyList<HighScorePageParams> All => [.. Enum.GetValues<GameStyle>().Select(gameStyle => _pages[gameStyle])];
+    public ImmutableArray<HighScorePageParams> All { get; }
 
     /// <summary>
     ///     Makes the game's own tables: CLASSIC in <c>highscores.json</c> with the title "CLASSIC MODE", starting from the

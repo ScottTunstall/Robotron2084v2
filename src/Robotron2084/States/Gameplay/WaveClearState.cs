@@ -30,7 +30,6 @@ public sealed class WaveClearState : IClosableGameState
     /// </summary>
     private readonly bool _isAttractMode;
 
-    private readonly Random _random;
     private readonly TextureSet _textureSet;
 
     /// <summary>
@@ -66,8 +65,7 @@ public sealed class WaveClearState : IClosableGameState
         _gameStateParams = gameStateParams;
         _textureSet = gameStateParams.TextureSet;
         _gameSession = gameSession;
-        _random = gameStateParams.Random;
-        _tunnelPalette = new TunnelPalette(_random);
+        _tunnelPalette = new TunnelPalette(gameStateParams.Random);
         _isAttractMode = isAttractMode;
     }
 

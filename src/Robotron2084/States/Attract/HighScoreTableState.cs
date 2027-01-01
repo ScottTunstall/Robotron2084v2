@@ -62,7 +62,6 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUn
     private readonly HighScorePageHold _highScorePageHold = new();
     private readonly HighScorePalette _highScorePalette = new();
     private readonly HighScorePrintSequence _highScorePrintSequence = new();
-    private readonly HighScoreStore _highScoreStore;
     private readonly HighScoreTable _highScoreTable;
     private readonly IPlayerInputSource _playerInputSource;
     private readonly int[] _postedScores;
@@ -99,16 +98,16 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUn
 
         _playerInputSource = gameStateParams.PlayerInputSource;
         _textureSet = gameStateParams.TextureSet;
-        _highScoreStore = highScorePageParams.HighScoreStore;
         _title = highScorePageParams.Title;
         _background = isCelebrating ? highScorePageParams.CreateCelebrationBackground?.Invoke(gameStateParams.Random) : null;
         _createNextScreen = createNextScreen;
         _postedScores = [.. postedScores ?? []];
-        _highScoreTable = highScoreTable ?? _highScoreStore.Load();
+        var highScoreStore = highScorePageParams.HighScoreStore;
+        _highScoreTable = highScoreTable ?? highScoreStore.Load();
 
         // The ROM's own score processing (EGSUB) has already happened by the time
         // the table is drawn; a save here is the CMOS write.
-        _highScoreStore.Save(_highScoreTable);
+        highScoreStore.Save(_highScoreTable);
 
         // RRTABLE's TABLE starts the page's colour processes before it draws anything
         // (MAKP LOOPP comes first, the other four after the lists are printed).
@@ -126,7 +125,7 @@ public sealed class HighScoreTableState : IClosableGameState, IAttractState, IUn
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _highScorePalette.Stop(palette);
+            HighScorePalette.Stop(palette);
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font)

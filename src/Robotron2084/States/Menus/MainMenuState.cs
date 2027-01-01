@@ -196,7 +196,7 @@ public sealed class MainMenuState : IClosableGameState, IMenuPage
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _defineInputsHighlight.Stop(palette);
+            DefineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />

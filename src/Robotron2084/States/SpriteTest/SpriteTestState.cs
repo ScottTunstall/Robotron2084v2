@@ -175,7 +175,7 @@ public sealed class SpriteTestState : IClosableGameState
     public void Close()
     {
         if (_textureSet.BlitterDraw.GamePalette is { } palette)
-            _defineInputsHighlight.Stop(palette);
+            DefineInputsHighlight.Stop(palette);
     }
 
     /// <inheritdoc />
@@ -324,7 +324,6 @@ public sealed class SpriteTestState : IClosableGameState
                     blitterDraw.GetPaletteIndexColour(entry.ShapePaletteIndex));
                 break;
 
-            case SpriteTestDrawStyle.Normal:
             default:
                 blitterDraw.DrawSprite(spriteBatch, texture, bounds, Color.White);
                 break;

@@ -41,7 +41,7 @@ internal sealed class MainMenuLogo
     /// <summary>Makes the logo, with no letters up yet.</summary>
     public MainMenuLogo()
     {
-        _presentationPagePalette.Start(_logoPalette);
+        PresentationPagePalette.Start(_logoPalette);
     }
 
     /// <summary>Draws the letters that have started to form up, and the "2084" once they have all settled.</summary>

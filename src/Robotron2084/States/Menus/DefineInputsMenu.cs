@@ -153,12 +153,6 @@ public sealed class DefineInputsMenu
             MoveTo(GetPreviousLine(Line));
     }
 
-    /// <summary>The page's <c>R</c>: every line of both players, and PAUSE, back to the factory scheme.</summary>
-    public void ResetAll(ControlSettings controlSettings)
-    {
-        controlSettings.ResetToDefaults();
-    }
-
     /// <summary>The nearest line above that is not a blank spacer, wrapping round the page.</summary>
     private static int GetPreviousLine(int line)
     {

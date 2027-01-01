@@ -53,7 +53,6 @@ public sealed class AttractState : IGameState, IAttractState
     private readonly IPlayerInputSource _humanPlayerInputSource;
     private readonly Random _random;
     private readonly TextureSet _textureSet;
-    private readonly WaveTableReader _waveTableReader = new();
     private PlayField _playField;
 
     /// <summary>Starts a new demo game, of the kind whose turn it is.</summary>
@@ -246,7 +245,7 @@ public sealed class AttractState : IGameState, IAttractState
     private WaveParams ReadFreshWave(int waveNumber)
     {
         var gameStyle = _gameSession.GameSettings.GameStyle;
-        var waveParams = _waveTableReader.ReadWave(waveNumber, gameStyle, _gameSession.GameMode);
+        var waveParams = WaveTableReader.ReadWave(waveNumber, gameStyle, _gameSession.GameMode);
         return XmasElectrodeSeason.Apply(waveParams, gameStyle, _gameStateParams.TimeProvider);
     }
 

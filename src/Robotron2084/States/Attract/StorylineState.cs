@@ -206,7 +206,7 @@ public sealed class StorylineState : IGameState, IAttractState
     {
         for (var index = _stripEffects.Count - 1; index >= 0; index--)
         {
-            _stripEffects[index].Update(gameTime);
+            _stripEffects[index].Update(gameTime, null);
             if (!_stripEffects[index].IsAlive())
                 _stripEffects.RemoveAt(index);
         }
