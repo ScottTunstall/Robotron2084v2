@@ -30,7 +30,8 @@ namespace Robotron2084.Persistence;
 /// </summary>
 public sealed class ControlSettingsStore
 {
-    private static readonly string FilePath = AppDataPaths.GetFilePath("controls.ini");
+    /// <summary>The file the definitions are kept in.</summary>
+    private readonly string _filePath = AppDataPaths.GetFilePath("controls.ini");
 
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     public static ControlSettings Load(string path)
@@ -128,13 +129,13 @@ public sealed class ControlSettingsStore
     /// <summary>Loads the saved definitions, or the factory scheme when there are none.</summary>
     public ControlSettings Load()
     {
-        return Load(FilePath);
+        return Load(_filePath);
     }
 
     /// <summary>Saves the definitions.</summary>
     public void Save(ControlSettings controlSettings)
     {
-        Save(FilePath, controlSettings);
+        Save(_filePath, controlSettings);
     }
 
     private static void Apply(ControlSettings controlSettings, string section, string name, InputBinding binding)

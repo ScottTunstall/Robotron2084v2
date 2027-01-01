@@ -38,7 +38,6 @@ public sealed class GameSettingsStore
 {
     private const string Section = "game";
 
-    private static readonly string FilePath = AppDataPaths.GetFilePath("gameSettings.ini");
 
     /// <summary>The names of the settings the file holds, as <see cref="Write" /> writes them.</summary>
     private static readonly FrozenSet<string> KnownSettingNames = FrozenSet.ToFrozenSet(
@@ -47,6 +46,9 @@ public sealed class GameSettingsStore
         "mastervolume", "effectsvolume", "berzerkvolume", "gorfvolume", "generalvolume",
         "gamestyle", "playerprogchance", "nevershownotaisloppageagain"
     ]);
+
+    /// <summary>The file the settings are kept in.</summary>
+    private readonly string _filePath = AppDataPaths.GetFilePath("gameSettings.ini");
 
     /// <summary>Loads from a given file — the seam the tests use.</summary>
     /// <exception cref="PersistenceException">
@@ -142,13 +144,13 @@ public sealed class GameSettingsStore
     /// <summary>Loads the saved settings, or the factory settings when there are none.</summary>
     public GameSettings Load()
     {
-        return Load(FilePath);
+        return Load(_filePath);
     }
 
     /// <summary>Saves the settings.</summary>
     public void Save(GameSettings gameSettings)
     {
-        Save(FilePath, gameSettings);
+        Save(_filePath, gameSettings);
     }
 
     /// <summary>Gets every <c>name=value</c> line of the file, with the section it is in. Blank lines and comments are left out.</summary>
