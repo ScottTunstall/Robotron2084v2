@@ -18,4 +18,9 @@
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
   </ItemGroup>
+
+  <!-- S3776's threshold (cognitive complexity) lives in SonarLint.xml, the only place SonarAnalyzer reads it from. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" />
+  </ItemGroup>
 </Project>

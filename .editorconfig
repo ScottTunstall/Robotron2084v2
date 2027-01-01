@@ -24,6 +24,10 @@ dotnet_diagnostic.CS8618.severity = error
 # breach an error rather than a disabled rule. The rule is OFF by default in .NET 10.
 dotnet_diagnostic.CA1502.severity = error
 
+# Cognitive complexity (SonarAnalyzer): how hard a method is to follow. The most allowed is 5, set in SonarLint.xml.
+# The rule is OFF by default in the package; this line turns it on, as an error. It is never suppressed (STR-2).
+dotnet_diagnostic.S3776.severity = error
+
 # Roslynator: enforce the style rules that matter for this codebase
 dotnet_diagnostic.RCS1090.severity = warning
 # RCS1090 reports nothing without this option: true asks for ConfigureAwait(false) on every await.

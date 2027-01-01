@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings for SonarAnalyzer's rules that take a number. SonarAnalyzer only reads them from a file with this name.
+     S3776 (cognitive complexity): the most a method may have. Anything above it is a build error (see .editorconfig). -->
+<AnalysisInput>
+  <Rules>
+    <Rule>
+      <Key>S3776</Key>
+      <Parameters>
+        <Parameter>
+          <Key>threshold</Key>
+          <Value>5</Value>
+        </Parameter>
+      </Parameters>
+    </Rule>
+  </Rules>
+</AnalysisInput>
