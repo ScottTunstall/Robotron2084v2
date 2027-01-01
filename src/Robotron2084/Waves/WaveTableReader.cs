@@ -20,7 +20,7 @@ namespace Robotron2084.Waves;
 ///         waves after the last repeat the ones at the end of the table.
 ///     </para>
 /// </remarks>
-public sealed class WaveTableReader
+public static class WaveTableReader
 {
     /// <summary>Reads what a wave contains from the wave table for its game style and game mode (<see cref="WaveTables" />).</summary>
     /// <param name="waveNumber">The wave number, starting at 1.</param>
@@ -29,7 +29,7 @@ public sealed class WaveTableReader
     /// <returns>The wave's parameters.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameStyle" /> is not a game style.</exception>
     /// <exception cref="Persistence.PersistenceException">The table's file cannot be read, or has waves in it that cannot be played.</exception>
-    public WaveParams ReadWave(int waveNumber, GameStyle gameStyle, GameMode gameMode)
+    public static WaveParams ReadWave(int waveNumber, GameStyle gameStyle, GameMode gameMode)
     {
         return WaveTables.Get(gameStyle, gameMode).GetWaveParams(waveNumber);
     }

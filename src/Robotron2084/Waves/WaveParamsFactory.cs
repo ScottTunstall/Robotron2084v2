@@ -13,8 +13,6 @@ namespace Robotron2084.Waves;
 /// <param name="timeProvider">Says what month it is, where the player is.</param>
 public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMode, TimeProvider timeProvider)
 {
-    private readonly WaveTableReader _waveTableReader = new();
-
     /// <summary>
     ///     Makes the wave a player is about to play: what was left after their last death, or a fresh wave.
     /// </summary>
@@ -30,7 +28,7 @@ public sealed class WaveParamsFactory(GameSettings gameSettings, GameMode gameMo
             return ApplyBozoMode(saved, playerSlot);
 
         // Bozo mercy first, then the difficulty adjustment — the ROM's own order ($2B26 before $2B7C).
-        var tableWave = _waveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode);
+        var tableWave = WaveTableReader.ReadWave(playerSlot.Wave, gameSettings.GameStyle, gameMode);
         var easedWave = ApplyBozoMode(tableWave, playerSlot);
         var adjustedWave = DifficultyTuning.Apply(easedWave, gameSettings.Difficulty, playerSlot.Lives);
         var doorwayWave = DoorwayDifficulty.GetWaveParams(adjustedWave, gameSettings.Difficulty);
