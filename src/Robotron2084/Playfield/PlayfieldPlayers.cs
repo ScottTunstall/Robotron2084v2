@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -25,6 +26,12 @@ internal sealed class PlayfieldPlayers
 {
     private readonly PlayField _playField;
 
+    /// <summary>
+    ///     Every kind of enemy with each player's lasers in turn, in the order the hits are looked for. It is worked out once, so that
+    ///     the search on every tick makes no new lists.
+    /// </summary>
+    private readonly ImmutableArray<(EnemyKindRow EnemyKindRow, LaserSlots LaserSlots)> _laserTargets;
+
     /// <summary>Whether a brain that touches a player takes them, to turn them into a prog (notes §158).</summary>
     private readonly PlayerProgRule _playerProgRule;
 
@@ -49,6 +56,8 @@ internal sealed class PlayfieldPlayers
         Add(playersParams.FirstPlayer, 1, playerStart - startOffset, playersParams.InvincibleForTesting);
         if (playersParams.SecondPlayer is { } secondPlayer)
             Add(secondPlayer, 2, playerStart + startOffset, playersParams.InvincibleForTesting);
+
+        _laserTargets = [.. EnemyKinds.All.SelectMany(_ => _playerStates, (enemyKindRow, playerState) => (enemyKindRow, playerState.LaserSlots))];
     }
 
     /// <summary>Player 1's state. Player 1 is on every playfield.</summary>
@@ -216,10 +225,9 @@ internal sealed class PlayfieldPlayers
     /// <remarks>What a hit does to a robot, the sound it makes and its score all come from the kind's own row.</remarks>
     public IEnumerable<LaserHitResult> GetLaserHits()
     {
-        foreach (var enemyKindRow in EnemyKinds.All)
-            foreach (var playerState in _playerStates)
-                foreach (var hit in playerState.LaserSlots.GetHits(enemyKindRow, _playField.PlayfieldEntities))
-                    yield return hit;
+        foreach (var (enemyKindRow, laserSlots) in _laserTargets)
+            foreach (var hit in laserSlots.GetHits(enemyKindRow, _playField.PlayfieldEntities))
+                yield return hit;
     }
 
     /// <summary>

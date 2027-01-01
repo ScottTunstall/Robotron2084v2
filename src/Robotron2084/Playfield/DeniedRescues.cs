@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Extensions;
+using Robotron2084.Core.Models;
 using Robotron2084.Entities.Extensions;
 using Robotron2084.Entities.FamilyMembers;
 using Robotron2084.Entities.Players;
@@ -46,9 +47,16 @@ internal static class DeniedRescues
         if (player.MovingDirection is not { } direction)
             return false;
 
-        if (IsTouchedOnTheWay(player, familyMember))
-            return true;
+        return IsTouchedOnTheWay(player, familyMember) || IsReachedFirst(player, direction, familyMember, playField);
+    }
 
+    /// <summary>Says whether the player, moving the same way, soon touches the family member, and touches nobody else before them.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="direction">The way the player is moving.</param>
+    /// <param name="familyMember">The family member.</param>
+    /// <param name="playField">The playfield.</param>
+    private static bool IsReachedFirst(Player player, Direction8 direction, FamilyMember familyMember, PlayField playField)
+    {
         var move = direction.ToIntVector();
         var position = player.Position;
         var bounds = player.GetBounds();

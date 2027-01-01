@@ -177,10 +177,11 @@ public sealed class PlayfieldEntities
     /// </remarks>
     public bool IsClearAtWaveStart(Rectangle bounds)
     {
-        foreach (var list in _listsInTheWayAtWaveStart)
-            for (var i = 0; i < list.Count; i++)
-                if (list[i].GetBounds().Intersects(bounds))
-                    return false;
+        for (var i = 0; i < _listsInTheWayAtWaveStart.Length; i++)
+        {
+            if (IsAnyTouching(_listsInTheWayAtWaveStart[i], bounds))
+                return false;
+        }
 
         return true;
     }
@@ -377,11 +378,7 @@ public sealed class PlayfieldEntities
         foreach (var kind in EnemyKinds.KindsChasedByDemoPlayer)
         {
             var entity = GetEntities(kind.Kind).FindNearestAlive(from);
-            if (entity is null)
-                continue;
-
-            if (nearest is null || entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from))
-                nearest = entity;
+            nearest = GetNearer(entity, nearest, from);
         }
 
         return nearest?.Position;
@@ -411,6 +408,33 @@ public sealed class PlayfieldEntities
             EnemyKind.CruiseMissile => CruiseMissiles,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No list holds this enemy kind.")
         };
+    }
+
+    /// <summary>Says whether anything in a list touches a box.</summary>
+    /// <param name="list">The list.</param>
+    /// <param name="bounds">The box.</param>
+    private static bool IsAnyTouching(IEntityList<IEntity> list, Rectangle bounds)
+    {
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (list[i].GetBounds().Intersects(bounds))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets whichever of two things is nearer a point. The one found first wins a tie.</summary>
+    /// <param name="entity">A thing just found, or null.</param>
+    /// <param name="nearest">The nearest so far, or null.</param>
+    /// <param name="from">The point to measure from.</param>
+    /// <returns>The nearer one, or null when there is neither.</returns>
+    private static IEntity? GetNearer(IEntity? entity, IEntity? nearest, IntVector2 from)
+    {
+        if (entity is null || nearest is null)
+            return entity ?? nearest;
+
+        return entity.Position.GetManhattanDistance(from) < nearest.Position.GetManhattanDistance(from) ? entity : nearest;
     }
 
     /// <summary>Draws some lists in order.</summary>

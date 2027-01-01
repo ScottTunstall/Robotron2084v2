@@ -25,15 +25,7 @@ public sealed class RobotReserve
     public void Remove(IEnumerable<EnemyKind> robots)
     {
         foreach (var kind in robots)
-        {
-            if (!_counts.TryGetValue(kind, out var count))
-                throw new InvalidOperationException($"The reserve holds no {kind}.");
-
-            if (count == 1)
-                _counts.Remove(kind);
-            else
-                _counts[kind] = count - 1;
-        }
+            RemoveOne(kind);
     }
 
     /// <summary>Gets how many of each kind are still held back. Kinds with none left are left out.</summary>
@@ -74,6 +66,17 @@ public sealed class RobotReserve
     public bool IsEmpty()
     {
         return _counts.Count == 0;
+    }
+
+    private void RemoveOne(EnemyKind kind)
+    {
+        if (!_counts.TryGetValue(kind, out var count))
+            throw new InvalidOperationException($"The reserve holds no {kind}.");
+
+        if (count == 1)
+            _counts.Remove(kind);
+        else
+            _counts[kind] = count - 1;
     }
 
     /// <summary>Gets a kind picked at random, each as likely as its count, going through the kinds in their own order.</summary>

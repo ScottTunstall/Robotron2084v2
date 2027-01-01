@@ -90,32 +90,67 @@ public sealed class SpawnPlacement
     {
         var width = ScreenSize.ToPortPixelsFromArcadePixels(arcadeSize.Width);
         var height = ScreenSize.ToPortPixelsFromArcadePixels(arcadeSize.Height);
+        var placementParams = new PlacementParams(width, height, playerClearArea, isAcceptable);
+        return PickRandomAllowedPosition(arcadeSize, placementParams)
+               ?? FindFirstAllowedPosition(placementParams)
+               ?? PickRandomPosition(arcadeSize);
+    }
+
+    /// <summary>Tries random places until one will do.</summary>
+    /// <param name="arcadeSize">The thing's width and height, in arcade pixels.</param>
+    /// <param name="placementParams">What the place must be like.</param>
+    /// <returns>The place, or null when none of them would do.</returns>
+    private IntVector2? PickRandomAllowedPosition((int Width, int Height) arcadeSize, PlacementParams placementParams)
+    {
         for (var attempt = 0; attempt < SpawnTuning.SpawnPlacementMaxAttempts; attempt++)
         {
             var position = PickRandomPosition(arcadeSize);
-            if (IsAllowed(position))
+            if (IsAllowed(position, placementParams))
                 return position;
         }
 
-        // A column and a row at a time, so that the search meets every place a random pick can.
-        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
+        return null;
+    }
+
+    /// <summary>Checks the whole play area, a column and a row at a time, so that the search meets every place a random pick can.</summary>
+    /// <param name="placementParams">What the place must be like.</param>
+    /// <returns>The first place that will do, or null when there is none.</returns>
+    private IntVector2? FindFirstAllowedPosition(PlacementParams placementParams)
+    {
         var rowHeight = ScreenSize.ToPortPixelsFromArcadePixels(1);
-        for (var y = _playfieldBounds.Y; y + height < _playfieldBounds.Bottom; y += rowHeight)
-            for (var x = _playfieldBounds.X; x + width < _playfieldBounds.Right; x += columnWidth)
-                if (IsAllowed(new IntVector2(x, y)))
-                    return new IntVector2(x, y);
-
-        return PickRandomPosition(arcadeSize);
-
-        [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
-            Justification = "Asked for every place tried: a LINQ lambda would capture the position and make a delegate each time.")]
-        bool IsAllowed(IntVector2 position)
+        for (var y = _playfieldBounds.Y; y + placementParams.Height < _playfieldBounds.Bottom; y += rowHeight)
         {
-            foreach (var playerStart in _playerStarts)
-                if (playerClearArea.Contains(position, playerStart))
-                    return false;
-
-            return isAcceptable?.Invoke(new Rectangle(position.X, position.Y, width, height)) ?? true;
+            if (FindFirstAllowedPositionInRow(y, placementParams) is { } position)
+                return position;
         }
+
+        return null;
+    }
+
+    private IntVector2? FindFirstAllowedPositionInRow(int y, PlacementParams placementParams)
+    {
+        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
+        for (var x = _playfieldBounds.X; x + placementParams.Width < _playfieldBounds.Right; x += columnWidth)
+        {
+            var position = new IntVector2(x, y);
+            if (IsAllowed(position, placementParams))
+                return position;
+        }
+
+        return null;
+    }
+
+    /// <summary>Says whether a place will do: it is outside every player's clear area, and passes the further test.</summary>
+    /// <param name="position">Where the thing's top-left corner would be.</param>
+    /// <param name="placementParams">What the place must be like.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked for every place tried: a LINQ lambda would capture the position and make a delegate each time.")]
+    private bool IsAllowed(IntVector2 position, PlacementParams placementParams)
+    {
+        foreach (var playerStart in _playerStarts)
+            if (placementParams.PlayerClearArea.Contains(position, playerStart))
+                return false;
+
+        return placementParams.IsAcceptable?.Invoke(new Rectangle(position.X, position.Y, placementParams.Width, placementParams.Height)) ?? true;
     }
 }

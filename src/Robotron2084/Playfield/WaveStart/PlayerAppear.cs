@@ -120,8 +120,6 @@ public sealed class PlayerAppear
     ///         </item>
     ///     </list>
     /// </remarks>
-    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
-        Justification = "Runs during play, once for each row: LINQ would make a delegate and an iterator each time.")]
     private static void StartLeaningStrips(Player player, PlayfieldEntities playfieldEntities, StripClip clip, int startClockUnits)
     {
         for (var rowsLeft = GetSpriteRows(player); rowsLeft >= 0; rowsLeft -= LeaningStripRowStep)
@@ -131,11 +129,24 @@ public sealed class PlayerAppear
             if (isAboveLastRow)
                 row = rowsLeft - 1;
 
-            foreach (var slope in LeaningStripSlopes)
-                if (playfieldEntities.Explosions.HasRoomFor(StripEngine.Diagonal))
-                    playfieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, slope, clip, row,
-                        startClockUnits));
+            StartLeaningPair(player, playfieldEntities, clip, row, startClockUnits);
         }
+    }
+
+    /// <summary>Starts two row fans round one row, one leaning each way, while there is room for them.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="playfieldEntities">Everything on the field.</param>
+    /// <param name="clip">The edges the strips are cut off at.</param>
+    /// <param name="row">The row of the player's sprite that the strips come in to.</param>
+    /// <param name="startClockUnits">How far into a fiftieth of a second the effects start, in clock units.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Runs during play, once for each row: LINQ would make a delegate and an iterator each time.")]
+    private static void StartLeaningPair(Player player, PlayfieldEntities playfieldEntities, StripClip clip, int row, int startClockUnits)
+    {
+        foreach (var slope in LeaningStripSlopes)
+            if (playfieldEntities.Explosions.HasRoomFor(StripEngine.Diagonal))
+                playfieldEntities.Explosions.Add(StripEffect.CreateFollowingAppear(player, StripFanAxis.Rows, slope, clip, row,
+                    startClockUnits));
     }
 
     /// <summary>

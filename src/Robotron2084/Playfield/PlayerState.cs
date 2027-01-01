@@ -154,9 +154,7 @@ internal sealed class PlayerState(
 
         if (_wasTakenByBrain)
         {
-            if (!isOwnProgLoose || !isOtherPlayerOnPlayfield)
-                Rejoin();
-
+            RejoinAfterBrain(isOwnProgLoose, isOtherPlayerOnPlayfield);
             return;
         }
 
@@ -169,6 +167,15 @@ internal sealed class PlayerState(
 
         _rejoinTicksRemaining--;
         if (_rejoinTicksRemaining <= 0)
+            Rejoin();
+    }
+
+    /// <summary>Brings back a player that a brain took, unless the prog they became is loose while the other player is still on the playfield.</summary>
+    /// <param name="isOwnProgLoose">True while the prog this player became is alive.</param>
+    /// <param name="isOtherPlayerOnPlayfield">True while the other player is alive.</param>
+    private void RejoinAfterBrain(bool isOwnProgLoose, bool isOtherPlayerOnPlayfield)
+    {
+        if (!isOwnProgLoose || !isOtherPlayerOnPlayfield)
             Rejoin();
     }
 

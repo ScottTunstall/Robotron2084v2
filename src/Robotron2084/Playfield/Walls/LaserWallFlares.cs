@@ -71,35 +71,15 @@ internal sealed class LaserWallFlares
     public void Spawn(Rectangle laserBounds, Direction8 direction, PlayfieldWall playfieldWall)
     {
         var inner = playfieldWall.PlayfieldBounds;
-        var outer = playfieldWall.GetOuterBounds();
         var tip = GetTipInWall(laserBounds, direction, inner);
-
-        Rectangle middle;
-        var alongWall = new IntVector2(Pixel, 0);
-        if (tip.Y < inner.Top || tip.Y >= inner.Bottom)
+        var isInTopOrBottomWall = tip.Y < inner.Top || tip.Y >= inner.Bottom;
+        if (isInTopOrBottomWall)
         {
-            var column = ScreenSize.ToWholeColumns(tip.X - inner.X);
-            var x = inner.X + ScreenSize.ToPortPixelsFromColumns(column + 1);
-            var y = inner.Bottom;
-            if (tip.Y < inner.Top)
-                y = outer.Y;
-
-            middle = new Rectangle(x, y, Pixel, PlayfieldWall.Thickness);
-        }
-        else
-        {
-            alongWall = new IntVector2(0, Pixel);
-            var x = inner.Right;
-            if (tip.X < inner.Left)
-                x = outer.X;
-
-            middle = new Rectangle(x, tip.Y, PlayfieldWall.Thickness, Pixel);
+            Add(GetMiddleInTopOrBottomWall(tip, playfieldWall), new IntVector2(Pixel, 0));
+            return;
         }
 
-        const int eachSide = (LengthArcadePixels - 1) / 2;
-        var full = middle;
-        full.Inflate(alongWall.X * eachSide, alongWall.Y * eachSide);
-        _flares.Add(new LaserWallFlare(full, middle));
+        Add(GetMiddleInSideWall(tip, playfieldWall), new IntVector2(0, Pixel));
     }
 
     /// <summary>
@@ -119,6 +99,39 @@ internal sealed class LaserWallFlares
             else
                 _flares[i] = flare;
         }
+    }
+
+    /// <summary>Starts a flash that spreads the same way along the wall on each side of its middle.</summary>
+    /// <param name="middle">The box of the flash's middle.</param>
+    /// <param name="alongWall">One arcade pixel along the wall.</param>
+    private void Add(Rectangle middle, IntVector2 alongWall)
+    {
+        const int eachSide = (LengthArcadePixels - 1) / 2;
+        var full = middle;
+        full.Inflate(alongWall.X * eachSide, alongWall.Y * eachSide);
+        _flares.Add(new LaserWallFlare(full, middle));
+    }
+
+    private static Rectangle GetMiddleInTopOrBottomWall(IntVector2 tip, PlayfieldWall playfieldWall)
+    {
+        var inner = playfieldWall.PlayfieldBounds;
+        var column = ScreenSize.ToWholeColumns(tip.X - inner.X);
+        var x = inner.X + ScreenSize.ToPortPixelsFromColumns(column + 1);
+        var y = inner.Bottom;
+        if (tip.Y < inner.Top)
+            y = playfieldWall.GetOuterBounds().Y;
+
+        return new Rectangle(x, y, Pixel, PlayfieldWall.Thickness);
+    }
+
+    private static Rectangle GetMiddleInSideWall(IntVector2 tip, PlayfieldWall playfieldWall)
+    {
+        var inner = playfieldWall.PlayfieldBounds;
+        var x = inner.Right;
+        if (tip.X < inner.Left)
+            x = playfieldWall.GetOuterBounds().X;
+
+        return new Rectangle(x, tip.Y, PlayfieldWall.Thickness, Pixel);
     }
 
     /// <summary>Follows the front end of a laser, an arcade pixel at a time, until it is in the wall.</summary>

@@ -167,22 +167,30 @@ public sealed class RobotTransporter
     private static void DrawImage(SpriteBatch spriteBatch, TextureSet textureSet, TransportImage transportImage, Point topLeft)
     {
         var pixelSize = ScreenSize.ToPortPixelsFromArcadePixels(1);
-        for (var y = 0; y < transportImage.Height; y++)
-            for (var x = 0; x < transportImage.Width; x++)
-            {
-                var pixel = transportImage.GetPixel(x, y);
-                if (pixel == TransportImage.PixelOff)
-                    continue;
+        for (var place = 0; place < transportImage.Width * transportImage.Height; place++)
+        {
+            var x = place % transportImage.Width;
+            var y = place / transportImage.Width;
+            if (transportImage.GetPixel(x, y) == TransportImage.PixelOff)
+                continue;
 
-                Color colour;
-                if (pixel == TransportImage.PixelOwnColour)
-                    colour = transportImage.Template[(y * transportImage.Width) + x];
-                else
-                    colour = textureSet.BlitterDraw.GetPaletteIndexColour(pixel);
+            var pixelBounds = new Rectangle(topLeft.X + (x * pixelSize), topLeft.Y + (y * pixelSize), pixelSize, pixelSize);
+            spriteBatch.Draw(textureSet.WallPixelTexture, pixelBounds, GetPixelColour(textureSet, transportImage, x, y));
+        }
+    }
 
-                spriteBatch.Draw(textureSet.WallPixelTexture,
-                    new Rectangle(topLeft.X + (x * pixelSize), topLeft.Y + (y * pixelSize), pixelSize, pixelSize), colour);
-            }
+    /// <summary>Gets the colour one pixel of an image is drawn in: its own, or the colour it is flashing.</summary>
+    /// <param name="textureSet">The texture set, for the palette.</param>
+    /// <param name="transportImage">The image.</param>
+    /// <param name="x">The pixel's column.</param>
+    /// <param name="y">The pixel's row.</param>
+    private static Color GetPixelColour(TextureSet textureSet, TransportImage transportImage, int x, int y)
+    {
+        var pixel = transportImage.GetPixel(x, y);
+        if (pixel == TransportImage.PixelOwnColour)
+            return transportImage.Template[(y * transportImage.Width) + x];
+
+        return textureSet.BlitterDraw.GetPaletteIndexColour(pixel);
     }
 
     /// <summary>Makes an empty image for an animation frame, with a sparkle picked at random.</summary>

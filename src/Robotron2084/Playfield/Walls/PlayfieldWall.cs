@@ -154,23 +154,29 @@ public sealed class PlayfieldWall
     {
         pieces.Clear();
         foreach (var side in AllWallDoorSides)
+            AddPiecesOfSide(pieces, doors, side);
+    }
+
+    /// <summary>Adds the pieces of one side of the wall: what is before, between and after its doors.</summary>
+    /// <param name="pieces">The list to add to.</param>
+    /// <param name="doors">Every door, on any side.</param>
+    /// <param name="side">The side.</param>
+    private void AddPiecesOfSide(List<Rectangle> pieces, IReadOnlyList<WallDoor> doors, WallDoorSide side)
+    {
+        var strip = GetStrip(side);
+        var isAlongX = IsAlongX(side);
+        var cursor = GetStart(strip, isAlongX);
+        for (var i = 0; i < doors.Count; i++)
         {
-            var strip = GetStrip(side);
-            var isAlongX = IsAlongX(side);
-            var cursor = GetStart(strip, isAlongX);
-            var stripEnd = GetEnd(strip, isAlongX);
-            for (var i = 0; i < doors.Count; i++)
-            {
-                var door = doors[i];
-                if (door.Side != side)
-                    continue;
+            var door = doors[i];
+            if (door.Side != side)
+                continue;
 
-                AddPiece(pieces, strip, isAlongX, cursor, door.GetStart());
-                cursor = door.GetEnd();
-            }
-
-            AddPiece(pieces, strip, isAlongX, cursor, stripEnd);
+            AddPiece(pieces, strip, isAlongX, cursor, door.GetStart());
+            cursor = door.GetEnd();
         }
+
+        AddPiece(pieces, strip, isAlongX, cursor, GetEnd(strip, isAlongX));
     }
 
     /// <summary>Puts the rectangles of <see cref="GetDoorPanels" /> into a list, in place of what it held.</summary>

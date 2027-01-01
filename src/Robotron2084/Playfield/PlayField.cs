@@ -227,13 +227,7 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
         WaveStartPhase.Update();
         BonusWaveMessage?.Update();
 
-        // The arcade times the grunt speed checks from when the game goes live (ROM: RRG23.ASM PLS2, CLR STATUS).
-        if (IsLive() && !IsRobotsTickMissed)
-        {
-            var liveClockUnits = WaveStartPhase.GetLiveClockUnitsThisTick();
-            GruntSpeedProgression.Update(PlayfieldEntities.Grunts, liveClockUnits);
-        }
-
+        UpdateGruntSpeed();
         WaveStartPhase.BringEveryoneOn();
         LaserWallFlares.Update();
         PlayfieldWall.Update(gameTime);
@@ -494,6 +488,14 @@ public sealed class PlayField : IRobotFreeze, IEntityUpdateAndDraw, IGameEvents
 
         _hitStopTicksRemaining--;
         return true;
+    }
+
+    /// <summary>Speeds the grunts up when it is time to.</summary>
+    /// <remarks>The arcade times its checks from when the game goes live (ROM: <c>RRG23.ASM</c> <c>PLS2</c>, <c>CLR STATUS</c>).</remarks>
+    private void UpdateGruntSpeed()
+    {
+        if (IsLive() && !IsRobotsTickMissed)
+            GruntSpeedProgression.Update(PlayfieldEntities.Grunts, WaveStartPhase.GetLiveClockUnitsThisTick());
     }
 
     /// <summary>Moves on everything but the players, or only what is not slowed down when the robots miss this tick.</summary>
