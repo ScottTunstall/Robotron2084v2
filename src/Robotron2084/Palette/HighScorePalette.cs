@@ -214,7 +214,7 @@ public sealed class HighScorePalette
     ///         <item><description>Disassembly: the unlabelled attract screen code at $79AF.</description></item>
     ///     </list>
     /// </remarks>
-    public void Stop(GamePalette gamePalette)
+    public static void Stop(GamePalette gamePalette)
     {
         gamePalette.ResetRangeToDefault(0, 15);
 

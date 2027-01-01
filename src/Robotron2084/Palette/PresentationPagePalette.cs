@@ -172,7 +172,7 @@ public sealed class PresentationPagePalette
     ///         <item><description>Disassembly: <c>asm/robomame.asm</c> at <c>$8A3A</c> (<c>CSET</c>) and <c>$8A4F</c> (<c>COL1</c>).</description></item>
     ///     </list>
     /// </remarks>
-    public void Start(GamePalette gamePalette)
+    public static void Start(GamePalette gamePalette)
     {
         for (var paletteIndex = FirstPaletteIndex; paletteIndex <= LastPaletteIndex; paletteIndex++)
             gamePalette.SetPaletteIndexValue(paletteIndex, PageColours[paletteIndex - FirstPaletteIndex]);
@@ -191,7 +191,7 @@ public sealed class PresentationPagePalette
     ///         <item><description>Disassembly: the unlabelled attract screen code at $79AF.</description></item>
     ///     </list>
     /// </remarks>
-    public void Stop(GamePalette gamePalette)
+    public static void Stop(GamePalette gamePalette)
     {
         gamePalette.ResetRangeToDefault(FirstPaletteIndex, LastPaletteIndex);
     }
