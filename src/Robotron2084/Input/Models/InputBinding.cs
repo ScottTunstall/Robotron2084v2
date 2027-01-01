@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core;
 using Robotron2084.Core.Models;
@@ -140,13 +141,12 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
     {
         binding = None;
         text = text?.Trim();
-        if (string.IsNullOrEmpty(text) || text == "-" ||
-            string.Equals(text, "NONE", StringComparison.OrdinalIgnoreCase))
+        if (IsUnbound(text))
             return true;
 
         var parts = text.Replace(':', ' ').Replace('-', ' ')
             .Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length >= 2 && parts[0].Length == 2 && parts[0][0] is 'P' or 'p' && parts[0][1] is '1' or '2')
+        if (IsGamePad(parts))
             return TryParseGamePad(parts, out binding);
 
         if (!Enum.TryParse(text, true, out Keys key))
@@ -154,6 +154,18 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
 
         binding = CreateKey(key);
         return true;
+    }
+
+    private static bool IsUnbound([NotNullWhen(false)] string? text)
+    {
+        return string.IsNullOrEmpty(text) || text == "-" || string.Equals(text, "NONE", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Says whether a value starts with a pad: "P1" or "P2", with something after it.</summary>
+    /// <param name="parts">The value's words.</param>
+    private static bool IsGamePad(string[] parts)
+    {
+        return parts.Length >= 2 && parts[0].Length == 2 && parts[0][0] is 'P' or 'p' && parts[0][1] is '1' or '2';
     }
 
     /// <summary>Whether this binding is a direction on one of the gamepad sticks.</summary>
@@ -206,15 +218,22 @@ public readonly record struct InputBinding(InputBindingKind Kind, int Code, int 
             return true;
         }
 
-        if (parts.Length < 3
-            || !parts[2].Equals("STICK", StringComparison.OrdinalIgnoreCase)
-            || (!parts[1].Equals("LEFT", StringComparison.OrdinalIgnoreCase)
-                && !parts[1].Equals("RIGHT", StringComparison.OrdinalIgnoreCase)))
+        if (!IsStickSpelledOut(parts))
             return false;
 
         isRightStick = parts[1].Equals("RIGHT", StringComparison.OrdinalIgnoreCase);
         directionFrom = 3;
         return true;
+    }
+
+    /// <summary>Says whether a value names a stick in full: "LEFT STICK" or "RIGHT STICK" after the pad.</summary>
+    /// <param name="parts">The value's words; the first is the pad.</param>
+    private static bool IsStickSpelledOut(string[] parts)
+    {
+        return parts.Length >= 3
+               && parts[2].Equals("STICK", StringComparison.OrdinalIgnoreCase)
+               && (parts[1].Equals("LEFT", StringComparison.OrdinalIgnoreCase)
+                   || parts[1].Equals("RIGHT", StringComparison.OrdinalIgnoreCase));
     }
 
     private static int GetDirectionCode(int dx, int dy)

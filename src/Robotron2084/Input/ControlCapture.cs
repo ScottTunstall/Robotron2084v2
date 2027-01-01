@@ -48,6 +48,12 @@ public static class ControlCapture
         if (GetNewlyPressedKey(previous.KeyboardState, current.KeyboardState) is { } key)
             return InputBinding.CreateKey(key);
 
+        var stickBinding = GetNewlyPressedStickOnAnyPad(previous, current);
+        return stickBinding.Kind != InputBindingKind.None ? stickBinding : GetNewlyPressedButtonOnAnyPad(previous, current);
+    }
+
+    private static InputBinding GetNewlyPressedStickOnAnyPad(InputSnapshot previous, InputSnapshot current)
+    {
         for (var pad = 0; pad < ControlSettings.PlayerCount; pad++)
         {
             var stickBinding = GetNewlyPressedStick(pad, previous, current);
@@ -55,11 +61,16 @@ public static class ControlCapture
                 return stickBinding;
         }
 
+        return InputBinding.None;
+    }
+
+    private static InputBinding GetNewlyPressedButtonOnAnyPad(InputSnapshot previous, InputSnapshot current)
+    {
         for (var pad = 0; pad < ControlSettings.PlayerCount; pad++)
         {
-            var button = GetNewlyPressedButton(pad, previous, current);
-            if (button.Kind != InputBindingKind.None)
-                return button;
+            var buttonBinding = GetNewlyPressedButton(pad, previous, current);
+            if (buttonBinding.Kind != InputBindingKind.None)
+                return buttonBinding;
         }
 
         return InputBinding.None;
