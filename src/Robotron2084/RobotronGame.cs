@@ -374,9 +374,14 @@ public sealed class RobotronGame : Game
         var onAttractScreen = _gameStateManager.CurrentGameState is IAttractState;
         HandleAttractNavigationKeys(keyboardState);
         DeveloperKeys.AttractFastForward = onAttractScreen && keyboardState.IsKeyDown(Keys.PageUp);
-        if (!onAttractScreen)
-            return;
+        if (onAttractScreen)
+            OpenAttractScreen(keyboardState);
+    }
 
+    /// <summary>Goes straight to the attract screen whose key was pressed, if one was.</summary>
+    /// <param name="keyboardState">This tick's keyboard.</param>
+    private void OpenAttractScreen(KeyboardState keyboardState)
+    {
         if (WasKeyPressed(keyboardState, Keys.End))
             _gameStateManager.TransitionTo(new StorylineState(_gameStateParams));
         else if (WasKeyPressed(keyboardState, Keys.Home))
@@ -400,16 +405,25 @@ public sealed class RobotronGame : Game
         if (step is not { } currentStep)
             return;
 
-        var direction = 0;
-        if (WasKeyPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight))
-            direction = 1;
-        else if (WasKeyPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft))
-            direction = -1;
+        var direction = GetNavigationDirection(keyboardState);
         if (direction == 0)
             return;
 
         var nextStep = AttractNavigation.GetNeighbourStep(currentStep, direction);
         _gameStateManager.TransitionTo(AttractNavigation.CreateState(nextStep, _gameStateParams));
+    }
+
+    /// <summary>Gets which way through the attract sequence was asked for: 1 for on, -1 for back, and 0 for neither.</summary>
+    /// <param name="keyboardState">This tick's keyboard.</param>
+    private int GetNavigationDirection(KeyboardState keyboardState)
+    {
+        if (WasKeyPressed(keyboardState, Keys.Right) || WasPadPressed(Buttons.DPadRight))
+            return 1;
+
+        if (WasKeyPressed(keyboardState, Keys.Left) || WasPadPressed(Buttons.DPadLeft))
+            return -1;
+
+        return 0;
     }
 
     /// <summary>
@@ -490,17 +504,28 @@ public sealed class RobotronGame : Game
             return;
         }
 
-        foreach (var (key, gameMode) in StartGameKeys)
+        if (GetChosenGameMode(keyboardState) is { } gameMode)
         {
-            if (!WasKeyPressed(keyboardState, key) || !PlayableGameModes.IsPlayable(_gameSettings.GameStyle, gameMode))
-                continue;
-
             _gameStateManager.TransitionTo(PlayingState.CreateNewGame(_gameStateParams, _gameSettings, gameMode));
             return;
         }
 
         if (WasKeyPressed(keyboardState, Keys.Enter) && !keyboardState.IsAltHeld())
             _gameStateManager.TransitionTo(new MainMenuState(_gameStateParams, _gameSettingsStore));
+    }
+
+    /// <summary>Gets the kind of game whose start key was pressed, if the game style has it.</summary>
+    /// <param name="keyboardState">This tick's keyboard.</param>
+    private GameMode? GetChosenGameMode(KeyboardState keyboardState)
+    {
+        for (var i = 0; i < StartGameKeys.Length; i++)
+        {
+            var (key, gameMode) = StartGameKeys[i];
+            if (WasKeyPressed(keyboardState, key) && PlayableGameModes.IsPlayable(_gameSettings.GameStyle, gameMode))
+                return gameMode;
+        }
+
+        return null;
     }
 
     /// <summary>Drops straight into the end of a game, with a score that has to qualify (notes §116).</summary>

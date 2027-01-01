@@ -18,14 +18,8 @@ catch (FormatException formatException)
 
 try
 {
-    var waveTableFaults = WaveTableFolder.Default.GetFaults();
-    if (waveTableFaults.Count > 0)
-    {
-        if (!NativeMessageBox.IsAnsweredYes(RevertWaveTablesQuestion.GetText(waveTableFaults)))
-            return 0;
-
-        WaveTableFolder.Default.Revert(waveTableFaults);
-    }
+    if (!TryMakeWaveTablesUsable())
+        return 0;
 
     using var robotronGame = new RobotronGame(directStart);
     robotronGame.Run();
@@ -44,6 +38,20 @@ catch (Exception exception)
 }
 
 return 0;
+
+// When a wave table cannot be loaded, the player is asked whether to put it back as it came with the game. False means they said no.
+static bool TryMakeWaveTablesUsable()
+{
+    var waveTableFaults = WaveTableFolder.Default.GetFaults();
+    if (waveTableFaults.Count == 0)
+        return true;
+
+    if (!NativeMessageBox.IsAnsweredYes(RevertWaveTablesQuestion.GetText(waveTableFaults)))
+        return false;
+
+    WaveTableFolder.Default.Revert(waveTableFaults);
+    return true;
+}
 
 // Not a message box: whatever started the program with options may have nobody there to close it.
 static void ReportBadOptions(FormatException formatException)
