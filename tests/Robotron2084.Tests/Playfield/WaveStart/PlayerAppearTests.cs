@@ -50,8 +50,7 @@ public sealed class PlayerAppearTests
         // AWRIT0 ("SCROLL EM", $5D57): with STATUS clear, each routine takes the player's place again when it redraws.
         var playerInputSource = new FakeInputSource(new PlayerInputState(new IntVector2(1, 0), IntVector2.Zero, false));
         var playField = CreateEmptyField(playerInputSource);
-        var ticks = 0;
-        ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 10);
+        TickToArcadeFrame(playField, 0, PlayerAppearArcadeFrame + 10);
         var start = playField.Player.GetBounds();
 
         for (var tick = 0; tick < 12; tick++)
@@ -77,7 +76,7 @@ public sealed class PlayerAppearTests
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 5);
         Assert.Equal(0, Count(playField, StripEngine.Diagonal));
 
-        ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 6);
+        TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 6);
 
         // The count runs 12, 9, 6, 3, 0 (`SUBA #3 / BPL DPAPP1`), and each one makes two fans (`CLRA`, then `COMA`):
         // ten, which is every record the diagonal routine has.
@@ -100,7 +99,7 @@ public sealed class PlayerAppearTests
         Assert.Equal(0, Count(playField, StripEngine.Vertical));
         Assert.Equal(StripEffectTuning.HorizontalPoolSize, Count(playField, StripEngine.Horizontal));
 
-        ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 31);
+        TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 31);
         Assert.Empty(playField.PlayfieldEntities.Explosions);
     }
 
@@ -114,7 +113,7 @@ public sealed class PlayerAppearTests
         Assert.True(playField.WaveStartPhase.HasPlayerAppeared());
         Assert.False(playField.IsPlayerVisible());
 
-        ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 10); // PLS2: CLR STATUS
+        TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame + 10); // PLS2: CLR STATUS
         Assert.True(playField.IsLive());
         Assert.True(playField.IsPlayerVisible());
         Assert.NotEmpty(playField.PlayfieldEntities.Explosions); // the appear is still running
@@ -129,7 +128,7 @@ public sealed class PlayerAppearTests
         ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame - 1);
         Assert.Empty(playField.PlayfieldEntities.Explosions);
 
-        ticks = TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame);
+        TickToArcadeFrame(playField, ticks, PlayerAppearArcadeFrame);
 
         // The vertical routine takes its records from the object list, so all 12 are made. The sprite is 4 columns
         // wide, but the horizontal routine has 2 records, so only the first 2 asked for are made.

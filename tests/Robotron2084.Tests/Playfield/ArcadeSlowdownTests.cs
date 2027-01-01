@@ -44,7 +44,7 @@ public sealed class ArcadeSlowdownTests
     public void OnABusyWave_TheRobotsGetNoMoreTurnsThanInTheArcade(int wave, double arcadeTurnsPerSecond)
     {
         const double MostTurnsBelowTheArcade = 10;
-        var playField = CreateLiveField(new WaveTableReader().ReadWave(wave, GameStyle.Classic, GameMode.OnePlayer));
+        var playField = CreateLiveField(WaveTableReader.ReadWave(wave, GameStyle.Classic, GameMode.OnePlayer));
         var shareTaken = 1 - (CountMissedTicks(playField) / (double)TicksMeasured);
         Assert.InRange(shareTaken * ArcadeClock.ArcadeFramesPerSecond, arcadeTurnsPerSecond - MostTurnsBelowTheArcade, arcadeTurnsPerSecond);
     }

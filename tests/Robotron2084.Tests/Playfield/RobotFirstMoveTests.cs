@@ -35,7 +35,7 @@ public sealed class RobotFirstMoveTests
         Assert.True(playField.IsLive());
         Assert.Null(brain.TargetFamilyMember);
 
-        ticks = TickToArcadeFrame(playField, ticks, 172);
+        TickToArcadeFrame(playField, ticks, 172);
         Assert.NotNull(brain.TargetFamilyMember);
     }
 
@@ -53,7 +53,7 @@ public sealed class RobotFirstMoveTests
         Assert.True(playField.IsLive());
         Assert.Equal(start, hulk.Position);
 
-        ticks = TickToArcadeFrame(playField, ticks, 56);
+        TickToArcadeFrame(playField, ticks, 56);
         Assert.NotEqual(start, hulk.Position);
     }
 
@@ -71,7 +71,7 @@ public sealed class RobotFirstMoveTests
         Assert.True(playField.IsLive());
         Assert.Equal(treadAtStart, tank.TreadFrameIndex);
 
-        ticks = TickToArcadeFrame(playField, ticks, 60);
+        TickToArcadeFrame(playField, ticks, 60);
         Assert.NotEqual(treadAtStart, tank.TreadFrameIndex);
     }
 

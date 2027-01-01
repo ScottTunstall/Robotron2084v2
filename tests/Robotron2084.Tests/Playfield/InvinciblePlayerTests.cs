@@ -203,12 +203,14 @@ public sealed class InvinciblePlayerTests
 
         var lastHiddenTick = -1;
         var tick = 0;
-        for (; playField.Player.IsInvincible(); tick++)
+        while (playField.Player.IsInvincible())
         {
             Assert.DoesNotContain(playField.Player, playField.Players.GetPlayersThatCanBeHurt());
             playField.Update(TickGameTime);
             if (playField.Player.IsHiddenByBlink())
                 lastHiddenTick = tick;
+
+            tick++;
         }
 
         // It blinked right up to the end of the protection, and never once it was over.

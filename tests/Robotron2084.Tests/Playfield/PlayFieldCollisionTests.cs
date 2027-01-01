@@ -88,7 +88,7 @@ public sealed class PlayFieldCollisionTests
 
         playField.Update(TickGameTime);
 
-        Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
+        Assert.Equal(EntityLifeState.Dead, laser.LifeState);
         Assert.Single(playField.LaserWallFlares.Flares);
     }
 
@@ -187,7 +187,7 @@ public sealed class PlayFieldCollisionTests
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Dying, electrode.LifeState);
-        Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
+        Assert.Equal(EntityLifeState.Dead, laser.LifeState);
         // Arcade-fidelity: destroying a post scores NOTHING (no SCORE call in
         // PSTKIL / ELECTRODE_COLLISION_HANDLER - notes 11.3).
         Assert.Equal(0, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // ScoreValues.Electrode
@@ -210,7 +210,7 @@ public sealed class PlayFieldCollisionTests
         // (blink) phase. The flash in the ROM is the PLAYER-CONTACT path
         // (ROBKON → DMAON), which this port does not model yet.
         Assert.Equal(EntityLifeState.Dead, grunt.LifeState);
-        Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
+        Assert.Equal(EntityLifeState.Dead, laser.LifeState);
         Assert.Equal(100, playField.PlayfieldPlayers.FirstPlayerState.ScoreBoard.Score); // ScoreValues.Grunt
         Assert.Single(playField.PlayfieldEntities.Explosions); // the grunt's death visual
     }
@@ -231,7 +231,7 @@ public sealed class PlayFieldCollisionTests
         playField.Update(new GameTime());
 
         Assert.Equal(EntityLifeState.Alive, hulk.LifeState); // indestructible
-        Assert.Equal(EntityLifeState.Dead, laser!.LifeState);
+        Assert.Equal(EntityLifeState.Dead, laser.LifeState);
         Assert.True(hulk.Position.X < positionBefore.X, "hulk should be pushed in the laser's direction of travel");
     }
 
@@ -246,7 +246,7 @@ public sealed class PlayFieldCollisionTests
 
         // Fly it up into the top wall.
         var guard = 0;
-        while (laser!.IsAlive() && guard++ < 200)
+        while (laser.IsAlive() && guard++ < 200)
             playField.Update(TickGameTime);
 
         // The laser is gone and its flash is on the top wall.

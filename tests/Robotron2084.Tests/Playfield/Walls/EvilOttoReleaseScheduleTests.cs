@@ -59,7 +59,7 @@ public sealed class EvilOttoReleaseScheduleTests
     [InlineData(GameStyle.Classic, GameMode.OnePlayer, false)]
     public void OnARealGamesSecondWave_TheyAreDueOnceTheGruntsAreDead_InExtendedOnly(GameStyle gameStyle, GameMode gameMode, bool isExpected)
     {
-        var waveParams = new WaveTableReader().ReadWave(2, gameStyle, gameMode);
+        var waveParams = WaveTableReader.ReadWave(2, gameStyle, gameMode);
         var playField = CreatePlayField(waveParams);
         var evilOttoReleaseSchedule = new EvilOttoReleaseSchedule(playField, CreateWallDoors(), new Random(1));
         Update(evilOttoReleaseSchedule, EvilOttoTuning.MaxReleaseDelayTicks);
