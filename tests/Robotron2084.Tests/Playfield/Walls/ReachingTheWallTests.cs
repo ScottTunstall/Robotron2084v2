@@ -4,6 +4,7 @@ using Robotron2084.Core.Extensions;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Enemies.Quarks;
 using Robotron2084.Entities.Extensions;
+using Robotron2084.Entities.Players;
 using Robotron2084.Input.Models;
 using Robotron2084.Playfield;
 using Robotron2084.Tests.Entities.Extensions;
@@ -77,14 +78,19 @@ public sealed class ReachingTheWallTests
                 var laser = playField.PlayfieldPlayers.FirstPlayerState.LaserSlots.FireAndGet(start, direction);
                 Assert.NotNull(laser);
 
-                while (laser.IsAlive())
-                {
-                    Assert.True(bounds.Contains(laser.GetBounds()), $"{direction}: {laser.GetBounds()} is over the wall");
-                    laser.Update(new GameTime(), playField);
-                }
-
+                AssertStaysInsideTheWall(laser, playField, direction);
                 Assert.Single(playField.LaserWallFlares.Flares);
             }
+    }
+
+    private static void AssertStaysInsideTheWall(PlayerLaser laser, PlayField playField, Direction8 direction)
+    {
+        var bounds = playField.GetPlayfieldBounds();
+        while (laser.IsAlive())
+        {
+            Assert.True(bounds.Contains(laser.GetBounds()), $"{direction}: {laser.GetBounds()} is over the wall");
+            laser.Update(new GameTime(), playField);
+        }
     }
 
     /// <summary>Holds the stick one way for long enough to get from the start to the corner.</summary>

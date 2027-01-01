@@ -32,14 +32,11 @@ public sealed class PlayFieldSpawnTests
             var waveParams = new WaveParams(wave, 12, ElectrodeCount: 8, HulkCount: 6, TankCount: 3);
             var playField = new PlayFieldBuilder().WithParameters(waveParams).WithSeed(seed).Build();
             var entities = playField.PlayfieldEntities;
-            foreach (var grunt in entities.Grunts)
-                Assert.False(IsInside(grunt, 0, 0), $"wave {wave} seed {seed}: a grunt");
-            foreach (var hulk in entities.Hulks)
-                Assert.False(IsInside(hulk, 0, 1), $"wave {wave} seed {seed}: a hulk");
-            foreach (var tank in entities.Tanks)
-                Assert.False(IsInside(tank, 0, 1), $"wave {wave} seed {seed}: a tank");
-            foreach (var electrode in entities.Electrodes)
-                Assert.False(IsInside(electrode, 4, -3), $"wave {wave} seed {seed}: an electrode");
+            var when = $"wave {wave} seed {seed}";
+            Assert.All(entities.Grunts, grunt => Assert.False(IsInside(grunt, 0, 0), $"{when}: a grunt"));
+            Assert.All(entities.Hulks, hulk => Assert.False(IsInside(hulk, 0, 1), $"{when}: a hulk"));
+            Assert.All(entities.Tanks, tank => Assert.False(IsInside(tank, 0, 1), $"{when}: a tank"));
+            Assert.All(entities.Electrodes, electrode => Assert.False(IsInside(electrode, 4, -3), $"{when}: an electrode"));
 
             bool IsInside(IEntity entity, int rowsSmaller, int rightColumnsWider)
             {
@@ -62,8 +59,7 @@ public sealed class PlayFieldSpawnTests
             IEntity[] laid = [.. entities.Grunts, .. entities.Electrodes];
             IEntity[] others = [.. entities.Hulks, .. entities.FamilyList];
             for (var i = 0; i < laid.Length; i++)
-                foreach (var other in laid.Skip(i + 1).Concat(others))
-                    Assert.False(laid[i].GetBounds().Intersects(other.GetBounds()), $"seed {seed}: {laid[i]} is on {other}");
+                AssertNoneIsUnder(laid[i], laid.Skip(i + 1).Concat(others), seed);
         }
     }
 
@@ -74,16 +70,9 @@ public sealed class PlayFieldSpawnTests
     [Fact]
     public void EveryBrainStartsNearAWall()
     {
-        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
-        var rowHeight = ScreenSize.ToPortPixelsFromArcadePixels(1);
         for (var seed = 1; seed <= 30; seed++)
             foreach (var brain in new PlayFieldBuilder().WithParameters(new WaveParams(5, BrainCount: 10)).WithSeed(seed).Build().PlayfieldEntities.Brains)
-            {
-                var bounds = brain.GetBounds();
-                var columns = Math.Min(bounds.X - InnerBounds.X, InnerBounds.Right - columnWidth - bounds.Right) / columnWidth;
-                var rows = Math.Min(bounds.Y - InnerBounds.Y, InnerBounds.Bottom - rowHeight - bounds.Bottom) / rowHeight;
-                Assert.True(columns is >= 1 and <= 16 || rows is >= 1 and <= 32, $"seed {seed}: a brain {columns} columns and {rows} rows from the walls");
-            }
+                AssertIsNearAWall(brain, seed);
     }
 
     /// <summary>ROM <c>$117D</c>: column <c>$09</c> or <c>$87</c>. The field starts at <c>$07</c>, and the right wall is <c>$90</c>.</summary>
@@ -141,6 +130,22 @@ public sealed class PlayFieldSpawnTests
         Assert.Equal(1, playField.PlayfieldEntities.Quarks.Count(entity => !entity.IsDead()));
         Assert.Equal(0, playField.PlayfieldEntities.Enforcers.Count(entity => !entity.IsDead())); // only dropped by spheroids later
         Assert.Equal(0, playField.PlayfieldEntities.Tanks.Count(entity => !entity.IsDead())); // only dropped by quarks later
+    }
+
+    private static void AssertNoneIsUnder(IEntity entity, IEnumerable<IEntity> others, int seed)
+    {
+        foreach (var other in others)
+            Assert.False(entity.GetBounds().Intersects(other.GetBounds()), $"seed {seed}: {entity} is on {other}");
+    }
+
+    private static void AssertIsNearAWall(IEntity brain, int seed)
+    {
+        var columnWidth = ScreenSize.ToPortPixelsFromColumns(1);
+        var rowHeight = ScreenSize.ToPortPixelsFromArcadePixels(1);
+        var bounds = brain.GetBounds();
+        var columns = Math.Min(bounds.X - InnerBounds.X, InnerBounds.Right - columnWidth - bounds.Right) / columnWidth;
+        var rows = Math.Min(bounds.Y - InnerBounds.Y, InnerBounds.Bottom - rowHeight - bounds.Bottom) / rowHeight;
+        Assert.True(columns is >= 1 and <= 16 || rows is >= 1 and <= 32, $"seed {seed}: a brain {columns} columns and {rows} rows from the walls");
     }
 
     private static void AssertEveryEntityIsFullyInsidePlayArea<T>(Func<T, Rectangle> bounds, IReadOnlyList<T> entities)

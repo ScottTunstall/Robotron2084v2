@@ -684,7 +684,8 @@ public sealed class PlayFieldBrainProgMissileTests
             prog.Kill();
         }
 
-        Assert.True(sawHorizontal > 0 && sawVertical > 0, "never saw both axes exercised");
+        Assert.True(sawHorizontal > 0, "never saw a horizontal step");
+        Assert.True(sawVertical > 0, "never saw a vertical step");
     }
 
     [Fact]
