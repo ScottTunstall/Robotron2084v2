@@ -351,12 +351,7 @@ public sealed class RobotTaunts
     public void Tick(GameSession gameSession, PlayField playField)
     {
         CountIdleTick(playField);
-        if (IsFightLikeARobotDue(gameSession, playField))
-        {
-            _playerIdleTimer.RecordTaunt();
-            SayTaunt(IsTwoPlayersOnPlayfield(gameSession) ? BerzerkSpeech.ChickensFightLikeARobot : BerzerkSpeech.ChickenFightLikeARobot);
-        }
-
+        SayFightLikeARobotIfDue(gameSession, playField);
         if (++_ticksSinceSecond < ArcadeClock.PortTicksPerSecond)
             return;
 
@@ -398,6 +393,15 @@ public sealed class RobotTaunts
             _playerIdleTimer.Restart();
         else
             _playerIdleTimer.Tick();
+    }
+
+    private void SayFightLikeARobotIfDue(GameSession gameSession, PlayField playField)
+    {
+        if (!IsFightLikeARobotDue(gameSession, playField))
+            return;
+
+        _playerIdleTimer.RecordTaunt();
+        SayTaunt(IsTwoPlayersOnPlayfield(gameSession) ? BerzerkSpeech.ChickensFightLikeARobot : BerzerkSpeech.ChickenFightLikeARobot);
     }
 
     /// <summary>

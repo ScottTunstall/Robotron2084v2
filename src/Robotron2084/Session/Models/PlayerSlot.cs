@@ -168,16 +168,7 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
         if (IsChicken)
             Statistics.TimesChicken++;
 
-        if (hadFamily && _rescuedCountThisWave == _familyCountThisWave)
-        {
-            Statistics.WholeFamilyRescues++;
-            Statistics.WholeFamilyRescuesInARow++;
-        }
-        else
-        {
-            Statistics.WholeFamilyRescuesInARow = 0;
-        }
-
+        RecordFamilyRescues(hadFamily && _rescuedCountThisWave == _familyCountThisWave);
         ForgetWaveCounts();
     }
 
@@ -222,6 +213,20 @@ public sealed record PlayerSlot(int Number, IPlayerInputSource PlayerInputSource
     public int GetDisplayedSpareLives()
     {
         return Math.Min(GetSpareLives(), HudLayout.HudMaxSpareLives);
+    }
+
+    /// <summary>Counts the waves in which the whole family was rescued, in all and in a row.</summary>
+    /// <param name="isWholeFamilyRescued">True when this wave was one of them.</param>
+    private void RecordFamilyRescues(bool isWholeFamilyRescued)
+    {
+        if (!isWholeFamilyRescued)
+        {
+            Statistics.WholeFamilyRescuesInARow = 0;
+            return;
+        }
+
+        Statistics.WholeFamilyRescues++;
+        Statistics.WholeFamilyRescuesInARow++;
     }
 
     /// <summary>Forgets what was counted on the wave that has just ended, so the next one starts from nothing.</summary>
