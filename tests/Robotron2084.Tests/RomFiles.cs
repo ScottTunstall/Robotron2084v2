@@ -21,7 +21,7 @@ internal static class RomFiles
     {
         var path = Find(fileName);
         Assert.SkipWhen(path is null, $"{fileName} is not in ref/rom.");
-        return File.ReadAllBytes(path!);
+        return File.ReadAllBytes(path);
     }
 
     private static string? Find(string fileName)
