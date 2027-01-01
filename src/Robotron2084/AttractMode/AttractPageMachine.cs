@@ -148,34 +148,8 @@ public sealed class AttractPageMachine
         if (_waitArcadeFrames > 0 && --_waitArcadeFrames > 0)
             return;
 
-        while (!IsFinished)
-        {
-            if (_scriptIndex >= _scriptBytes.Length)
-            {
-                IsFinished = true;
-                return;
-            }
-
-            var opcode = _scriptBytes[_scriptIndex++];
-            if (opcode <= PageScriptOpcodes.WaitUntilDone)
-            {
-                RunAction(opcode);
-                if (_waitArcadeFrames > 0 || IsFinished)
-                    return;
-
-                continue;
-            }
-
-            if (opcode >= 0x5F)
-            {
-                _waitArcadeFrames = opcode;
-                return;
-            }
-
-            PrintCharacter(opcode);
-            _waitArcadeFrames = 3;
-            return;
-        }
+        while (!IsFinished && _waitArcadeFrames <= 0)
+            RunNextOpcode();
     }
 
     /// <summary>Turns one of the arcade font's codes into the character it draws.</summary>
@@ -243,6 +217,35 @@ public sealed class AttractPageMachine
         return (NextByte() << 8) | NextByte();
     }
 
+    /// <summary>
+    ///     Runs the script's next byte: an action, a wait, or a character to print, which is followed by a wait of 3 arcade frames.
+    ///     The end of the script finishes the page.
+    /// </summary>
+    private void RunNextOpcode()
+    {
+        if (_scriptIndex >= _scriptBytes.Length)
+        {
+            IsFinished = true;
+            return;
+        }
+
+        var opcode = _scriptBytes[_scriptIndex++];
+        if (opcode <= PageScriptOpcodes.WaitUntilDone)
+        {
+            RunAction(opcode);
+            return;
+        }
+
+        if (opcode >= 0x5F)
+        {
+            _waitArcadeFrames = opcode;
+            return;
+        }
+
+        PrintCharacter(opcode);
+        _waitArcadeFrames = 3;
+    }
+
     /// <summary>Prints one character at the pen, and moves the pen along.</summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -261,16 +264,20 @@ public sealed class AttractPageMachine
         if (code < 0x30 || code > 0x5E)
             return;
 
-        var character = DecodeCharacter(code);
-        if (character is not null)
-        {
-            if (_textCells.Count > 0 && _textCells[^1].X == _cursorX && _textCells[^1].Y == _cursorY)
-                _textCells.RemoveAt(_textCells.Count - 1);
-
-            _textCells.Add(new MovieTextCell(_cursorX, _cursorY, character.Value, TextPaletteIndex));
-        }
+        if (DecodeCharacter(code) is { } character)
+            SetCharacterAtCursor(character);
 
         _cursorX += _movieData.FontWidths[code - 0x30] + 1;
+    }
+
+    /// <summary>Puts a character at the cursor, in place of the last one printed if that is where it stands.</summary>
+    /// <param name="character">The character.</param>
+    private void SetCharacterAtCursor(char character)
+    {
+        if (_textCells.Count > 0 && _textCells[^1].X == _cursorX && _textCells[^1].Y == _cursorY)
+            _textCells.RemoveAt(_textCells.Count - 1);
+
+        _textCells.Add(new MovieTextCell(_cursorX, _cursorY, character, TextPaletteIndex));
     }
 
     /// <summary>Runs a page-script action: the flow opcodes here, the text opcodes in <see cref="RunTextAction" />.</summary>

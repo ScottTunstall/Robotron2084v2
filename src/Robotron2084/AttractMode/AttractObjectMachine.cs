@@ -246,22 +246,27 @@ public sealed class AttractObjectMachine
     private void MoveObjects()
     {
         foreach (var movieObject in _objects)
+            MoveObject(movieObject);
+    }
+
+    /// <summary>Moves one object by its velocity, or a laser along its flight. A dead object, or one being transformed, stays put.</summary>
+    /// <param name="movieObject">The object.</param>
+    private static void MoveObject(MovieObject movieObject)
+    {
+        if (movieObject.IsDead)
+            return;
+
+        if (movieObject.IsLaser)
         {
-            if (movieObject.IsDead)
-                continue;
+            MoveLaserWithinTheWalls(movieObject);
+            movieObject.LaserArcadeFramesLeft--;
+            return;
+        }
 
-            if (movieObject.IsLaser)
-            {
-                MoveLaserWithinTheWalls(movieObject);
-                movieObject.LaserArcadeFramesLeft--;
-                continue;
-            }
-
-            if (movieObject.IsOnList && !movieObject.IsMonoActive)
-            {
-                movieObject.XSubpixels += movieObject.XVelocitySubpixels;
-                movieObject.YSubpixels += movieObject.YVelocitySubpixels;
-            }
+        if (movieObject.IsOnList && !movieObject.IsMonoActive)
+        {
+            movieObject.XSubpixels += movieObject.XVelocitySubpixels;
+            movieObject.YSubpixels += movieObject.YVelocitySubpixels;
         }
     }
 }

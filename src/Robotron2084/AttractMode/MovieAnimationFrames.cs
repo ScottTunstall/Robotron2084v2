@@ -41,32 +41,9 @@ public static class MovieAnimationFrames
     {
         var frames = GetAnimationFrames(textureSet, animation);
         if (frames is null || frames.Length == 0)
-            return animation switch
-            {
-                MovieAnimation.Skull => textureSet.SkullTexture,
-                MovieAnimation.Cruise => textureSet.AttractCruiseTexture,
-                _ => null
-            };
+            return GetSingleFrame(textureSet, animation);
 
-        var remap = animation switch
-        {
-            MovieAnimation.Hulk => HulkAnimationFrameOrder,
-            MovieAnimation.Enforcer => EnforcerAnimationFrameOrder,
-            MovieAnimation.Grunt => GruntAnimationFrameOrder,
-            _ => null
-        };
-
-        var index = animationFrameIndex;
-        if (remap is not null)
-        {
-            var isInRange = index >= 0 && index < remap.Length;
-            if (isInRange)
-                index = remap[index];
-            else
-                index = 0;
-        }
-
-        return frames[index % frames.Length];
+        return frames[GetDrawnFrameIndex(animation, animationFrameIndex) % frames.Length];
     }
 
     private static Texture2D[]? GetAnimationFrames(TextureSet textureSet, MovieAnimation animation)
@@ -87,6 +64,47 @@ public static class MovieAnimationFrames
             MovieAnimation.Tank => textureSet.TankAnimationFrameTextures,
             MovieAnimation.Points => textureSet.RescueBonusAnimationFrameTextures,
             MovieAnimation.Electrodes => textureSet.AttractElectrodeAnimationFrameTextures,
+            _ => null
+        };
+    }
+
+    /// <summary>Gets the picture of something that has only one.</summary>
+    /// <param name="textureSet">The game's sprites.</param>
+    /// <param name="animation">What is drawn.</param>
+    /// <returns>The picture, or null when there is none.</returns>
+    private static Texture2D? GetSingleFrame(TextureSet textureSet, MovieAnimation animation)
+    {
+        return animation switch
+        {
+            MovieAnimation.Skull => textureSet.SkullTexture,
+            MovieAnimation.Cruise => textureSet.AttractCruiseTexture,
+            _ => null
+        };
+    }
+
+    /// <summary>Gets which of the port's pictures an arcade frame number stands for. A number the arcade does not have stands for the first.</summary>
+    /// <param name="animation">What is drawn.</param>
+    /// <param name="animationFrameIndex">The arcade's frame number.</param>
+    /// <returns>The picture's place among the port's pictures.</returns>
+    private static int GetDrawnFrameIndex(MovieAnimation animation, int animationFrameIndex)
+    {
+        if (GetFrameOrder(animation) is not { } frameOrder)
+            return animationFrameIndex;
+
+        var isInRange = animationFrameIndex >= 0 && animationFrameIndex < frameOrder.Length;
+        return isInRange ? frameOrder[animationFrameIndex] : 0;
+    }
+
+    /// <summary>Gets the order the arcade numbers an animation's frames in, for those the port keeps in another order.</summary>
+    /// <param name="animation">What is drawn.</param>
+    /// <returns>The port's frame for each arcade frame number, or null when both use the same order.</returns>
+    private static int[]? GetFrameOrder(MovieAnimation animation)
+    {
+        return animation switch
+        {
+            MovieAnimation.Hulk => HulkAnimationFrameOrder,
+            MovieAnimation.Enforcer => EnforcerAnimationFrameOrder,
+            MovieAnimation.Grunt => GruntAnimationFrameOrder,
             _ => null
         };
     }

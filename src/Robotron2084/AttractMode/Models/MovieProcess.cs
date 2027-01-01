@@ -79,23 +79,28 @@ internal sealed record MovieProcess
             return;
 
         if (Action != MovieAction.None)
-        {
             RunAction(attractObjectMachine);
-            if (WaitArcadeFrames > 0 || !IsAlive || Action != MovieAction.None)
-                return;
 
-            // The action finished: the ROM returns into the script loop with
-            // `JMP [LEV2,U]`, i.e. the next opcode runs in this same pass.
-        }
+        // When the action has finished, the ROM returns into the script loop with
+        // `JMP [LEV2,U]`, i.e. the next opcode runs in this same pass.
+        if (WaitArcadeFrames > 0 || Action != MovieAction.None)
+            return;
 
+        ReadScript(attractObjectMachine);
+    }
+
+    // ---- the arcade's object opcodes (notes §95.3, the R5 $7B58 table) -----
+
+    /// <summary>Runs the script's opcodes one after another, until one makes the process wait or ends it.</summary>
+    /// <param name="attractObjectMachine">The machine the process runs in.</param>
+    private void ReadScript(AttractObjectMachine attractObjectMachine)
+    {
         while (IsAlive)
         {
             if (!ReadOp(attractObjectMachine))
                 return;
         }
     }
-
-    // ---- the arcade's object opcodes (notes §95.3, the R5 $7B58 table) -----
 
     /// <summary>Runs the opcode the script has reached.</summary>
     /// <remarks>
@@ -439,25 +444,38 @@ internal sealed record MovieProcess
         // LAST step falls straight through to the script (`JMP [LEV2,U]`). Sleeping
         // once more after it would put every walk a step period behind and drag the
         // whole script's later phases with it (notes §96.10).
-        if (descriptor.Walk == MovieWalk.BrainStep)
+        TakeWalkStep(descriptor, attractObjectMachine.MovieData);
+        StepsLeft--;
+        WaitArcadeFrames = 0;
+        if (StepsLeft > 0)
         {
-            BrainStep(descriptor, attractObjectMachine.MovieData);
-            StepsLeft--;
-            WaitArcadeFrames = 0;
-            if (StepsLeft > 0)
-                WaitArcadeFrames = descriptor.StepNap;
-        }
-        else
-        {
-            TableStep(descriptor.Walk, attractObjectMachine.MovieData);
-            StepsLeft--;
-            WaitArcadeFrames = 0;
-            if (StepsLeft > 0)
-                WaitArcadeFrames = AttractObjectMachine.WalkStepArcadeFrames;
+            WaitArcadeFrames = GetWalkStepArcadeFrames(descriptor);
+            return;
         }
 
-        if (StepsLeft <= 0)
-            Action = MovieAction.None;
+        Action = MovieAction.None;
+    }
+
+    /// <summary>Takes one step of the object's own walk: a brain's, or one from the walk tables.</summary>
+    /// <param name="descriptor">The object's descriptor, which says how it walks.</param>
+    /// <param name="movieData">The ROM data that holds the walk tables.</param>
+    private void TakeWalkStep(MovieDescriptor descriptor, AttractMovieData movieData)
+    {
+        if (descriptor.Walk == MovieWalk.BrainStep)
+        {
+            BrainStep(descriptor, movieData);
+            return;
+        }
+
+        TableStep(descriptor.Walk, movieData);
+    }
+
+    /// <summary>Gets how long the object waits between two steps of its walk.</summary>
+    /// <param name="descriptor">The object's descriptor, which says how it walks.</param>
+    /// <returns>The wait, in arcade frames.</returns>
+    private static int GetWalkStepArcadeFrames(MovieDescriptor descriptor)
+    {
+        return descriptor.Walk == MovieWalk.BrainStep ? descriptor.StepNap : AttractObjectMachine.WalkStepArcadeFrames;
     }
 
     /// <summary>Moves the boxed object along, and redraws its box.</summary>
