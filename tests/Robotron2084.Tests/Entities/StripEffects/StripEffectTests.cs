@@ -95,7 +95,7 @@ public sealed class StripEffectTests
         ticks = UpdateToArcadeFrame(appear, ticks, 28);
         Assert.Equal(2, appear.GetSpacing());
 
-        ticks = UpdateToArcadeFrame(appear, ticks, 30);
+        UpdateToArcadeFrame(appear, ticks, 30);
         Assert.Equal(1, appear.GetSpacing());
         Assert.True(appear.IsAlive());
     }
@@ -115,7 +115,7 @@ public sealed class StripEffectTests
         ticks = UpdateToArcadeFrame(appear, ticks, arcadeFrames - 1);
         Assert.True(appear.IsAlive());
 
-        ticks = UpdateToArcadeFrame(appear, ticks, arcadeFrames);
+        UpdateToArcadeFrame(appear, ticks, arcadeFrames);
         Assert.Equal(EntityLifeState.Dead, appear.LifeState);
     }
 
@@ -126,8 +126,7 @@ public sealed class StripEffectTests
         // (RRX7 APGO, $5D96), and with YOF at nothing the half is left out ("OBSCURE BUG").
         var sprite = new Rectangle(100, 200, 16, 24);
         var appear = StripEffect.CreateAppear(new FakeDead(sprite), sprite, StripFanAxis.Rows, 0, Clip, _ => 0);
-        var ticks = 0;
-        ticks = UpdateToArcadeFrame(appear, ticks, 1);
+        UpdateToArcadeFrame(appear, 0, 1);
 
         var strips = appear.GetStrips(8, 12);
 
@@ -149,7 +148,7 @@ public sealed class StripEffectTests
         ticks = UpdateToArcadeFrame(appear, ticks, 2); // the gap is the same, so nothing is redrawn
         Assert.Equal(100, appear.GetBounds().X);
 
-        ticks = UpdateToArcadeFrame(appear, ticks, 3);
+        UpdateToArcadeFrame(appear, ticks, 3);
         Assert.Equal(140, appear.GetBounds().X);
     }
 
@@ -216,7 +215,7 @@ public sealed class StripEffectTests
         ticks = UpdateToArcadeFrame(appear, ticks, 3);
         Assert.Equal(14, appear.GetSpacing());
 
-        ticks = UpdateToArcadeFrame(appear, ticks, 28);
+        UpdateToArcadeFrame(appear, ticks, 28);
         Assert.Equal(2, appear.GetSpacing());
         Assert.True(appear.IsAlive());
     }
@@ -544,7 +543,7 @@ public sealed class StripEffectTests
         var target = explosionStripEffect.GetSpacing() + frames;
         var guard = 0;
         while ((explosionStripEffect.GetSpacing() < target || target < 1) && guard++ < 200)
-            explosionStripEffect.Update(new GameTime());
+            explosionStripEffect.Update(new GameTime(), null);
     }
 
     /// <summary>Advances whole frames, then lays the strips out.</summary>
@@ -559,7 +558,7 @@ public sealed class StripEffectTests
     {
         while (ticks < ArcadeClock.ToPortTicksRoundedUp(arcadeFrame))
         {
-            stripEffect.Update(new GameTime());
+            stripEffect.Update(new GameTime(), null);
             ticks++;
         }
 

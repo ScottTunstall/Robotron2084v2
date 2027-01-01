@@ -23,7 +23,7 @@ public sealed class LaserSlotsTests
 
         var laser = laserSlots.FireAndGet(new IntVector2(300, 300), Direction8.Right);
         Assert.NotNull(laser);
-        Assert.Equal(Direction8.Right, laser!.Direction);
+        Assert.Equal(Direction8.Right, laser.Direction);
         Assert.Equal(LaserSlots.Capacity, laserSlots.Count());
     }
 

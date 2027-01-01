@@ -57,11 +57,14 @@ public sealed class HulkAnimationTests
                 // any re-aim this cycle (a post-step re-aim flips the axis,
                 // so the moved direction and the new direction differ).
                 var stepEntry = entry;
-                var stepArcadePx = lastDirection is Direction8.Up or Direction8.Down
-                    ? 2
-                    : (stepEntry & 1) == 0
-                        ? 3
-                        : 4;
+                var isUpOrDown = lastDirection is Direction8.Up or Direction8.Down;
+                var isEvenEntry = (stepEntry & 1) == 0;
+                var stepArcadePx = 4;
+                if (isUpOrDown)
+                    stepArcadePx = 2;
+                else if (isEvenEntry)
+                    stepArcadePx = 3;
+
                 var step = ScreenSize.ToPortPixelsFromArcadePixels(stepArcadePx);
                 var expectedDeltaX = lastDirection switch
                 {
