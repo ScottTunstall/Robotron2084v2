@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework.Input;
 using Robotron2084.Core.Models;
 using Robotron2084.Input.Models;
@@ -44,7 +45,7 @@ public static class ControlCapture
     /// </summary>
     public static InputBinding GetNewlyPressed(InputSnapshot previous, InputSnapshot current)
     {
-        foreach (var key in GetNewlyPressedKeys(previous.KeyboardState, current.KeyboardState))
+        if (GetNewlyPressedKey(previous.KeyboardState, current.KeyboardState) is { } key)
             return InputBinding.CreateKey(key);
 
         for (var pad = 0; pad < ControlSettings.PlayerCount; pad++)
@@ -64,6 +65,8 @@ public static class ControlCapture
         return InputBinding.None;
     }
 
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick while an input is being defined: LINQ would make a delegate and an iterator each time.")]
     private static InputBinding GetNewlyPressedButton(int padIndex, InputSnapshot previous, InputSnapshot current)
     {
         var previousPad = previous.GetPad(padIndex);
@@ -76,12 +79,18 @@ public static class ControlCapture
         return InputBinding.None;
     }
 
-    /// <summary>The keys that went down, in <see cref="Keys" /> order so the result is deterministic.</summary>
-    private static IEnumerable<Keys> GetNewlyPressedKeys(KeyboardState previousKeyboardState, KeyboardState currentKeyboardState)
+    /// <summary>The key that went down, or null for none. When several did, it is the first in <see cref="Keys" /> order, so the result is deterministic.</summary>
+    private static Keys? GetNewlyPressedKey(KeyboardState previousKeyboardState, KeyboardState currentKeyboardState)
     {
-        return currentKeyboardState.GetPressedKeys()
-            .Where(key => !previousKeyboardState.IsKeyDown(key))
-            .OrderBy(key => (int)key);
+        Keys? firstKey = null;
+        foreach (var key in currentKeyboardState.GetPressedKeys())
+        {
+            var isEarlier = firstKey is null || key < firstKey;
+            if (isEarlier && !previousKeyboardState.IsKeyDown(key))
+                firstKey = key;
+        }
+
+        return firstKey;
     }
 
     private static InputBinding GetNewlyPressedStick(int padIndex, InputSnapshot previous, InputSnapshot current)
