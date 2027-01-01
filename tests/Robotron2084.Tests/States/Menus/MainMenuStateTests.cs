@@ -32,17 +32,8 @@ public sealed class MainMenuStateTests
     [Fact]
     public void EveryRowAndValueIsInTheSmallFontsCharacters()
     {
-        List<string> texts = [];
-        foreach (var line in Enum.GetValues<MainMenuLine>())
-        {
-            texts.Add(MainMenuState.GetLabel(line));
-            foreach (var gameMode in Enum.GetValues<GameMode>())
-                foreach (var gameStyle in Enum.GetValues<GameStyle>())
-                    texts.Add(MainMenuState.GetValue(line, gameMode, gameStyle));
-        }
-
-        foreach (var character in texts.SelectMany(text => text))
-            Assert.True(character == ' ' || ArcadeText.GetGlyphIndex(character) is >= 0 and < 38 or 43 or 36 or 37, $"'{character}'");
+        foreach (var character in Enum.GetValues<MainMenuLine>().SelectMany(GetTexts).SelectMany(text => text))
+            Assert.True(IsInTheSmallFont(character), $"'{character}'");
     }
 
     [Theory]
@@ -59,5 +50,19 @@ public sealed class MainMenuStateTests
     {
         Assert.Equal("CLASSIC", MainMenuState.GetValue(MainMenuLine.GameStyle, GameMode.OnePlayer, GameStyle.Classic));
         Assert.Equal("EXTENDED", MainMenuState.GetValue(MainMenuLine.GameStyle, GameMode.OnePlayer, GameStyle.Extended));
+    }
+
+    /// <summary>Gets a row's label, and every value it can show.</summary>
+    private static IEnumerable<string> GetTexts(MainMenuLine line)
+    {
+        yield return MainMenuState.GetLabel(line);
+        foreach (var gameMode in Enum.GetValues<GameMode>())
+            foreach (var gameStyle in Enum.GetValues<GameStyle>())
+                yield return MainMenuState.GetValue(line, gameMode, gameStyle);
+    }
+
+    private static bool IsInTheSmallFont(char character)
+    {
+        return character == ' ' || ArcadeText.GetGlyphIndex(character) is >= 0 and < 38 or 43 or 36 or 37;
     }
 }
