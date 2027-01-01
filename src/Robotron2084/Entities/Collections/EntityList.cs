@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Robotron2084.Core.Models;
 using Robotron2084.Entities.Collisions;
@@ -68,6 +69,8 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Says whether any entity in the list is still alive.</summary>
     /// <returns>True when at least one is alive.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked many times on every tick: a loop makes nothing and calls no delegate.")]
     public bool AnyAlive()
     {
         foreach (var entity in _items)
@@ -78,6 +81,8 @@ public abstract class EntityList<T> : IEntityList<T>
     }
 
     /// <inheritdoc />
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked many times on every tick: a loop makes nothing and calls no delegate.")]
     public bool AreAllDead()
     {
         foreach (var entity in _items)
@@ -89,6 +94,8 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Counts the entities in the list that are still alive.</summary>
     /// <returns>How many are alive. One that has begun to die is not counted.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked many times on every tick: a loop makes nothing and calls no delegate.")]
     public int CountAlive()
     {
         var count = 0;
@@ -101,6 +108,8 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Counts the entities still on the field: alive, or still playing their death.</summary>
     /// <returns>How many are not yet dead.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked many times on every tick: a loop makes nothing and calls no delegate.")]
     public int CountOnPlayfield()
     {
         var count = 0;
@@ -114,6 +123,8 @@ public abstract class EntityList<T> : IEntityList<T>
     /// <summary>Finds the first entity that is alive and matches a test.</summary>
     /// <param name="isMatch">The test, such as touching a player.</param>
     /// <returns>The entity, or null when none that is alive matches.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: a LINQ lambda would capture the arguments and make a delegate on every call.")]
     public T? FindFirstAlive(Func<T, bool> isMatch)
     {
         // A loop, not LINQ: LINQ would wrap isMatch in a second lambda, made afresh on every call.
@@ -151,6 +162,8 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Says whether a living entity touches a box.</summary>
     /// <param name="bounds">The box to test, in port pixels.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: a LINQ lambda would capture the arguments and make a delegate on every call.")]
     public bool HasAliveTouching(Rectangle bounds)
     {
         // A loop, not LINQ: the lambda would use bounds, so a new delegate would be made on every call.
@@ -165,6 +178,8 @@ public abstract class EntityList<T> : IEntityList<T>
     /// <param name="toucher">The entity doing the touching, such as a laser or a player.</param>
     /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entity, or null when no living one touches <paramref name="toucher" />.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: a LINQ lambda would capture the arguments and make a delegate on every call.")]
     public T? GetFirstAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
         // A loop, not LINQ: a lambda would use toucher and contactTestStrategy, so a new delegate would be made on every call,
@@ -180,6 +195,8 @@ public abstract class EntityList<T> : IEntityList<T>
     /// <param name="toucher">The entity doing the touching, such as a player or a family member.</param>
     /// <param name="contactTestStrategy">How to tell whether two entities touch.</param>
     /// <returns>The entities. When none touches, the list is empty and nothing new is made.</returns>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: LINQ would make a delegate and an iterator on every call, even when nothing touches.")]
     public IReadOnlyList<T> GetAliveTouching(IEntity toucher, IContactTestStrategy contactTestStrategy)
     {
         // A loop, not LINQ: a lambda would use toucher and contactTestStrategy, so a delegate and an iterator would be made on
@@ -196,6 +213,8 @@ public abstract class EntityList<T> : IEntityList<T>
     }
 
     /// <summary>Lists the entities that are alive, in list order.</summary>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: LINQ would make an iterator on every call, even when nothing is alive.")]
     public IReadOnlyList<T> GetAlive()
     {
         // A loop, not LINQ: Where makes an iterator on every call, and a list is made only once a living entity is found.
@@ -212,6 +231,8 @@ public abstract class EntityList<T> : IEntityList<T>
 
     /// <summary>Lists the entities that are alive and match a test, in list order.</summary>
     /// <param name="isMatch">The test, such as touching a player.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: LINQ would make a delegate and an iterator on every call.")]
     public IReadOnlyList<T> GetAlive(Func<T, bool> isMatch)
     {
         // A loop, not LINQ: LINQ would wrap isMatch in a second lambda and make an iterator, both on every call.

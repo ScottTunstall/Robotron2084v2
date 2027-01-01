@@ -1,6 +1,6 @@
 using Robotron2084.Playfield;
 
-namespace Robotron2084.Entities.Collisions.Models;
+namespace Robotron2084.Entities.Collisions;
 
 /// <summary>
 ///     What a collision check found: two things touching, and which things. It says what happened and nothing about
@@ -11,4 +11,4 @@ namespace Robotron2084.Entities.Collisions.Models;
 ///     changes the field, so how the field responds can change without touching a check, and a check can be tested by
 ///     looking at what it reports.
 /// </remarks>
-internal abstract record CollisionResult;
+internal interface ICollisionResult;

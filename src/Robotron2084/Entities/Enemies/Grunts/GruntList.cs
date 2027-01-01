@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Robotron2084.Entities.Collections;
 using Robotron2084.Entities.Collisions.Models;
 using Robotron2084.Entities.Enemies.Electrodes;
@@ -13,6 +14,8 @@ public sealed class GruntList : EntityList<Grunt>
     ///     its longest wait, so on average it waits half of one more than that.
     /// </summary>
     /// <param name="stepTime">How long one step takes, in any unit of time.</param>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked during play: LINQ would make an iterator on every call.")]
     public int GetAverageStepTime(int stepTime)
     {
         var time = 0;

@@ -7,4 +7,4 @@ namespace Robotron2084.Entities.Collisions.Models;
 /// </summary>
 /// <param name="PlayerLaser">The laser that hit.</param>
 /// <param name="Player">The player the brain holds.</param>
-internal sealed record LaserHitHeldPlayerResult(PlayerLaser PlayerLaser, Player Player) : CollisionResult;
+internal sealed record LaserHitHeldPlayerResult(PlayerLaser PlayerLaser, Player Player) : ICollisionResult;

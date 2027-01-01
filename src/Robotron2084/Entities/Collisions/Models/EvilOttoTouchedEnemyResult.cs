@@ -7,4 +7,4 @@ namespace Robotron2084.Entities.Collisions.Models;
 /// <param name="EvilOtto">The EvilOtto.</param>
 /// <param name="Enemy">The enemy it touched.</param>
 /// <param name="EnemyKindRow">The registry row of the enemy's kind, which says how it dies.</param>
-internal sealed record EvilOttoTouchedEnemyResult(EvilOtto EvilOtto, IEntity Enemy, EnemyKindRow EnemyKindRow) : CollisionResult;
+internal sealed record EvilOttoTouchedEnemyResult(EvilOtto EvilOtto, IEntity Enemy, EnemyKindRow EnemyKindRow) : ICollisionResult;

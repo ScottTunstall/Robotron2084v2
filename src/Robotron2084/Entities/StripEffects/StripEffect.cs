@@ -159,7 +159,7 @@ public sealed class StripEffect : IEntity
     /// </summary>
     /// <param name="gameTime">Not used. The effect counts <see cref="Robotron2084.Core.ArcadeClock.PortTicksPerSecond">ticks</see>.</param>
     /// <param name="playField">Not used.</param>
-    public void Update(GameTime gameTime, PlayField? playField = null)
+    public void Update(GameTime gameTime, PlayField? playField)
     {
         if (!this.IsAlive())
             return;

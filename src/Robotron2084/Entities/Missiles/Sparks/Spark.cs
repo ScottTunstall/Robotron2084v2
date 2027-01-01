@@ -54,7 +54,6 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
     // Times the spark's moves.
     private readonly ArcadeFrameTimer _moveArcadeFrameTimer = ArcadeFrameTimer.CreateDue(ArcadeClock.MoveIntervalArcadeFrames);
 
-    private readonly Random _random;
     private readonly TextureSet _textureSet;
 
     // Which flicker animation frame is showing.
@@ -91,11 +90,11 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
         _gameEvents = entityParams.GameEvents;
         // ROM CREATE_SPARK ($1429): the sprite starts at the enforcer's top-left corner, and is aimed from there.
         _position = new IntVector2(spritePosition.X + OverhangX, spritePosition.Y + OverhangY);
-        _random = entityParams.Random;
+        var random = entityParams.Random;
 
         // The spark is not aimed exactly at the Player. Its aim is moved a random amount sideways and a random amount up or down. There is no sideways change when the Player is near the left wall.
-        var jitterX = _random.Next(-SparkTuning.SparkJitterRange, SparkTuning.SparkJitterRange);
-        var jitterY = _random.Next(-SparkTuning.SparkJitterRange, SparkTuning.SparkJitterRange);
+        var jitterX = random.Next(-SparkTuning.SparkJitterRange, SparkTuning.SparkJitterRange);
+        var jitterY = random.Next(-SparkTuning.SparkJitterRange, SparkTuning.SparkJitterRange);
         if (playfieldBounds is { } bounds &&
             playerPosition.X < bounds.X + ScreenSize.ToPortPixelsFromColumns(SparkTuning.SparkLeftWallJitterColumns))
             jitterX = 0;
@@ -110,13 +109,13 @@ public sealed class Spark : IEntity, IAnimationFrameSource, IRemovable
 
         // Pick how much the speed will change by each time. The up-or-down amount is halved, because the arcade counts up and down in rows, and a row is half the size of a column.
         _accelerationSubpixels = new IntVector2(
-            _random.Next(-SparkTuning.SparkAccelArcadeRange, SparkTuning.SparkAccelArcadeRange) *
+            random.Next(-SparkTuning.SparkAccelArcadeRange, SparkTuning.SparkAccelArcadeRange) *
             subpixelsPerPortPixelPerMove,
-            _random.Next(-SparkTuning.SparkAccelArcadeRange, SparkTuning.SparkAccelArcadeRange) * subpixelsPerPortPixelPerMove
+            random.Next(-SparkTuning.SparkAccelArcadeRange, SparkTuning.SparkAccelArcadeRange) * subpixelsPerPortPixelPerMove
             * ScreenSize.ToPortPixelsFromArcadePixels(1) / ScreenSize.ToPortPixelsFromColumns(1));
 
         // Pick at random how long the spark lasts.
-        _lifeArcadeFrames = _random.Next(SparkTuning.SparkLifeMinArcadeFrames, SparkTuning.SparkLifeMaxArcadeFrames + 1);
+        _lifeArcadeFrames = random.Next(SparkTuning.SparkLifeMinArcadeFrames, SparkTuning.SparkLifeMaxArcadeFrames + 1);
     }
 
     /// <summary>Alive until it is shot or its time runs out. Then it is Dead at once, with no death animation.</summary>

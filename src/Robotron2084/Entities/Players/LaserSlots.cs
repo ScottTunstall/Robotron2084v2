@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core.Models;
@@ -77,6 +78,8 @@ public sealed class LaserSlots : IEnumerable<PlayerLaser>
     }
 
     /// <summary>Goes through the lasers that are in flight now. There are never more than <see cref="Capacity" />.</summary>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked on every tick: LINQ would make more iterators on every call.")]
     public IEnumerator<PlayerLaser> GetEnumerator()
     {
         // A loop over the slots, not OfType and Where: those make two iterators and a boxed enumerator for the array on

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Robotron2084.Core;
@@ -501,6 +502,8 @@ public sealed class Hulk : IEntity, IAnimationFrameSource, IWaveStartRobot, IRun
     ///         </item>
     ///     </list>
     /// </remarks>
+    [SuppressMessage("Minor Code Smell", "S3267:Loops should be simplified with LINQ expressions",
+        Justification = "Asked for every hulk that moves: LINQ would make a delegate and an iterator on every call.")]
     internal HulkKilledFamilyMemberResult? GetFamilyMemberStomped(FamilyList familyList)
     {
         if (!_hasMovedSinceStompCheck)
