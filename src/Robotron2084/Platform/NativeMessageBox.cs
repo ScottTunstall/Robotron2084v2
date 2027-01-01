@@ -59,9 +59,11 @@ internal static class NativeMessageBox
     /// <param name="message">The message, in UTF-8.</param>
     /// <param name="buttons">The buttons, from the left.</param>
     /// <returns>The button's number, or <see cref="NoButtonId" /> when the box could not be shown.</returns>
-    private static unsafe int GetPressedButtonId(IntPtr title, IntPtr message, SdlMessageBoxButton[] buttons)
+    private static int GetPressedButtonId(IntPtr title, IntPtr message, SdlMessageBoxButton[] buttons)
     {
-        fixed (SdlMessageBoxButton* firstButton = buttons)
+        // SDL reads the buttons through a pointer, so the array must not move while the box is open.
+        var pinnedButtons = GCHandle.Alloc(buttons, GCHandleType.Pinned);
+        try
         {
             var sdlMessageBox = new SdlMessageBox
             {
@@ -69,11 +71,15 @@ internal static class NativeMessageBox
                 Title = title,
                 Message = message,
                 ButtonCount = buttons.Length,
-                Buttons = (IntPtr)firstButton
+                Buttons = pinnedButtons.AddrOfPinnedObject()
             };
             var result = Sdl.ShowMessageBox(sdlMessageBox, out var buttonId);
             ReportFailure(result);
             return result == Sdl.Success ? buttonId : NoButtonId;
+        }
+        finally
+        {
+            pinnedButtons.Free();
         }
     }
 
