@@ -88,8 +88,10 @@ internal sealed record MovieProcess
             // `JMP [LEV2,U]`, i.e. the next opcode runs in this same pass.
         }
 
-        while (IsAlive && ReadOp(attractObjectMachine))
+        while (IsAlive)
         {
+            if (!ReadOp(attractObjectMachine))
+                return;
         }
     }
 
