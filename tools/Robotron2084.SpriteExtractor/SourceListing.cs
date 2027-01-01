@@ -34,24 +34,23 @@ internal static class SourceListing
     public static byte[]? CollectData(string[] lines, int hi, int expected)
     {
         int? start = FindDataStart(lines, hi);
-        if (start is null)
-        {
-            return null;
-        }
+        return start is null ? null : CollectDataFrom(lines, start.Value, expected);
+    }
 
+    private static byte[]? CollectDataFrom(string[] lines, int start, int expected)
+    {
         List<byte> bytes = new(expected);
-        for (int j = start.Value; j < lines.Length; j++)
+        for (int j = start; j < lines.Length; j++)
         {
-            int[]? values = DataValues(lines[j], out bool isFdb);
-            if (values is not null && AppendValues(bytes, values, isFdb, expected))
+            if (AppendLine(bytes, lines[j], expected))
             {
                 return bytes.ToArray();
             }
 
             // Stop if we drift into another sprite header.
-            if (values is not null && TryParseHeader(lines[j]) is not null)
+            if (IsHeaderWithData(lines[j]))
             {
-                break;
+                return null;
             }
         }
 
@@ -62,15 +61,13 @@ internal static class SourceListing
     /// <returns>The line, or null when the symbol is never defined.</returns>
     private static int? FindDataStart(string[] lines, int hi)
     {
-        int j = hi + 1;
-        string[] t = j < lines.Length ? Tokenize(lines[j]) : Array.Empty<string>();
-        if (t.Length != 2 || t[0] != "FDB" || !IsSymbol(t[1]))
+        int next = hi + 1;
+        if (next >= lines.Length || GetPointedSymbol(lines[next]) is not { } symbol)
         {
-            return j;
+            return next;
         }
 
-        string symbol = t[1];
-        for (j++; j < lines.Length; j++)
+        for (int j = next + 1; j < lines.Length; j++)
         {
             if (Tokenize(lines[j]).FirstOrDefault() == symbol)
             {
@@ -80,6 +77,24 @@ internal static class SourceListing
 
         return null;
     }
+
+    /// <summary>Gets the symbol a line points at, when the line is an <c>FDB</c> with nothing but a symbol after it.</summary>
+    private static string? GetPointedSymbol(string line)
+    {
+        string[] t = Tokenize(line);
+        return t.Length == 2 && t[0] == "FDB" && IsSymbol(t[1]) ? t[1] : null;
+    }
+
+    /// <summary>Adds the values on a line, if it has any, to the bytes collected so far.</summary>
+    /// <returns>True when the bytes reach the count wanted.</returns>
+    private static bool AppendLine(List<byte> bytes, string line, int expected)
+    {
+        int[]? values = DataValues(line, out bool isFdb);
+        return values is not null && AppendValues(bytes, values, isFdb, expected);
+    }
+
+    private static bool IsHeaderWithData(string line) =>
+        TryParseHeader(line) is not null && DataValues(line, out _) is not null;
 
     /// <summary>Adds a line's values to the bytes collected so far.</summary>
     /// <returns>True when the bytes reach the count wanted.</returns>
@@ -106,29 +121,18 @@ internal static class SourceListing
     {
         isFdb = false;
         string[] t = Tokenize(line);
-        if (t.Length == 0)
+
+        // The directive is the line's first word, or its second when the line starts with a label.
+        int directive = Array.FindIndex(t, 0, Math.Min(2, t.Length), word => word is "FCB" or "FDB");
+        if (directive < 0)
         {
             return null;
         }
 
-        int start;
-        if (t[0] is "FCB" or "FDB")
-        {
-            isFdb = t[0] == "FDB";
-            start = 1;
-        }
-        else if (t.Length >= 2 && t[1] is "FCB" or "FDB")
-        {
-            isFdb = t[1] == "FDB";
-            start = 2;
-        }
-        else
-        {
-            return null;
-        }
+        isFdb = t[directive] == "FDB";
 
         // The values end at the first word that is not a number, where the line's comment starts.
-        int[] values = t.Skip(start)
+        int[] values = t.Skip(directive + 1)
             .SelectMany(token => token.Split(','))
             .TakeWhile(part => IsHex(part) || IsDecimal(part))
             .Select(ParseValue)

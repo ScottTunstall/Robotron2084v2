@@ -93,31 +93,34 @@ internal static class Program
         int i = 0;
         while (i < args.Length)
         {
-            string option = args[i];
-            i++;
-            if (option == "--quiet")
+            if (args[i] == "--quiet")
             {
                 quiet = true;
+                i++;
+                continue;
             }
-            else if (option == "--sprite")
-            {
-                string[] names = args.Skip(i).TakeWhile(word => !word.StartsWith("--")).ToArray();
-                if (names.Length == 0)
-                {
-                    return false;
-                }
 
-                spriteNames.AddRange(names);
-                i += names.Length;
-            }
-            else
+            string[] names = GetSpriteNames(args, i);
+            if (names.Length == 0)
             {
                 return false;
             }
+
+            spriteNames.AddRange(names);
+            i += 1 + names.Length;
         }
 
         return true;
     }
+
+    /// <summary>Gets the sprites named after a <c>--sprite</c>.</summary>
+    /// <param name="args">The words after the program's name.</param>
+    /// <param name="place">Where the option is among them.</param>
+    /// <returns>The names, or none when the option is not <c>--sprite</c> or has no names after it.</returns>
+    private static string[] GetSpriteNames(string[] args, int place) =>
+        args[place] == "--sprite"
+            ? args.Skip(place + 1).TakeWhile(word => !word.StartsWith("--")).ToArray()
+            : Array.Empty<string>();
 
     /// <summary>Splits a row of the sprite list into its name and the fields after it.</summary>
     /// <param name="rawLine">The row.</param>
@@ -205,26 +208,7 @@ internal static class Program
         {
             foreach (string raw in File.ReadAllLines(listPath))
             {
-                (string Name, string[] Fields)? row = SplitListRow(raw);
-                if (row is null || row.Value.Fields.Length < 4)
-                {
-                    continue;
-                }
-
-                string name = row.Value.Name;
-                if (!TryReadNumbers(row.Value.Fields, out int off, out int w, out int h))
-                {
-                    _warnings.Add($"list: bad row: '{raw.TrimEnd()}'");
-                    continue;
-                }
-
-                if (!IsInsideRom(_rom, off, w, h))
-                {
-                    _warnings.Add($"list: out of range: {name} off={off} {w}x{h}");
-                    continue;
-                }
-
-                Emit(name, "riddle list", $"${off:X4}", MapNameA(name), w, h, _rom[off..(off + w * h)], "");
+                EmitListRow(raw);
             }
         }
 
@@ -286,6 +270,32 @@ internal static class Program
             }
         }
 
+        /// <summary>Writes the sprite that a row of Riddle's list is about. A row that is not about one is passed over.</summary>
+        /// <param name="raw">The row.</param>
+        private void EmitListRow(string raw)
+        {
+            (string Name, string[] Fields)? row = SplitListRow(raw);
+            if (row is null || row.Value.Fields.Length < 4)
+            {
+                return;
+            }
+
+            string name = row.Value.Name;
+            if (!TryReadNumbers(row.Value.Fields, out int off, out int w, out int h))
+            {
+                _warnings.Add($"list: bad row: '{raw.TrimEnd()}'");
+                return;
+            }
+
+            if (!IsInsideRom(_rom, off, w, h))
+            {
+                _warnings.Add($"list: out of range: {name} off={off} {w}x{h}");
+                return;
+            }
+
+            Emit(name, "riddle list", $"${off:X4}", MapNameA(name), w, h, _rom[off..(off + w * h)], "");
+        }
+
         /// <summary>Gets the pixels of a pass C extra.</summary>
         /// <returns>The pixels, or null (with a warning) when they cannot be had.</returns>
         private byte[]? GetExtraData(string name, int off, int w, int h, byte[]? inline)
@@ -318,21 +328,16 @@ internal static class Program
         /// <summary>Looks at the line of a source listing for a sprite header, and extracts the sprite it heads.</summary>
         private void ExtractFromHeader(string[] lines, int i, string fileName, HashSet<string> seenData, HashSet<string> emitted)
         {
-            if (SourceListing.TryParseHeader(lines[i]) is not { } header || !WantedB(header.Label))
+            if (GetWantedHeader(lines[i]) is not { } header)
             {
                 return;
             }
+
+            string place = $"{fileName}:{i + 1} {header.Label}";
+            byte[]? data = GetSourceData(lines, i, header.Width * header.Height, place);
 
             // Pass B only supplements Pass A: skip labels already covered.
-            int expected = header.Width * header.Height;
-            byte[]? data = SourceListing.CollectData(lines, i, expected);
-            if (data is null)
-            {
-                _warnings.Add($"{fileName}:{i + 1} {header.Label}: could not collect {expected} bytes");
-                return;
-            }
-
-            if (!seenData.Add(header.Label))
+            if (data is null || !seenData.Add(header.Label))
             {
                 return;
             }
@@ -340,20 +345,42 @@ internal static class Program
             int off = FindBytes(_rom, data);
             if (off < 0)
             {
-                _warnings.Add($"{fileName}:{i + 1} {header.Label}: NOT FOUND in ROM (source/ROM discrepancy) — skipped");
+                _warnings.Add($"{place}: NOT FOUND in ROM (source/ROM discrepancy) — skipped");
                 return;
             }
 
-            string png = MapNameB(header.Label);
-            if (emitted.Contains(png))
-            {
-                png += "_" + header.Label;
-            }
-
+            string png = GetUnusedPngName(header.Label, emitted);
             if (emitted.Add(png))
             {
                 Emit(header.Label, $"source {fileName}", $"${off:X4}", png, header.Width, header.Height, data, "pass B (ROM-verified) ");
             }
+        }
+
+        /// <summary>Gets the sprite header on a line, or null when there is none or the sprite is not one pass B is to write.</summary>
+        private static (int Width, int Height, string Label)? GetWantedHeader(string line)
+        {
+            (int Width, int Height, string Label)? header = SourceListing.TryParseHeader(line);
+            return header is not null && WantedB(header.Value.Label) ? header : null;
+        }
+
+        /// <summary>Gets the bytes a header in a source listing is followed by.</summary>
+        /// <returns>The bytes, or null (with a warning) when there are too few.</returns>
+        private byte[]? GetSourceData(string[] lines, int i, int expected, string place)
+        {
+            byte[]? data = SourceListing.CollectData(lines, i, expected);
+            if (data is null)
+            {
+                _warnings.Add($"{place}: could not collect {expected} bytes");
+            }
+
+            return data;
+        }
+
+        /// <summary>Gets the PNG a label's sprite goes in, with the label added when another sprite already has that name.</summary>
+        private static string GetUnusedPngName(string label, HashSet<string> emitted)
+        {
+            string png = MapNameB(label);
+            return emitted.Contains(png) ? $"{png}_{label}" : png;
         }
 
         /// <summary>Writes a sprite's PNG and adds its row to the map. Font glyphs are left to <c>tools/extract-fonts.py</c>.</summary>
@@ -378,39 +405,8 @@ internal static class Program
             label is "SHLP1"
                 or "CMPIC" or "CMP1" or "MNPIC" or "NULLP" or "CRUSB"; // PGXPIC: pass C (R5 re-drew it)
 
-        private static int FindBytes(byte[] haystack, byte[] needle)
-        {
-            if (needle.Length == 0 || needle.Length > haystack.Length)
-            {
-                return -1;
-            }
-
-            byte first = needle[0];
-            for (int i = 0; i + needle.Length <= haystack.Length; i++)
-            {
-                if (haystack[i] != first)
-                {
-                    continue;
-                }
-
-                bool ok = true;
-                for (int k = 1; k < needle.Length; k++)
-                {
-                    if (haystack[i + k] != needle[k])
-                    {
-                        ok = false;
-                        break;
-                    }
-                }
-
-                if (ok)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
+        private static int FindBytes(byte[] haystack, byte[] needle) =>
+            needle.Length == 0 ? -1 : haystack.AsSpan().IndexOf(needle);
 
         private static string MapNameB(string label) => label switch
         {
@@ -515,15 +511,11 @@ internal static class Program
     {
         foreach (string raw in listLines)
         {
-            (string Name, string[] Fields)? row = SplitListRow(raw);
-            if (row is null || !IsRowFor(row.Value.Name, name))
+            if (SplitListRow(raw) is { } row
+                && IsRowFor(row.Name, name)
+                && TryReadNumbers(row.Fields, out int off, out int w, out int h))
             {
-                continue;
-            }
-
-            if (TryReadNumbers(row.Value.Fields, out int off, out int w, out int h))
-            {
-                return WriteSprite(rom, pngDir, row.Value.Name, off, w, h, quiet);
+                return WriteSprite(rom, pngDir, row.Name, off, w, h, quiet);
             }
         }
 
@@ -578,9 +570,7 @@ internal static class Program
             var sb = new StringBuilder(2 * widthBytes);
             for (int x = 0; x < 2 * widthBytes; x++)
             {
-                byte b = data[y * widthBytes + (x >> 1)];
-                int nibble = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                sb.Append(AsciiGlyph(nibble));
+                sb.Append(AsciiGlyph(GetPixel(data, widthBytes, x, y)));
             }
 
             Console.WriteLine($"   {y,2}  {sb}");
@@ -726,14 +716,7 @@ internal static class Program
             raw[rowStart] = 0; // filter: none
             for (int x = 0; x < width; x++)
             {
-                byte b = data[y * bytesPerRow + (x >> 1)];
-                int nibble = (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
-                Rgb c = GamePalette.Colours[nibble];
-                raw[rowStart + 1 + x * 4] = c.R;
-                raw[rowStart + 2 + x * 4] = c.G;
-                raw[rowStart + 3 + x * 4] = c.B;
-                bool isOpaque = nibble != 0 || solid;
-                raw[rowStart + 4 + x * 4] = isOpaque ? (byte)0xFF : (byte)0;
+                SetPixel(raw.AsSpan(rowStart + 1 + x * 4, 4), GetPixel(data, bytesPerRow, x, y), solid);
             }
         }
 
@@ -742,6 +725,32 @@ internal static class Program
         WriteChunk(fs, "IHDR", Ihdr(width, height));
         WriteChunk(fs, "IDAT", ZlibCompress(raw));
         WriteChunk(fs, "IEND", Array.Empty<byte>());
+    }
+
+    /// <summary>Gets one pixel of a sprite. Each byte holds two, and the high nibble is the left one.</summary>
+    /// <param name="data">The sprite's bytes, row by row.</param>
+    /// <param name="bytesPerRow">How many bytes one row takes.</param>
+    /// <param name="x">The pixel's column.</param>
+    /// <param name="y">The pixel's row.</param>
+    /// <returns>The palette index, 0 to 15.</returns>
+    private static int GetPixel(byte[] data, int bytesPerRow, int x, int y)
+    {
+        byte b = data[y * bytesPerRow + (x >> 1)];
+        return (x & 1) == 0 ? (b >> 4) & 0xF : b & 0xF;
+    }
+
+    /// <summary>Writes a pixel as a PNG holds it. Palette index 0 is see-through, unless the sprite is solid.</summary>
+    /// <param name="rgba">The pixel's four bytes.</param>
+    /// <param name="paletteIndex">The pixel's palette index.</param>
+    /// <param name="solid">Whether the sprite is solid.</param>
+    private static void SetPixel(Span<byte> rgba, int paletteIndex, bool solid)
+    {
+        Rgb c = GamePalette.Colours[paletteIndex];
+        rgba[0] = c.R;
+        rgba[1] = c.G;
+        rgba[2] = c.B;
+        bool isOpaque = paletteIndex != 0 || solid;
+        rgba[3] = isOpaque ? (byte)0xFF : (byte)0;
     }
 
     private static byte[] Ihdr(int w, int h) => new byte[]
@@ -792,13 +801,7 @@ internal static class Program
         uint[] table = new uint[256];
         for (uint n = 0; n < 256; n++)
         {
-            uint x = n;
-            for (int k = 0; k < 8; k++)
-            {
-                x = (x & 1) != 0 ? 0xEDB88320 ^ (x >> 1) : x >> 1;
-            }
-
-            table[n] = x;
+            table[n] = GetCrcTableEntry(n);
         }
 
         uint crc = 0xFFFFFFFF;
@@ -808,6 +811,17 @@ internal static class Program
         }
 
         return crc ^ 0xFFFFFFFF;
+    }
+
+    private static uint GetCrcTableEntry(uint n)
+    {
+        uint x = n;
+        for (int k = 0; k < 8; k++)
+        {
+            x = (x & 1) != 0 ? 0xEDB88320 ^ (x >> 1) : x >> 1;
+        }
+
+        return x;
     }
 
     private static string FindRepoRoot()
