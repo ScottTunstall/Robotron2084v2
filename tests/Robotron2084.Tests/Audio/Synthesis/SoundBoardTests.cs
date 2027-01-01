@@ -163,22 +163,7 @@ public class SoundBoardTests
         for (var tick = 1; tick <= measuredTicks; tick++)
             level[tick] = Loudness(soundBoardRenderer, 1 / (double)PortTicksPerSecond);
 
-        var period = 0;
-        var best = double.MaxValue;
-        for (var candidate = 60; candidate <= 400; candidate++)
-        {
-            double difference = 0;
-            for (var tick = 1; tick + candidate <= measuredTicks; tick++)
-                difference += Math.Abs(level[tick] - level[tick + candidate]);
-
-            difference /= measuredTicks - candidate;
-            if (difference < best)
-            {
-                best = difference;
-                period = candidate;
-            }
-        }
-
+        var period = Enumerable.Range(60, 341).MinBy(candidate => GetAverageDifference(level, candidate));
         Assert.InRange(period, 175, 191); // 183 ticks = 3.05 s
 
         // The ROM's table asks for the sound 29 times, 4 ticks apart, the first at tick 1, so the last
@@ -212,6 +197,16 @@ public class SoundBoardTests
         Loudness(soundBoardRenderer, 5);
 
         Assert.True(Loudness(soundBoardRenderer, 0.5) > 0.3f);
+    }
+
+    /// <summary>Gets how far the loudness is, on average, from what it is a number of ticks later. The first tick is at index 1.</summary>
+    private static double GetAverageDifference(float[] level, int ticksLater)
+    {
+        double difference = 0;
+        for (var tick = 1; tick + ticksLater < level.Length; tick++)
+            difference += Math.Abs(level[tick] - level[tick + ticksLater]);
+
+        return difference / (level.Length - 1 - ticksLater);
     }
 
     private static float Loudness(SoundBoardRenderer soundBoardRenderer, double seconds)
