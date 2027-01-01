@@ -168,7 +168,8 @@ is only data (a ROM table, a list of content paths) is the one exception, and it
 
 **STR-2. One reason to change per method, and a verb phrase that names it.** A method whose body needs comment
 headers ("// 1. ...", "// 2. ...") is several methods. Cyclomatic complexity above 10 is a **build error**
-(CA1502). Split the method. Never suppress the rule.
+(CA1502), and so is cognitive complexity above 5 (SonarAnalyzer's S3776), which counts how hard a method is to follow.
+Split the method. Never suppress either rule, in the code or in `.editorconfig`.
 
 **STR-2a. A method longer than 50 lines must be shortened.** Count the lines between its opening `{` and its
 matching closing `}`, leaving out the lines that are blank. Comment lines count. This is a hard cap, not a
@@ -1422,7 +1423,7 @@ grep -rnwE 'Art|IArtSource|ArtRect|WalkArtIndex|wake' src tests --include=*.cs
 # Retired words (NAM-22): the glossary's "Retired words" table, as a search
 grep -rnE '[Bb]eatWait|SpecScale|SpecWidth|SpecHeight|SpecPixels|ArcadePixelsPerColumn|nearly every tick|spec-px|spec pixel' src tests --include=*.cs
 
-# Suppressions (each needs the author's permission first, covers one member, and says why in its Justification)
+# Suppressions (each needs the author's permission first, covers one member, and says why in its Justification; CA1502 and S3776 never)
 grep -rnE '#pragma warning disable|SuppressMessage|NoWarn' src tests --include=*.cs --include=*.csproj --include=*.props; grep -nE 'NoWarn' Directory.Build.props .editorconfig
 
 # Hidden randomness and static state (TIME-3, SOLID-D)
