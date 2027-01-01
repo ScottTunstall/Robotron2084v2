@@ -56,24 +56,32 @@ public static class DirectStartCommandLine
         var gameMode = GameMode.OnePlayer;
         GameStyle? gameStyle = null;
         var isInvincible = false;
-        for (var i = 0; i < arguments.Count; i++)
-            switch (arguments[i])
+        var place = 0;
+        while (place < arguments.Count)
+        {
+            var option = arguments[place];
+            place++;
+            switch (option)
             {
                 case "--wave":
-                    wave = ParseWave(GetValue(arguments, ++i));
+                    wave = ParseWave(GetValue(arguments, place));
+                    place++;
                     break;
                 case "--players":
-                    gameMode = ParseWord(GameModes, GetValue(arguments, ++i));
+                    gameMode = ParseWord(GameModes, GetValue(arguments, place));
+                    place++;
                     break;
                 case "--style":
-                    gameStyle = ParseWord(GameStyles, GetValue(arguments, ++i));
+                    gameStyle = ParseWord(GameStyles, GetValue(arguments, place));
+                    place++;
                     break;
                 case "--invincible":
                     isInvincible = true;
                     break;
                 default:
-                    throw new FormatException($"\"{arguments[i]}\" is not an option. {Usage}");
+                    throw new FormatException($"\"{option}\" is not an option. {Usage}");
             }
+        }
 
         CheckIsPlayable(gameStyle, gameMode);
         return new DirectStart(wave ?? throw new FormatException($"There is no --wave. {Usage}"), gameMode, gameStyle, isInvincible);
