@@ -136,6 +136,7 @@ internal sealed class SingSound
     private byte _nextPitch;
     private byte _pitch;
     private byte _pitchChange;
+    private byte _pitchCyclesLeft;
 
     /// <summary>Creates the sound on the board's memory and output port.</summary>
     /// <param name="boardMemory">The board's lasting variables, for the random numbers.</param>
@@ -261,18 +262,24 @@ internal sealed class SingSound
         _loudness = FullLoudness;
         for (var round = 0; round < SirenRounds; round++)
         {
-            foreach (var singSettings in SirenSettingsInTurn)
-            {
-                _boardOutput.Wait(WordImmediate + CallShort + CallExtended);
-                Move(singSettings);
-                _boardOutput.Wait(CallExtended);
-                foreach (var change in Sing())
-                    yield return change;
-
-                _boardOutput.Wait(Return);
-            }
+            foreach (var change in PlaySirenRound())
+                yield return change;
 
             _boardOutput.Wait(Inherent + Branch);
+        }
+    }
+
+    private IEnumerable<OutputChange> PlaySirenRound()
+    {
+        foreach (var singSettings in SirenSettingsInTurn)
+        {
+            _boardOutput.Wait(WordImmediate + CallShort + CallExtended);
+            Move(singSettings);
+            _boardOutput.Wait(CallExtended);
+            foreach (var change in Sing())
+                yield return change;
+
+            _boardOutput.Wait(Return);
         }
     }
 
@@ -307,62 +314,35 @@ internal sealed class SingSound
     {
         _boardOutput.Wait(SingStartCycles);
         _loudnessCyclesLeft = _cyclesAtLoudness;
-        var pitchCyclesLeft = _cyclesAtPitch;
+        _pitchCyclesLeft = _cyclesAtPitch;
         _level = _loudness;
         var isStartOfCycle = true;
         byte delay = 0;
-        while (true)
+        var hasEnded = false;
+        while (!hasEnded)
         {
             if (isStartOfCycle)
             {
-                _level = (byte)~_level;
-                _boardOutput.Wait(FirstHalfCycles);
-                yield return _boardOutput.Store(_level);
+                yield return FlipLevel(FirstHalfCycles);
                 delay = _pitch;
             }
 
             _boardOutput.Wait(CountdownLoop.Runs(delay) * DelayCountCycles);
-            _level = (byte)~_level;
-            _boardOutput.Wait(SecondHalfCycles);
-            yield return _boardOutput.Store(_level);
+            yield return FlipLevel(SecondHalfCycles);
             _boardOutput.Wait(CountdownLoop.Runs(_pitch) * DelayCountCycles);
 
-            _boardOutput.Wait(CountPitchCycles);
-            pitchCyclesLeft--;
-            bool hasEnded;
-            if (pitchCyclesLeft == 0)
-            {
-                yield return FlipLevel(PitchBeforeWriteCycles);
-                StepPitch();
-                pitchCyclesLeft = _cyclesAtPitch;
-                hasEnded = _nextPitch == _lastPitch;
-            }
-            else
-            {
-                _boardOutput.Wait(CountLoudnessCycles);
-                _loudnessCyclesLeft--;
-                isStartOfCycle = _loudnessCyclesLeft != 0;
-                if (isStartOfCycle)
-                    continue;
+            var singStep = CountCycle();
+            isStartOfCycle = IsNextAtStartOfCycle(singStep, isStartOfCycle);
+            if (singStep == SingStep.None)
+                continue;
 
-                yield return FlipLevel(LoudnessBeforeWriteCycles);
-                StepLoudness();
-                hasEnded = _level >= SignBit;
-            }
-
-            if (hasEnded)
-            {
-                _boardOutput.Wait(EndSingCycles);
-                yield break;
-            }
-
-            _boardOutput.Wait(RejoinCycles);
-            delay = (byte)(_nextPitch - RejoinAdjustment);
-            _pitch = _nextPitch;
+            yield return FlipLevel(GetCyclesBeforeStep(singStep));
+            hasEnded = TakeStep(singStep);
+            delay = (byte)(_pitch - RejoinAdjustment);
         }
     }
 
-    /// <summary>Flips the level and writes it to the port, as the pitch or the loudness is about to step on.</summary>
+    /// <summary>Flips the level and writes it to the port.</summary>
     /// <param name="cyclesBeforeWrite">The clock cycles the board spends before it writes.</param>
     /// <returns>The write.</returns>
     private OutputChange FlipLevel(int cyclesBeforeWrite)
@@ -370,6 +350,68 @@ internal sealed class SingSound
         _level = (byte)~_level;
         _boardOutput.Wait(cyclesBeforeWrite);
         return _boardOutput.Store(_level);
+    }
+
+    /// <summary>Counts one cycle of the wave off the time left at this pitch and, unless that has run out, at this loudness.</summary>
+    /// <returns>What steps on now.</returns>
+    private SingStep CountCycle()
+    {
+        _boardOutput.Wait(CountPitchCycles);
+        _pitchCyclesLeft--;
+        if (_pitchCyclesLeft == 0)
+            return SingStep.Pitch;
+
+        _boardOutput.Wait(CountLoudnessCycles);
+        _loudnessCyclesLeft--;
+        return _loudnessCyclesLeft != 0 ? SingStep.None : SingStep.Loudness;
+    }
+
+    /// <summary>Says whether the next pass begins with the first half of the wave. A pitch step leaves that as it was.</summary>
+    /// <param name="singStep">What steps on at the end of this pass.</param>
+    /// <param name="wasAtStartOfCycle">True when this pass began with the first half.</param>
+    /// <returns>True when the next pass does.</returns>
+    private static bool IsNextAtStartOfCycle(SingStep singStep, bool wasAtStartOfCycle)
+    {
+        return singStep switch
+        {
+            SingStep.None => true,
+            SingStep.Loudness => false,
+            _ => wasAtStartOfCycle
+        };
+    }
+
+    private static int GetCyclesBeforeStep(SingStep singStep)
+    {
+        return singStep == SingStep.Pitch ? PitchBeforeWriteCycles : LoudnessBeforeWriteCycles;
+    }
+
+    /// <summary>Steps the pitch or the loudness on, and rejoins the wave unless that was the last step (<c>SING5</c>).</summary>
+    /// <param name="singStep">What steps on.</param>
+    /// <returns>True when the sound has ended.</returns>
+    private bool TakeStep(SingStep singStep)
+    {
+        var hasEnded = StepOn(singStep);
+        if (hasEnded)
+        {
+            _boardOutput.Wait(EndSingCycles);
+            return true;
+        }
+
+        _boardOutput.Wait(RejoinCycles);
+        _pitch = _nextPitch;
+        return false;
+    }
+
+    private bool StepOn(SingStep singStep)
+    {
+        if (singStep == SingStep.Pitch)
+        {
+            StepPitch();
+            return _nextPitch == _lastPitch;
+        }
+
+        StepLoudness();
+        return _level >= SignBit;
     }
 
     /// <summary>The loudness steps on (<c>SING</c>, after <c>DEC C$AMP$</c> reaches zero).</summary>
@@ -386,5 +428,6 @@ internal sealed class SingSound
     {
         _nextPitch = (byte)(_pitch - _pitchChange);
         _boardOutput.Wait(PitchAfterWriteCycles);
+        _pitchCyclesLeft = _cyclesAtPitch;
     }
 }

@@ -308,20 +308,24 @@ internal sealed class OscillatorSound
         if (--_ram[CycleCounterGroup + NoiseVoice] == 0 && !StepDecay())
             return false;
 
+        noise = ChooseNoiseAmount();
+        return true;
+    }
+
+    /// <summary>Picks how much noise to add to the level: the random number cut to the noise's size, taken away when its top bit is set.</summary>
+    /// <returns>The amount.</returns>
+    private int ChooseNoiseAmount()
+    {
         _boardOutput.Wait(NoiseAmplitudeCycles + AddNoiseCycles);
         var amount = _boardMemory.RandomLow & _ram[AmplitudeGroup + NoiseVoice] & NotSignBit;
         if (_boardMemory.RandomLow >= SignBit)
         {
             _boardOutput.Wait(NegateCycles);
-            amount = -amount;
-        }
-        else
-        {
-            _boardOutput.Wait(PositiveBranchCycles);
+            return -amount;
         }
 
-        noise = amount;
-        return true;
+        _boardOutput.Wait(PositiveBranchCycles);
+        return amount;
     }
 
     /// <summary>
@@ -392,22 +396,45 @@ internal sealed class OscillatorSound
         while (true)
         {
             WaitForWhiteNoise();
-            var due = CountVoices();
-            if (due >= 0)
-            {
-                if (!ChangeOscillator(due))
-                    yield break;
-
-                yield return WriteLevel(_level, OscillatorLoopBackCycles);
-                continue;
-            }
-
-            if (!ChangeNoise(out var noise))
+            if (!RunVoices(out var change))
                 yield break;
 
-            if (noise is { } amount)
-                yield return WriteLevel((byte)(_level + amount), NoiseLoopBackCycles);
+            if (change is { } outputChange)
+                yield return outputChange;
         }
+    }
+
+    /// <summary>Counts every voice down, and writes the new level when one has run out. The oscillators come before the noise.</summary>
+    /// <param name="change">The write, or null when no voice has anything to write.</param>
+    /// <returns>False when the sound is over.</returns>
+    private bool RunVoices(out OutputChange? change)
+    {
+        change = null;
+        var due = CountVoices();
+        if (due >= 0)
+            return RunOscillator(due, out change);
+
+        if (!ChangeNoise(out var noise))
+            return false;
+
+        if (noise is { } amount)
+            change = WriteLevel((byte)(_level + amount), NoiseLoopBackCycles);
+
+        return true;
+    }
+
+    /// <summary>Changes an oscillator that has run out, and writes the new level.</summary>
+    /// <param name="voice">The oscillator.</param>
+    /// <param name="change">The write, or null when the sound is over.</param>
+    /// <returns>False when the oscillator reached its last pitch and the sound is over.</returns>
+    private bool RunOscillator(int voice, out OutputChange? change)
+    {
+        change = null;
+        if (!ChangeOscillator(voice))
+            return false;
+
+        change = WriteLevel(_level, OscillatorLoopBackCycles);
+        return true;
     }
 
     /// <summary>The decay moves one step on: the whole level will be shifted down one more place.</summary>

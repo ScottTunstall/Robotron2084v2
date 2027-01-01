@@ -103,10 +103,10 @@ internal sealed class FilteredNoise
     private readonly BoardMemory _boardMemory;
     private readonly BoardOutput _boardOutput;
     private readonly FilteredNoiseParams _noiseParams;
-    private bool _isFirstStretch = true;
     private byte _level;
     private ushort _levelsLeft;
     private ushort _limit;
+    private int _slidePosition;
 
     /// <summary>Creates the sound on the board's memory and output port.</summary>
     /// <param name="boardMemory">The board's lasting variables, for the random numbers.</param>
@@ -171,43 +171,37 @@ internal sealed class FilteredNoise
         return new FilteredNoise(boardMemory, boardOutput, noiseParams).Play();
     }
 
-    /// <summary>
-    ///     The slope's high byte: the limit's own, or, when distorted, the limit masked by the random high byte plus the
-    ///     smallest slope.
-    /// </summary>
-    /// <returns>The byte (<c>FHI</c>).</returns>
-    private byte ChooseSlopeHigh()
-    {
-        var limitHigh = (byte)(_limit >> ByteBits);
-        if (!_noiseParams.IsDistorted)
-            return limitHigh;
-
-        return (byte)((limitHigh & _boardMemory.RandomHigh) + _noiseParams.SmallestSlope);
-    }
-
     /// <summary>Plays stretches of slides, shrinking the limit after each, until it reaches its end (<c>FNOIS0</c>).</summary>
     /// <returns>The output changes.</returns>
     private IEnumerable<OutputChange> Play()
     {
+        StartStretch();
         do
         {
-            if (_noiseParams.Shrinks || _isFirstStretch)
-            {
-                _boardOutput.Wait(StartStretchCycles);
-                _levelsLeft = _noiseParams.LevelsPerShrink;
-                _level = _boardOutput.Level;
-                _isFirstStretch = false;
-            }
+            foreach (var change in SlideToTarget())
+                yield return change;
+        } while (_levelsLeft != 0 || StartNextStretch());
+    }
 
-            bool hasLevelsLeft;
-            do
-            {
-                foreach (var change in SlideToTarget())
-                    yield return change;
+    /// <summary>Starts a stretch of slides from the level on the port (<c>FNOIS0</c>).</summary>
+    private void StartStretch()
+    {
+        _boardOutput.Wait(StartStretchCycles);
+        _levelsLeft = _noiseParams.LevelsPerShrink;
+        _level = _boardOutput.Level;
+    }
 
-                hasLevelsLeft = _levelsLeft != 0;
-            } while (hasLevelsLeft);
-        } while (ShrinkLimit());
+    /// <summary>Shrinks the limit and, unless it has reached its end, goes on to the next stretch. A noise that does not shrink carries on as it was.</summary>
+    /// <returns>True when there is another stretch to play.</returns>
+    private bool StartNextStretch()
+    {
+        if (!ShrinkLimit())
+            return false;
+
+        if (_noiseParams.Shrinks)
+            StartStretch();
+
+        return true;
     }
 
     /// <summary>Takes an eighth off the slope limit (<c>FNOIS6</c>).</summary>
@@ -239,16 +233,11 @@ internal sealed class FilteredNoise
         foreach (var change in RandomStep.Run(_boardMemory, _boardOutput, _level, RandomStep.MixLevelCycles))
             yield return change;
 
-        var slopeCycles = ChooseSlopeCycles;
-        if (!_noiseParams.IsDistorted)
-            slopeCycles = ChooseSlopeCycles - (2 * Direct);
-
-        _boardOutput.Wait(slopeCycles);
         var slopeHigh = ChooseSlopeHigh();
         var slope = (slopeHigh << ByteBits) | (byte)_limit;
-        var position = (_level << ByteBits) | (byte)_limit;
+        _slidePosition = (_level << ByteBits) | (byte)_limit;
         var isFalling = _level > _boardMemory.RandomLow;
-        while (true)
+        do
         {
             _boardOutput.Wait(CountLevelCycles);
             _levelsLeft--;
@@ -257,28 +246,60 @@ internal sealed class FilteredNoise
 
             yield return _boardOutput.Store(_level);
             _boardOutput.Wait(SlideCycles);
-            var next = position + slope;
-            if (isFalling)
-                next = position - slope;
-
-            if (next < 0 || next > WordMask)
-                break;
-
-            position = next;
-            _level = (byte)(position >> ByteBits);
-            _boardOutput.Wait(CheckTargetCycles);
-            if (isFalling != (_level > _boardMemory.RandomLow))
-            {
-                if (!isFalling)
-                    _boardOutput.Wait(Branch);
-
-                break;
-            }
-        }
+        } while (SlideLevel(slope, isFalling));
 
         _boardOutput.Wait(Direct);
         _level = _boardMemory.RandomLow;
         yield return _boardOutput.Store(_level);
         _boardOutput.Wait(Branch);
+    }
+
+    /// <summary>
+    ///     The slope's high byte: the limit's own, or, when distorted, the limit masked by the random high byte plus the
+    ///     smallest slope.
+    /// </summary>
+    /// <returns>The byte (<c>FHI</c>).</returns>
+    private byte ChooseSlopeHigh()
+    {
+        var limitHigh = (byte)(_limit >> ByteBits);
+        if (!_noiseParams.IsDistorted)
+        {
+            _boardOutput.Wait(ChooseSlopeCycles - (2 * Direct));
+            return limitHigh;
+        }
+
+        _boardOutput.Wait(ChooseSlopeCycles);
+        return (byte)((limitHigh & _boardMemory.RandomHigh) + _noiseParams.SmallestSlope);
+    }
+
+    /// <summary>Moves the level one slope towards the target, unless that would take it past the end of its range.</summary>
+    /// <param name="slope">How far the level moves, in 256ths of a level.</param>
+    /// <param name="isFalling">True when the target is below the level.</param>
+    /// <returns>True while the level has not reached the target.</returns>
+    private bool SlideLevel(int slope, bool isFalling)
+    {
+        var next = GetNextSlidePosition(slope, isFalling);
+        if (next is < 0 or > WordMask)
+            return false;
+
+        _slidePosition = next;
+        _level = (byte)(next >> ByteBits);
+        _boardOutput.Wait(CheckTargetCycles);
+        if (isFalling == (_level > _boardMemory.RandomLow))
+            return true;
+
+        if (!isFalling)
+            _boardOutput.Wait(Branch);
+
+        return false;
+    }
+
+    /// <summary>Gets where the level would be after one more slope.</summary>
+    /// <param name="slope">How far the level moves, in 256ths of a level.</param>
+    /// <param name="isFalling">True when the level falls.</param>
+    /// <returns>The place, in 256ths of a level. It may be outside the range a level can have.</returns>
+    private int GetNextSlidePosition(int slope, bool isFalling)
+    {
+        return isFalling ? _slidePosition - slope : _slidePosition + slope;
     }
 }

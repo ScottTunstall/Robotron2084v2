@@ -74,19 +74,7 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
 
         var bytesPerFrame = BytesPerSample * (int)Channels;
         var frameCount = Samples.Length / bytesPerFrame;
-        var firstLoudFrame = -1;
-        var lastLoudFrame = -1;
-        for (var frame = 0; frame < frameCount; frame++)
-        {
-            if (!IsLoud(frame, bytesPerFrame, silenceLevel))
-                continue;
-
-            if (firstLoudFrame < 0)
-                firstLoudFrame = frame;
-            lastLoudFrame = frame;
-        }
-
-        if (firstLoudFrame < 0)
+        if (GetLoudFrames(frameCount, bytesPerFrame, silenceLevel) is not var (firstLoudFrame, lastLoudFrame))
             return this;
 
         var marginFrames = (int)Math.Min(int.MaxValue, (long)SampleRate * marginMilliseconds / MillisecondsPerSecond);
@@ -118,6 +106,23 @@ public sealed record PcmSound(byte[] Samples, int SampleRate, AudioChannels Chan
             throw new ArgumentOutOfRangeException(nameof(channels), channels, "A sound has one channel or two.");
 
         return channels;
+    }
+
+    /// <summary>Gets the first and the last frame that are louder than silence.</summary>
+    /// <param name="frameCount">How many frames the sound has.</param>
+    /// <param name="bytesPerFrame">The bytes in one frame.</param>
+    /// <param name="silenceLevel">The loudest a sample can be and still count as silence.</param>
+    /// <returns>The two frames, or null when the whole sound is silent.</returns>
+    private (int First, int Last)? GetLoudFrames(int frameCount, int bytesPerFrame, int silenceLevel)
+    {
+        (int First, int Last)? loudFrames = null;
+        for (var frame = 0; frame < frameCount; frame++)
+        {
+            if (IsLoud(frame, bytesPerFrame, silenceLevel))
+                loudFrames = (loudFrames?.First ?? frame, frame);
+        }
+
+        return loudFrames;
     }
 
     /// <summary>Says whether any channel of one frame is louder than silence.</summary>

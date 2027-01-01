@@ -43,16 +43,7 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     public SoundEffectSpeechVoice(ContentManager contentManager, IReadOnlyList<SpeechFolderParams> folders)
     {
         foreach (var folder in folders)
-        {
-            foreach (var linePath in SpeechFolders.GetLinePaths(folder.Folder))
-            {
-                var lineName = Path.GetFileName(linePath).ToUpperInvariant();
-                _foldersByLineName[lineName] = folder;
-                _soundEffectsByLineName[lineName] = folder.IsSilenceCutOff
-                    ? CreateTrimmedSoundEffect(contentManager, linePath, folder.Gain)
-                    : contentManager.Load<SoundEffect>(linePath);
-            }
-        }
+            LoadFolder(contentManager, folder);
     }
 
     /// <summary>Stops the voice and frees the lines it made itself. The content manager frees the others.</summary>
@@ -107,6 +98,31 @@ public sealed class SoundEffectSpeechVoice : ISpeechVoice, IDisposable
     private float GetSettingVolumeShare(string lineName)
     {
         return _foldersByLineName[lineName.ToUpperInvariant()].GetVolumeShare();
+    }
+
+    /// <summary>Loads every spoken line in one folder, and keeps each by its name in capitals.</summary>
+    /// <param name="contentManager">Loads the lines.</param>
+    /// <param name="folder">The folder, and how its lines are played.</param>
+    private void LoadFolder(ContentManager contentManager, SpeechFolderParams folder)
+    {
+        foreach (var linePath in SpeechFolders.GetLinePaths(folder.Folder))
+        {
+            var lineName = Path.GetFileName(linePath).ToUpperInvariant();
+            _foldersByLineName[lineName] = folder;
+            _soundEffectsByLineName[lineName] = CreateSoundEffect(contentManager, linePath, folder);
+        }
+    }
+
+    /// <summary>Loads one spoken line, without its silence if its folder asks for that.</summary>
+    /// <param name="contentManager">Loads the line.</param>
+    /// <param name="linePath">The line's content path.</param>
+    /// <param name="folder">The folder the line is in.</param>
+    /// <returns>The line, ready to play.</returns>
+    private SoundEffect CreateSoundEffect(ContentManager contentManager, string linePath, SpeechFolderParams folder)
+    {
+        return folder.IsSilenceCutOff
+            ? CreateTrimmedSoundEffect(contentManager, linePath, folder.Gain)
+            : contentManager.Load<SoundEffect>(linePath);
     }
 
     /// <summary>Makes a line from its built file, with the silence around it cut off, and as many times louder as asked.</summary>

@@ -119,23 +119,35 @@ internal static class LightningNoise
         boardOutput.Wait(StoreDirect);
         do
         {
-            boardOutput.Wait(Direct);
-            var chancesLeft = chancesPerGap;
-            do
-            {
-                foreach (var change in RandomStep.Run(boardMemory, boardOutput, boardMemory.RandomLow, RandomStep.MixLowCycles))
-                    yield return change;
-
-                boardOutput.Wait(Branch);
-                if (boardMemory.RandomBitOut)
-                    yield return boardOutput.Complement();
-
-                boardOutput.Wait(FinishChanceCycles + (CountdownLoop.Runs(gap) * GapCountCycles));
-                chancesLeft--;
-            } while (chancesLeft != 0);
+            foreach (var change in PlayChances(boardMemory, boardOutput, gap, chancesPerGap))
+                yield return change;
 
             boardOutput.Wait(ChangeGapCycles);
             gap += gapChange;
         } while (gap != 0);
+    }
+
+    /// <summary>One round of the noise: at each chance the level flips when the next random bit is 1, and then the gap passes.</summary>
+    /// <param name="boardMemory">The board's lasting variables, for the random numbers.</param>
+    /// <param name="boardOutput">The board's output port.</param>
+    /// <param name="gap">The gap between chances, in counts (<c>LFREQ</c>).</param>
+    /// <param name="chances">How many chances to flip come in the round (<c>CYCNT</c>).</param>
+    /// <returns>The round's output changes.</returns>
+    private static IEnumerable<OutputChange> PlayChances(BoardMemory boardMemory, BoardOutput boardOutput, byte gap, byte chances)
+    {
+        boardOutput.Wait(Direct);
+        var chancesLeft = chances;
+        do
+        {
+            foreach (var change in RandomStep.Run(boardMemory, boardOutput, boardMemory.RandomLow, RandomStep.MixLowCycles))
+                yield return change;
+
+            boardOutput.Wait(Branch);
+            if (boardMemory.RandomBitOut)
+                yield return boardOutput.Complement();
+
+            boardOutput.Wait(FinishChanceCycles + (CountdownLoop.Runs(gap) * GapCountCycles));
+            chancesLeft--;
+        } while (chancesLeft != 0);
     }
 }

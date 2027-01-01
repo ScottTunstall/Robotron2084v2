@@ -519,13 +519,14 @@ public sealed class SoundBoard : ISoundBoard
 
         _boardOutput.Wait(BackgroundStartCycles);
         _boardMemory.IsLaserBallBonusRepeating = false;
-        IEnumerable<OutputChange> background;
-        if (_boardMemory.IsBackground1On)
-            background = FilteredNoise.PlayBackground1(_boardMemory, _boardOutput);
-        else
-            background = _waveTableSound.PlayBackground2(_boardMemory.Background2Level);
-
-        foreach (var change in background)
+        foreach (var change in PlayBackground())
             yield return change;
+    }
+
+    private IEnumerable<OutputChange> PlayBackground()
+    {
+        return _boardMemory.IsBackground1On
+            ? FilteredNoise.PlayBackground1(_boardMemory, _boardOutput)
+            : _waveTableSound.PlayBackground2(_boardMemory.Background2Level);
     }
 }

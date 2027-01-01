@@ -127,24 +127,38 @@ internal sealed class SirenSound
         _boardOutput.Wait(PassStartCycles);
         do
         {
-            for (var round = 0; round < RoundsPerSweep; round++)
-            {
-                foreach (var change in PlayTriangle())
-                    yield return change;
+            foreach (var change in PlaySweep())
+                yield return change;
 
-                _boardOutput.Wait(AddSweepCycles);
-                _length = (ushort)(_length + _sweep);
-            }
-
-            var carryCycles = 0;
-            var sweepCarries = (_sweep & 0xFF) + slope > 0xFF;
-            if (sweepCarries)
-                carryCycles = ModifyExtended;
-
-            _boardOutput.Wait(GrowSweepCycles + carryCycles);
-            _sweep = (ushort)(_sweep + slope);
-            _boardOutput.Wait(WordImmediate);
+            GrowSweep(slope);
         } while (_sweep != end);
+    }
+
+    /// <summary>Plays the triangles of one sweep, each longer than the last by the sweep.</summary>
+    /// <returns>The output changes.</returns>
+    private IEnumerable<OutputChange> PlaySweep()
+    {
+        for (var round = 0; round < RoundsPerSweep; round++)
+        {
+            foreach (var change in PlayTriangle())
+                yield return change;
+
+            _boardOutput.Wait(AddSweepCycles);
+            _length = (ushort)(_length + _sweep);
+        }
+    }
+
+    /// <summary>Grows the sweep by the slope. It takes longer when the low byte carries into the high one.</summary>
+    /// <param name="slope">How much the sweep grows (<c>SLOPE</c>).</param>
+    private void GrowSweep(byte slope)
+    {
+        var carries = (_sweep & 0xFF) + slope > 0xFF;
+        if (carries)
+            _boardOutput.Wait(ModifyExtended);
+
+        _boardOutput.Wait(GrowSweepCycles);
+        _sweep = (ushort)(_sweep + slope);
+        _boardOutput.Wait(WordImmediate);
     }
 
     /// <summary>One flat triangle: up in steps of $20, a wait, down in steps of $20, a wait (<c>ZIRLOP</c>).</summary>

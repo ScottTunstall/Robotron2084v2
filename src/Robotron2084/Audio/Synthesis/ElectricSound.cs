@@ -131,29 +131,41 @@ internal sealed class ElectricSound
         _boardOutput.Wait(StartCycles);
         do
         {
-            _boardOutput.Wait(StartRoundCycles);
-            _countsLeft = CountsPerRound;
-            while (!CountRound())
-            {
-                // SND1B: the first half-wave.
-                _boardOutput.Wait(SetPeriodCycles);
-                yield return _boardOutput.Store(WaveLevel);
-                if (HoldHalfWave(period))
-                    break;
-                if (CountRound())
-                    break;
-
-                // SND1D: the second half-wave, the first's complement.
-                _boardOutput.Wait(SetPeriodCycles);
-                yield return _boardOutput.Complement();
-                if (HoldHalfWave(period))
-                    break;
-
-                _boardOutput.Wait(LoopBackCycles);
-            }
+            foreach (var change in PlayRound(period))
+                yield return change;
 
             _boardOutput.Wait(EndRoundCycles);
             period = (byte)(period - PeriodStep);
         } while (period > LastPeriodLimit);
+    }
+
+    /// <summary>Plays one round: half-waves, each the last one's complement, until the round runs out (<c>SND1B</c>, <c>SND1D</c>).</summary>
+    /// <param name="period">How long each half-wave is held (<c>FREQ1</c>).</param>
+    /// <returns>The output changes.</returns>
+    private IEnumerable<OutputChange> PlayRound(byte period)
+    {
+        _boardOutput.Wait(StartRoundCycles);
+        _countsLeft = CountsPerRound;
+        var isFirstHalf = true;
+        while (!CountRound())
+        {
+            _boardOutput.Wait(SetPeriodCycles);
+            yield return WriteHalfWave(isFirstHalf);
+            if (HoldHalfWave(period))
+                yield break;
+
+            if (!isFirstHalf)
+                _boardOutput.Wait(LoopBackCycles);
+
+            isFirstHalf = !isFirstHalf;
+        }
+    }
+
+    /// <summary>Writes the start of a half-wave: the wave's level for the first half, and its complement for the second.</summary>
+    /// <param name="isFirstHalf">True for the first half.</param>
+    /// <returns>The write.</returns>
+    private OutputChange WriteHalfWave(bool isFirstHalf)
+    {
+        return isFirstHalf ? _boardOutput.Store(WaveLevel) : _boardOutput.Complement();
     }
 }

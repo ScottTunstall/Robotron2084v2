@@ -543,36 +543,54 @@ internal sealed class WaveTableSound
     /// <returns>Where the playable run ends, or null when no pitch is playable.</returns>
     private int? SearchPattern()
     {
-        var hasStart = false;
+        var place = _patternStart;
+        while (!TestPitch(place))
+        {
+            _boardOutput.Wait(NextPitchCycles);
+            place++;
+            if (place == _patternEnd)
+            {
+                _boardOutput.Wait(CheckFoundCycles);
+                return null;
+            }
+        }
+
+        _boardOutput.Wait(MarkStartCycles);
+        _patternStart = place;
+        return SearchPlayableEnd();
+    }
+
+    /// <summary>Walks on from the first playable pitch to the end of the playable run, or of the pattern.</summary>
+    /// <returns>Where the playable run ends.</returns>
+    private int SearchPlayableEnd()
+    {
         var place = _patternStart;
         while (true)
         {
-            _boardOutput.Wait(CheckDirectionCycles);
-            var isPlayable = IsPlayable(WaveTableData.Patterns[place]);
-            _boardOutput.Wait(CheckFoundCycles);
-            if (!isPlayable && hasStart)
+            _boardOutput.Wait(NextPitchCycles);
+            place++;
+            if (place == _patternEnd)
+            {
+                _boardOutput.Wait(CheckFoundCycles);
+                return place;
+            }
+
+            if (!TestPitch(place))
             {
                 _boardOutput.Wait(Branch);
                 return place;
             }
-
-            if (isPlayable && !hasStart)
-            {
-                _boardOutput.Wait(MarkStartCycles);
-                _patternStart = place;
-                hasStart = true;
-            }
-
-            _boardOutput.Wait(NextPitchCycles);
-            place++;
-            if (place != _patternEnd)
-                continue;
-
-            _boardOutput.Wait(CheckFoundCycles);
-            if (hasStart)
-                return place;
-
-            return null;
         }
+    }
+
+    /// <summary>Tests one pitch of the pattern, and takes the time the board takes to do it.</summary>
+    /// <param name="place">The pitch's place in the patterns.</param>
+    /// <returns>True when the wave can be played at the pitch.</returns>
+    private bool TestPitch(int place)
+    {
+        _boardOutput.Wait(CheckDirectionCycles);
+        var isPlayable = IsPlayable(WaveTableData.Patterns[place]);
+        _boardOutput.Wait(CheckFoundCycles);
+        return isPlayable;
     }
 }

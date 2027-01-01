@@ -111,18 +111,26 @@ internal sealed class SquareWaveSound
         yield return _boardOutput.Store(_vector.Level);
         do
         {
-            _boardOutput.Wait(StartCountsCycles);
-            _lowCount = _vector.LowWait;
-            _highCount = _vector.HighWait;
-            do
-            {
-                foreach (var change in PlayUntilSweep())
-                    yield return change;
-
-                foreach (var change in Sweep())
-                    yield return change;
-            } while (_highCount != _vector.HighWaitEnd);
+            foreach (var change in PlaySweeps())
+                yield return change;
         } while (ChangeLowWait());
+    }
+
+    /// <summary>Plays sweeps from the starting low and high times, until the high time reaches its end.</summary>
+    /// <returns>The output changes.</returns>
+    private IEnumerable<OutputChange> PlaySweeps()
+    {
+        _boardOutput.Wait(StartCountsCycles);
+        _lowCount = _vector.LowWait;
+        _highCount = _vector.HighWait;
+        do
+        {
+            foreach (var change in PlayUntilSweep())
+                yield return change;
+
+            foreach (var change in Sweep())
+                yield return change;
+        } while (_highCount != _vector.HighWaitEnd);
     }
 
     /// <summary>

@@ -49,16 +49,13 @@ internal static class HyperSound
         boardMemory.ScratchA = 0;
         do
         {
-            boardOutput.Wait(StartCycleCycles);
-            for (var count = 0; count < CountsPerCycle; count++)
-            {
-                boardOutput.Wait(CheckFlipCycles);
-                if (count == boardMemory.ScratchA)
-                    yield return boardOutput.Complement();
+            // The part-way flip comes as the count reaches TEMPA, after the check for it and before that count's wait.
+            var countsBeforeFlip = boardMemory.ScratchA;
+            var countsAfterFlip = CountsPerCycle - countsBeforeFlip - 1;
+            boardOutput.Wait(StartCycleCycles + (countsBeforeFlip * (CheckFlipCycles + CountCycles)) + CheckFlipCycles);
+            yield return boardOutput.Complement();
 
-                boardOutput.Wait(CountCycles);
-            }
-
+            boardOutput.Wait(CountCycles + (countsAfterFlip * (CheckFlipCycles + CountCycles)));
             yield return boardOutput.Complement();
             boardOutput.Wait(EndCycleCycles);
             boardMemory.ScratchA++;

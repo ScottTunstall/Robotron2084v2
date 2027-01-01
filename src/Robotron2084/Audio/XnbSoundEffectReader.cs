@@ -68,14 +68,7 @@ public static class XnbSoundEffectReader
     /// <exception cref="InvalidDataException">The header is longer than the file or too short, or the sound is not 16-bit samples in one or two channels at a rate above 0.</exception>
     private static (int Channels, int SampleRate) ReadFormat(BinaryReader reader)
     {
-        var formatSize = reader.ReadInt32();
-        if (formatSize < 0 || formatSize > GetBytesLeft(reader))
-            throw new InvalidDataException("The sound's format is longer than the file.");
-
-        if (formatSize < ShortestFormatSize)
-            throw new InvalidDataException("The sound's format is too short.");
-
-        var format = reader.ReadBytes(formatSize);
+        var format = reader.ReadBytes(ReadFormatSize(reader));
         var formatTag = BitConverter.ToUInt16(format, 0);
         var channels = BitConverter.ToUInt16(format, 2);
         var sampleRate = BitConverter.ToInt32(format, 4);
@@ -87,6 +80,22 @@ public static class XnbSoundEffectReader
             throw new InvalidDataException("The sound's sample rate is not above 0.");
 
         return (channels, sampleRate);
+    }
+
+    /// <summary>Reads how many bytes the sound's format takes, and checks that they are there.</summary>
+    /// <param name="reader">The file, at the format's size.</param>
+    /// <returns>The size, in bytes.</returns>
+    /// <exception cref="InvalidDataException">The format is too short, or longer than the file.</exception>
+    private static int ReadFormatSize(BinaryReader reader)
+    {
+        var formatSize = reader.ReadInt32();
+        if (formatSize < 0 || formatSize > GetBytesLeft(reader))
+            throw new InvalidDataException("The sound's format is longer than the file.");
+
+        if (formatSize < ShortestFormatSize)
+            throw new InvalidDataException("The sound's format is too short.");
+
+        return formatSize;
     }
 
     /// <summary>Reads the file's header, and skips its type readers, its shared resources and the sound's type reader.</summary>

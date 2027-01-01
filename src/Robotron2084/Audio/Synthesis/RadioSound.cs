@@ -70,11 +70,11 @@ internal static class RadioSound
             boardMemory.ScratchA = (byte)(timer >> ByteBits);
             timerLow = (byte)timer;
             if (timer > ushort.MaxValue)
-            {
                 speed++;
-                if (speed == 0)
-                    yield break;
-            }
+
+            // The speed only comes to 0 by counting up past its largest value, which ends the sound.
+            if (speed == 0)
+                yield break;
 
             boardOutput.Wait(PickLevelCycles);
             yield return boardOutput.Store(Wave[boardMemory.ScratchA & WavePlaceMask]);

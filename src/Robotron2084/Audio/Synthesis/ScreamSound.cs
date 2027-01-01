@@ -120,12 +120,7 @@ internal static class ScreamSound
             boardOutput.Wait(CheckToneCycles);
             if (pitches[tone] != 0)
             {
-                boardOutput.Wait(CheckStartNextCycles);
-                if (pitches[tone] == StartNextAtPitch)
-                    StartNextTone(boardOutput, pitches, tone);
-
-                boardOutput.Wait(FallCycles);
-                pitches[tone]--;
+                LowerPitch(boardOutput, pitches, tone);
                 isSounding = true;
             }
 
@@ -134,6 +129,20 @@ internal static class ScreamSound
 
         boardOutput.Wait(CheckDoneCycles);
         return isSounding;
+    }
+
+    /// <summary>Lowers the pitch of one tone, and starts the next tone when this one has fallen far enough.</summary>
+    /// <param name="boardOutput">The board's output port, for the time it takes.</param>
+    /// <param name="pitches">Each tone's pitch.</param>
+    /// <param name="tone">The tone.</param>
+    private static void LowerPitch(BoardOutput boardOutput, byte[] pitches, int tone)
+    {
+        boardOutput.Wait(CheckStartNextCycles);
+        if (pitches[tone] == StartNextAtPitch)
+            StartNextTone(boardOutput, pitches, tone);
+
+        boardOutput.Wait(FallCycles);
+        pitches[tone]--;
     }
 
     /// <summary>

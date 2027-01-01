@@ -357,16 +357,7 @@ internal sealed class CrowdRoarSound
             _boardOutput.Wait(ModifyExtended);
             yield return _boardOutput.Pass();
             _boardMemory.RotateRandomLow();
-            var isBitSet = _boardMemory.RandomBitOut;
-            var bitCycles = 0;
-            if (isBitSet)
-                bitCycles = Direct;
-
-            _boardOutput.Wait(ModifyExtended + Noise2EndCycles + bitCycles);
-            _noiseNext = 0;
-            if (isBitSet)
-                _noiseNext = _noiseLoudness;
-
+            ChooseNoiseNext();
             yield return WriteWhistle(CallWhistleFromJsrCycles);
             _boardOutput.Wait(Return);
 
@@ -392,6 +383,18 @@ internal sealed class CrowdRoarSound
             StartWhistle();
             _boardOutput.Wait(LoopBackCycles);
         }
+    }
+
+    /// <summary>NOISE2's end: the noise is at its loudness next when the random bit is 1, and silent when it is 0.</summary>
+    private void ChooseNoiseNext()
+    {
+        _boardOutput.Wait(ModifyExtended + Noise2EndCycles);
+        _noiseNext = 0;
+        if (!_boardMemory.RandomBitOut)
+            return;
+
+        _boardOutput.Wait(Direct);
+        _noiseNext = _noiseLoudness;
     }
 
     /// <summary>The noise's timer: when it runs out, the next noise level is taken (<c>RNT</c>).</summary>
