@@ -863,7 +863,7 @@ interface says so too, and its variables follow (NAM-26). The word for each patt
   (NAM-18). Only a factory that makes several different things says which, after `Create`: `InterludeSpriteFactory.CreateBrain`, `CreatePlayer`.
 - **A pattern that is not in the table** is named the same way, with its usual name: `...Adapter`, `...Decorator`. Add it to the table.
 - **Only a class that really follows the pattern gets the name.** A record that says what happened, such as `GameEvent` or
-  `CollisionResult`, is not a command: it holds nothing to be done, and the code that receives it decides what to do.
+  a `LaserHitResult`, is not a command: it holds nothing to be done, and the code that receives it decides what to do.
 
 **NAM-32. Every project in the solution has a name that starts with `Robotron2084`.** The game is `Robotron2084`, and every other
 project is `Robotron2084.` and what it is: `Robotron2084.LevelEditor`, `Robotron2084.SoundPlayer`, `Robotron2084.WaveFiles`. This
@@ -1422,7 +1422,7 @@ grep -rnwE 'Art|IArtSource|ArtRect|WalkArtIndex|wake' src tests --include=*.cs
 # Retired words (NAM-22): the glossary's "Retired words" table, as a search
 grep -rnE '[Bb]eatWait|SpecScale|SpecWidth|SpecHeight|SpecPixels|ArcadePixelsPerColumn|nearly every tick|spec-px|spec pixel' src tests --include=*.cs
 
-# Suppressions (never allowed)
+# Suppressions (each needs the author's permission first, covers one member, and says why in its Justification)
 grep -rnE '#pragma warning disable|SuppressMessage|NoWarn' src tests --include=*.cs --include=*.csproj --include=*.props; grep -nE 'NoWarn' Directory.Build.props .editorconfig
 
 # Hidden randomness and static state (TIME-3, SOLID-D)
