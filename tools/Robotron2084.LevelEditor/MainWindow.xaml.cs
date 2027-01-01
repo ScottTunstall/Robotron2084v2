@@ -30,6 +30,8 @@ public partial class MainWindow : Window
     {
         _recentFoldersStore = recentFoldersStore;
         InitializeComponent();
+        RecentFoldersMenu.FolderPicked += (_, folderPath) => LoadRecentFolder(folderPath);
+        ResetToDefaultsMenu.ResetPicked += (_, waveTableReset) => ResetToDefaults(waveTableReset);
         ResetToDefaultsMenu.SetTables(WaveTableCatalog.PlayableTables);
         ShowRecentFolders();
     }
@@ -44,7 +46,7 @@ public partial class MainWindow : Window
             Load(openFolderDialog.FolderName);
     }
 
-    private void LoadRecentFolder(object? sender, string folderPath)
+    private void LoadRecentFolder(string folderPath)
     {
         if (IsLosingChangesAllowed())
             Load(folderPath);
@@ -181,9 +183,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Asks first, then puts tables back to the waves they come with and saves them.</summary>
-    /// <param name="sender">The menu. It is not used.</param>
     /// <param name="waveTableReset">The tables that were picked.</param>
-    private void ResetToDefaults(object? sender, WaveTableReset waveTableReset)
+    private void ResetToDefaults(WaveTableReset waveTableReset)
     {
         if (_waveTableFolderViewModel is null)
             return;

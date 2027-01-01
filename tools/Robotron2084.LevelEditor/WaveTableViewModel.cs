@@ -93,6 +93,45 @@ public abstract class WaveTableViewModel
         return new CopiedWaveRows(_waveSpreadsheetText.Write(waveRowViewModels), FilePath);
     }
 
+    /// <summary>Copies one value, as it is on the screen.</summary>
+    /// <param name="cell">The value.</param>
+    public CopiedWaveValue CreateCopy(WaveCellViewModel cell)
+    {
+        return new CopiedWaveValue(cell.Text, FilePath);
+    }
+
+    /// <summary>Changes waves to be the same as copied ones. They keep their own numbers.</summary>
+    /// <param name="copiedWaveRows">The copied waves.</param>
+    /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
+    /// <returns>The waves that were pasted over (<see cref="GetRowsToChange" />).</returns>
+    /// <exception cref="InvalidOperationException">They cannot be pasted (<see cref="GetPasteProblem(CopiedWaveRows, ImmutableArray{WaveRowViewModel})" />). Nothing is changed.</exception>
+    public ImmutableArray<WaveRowViewModel> Paste(CopiedWaveRows copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
+    {
+        if (GetPasteProblem(copiedWaveRows, selectedRows) is { } problem)
+            throw new InvalidOperationException(problem);
+
+        var copiedWaves = _waveSpreadsheetText.Read(copiedWaveRows.Text);
+        var rowsToChange = GetRowsToChange(selectedRows, copiedWaves.Length);
+        ChangeTogether(() => PasteOver(rowsToChange, copiedWaves));
+        return rowsToChange;
+    }
+
+    /// <summary>Changes values to a copied one, as one change.</summary>
+    /// <param name="copiedWaveValue">The copied value.</param>
+    /// <param name="cells">The values that are selected.</param>
+    /// <exception cref="InvalidOperationException">It cannot be pasted (<see cref="GetPasteProblem(CopiedWaveValue, ImmutableArray{WaveCellViewModel})" />). Nothing is changed.</exception>
+    public void Paste(CopiedWaveValue copiedWaveValue, ImmutableArray<WaveCellViewModel> cells)
+    {
+        if (GetPasteProblem(copiedWaveValue, cells) is { } problem)
+            throw new InvalidOperationException(problem);
+
+        ChangeTogether(() =>
+        {
+            foreach (var cell in cells)
+                cell.Paste(copiedWaveValue.Text.Trim());
+        });
+    }
+
     /// <summary>Gets what stops copied waves being pasted.</summary>
     /// <param name="copiedWaveRows">The copied waves, or null when there are none.</param>
     /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
@@ -121,29 +160,6 @@ public abstract class WaveTableViewModel
         return null;
     }
 
-    /// <summary>Changes waves to be the same as copied ones. They keep their own numbers.</summary>
-    /// <param name="copiedWaveRows">The copied waves.</param>
-    /// <param name="selectedRows">The waves that are selected, in the order of the table.</param>
-    /// <returns>The waves that were pasted over (<see cref="GetRowsToChange" />).</returns>
-    /// <exception cref="InvalidOperationException">They cannot be pasted (<see cref="GetPasteProblem(CopiedWaveRows, ImmutableArray{WaveRowViewModel})" />). Nothing is changed.</exception>
-    public ImmutableArray<WaveRowViewModel> Paste(CopiedWaveRows copiedWaveRows, ImmutableArray<WaveRowViewModel> selectedRows)
-    {
-        if (GetPasteProblem(copiedWaveRows, selectedRows) is { } problem)
-            throw new InvalidOperationException(problem);
-
-        var copiedWaves = _waveSpreadsheetText.Read(copiedWaveRows.Text);
-        var rowsToChange = GetRowsToChange(selectedRows, copiedWaves.Length);
-        ChangeTogether(() => PasteOver(rowsToChange, copiedWaves));
-        return rowsToChange;
-    }
-
-    /// <summary>Copies one value, as it is on the screen.</summary>
-    /// <param name="cell">The value.</param>
-    public CopiedWaveValue CreateCopy(WaveCellViewModel cell)
-    {
-        return new CopiedWaveValue(cell.Text, FilePath);
-    }
-
     /// <summary>Gets what stops a copied value being pasted.</summary>
     /// <param name="copiedWaveValue">The copied value, or null when there is none.</param>
     /// <param name="cells">The values that are selected. It goes over all of them, or none.</param>
@@ -170,22 +186,6 @@ public abstract class WaveTableViewModel
             return $"{greyCell.Label} cannot be changed while it is grey.";
 
         return cells.Select(cell => cell.GetPasteProblem(text)).FirstOrDefault(problem => problem is not null);
-    }
-
-    /// <summary>Changes values to a copied one, as one change.</summary>
-    /// <param name="copiedWaveValue">The copied value.</param>
-    /// <param name="cells">The values that are selected.</param>
-    /// <exception cref="InvalidOperationException">It cannot be pasted (<see cref="GetPasteProblem(CopiedWaveValue, ImmutableArray{WaveCellViewModel})" />). Nothing is changed.</exception>
-    public void Paste(CopiedWaveValue copiedWaveValue, ImmutableArray<WaveCellViewModel> cells)
-    {
-        if (GetPasteProblem(copiedWaveValue, cells) is { } problem)
-            throw new InvalidOperationException(problem);
-
-        ChangeTogether(() =>
-        {
-            foreach (var cell in cells)
-                cell.Paste(copiedWaveValue.Text.Trim());
-        });
     }
 
     /// <summary>Makes the dialog that changes one of the waves. Each game has one of its own.</summary>
